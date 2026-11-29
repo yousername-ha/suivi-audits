@@ -27,6 +27,9 @@ export const QUADRANTS_SWOT = [
 ] as const;
 export type QuadrantSwot = (typeof QUADRANTS_SWOT)[number];
 
+/** Valeur du choix du processus pour les analyses du registre, sans processus. */
+export const REGISTRE_SWOT = '__registre__';
+
 export interface ChoixSwot {
   ref: string;
   name: string;
@@ -107,3 +110,54 @@ export function processusParDefaut<P extends { rattaches?: readonly unknown[] | 
 ): P | undefined {
   return processus.find((p) => p.rattaches?.length) ?? processus[0];
 }
+
+/* ---------------------------------------------------------------- Vue compacte du style « Verre » (décision du RSSI du
+   28/11/2026) : rail des processus, analyses du processus et accès au registre. Lecture seule, sans requête de plus : les
+   données viennent des cartes des processus, des fiches déjà chargées par le registre et de l'analyse affichée. */
+
+/** Quadrants renseignés d'une analyse : vrai si le quadrant compte au moins un élément. */
+export type PastillesSwot = Record<QuadrantSwot['key'], boolean>;
+export function pastillesSwot(data: Record<string, unknown>): PastillesSwot {
+  return Object.fromEntries(QUADRANTS_SWOT.map((q) => [q.key, elementsSwot(data, q).length > 0])) as PastillesSwot;
+}
+
+/** Repère d'un processus dans le rail : quadrants renseignés de l'analyse affichée quand ses données sont déjà là ; sinon
+    le nombre d'analyses rattachées ; « aucune » sans analyse ; rien quand les rattachements ne sont pas connus sans requête
+    de plus (processus natif autre que celui affiché). */
+export type IndicateurRail =
+  { type: 'pastilles'; pastilles: PastillesSwot } | { type: 'nombre'; nombre: number } | { type: 'aucune' } | null;
+export function indicateurRail(
+  choix: readonly ChoixSwot[] | null,
+  affichee: string | undefined,
+  donnees: (ref: string) => Record<string, unknown> | undefined,
+): IndicateurRail {
+  if (!choix) return null;
+  if (!choix.length) return { type: 'aucune' };
+  const ref = choix.some((c) => c.ref === affichee) ? affichee! : choix[0]!.ref;
+  const data = donnees(ref);
+  return data ? { type: 'pastilles', pastilles: pastillesSwot(data) } : { type: 'nombre', nombre: choix.length };
+}
+
+/** Libellé lu par les aides techniques pour le repère du rail. */
+export function libelleIndicateur(indicateur: IndicateurRail): string {
+  if (!indicateur) return '';
+  if (indicateur.type === 'aucune') return 'Aucune analyse SWOT';
+  if (indicateur.type === 'nombre') return `${indicateur.nombre} analyse${indicateur.nombre > 1 ? 's' : ''} SWOT`;
+  const noms = (renseigne: boolean) =>
+    QUADRANTS_SWOT.filter((q) => indicateur.pastilles[q.key] === renseigne).map((q) => q.label);
+  const pleins = noms(true),
+    vides = noms(false);
+  if (!vides.length) return 'Analyse affichée : quatre quadrants renseignés';
+  if (!pleins.length) return 'Analyse affichée : aucun quadrant renseigné';
+  return `Analyse affichée : ${pleins.join(', ')} renseignés ; ${vides.join(', ')} vides`;
+}
+
+/** Ligne secondaire d'une analyse dans la liste du processus : date et auteur, quand la fiche est déjà chargée. */
+export function detailAnalyse(data: Record<string, unknown> | undefined): string {
+  if (!data) return '';
+  const auteur = typeof data.author === 'string' ? data.author.trim() : '';
+  return [dateSwot(data.date), auteur].filter(Boolean).join(' · ');
+}
+
+/** Nombre de fiches du registre complet, pour le lien qui y descend. */
+export const nombreFiches = (n: number) => `${n} fiche${n > 1 ? 's' : ''}`;

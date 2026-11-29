@@ -53,6 +53,20 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ### Modifié
 
+- **SWOT par processus compacté dans le style « Verre »** (décision du RSSI du 28/11/2026, disposition de la planche
+  « SwotVerre » ; les styles « Sauge » et « Clair bleuté » restent inchangés). La matrice garde son visuel (quadrants,
+  lettre en filigrane, cercle du processus, axes, couleurs) et la page tient dans la hauteur de l'écran, en 1920 × 1080
+  comme en 1440 × 900 : à gauche, un rail des processus du périmètre (repère, nom, type), le processus affiché surligné,
+  avec quatre pastilles S, W, O, T allumées si le quadrant de l'analyse affichée a un élément, « aucune » sans analyse, ou
+  le nombre d'analyses quand la fiche n'est pas déjà chargée ; il remplace la carte « Processus rattaché » et la liste
+  « Choisir un processus » (entrée « Analyses du registre » gardée). Au centre, la matrice occupe la hauteur restante, avec
+  son en-tête sur une ligne (repère et type, nom, pilote, analyse affichée, « Ouvrir la fiche ») et son pied en une ligne
+  fine ; la liste d'un quadrant défile dans le quadrant, « Lire » l'agrandit. À droite, les analyses du processus (date,
+  auteur, l'affichée surlignée), « Décisions et réalisations » et « Registre des analyses · N fiches », qui descend au
+  registre complet, conservé dessous. « Nouvelle analyse » passe dans l'en-tête de la page (bouton principal violet), à côté
+  de « Périmètre affiché ». Petits textes de la matrice portés à 13 px. Mêmes données et mêmes droits, sans requête de
+  plus ; feuille `packages/ui/src/verre-swot.css`, limitée à `html[data-style='verre']`. Aucune route d'API ni migration.
+  (session « Projet audit_suivi Coeur »)
 - **Rôles et responsabilités dans le style « Verre »** (décisions du RSSI du 28/11/2026, dessin « FicheRole » ; les styles
   « Sauge » et « Clair bleuté » restent inchangés). La fenêtre d'un rôle prend le dessin validé : en-tête à pastille
   violette, nom du rôle, puces « Titulaire désigné » et « Suppléant désigné » (seulement si renseignés) et onglets

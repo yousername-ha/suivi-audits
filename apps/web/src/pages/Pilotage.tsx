@@ -14,6 +14,7 @@ import {
 } from '@mantine/core';
 import { Page, PageHeader } from '@suivi/ui';
 import {
+  GRC_MODULES,
   type BusinessPolicy,
   type GrcKind,
   type GrcObject,
@@ -28,7 +29,8 @@ import { Link, useParams, useNavigate, useSearchParams } from 'react-router';
 import { api, get } from '../api';
 import { ErrorAlert } from '../components/common';
 import { ObjectifsPerimetre } from '../pilotage/ObjectifsPerimetre';
-import { useCan } from '../session';
+import { useCan, useMe } from '../session';
+import { Icone } from '../pilotage/swot-icones';
 import { PILOTAGE_LABELS } from '../pilotage-navigation';
 import { Overview } from '../grc/Overview';
 import { Tasks } from '../grc/Tasks';
@@ -172,6 +174,7 @@ const REGISTERS: Record<string, { kind: GrcKind; legacy?: string; description: s
 export function PilotagePage() {
   const { section = 'synthese' } = useParams(),
     can = useCan(),
+    verre = useMe().appearance.style === 'verre',
     navigate = useNavigate(),
     [params, setParams] = useSearchParams();
   // `?perimetre=<id>` (lien d'une carte de périmètre) l'emporte sur le dernier choix mémorisé.
@@ -297,21 +300,39 @@ export function PilotagePage() {
       )[config.kind] ?? 'pilotage',
       'lire',
     );
+  const selecteurPerimetre = (scopes.data?.length ?? 0) > 1 && (
+    <Select
+      className="selecteur-perimetre"
+      allowDeselect={false}
+      label="Périmètre affiché"
+      data={scopes.data!.map((s) => ({ value: s.id, label: s.name }))}
+      value={smsi ?? null}
+      onChange={chooseScope}
+    />
+  );
+  // SWOT, style « Verre » (décision du RSSI du 28/11/2026) : « Nouvelle analyse » quitte la vue compacte pour l'en-tête de
+  // la page, en bouton principal violet ; mêmes droits que le registre (module des analyses). Autres styles inchangés.
+  const nouvelleAnalyse = verre &&
+    section === 'swot' &&
+    allowed &&
+    !!smsi &&
+    !!policy.data &&
+    can(GRC_MODULES.swot, 'modifier') && (
+      <Button variant="filled" leftSection={<Icone nom="plus" />} onClick={() => create('swot')}>
+        Nouvelle analyse
+      </Button>
+    );
   return (
     <Page>
       <PageHeader
         title={PILOTAGE_LABELS[section] ?? 'Pilotage'}
         description={config?.description ?? DESCRIPTIONS_RISQUES[section]}
         actions={
-          (scopes.data?.length ?? 0) > 1 && (
-            <Select
-              className="selecteur-perimetre"
-              allowDeselect={false}
-              label="Périmètre affiché"
-              data={scopes.data!.map((s) => ({ value: s.id, label: s.name }))}
-              value={smsi ?? null}
-              onChange={chooseScope}
-            />
+          (selecteurPerimetre || nouvelleAnalyse) && (
+            <>
+              {selecteurPerimetre}
+              {nouvelleAnalyse}
+            </>
           )
         }
       />

@@ -769,6 +769,7 @@ export function BusinessRegistry({
       onOpen={onOpen}
       onCreate={() => onCreate(kind)}
       onHistory={setHistory}
+      total={native.isPending || (historiqueLisible && historical.isPending) ? undefined : total}
     >
       {registre}
     </SwotMatrice>
