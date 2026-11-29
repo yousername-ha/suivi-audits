@@ -10,4 +10,6 @@ tests/fixtures/
 scripts/tests/fixtures/veille/*.html
 **/*.generated.ts
 apps/web/src/generated/
+# Archives et notices tierces générées, à conserver sans modification.
+apps/web/public/legal/
 pnpm-workspace.yaml

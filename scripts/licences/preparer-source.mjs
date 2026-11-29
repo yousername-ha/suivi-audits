@@ -2,6 +2,10 @@
 import { createHash } from 'node:crypto';
 import {
   existsSync,
+  constants,
+  openSync,
+  closeSync,
+  fstatSync,
   lstatSync,
   mkdirSync,
   readFileSync,
@@ -101,14 +105,20 @@ export function fichiersSources(root) {
     )
       return;
     const stat = lstatSync(path);
-    if (
-      name === '.npmrc' &&
-      /^\s*(?:[^=]*(?:_auth(?:Token)?|_password)|password)\s*=/im.test(readFileSync(path, 'utf8'))
-    )
-      throw Error(
-        'Configuration npm authentifiée exclue de la mise à disposition publique ; utiliser un secret de construction.',
-      );
     if (stat.isSymbolicLink()) throw Error('Lien symbolique inattendu dans le source : ' + rel);
+    if (stat.isFile() && name === '.npmrc') {
+      // Lire le descripteur ouvert sans suivre de lien, même si le chemin change entre-temps.
+      const descriptor = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW);
+      try {
+        if (!fstatSync(descriptor).isFile()) throw Error('Configuration npm non régulière : ' + rel);
+        if (/^\s*(?:[^=]*(?:_auth(?:Token)?|_password)|password)\s*=/im.test(readFileSync(descriptor, 'utf8')))
+          throw Error(
+            'Configuration npm authentifiée exclue de la mise à disposition publique ; utiliser un secret de construction.',
+          );
+      } finally {
+        closeSync(descriptor);
+      }
+    }
     if (stat.isDirectory()) for (const child of readdirSync(path).sort()) walk(join(path, child));
     else if (stat.isFile()) files.push(rel);
   }

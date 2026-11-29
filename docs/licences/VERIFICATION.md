@@ -12,12 +12,13 @@ aucune identité de session Claude n’est réutilisée.
 |---|---|
 | Installation figée | 323 paquets, `--frozen-lockfile --ignore-scripts`, lockfile inchangé |
 | Texte GNU officiel | 34 523 octets, empreinte SHA-256 vérifiée par test et téléchargement GNU HTTPS |
-| Licence/publication/conteneurs/étiquettes | **23 tests passés**, dont 7 nouveaux contrôles de licence/source |
+| Licence/publication/conteneurs/étiquettes | **24 tests passés**, dont 8 nouveaux contrôles de licence/source |
 | Interface web | **117 fichiers de tests, 1 089 tests passés**, dont le rendu du composant légal |
 | Typage | Cinq composants du workspace passés ; interface recontrôlée après les ajouts |
 | Compilation web | Réussie, archive et notices générées ; avertissement existant sur les chunks, seuil inchangé |
 | Chromium | **3 scénarios passés** : connexion anonyme à 390/1 440 px, licence/source/notices téléchargés ; aucune erreur JavaScript |
-| ESLint et formatage | Fichiers modifiés contrôlés ; aucun avertissement neutralisé |
+| ESLint et formatage | Dépôt entier contrôlé après compilation ; copies générées des notices exclues pour préserver leurs octets ; aucun avertissement neutralisé |
+| Gitleaks 8.28.0 | Historique complet local : 1 264 commits contrôlés, aucune fuite détectée après qualification des empreintes publiques APK ; portée de l’exception vérifiée avec des données synthétiques |
 | Docker : étape `source` | Construction réelle réussie avec le Dockerfile web, archive générée |
 | Docker : images finales API/web/updater | Trois constructions locales réussies ; licence OCI, copie GNU et empreinte de source vérifiées dans chaque image |
 | Docker : étape web `build` | Construction réelle réussie, dépendances figées et compilation Vite dans le conteneur |
@@ -38,6 +39,9 @@ pnpm -r run typecheck
 pnpm --filter @suivi/web test
 node --test scripts/tests/licences.test.mjs scripts/tests/publication.test.mjs scripts/tests/conteneurs.test.mjs scripts/tests/etiquette.test.mjs
 node tests/e2e/licence-smoke.mjs
+pnpm lint
+pnpm format:check
+gitleaks git . --config .gitleaks.toml --redact --no-banner --exit-code 1
 node scripts/licences/verifier-redistribution.mjs
 ```
 
@@ -60,6 +64,17 @@ certificat de l’environnement n’a été copié dans les sources ou l’archi
 - Vite aperçu décompressait un fichier `.tar.gz`, rendant ses octets différents
   du manifeste. Le nom `.tgz` corrige le service du fichier ; le contrôle
   d’empreinte est conservé et passe.
+- La première CI de la PR #393 a signalé une course de lecture du fichier
+  `.npmrc` dans le générateur de source. La lecture utilise désormais un
+  descripteur ouvert avec `O_NOFOLLOW`, fermé systématiquement ; un test
+  vérifie le refus des liens symboliques. Le résultat CodeQL du correctif
+  doit être lu sur son propre commit, sans réattribuer la première analyse.
+- Les 302 signalements Gitleaks initiaux concernent exclusivement les champs
+  d’empreinte Git et URL de recettes publiques Alpine dans `IMAGES.json`.
+  Une exception à la seule règle Sourcegraph combine le chemin exact et ces
+  champs au format strict. Les fixtures confirment que d’autres champs du
+  même fichier et les mêmes champs ailleurs restent détectés. Aucun secret
+  n’a été supprimé ni aucune référence historique réécrite.
 - Aucun changement de route métier, permission ou migration. Les tests API
   nécessitant PostgreSQL et la pile métier E2E Docker complète ne sont pas
   présentés comme exécutés dans ce chantier.

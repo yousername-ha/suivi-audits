@@ -26,3 +26,15 @@ paths = [
   '''^packages/shared/src/legacy/modules\.ts$''',
   '''^packages/shared/src/setup-token\.ts$''',
 ]
+
+# Inventaire APK vérifié : ces empreintes sont les commits publics des recettes Alpine,
+# pas des jetons Sourcegraph. Restreindre simultanément le fichier et les champs exacts.
+[[rules]]
+id = "sourcegraph-access-token"
+
+[[rules.allowlists]]
+description = "Empreintes Git publiques des recettes APK dans l'inventaire des images"
+condition = "AND"
+paths = ['''^docs/licences/IMAGES\.json$''']
+regexTarget = "line"
+regexes = ['''^\s*"(?:buildCommit|sourceRecipeTree)": "(?:https://gitlab\.alpinelinux\.org/alpine/aports/-/tree/)?[a-f0-9]{40}",?\s*$''']

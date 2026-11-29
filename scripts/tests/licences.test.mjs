@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -93,6 +93,18 @@ test('Une configuration npm contenant une authentification ne part pas dans le s
       writeFileSync(join(root, '.npmrc'), directive + '=FICTIF\n');
       assert.throws(() => fichiersSources(root), /secret de construction/);
     }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('Un lien symbolique ne peut pas faire lire une configuration npm externe', () => {
+  const root = mkdtempSync(join(tmpdir(), 'suivi-licence-lien-'));
+  try {
+    const external = join(root, 'configuration-externe');
+    writeFileSync(external, 'registry=https://example.invalid\n');
+    symlinkSync(external, join(root, '.npmrc'));
+    assert.throws(() => fichiersSources(root), /Lien symbolique inattendu/);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

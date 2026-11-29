@@ -15,6 +15,7 @@ export default tseslint.config(
       'tests/e2e/.tmp-e2e/**',
       'docs/cartographie/**',
       'apps/web/src/generated/**',
+      'apps/web/public/legal/**',
       '**/*.generated.ts',
     ],
   },
