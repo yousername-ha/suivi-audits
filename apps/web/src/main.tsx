@@ -42,6 +42,8 @@ import '@suivi/ui/verre-documents.css';
 import '@suivi/ui/verre-roles.css';
 // Complément « Verre » du SWOT par processus (vue compacte à la hauteur de l'écran), 28/11/2026.
 import '@suivi/ui/verre-swot.css';
+// Complément « Verre » du PESTEL des enjeux externes (vue compacte à la hauteur de l'écran), 29/11/2026.
+import '@suivi/ui/verre-pestel.css';
 import { FichesSansDefilement } from './components/FichesSansDefilement';
 import { Center, Loader, MantineProvider } from '@mantine/core';
 import { Notifications } from '@mantine/notifications';

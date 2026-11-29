@@ -112,3 +112,19 @@ export function processusEnjeu(enjeu: EnjeuPestel, noms: ReadonlyMap<string, str
     return { code, nom: nom ?? code, resolu: nom !== undefined && nom !== code };
   });
 }
+
+/** Valeur du filtre « Classement » du registre (style « Verre ») pour les enjeux externes sans facteur. */
+export const NON_CLASSE = '__non_classe__';
+
+/** Puces du filtre « Classement » du registre (style « Verre », 29/11/2026) : « Non classé », puis les facteurs de la
+    nomenclature dans leur ordre, chacun avec son nombre d'enjeux externes. */
+export function optionsClassement(vue: VuePestel) {
+  return [
+    { value: NON_CLASSE, label: 'Non classé', compte: vue.nonClasses.length },
+    ...vue.facteurs.map((f) => ({
+      value: f.id,
+      label: f.label,
+      compte: vue.parFacteur.find((g) => g.facteur.id === f.id)?.enjeux.length ?? 0,
+    })),
+  ];
+}

@@ -59,6 +59,22 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ### Modifié
 
+- **PESTEL des enjeux externes allégé et aligné sur le SWOT compact dans le style « Verre »** (décisions du RSSI du
+  29/11/2026 : écrans moins chargés ; les styles « Sauge » et « Clair bleuté » gardent leur disposition). Même grille et
+  mêmes marges que le SWOT par processus (colonne de droite un peu plus large), et la page tient dans la hauteur de
+  l'écran, en 1920 × 1080 comme en 1440 × 900 : à gauche, le rail des facteurs (pictogramme, nom, nombre d'enjeux ; facteur
+  choisi surligné), qui remplace la barre P É S T E L ; au centre, la constellation d'origine en grand (cœur avec le nombre
+  d'enjeux externes, facteurs avec pictogramme et nombre, liaisons), cliquable et synchronisée avec le rail ; à droite, les
+  enjeux du facteur choisi, épurés (intitulé, origine, processus), sans liste « Classement » : un clic ouvre la ligne de
+  l'enjeu dans le registre, où se fait le classement ; dessous, les accès « Enjeux internes · N » et « Comprendre cette
+  lecture » (fenêtres) et « Registre des enjeux · N fiches · plus bas ». La bande des quatre tuiles et l'encadré « À
+  compléter · Enjeux externes à classer » disparaissent : en haut à droite de la constellation, un triangle ambre qui
+  clignote doucement (fixe avec le mouvement réduit), avec le nombre, signale les enjeux à classer et ouvre le registre
+  filtré sur eux ; le registre reçoit un filtre « Classement » en puces (« Non classé », puis les facteurs). Textes en
+  double retirés. Mêmes données, mêmes droits, sans requête de plus ; feuille `packages/ui/src/verre-pestel.css`, limitée
+  à `html[data-style='verre']`. Aucune route d'API ni migration. (session « Projet audit_suivi Coeur »)
+- **Pictogramme du facteur PESTEL « Économique » redessiné dans tous les styles** (validé par le RSSI le 29/11/2026) :
+  symbole € net à petite taille, à la place de l'ancien tracé. (session « Projet audit_suivi Coeur »)
 - **SWOT par processus compacté dans le style « Verre »** (décision du RSSI du 28/11/2026, disposition de la planche
   « SwotVerre » ; les styles « Sauge » et « Clair bleuté » restent inchangés). La matrice garde son visuel (quadrants,
   lettre en filigrane, cercle du processus, axes, couleurs) et la page tient dans la hauteur de l'écran, en 1920 × 1080

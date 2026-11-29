@@ -30,12 +30,13 @@ describe('style « Verre »', () => {
     const main = lire('../src/main.tsx');
     const feuilles = [...main.matchAll(/^import '(@suivi\/ui\/[^']+\.css)';/gm)].map((m) => m[1]);
     // Seuls ses compléments par famille (verre-*.css, mêmes règles) la suivent (famille Documents, puis rôles et
-    // responsabilités, puis SWOT par processus, 28/11/2026).
+    // responsabilités, puis SWOT par processus, 28/11/2026, puis PESTEL des enjeux externes, 29/11/2026).
     const rang = feuilles.indexOf('@suivi/ui/verre.css');
     expect(feuilles.slice(rang + 1)).toEqual([
       '@suivi/ui/verre-documents.css',
       '@suivi/ui/verre-roles.css',
       '@suivi/ui/verre-swot.css',
+      '@suivi/ui/verre-pestel.css',
     ]);
     expect(feuilles.filter((f) => f === '@suivi/ui/verre.css')).toHaveLength(1);
   });
