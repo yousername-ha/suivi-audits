@@ -5,8 +5,8 @@
   "type": "module",
   "description": "Interface web du suivi des audits SMSI (React, Vite, Mantine)",
   "scripts": {
-    "dev": "node scripts/mantine-css-vars.ts && vite",
-    "build": "node scripts/mantine-css-vars.ts && vite build",
+    "dev": "node ../../scripts/licences/preparer-source.mjs && node scripts/mantine-css-vars.ts && vite",
+    "build": "node ../../scripts/licences/preparer-source.mjs && node scripts/mantine-css-vars.ts && vite build",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run --passWithNoTests",
     "preview": "vite preview"
@@ -31,5 +31,6 @@
     "@vitejs/plugin-react": "6.1.2",
     "vite": "8.3.4",
     "vitest": "5.0.5"
-  }
+  },
+  "license": "AGPL-3.0-only"
 }

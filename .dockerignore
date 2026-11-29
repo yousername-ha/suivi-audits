@@ -18,3 +18,41 @@ docs
 
 # Archive de conservation v2 : jamais incluse dans les images v3.
 archives
+
+# Notices et source correspondant de la livraison AGPL (les autres documents/captures restent exclus).
+!README.md
+!CONTRIBUTING.md
+!NOTICE.md
+!AUTHORS.md
+!AGENTS.md
+!CHANGELOG.md
+!docs
+docs/*
+!docs/licences
+!docs/licences/**
+!docs/adr
+!docs/adr/**
+!docs/INSTALLATION.md
+!docs/ARCHITECTURE.md
+!tests/e2e
+# Archives générées localement : toujours recréées depuis le contexte de construction.
+apps/web/public/legal
+
+# Secrets et sorties locales exclus aussi des étapes intermédiaires de préparation du source.
+**/.env
+**/.env.*
+!**/.env.example
+**/.jeton*
+**/.tmp-e2e*
+**/.pilote*
+**/.donnees-dev
+**/.legacy-data
+**/__captures__
+**/__pycache__
+**/*.pem
+**/*.key
+**/*.p12
+**/*.sqlite
+**/*.sqlite3
+**/*.dump
+**/*.log

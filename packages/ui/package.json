@@ -64,5 +64,6 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "vitest": "5.0.5"
-  }
+  },
+  "license": "AGPL-3.0-only"
 }

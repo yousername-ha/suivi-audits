@@ -2,6 +2,25 @@
 
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation : [versionnage sémantique](https://semver.org/lang/fr/) (`MAJEUR.MINEUR.CORRECTIF`). Chaque version publiée correspond à une étiquette `vX.Y.Z` et aux images `ghcr.io/yousername-ha/suivi-audits-api` et `suivi-audits-web` de même numéro.
 
+## [Non publié]
+
+### Notes de mise à jour
+
+- Adoption d’**AGPL-3.0-only** préparée sur une branche Codex distincte, sans
+  réécriture de l’historique ni changement des branches Claude. Aucun schéma
+  ou donnée métier modifié. Les constructions fournissent licence, crédits et
+  source correspondant ; vérifier les obligations avant redistribution.
+  **Publication bloquée** tant que les contenus tiers signalés dans le
+  [rapport juridique et technique](docs/licences/RAPPORT-AGPL.md) ne sont pas
+  régularisés. (session « Codex »)
+
+### Ajouté
+
+- Licence GNU officielle, mentions dans l’interface, archive des sources de
+  construction, notices, métadonnées OCI et inventaires des dépendances et
+  ressources tierces. Validation juridique distincte avant intégration dans
+  `main`. (session « Codex »)
+
 ## [7.8.0] — 2026-11-26
 
 ### Notes de mise à jour

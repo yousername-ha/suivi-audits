@@ -2,8 +2,10 @@
 
 Un **référentiel** couvre un **périmètre** entier. Les tâches récurrentes, actions, écarts, déclarations d'applicabilité et
 risques vivent dans ce périmètre ; un onglet dédié gère les référentiels, et le menu Pilotage regroupe toutes les rubriques
-ISO 27001 et ISO 9001. Aucun texte de norme sous licence n'est fourni : seuls des intitulés courts et les références sont
-repris, les exigences se chargent par import avec leurs droits.
+ISO 27001 et ISO 9001. Les références, intitulés, extraits et imports restent soumis aux droits de leurs sources :
+la licence AGPL du code ne leur accorde aucun droit supplémentaire. Le seed historique et le clausier embarqué
+font l’objet de réserves de redistribution dans le [rapport de licence](licences/RAPPORT-AGPL.md). L’absence de norme
+intégrale n’est pas une preuve de libre réutilisation ; tout import doit conserver sa provenance et ses autorisations.
 
 ## Bibliothèque
 

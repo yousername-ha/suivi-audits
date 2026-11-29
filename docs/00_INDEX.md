@@ -186,3 +186,9 @@ actualiser les lignes touchées et HANDOVER sans réécrire inutilement tout le 
 - [Nettoyage du 11 octobre](archive/diagnostics/2026-10-11-nettoyage-depot.md) : éléments
   retirés, usages encore nécessaires et limites.
 - [Contrôles du nettoyage](05_RECETTE/preuves/2026-10-11-nettoyage.json).
+
+## Licence et redistribution
+
+- [Adoption AGPL : rapport, dépendances et réserves](licences/RAPPORT-AGPL.md)
+- [Obligations et sources correspondantes](licences/REDISTRIBUTION.md)
+- [Registre des contenus tiers](licences/CONTENUS-TIERS.json)

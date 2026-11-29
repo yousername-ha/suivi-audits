@@ -1421,3 +1421,18 @@ Le script de recette `scripts/ci/guide-api.mjs` ne journalise plus le mot de pas
 
 Retirées par la migration `037_retrait_environnement.sql` (décision du 25/10/2026, [ADR 0046](adr/0046-retrait-du-catalogue-environnement.md)) : les échelles et matrices se publient dans Configuration GRC. La sauvegarde automatique de la mise à jour précède la suppression.
 
+
+## Licence et source de l’exemplaire installé
+
+Le code original est sous **AGPL-3.0-only** ; les contenus tiers conservent leurs
+droits. Avant toute redistribution, lire le [rapport et ses réserves](licences/RAPPORT-AGPL.md)
+et le [guide des obligations](licences/REDISTRIBUTION.md). Le clausier non commercial
+et les autres éléments non régularisés empêchent actuellement une publication
+présentée comme intégralement libre pour tout usage.
+
+La connexion et l’application affichent la licence, les crédits et **Code source**.
+Ce lien télécharge l’archive de construction (`/legal/source.tgz`), sans compte
+administrateur. Les images conservent également les notices et sources sous
+`/usr/share/suivi-audits/`. Une redistribution modifiée doit maintenir l’accès
+aux sources de cette même version ; ne pas substituer une branche Git mouvante
+à cet exemplaire. Les archives n’incluent pas les données, clés ou secrets du serveur.

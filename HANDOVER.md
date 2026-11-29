@@ -1,3 +1,12 @@
+> **29/11/2026 — Codex, adoption AGPL préparée** : branche indépendante
+> `codex/agpl-3.0-only`, base `836ea703`, copie de travail distincte. Licence GNU
+> officielle, six manifestes, mentions UI, notices et sources dans les images.
+> Rapport : [réserves et audit](docs/licences/RAPPORT-AGPL.md). **Clausier
+> CC BY-NC-SA bloquant avant publication** ; aucune fusion/version/image publiée.
+> Le créateur déclare être seul contributeur humain ; attributions et historique
+> conservés. Les validations antérieures ci-dessous ne sont pas réattribuées à
+> cette évolution. Contrôles courants : [vérification](docs/licences/VERIFICATION.md).
+
 # Reprendre Suivi des audits
 
 > **22/11/2026 — version 7.6.0 (session Coeur)** : préparée le soir du 22/11 à la demande du RSSI (« tout dans main ce

@@ -30,6 +30,7 @@ import { fetchMe, useMe, useRefreshMe } from '../session';
 import { connexionParCle, MESSAGE_NAVIGATEUR, navigateurCompatible } from '../webauthn';
 import { destinationApresConnexion, retourSur } from '../installation-flux';
 import { lienConnexionSso, messageEchecSso } from '../connexion-unique';
+import { Licence } from '../components/Licence';
 
 /* Panneau unique centré : bandeau, accroche, puis le formulaire de l'étape (connexion, code, enrôlement, mot de passe). */
 /** Horizon de l'onde : à mi-chemin entre le bas du titre et le haut de la première carte, mesuré sur la mise en page
@@ -92,6 +93,7 @@ function AuthCard({ title, etape = true, children }: { title: string; etape?: bo
         ) : (
           children
         )}
+        <Licence />
       </section>
     </main>
   );

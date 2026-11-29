@@ -1,3 +1,10 @@
+> **29/11/2026 — Licence, préparation Codex** : adoption AGPL-3.0-only préparée
+> dans une branche/copie distincte. Aucune fusion, aucune publication ;
+> [rapport, inventaires et réserves](docs/licences/RAPPORT-AGPL.md).
+> Le créateur déclare être seul contributeur humain. Clausiers/contenus tiers,
+> provenance graphique, notices et offres de sources tierces restent à valider.
+> Les états historiques ci-dessous ne valent pas validation juridique de cette adoption.
+
 # État synthétique du projet
 
 > **22/11/2026** : versions 7.5.0 et 7.5.1 publiées (module Vulnérabilités : PERF, outils de l'assistant, règles de priorité,
