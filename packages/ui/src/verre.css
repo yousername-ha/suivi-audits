@@ -5145,3 +5145,374 @@ html[data-style='verre'] .pa-total__retard {
     border: 1px solid CanvasText;
   }
 }
+
+/* ========================================================================
+   ESSAI : FENÊTRES ET ICÔNES EN VERRE (« verre 2 », décision du RSSI du 29/11/2026, branche refonte-verre)
+   Bouton de l'en-tête (apps/web/src/fenetres-verre.ts), à côté de la goutte du fond bleu nuit : attribut
+   data-fenetres-verre='verre2' de <html> (data-fenetres est déjà pris par le style des fenêtres de l'instance). Mode
+   sombre seulement ; essai désactivé, aucune règle ci-dessous ne s'applique. Dessins FicheRole, FicheIncident,
+   FicheFaille et IconesVerre (gabarit f_verre2.py) :
+   - fenêtres (Modal, Drawer, fiches Verre du rôle, du fournisseur, de l'indicateur) : fond bleu nuit profond à halos
+     (teinte de la fiche en haut à gauche, indigo en haut, sarcelle en bas à droite, bleu en bas à gauche), liseré bleuté,
+     reflet en haut ; les jetons du verre sont redéfinis sur la fenêtre, donc blocs, champs, rails et gélules de son
+     contenu passent en verre teinté de bleu, champs en creux bleu nuit ; pied en plaque bleutée ; texte secondaire
+     #c9d2f0 ; listes flottantes (choix d'une liste, menus) en bleu nuit uni pour rester assorties ;
+   - icônes (bulles du menu, boutons ronds de « Compte et administration », pastilles d'en-tête des fiches) : tuile de
+     verre dépoli, carré arrondi (32 % du côté), verre teinté de la couleur vive de la rubrique, liseré clair, reflet en
+     haut, halo de la couleur derrière, pictogramme à la couleur du menu Verre avec une légère lueur.
+   ======================================================================== */
+html[data-style='verre'][data-fenetres-verre='verre2'] .fenetres-bascule[aria-pressed='true'] {
+  border-color: rgba(148, 170, 255, 0.55);
+  color: #c7d2fe;
+}
+
+/* ---------------------------------------------------------------- Couleurs vives des rubriques (dessin IconesVerre) */
+html[data-style='verre'][data-fenetres-verre='verre2']:not([data-mantine-color-scheme='light']) {
+  --verre2-vif: #8b5cf6;
+}
+html[data-style='verre'][data-fenetres-verre='verre2']:not([data-mantine-color-scheme='light'])
+  [data-identite='dashboard'] {
+  --verre2-vif: #8b5cf6;
+}
+html[data-style='verre'][data-fenetres-verre='verre2']:not([data-mantine-color-scheme='light'])
+  [data-identite='organisation'] {
+  --verre2-vif: #22c55e;
+}
+html[data-style='verre'][data-fenetres-verre='verre2']:not([data-mantine-color-scheme='light'])
+  [data-identite='pilotage'] {
+  --verre2-vif: #3b82f6;
+}
+html[data-style='verre'][data-fenetres-verre='verre2']:not([data-mantine-color-scheme='light'])
+  [data-identite='risques'] {
+  --verre2-vif: #f59e0b;
+}
+html[data-style='verre'][data-fenetres-verre='verre2']:not([data-mantine-color-scheme='light'])
+  [data-identite='conformite'] {
+  --verre2-vif: #14b8a6;
+}
+html[data-style='verre'][data-fenetres-verre='verre2']:not([data-mantine-color-scheme='light'])
+  [data-identite='actions'] {
+  --verre2-vif: #f97316;
+}
+html[data-style='verre'][data-fenetres-verre='verre2']:not([data-mantine-color-scheme='light'])
+  :is([data-identite='resilience'], [data-identite='retex']) {
+  --verre2-vif: #ec4899;
+}
+html[data-style='verre'][data-fenetres-verre='verre2']:not([data-mantine-color-scheme='light'])
+  [data-identite='documents'] {
+  --verre2-vif: #eab308;
+}
+html[data-style='verre'][data-fenetres-verre='verre2']:not([data-mantine-color-scheme='light'])
+  [data-identite='plateforme'] {
+  --verre2-vif: #8b5cf6;
+}
+html[data-style='verre'][data-fenetres-verre='verre2']:not([data-mantine-color-scheme='light'])
+  [data-identite='parametres'] {
+  --verre2-vif: #64748b;
+}
+html[data-style='verre'][data-fenetres-verre='verre2']:not([data-mantine-color-scheme='light'])
+  [data-identite='compte'] {
+  --verre2-vif: #06b6d4;
+}
+html[data-style='verre'][data-fenetres-verre='verre2']:not([data-mantine-color-scheme='light']) [data-identite='aide'] {
+  --verre2-vif: #a855f7;
+}
+html[data-style='verre'][data-fenetres-verre='verre2']:not([data-mantine-color-scheme='light']) [data-identite='mur'] {
+  --verre2-vif: #0ea5e9;
+}
+
+/* ---------------------------------------------------------------- Fenêtres : jetons du verre teintés de bleu */
+html[data-style='verre'][data-fenetres-verre='verre2']:not([data-mantine-color-scheme='light'])
+  :is(.mantine-Modal-content, .mantine-Drawer-content:not(.nav-tiroir)) {
+  /* Halo en haut à gauche : teinte de la fiche quand elle en a une (règles suivantes), violet sinon. */
+  --verre2-teinte: #8b5cf6;
+  --verre-bord: rgba(148, 170, 255, 0.18);
+  --verre-bord-fort: rgba(148, 170, 255, 0.3);
+  --verre-surface: linear-gradient(
+    160deg,
+    rgba(120, 140, 255, 0.1),
+    rgba(60, 80, 180, 0.04) 60%,
+    rgba(20, 30, 70, 0.1)
+  );
+  --verre-surface-flottante: linear-gradient(165deg, #121b3a, #0b1229);
+  --verre-surface-opaque: #0e1631;
+  --verre-reflet: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  --verre-survol: rgba(148, 170, 255, 0.08);
+  --verre-relief-fond: rgba(148, 170, 255, 0.14);
+  --verre-relief-bord: rgba(148, 170, 255, 0.3);
+  --verre-creux-fond: rgba(3, 8, 24, 0.6);
+  --verre-creux-bord: rgba(148, 170, 255, 0.2);
+  --verre-creux-ombre: inset 0 2px 8px rgba(0, 0, 0, 0.45), inset 0 -1px 0 rgba(148, 170, 255, 0.08);
+  --verre-rail-fond: rgba(3, 8, 24, 0.55);
+  --verre-gelule-fond: rgba(120, 140, 255, 0.12);
+  --verre-gelule-bord: rgba(148, 170, 255, 0.28);
+  --verre-ligne-fond: rgba(120, 140, 255, 0.05);
+  --verre-ligne-survol: rgba(120, 140, 255, 0.1);
+  --verre-ligne-trait: rgba(148, 170, 255, 0.14);
+  --verre-entete: rgba(11, 18, 41, 0.6);
+  --verre-secondaire: #c9d2f0;
+  --verre-secondaire-2: #c9d2f0;
+  --verre-discret: #aab4d8;
+  /* Variables dérivées, calculées sur <html> : redéfinies ici pour suivre les jetons de la fenêtre. */
+  --mantine-color-dimmed: var(--verre-secondaire-2);
+  --mantine-color-default: var(--verre-gelule-fond);
+  --mantine-color-default-hover: rgba(148, 170, 255, 0.18);
+  --mantine-color-default-border: var(--verre-gelule-bord);
+  --mantine-color-placeholder: var(--verre-discret);
+  --suivi-fond-page: #0b1229;
+  --suivi-surface: var(--verre-surface-opaque);
+  --suivi-surface-douce: rgba(120, 140, 255, 0.06);
+  --suivi-trait: var(--verre-ligne-trait);
+  --neon-secondaire: var(--verre-secondaire-2);
+  --neon-doux: rgba(120, 140, 255, 0.08);
+  --fiche-fond: var(--verre-surface-opaque);
+  --fiche-secondaire: var(--verre-secondaire-2);
+  --fiche-trait: rgba(148, 170, 255, 0.24);
+  --fiche-separateur: var(--verre-ligne-trait);
+  --fiche-doux: rgba(120, 140, 255, 0.08);
+  --fiche-bord: var(--verre-bord);
+  border: 1px solid rgba(148, 170, 255, 0.24);
+  background:
+    radial-gradient(55% 50% at 6% 2%, color-mix(in srgb, var(--verre2-teinte) 40%, transparent), transparent 70%),
+    radial-gradient(50% 45% at 100% 100%, rgba(45, 212, 191, 0.22), transparent 70%),
+    radial-gradient(45% 40% at 70% 0%, rgba(99, 102, 241, 0.3), transparent 70%),
+    radial-gradient(40% 40% at 0% 100%, rgba(59, 130, 246, 0.22), transparent 70%),
+    linear-gradient(165deg, #121b3a 0%, #0b1229 50%, #070c1d 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 40px 90px rgba(0, 0, 10, 0.65),
+    0 0 0 1px rgba(0, 0, 0, 0.4);
+}
+html[data-style='verre'][data-fenetres-verre='verre2']:not([data-mantine-color-scheme='light'])
+  .mantine-Modal-content.rolev-fenetre {
+  --verre2-teinte: #8b5cf6;
+}
+html[data-style='verre'][data-fenetres-verre='verre2']:not([data-mantine-color-scheme='light'])
+  .mantine-Modal-content.indv-fenetre {
+  --verre2-teinte: #14b8a6;
+}
+/* Reflet en haut : la fine barre d'accent du cadre devient un filet de lumière. */
+html[data-style='verre'][data-fenetres-verre='verre2']:not([data-mantine-color-scheme='light'])
+  :is(.mantine-Modal-content, .mantine-Drawer-content:not(.nav-tiroir))::before {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.3) 30%,
+    rgba(255, 255, 255, 0.3) 70%,
+    transparent
+  );
+}
+html[data-style='verre'][data-fenetres-verre='verre2']:not([data-mantine-color-scheme='light'])
+  :is(.mantine-Modal-content, .mantine-Drawer-content:not(.nav-tiroir))
+  > :is(.mantine-Modal-header, .mantine-Drawer-header) {
+  background: transparent;
+}
+html[data-style='verre'][data-fenetres-verre='verre2']:not([data-mantine-color-scheme='light'])
+  :is(.mantine-Modal-content, .mantine-Drawer-content:not(.nav-tiroir))
+  :is(.mantine-Modal-close, .mantine-Drawer-close) {
+  border-color: rgba(148, 170, 255, 0.25);
+  background: rgba(120, 140, 255, 0.1);
+}
+/* Aides des champs (12 px chez Mantine) : 13 px au moins, graisse 500, texte secondaire bleuté. */
+html[data-style='verre'][data-fenetres-verre='verre2']:not([data-mantine-color-scheme='light'])
+  :is(.mantine-Modal-content, .mantine-Drawer-content:not(.nav-tiroir))
+  .mantine-InputWrapper-description {
+  color: var(--verre-secondaire);
+  font-size: var(--verre-texte-min);
+  font-weight: 500;
+}
+/* Listes flottantes (choix d'une liste, menus, bulles) : bleu nuit uni, assorties aux fenêtres. */
+html[data-style='verre'][data-fenetres-verre='verre2']:not([data-mantine-color-scheme='light'])
+  :is(.mantine-Popover-dropdown, .mantine-Menu-dropdown, .mantine-Combobox-dropdown) {
+  border-color: rgba(148, 170, 255, 0.24);
+  background: linear-gradient(165deg, #121b3a, #0b1229);
+}
+html[data-style='verre'][data-fenetres-verre='verre2']:not([data-mantine-color-scheme='light'])
+  :is(.mantine-Menu-item:hover, .mantine-Combobox-option:hover, .mantine-Combobox-option[data-combobox-selected]) {
+  background: rgba(148, 170, 255, 0.14);
+}
+
+/* Pied : plaque bleutée, presque opaque (le corps défile dessous) ; même plaque pour les fenêtres à onglets. */
+html[data-style='verre'][data-fenetres-verre='verre2']:not([data-mantine-color-scheme='light'])
+  :is(.mantine-Modal-content, .mantine-Drawer-content)
+  :is(.mantine-Modal-body, .mantine-Drawer-body)
+  :is(.fenetre-actions, .mantine-Stack-root > .mantine-Group-root:last-child:has(> .mantine-Button-root)) {
+  border: 1px solid rgba(148, 170, 255, 0.22);
+  background: linear-gradient(150deg, rgba(130, 150, 255, 0.14), rgba(40, 60, 140, 0.06)), rgba(10, 16, 38, 0.94);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-style='verre'][data-fenetres-verre='verre2']:not([data-mantine-color-scheme='light'])
+  :is(.mantine-Modal-content, .mantine-Drawer-content)
+  :is(.mantine-Modal-body, .mantine-Drawer-body)
+  .fenetre-actions
+  :is(.rolev-pied__texte, .mantine-Text-root) {
+  color: var(--verre-secondaire);
+  font-size: var(--verre-texte-min);
+  font-weight: 500;
+}
+
+/* ---------------------------------------------------------------- Icônes en tuiles de verre dépoli */
+html[data-style='verre'][data-fenetres-verre='verre2']:not([data-mantine-color-scheme='light'])
+  :is(
+    .nav-neon .mantine-NavLink-section[data-position='left'],
+    .rolev-pastille,
+    .indv-pastille,
+    .fsv-initiales--grand
+  ) {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  border-radius: 32%;
+  background: linear-gradient(
+    150deg,
+    rgba(255, 255, 255, 0.2),
+    color-mix(in srgb, var(--verre2-vif) 19%, transparent) 55%,
+    rgba(255, 255, 255, 0.06)
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 0 0.875rem color-mix(in srgb, var(--verre2-vif) 50%, transparent),
+    0 0.5rem 1.25rem rgba(0, 0, 10, 0.4);
+}
+/* Reflet en haut de la tuile, sous le pictogramme (contexte d'empilement de la tuile). */
+html[data-style='verre'][data-fenetres-verre='verre2']:not([data-mantine-color-scheme='light'])
+  :is(
+    .nav-neon .mantine-NavLink-section[data-position='left'],
+    .rolev-pastille,
+    .indv-pastille,
+    .fsv-initiales--grand
+  )::before {
+  content: '';
+  position: absolute;
+  inset: 8% 11% auto;
+  z-index: -1;
+  height: 42%;
+  border-radius: 26% 26% 40% 40% / 50% 50% 40% 40%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0));
+  pointer-events: none;
+}
+/* Rubrique ouverte ou entrée active : tuile plus teintée, liseré de la couleur. */
+html[data-style='verre'][data-fenetres-verre='verre2']:not([data-mantine-color-scheme='light'])
+  .nav-neon
+  .mantine-NavLink-root:is([data-active], [data-expanded])
+  > .mantine-NavLink-section[data-position='left'] {
+  border-color: color-mix(in srgb, var(--verre2-vif) 55%, rgba(255, 255, 255, 0.5));
+  background: linear-gradient(
+    150deg,
+    rgba(255, 255, 255, 0.22),
+    color-mix(in srgb, var(--verre2-vif) 40%, transparent) 55%,
+    rgba(255, 255, 255, 0.08)
+  );
+}
+/* Pictogramme à la couleur de la rubrique (menu Verre), légère lueur ; plus d'icône blanche sur bulle pleine. */
+html[data-style='verre'][data-fenetres-verre='verre2']:not([data-mantine-color-scheme='light'])
+  .nav-neon
+  .mantine-NavLink-root
+  .nav-icone {
+  color: var(--menu-teinte, var(--menu-texte));
+  filter: drop-shadow(0 0 0.25rem color-mix(in srgb, var(--verre2-vif) 60%, transparent));
+}
+/* Pastilles d'en-tête des fiches : couleur de la fiche. */
+html[data-style='verre'][data-fenetres-verre='verre2']:not([data-mantine-color-scheme='light']) .rolev-pastille {
+  --verre2-vif: #8b5cf6;
+}
+html[data-style='verre'][data-fenetres-verre='verre2']:not([data-mantine-color-scheme='light']) .indv-pastille {
+  --verre2-vif: #14b8a6;
+}
+html[data-style='verre'][data-fenetres-verre='verre2']:not([data-mantine-color-scheme='light']) .fsv-initiales--grand {
+  --verre2-vif: var(--fsv-teinte);
+  text-shadow: 0 0 0.375rem color-mix(in srgb, var(--fsv-teinte) 60%, transparent);
+}
+html[data-style='verre'][data-fenetres-verre='verre2']:not([data-mantine-color-scheme='light'])
+  :is(.rolev-pastille, .indv-pastille)
+  > svg {
+  filter: drop-shadow(0 0 0.375rem color-mix(in srgb, var(--verre2-vif) 60%, transparent));
+}
+/* Compte et administration sur ordinateur : le bouton rond devient la tuile ; sa bulle intérieure reste nue. */
+@media (min-width: 64em) {
+  html[data-style='verre'][data-fenetres-verre='verre2']:not([data-mantine-color-scheme='light'])
+    .nav-neon
+    .nav-administration
+    .mantine-NavLink-root {
+    position: relative;
+    isolation: isolate;
+    border: 1px solid rgba(255, 255, 255, 0.26);
+    border-radius: 32%;
+    background: linear-gradient(
+      150deg,
+      rgba(255, 255, 255, 0.2),
+      color-mix(in srgb, var(--verre2-vif) 19%, transparent) 55%,
+      rgba(255, 255, 255, 0.06)
+    );
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.35),
+      0 0 0.875rem color-mix(in srgb, var(--verre2-vif) 50%, transparent),
+      0 0.5rem 1.25rem rgba(0, 0, 10, 0.4);
+  }
+  html[data-style='verre'][data-fenetres-verre='verre2']:not([data-mantine-color-scheme='light'])
+    .nav-neon
+    .nav-administration
+    .mantine-NavLink-root::before {
+    content: '';
+    position: absolute;
+    inset: 8% 11% auto;
+    z-index: -1;
+    height: 42%;
+    border-radius: 26% 26% 40% 40% / 50% 50% 40% 40%;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0));
+    pointer-events: none;
+  }
+  html[data-style='verre'][data-fenetres-verre='verre2']:not([data-mantine-color-scheme='light'])
+    .nav-neon
+    .nav-administration
+    .mantine-NavLink-root:is(:hover, [data-active]) {
+    border-color: color-mix(in srgb, var(--verre2-vif) 55%, rgba(255, 255, 255, 0.5));
+    background: linear-gradient(
+      150deg,
+      rgba(255, 255, 255, 0.22),
+      color-mix(in srgb, var(--verre2-vif) 40%, transparent) 55%,
+      rgba(255, 255, 255, 0.08)
+    );
+  }
+  html[data-style='verre'][data-fenetres-verre='verre2']:not([data-mantine-color-scheme='light'])
+    .nav-neon
+    .nav-administration
+    .mantine-NavLink-section[data-position='left'] {
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+  html[data-style='verre'][data-fenetres-verre='verre2']:not([data-mantine-color-scheme='light'])
+    .nav-neon
+    .nav-administration
+    .mantine-NavLink-section[data-position='left']::before {
+    content: none;
+  }
+}
+
+/* ---------------------------------------------------------------- Essai : replis */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  html[data-style='verre'][data-fenetres-verre='verre2']:not([data-mantine-color-scheme='light'])
+    :is(.mantine-Modal-content, .mantine-Drawer-content:not(.nav-tiroir)) {
+    --verre-surface: var(--verre-surface-opaque);
+    --verre-surface-flottante: var(--verre-surface-opaque);
+    --verre-creux-fond: #070c1d;
+    --verre-rail-fond: #070c1d;
+    --verre-ligne-fond: var(--verre-surface-opaque);
+    --verre-ligne-survol: var(--verre-surface-opaque);
+    background: linear-gradient(165deg, #121b3a 0%, #0b1229 50%, #070c1d 100%);
+  }
+}
+@media (prefers-contrast: more) {
+  html[data-style='verre'][data-fenetres-verre='verre2']:not([data-mantine-color-scheme='light'])
+    :is(.mantine-Modal-content, .mantine-Drawer-content:not(.nav-tiroir)) {
+    --verre-bord: currentColor;
+    --verre-creux-bord: currentColor;
+    --verre-gelule-bord: currentColor;
+    --verre-secondaire: var(--verre-texte);
+    --verre-secondaire-2: var(--verre-texte);
+    --verre-discret: var(--verre-texte);
+  }
+}

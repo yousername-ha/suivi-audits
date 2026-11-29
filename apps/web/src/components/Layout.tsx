@@ -51,6 +51,7 @@ import { RappelAlertesCritiques } from '../vulnerabilites/Alertes';
 import { RechercheVulnerabilites } from '../vulnerabilites/RechercheVulnerabilites';
 import { appliquerStyleFenetres } from '../fenetres';
 import { appliquerPolice } from '../police';
+import { useFenetresVerre } from '../fenetres-verre';
 import { useFondVerre } from '../fond-verre';
 
 /** Identité d'une famille pour sa teinte et son pictogramme : la même quel que soit son rang dans le menu. */
@@ -134,6 +135,8 @@ export function Layout({ children }: { children: ReactNode }) {
   const theme = useAffichage();
   const schema = useComputedColorScheme('light');
   const [fond, basculerFond] = useFondVerre();
+  // Essai des fenêtres et icônes en verre (29/11/2026) : même bascule que le fond, mêmes conditions d'affichage.
+  const [fenetres, basculerFenetres] = useFenetresVerre();
   const essaiFond = me.appearance.style === 'verre' && schema === 'dark';
   const tablette = useMediaQuery('(min-width: 36em) and (max-width: 63.99em)');
   // Style « Verre » sur ordinateur : « Compte et administration » devient une rangée de boutons ronds à icône seule
@@ -417,6 +420,30 @@ export function Layout({ children }: { children: ReactNode }) {
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
                       <path d="M12 3.5c3 3.6 5.5 6.7 5.5 10a5.5 5.5 0 01-11 0c0-3.3 2.5-6.4 5.5-10z" />
                       <path d="M9.5 14.5a2.6 2.6 0 002.5 2.4" />
+                    </svg>
+                  </ActionIcon>
+                </Tooltip>
+              )}
+              {essaiFond && (
+                <Tooltip
+                  label={
+                    fenetres === 'verre2'
+                      ? 'Fenêtres et icônes en verre (essai) · revenir au rendu actuel'
+                      : 'Essayer les fenêtres et icônes en verre'
+                  }
+                  events={{ hover: true, focus: true, touch: false }}
+                >
+                  <ActionIcon
+                    variant="default"
+                    className="theme-bascule fenetres-bascule"
+                    aria-label="Fenêtres et icônes en verre (essai)"
+                    aria-pressed={fenetres === 'verre2'}
+                    onClick={basculerFenetres}
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                      <rect x="4" y="4" width="16" height="16" rx="5" />
+                      <path d="M7.5 9.5c.4-1.3 1.4-2.1 2.8-2.3" />
+                      <path d="M4 12.5h16" />
                     </svg>
                   </ActionIcon>
                 </Tooltip>

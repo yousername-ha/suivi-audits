@@ -14,6 +14,12 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ### Ajouté
 
+- **Essai « Fenêtres et icônes en verre »** (refonte Verre, demande du RSSI du 29/11/2026) : en style « Verre » et en
+  mode sombre, un deuxième bouton de l'en-tête, à côté de la goutte du fond bleu nuit, bascule toute la plateforme entre le
+  rendu actuel et un rendu d'essai : fenêtres sur fond bleu nuit à halos colorés (blocs, champs, pied et listes flottantes
+  teintés de bleu, plus de gris), icônes du menu, de « Compte et administration » et des en-têtes de fiche en tuiles de
+  verre dépoli avec halo. Choix gardé dans le navigateur, pour comparer ; désactivé par défaut, rendu inchangé ; aucun
+  réglage de l'instance. (session « Projet audit_suivi Coeur »)
 - **Essai du fond bleu nuit** (refonte Verre, demande du RSSI du 27/11/2026) : en style « Verre » et en mode sombre, un
   bouton de l'en-tête (goutte, à côté du thème) bascule toute la plateforme entre le fond actuel et un fond bleu nuit
   (halos bleus, verre teinté de bleu). Choix gardé dans le navigateur, pour comparer ; aucun réglage de l'instance.
