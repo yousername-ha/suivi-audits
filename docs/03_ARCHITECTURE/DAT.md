@@ -406,3 +406,12 @@ Installation/exploitation : [déploiement](DEPLOIEMENT.md),
 [maintenance](EXPLOITATION_MAINTENANCE.md), [guide rejoué en CI](../INSTALLATION.md).
 L’audit n’a ni déployé ni restauré ; charge, HA, RPO/RTO réels et reprise après
 perte matérielle sont NON VÉRIFIÉS.
+
+## Licence et réversibilité des constructions
+
+Adoption AGPL-3.0-only préparée sur la branche Codex dédiée :
+[rapport et limites](../licences/RAPPORT-AGPL.md). Les constructions embarquent
+une archive des sources du répertoire compilé, le lockfile, les scripts et les
+notices ; l’interface expose un lien indépendant des rôles. Aucun registre
+métier ni schéma de données n’est changé. La publication demeure bloquée par
+les réserves de redistribution non résolues, distinctes des contrôles techniques.

@@ -51,6 +51,7 @@ import { RappelAlertesCritiques } from '../vulnerabilites/Alertes';
 import { RechercheVulnerabilites } from '../vulnerabilites/RechercheVulnerabilites';
 import { appliquerStyleFenetres } from '../fenetres';
 import { appliquerPolice } from '../police';
+import { Licence } from './Licence';
 
 /** Identité d'une famille pour sa teinte et son pictogramme : la même quel que soit son rang dans le menu. */
 const IDENTITE_FAMILLE: Record<FamilleId, IdentiteMenu> = {
@@ -422,6 +423,7 @@ export function Layout({ children }: { children: ReactNode }) {
             localiser(loc.pathname)?.destination.id === 'vulnerabilites' &&
             loc.pathname !== '/vulnerabilites/vue' && <RappelAlertesCritiques />}
           {children}
+          <Licence />
         </main>
       </div>
       {/* Hors de l’Outlet : l’instance et ses brouillons survivent aux changements de rubrique. */}

@@ -1,0 +1,2058 @@
+{
+  "reviewedAt": "2026-11-29",
+  "scope": "Fichiers binaires/graphiques suivis au commit de base ; noms et empreintes, sans déduction de droits depuis le seul format.",
+  "resources": [
+    {
+      "path": "apps/web/public/favicon.svg",
+      "sha256": "ee5710283e574a1c52eca3c3c1075262ec109d3e5e0ea7a5063f0717bb4bd480",
+      "bytes": 412,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "apps/web/src/assets/parcours-gondor.webp",
+      "sha256": "7c831572991405adff324016fbdc869705b2cc3a2f101be67a80bf6cc1d816d1",
+      "bytes": 276420,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "captures-archive/01-gestion-de-l-audit--pronostic.png",
+      "sha256": "daba1ccf0a614594666f506d59d7c75acb082caffc6f1733934d56b6e7d389c5",
+      "bytes": 2122266,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "captures-archive/02-gestion-de-l-audit--deroule.png",
+      "sha256": "0f7108c71480dab656e236251f91c8e41479305fe10968968e2d71f77a7c55d1",
+      "bytes": 178469,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "captures-archive/03-gestion-de-l-audit--planning.png",
+      "sha256": "031cb4585e3b2a889e9a6c47b529bc9ed7d3fbe7ebb001523c7e9e6c864f2193",
+      "bytes": 153775,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "captures-archive/04-gestion-de-l-audit--participants.png",
+      "sha256": "e30b27b986952e28bb0ebc689c812f836185ade6926f8dbd5bd15cb33ce5ad0f",
+      "bytes": 161664,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "captures-archive/05-gestion-de-l-audit--couverture-du-cycle.png",
+      "sha256": "5ab3573a4f792d8111c2c4dbf5dda1b943788029bf94fc390e28a6b638e4e3ac",
+      "bytes": 207961,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "captures-archive/06-conformite--clauses-iso-27001.png",
+      "sha256": "43c3db78daf41f8c7de0484196327221e0cb90b8ba0acce12cb3be5813f73d02",
+      "bytes": 177880,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "captures-archive/07-conformite--annexe-a-dda.png",
+      "sha256": "f436f1ab6ddd7bc25a612f531914ecce964d7c8ce40474627e4e7aaedd2b725c",
+      "bytes": 162369,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "captures-archive/08-conformite--hds-dda.png",
+      "sha256": "68a99a25aa70df473ce9f7c539e4db06c55babf33aff21789cdf387e50f588ce",
+      "bytes": 179973,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "captures-archive/09-conformite--recyf-et-autres-referentiels.png",
+      "sha256": "8b7d6d6220b38a0a381e0cda9ae81cd160e355b52cc6cb3d7004e34f0aa9f6cc",
+      "bytes": 217062,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "captures-archive/10-fournisseurs--fournisseurs-et-applications.png",
+      "sha256": "a1b5de600fff2efe330e32bdd5a1e9b72eaeb60dc7179a8a425fa2fc9d623594",
+      "bytes": 111488,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "captures-archive/11-fournisseurs--revues-des-acces.png",
+      "sha256": "7be8295c4a6a358f417dee0e8e21ce82b310081749b0733065f572e41ef7b58d",
+      "bytes": 96646,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "captures-archive/12-fournisseurs--evaluations-securite.png",
+      "sha256": "1a92e7b30aaa8fe86ed1d8db6bac38be1b7f0ddae5d005b65e2edd4ffc07f9e8",
+      "bytes": 116079,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "captures-archive/13-plans--calendrier.png",
+      "sha256": "08161c0f5ccbc4521df26b1c2abdef966b554f2c4acf8eb533a3d70661463509",
+      "bytes": 108904,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "captures-archive/14-plans--planning-annuel.png",
+      "sha256": "33cd02189f45e178c363aeee27c4e86de092d4db20d813f93f2ae47ae1264ea1",
+      "bytes": 122874,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "captures-archive/15-plans--formation.png",
+      "sha256": "553cacb3ec3b69e31887238b86d762ef56535554aa41f67ecdb1f2aeceb3ab63",
+      "bytes": 94164,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "captures-archive/16-plans--sensibilisation.png",
+      "sha256": "8976549eccd8a921674add85e4494095345f9965656395ce00670894f44e2a9a",
+      "bytes": 100689,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "captures-archive/17-gap-et-ia--applications-a-integrer.png",
+      "sha256": "49af1b0e18f4c98dfeb1781c38fe54650ba3750fdf8afdf965bb942c3c118e6c",
+      "bytes": 97785,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "captures-archive/18-gap-et-ia--usages-de-l-ia.png",
+      "sha256": "f104daaf8cf661bb5d4ec12bb776db43657d0c476365aa095f41efd535137330",
+      "bytes": 87374,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "captures-archive/19-autres-modules--gestion-crrc.png",
+      "sha256": "723cf522833f78244eff7219415ac856768bc871d9c9677ee6f8f43f242cc0c2",
+      "bytes": 190662,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "captures-archive/20-autres-modules--investissements.png",
+      "sha256": "dc16d735ab5739aeb9cecf4b33e1272aca22c045a2479e0b453a3747153d6f4d",
+      "bytes": 122390,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "captures-archive/21-autres-modules--incidents.png",
+      "sha256": "8df1d4579286fcf35f917ee2dbccb68c9d98f623ccf1c0b8207824519683dca4",
+      "bytes": 96532,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "captures-archive/22-autres-modules--cellule-de-crise.png",
+      "sha256": "93ec6542e5bd4891fdfe48bd984b877e6462666279427446c0f62c14eab7fa32",
+      "bytes": 103602,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "captures-archive/23-autres-modules--rapports-et-exports.png",
+      "sha256": "5c7a8be7768ff4b9cea72e12b8f32747105737728eb86215c71d896689634e4b",
+      "bytes": 178789,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "captures-archive/24-pilotage--pilotage-processus-objectifs-indicateurs.png",
+      "sha256": "c332c826471f35f62848b3b6f57f8c18c6d91ef9ccb8f0f55339396b15c572e0",
+      "bytes": 85062,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "captures-jdt/01-menu-pastilles.png",
+      "sha256": "9f53377ae791052185fc583d620faa4a250aac92f3e76783f13862096d43d1a4",
+      "bytes": 241412,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "captures-jdt/02-processus.png",
+      "sha256": "e06639f483456e575ebb5da28ddd7aa4a878d05734e7a5af1e43724d274cf154",
+      "bytes": 275730,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "captures-jdt/03-par-objectif.png",
+      "sha256": "214a8d599be383a481a4021484c33d2d606e9b50dcc551033f1fde581f87dc93",
+      "bytes": 191775,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "captures-jdt/04-vue-compacte.png",
+      "sha256": "fc7d948034d65553e8ecfa20bc1494501d54999205cd978a808fe2284a3329af",
+      "bytes": 155792,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "captures-jdt/05-boites.png",
+      "sha256": "c856e17c99f59b3ee61ee0185d1b2591aca4665cb04205c187ee26cc921f2265",
+      "bytes": 197218,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "captures-jdt/06-fiche-indicateur.png",
+      "sha256": "6cff62298043f0990877eec46888f57932074af1f812485558486de5ba82f576",
+      "bytes": 208588,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "captures-jdt/07-fournisseurs.png",
+      "sha256": "e5087daf469429f126ee0e1fa376b9dc08c8461d5f9fd399b3ab2fa8abdae377",
+      "bytes": 173884,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "captures-jdt/08-fiche-fournisseur.png",
+      "sha256": "317960e20d314c77261f85c62386077605ab0f9e6765e9b04e99f8e21021bd05",
+      "bytes": 196951,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "captures-jdt/09-pestel.png",
+      "sha256": "b4df6a5cc20697fd5823c6c37de1c682d68a35adcdbb05fb31a4581516a6ab91",
+      "bytes": 158176,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "captures-jdt/10-parties-interessees.png",
+      "sha256": "6a3f4156a1d3f33c379a4b0ff3341d82f8764f5ff62f58b8669ca5260aa63632",
+      "bytes": 113631,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "captures-jdt/11-opportunites.png",
+      "sha256": "39731581e2a6ffeabb6e35a4e46bfa6f8d62a1b83aae204bfe4eaa117ab2ee7e",
+      "bytes": 103948,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "captures-jdt/12-series-proposees.png",
+      "sha256": "625758909febbecbbd8d38fa32d8a43bd85a2c4e6d62b29d66600747b3959ac4",
+      "bytes": 213034,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "captures-jdt/13-revue-entrees.png",
+      "sha256": "a102fe0ce85d631c4a4b0952c11acccd19196788325249217ca7282865442d30",
+      "bytes": 167733,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "captures-jdt/14-carte-des-risques.png",
+      "sha256": "3b6bc744bcafb7a40898ae04e6f9330534ebfe4180104d0a7bbb9117bc85dc09",
+      "bytes": 140314,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "captures-jdt/15-cartographie-sante.png",
+      "sha256": "685d68a4c21f3d9584734fb4fb3232a7a2928211cc3d3d55c46db4550b0eb169",
+      "bytes": 185827,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "captures-jdt/16-bibliotheque.png",
+      "sha256": "38daa1d6992e58b02bd22bfd2208e9e9d01065f0a092a45fd140a37b566cf141",
+      "bytes": 131620,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "captures-jdt/17-tableau-de-bord.png",
+      "sha256": "db44a8d0083c217a5a213ea3fd612a775a315d04c51b23f3a7d210d0c82319fa",
+      "bytes": 322934,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/05_RECETTE/rssi-virtuel/captures-2026-11-12/g01-bouton-bleu-revues.png",
+      "sha256": "f2d5b53fead28a1f2f952dc65e0b34eeae73737c34e35e4f86e20290104f9570",
+      "bytes": 92354,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/05_RECETTE/rssi-virtuel/captures-2026-11-12/g01-bouton-vert-reference.png",
+      "sha256": "93a71e8b6bf8e1e390edb246347def22a454983b1c038299f12897ceb029d87e",
+      "bytes": 2735,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/05_RECETTE/rssi-virtuel/captures-2026-11-12/g02-kpi-amelioration.png",
+      "sha256": "ecf258e454c97e6c84502c4e2970c2071138e81d0c77c3eef6aa1df3d0043374",
+      "bytes": 8524,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/05_RECETTE/rssi-virtuel/captures-2026-11-12/g02-kpi-dda.png",
+      "sha256": "074bdc321fbe95aa97b6cff86cc64448b0681ce2b411f273d8a91da1cb7091c2",
+      "bytes": 4305,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/05_RECETTE/rssi-virtuel/captures-2026-11-12/g02-kpi-fournisseurs.png",
+      "sha256": "fab43673c9f74d86593cd6be0122a1b60d05e470576794c6666123214e39d9cc",
+      "bytes": 3332,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/05_RECETTE/rssi-virtuel/captures-2026-11-12/g02-kpi-synthese.png",
+      "sha256": "4eccdf247aea4a562f9a489e5997c2c534f663a5a604dbb0d90fdbf1ab7488fb",
+      "bytes": 6055,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/05_RECETTE/rssi-virtuel/captures-2026-11-12/g03-vide-fournisseurs.png",
+      "sha256": "bcdd1da464dec35edfa1cd124429232f97223ef8e9cdbc7d1aa53ea925ef894f",
+      "bytes": 5803,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/05_RECETTE/rssi-virtuel/captures-2026-11-12/g03-vide-plan-actions.png",
+      "sha256": "c5e082c33c1b8875ed84a57c3855f5cdfd5ee5bdeae0774bd7d8f31649382668",
+      "bytes": 3581,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/05_RECETTE/rssi-virtuel/captures-2026-11-12/g03-vide-revues.png",
+      "sha256": "5e51e8f0abe39bec310905343fa6d4f869fa064a5bdd451a4058123be7832653",
+      "bytes": 66889,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/05_RECETTE/rssi-virtuel/captures-2026-11-12/g03-vide-risques.png",
+      "sha256": "aa704414c5b65161df045917287ae161def99a63be2c29c878061d5ec90066f2",
+      "bytes": 4273,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/05_RECETTE/rssi-virtuel/captures-2026-11-12/g04-perimetres.png",
+      "sha256": "15ce3f1b90d432684debbaca2cf4080519c60ea7774d3f306dd34cb7289226ed",
+      "bytes": 22242,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/05_RECETTE/rssi-virtuel/captures-2026-11-12/g05-recurrence-libelles.png",
+      "sha256": "b4edc1e68ee7ec6cd6825031bc3d7593ad03666e2ce1140637ad92d136a2b330",
+      "bytes": 14998,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/05_RECETTE/rssi-virtuel/captures-2026-11-12/g06-boutons-ligne.png",
+      "sha256": "6fe941d800bdd8f67bec7c8da81094db16d52b4d1d796e03342cc3a4517a82b0",
+      "bytes": 33917,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/05_RECETTE/rssi-virtuel/captures-2026-11-12/g06-dda-tableau.png",
+      "sha256": "7f9a85acaba9080e41f13c2bf853afbe77fc6cece4071bfef98a1a140962e6dd",
+      "bytes": 9402,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/05_RECETTE/rssi-virtuel/captures-2026-11-12/g07-parcours-arbre.png",
+      "sha256": "165c92a713a763825e0b4d7eb138bdbb2ebf2d446aaf113cd3fcca71eb0a949a",
+      "bytes": 97898,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/05_RECETTE/rssi-virtuel/captures-2026-11-12/g08-tableau-de-bord-grille.png",
+      "sha256": "747e23d15a0781f0456ce08f535293550e4f9ce97fcc28b4e405b7d04cfb3d87",
+      "bytes": 140780,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/05_RECETTE/rssi-virtuel/captures-2026-11-12/g09-anneau-synthese.png",
+      "sha256": "ca2cd92b88e523ec31c8ffd61f4bbd50fc8d83da61957598e8aa28703b64aaf7",
+      "bytes": 22647,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/05_RECETTE/rssi-virtuel/captures-2026-11-12/g09-anneau-tableau-de-bord.png",
+      "sha256": "71224917411adf92e9201395ae402c935ac5ba7a35cc45418ddde39f82f0344b",
+      "bytes": 46815,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/05_RECETTE/rssi-virtuel/captures-2026-11-12/g10-graphique-synthese.png",
+      "sha256": "e98ed4b15679833405d154105c9a60ab0e32aece7fc9ec54dd054825756ab62b",
+      "bytes": 6454,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/05_RECETTE/rssi-virtuel/captures-2026-11-12/g11-mobile-dda.png",
+      "sha256": "a37555425cdfd9cd3d24593a7d897512747ac42be79fececc96b53720eb41739",
+      "bytes": 15303,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/05_RECETTE/rssi-virtuel/captures-2026-11-12/g11-mobile-debordement.png",
+      "sha256": "1a89f4bcf0ead24c7ecb193f581cfa82a6b415cb43cc4088b31f491a2197cde6",
+      "bytes": 12639,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/05_RECETTE/rssi-virtuel/captures-2026-11-12/g12-pastille-plan-actions.png",
+      "sha256": "29747c175c2bfdd2ab0c7b91017059b1f5f31154024d4a7748e599fe6edaf781",
+      "bytes": 17189,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/05_RECETTE/rssi-virtuel/captures-2026-11-12/g13-revue-indicateurs.png",
+      "sha256": "ccd7704d5c8237e15814ce42c34fe8c1ae0fcac0ef2437756099b3f048b8c0a2",
+      "bytes": 97871,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/05_RECETTE/rssi-virtuel/captures-2026-11-12/g14-menu-deux-lignes.png",
+      "sha256": "fce4ac653b5ee61f912e6b9c131aebbdc0bca839a542776dce846a5c9c2d3191",
+      "bytes": 2176,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/05_RECETTE/rssi-virtuel/captures-2026-11-12/g15-bande-barre-laterale.png",
+      "sha256": "020f1e69b2d6616a2a4d640c38177e45c5033d4a934d7017fe7a06a30975e2fc",
+      "bytes": 5433,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/05_RECETTE/rssi-virtuel/captures-2026-11-12/g15-taches-recurrentes.png",
+      "sha256": "84e23c8a3175196edd09d04d9080829270676bf9d0d307b49a6fc01da76cb9ed",
+      "bytes": 17792,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/05_RECETTE/rssi-virtuel/captures-2026-11-12/g21-prochain-audit.png",
+      "sha256": "d05cce24ce0420697334d019493f1d0bf926de910ea26847fd1fc54a7e27a29f",
+      "bytes": 27579,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/05_RECETTE/rssi-virtuel/captures-2026-11-12/rssi-23-processus-sous-perimetre.png",
+      "sha256": "ea7c8acd8ae3232c41ac62f9af4f10921fbf1c95f75c26c76601ebb3c933f682",
+      "bytes": 18995,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/archive/ancienne-interface/captures/01-gestion-de-l-audit--pronostic.jpg",
+      "sha256": "e4fbeb3594ed27bd568d25690a77c3e12635da97bc1e076c528753cf4032f0b9",
+      "bytes": 876136,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/archive/ancienne-interface/captures/02-gestion-de-l-audit--deroule.png",
+      "sha256": "0f7108c71480dab656e236251f91c8e41479305fe10968968e2d71f77a7c55d1",
+      "bytes": 178469,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/archive/ancienne-interface/captures/03-gestion-de-l-audit--planning.png",
+      "sha256": "031cb4585e3b2a889e9a6c47b529bc9ed7d3fbe7ebb001523c7e9e6c864f2193",
+      "bytes": 153775,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/archive/ancienne-interface/captures/04-gestion-de-l-audit--participants.png",
+      "sha256": "e30b27b986952e28bb0ebc689c812f836185ade6926f8dbd5bd15cb33ce5ad0f",
+      "bytes": 161664,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/archive/ancienne-interface/captures/05-gestion-de-l-audit--couverture-du-cycle.png",
+      "sha256": "5ab3573a4f792d8111c2c4dbf5dda1b943788029bf94fc390e28a6b638e4e3ac",
+      "bytes": 207961,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/archive/ancienne-interface/captures/06-conformite--clauses-iso-27001.png",
+      "sha256": "43c3db78daf41f8c7de0484196327221e0cb90b8ba0acce12cb3be5813f73d02",
+      "bytes": 177880,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/archive/ancienne-interface/captures/07-conformite--annexe-a-dda.png",
+      "sha256": "f436f1ab6ddd7bc25a612f531914ecce964d7c8ce40474627e4e7aaedd2b725c",
+      "bytes": 162369,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/archive/ancienne-interface/captures/08-conformite--hds-dda.png",
+      "sha256": "68a99a25aa70df473ce9f7c539e4db06c55babf33aff21789cdf387e50f588ce",
+      "bytes": 179973,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/archive/ancienne-interface/captures/09-conformite--recyf-et-autres-referentiels.png",
+      "sha256": "8b7d6d6220b38a0a381e0cda9ae81cd160e355b52cc6cb3d7004e34f0aa9f6cc",
+      "bytes": 217062,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/archive/ancienne-interface/captures/10-fournisseurs--fournisseurs-et-applications.png",
+      "sha256": "a1b5de600fff2efe330e32bdd5a1e9b72eaeb60dc7179a8a425fa2fc9d623594",
+      "bytes": 111488,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/archive/ancienne-interface/captures/11-fournisseurs--revues-des-acces.png",
+      "sha256": "7be8295c4a6a358f417dee0e8e21ce82b310081749b0733065f572e41ef7b58d",
+      "bytes": 96646,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/archive/ancienne-interface/captures/12-fournisseurs--evaluations-securite.png",
+      "sha256": "1a92e7b30aaa8fe86ed1d8db6bac38be1b7f0ddae5d005b65e2edd4ffc07f9e8",
+      "bytes": 116079,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/archive/ancienne-interface/captures/13-plans--calendrier.png",
+      "sha256": "08161c0f5ccbc4521df26b1c2abdef966b554f2c4acf8eb533a3d70661463509",
+      "bytes": 108904,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/archive/ancienne-interface/captures/14-plans--planning-annuel.png",
+      "sha256": "33cd02189f45e178c363aeee27c4e86de092d4db20d813f93f2ae47ae1264ea1",
+      "bytes": 122874,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/archive/ancienne-interface/captures/15-plans--formation.png",
+      "sha256": "553cacb3ec3b69e31887238b86d762ef56535554aa41f67ecdb1f2aeceb3ab63",
+      "bytes": 94164,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/archive/ancienne-interface/captures/16-plans--sensibilisation.png",
+      "sha256": "8976549eccd8a921674add85e4494095345f9965656395ce00670894f44e2a9a",
+      "bytes": 100689,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/archive/ancienne-interface/captures/17-gap-et-ia--applications-a-integrer.png",
+      "sha256": "49af1b0e18f4c98dfeb1781c38fe54650ba3750fdf8afdf965bb942c3c118e6c",
+      "bytes": 97785,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/archive/ancienne-interface/captures/18-gap-et-ia--usages-de-l-ia.png",
+      "sha256": "f104daaf8cf661bb5d4ec12bb776db43657d0c476365aa095f41efd535137330",
+      "bytes": 87374,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/archive/ancienne-interface/captures/19-autres-modules--gestion-crrc.png",
+      "sha256": "723cf522833f78244eff7219415ac856768bc871d9c9677ee6f8f43f242cc0c2",
+      "bytes": 190662,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/archive/ancienne-interface/captures/20-autres-modules--investissements.png",
+      "sha256": "dc16d735ab5739aeb9cecf4b33e1272aca22c045a2479e0b453a3747153d6f4d",
+      "bytes": 122390,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/archive/ancienne-interface/captures/21-autres-modules--incidents.png",
+      "sha256": "8df1d4579286fcf35f917ee2dbccb68c9d98f623ccf1c0b8207824519683dca4",
+      "bytes": 96532,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/archive/ancienne-interface/captures/22-autres-modules--cellule-de-crise.png",
+      "sha256": "93ec6542e5bd4891fdfe48bd984b877e6462666279427446c0f62c14eab7fa32",
+      "bytes": 103602,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/archive/ancienne-interface/captures/23-autres-modules--rapports-et-exports.png",
+      "sha256": "5c7a8be7768ff4b9cea72e12b8f32747105737728eb86215c71d896689634e4b",
+      "bytes": 178789,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/archive/ancienne-interface/captures/24-pilotage--pilotage-processus-objectifs-indicateurs.png",
+      "sha256": "c332c826471f35f62848b3b6f57f8c18c6d91ef9ccb8f0f55339396b15c572e0",
+      "bytes": 85062,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/archive/ancienne-interface/jeu-de-test/01-menu-pastilles.png",
+      "sha256": "9f53377ae791052185fc583d620faa4a250aac92f3e76783f13862096d43d1a4",
+      "bytes": 241412,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/archive/ancienne-interface/jeu-de-test/02-processus.png",
+      "sha256": "e06639f483456e575ebb5da28ddd7aa4a878d05734e7a5af1e43724d274cf154",
+      "bytes": 275730,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/archive/ancienne-interface/jeu-de-test/03-par-objectif.png",
+      "sha256": "214a8d599be383a481a4021484c33d2d606e9b50dcc551033f1fde581f87dc93",
+      "bytes": 191775,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/archive/ancienne-interface/jeu-de-test/04-vue-compacte.png",
+      "sha256": "fc7d948034d65553e8ecfa20bc1494501d54999205cd978a808fe2284a3329af",
+      "bytes": 155792,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/archive/ancienne-interface/jeu-de-test/05-boites.png",
+      "sha256": "c856e17c99f59b3ee61ee0185d1b2591aca4665cb04205c187ee26cc921f2265",
+      "bytes": 197218,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/archive/ancienne-interface/jeu-de-test/06-fiche-indicateur.png",
+      "sha256": "6cff62298043f0990877eec46888f57932074af1f812485558486de5ba82f576",
+      "bytes": 208588,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/archive/ancienne-interface/jeu-de-test/07-fournisseurs.png",
+      "sha256": "e5087daf469429f126ee0e1fa376b9dc08c8461d5f9fd399b3ab2fa8abdae377",
+      "bytes": 173884,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/archive/ancienne-interface/jeu-de-test/08-fiche-fournisseur.png",
+      "sha256": "317960e20d314c77261f85c62386077605ab0f9e6765e9b04e99f8e21021bd05",
+      "bytes": 196951,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/archive/ancienne-interface/jeu-de-test/09-pestel.png",
+      "sha256": "b4df6a5cc20697fd5823c6c37de1c682d68a35adcdbb05fb31a4581516a6ab91",
+      "bytes": 158176,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/archive/ancienne-interface/jeu-de-test/10-parties-interessees.png",
+      "sha256": "6a3f4156a1d3f33c379a4b0ff3341d82f8764f5ff62f58b8669ca5260aa63632",
+      "bytes": 113631,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/archive/ancienne-interface/jeu-de-test/11-opportunites.png",
+      "sha256": "39731581e2a6ffeabb6e35a4e46bfa6f8d62a1b83aae204bfe4eaa117ab2ee7e",
+      "bytes": 103948,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/archive/ancienne-interface/jeu-de-test/12-series-proposees.png",
+      "sha256": "625758909febbecbbd8d38fa32d8a43bd85a2c4e6d62b29d66600747b3959ac4",
+      "bytes": 213034,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/archive/ancienne-interface/jeu-de-test/13-revue-entrees.png",
+      "sha256": "a102fe0ce85d631c4a4b0952c11acccd19196788325249217ca7282865442d30",
+      "bytes": 167733,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/archive/ancienne-interface/jeu-de-test/14-carte-des-risques.png",
+      "sha256": "3b6bc744bcafb7a40898ae04e6f9330534ebfe4180104d0a7bbb9117bc85dc09",
+      "bytes": 140314,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/archive/ancienne-interface/jeu-de-test/15-cartographie-sante.png",
+      "sha256": "685d68a4c21f3d9584734fb4fb3232a7a2928211cc3d3d55c46db4550b0eb169",
+      "bytes": 185827,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/archive/ancienne-interface/jeu-de-test/16-bibliotheque.png",
+      "sha256": "38daa1d6992e58b02bd22bfd2208e9e9d01065f0a092a45fd140a37b566cf141",
+      "bytes": 131620,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/archive/ancienne-interface/jeu-de-test/17-tableau-de-bord.png",
+      "sha256": "db44a8d0083c217a5a213ea3fd612a775a315d04c51b23f3a7d210d0c82319fa",
+      "bytes": 322934,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/cartographie/maquette/images/01_reference_vue_contexte_preferee.jpeg",
+      "sha256": "e49a9a881268458b3c2654b245b6c126afcb09350377ce1b2104a9a6fb25f45d",
+      "bytes": 376106,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/cartographie/maquette/images/02_vue_contexte_avec_bascule.png",
+      "sha256": "972fb00c22a206d1e811ae9fef41cf3a3863e8a5c72b940c933c1da4d7b5c4eb",
+      "bytes": 1631626,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/cartographie/maquette/images/03_vue_processus_generique.png",
+      "sha256": "96a081020330e752fbe24e88cfbfda706c539c49665c4e7dd072843e2fbfbd5f",
+      "bytes": 1648291,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/cartographie/reference-beta-legacy/captures/demo_1_wizard.png",
+      "sha256": "21b7cd6fe1ffeae3a030181c34f022d40ab479bc4e2fe65eea9dcfba58dfee58",
+      "bytes": 212462,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/cartographie/reference-beta-legacy/captures/demo_2_contexte.png",
+      "sha256": "df468321559d7f0e0f694a4cb44167e78f499fd926cd550af6b8e4eaba542068",
+      "bytes": 262020,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/cartographie/reference-beta-legacy/captures/demo_3_insp.png",
+      "sha256": "468011b26f12a5d648c955547cf1e97f02aad77a2f6a5336c21117432139b547",
+      "bytes": 304336,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/cartographie/reference-beta-legacy/captures/demo_4_processus.png",
+      "sha256": "449a0da2a31248bce71cf1f59c9248b63cdae5cb5663c3992c973e0f782ea273",
+      "bytes": 222058,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/cartographie/reference-beta-legacy/captures/demo_5_proc_insp.png",
+      "sha256": "3b3ca57d553c01c0f58b27d6c559869b2e3a58e658c3e1196aebfe474deb52a9",
+      "bytes": 268769,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/cartographie/reference-beta-legacy/captures/demo_edit.png",
+      "sha256": "e3ce1b25b3c0426ed27eaf4393280e872fa053de83dbba2634c1d73f2699edef",
+      "bytes": 234722,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/cartographie/reference-beta-legacy/captures/demo_mob_l.png",
+      "sha256": "28e5adc957858c58056377f8d6099b9049adbff876d8fc2229eb583021d9c6f3",
+      "bytes": 216735,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/cartographie/reference-beta-legacy/captures/demo_mob_m.png",
+      "sha256": "7074a536318ba8226107b939838be6e65b3d7c1815254a338b93a21bb461c760",
+      "bytes": 148869,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/cartographie/reference-beta-legacy/captures/demo_ro.png",
+      "sha256": "20d0204a295397af04b6afdd12ac840eb54bd9f549cda3228647d852fd499d80",
+      "bytes": 171486,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/cartographie/reference-beta-legacy/captures/export_pdf_processus.png",
+      "sha256": "62767300b8b041ed2f9d2c7d331978534e42a007ac7e41a042cc3c633e42475b",
+      "bytes": 177840,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/densite-2026-11-21/captures/apres-fournisseurs-clair-normal-1920.png",
+      "sha256": "381439b0feb02c970ce5b1d25b033131ffc2376049443bf40c251ec20f15e88e",
+      "bytes": 584706,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/densite-2026-11-21/captures/apres-fournisseurs-sombre-normal-1920.png",
+      "sha256": "042d495f711cefc9b2716ea36410265b6d31c635e9e63ca8d6561dd54143231d",
+      "bytes": 585089,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/densite-2026-11-21/captures/apres-planning-clair-normal-1920.png",
+      "sha256": "5ab20eac32b0fb72ed125a26a7926cabb3691ea993d5e2080c69500fead82ce2",
+      "bytes": 250224,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/densite-2026-11-21/captures/apres-planning-sombre-normal-4k.png",
+      "sha256": "acb00d033169fe6ceacf5b287b674a71bc23b2753db141a5f2ddbc2ef80e77dc",
+      "bytes": 351645,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/densite-2026-11-21/captures/apres-risques-clair-compact-1440.png",
+      "sha256": "8cf71bd2d53db82551c38d5cf777647114d8fc0b4d3681e1b472c40e1bec8a1c",
+      "bytes": 262296,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/densite-2026-11-21/captures/apres-risques-clair-normal-1440.png",
+      "sha256": "0237205072f096844c3f69f54fbd1a98b11c5f52d76be2bbe1996a201d4d1f42",
+      "bytes": 266483,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/densite-2026-11-21/captures/apres-risques-sombre-normal-1440.png",
+      "sha256": "a74489cab35e2af0111f23eb99bf894e6851687ef2462f49ca6363e4153ad6d3",
+      "bytes": 270827,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/densite-2026-11-21/captures/apres-vulnerabilites-sombre-normal-4k.png",
+      "sha256": "7439c2ade472f839039fc1ba33da37727a67d4bc88352c5007cce80a70f190c6",
+      "bytes": 1364108,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/densite-2026-11-21/captures/avant-risques-clair-compact-1440.png",
+      "sha256": "8839b5bc7ff439a91f100ad13d32115e458f2a387934e96cd0dffa54fb02c478",
+      "bytes": 281395,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/harmonisation-plateforme-2026-11-21/captures/audit-filtres-sombre-1920.png",
+      "sha256": "b7803a041aa8bb32b8dadad51ee9adb0d1df749dbc7c19cab34b96fa963fc25a",
+      "bytes": 229506,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/harmonisation-plateforme-2026-11-21/captures/failles-filtres-clair-1440.png",
+      "sha256": "0f3890d65d379b1c7b11fc2ea514f8aa05e7ea2d5b30491e23d673cd4f300f1f",
+      "bytes": 265033,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/harmonisation-plateforme-2026-11-21/captures/fournisseur-fiche-sombre-1920.png",
+      "sha256": "738248d4262ef4edd034872b550c5456b59cc2e566564be08dea0f3919040d44",
+      "bytes": 416181,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/harmonisation-plateforme-2026-11-21/captures/fournisseurs-clair-1920.png",
+      "sha256": "a6b3b4f3331ea90efe86f5b28beafa9eef33d0ac325845fa440ff96f96149243",
+      "bytes": 586456,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/harmonisation-plateforme-2026-11-21/captures/fournisseurs-sombre-1920.png",
+      "sha256": "180e6ff4cf8b4fc7692030e10a160ca9092cc3006358031978a4806e4573e6d3",
+      "bytes": 586982,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/harmonisation-plateforme-2026-11-21/captures/planning-sombre-4k.png",
+      "sha256": "a1ff4cb30a7e59cb36272c133cfd763d541d4b0714fb99f0c5539a16c85233d4",
+      "bytes": 349980,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/harmonisation-plateforme-2026-11-21/captures/produit-creation-clair-1920.png",
+      "sha256": "ef5c83d370625f8ca93e1f4f78a6bf3f513be3bd808855b55f52b204659799da",
+      "bytes": 308798,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/harmonisation-plateforme-2026-11-21/captures/risque-fiche-sombre-1920.png",
+      "sha256": "6e8cb5d3e8683e62dece99ba3d59fbc49a3f5851453a9340c4201ec42884aa5d",
+      "bytes": 310952,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/harmonisation-plateforme-2026-11-21/captures/risques-clair-1440.png",
+      "sha256": "8f6f74a7cee61f39983bdd430bbcaa26394868367116ae5ec36c7b85291539ad",
+      "bytes": 271310,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/harmonisation-plateforme-2026-11-21/captures/risques-compact-1280.png",
+      "sha256": "989066666d0c42ffa1d017373023302f5660eb6f7b2e6e89235fa88e1a57db50",
+      "bytes": 248528,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/implementation-interface-2026-11-21/captures/fournisseur-sombre-1920.png",
+      "sha256": "749f07de38dea28f2360ec96ac56c51ef54ff5ebcef9e818196faa9afeb3a8fc",
+      "bytes": 434249,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/implementation-interface-2026-11-21/captures/produit-clair-1920.png",
+      "sha256": "b4778e512b85438d40e1233de53fe64521ec25caa7362d8c0837c939ed3d46cf",
+      "bytes": 344866,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/implementation-interface-2026-11-21/captures/responsable-choix-long-1920.png",
+      "sha256": "eec63b8caefc85a8012919f475c1fc889524474e8e4fd90db7d099f318cf30aa",
+      "bytes": 335601,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/implementation-interface-2026-11-21/captures/risque-clair-analyse-1920.png",
+      "sha256": "a958bac5d8de2cb4ac552105404ce0d1df3c8f7e41e58bf1ee4adc08b09ac242",
+      "bytes": 292170,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/implementation-interface-2026-11-21/captures/risque-clair-informations-1920.png",
+      "sha256": "cfe5daf1479920126a7268f425fb8e1c4006e15a635fefdf8d208436a57631db",
+      "bytes": 326471,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/implementation-interface-2026-11-21/captures/risque-compact-analyse-1280.png",
+      "sha256": "79ca09546cef633dc9e3df3e7fea10a049c7cb5ce476a7004b00b3c8bab38038",
+      "bytes": 163438,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/implementation-interface-2026-11-21/captures/risque-compact-informations-1280.png",
+      "sha256": "71beeff27446aa14da21a56efa094de91ef9bb133e088834d924654f59c70d94",
+      "bytes": 170487,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/implementation-interface-2026-11-21/captures/risque-sombre-analyse-1920.png",
+      "sha256": "2a1e5fc82041aec65fa2977a5a85beec89ccbf842c01d7015b245080265d8334",
+      "bytes": 305721,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/implementation-interface-2026-11-21/captures/risque-sombre-informations-1920.png",
+      "sha256": "8ba70d5df25d25e39d2f140f3a0dae4401be2d4c3756d97f5fb0d015fac19dea",
+      "bytes": 340303,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-2026-11-22/captures/courte-1280x720-clair.png",
+      "sha256": "e5ac495c86bd14fb2c3f5eb3ed9d28e8133031a18dbbfd68c83804032cc14576",
+      "bytes": 247318,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-2026-11-22/captures/fournisseur-1280x720-clair-partie1.png",
+      "sha256": "e66df3372db69d2ce887275ef223fd031399c8b4770b3b7d0e29306a96b6c88f",
+      "bytes": 171905,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-2026-11-22/captures/fournisseur-1280x720-clair-partie2.png",
+      "sha256": "f2374974a16cfac09efb4d1eedeb00b30d5c880d7d093749b6ed3ef1f54cb0ac",
+      "bytes": 175666,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-2026-11-22/captures/fournisseur-1280x720-clair-partie3.png",
+      "sha256": "1ef3a325697ad45bede35688428f0f6bc9cb6c61047437a8be058bdf9bcb9246",
+      "bytes": 171641,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-2026-11-22/captures/fournisseur-1920x1080-sombre-partie1.png",
+      "sha256": "cfbf9eeda561b0aca69495dc3cef199fb7dd4577b95cccaef0a4f7fea46b6b9b",
+      "bytes": 316299,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-2026-11-22/captures/fournisseur-1920x1080-sombre-partie2.png",
+      "sha256": "53e468d1fe7b3db6f8eae1a4f6ec6e7fecefd47fd728a4a80e09d01423e9ba2a",
+      "bytes": 319501,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-2026-11-22/captures/produit-1280x720-clair-compact.png",
+      "sha256": "7044f7c9a6ae86593ebbc2668845fdbd9781ea8f1120cf5805ab9a44405f6280",
+      "bytes": 188176,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-2026-11-22/captures/produit-1920x1080-clair.png",
+      "sha256": "f7648398cc2afe43f491105d2fa5c4bf4be5a892c65c371d86578f2382ca80ff",
+      "bytes": 238110,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-2026-11-22/captures/risque-1280x720-clair-compact-partie1.png",
+      "sha256": "f45e8b11e046c230fbe50ae4142325458efc9aa911e40e65680827bbf717146e",
+      "bytes": 143002,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-2026-11-22/captures/risque-1280x720-clair-compact-partie2.png",
+      "sha256": "a3cbc5facb823e501c439b0522322303f36c2347b3434b96f4b40ac0bb9e6218",
+      "bytes": 122851,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-2026-11-22/captures/risque-1280x720-clair-compact-partie3.png",
+      "sha256": "0a89772c999ef0a4fcf98f32ee792752f1aa638318c9804bf9f48d3e10b4348e",
+      "bytes": 143556,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-2026-11-22/captures/risque-1280x720-clair-partie1.png",
+      "sha256": "314ac50e3ad50d851643a31adeecf74c1d0297a98bf77e4faf87fa1e68dbe417",
+      "bytes": 139060,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-2026-11-22/captures/risque-1280x720-clair-partie2.png",
+      "sha256": "da29f5137c227b2a334a6c23bd0f8e33a2ce2063dc9df841d146c5ef06fbeefe",
+      "bytes": 134508,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-2026-11-22/captures/risque-1280x720-clair-partie3.png",
+      "sha256": "e21eb4358e06b4edafde531c54f1147fcf714a3c1b80a2060af2bd27e932e08a",
+      "bytes": 136598,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-2026-11-22/captures/risque-1280x720-clair-partie4.png",
+      "sha256": "60e751c2bc5f5788e521a0e3707b022c95ba21bb6d71ea927d90a6e65165a398",
+      "bytes": 131249,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-2026-11-22/captures/risque-1440x900-sombre-partie1.png",
+      "sha256": "960d75f01262d8789ce13d8ed20ee61004a220adff824de23f728df8d82957b9",
+      "bytes": 185963,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-2026-11-22/captures/risque-1920x1080-clair-partie1.png",
+      "sha256": "d0c37683717511e827ee95501b39ac746f57b92ddd24b1f0a2b10b28c4ae780c",
+      "bytes": 206057,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-2026-11-22/captures/risque-1920x1080-clair-partie2.png",
+      "sha256": "bfd7b52f35b52675177335ec5f51cecbf10646a929e1d99d0322114b8d6dcd29",
+      "bytes": 200302,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-2026-11-22/captures/risque-1920x1080-sombre-partie2.png",
+      "sha256": "5d9203e2bb35c63c7678735872abe9e39ae0d9ba147930e9b1954354a2b50b8c",
+      "bytes": 211159,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-2026-11-22/captures/risque-3840x2160-clair.png",
+      "sha256": "4a277ecca3e4f24cdbb780a8e42caebd60e7593c9b22e6d3b7fe7a153347d76f",
+      "bytes": 268291,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-2026-11-22/captures/securite-1280x720-clair.png",
+      "sha256": "5abdf43334c1ca5c8a0d41bf043c3dec881c14816221dec1287f1ee43351327a",
+      "bytes": 185407,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-2026-11-22/captures/securite-1920x1080-clair-partie2.png",
+      "sha256": "76bd8e2b70afff6d2d405397d5f6eb62b461aff750c515f003df70f4a6932c6f",
+      "bytes": 308313,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-fiches-sobres-2026-11-22/captures/action-1440x900-clair.png",
+      "sha256": "4b90c4bc7e24fc2fff9c07115651e10b1feeb3ba23e1af54ded638f4de7f78a0",
+      "bytes": 161353,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-fiches-sobres-2026-11-22/captures/action-1920x1080-sombre-compact.png",
+      "sha256": "f561ace89cae53f6dce4a2aa01a111d16c590d8e59d7e253386447d264c27c2b",
+      "bytes": 249492,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-fiches-sobres-2026-11-22/captures/confirmation-1440x900-clair.png",
+      "sha256": "78a4a83c8ead665f41face511842fde528612aab338df517bf548a9a1a01d7c5",
+      "bytes": 357424,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-fiches-sobres-2026-11-22/captures/confirmation-1440x900-sombre.png",
+      "sha256": "2ea771e63f9402bf49dce31d87bf1e7f6f32586319cff1b5463f50683803f1a0",
+      "bytes": 372629,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-fiches-sobres-2026-11-22/captures/fournisseur-1280x720-clair-partie1.png",
+      "sha256": "2118b17db89fe43a04ac155208ee79ae03b0546a45c72676389ddd01038fc371",
+      "bytes": 179853,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-fiches-sobres-2026-11-22/captures/fournisseur-1280x720-clair-partie2.png",
+      "sha256": "a81c36fccbb6e81cb786eaecaedc8e888b742f050ee3b10fd3df4f50315c9db6",
+      "bytes": 187489,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-fiches-sobres-2026-11-22/captures/fournisseur-1920x1080-sombre.png",
+      "sha256": "a0c40f1c21609c8666ff6204f7e52a6e810ff4bed49889eb18fa6d8ce906f0d6",
+      "bytes": 300656,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-fiches-sobres-2026-11-22/captures/journal-consultation-1440x900-clair.png",
+      "sha256": "5ec8ed5d542c56d6ef2ee0d5f75f22df99ca4ff01bc6e2cc0d8aa4e3ebdde2af",
+      "bytes": 218297,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-fiches-sobres-2026-11-22/captures/liste-deroulante-1440x900-clair.png",
+      "sha256": "644ab8ead5729bbc8876ad5f46ffe0965bb049e7c63d3ef54d0bcb4a604be5bb",
+      "bytes": 173184,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-fiches-sobres-2026-11-22/captures/liste-deroulante-1440x900-sombre.png",
+      "sha256": "6878b72932584017dc02d8d9fe649dcbf785b5b52990dd925055c325991f762e",
+      "bytes": 170822,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-fiches-sobres-2026-11-22/captures/page-produits-1440x900-clair.png",
+      "sha256": "dce015c48a0ee2d85b94615e17d9a83d3e2e6c2ea88369f1935045fbe610c1cc",
+      "bytes": 191052,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-fiches-sobres-2026-11-22/captures/page-produits-1440x900-sombre-compact.png",
+      "sha256": "28e24ba7fd65bda775e0ad9bb1bfabcf5a644cdde3eb7b2d9123dc9c59fb1deb",
+      "bytes": 189093,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-fiches-sobres-2026-11-22/captures/page-risques-1280x720-clair-compact.png",
+      "sha256": "75db593a8b0af5a2e6654624f28451d5e8c0d8de4e0af6aa082e34b7cdc46429",
+      "bytes": 147755,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-fiches-sobres-2026-11-22/captures/page-risques-1280x720-clair.png",
+      "sha256": "077e031415f568221178ca0f0aad6ede8f9a665140d7223f10983cee32ad90c8",
+      "bytes": 151152,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-fiches-sobres-2026-11-22/captures/page-risques-1920x1080-sombre-compact.png",
+      "sha256": "38652fc18844997793a18a26d3625560cb6901c6538e6b0f657c66332e9824d9",
+      "bytes": 189908,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-fiches-sobres-2026-11-22/captures/page-risques-1920x1080-sombre.png",
+      "sha256": "b2d80a4e1498a54ef4941de38d4ef847e1f668a038fe59c0652334981f650db0",
+      "bytes": 198738,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-fiches-sobres-2026-11-22/captures/produit-aide-ouverte-1280x720-clair.png",
+      "sha256": "f6463779e3578a7045c886c780ae618beebd33625a6169c2e5cb831832818df6",
+      "bytes": 162203,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-fiches-sobres-2026-11-22/captures/produit-aide-ouverte-1280x720-sombre-compact.png",
+      "sha256": "19dc9013bb8e36c3fde0b33471eced62182a1833b1bab5c964887b72f3fb0962",
+      "bytes": 169378,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-fiches-sobres-2026-11-22/captures/produit-aide-ouverte-1920x1080-clair.png",
+      "sha256": "529a4494c74e6c3713520fa75862324ba5c3068d419885dc896f288b82883be7",
+      "bytes": 214020,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-fiches-sobres-2026-11-22/captures/produit-aide-ouverte-1920x1080-sombre.png",
+      "sha256": "05864015f59209be2e2388feee840fe88d0b765df0ef591fe13e0d8c237a5a71",
+      "bytes": 211042,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-fiches-sobres-2026-11-22/captures/revue-de-direction-1280x720-clair-partie1.png",
+      "sha256": "38fe5375bdf18448e9148b4c9d13ef4b0b534661721f3603055cc4237a57b0b5",
+      "bytes": 94961,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-fiches-sobres-2026-11-22/captures/revue-de-direction-1280x720-clair-partie2.png",
+      "sha256": "ee022340c64145a4fbe394d446ad3901e2a02f0ff7b93bd53506df3d86821294",
+      "bytes": 95680,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-fiches-sobres-2026-11-22/captures/revue-de-direction-1280x720-clair-partie3.png",
+      "sha256": "fc1771e34b321cea267679254a4c3e895343b63a7ee03c73ba1e4b54c43a052a",
+      "bytes": 89080,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-fiches-sobres-2026-11-22/captures/revue-de-direction-1920x1080-sombre-partie1.png",
+      "sha256": "6d5ccbb34fd2a60e4fa30e0919ffc84000622364deeedfff4d020f05bbc367ca",
+      "bytes": 291013,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-fiches-sobres-2026-11-22/captures/revue-de-direction-1920x1080-sombre-partie2.png",
+      "sha256": "90894ec1dacab3022b6ff022f5d7c3a02102ef89f6f36dce052a8b4d089546b2",
+      "bytes": 283690,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-fiches-sobres-2026-11-22/captures/risque-1280x720-clair-partie1.png",
+      "sha256": "9db659373048a07d641a477c6b888988b83ed1896335c7b6bf5ddbc62f093f74",
+      "bytes": 84532,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-fiches-sobres-2026-11-22/captures/risque-1280x720-clair-partie2.png",
+      "sha256": "654342aa62d10bdc51ade9fea86f7b517a004a3bb402074a79f18e0121761f5c",
+      "bytes": 82860,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-fiches-sobres-2026-11-22/captures/risque-1280x720-sombre-compact-partie1.png",
+      "sha256": "d11dfb074b832c2e89e1bc3244272b6177db8237dc1b4c7b11fb179231f196e0",
+      "bytes": 100103,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-fiches-sobres-2026-11-22/captures/risque-1280x720-sombre-compact-partie2.png",
+      "sha256": "ebfb8115cdfa685d19c0891b69f095ac51dc8951b83a402ff8c8509ae7647b6d",
+      "bytes": 98235,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-fiches-sobres-2026-11-22/captures/risque-1440x900-clair-compact-partie1.png",
+      "sha256": "481522f4311c6ed373e15773f2309f9de4e0fff0b5ab8aa06ebb2569b531c91b",
+      "bytes": 158975,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-fiches-sobres-2026-11-22/captures/risque-1440x900-clair-compact-partie2.png",
+      "sha256": "11cf1c457c06a751c0293822293d678774c5561bf67c6ac926a2028e7d269d5d",
+      "bytes": 157878,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-fiches-sobres-2026-11-22/captures/risque-1440x900-sombre-partie1.png",
+      "sha256": "89bc1cd7fc6c3ec49bfdaa02f11c366e05f3d5d507c340ca0f4798424e9b71e4",
+      "bytes": 147632,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-fiches-sobres-2026-11-22/captures/risque-1440x900-sombre-partie2.png",
+      "sha256": "2cc1c3d20f9d31fcfe6b9441eb209ebe46d16cf2c97cb842a0f182f06b97699b",
+      "bytes": 146254,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-fiches-sobres-2026-11-22/captures/risque-1920x1080-clair.png",
+      "sha256": "04a61b947fe944dbd1793a9b476c57ea974fb09aa895b46730c4e28e1365a578",
+      "bytes": 199151,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-fiches-sobres-2026-11-22/captures/risque-1920x1080-sombre.png",
+      "sha256": "19798389d6182f3fb996cb762c1379b16d5181944bc884a26e9d0a307b7939fa",
+      "bytes": 197639,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-fiches-sobres-2026-11-22/captures/risque-2560x1440-clair.png",
+      "sha256": "ed6afa68726997f8f5ca27a47fa6d7cf607916071a78d1b1482118b0a0248403",
+      "bytes": 230836,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-fiches-sobres-2026-11-22/captures/risque-3840x2160-sombre-compact.png",
+      "sha256": "79394f1096f3412cd7e57d5ff7921ea52897cdd9772f4f0a05d5ac4ab0090a82",
+      "bytes": 244238,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-fiches-sobres-2026-11-22/captures/securite-1280x720-clair-compact-partie1.png",
+      "sha256": "0544064c31b9bb7ba549dc74ef24d9d2e2706846b1669c1004e74fc54420e181",
+      "bytes": 175353,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-fiches-sobres-2026-11-22/captures/securite-1280x720-clair-compact-partie2.png",
+      "sha256": "8f8d69c67cae3d6a0c63693eec898ed06ced4860d36638f503a3807c5070b004",
+      "bytes": 178229,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-fiches-sobres-2026-11-22/captures/securite-1280x720-clair-compact-partie3.png",
+      "sha256": "8c68d0b53dc5d978e1da3d67a0fb5af2dbc3d281248ae3a66960afb887aaeb19",
+      "bytes": 194008,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-fiches-sobres-2026-11-22/captures/securite-1280x720-clair-compact-partie4.png",
+      "sha256": "efea9ec43c846825fc7f290c1ec2ca1564a98ae30bd5793dfe71e8201e84ce03",
+      "bytes": 168609,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-fiches-sobres-2026-11-22/captures/securite-1920x1080-sombre-partie1.png",
+      "sha256": "f61a75b064b0cda7bf2aed7c118668489312837bff3447604a6a1225a666b695",
+      "bytes": 290596,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-fiches-sobres-2026-11-22/captures/securite-1920x1080-sombre-partie2.png",
+      "sha256": "d29b74d94b667e597db65ac09c9d619f259fb5a979aa1b38be7fc5be28842a61",
+      "bytes": 296928,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/integration-fiches-sobres-2026-11-22/captures/securite-1920x1080-sombre-partie3.png",
+      "sha256": "424f74c3e096d0a3e291637b602d5fe946d67318a2d40e852108f953aec9eeb3",
+      "bytes": 320079,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/proportions-fenetres-2026-11-21/captures/fournisseur-sombre-1920.png",
+      "sha256": "e47cf006f188defbdea3959eb03498f258320385f07b366121d807b9f1d1a579",
+      "bytes": 432245,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/proportions-fenetres-2026-11-21/captures/produit-clair-1920.png",
+      "sha256": "cdf79dfb6a88bab9f694d1ad351993efc8416eff65b4d1822e6059df248cb43b",
+      "bytes": 342656,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/proportions-fenetres-2026-11-21/captures/responsable-menu-1440.png",
+      "sha256": "b93530124b86ecb0d04919cf5fc839a69d035ff7d8aad92744ba7ae28bad7604",
+      "bytes": 231149,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/proportions-fenetres-2026-11-21/captures/risque-clair-1920.png",
+      "sha256": "3fedd7be0e897724afa3a09b99fde2b993fa85537a594ffe3c2889a994f81a5c",
+      "bytes": 323478,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/proportions-fenetres-2026-11-21/captures/risque-compact-1280.png",
+      "sha256": "78dc1ff28288e2776cb4a0be29da97f62eb17e0393153a143e1aae92f448ac70",
+      "bytes": 169249,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-neon/proportions-fenetres-2026-11-21/captures/risque-sombre-1920.png",
+      "sha256": "f371c51b2943254f8ad71f041d9e5d9058f624f7c38ade5d4fe5c95f82cf0834",
+      "bytes": 338251,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-ui/apercus/accueil-mobile.png",
+      "sha256": "47bad7e6efe044b9165e96ea47414c0938444031544000268c096fda34f1058e",
+      "bytes": 147193,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-ui/apercus/accueil-sombre.png",
+      "sha256": "adf2c12bed56001ee43773ec56f51f0ef836d880792194a40d6d9bffe53a4ebb",
+      "bytes": 194898,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-ui/apercus/accueil.png",
+      "sha256": "da3e67b02c12bb2cc0b65bbd48411af31a161765a1e1557ef5ee3648fb9ca5d5",
+      "bytes": 196006,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-ui/apercus/apercu.png",
+      "sha256": "a89335024af81534223011185522cdbae725e9d337a5fb380b1607e915ab8751",
+      "bytes": 132555,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-ui/apercus/cartographie.png",
+      "sha256": "d462d7c6d93146d0599c5554f2700b369b6748178b2d845923c50958a6db7f21",
+      "bytes": 208523,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-ui/apercus/connexion-centree-clair.png",
+      "sha256": "ea512aac234ced0d5a51e0c5eb40f064bf09db32adbdc2c8cb0482dfd3fa0ba3",
+      "bytes": 197831,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-ui/apercus/connexion-centree-code-totp-clair.png",
+      "sha256": "0fe3101dc5c82c25e3ba76f88158ac4c26c0765cf689b7f9f1b0a57b3402120a",
+      "bytes": 196310,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-ui/apercus/connexion-centree-code-totp-sombre.png",
+      "sha256": "b27311432d8d0cb3955e4d815b49f194db2ae92a038567bcd599f5c91640f21f",
+      "bytes": 189091,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-ui/apercus/connexion-centree-enrolement-clair.png",
+      "sha256": "2f6cf3bd767a5a8518d9f46f4657bcaf4bafb62b53b857a05d35627e5577705d",
+      "bytes": 211347,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-ui/apercus/connexion-centree-enrolement-sombre.png",
+      "sha256": "b62a5d75c91072351d263f1ae2d4b0fb12f314adc0a6b13c9479c8af09a8b4d5",
+      "bytes": 201892,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-ui/apercus/connexion-centree-erreur-clair.png",
+      "sha256": "fa8fee572a7dbec77e12d5d6c511126415f073729278b5f7e3cd3563e7579a2f",
+      "bytes": 196539,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-ui/apercus/connexion-centree-erreur-sombre.png",
+      "sha256": "f626bc7b95aaf265d56d03217c7651a369f88d42f7547b4d8313b29e6e3509c9",
+      "bytes": 188994,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-ui/apercus/connexion-centree-mot-de-passe-clair.png",
+      "sha256": "7024d508253292fd43aa4189330f39ab81a6a006be040e06d2e03cee857c99e4",
+      "bytes": 225717,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-ui/apercus/connexion-centree-mot-de-passe-sombre.png",
+      "sha256": "37fa104dc3d403d7b497a5382c3bc98a2bb245a7ff2f0c6412ed4238cfb5828a",
+      "bytes": 216427,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-ui/apercus/connexion-centree-sombre.png",
+      "sha256": "bb49d70aff5e732c1691ea03038352e4eb0b703581b0406dd70fa6fef389679f",
+      "bytes": 189599,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-ui/apercus/connexion-centree-telephone.png",
+      "sha256": "cf03e6502e17aeb72d5ce64d09c905ffdfcb9dd8e3fa0d16738003ab4c4e56c9",
+      "bytes": 180959,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-ui/apercus/connexion-mobile.png",
+      "sha256": "50b590f868a1f9e658d4136ac0100f6ab3729ece2824766fa5dd9498f26d5d91",
+      "bytes": 27178,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-ui/apercus/connexion.png",
+      "sha256": "0912ec069e7cded639fa89672c4ce812219760adf06eed5548aa854b4788b969",
+      "bytes": 64336,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-ui/apercus/documents.png",
+      "sha256": "7c8edf34c5806b9eebfe7329ff328d1f38c31e17c5261b8c88822c7c785d4fc8",
+      "bytes": 124531,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-ui/apercus/fiche-mobile.png",
+      "sha256": "c703a70deeb8d32d0aeb78e25fb6db4d0421500367dd56546237e6820ae71dee",
+      "bytes": 44828,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-ui/apercus/grand-ecran.png",
+      "sha256": "dcd127ffa83e9cf20ff698e48e9f3a1ae525d845fd655e957dccdcae0d6c7cfa",
+      "bytes": 238760,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-ui/apercus/historique-crrc.png",
+      "sha256": "1ece4f904178608f0ec623f4cc11e02612f1d57552470ba75f5207674496d850",
+      "bytes": 184962,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-ui/apercus/historique-sombre.png",
+      "sha256": "d2f128c6be5c178addc1c390da97ea30336fb71c5339f0123497bef19b8c058f",
+      "bytes": 206028,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-ui/apercus/historique.png",
+      "sha256": "14072a10159b466c24fb7fe0037d02f95a4d3bb42d6a41f973f94bf5c2906f2f",
+      "bytes": 208687,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-ui/apercus/menu-mobile.png",
+      "sha256": "3d1555dd1c92bc9610e3214fd057cbf9d7e1d197ac07733b68dc8f348089efc1",
+      "bytes": 144755,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-ui/apercus/processus.png",
+      "sha256": "f8b3f4eb80e5829c29123edacb412e3a8b29b7db92d1622283919acc8058a9df",
+      "bytes": 186785,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/refonte-ui/apercus/tablette.png",
+      "sha256": "3802cebdc8b89159c99808680f485c5ecf676ca4360be4840caafc2a13460b86",
+      "bytes": 169189,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/unification/maquettes-vulnerabilites/01-vue.png",
+      "sha256": "70d53fc62df36ac8203d163bcd338e802335079be92a8011329194f86789df25",
+      "bytes": 881099,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/unification/maquettes-vulnerabilites/02-fiche.png",
+      "sha256": "5075c8e1f7d2f647219a1530f2772b11b57872f6d795e498c817d4661e0b994f",
+      "bytes": 1000761,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/unification/maquettes-vulnerabilites/03-failles.png",
+      "sha256": "66d134dd6141ad3f47bc7a08a904b95baa127811f03d28271072639fa488594b",
+      "bytes": 429186,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/unification/maquettes-vulnerabilites/04-machines.png",
+      "sha256": "29c6f41623b93f67e42a8fe4fd3516ad2e28de2b2f3a1698436c771e2534248a",
+      "bytes": 651455,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/unification/maquettes-vulnerabilites/04b-machines-grand-ecran.png",
+      "sha256": "74912688d65475d2eccc93a35af21dab60852aab84b63a6e05f37c4d4e4e1ae1",
+      "bytes": 961166,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/unification/maquettes-vulnerabilites/05-perimetre.png",
+      "sha256": "35b626b0c5615ffc5587e17a0ccc6d8abf38c5d84a31b271f6bb977c1cb32e02",
+      "bytes": 476869,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/unification/maquettes-vulnerabilites/06-produits.png",
+      "sha256": "06f14afc947963917d5737d62ea473e65a5ea8cd224c7e25353843583f04bbe3",
+      "bytes": 473441,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/unification/maquettes-vulnerabilites/07-alerte-critique.png",
+      "sha256": "0d1aaf4e6458e4e27b2658f5e07954f535290ad144ff2b101e8f09bbebf51839",
+      "bytes": 719433,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/unification/maquettes-vulnerabilites/08-surface-externe.png",
+      "sha256": "61094e5828c2ae5277ae443207adea54fe353c6335dbc13e0b540efd6bb7624e",
+      "bytes": 982297,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/unification/maquettes-vulnerabilites/08a-surface-lignes-approche.png",
+      "sha256": "de674bb593b505b8784edf6f9c19959a4593447fcb65ad3ac5c6a9fe6326037c",
+      "bytes": 716835,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/unification/maquettes-vulnerabilites/08b-surface-grille.png",
+      "sha256": "6fe1c2c38828493bced6eafddb907c9aacbeb081d4b14613fe88fa008d4dff50",
+      "bytes": 561783,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/unification/maquettes-vulnerabilites/08c-surface-enceinte.png",
+      "sha256": "038b05084cf76ab0638d6f4bc69a21aa2924ce170e05ac3fade474a8a309405c",
+      "bytes": 596128,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/unification/maquettes-vulnerabilites/08d-surface-grande-echelle.png",
+      "sha256": "782dd3550c7dd6c52833fb2366194915063645ac5ab7a10909bde3a286b1f9bc",
+      "bytes": 1187067,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "docs/unification/maquettes-vulnerabilites/08e-surface-jusquaux-machines-internes.png",
+      "sha256": "6337edb0955305bc4927e3013d33b601a68efa61cbcc2cda88f4fa0c4f8a2f62",
+      "bytes": 1239715,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "packages/ui/src/fonts/figtree-latin-ext-wght-normal.woff2",
+      "sha256": "bf7828e2c258cffcfa50a048ee388a36b95bc16b452e8d36fa797635dbe15965",
+      "bytes": 10280,
+      "status": "OFL-1.1-notice-preserved"
+    },
+    {
+      "path": "packages/ui/src/fonts/figtree-latin-wght-normal.woff2",
+      "sha256": "4ba7d3d096695818fe0686be4f1e82c6b05134e18a22260336130335027462dd",
+      "bytes": 20156,
+      "status": "OFL-1.1-notice-preserved"
+    },
+    {
+      "path": "packages/ui/src/fonts/lexend-latin-ext-wght-normal.woff2",
+      "sha256": "b5d815d42066da25e5894bdfe47a415e1f79ef436486e3f843b475806d2e613c",
+      "bytes": 34476,
+      "status": "OFL-1.1-notice-preserved"
+    },
+    {
+      "path": "packages/ui/src/fonts/lexend-latin-wght-normal.woff2",
+      "sha256": "b7e7538f59bff1812841d7627f8e49e70fe86438f9f7b397a028c0d05301c874",
+      "bytes": 39680,
+      "status": "OFL-1.1-notice-preserved"
+    },
+    {
+      "path": "packages/ui/src/fonts/plex-sans-latin-ext-wght-normal.woff2",
+      "sha256": "d160e20920ae4d6556518d352d3af27a74e9b0de3d8fe17b1c1044fc75aa2f81",
+      "bytes": 30964,
+      "status": "OFL-1.1-notice-preserved"
+    },
+    {
+      "path": "packages/ui/src/fonts/plex-sans-latin-wght-normal.woff2",
+      "sha256": "e2291e842cf5af167122a22881a740c7f2dda7716f1e8cd76680264f4a859470",
+      "bytes": 45712,
+      "status": "OFL-1.1-notice-preserved"
+    },
+    {
+      "path": "packages/ui/src/fonts/public-sans-latin-ext-wght-normal.woff2",
+      "sha256": "3a00a32f0242b723dcea79935747d6d27dd93675d03ef23f470dfe274e79586a",
+      "bytes": 18472,
+      "status": "OFL-1.1-notice-preserved"
+    },
+    {
+      "path": "packages/ui/src/fonts/public-sans-latin-wght-normal.woff2",
+      "sha256": "5ed4d31c988e73b258894244f209069ebe77dc7e564861954b21198b6de90d68",
+      "bytes": 26832,
+      "status": "OFL-1.1-notice-preserved"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/administration-1440-clair.png",
+      "sha256": "c1716ea209aefd9f6eabc3d50f4e23e31d4980185dca7f66f50a8ebfc47c129f",
+      "bytes": 238377,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/administration-1440-sombre.png",
+      "sha256": "8b07e7f3da10e246b2c8e358fca42d23ff2366895b1f6990439d2dd6e1d94d0b",
+      "bytes": 243771,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/administration-390-clair.png",
+      "sha256": "77e2382554715ba372eba90505ec11772e4d2b5cba47aa33ee7b16833debdb31",
+      "bytes": 80544,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/administration-390-sombre.png",
+      "sha256": "598b6b53d37f9d70e813fb3b09db034de9fccf95a5e50b72253a1b69d691ae9b",
+      "bytes": 86598,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/administration-768-clair.png",
+      "sha256": "2504d8542afaf9914f762948a06cd8c0c8aa89f37bbf23e95fe2ffb8b64e75ce",
+      "bytes": 162262,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/administration-768-sombre.png",
+      "sha256": "d0ca16811d65856145f38a9aa7c0d6b5b6f050b463ffe6d7834837a9826f83a1",
+      "bytes": 168154,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/carte-contexte-1920-clair.png",
+      "sha256": "b1d53aa320b796720d347c45b8eb73181c0fe1c055b59ee02f60a604afee6410",
+      "bytes": 344799,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/carte-contexte-1920-sombre.png",
+      "sha256": "8a853b3139509d802e0020d575a8ab1d1a4c1e0c04a86bcfedac888f65a1d8d6",
+      "bytes": 347119,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/carte-contexte-3840-clair.png",
+      "sha256": "856db586bfe04c30ec99e6c3963fd5a30c24d16b11fca2b6634e47d84b4090b2",
+      "bytes": 562317,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/carte-contexte-3840-sombre.png",
+      "sha256": "4c5f2b7bf99a665de05118e7075e8da9aac3308fbe6f45392559ae4c149490fb",
+      "bytes": 566031,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/carte-contexte-390-clair.png",
+      "sha256": "74e60634cc1e99fc143f4798ea6a75d32754c0eb56af0beb7b0b06ba97009fe7",
+      "bytes": 58561,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/carte-contexte-390-sombre.png",
+      "sha256": "cf8389b31a05d8cff0ee56d1342fc683f149c9d705d1c23df6bf3caf4d4b6eb2",
+      "bytes": 60790,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/ecrans-administration-1366-clair.png",
+      "sha256": "e0f2a9fac43a75bbaf7476f1bcc9a4d929a33ba834f73be27960ad026d4d4846",
+      "bytes": 216888,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/ecrans-administration-1366-sombre.png",
+      "sha256": "6165938305ff1685b6f2d2e8b5896bd895d3ef8ed250d59101531bef19cf9093",
+      "bytes": 222722,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/ecrans-administration-1920-clair.png",
+      "sha256": "38e05e044dcbea08c5cf6458006dee3b7a90945f8fd216e11e0a78bee32e0642",
+      "bytes": 257790,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/ecrans-administration-1920-sombre.png",
+      "sha256": "58fae3e23e6e9e829ac6d79dbbd57caaa9353f03fe0201ca0b85e34539fcffd7",
+      "bytes": 263251,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/ecrans-administration-2560-clair.png",
+      "sha256": "bc03e0ede8eecb230e0bf64be0053a483e721be27478e9b0881acf0312ffa6cd",
+      "bytes": 289905,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/ecrans-administration-2560-sombre.png",
+      "sha256": "092bef8d3ab8336695164d1c098d8490da42960d2be34d7644ef0967c337d369",
+      "bytes": 295407,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/ecrans-administration-3840-clair.png",
+      "sha256": "6972b0c6c449cd72b5849ff13c470ab65a8e9b3d49b26ec4f45c61ac93fa3293",
+      "bytes": 360606,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/ecrans-administration-3840-sombre.png",
+      "sha256": "0d13cb786d0291f2459da70a4e25ec62bf1c40e18eb99138cb04ab0f2d710906",
+      "bytes": 366106,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/ecrans-administration-390-clair.png",
+      "sha256": "a47776519718da14f85e7f876d342727e93a107d0d205d83a69b3930af7cf5df",
+      "bytes": 65651,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/ecrans-administration-390-sombre.png",
+      "sha256": "95dda184f839b622097ea8915a0a7a25b4e7ed2aa6713899d44158dbb9fd562d",
+      "bytes": 71068,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/ecrans-administration-768-clair.png",
+      "sha256": "a94435690e8317a89fe0f1934d6852c5784b290d674aeecb52839a3db9f02e98",
+      "bytes": 145332,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/ecrans-administration-768-sombre.png",
+      "sha256": "54de2e1f902959b6f49c7857cc083318c77813395862deebe745d12e9c86f64a",
+      "bytes": 150993,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/ecrans-liste-fiche-1366-clair.png",
+      "sha256": "0fb7284b914e420a2864371172a5feb6eb2a3cb0dadd1330f9fefc7752f97470",
+      "bytes": 142428,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/ecrans-liste-fiche-1366-sombre.png",
+      "sha256": "a0d1a5b957fe97eebd849ce6f8f7a5979c0a508bfbeee03c4e21ca75662910aa",
+      "bytes": 142671,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/ecrans-liste-fiche-1920-clair.png",
+      "sha256": "e15f28182f601be7fb88be1beb5d150c667e08464e04939d5ca65eb14fcfae88",
+      "bytes": 232254,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/ecrans-liste-fiche-1920-sombre.png",
+      "sha256": "bce5592de238df6f1a35a64802c0fc95ec1257a89bf5a00513e53c806272c986",
+      "bytes": 233881,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/ecrans-liste-fiche-2560-clair.png",
+      "sha256": "02ca62051b96dc575f932954cc64cbd8815d98bcbfa5336520380d5121c2dc26",
+      "bytes": 271460,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/ecrans-liste-fiche-2560-sombre.png",
+      "sha256": "776471c1f24eec0021d18a9a03326ab6f83c285439e03bc2ab16e00c89a6e674",
+      "bytes": 271748,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/ecrans-liste-fiche-3840-clair.png",
+      "sha256": "5f0efa70883065ede40ec1eee27dd8c83a35b8a595f6348c831fdb400296f17d",
+      "bytes": 347550,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/ecrans-liste-fiche-3840-sombre.png",
+      "sha256": "e742f1087ed2c4ae9cd9fc81c8c38a89696351a954b89b77ebd06b5a7bb8926a",
+      "bytes": 347873,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/ecrans-liste-fiche-390-clair.png",
+      "sha256": "9d53c0eb343449980376a49167a31ba429136ec00a3934c357984e42b9683d1d",
+      "bytes": 27818,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/ecrans-liste-fiche-390-sombre.png",
+      "sha256": "22f9ef88bc73127a9c22a706d073a6e50120f2b63a789f053e38b41ef8b5950f",
+      "bytes": 28536,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/ecrans-liste-fiche-768-clair.png",
+      "sha256": "342676fc42b3d9243792ed5fc8eac2780173a756c84ce1ac0596508bf3e216dd",
+      "bytes": 87904,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/ecrans-liste-fiche-768-sombre.png",
+      "sha256": "608ad6e98410439b9d3b061bf133cf99c8d1da0c03526c4c3b282e02fc56d9db",
+      "bytes": 87902,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/ecrans-parametres-1366-clair.png",
+      "sha256": "0ac9e2c78913d403dc8257eae5c0b16b65d70380700c5873d812e0fa48bc43a9",
+      "bytes": 170843,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/ecrans-parametres-1366-sombre.png",
+      "sha256": "760845088aebdc442d68e8da4221a9f52ed1a567e2812d0f0429c56e11c875ce",
+      "bytes": 171769,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/ecrans-parametres-1920-clair.png",
+      "sha256": "784cc1789ce435c7fe00933b9d495a25e15437d0eee149cd8f9f9746b646ec53",
+      "bytes": 208438,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/ecrans-parametres-1920-sombre.png",
+      "sha256": "bd6f0817417517b45c74033c839efe9fb79e96889c768f85e72abb37d5b924ac",
+      "bytes": 209795,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/ecrans-parametres-2560-clair.png",
+      "sha256": "eb8405127f7c35d234d6b8860e90e1b9ecb18c187eba0e05bc49c5055b236ba9",
+      "bytes": 239426,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/ecrans-parametres-2560-sombre.png",
+      "sha256": "3376ccc2bd3746708eb955acd62c56ac7537e499a56a170f096b1c6cf189054c",
+      "bytes": 240599,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/ecrans-parametres-3840-clair.png",
+      "sha256": "7312291d8faaf5cc1ae7c8ea8db95594fc41124c502e651d0ab3fa8c4a4ade2d",
+      "bytes": 309486,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/ecrans-parametres-3840-sombre.png",
+      "sha256": "bc68bc34bced81d493a8c57dc98d47e384684e33fdec890c40704a28ab6de69b",
+      "bytes": 310314,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/ecrans-parametres-390-clair.png",
+      "sha256": "f3d79873826eb8f8add602e28cc41af744cfe19f6cd73f727854e8791f44142a",
+      "bytes": 44497,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/ecrans-parametres-390-sombre.png",
+      "sha256": "541fdfc263c685cbc685075a03935f83c706bae4503e33db6b7304a771125275",
+      "bytes": 46461,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/ecrans-parametres-768-clair.png",
+      "sha256": "0103741beef4cd5064a721431cbe273ae5deff65510a3eb187ba32a7eb37507c",
+      "bytes": 93326,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/ecrans-parametres-768-sombre.png",
+      "sha256": "179f5dd3ec7fb410392ece58281d331579d4738ac9ef026fb9b6be8abeb61bce",
+      "bytes": 94487,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/ecrans-tableau-de-bord-1366-clair.png",
+      "sha256": "5fa6bd11a4dbfa9e293a72d5f83f08d9c821369783f5199f4109cb3a3554990f",
+      "bytes": 272711,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/ecrans-tableau-de-bord-1366-sombre.png",
+      "sha256": "c94a3d28f694b622fc831905ba2eada204a60e09c558ff563972bb37137c4a98",
+      "bytes": 303385,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/ecrans-tableau-de-bord-1920-clair.png",
+      "sha256": "e75f08713793ca111c2b8f3f9d94dffa131a43bc99c619b654cb72fc549ed2fe",
+      "bytes": 380071,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/ecrans-tableau-de-bord-1920-sombre.png",
+      "sha256": "03c3e8766b5ce7aa800c3f847b8964c5277e772a181bb71e5e964e071235f57f",
+      "bytes": 415377,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/ecrans-tableau-de-bord-2560-clair.png",
+      "sha256": "35c6dacad8612ec9c20d2f2540f302779ce5c3b1118ea743e21b6b4a02b51a54",
+      "bytes": 475020,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/ecrans-tableau-de-bord-2560-sombre.png",
+      "sha256": "257b57fc7f06abe05cba601f337a8af644523fe0f0972c5eab30935d19c8a36d",
+      "bytes": 517080,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/ecrans-tableau-de-bord-3840-clair.png",
+      "sha256": "6fab7e4e7b2b29b8e474139f8ab89cad59c1440e292c31c8ee814457b88354de",
+      "bytes": 634026,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/ecrans-tableau-de-bord-3840-sombre.png",
+      "sha256": "7cbf486efa8ac932dbef654f94bb5693d80cc328dd7d38432abd37431206eb84",
+      "bytes": 697764,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/ecrans-tableau-de-bord-390-clair.png",
+      "sha256": "573a434cee7c4d31e187bb59f531d87e12890384a71df268ece222ee5accd645",
+      "bytes": 90732,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/ecrans-tableau-de-bord-390-sombre.png",
+      "sha256": "f6b5f11bf341def7465da61e382361a990eacd605c3de4d6c7ac9e8b546ac80c",
+      "bytes": 107756,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/ecrans-tableau-de-bord-768-clair.png",
+      "sha256": "7f74e758b02d9cf5d721cce8e6ba112038a82a47c9b22d78c73e5c783d4862be",
+      "bytes": 182423,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/ecrans-tableau-de-bord-768-sombre.png",
+      "sha256": "6fc2c3c44b46640fe912362e96eae2645f3db78c1caab80903db74e399176e65",
+      "bytes": 205561,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/parametres-1440-clair.png",
+      "sha256": "7ce578b1b285b0f32802df51ada4607fa12ca50e79247bea13f0399222efce84",
+      "bytes": 191369,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/parametres-1440-sombre.png",
+      "sha256": "52b9d373db5aa36a358112d72faf5768765348e09de4569872bdec997d03310f",
+      "bytes": 192389,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/parametres-390-clair.png",
+      "sha256": "51a6ccd5cceec617aceb46860ee8695b15316da4df1a9d70379329c0e0c41074",
+      "bytes": 48128,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/parametres-390-sombre.png",
+      "sha256": "4ad9ac1fd9324c9e95ddb3f1f4df27732b33cdbc601bec2c58defc5313adf138",
+      "bytes": 50042,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/parametres-768-clair.png",
+      "sha256": "23f28fd394024481611b8b8d56bc9e99e6c2ef3ff1feeefb206d6e573d587b9c",
+      "bytes": 93303,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/parametres-768-sombre.png",
+      "sha256": "179f5dd3ec7fb410392ece58281d331579d4738ac9ef026fb9b6be8abeb61bce",
+      "bytes": 94487,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/pilotage-continuite-mobile.png",
+      "sha256": "d8d5e1e08dca5ad61fb256ea8f42012c5205c07e72995b0c2dfa1242e5ce8f2c",
+      "bytes": 46879,
+      "status": "provenance-to-review"
+    },
+    {
+      "path": "tests/e2e/specs/__captures__/pilotage-controles-desktop.png",
+      "sha256": "b158af2d58323c5f9fbeb6f9d86c4ac306ff64b774356e5021d52f3ad1d7e3f4",
+      "bytes": 61359,
+      "status": "provenance-to-review"
+    }
+  ]
+}

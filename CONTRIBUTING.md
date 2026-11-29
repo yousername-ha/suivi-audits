@@ -81,3 +81,19 @@ Rejouer le guide d'installation (comme la CI) : `node scripts/ci/guide-extraire.
 
 ## Reprendre un module de l'outil historique
 Voir [ADR 0007](docs/adr/0007-transition-legacy.md) : migration des tables, `ModuleMapper` enregistré dans `apps/api/src/legacy/store.ts`, mise à jour de `docs/legacy/MAPPING-LEGACY.md` (colonne « Cible »), test d'aller-retour sur la fixture.
+
+## Licence des contributions
+
+Les nouvelles contributions originales proposées pour ce projet sont destinées
+à être distribuées sous **AGPL-3.0-only**, sans cession obligatoire des droits.
+Conserver les attributions et signaler les fichiers modifiés. Ne pas incorporer
+un contenu tiers sans provenance, licence et droits suffisants ; ne pas
+relicencier une œuvre tierce par modification de sa notice. Les contributeurs
+doivent pouvoir accorder les droits nécessaires sur ce qu’ils proposent.
+Voir [AUTHORS](AUTHORS.md), [NOTICE](NOTICE.md) et le
+[guide de redistribution](docs/licences/REDISTRIBUTION.md).
+
+L’adoption de licence préparée sur `codex/agpl-3.0-only` suit la demande explicite
+du créateur : copie Codex séparée, aucune modification des branches/dossiers
+Claude et aucune fusion automatique. Le garde de publication reste bloquant
+jusqu’à régularisation des contenus signalés dans le rapport.

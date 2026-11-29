@@ -83,3 +83,18 @@ Voir [CONTRIBUTING.md](CONTRIBUTING.md) pour l'organisation du dépôt, les test
 - Le lot E est partiel : plans et exercices génériques (le BIA est retiré, ADR 0088) ; les grilles officielles indisponibles restent à intégrer. D/J/I/F sont exclus de cette livraison.
 - La CSP est stricte pour toute l'application (aucun script ni style en ligne).
 - La fédération d'identité est la connexion unique SAML 2.0 (Microsoft Entra ID, Keycloak), retenue par le RSSI à la place d'OIDC ([ADR 0114](docs/adr/0114-connexion-unique-saml.md)) : déconnexion locale seulement, métadonnées non relues par le mandataire de l'établissement.
+
+## Licence et sources
+
+Le code original de **suivi-audits** est sous **GNU Affero General Public License
+version 3 uniquement — AGPL-3.0-only**. Texte officiel : [LICENSE](LICENSE).
+Créateur initial et contributions : [AUTHORS.md](AUTHORS.md). L’utilisation
+commerciale est autorisée sous les conditions de la licence ; aucune restriction
+commerciale supplémentaire n’est ajoutée.
+
+La connexion et l’application proposent la licence et le **Code source** de la
+construction utilisée. Les composants tiers conservent leurs propres licences :
+[NOTICE.md](NOTICE.md). **Le clausier CC BY-NC-SA embarqué reste un blocage à
+régulariser avant de déclarer l’ensemble de la livraison libre pour tout usage.**
+Voir le [rapport et les réserves juridiques](docs/licences/RAPPORT-AGPL.md) et
+[les obligations de redistribution et d’hébergement](docs/licences/REDISTRIBUTION.md).

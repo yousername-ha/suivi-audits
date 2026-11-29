@@ -9,6 +9,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router';
 import { ApiError, errorMessage, get, post } from '../api';
 import { WALL_QUERY_KEY } from '../logout';
 import { SyntheseCartes, VUE_LABELS, VUES, type SyntheseApi, type Vue } from '../components/Synthese';
+import { Licence } from '../components/Licence';
 
 const KEY = WALL_QUERY_KEY;
 const ROTATION_S = [15, 30, 60, 120] as const;
@@ -173,6 +174,7 @@ export function MurPage() {
         </Group>
       </header>
       <SyntheseCartes s={s} vue={vue} />
+      <Licence />
     </main>
   );
 }

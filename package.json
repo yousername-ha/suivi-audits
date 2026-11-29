@@ -4,7 +4,7 @@
   "version": "7.8.0",
   "private": true,
   "description": "Suivi des audits SMSI ISO 27001 / HDS",
-  "license": "UNLICENSED",
+  "license": "AGPL-3.0-only",
   "packageManager": "pnpm@10.34.6",
   "engines": {
     "node": ">=26"
@@ -16,7 +16,10 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "pnpm -r --filter @suivi/shared --filter @suivi/ui --filter @suivi/api --filter @suivi/web run test",
-    "dev": "docker compose -f docker-compose.dev.yml up"
+    "dev": "docker compose -f docker-compose.dev.yml up",
+    "licenses:audit": "node scripts/licences/auditer-dependances.mjs",
+    "licenses:check": "node --test scripts/tests/licences.test.mjs",
+    "source:prepare": "node scripts/licences/preparer-source.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

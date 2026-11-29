@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "reviewedAt": "2026-11-29",
+  "contents": [
+    {
+      "id": "clausier-rssi-2026",
+      "path": "apps/api/src/historique/clausier-club-rssi-sante-2026.ts",
+      "license": "CC-BY-NC-SA-4.0",
+      "status": "blocking",
+      "reason": "Texte redistribué dans l'API, clause non commerciale et partage à l'identique ; aucune autorisation de relicencier n'est établie."
+    },
+    {
+      "id": "polices",
+      "path": "packages/ui/src/fonts/",
+      "license": "OFL-1.1",
+      "status": "notices-preserved",
+      "reason": "Quatre familles, notices de copyright et OFL conservées ; ne pas relicencier les fontes."
+    },
+    {
+      "id": "iso-hds-has-care",
+      "path": "apps/api/seed/state.json",
+      "license": "source-dependent",
+      "status": "legal-review",
+      "reason": "Références, intitulés et extraits historiques à comparer aux permissions de chaque titulaire ; absence de norme intégrale ne prouve pas un droit de redistribution."
+    },
+    {
+      "id": "ebios-rm",
+      "path": "packages/shared/src/config-grc.ts",
+      "license": "Licence Ouverte / Etalab (mention existante)",
+      "status": "legal-review",
+      "reason": "Source ANSSI attribuée ; confirmer la version de licence qui couvre les extraits effectivement reproduits."
+    },
+    {
+      "id": "mehari",
+      "path": "packages/shared/src/config-grc.ts",
+      "license": "copyright CLUSIF",
+      "status": "legal-review",
+      "reason": "Courtes citations annoncées ; vérifier leur étendue et les autorisations, aucune licence libre générale n'est déduite de l'accès public."
+    },
+    {
+      "id": "flux-cnil-ans",
+      "path": "packages/shared/src/veille-reglementaire.ts",
+      "license": "source-dependent / CC BY-ND pour CNIL",
+      "status": "legal-review",
+      "reason": "Contenus récupérés à l'exécution, non relicenciés ; conserver attribution et absence d'adaptation lorsque requise, examiner aussi les exports."
+    },
+    {
+      "id": "captures-archives",
+      "path": "captures-archive/, captures-jdt/, docs/, packages/shared/test/reference/",
+      "license": "source-dependent",
+      "status": "legal-review",
+      "reason": "Captures, extraits historiques et ressources documentaires : provenance et droits à confirmer ; aucune réécriture ou suppression de l'historique."
+    },
+    {
+      "id": "images-binaires",
+      "path": "docker/",
+      "license": "multiple",
+      "status": "legal-review",
+      "reason": "Trois images locales reconstruites : inventaire des licences APK et modules Go liés, notices Go copiées. Les conditions et offres de source des programmes GPL/LGPL et licences spécifiques restent à valider ; ce relevé ne vaut pas SBOM juridique exhaustif."
+    },
+    {
+      "id": "fond-parcours-gondor",
+      "path": "apps/web/src/assets/parcours-gondor.webp",
+      "license": "non-établie",
+      "status": "legal-review",
+      "reason": "Image décorative embarquée ; aucune licence ni autorisation trouvée à côté du fichier. Obtenir la provenance et les droits, ou remplacer par une création dont les droits sont établis."
+    },
+    {
+      "id": "notices-npm-absentes",
+      "path": "docs/licences/DEPENDANCES.json",
+      "license": "multiple",
+      "status": "legal-review",
+      "reason": "Onze couples npm sans fichier LICENSE/COPYING/NOTICE standard dans le paquet installé : vérifier les mentions intégrées aux README/sources ou récupérer la notice officielle exacte. Les fichiers disponibles sont copiés sans modification."
+    },
+    {
+      "id": "sdk-go-sans-notice",
+      "path": "docker/updater.Dockerfile (cosign : github.com/alibabacloud-go/cr-20160607 v1.0.1)",
+      "license": "Apache-2.0 (déclaration dans le README de la version)",
+      "status": "notices-preserved",
+      "reason": "Pas de fichier LICENSE standard, mais les README du zip Go v1.0.1 déclarent Apache-2.0 et Copyright Alibaba Cloud. Les README sont conservés sans modification par le collecteur ; ne pas déduire une absence de licence du seul HTTP 404 sur LICENSE.",
+      "evidence": "https://proxy.golang.org/github.com/alibabacloud-go/cr-20160607/@v/v1.0.1.zip",
+      "sourceZipSha256": "218d719db6ddf2d88c0258883c251f708cb8a4696d071a25061f6c646c6d8273"
+    }
+  ]
+}

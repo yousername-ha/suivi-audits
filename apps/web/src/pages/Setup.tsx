@@ -17,6 +17,7 @@ import { GenerationCleSecours } from '../components/CleSecours';
 import { CriteresMotDePasse } from '../components/CriteresMotDePasse';
 import { SaisiePoivre } from '../components/Poivre';
 import { useMe, useRefreshMe } from '../session';
+import { Licence } from '../components/Licence';
 
 /** Mise en forme XXXXX-XXXXX-XXXXX-XXXXX pendant la saisie, en conservant la position du curseur. */
 function useTokenInput() {
@@ -309,6 +310,7 @@ export function SetupPage() {
               )}
             </>
           )}
+          <Licence />
         </Stack>
       </Card>
     </main>

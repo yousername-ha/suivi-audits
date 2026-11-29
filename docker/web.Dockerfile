@@ -8,6 +8,20 @@ ARG GO_IMAGE=golang:1.26.11-alpine@sha256:ecb67f987aa1a57794c91d19ade7ae0209f2f0
 # Même Caddy et modules standards, compilés avec la bibliothèque Go corrigée.
 # Les modules sont vérifiés par Go (sum.golang.org) ; aucune toolchain secondaire téléchargée.
 # Les échecs réseau passagers sont réessayés (4 essais), sans désactiver cette vérification.
+FROM ${NODE_IMAGE} AS source
+WORKDIR /source
+COPY LICENSE NOTICE.md AUTHORS.md README.md CONTRIBUTING.md AGENTS.md CHANGELOG.md installer.sh package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json eslint.config.js .npmrc .env.example .dockerignore .gitignore .prettierrc.json .prettierignore ./
+COPY docker-compose*.yml ./
+COPY apps ./apps
+COPY packages ./packages
+COPY scripts ./scripts
+COPY docker ./docker
+COPY tests ./tests
+COPY docs/licences ./docs/licences
+COPY docs/adr ./docs/adr
+COPY docs/INSTALLATION.md docs/ARCHITECTURE.md ./docs/
+RUN node scripts/licences/preparer-source.mjs
+
 FROM ${GO_IMAGE} AS caddy-build
 RUN --mount=type=secret,id=build_ca --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \
     if [ -f /run/secrets/build_ca ]; then export SSL_CERT_FILE=/run/secrets/build_ca; fi; \
@@ -19,6 +33,9 @@ RUN --mount=type=secret,id=build_ca --mount=type=cache,target=/go/pkg/mod --moun
     && cd /src-caddy && go mod init suivi-caddy \
     && go mod edit -require=github.com/caddyserver/caddy/v2@v2.11.7 -require=golang.org/x/net@v0.62.0 -require=github.com/go-jose/go-jose/v4@v4.1.6 \
     && essayer go build -mod=mod -o /go/bin/caddy .
+
+COPY scripts/licences/notices-go.go /tmp/notices-go.go
+RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build GOMAXPROCS=2 go run /tmp/notices-go.go /go/bin/caddy /go/licences-caddy
 
 FROM ${NODE_IMAGE} AS build
 RUN --mount=type=secret,id=build_ca \
@@ -33,19 +50,19 @@ COPY apps/web/package.json apps/web/
 RUN --mount=type=secret,id=build_ca \
     if [ -f /run/secrets/build_ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/build_ca; fi; \
     pnpm install --frozen-lockfile --filter "@suivi/web..." --ignore-scripts
-COPY packages/shared packages/shared
-COPY packages/ui packages/ui
-COPY apps/web apps/web
+COPY --from=source /source/ /src/
 RUN pnpm --filter @suivi/web build
 
 FROM ${CADDY_IMAGE}
 # Redéclarée pour l'étape finale : son identité épinglée entre dans l'empreinte du frontal (ADR 0103, addendum du 19/11/2026).
 ARG CADDY_IMAGE
 COPY --from=caddy-build /go/bin/caddy /usr/local/bin/caddy
+COPY --from=source /source/apps/web/public/legal/ /usr/share/suivi-audits/
+COPY --from=caddy-build /go/licences-caddy/ /usr/share/suivi-audits/caddy/
 LABEL org.opencontainers.image.title="suivi-audits-web" \
       org.opencontainers.image.description="Suivi des audits SMSI ISO 27001 / HDS — frontal HTTPS et interface web" \
       org.opencontainers.image.source="https://github.com/yousername-ha/suivi-audits" \
-      org.opencontainers.image.licenses="UNLICENSED"
+      org.opencontainers.image.licenses="AGPL-3.0-only"
 RUN --mount=type=secret,id=build_ca \
     if [ -f /run/secrets/build_ca ]; then export SSL_CERT_FILE=/run/secrets/build_ca; fi; \
     apk upgrade --no-cache \

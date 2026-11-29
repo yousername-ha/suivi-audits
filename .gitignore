@@ -17,6 +17,7 @@ backups/
 
 # Dépendances et fichiers locaux
 node_modules/
+apps/web/public/legal/
 npm-debug.log*
 .DS_Store
 **/dist/
