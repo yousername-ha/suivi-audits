@@ -67,7 +67,10 @@ certificat de l’environnement n’a été copié dans les sources ou l’archi
 - La première CI de la PR #393 a signalé une course de lecture du fichier
   `.npmrc` dans le générateur de source. La lecture utilise désormais un
   descripteur ouvert avec `O_NOFOLLOW`, fermé systématiquement ; un test
-  vérifie le refus des liens symboliques. Le résultat CodeQL du correctif
+  vérifie le refus des liens symboliques. La deuxième analyse signalait
+  encore la vérification de chemin antérieure à l’ouverture ; le fichier npm
+  est désormais ouvert directement, puis contrôlé et lu par son descripteur,
+  sans vérification préalable du chemin. Le résultat CodeQL du correctif
   doit être lu sur son propre commit, sans réattribuer la première analyse.
 - Les 302 signalements Gitleaks initiaux concernent exclusivement les champs
   d’empreinte Git et URL de recettes publiques Alpine dans `IMAGES.json`.

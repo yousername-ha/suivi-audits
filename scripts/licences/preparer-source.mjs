@@ -104,21 +104,27 @@ export function fichiersSources(root) {
       rel.startsWith('apps/web/public/legal/')
     )
       return;
-    const stat = lstatSync(path);
-    if (stat.isSymbolicLink()) throw Error('Lien symbolique inattendu dans le source : ' + rel);
-    if (stat.isFile() && name === '.npmrc') {
-      // Lire le descripteur ouvert sans suivre de lien, même si le chemin change entre-temps.
-      const descriptor = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW);
+    if (name === '.npmrc') {
+      // Ouvrir avant toute vérification de chemin ; contrôler et lire le même descripteur.
+      let descriptor;
       try {
+        descriptor = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW);
         if (!fstatSync(descriptor).isFile()) throw Error('Configuration npm non régulière : ' + rel);
         if (/^\s*(?:[^=]*(?:_auth(?:Token)?|_password)|password)\s*=/im.test(readFileSync(descriptor, 'utf8')))
           throw Error(
             'Configuration npm authentifiée exclue de la mise à disposition publique ; utiliser un secret de construction.',
           );
+      } catch (error) {
+        if (error.code === 'ELOOP') throw Error('Lien symbolique inattendu dans le source : ' + rel);
+        throw error;
       } finally {
-        closeSync(descriptor);
+        if (descriptor !== undefined) closeSync(descriptor);
       }
+      files.push(rel);
+      return;
     }
+    const stat = lstatSync(path);
+    if (stat.isSymbolicLink()) throw Error('Lien symbolique inattendu dans le source : ' + rel);
     if (stat.isDirectory()) for (const child of readdirSync(path).sort()) walk(join(path, child));
     else if (stat.isFile()) files.push(rel);
   }
