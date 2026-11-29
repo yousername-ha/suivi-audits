@@ -17,7 +17,7 @@ const SOCLE = '00000000-0000-4000-8000-000000000001';
 type Page = { items: GrcObject[]; total: number; nextOffset: number | null };
 
 /** Toutes les pages d'une liste paginée : le décompte ne dépend pas de la page affichée. */
-async function toutesLesPages(url: string) {
+export async function toutesLesPages(url: string) {
   const items: GrcObject[] = [],
     vus = new Set<number>();
   let offset: number | null = 0;

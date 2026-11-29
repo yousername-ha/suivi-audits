@@ -1,9 +1,10 @@
 # ADR 0116 — SWOT et PESTEL construits depuis les fiches du registre
 
-- Statut : proposé (décisions du RSSI du 29/11/2026, relayées par la session « Projet audit_suivi Coeur », règle 9 d'AGENTS ;
-  questions ouvertes ci-dessous)
+- Statut : proposé (décisions du RSSI du 29/11/2026, deux lots, relayées par la session « Projet audit_suivi Coeur », règle 9
+  d'AGENTS ; questions ouvertes ci-dessous)
 - Date : 2026-11-29
-- Numéro : 0116, attribué par la session « Projet audit_suivi Coeur » (`session_01ES6jrfuR1tD6Az1XDgAnS3`). Aucune migration.
+- Numéro : 0116, attribué par la session « Projet audit_suivi Coeur » (`session_01ES6jrfuR1tD6Az1XDgAnS3`). Aucune migration
+  (les réglages du second lot sont rangés dans la table `settings`, comme le classement PESTEL des fiches du Pilotage).
 - **Complète** la page « SWOT par processus » (refonte Neon, [ADR 0093](0093-refonte-neon-charte-menu-et-accueil.md) ; vue compacte du style
   « Verre » du 28/11/2026) et la lecture PESTEL (`apps/api/src/pilotage/pestel.ts`, BUG-053) ; lecture entre modules selon
   l'[ADR 0083](0083-porte-de-lecture-autorisee-entre-modules.md) ; droits et périmètres selon
@@ -15,9 +16,23 @@ Jusqu'ici, un SWOT n'était fait que de lignes saisies à la main dans une analy
 `opportunities`, `threats` d'une fiche `swot`, ou colonnes `S`, `W`, `O`, `T` d'une analyse de l'outil de suivi), alors que
 le registre connaît déjà, pour chaque processus, ses indicateurs et objectifs, ses constats et ses risques. Le RSSI a décidé
 le 29/11/2026 que le SWOT d'un processus se construit depuis ces fiches, en lecture, chaque élément menant à sa fiche, et
-que le PESTEL reprend aussi les risques et les pistes de progrès externes.
+que le PESTEL reprend aussi les risques et les pistes de progrès externes. Un second lot de décisions, le même jour, a précisé
+le sens des enjeux et ramené le PESTEL aux seuls enjeux (voir « Lecture des normes » et « Décisions du RSSI, second lot »).
 
-## Décisions du RSSI (29/11/2026)
+## Lecture des normes (ISO/IEC 27001:2022 d'abord, puis ISO 9001:2015)
+
+- **ISO/IEC 27001:2022, 4.1** : l'organisme détermine les enjeux externes et internes pertinents ; la note renvoie à
+  l'ISO 31000:2018, 5.4.1 (contexte externe et interne). Ce sont des **enjeux**, pas des risques : le PESTEL, présentation
+  facultative des enjeux externes, ne range donc que des enjeux.
+- **ISO/IEC 27001:2022, 6.1.1** : en planifiant le système, l'organisme **tient compte des enjeux du 4.1** (et des exigences
+  du 4.2) pour déterminer les risques et opportunités. D'où la traçabilité retenue : chaque risque (et piste de progrès)
+  se rattache à l'enjeu dont il découle, et non l'inverse (un risque n'est pas un enjeu).
+- **ISO 9001:2015, 4.1, note 1** : les enjeux peuvent comprendre des facteurs ou conditions **positifs ou négatifs**. D'où le
+  sens « favorable / défavorable » d'un enjeu, que le SWOT reprend pour ses quadrants externes (opportunités, menaces).
+- Ni l'une ni l'autre norme n'exige un SWOT ni un PESTEL : ce sont des présentations des enjeux, l'application ne crée aucun
+  objet pour elles.
+
+## Décisions du RSSI (29/11/2026, premier lot)
 
 1. Le SWOT d'un processus est **construit depuis les fiches** du registre rattachées à ce processus, en lecture, chaque
    élément étant un lien vers sa fiche :
@@ -25,12 +40,29 @@ que le PESTEL reprend aussi les risques et les pistes de progrès externes.
    - **faiblesses** : constats ouverts (non-conformités majeures, mineures, points sensibles) et indicateurs non atteints ;
    - **opportunités** : pistes de progrès (constats de nature « opportunité ») et enjeux externes favorables du contexte ;
    - **menaces** : risques du processus (niveau le plus élevé d'abord, selon la méthode d'appréciation) et enjeux externes
-     défavorables.
+     défavorables (sens précisé par le second lot).
 2. Les lignes saisies à la main dans les analyses SWOT existantes sont **gardées en complément**, affichées sous les éléments
    venus des fiches et marquées « saisi ».
 3. Le PESTEL reste construit depuis les fiches. Ses sources : enjeux externes des fiches de contexte, menaces et opportunités
-   saisies des SWOT (complément), **plus les risques et les pistes de progrès qui sont externes**. Le classement par facteur
+   saisies des SWOT (complément), plus les risques et les pistes de progrès qui sont externes. Le classement par facteur
    reste dans le registre (mécanisme d'affectation existant), avec des références stables pour les nouvelles sources.
+   **Remplacée par la décision 6 du second lot** : les risques et pistes de progrès n'entrent pas dans le PESTEL.
+
+## Décisions du RSSI (29/11/2026, second lot)
+
+4. **Sens d'un enjeu** : chaque enjeu du contexte (enjeux de la carte de contexte, lignes des fiches de contexte ; mêmes
+   références stables que le PESTEL) reçoit un réglage « favorable / défavorable » (9001, 4.1, note 1), rangé comme le
+   classement PESTEL (`settings`, clé par périmètre, sous verrou, journal d'audit) et posé depuis le **registre des enjeux**
+   (même endroit et même mécanisme que la liste « Classement » : liste « Sens », Non renseigné / Favorable / Défavorable).
+   Dans le SWOT d'un processus : enjeu **externe** favorable → opportunités ; externe défavorable → menaces ; un enjeu sans
+   sens n'entre pas. L'enjeu doit être rattaché au processus.
+5. **Enjeux internes** (forces, faiblesses ?) : non décidé, non mis en œuvre (question 1 ci-dessous).
+6. **PESTEL = enjeux seulement** (27001, 4.1 et note → 31000, 5.4.1 ; risques et opportunités en 6.1.1 « en tenant compte des
+   enjeux du 4.1 ») : les références `risk:` et `nc:` admises par le premier lot sont retirées du schéma du classement. À la
+   place, **traçabilité 4.1 → 6.1** : chaque risque (et piste de progrès) est relié à l'enjeu dont il découle ; le PESTEL
+   affiche sous chaque enjeu « N risques liés », qui ouvre la liste des fiches, chacune s'ouvrant dans son écran.
+7. Le SWOT est construit **automatiquement pour tous les processus** (processus de l'outil de suivi ou du Pilotage, avec ou
+   sans analyse saisie) : aucun traitement propre à un processus.
 
 ## Règles de lecture retenues
 
@@ -42,12 +74,18 @@ Chaque règle réutilise un calcul existant ; aucune règle nouvelle n'est inven
 | Objectif atteint | Objectifs de l'outil de suivi | `objectifAtteint` : au moins un indicateur, tous atteints — règle de la revue de direction (9.3.2 c), extraite dans le paquet partagé et réutilisée par `revue.ts`. Un objectif non atteint n'est pas une faiblesse (décision 1). |
 | Constat ouvert | Fiches `nonconformity` du périmètre | Statut autre que `closed` (même règle que les compteurs d'écarts, `grc/cartes.ts`) ; nature `natureConstat` : `majeure`, `mineure`, `point_sensible` → faiblesse (dans cet ordre) ; `piste` (opportunité d'amélioration) → opportunité ; « observation » (constat non classé) n'est repris nulle part. |
 | Risque | Fiches `risk` du périmètre | Niveau **résiduel** de l'appréciation retenue (validée d'abord, sinon la plus récente : règle du registre des risques, `registre-risques.ts`) ; ordre : rang du niveau dans l'échelle `levels` de la version de méthode (du plus faible au plus élevé, comme les modèles), puis score, puis nom ; sans appréciation : « Non apprécié », en dernier. |
+| Enjeu externe orienté | Enjeux de la carte de contexte (périmètre commun, lecture du PESTEL) ; lignes « Enjeux internes et externes » des fiches `context` du périmètre (`lignesContexte`) | Sens réglé (`swot-enjeux:<périmètre>`) : `favorable` → opportunité, `defavorable` → menace, après les fiches du quadrant, par intitulé ; enjeu interne, ou sans sens : absent. Détail « Enjeu externe favorable / défavorable » ; lien vers la ligne du registre des enjeux. |
 | Ligne saisie | Analyses du processus | `lignesSwot` (paquet partagé, même lecture que la matrice) ; analyse de l'outil de suivi saisie « par processus » (`swots[].process`) ou reliée, au périmètre commun seulement ; fiche `swot` reliée par un lien transverse. |
 
 **Rattachement au processus** (`legacy:processes:<id>` ou `object:<uuid>` d'une fiche `process`) : objectifs par leur champ
 `processes` et indicateurs de ces objectifs (règle des cartes des processus) ; indicateurs, constats, risques et analyses aussi
 par un lien transverse (`grc_links`), dans un sens ou dans l'autre ; constats et risques par une référence de leur fiche
 (`grcReferences` : `refs`, champs de liaison typés comme `assetRefs`, valeurs des étapes). Les fiches archivées sont exclues.
+Enjeux (second lot) : enjeux de la carte de contexte par leurs processus (`procs`, déjà portés par la carte : processus des
+objectifs qui citent l'enjeu, processus de l'analyse SWOT d'où il vient) ; lignes d'une fiche de contexte quand la **fiche** est
+reliée au processus par un lien transverse ou le cite dans ses références (rattachement existant : il n'existe pas de
+rattachement ligne par ligne). Un enjeu de la carte tiré de l'analyse SWOT du processus lui-même n'est pas repris : il y
+figure déjà comme ligne saisie.
 
 **Ordre** : quadrant par quadrant (forces, faiblesses, opportunités, menaces), éléments des fiches puis lignes saisies.
 
@@ -60,9 +98,47 @@ par un lien transverse (`grc_links`), dans un sens ou dans l'autre ; constats et
   (`lienFicheSwot` : `/pilotage/indicateurs?perimetre=…&fiche=<id>`, `/pilotage/objectifs?…&fiche=<id>`,
   `/pilotage/amelioration?…&ouvrir=<uuid>`, `/pilotage/risques?…&ouvrir=<uuid>`) ; nul pour une ligne saisie, dont
   `analyse` désigne l'analyse. Lecture seule : aucune écriture, aucun journal, aucun événement.
-- PESTEL : `EnjeuPestel` porte désormais `source` (`enjeu`, `saisi`, `risque`, `piste`) et `lien` ; le schéma du classement
-  (`PestelBody`, déplacé dans le paquet partagé) admet en plus `risk:<uuid>` et `nc:<uuid>`, les références existantes
-  (`issue:…`, `swot:<id>:<O|T>:<n>`, `context:<id>:<n>`) restant inchangées.
+- `source` `enjeu` (second lot) : `ref` `issue:…` ou `context:<uuid>:<n>`, `lien` `/pilotage/pestel?perimetre=…&enjeu=<ref>`
+  (le registre des enjeux s'ouvre sur la ligne, dans tous les styles).
+- PESTEL : `EnjeuPestel` porte `source` (`enjeu`, `saisi`), `sens` (`favorable`, `defavorable` ou nul ; enjeux du contexte) et
+  `fiches` (`{ ref, intitule, source: 'risque' | 'piste', lien }`, risques d'abord, fiches lisibles seulement). Le schéma du
+  classement (`PestelBody`, paquet partagé) n'admet que les références d'enjeux existantes (`issue:…`,
+  `swot:<id>:<O|T>:<n>`, `context:<id>:<n>`) : `risk:` et `nc:` du premier lot sont retirées.
+- `PUT /api/grc/:smsi/pilotage/pestel/sens` (`SensEnjeuxBody` : `{ sens: { <ref>: 'favorable' | 'defavorable' | '' } }`,
+  1 000 au plus ; enjeu externe existant du contexte, `issue:…` ou `context:…` ; une ligne saisie d'un SWOT porte le sens de
+  son quadrant et n'en reçoit pas) → `{ orientes }`.
+- `PUT /api/grc/:smsi/pilotage/pestel/fiches` (`FichesEnjeuBody` : `{ enjeu, ajouter, retirer }`, références `object:<uuid>`,
+  200 au plus par enjeu) → `{ fiches }`. Ajouts et retraits plutôt qu'une liste complète : une personne qui ne voit pas une
+  fiche (registre restreint) ne l'efface pas en enregistrant. Une fiche ajoutée doit être un risque ou une piste de progrès
+  non archivé du périmètre, lisible par la personne (422 sinon) ; un retrait d'une fiche qu'elle ne lit pas est ignoré.
+
+## Mécanismes retenus (second lot)
+
+- **Sens** : clé `swot-enjeux:<périmètre>` de la table `settings`, valeur `{ sens: { <ref>: 'favorable' | 'defavorable' } }`
+  (`apps/api/src/pilotage/enjeux-reglages.ts`). Le classement des enjeux de la carte reste dans la fiche de périmètre de
+  l'outil de suivi (`scope.issueFactors`) ; le sens, lui, est rangé dans `settings` pour toutes les références, comme le
+  demandait la décision.
+- **Traçabilité 4.1 → 6.1** — enquête : aucun moyen existant ne relie un risque à un enjeu. Les enjeux ne sont pas des objets
+  (`issue:<empreinte du libellé>` est calculé par la carte ; `context:<id>:<n>` est une ligne d'un champ texte) : un lien
+  transverse (`grc_links`, `GrcRef`) ne peut pas les viser, et `Grc.resolve` ne les connaît pas ; la fiche risque (`RiskData`,
+  schéma strict) n'a aucun champ d'enjeu, et ses références (`refs`, champs de liaison) n'admettent que des `GrcRef` ; un lien
+  vers la fiche de contexte entière ne dirait pas de quelle ligne le risque découle. Mécanisme retenu, le plus simple sans
+  migration et dans l'esprit du classement : table de correspondance par périmètre, clé `enjeux-fiches:<périmètre>`, valeur
+  `{ liens: { <ref d'enjeu>: ['object:<uuid>', …] } }`, posée depuis le registre des enjeux (fenêtre « N risques liés » de la
+  ligne : liste des fiches et choix multiple des risques et pistes de progrès du périmètre, lus par les listes existantes).
+  Les enjeux externes du registre (dont les lignes saisies des SWOT) reçoivent des fiches ; plusieurs enjeux peuvent viser
+  la même fiche.
+- **Écriture** : transaction, accès en écriture au périmètre (403 en lecture seule, 404 hors périmètre), droit de modifier
+  le pilotage (module du contexte, 403), ligne de réglage créée vide puis verrouillée (`FOR UPDATE`), journal d'audit
+  `pilotage.enjeux.sens.updated` (sens posés) et `pilotage.enjeux.fiches.updated` (enjeu, fiches ajoutées et retirées). Aucun
+  objet créé, aucune donnée reprise.
+- **Lecture** : `fichesLisibles` (`swot-fiches.ts`, liste blanche « agrégat » déjà accordée) : types lisibles, registres
+  masqués du périmètre, prédicat de la porte, fiches non archivées ; une fiche illisible ne compte pas dans « N risques liés ».
+- **Écran** (style « Verre », comme le SWOT construit depuis les fiches ; autres styles inchangés) : registre des enjeux,
+  « Classement » et « Sens » côte à côte à droite de chaque ligne (lecture seule : valeurs affichées) ; sous l'enjeu,
+  « N risques liés » (ou « Relier des risques » pour qui peut modifier) ouvre une fenêtre : liste des fiches (pictogramme,
+  lien avec retour) et, dans le registre, le choix des fiches. Dans la liste du facteur, la mention n'apparaît que si l'enjeu
+  a des fiches, et s'ouvre en lecture. Une ligne saisie d'un SWOT affiche le sens de son quadrant, sans liste.
 
 ## Porte de lecture, droits et périmètre
 
@@ -83,38 +159,40 @@ saisies de l'analyse affichée, marquées « saisi ». Le compteur du quadrant c
 dès qu'une fiche du processus y figure (pied « Processus PRn », sans « Ouvrir la fiche ») ; sinon le message habituel. Le
 repère du rail du processus affiché tient compte des fiches. Les indicateurs et objectifs s'ouvrent par `?fiche=<id>` sur
 l'écran des objectifs et indicateurs (paramètre retiré après ouverture ; message si la fiche n'existe pas dans le
-périmètre affiché). PESTEL compact : un risque ou une piste de progrès s'y liste de la même façon (pictogramme, intitulé qui
-ouvre la fiche). Les autres styles sont inchangés (voir les questions).
+périmètre affiché). Un enjeu externe orienté (second lot) s'y liste de la même façon, pictogramme « boussole », son lien ouvrant
+le registre des enjeux sur sa ligne. PESTEL compact : enjeux seulement ; sens et risques liés décrits ci-dessus (« Mécanismes
+retenus »). Les autres styles sont inchangés (voir les questions).
 
 ## Ce qui n'est pas couvert
 
-- **Enjeux du contexte dans le SWOT** : aucun enjeu ne porte de sens favorable ou défavorable (les lignes des fiches de
-  contexte n'ont qu'un préfixe « Externes : » / « Internes : », les enjeux de la carte de contexte une nature externe ou
-  interne). Ils ne sont donc pas répartis entre opportunités et menaces.
-- **Risques et pistes de progrès dans le PESTEL** : aucune donnée ne dit qu'un risque ou une piste est externe (`RiskData` :
-  ni nature ni origine ; constat : `origin` vaut audit, risque, incident, mesure, contrôle, revue ou autre). Aucun n'est
-  repris ; leurs références sont admises par le schéma mais leur classement est refusé (422) comme celui de tout élément
-  inconnu.
+- **Enjeux internes dans le SWOT** (forces, faiblesses) : non décidé (question 1). Le sens ne se règle que pour les enjeux
+  externes, les seuls que liste le registre des enjeux.
 - Indicateurs et objectifs saisis comme fiches du Pilotage (`indicator`, `objective`) : ni sens ni règle d'atteinte ; non
   repris. Observations et écarts non classés : non repris.
+- Repère du rail des processus : il ne lit les fiches que du processus affiché (une requête par processus) ; pour les autres,
+  il reste celui des analyses (« aucune » pour un processus sans analyse, même si son SWOT se construit depuis ses fiches).
 
 ## Questions ouvertes au RSSI (chacune sans migration)
 
-1. **Sens d'un enjeu** (opportunités et menaces) : proposition — un réglage par enjeu « favorable / défavorable », rangé
-   comme le classement PESTEL (`settings`, clé `swot-enjeux:<périmètre>`, mêmes références stables), posé dans le registre
-   des enjeux ; un enjeu externe sans sens n'entre pas dans le SWOT. Les enjeux devront aussi désigner leur processus (déjà
-   le cas sur la carte de contexte ; lien transverse pour une fiche de contexte).
-2. **Risque ou piste « externe »** (PESTEL) : proposition — le classer dans un facteur PESTEL vaut le déclarer externe ;
-   les risques et pistes du périmètre seraient proposés dans le registre des enjeux sous un filtre « à qualifier », hors de
-   l'alerte « à classer ». Variante : case « externe » dans une clé de réglage par périmètre.
-3. **Niveau d'un risque** : le niveau résiduel est retenu (base par défaut des projections). Le brut est-il préféré ?
-4. **Pistes de progrès closes** : écartées comme les constats clos. À confirmer.
-5. **Autres styles** : les éléments des fiches ne s'affichent qu'en style « Verre » (consigne de rendu inchangé). Les étendre
-   aux styles « Sauge » et « Clair bleuté » ?
+1. **Enjeux internes → forces et faiblesses ?** Recommandation : oui, symétrique des enjeux externes (27001, 4.1 : enjeux
+   externes ET internes ; 9001, 4.1, note 1 : facteurs positifs ou négatifs, note 3 : valeurs, culture, connaissances,
+   performance), avec le même réglage « Sens » ; il faudrait alors lister aussi les enjeux internes dans le registre des
+   enjeux (aujourd'hui externes seulement), ou dans une section voisine.
+2. **Niveau d'un risque** : le niveau résiduel est retenu (base par défaut des projections). Le brut est-il préféré ?
+3. **Pistes de progrès closes** : écartées comme les constats clos dans le SWOT ; elles restent rattachables à un enjeu. À
+   confirmer.
+4. **Autres styles** : les éléments des fiches, le sens et les risques liés ne s'affichent qu'en style « Verre » (consigne de
+   rendu inchangé). Les étendre aux styles « Sauge » et « Clair bleuté » ?
+5. **Enjeux en double au périmètre commun** (antérieur à cette ADR, BUG-053) : une menace ou une opportunité saisie dans une
+   fiche SWOT du Pilotage, et une ligne de fiche de contexte, figurent deux fois dans le PESTEL (référence de la carte
+   `issue:…` et référence de la fiche) ; la première reçoit une liste « Sens », la seconde porte le sens de son quadrant ou
+   sa propre liste. Faut-il dédoublonner ?
+6. **Risques liés aux enjeux internes** (6.1.1 tient compte de tous les enjeux du 4.1) : à étendre avec la question 1 ?
 
 ## Conséquences
 
-- Aucune migration, aucune donnée reprise, aucun flux nouveau. Aucun journal (lecture).
+- Aucune migration, aucune donnée reprise, aucun flux nouveau. Lecture du SWOT sans journal ; réglages du registre des enjeux
+  (sens, fiches liées) journalisés.
 - Refactorisation sans changement de comportement : lecture des lignes d'une analyse déplacée dans le paquet partagé
   (`lignesSwot`, `elementsSwot` de l'écran la reprend) ; `objectifAtteint` partagé et repris par la revue de direction ;
   `PestelBody` déplacé dans le paquet partagé.
@@ -122,3 +200,6 @@ ouvre la fiche). Les autres styles sont inchangés (voir les questions).
   lecteur sans droit, périmètre non lisible, registre restreint, module illisible) ; ajouts à
   `apps/api/test/pilotage-pestel.test.ts` ; `apps/web/test/swot-fiches-verre.test.tsx` ;
   `packages/ui/test/verre-swot-fiches-css.test.ts` ; entrée de liste blanche dans `apps/api/test/architecture-acces.test.ts`.
+  Second lot : `apps/api/test/pilotage-enjeux.test.ts` (sens, SWOT de tous les processus, fiches liées, droits, journal,
+  registre restreint) ; tests du premier lot adaptés (références `risk:`/`nc:` désormais refusées par le schéma, lien d'un
+  enjeu, PESTEL sans risque ni piste listés comme enjeux).

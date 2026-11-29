@@ -5,22 +5,27 @@
    hauteur de l'écran ; rail des facteurs à gauche, constellation en grand au centre (comme la matrice du SWOT), enjeux du
    facteur choisi à droite (épurés, sans classement : il se fait dans le registre) avec les accès ; enjeux à classer
    signalés par une alerte qui ouvre le registre filtré.
-   Mêmes données, mêmes commandes, mêmes droits ; autres styles inchangés. */
+   Mêmes données, mêmes commandes, mêmes droits ; autres styles inchangés.
+   Registre des enjeux (ADR 0116, décisions du RSSI du 29/11/2026), style « Verre » comme le SWOT construit depuis les
+   fiches (autres styles inchangés) : liste « Sens » à côté de « Classement » (reprise par le SWOT des processus) et, sous
+   chaque enjeu, « N risques liés » (risques et pistes de progrès qui en découlent, traçabilité 4.1 → 6.1), rattachés
+   depuis le registre ; dans la liste du facteur, la mention s'ouvre en lecture. Le PESTEL ne range que des enjeux. Une
+   adresse `?enjeu=<référence>` (lien d'un élément du SWOT) ouvre le registre sur sa ligne, dans tous les styles. */
 import { Modal, Select, Tooltip, VisuallyHidden } from '@mantine/core';
 import { BoiteOutils, Surligne } from '../components/BarreOutils';
 import { useReducedMotion } from '@mantine/hooks';
 import type { EnjeuPestel, FacteurPestel, VuePestel } from '@suivi/shared';
-import { useId, useRef, useState, type ReactNode } from 'react';
-import { Link, useLocation, useSearchParams } from 'react-router';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useSearchParams } from 'react-router';
 import { useMe } from '../session';
+import { FichesLiees, SensEnjeuChamp, type Orienter, type Relier } from './PestelFiches';
 import { useHauteurRestante } from './SwotVerre';
-import { lienAvecRetour, nombreFiches } from './swot-presentation';
+import { nombreFiches } from './swot-presentation';
 import {
   NON_CLASSE,
   constellationDense,
   enjeuxExternes,
   facteurAffiche,
-  ficheDOrigine,
   filtrerEnjeux,
   groupesPestel,
   optionsClassement,
@@ -79,9 +84,6 @@ const ICONES: Record<string, ReactNode> = {
     </>
   ),
   document: <path d="M6 2h8l4 4v16H6Zm8 0v5h4M9 11h6m-6 4h6m-6 4h4" />,
-  // Sources venues des fiches du registre (ADR 0116) : risque, piste de progrès.
-  shield: <path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6Z" />,
-  flag: <path d="M5 21V4h11l-2 4 2 4H5" />,
 };
 function Icone({ nom }: { nom: string }) {
   return (
@@ -112,11 +114,14 @@ function Processus({ enjeu, noms }: { enjeu: EnjeuPestel; noms: ReadonlyMap<stri
 
 type Classer = (enjeu: EnjeuPestel, facteur: string | null) => Promise<boolean>;
 interface ProprietesEnjeu {
+  smsi: string;
   facteurs: FacteurPestel[];
   noms: ReadonlyMap<string, string>;
   modifiable: boolean;
   enCours: boolean;
   onClasser: Classer;
+  onOrienter: Orienter;
+  onRelier: Relier;
   registre?: boolean;
 }
 /** Classement d'un enjeu externe : liste de la nomenclature pour qui peut modifier, lecture seule sinon. */
@@ -170,22 +175,32 @@ function Enjeu({ enjeu, ...props }: ProprietesEnjeu & { enjeu: EnjeuPestel }) {
   );
 }
 
+const sansEffet = async () => false;
+
 export function PestelStudio({
+  smsi = '',
   vue,
   processus,
   modifiable,
   enCours,
   onClasser,
+  onOrienter = sansEffet,
+  onRelier = sansEffet,
 }: {
+  /** Périmètre affiché : fiches proposées au rattachement. */
+  smsi?: string;
   vue: VuePestel;
   /** Noms des processus par identifiant (cartes des processus). */
   processus: ReadonlyMap<string, string>;
   modifiable: boolean;
   enCours: boolean;
   onClasser: Classer;
+  /** Sens d'un enjeu (registre des enjeux). */
+  onOrienter?: Orienter;
+  /** Risques et pistes de progrès rattachés à un enjeu (registre des enjeux). */
+  onRelier?: Relier;
 }) {
   const [params, setParams] = useSearchParams();
-  const adresse = useLocation();
   const [registre, setRegistre] = useState(false),
     [recherche, setRecherche] = useState(''),
     [statut, setStatut] = useState(''),
@@ -263,7 +278,28 @@ export function PestelStudio({
     });
     return enregistre;
   };
-  const proprietes = { facteurs: vue.facteurs, noms: processus, modifiable, enCours, onClasser: classer };
+  const orienter: Orienter = async (enjeu, sens) => {
+    setStatut('');
+    const enregistre = await onOrienter(enjeu, sens);
+    if (enregistre) setStatut('Sens enregistré.');
+    return enregistre;
+  };
+  const relier: Relier = async (enjeu, ajouter, retirer) => {
+    setStatut('');
+    const enregistre = await onRelier(enjeu, ajouter, retirer);
+    if (enregistre) setStatut('Risques liés enregistrés.');
+    return enregistre;
+  };
+  const proprietes = {
+    smsi,
+    facteurs: vue.facteurs,
+    noms: processus,
+    modifiable,
+    enCours,
+    onClasser: classer,
+    onOrienter: orienter,
+    onRelier: relier,
+  };
   /** Ouvre le registre ; en Verre, éventuellement filtré sur un classement, ou sur la ligne d'un enjeu désigné. */
   const ouvrirRegistre = (options: { classement?: string; enjeu?: string } = {}) => {
     setRegistre(true);
@@ -291,6 +327,23 @@ export function PestelStudio({
     commandeRegistre.current?.focus({ preventScroll: true });
     commandeRegistre.current?.scrollIntoView({ block: 'center', behavior: defilement });
   };
+  // Lien d'un élément du SWOT (`?enjeu=<référence>`) : le registre s'ouvre sur la ligne de l'enjeu, puis le paramètre est
+  // retiré de l'adresse.
+  const enjeuDemande = params.get('enjeu');
+  useEffect(() => {
+    if (!enjeuDemande) return;
+    setParams(
+      (p) => {
+        const suite = new URLSearchParams(p);
+        suite.delete('enjeu');
+        return suite;
+      },
+      { replace: true },
+    );
+    if (externes.some((e) => e.ref === enjeuDemande)) ouvrirRegistre({ enjeu: enjeuDemande });
+    // Une seule fois par référence demandée.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [enjeuDemande]);
   const voirNonClasses = () => {
     // Verre : plus d'encadré des enjeux à classer, le registre s'ouvre filtré sur eux.
     if (verre) return ouvrirRegistre({ classement: NON_CLASSE });
@@ -483,8 +536,17 @@ export function PestelStudio({
               </h3>
               {e.description && <p className="pestel-issue-description">{e.description}</p>}
               <Processus enjeu={e} noms={processus} />
+              {verre && <FichesLiees smsi={smsi} enjeu={e} edition={modifiable} enCours={enCours} onRelier={relier} />}
             </div>
-            <Classement enjeu={e} {...proprietes} registre />
+            {verre ? (
+              // Verre : « Classement » et « Sens » côte à côte, à droite de la ligne.
+              <div className="pestel-registry-reglages">
+                <Classement enjeu={e} {...proprietes} registre />
+                <SensEnjeuChamp enjeu={e} modifiable={modifiable} enCours={enCours} onOrienter={orienter} />
+              </div>
+            ) : (
+              <Classement enjeu={e} {...proprietes} registre />
+            )}
           </article>
         ))}
       </div>
@@ -606,39 +668,25 @@ export function PestelStudio({
               </header>
               {selection?.enjeux.length ? (
                 <ul className="pestel-focus-list">
-                  {selection.enjeux.map((e) => {
-                    // Risque ou piste de progrès (ADR 0116) : pictogramme de la source, l'intitulé ouvre sa fiche.
-                    const origine = ficheDOrigine(e);
-                    return (
-                      <li className="pestel-focus-issue pestelc-enjeu" key={e.ref} data-source={e.source}>
-                        <h3>
-                          {origine ? (
-                            <Link
-                              className="pestelc-enjeu-ouvrir"
-                              to={lienAvecRetour(origine.lien, `${adresse.pathname}${adresse.search}`)}
-                            >
-                              <Icone nom={origine.icone} />
-                              <VisuallyHidden>{origine.libelle} : </VisuallyHidden>
-                              {e.label}
-                              <VisuallyHidden> : ouvrir la fiche</VisuallyHidden>
-                            </Link>
-                          ) : (
-                            <button
-                              type="button"
-                              className="pestelc-enjeu-ouvrir"
-                              onClick={() => ouvrirRegistre({ enjeu: e.ref })}
-                            >
-                              {e.label}
-                              <VisuallyHidden> : ouvrir dans le registre</VisuallyHidden>
-                            </button>
-                          )}
-                        </h3>
-                        {e.description && <p className="pestel-issue-description">{e.description}</p>}
-                        {/* Liste épurée : sans processus, rien n'est affiché (la mention reste dans le registre). */}
-                        {e.processus.length > 0 && <Processus enjeu={e} noms={processus} />}
-                      </li>
-                    );
-                  })}
+                  {selection.enjeux.map((e) => (
+                    <li className="pestel-focus-issue pestelc-enjeu" key={e.ref} data-source={e.source}>
+                      <h3>
+                        <button
+                          type="button"
+                          className="pestelc-enjeu-ouvrir"
+                          onClick={() => ouvrirRegistre({ enjeu: e.ref })}
+                        >
+                          {e.label}
+                          <VisuallyHidden> : ouvrir dans le registre</VisuallyHidden>
+                        </button>
+                      </h3>
+                      {e.description && <p className="pestel-issue-description">{e.description}</p>}
+                      {/* Liste épurée : sans processus, rien n'est affiché (la mention reste dans le registre). */}
+                      {e.processus.length > 0 && <Processus enjeu={e} noms={processus} />}
+                      {/* Risques liés (4.1 → 6.1) : la mention s'ouvre en lecture ; le rattachement se fait au registre. */}
+                      <FichesLiees smsi={smsi} enjeu={e} edition={false} enCours={enCours} onRelier={relier} />
+                    </li>
+                  ))}
                 </ul>
               ) : (
                 facteurVide

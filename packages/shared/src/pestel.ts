@@ -16,10 +16,28 @@ export interface FacteurPestel {
   id: string;
   label: string;
 }
-/** Origine d'un élément du PESTEL (ADR 0116) : enjeu du contexte, ligne saisie dans une analyse SWOT, risque ou piste de
-    progrès. Les risques et les pistes n'y entrent que s'ils sont dits externes, ce que les fiches ne disent pas encore. */
-export const SOURCES_PESTEL = ['enjeu', 'saisi', 'risque', 'piste'] as const;
+/** Origine d'un élément du PESTEL (ADR 0116) : enjeu du contexte ou ligne saisie dans une analyse SWOT. Le PESTEL ne
+    regroupe que des enjeux (ISO/IEC 27001:2022, 4.1 ; décision du RSSI du 29/11/2026) : les risques et les pistes de
+    progrès n'y entrent pas comme éléments, ils se rattachent à l'enjeu dont ils découlent (traçabilité 4.1 → 6.1). */
+export const SOURCES_PESTEL = ['enjeu', 'saisi'] as const;
 export type SourcePestel = (typeof SOURCES_PESTEL)[number];
+
+/** Sens d'un enjeu (ISO 9001:2015, 4.1, note 1 : facteurs positifs ou négatifs ; décision du RSSI du 29/11/2026). Dans le
+    SWOT d'un processus, un enjeu externe favorable est une opportunité, un enjeu externe défavorable une menace ; un
+    enjeu sans sens n'y entre pas. */
+export const SENS_ENJEU = ['favorable', 'defavorable'] as const;
+export type SensEnjeu = (typeof SENS_ENJEU)[number];
+export const LIBELLES_SENS_ENJEU: Record<SensEnjeu, string> = { favorable: 'Favorable', defavorable: 'Défavorable' };
+
+/** Fiche du registre rattachée à un enjeu (traçabilité 4.1 → 6.1, décision du RSSI du 29/11/2026) : risque ou piste de
+    progrès, avec l'adresse de l'écran qui l'ouvre. Seules les fiches lisibles par le lecteur sont rendues. */
+export interface FicheLiee {
+  ref: string;
+  intitule: string;
+  source: 'risque' | 'piste';
+  lien: string;
+}
+
 export interface EnjeuPestel {
   ref: string;
   label: string;
@@ -30,17 +48,24 @@ export interface EnjeuPestel {
   facteur: string | null;
   /** Origine (ADR 0116) ; absente : enjeu du contexte. */
   source?: SourcePestel;
-  /** Adresse qui ouvre la fiche d'origine (risque, piste de progrès) ; absente ou nulle sinon. */
-  lien?: string | null;
+  /** Sens réglé dans le registre des enjeux (enjeux du contexte seulement) ; absent ou nul : non renseigné. */
+  sens?: SensEnjeu | null;
+  /** Risques et pistes de progrès qui découlent de l'enjeu, lisibles par le lecteur ; absent : aucun. */
+  fiches?: FicheLiee[];
 }
 
-/** Référence stable d'un élément classable dans le PESTEL : enjeu de la carte de contexte (`issue:…`), ligne d'une fiche du
-    Pilotage (`swot:<id>:<O|T>:<n>`, `context:<id>:<n>`) et, depuis l'ADR 0116, risque (`risk:<uuid>`) ou piste de progrès
-    (`nc:<uuid>`). Les références existantes gardent leur forme. */
-const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
-export const REF_PESTEL = new RegExp(
-  `^(issue:[0-9a-z]{1,16}|swot:[0-9a-f-]{36}:[OT]:\\d{1,4}|context:[0-9a-f-]{36}:\\d{1,4}|risk:${UUID}|nc:${UUID})$`,
-);
+/** Référence stable d'un élément classable dans le PESTEL : enjeu de la carte de contexte (`issue:…`) ou ligne d'une
+    fiche du Pilotage (`swot:<id>:<O|T>:<n>`, `context:<id>:<n>`). */
+export const REF_PESTEL = /^(issue:[0-9a-z]{1,16}|swot:[0-9a-f-]{36}:[OT]:\d{1,4}|context:[0-9a-f-]{36}:\d{1,4})$/;
+/** Enjeu du contexte qui reçoit un sens : enjeu de la carte de contexte ou ligne d'une fiche de contexte. Une ligne saisie
+    d'un SWOT porte déjà le sens de son quadrant (opportunité ou menace). */
+export const REF_ENJEU_ORIENTABLE = /^(issue:[0-9a-z]{1,16}|context:[0-9a-f-]{36}:\d{1,4})$/;
+/** Sens propre à une ligne saisie d'un SWOT : celui du quadrant où elle a été saisie. */
+export function sensDeLigneSwot(ref: string): SensEnjeu | null {
+  const m = /^swot:[0-9a-f-]{36}:([OT]):\d{1,4}$/.exec(ref);
+  return m ? (m[1] === 'O' ? 'favorable' : 'defavorable') : null;
+}
+
 /** Corps du classement PESTEL : facteur par référence (vide : retirer le classement), 1 000 au plus. */
 export const PestelBody = z
   .object({
@@ -49,6 +74,53 @@ export const PestelBody = z
       .refine((a) => Object.keys(a).length <= 1000),
   })
   .strict();
+/** Corps du réglage du sens : sens par référence d'enjeu (vide : non renseigné), 1 000 au plus. */
+export const SensEnjeuxBody = z
+  .object({
+    sens: z
+      .record(z.string().regex(REF_ENJEU_ORIENTABLE), z.enum(['', ...SENS_ENJEU]))
+      .refine((a) => Object.keys(a).length <= 1000),
+  })
+  .strict();
+/** Référence d'une fiche rattachable à un enjeu : risque ou constat (piste de progrès) du registre. */
+const REF_FICHE = z.string().regex(/^object:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
+/** Corps du rattachement des fiches à un enjeu : ajouts et retraits (jamais une liste complète, pour ne pas effacer les
+    rattachements que le lecteur ne voit pas). */
+export const FichesEnjeuBody = z
+  .object({
+    enjeu: z.string().regex(REF_PESTEL),
+    ajouter: z.array(REF_FICHE).max(200),
+    retirer: z.array(REF_FICHE).max(200),
+  })
+  .strict();
+/** Nombre maximal de fiches rattachées à un enjeu. */
+export const FICHES_PAR_ENJEU_MAX = 200;
+
+/** Mention « N risques liés » d'un enjeu : risques, puis pistes de progrès ; vide sans fiche. */
+export function libelleFichesLiees(fiches: readonly Pick<FicheLiee, 'source'>[] | undefined): string {
+  const r = (fiches ?? []).filter((f) => f.source === 'risque').length;
+  const p = (fiches ?? []).filter((f) => f.source === 'piste').length;
+  const risques = `${r} risque${r > 1 ? 's' : ''}`;
+  const pistes = `${p} piste${p > 1 ? 's' : ''} de progrès`;
+  if (r && p) return `${risques} et ${pistes} liés`;
+  if (r) return `${risques} lié${r > 1 ? 's' : ''}`;
+  if (p) return `${pistes} liée${p > 1 ? 's' : ''}`;
+  return '';
+}
+
+/** Lignes d'enjeux d'une fiche de contexte (champ « Enjeux internes et externes ») : une ligne non vide par enjeu, rang
+    parmi ces lignes (référence `context:<id>:<rang>`), préfixe « Internes : » pour un enjeu interne, sinon externe. */
+export function lignesContexte(issues: unknown): { rang: number; label: string; nature: 'ext' | 'int' }[] {
+  return (typeof issues === 'string' ? issues : '')
+    .split('\n')
+    .map((x) => x.trim())
+    .filter(Boolean)
+    .map((t, rang) => ({
+      rang,
+      label: t.replace(/^(externes?|internes?)\s*:\s*/i, ''),
+      nature: /^internes?\b/i.test(t) ? ('int' as const) : ('ext' as const),
+    }));
+}
 export interface VuePestel {
   facteurs: FacteurPestel[];
   /** Enjeux externes par facteur (dans l'ordre des facteurs). */

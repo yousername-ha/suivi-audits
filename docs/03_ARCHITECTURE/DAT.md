@@ -272,8 +272,16 @@ périmètre (`etatIndicateur`, `objectifAtteint`), constats (`natureConstat`, st
 de l'appréciation retenue, rang dans l'échelle de la méthode) et lignes saisies des analyses (`lignesSwot`) ; rattachement
 par le champ `processes` des objectifs, les liens transverses et les références des fiches (`grcReferences`). Porte de
 lecture : état rédigé, types lisibles, masques des registres restreints du périmètre, lecture unitaire d'un processus du
-Pilotage ; borne de 2 000 fiches signalée par `tronque`. Le PESTEL dit l'origine de chaque élément et admet les références
-`risk:<uuid>` et `nc:<uuid>` (`PestelBody` du paquet partagé), sans encore reprendre de risque ni de piste.
+Pilotage ; borne de 2 000 fiches signalée par `tronque`. Le PESTEL dit l'origine de chaque élément et ne range que des
+enjeux (`PestelBody` du paquet partagé : `issue:…`, `swot:<id>:<O|T>:<n>`, `context:<id>:<n>`).
+Registre des enjeux (décisions du RSSI du 29/11/2026, même ADR) : sens de chaque enjeu du contexte et fiches (risques, pistes
+de progrès) qui en découlent, rangés par périmètre dans `settings` (`swot-enjeux:<périmètre>` → `{ sens }`,
+`enjeux-fiches:<périmètre>` → `{ liens }`, `apps/api/src/pilotage/enjeux-reglages.ts`), écrits sous verrou de ligne
+(`FOR UPDATE`) avec le journal d'audit par `PUT /api/grc/:smsi/pilotage/pestel/sens` et `PUT …/pestel/fiches` (ajouts et
+retraits ; une fiche que la personne ne lit pas n'est ni ajoutée ni retirée par elle). La lecture du PESTEL joint à chaque
+enjeu son sens et ses fiches lisibles (`fichesLisibles` de `swot-fiches.ts` : types lisibles, masques des registres,
+prédicat de la porte) ; le SWOT d'un processus y ajoute les enjeux externes orientés qui lui sont rattachés (carte de
+contexte, lue comme le PESTEL ; fiches de contexte reliées), en opportunités ou en menaces.
 
 ## Technologies vérifiées
 

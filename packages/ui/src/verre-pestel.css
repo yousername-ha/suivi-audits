@@ -196,19 +196,26 @@ html[data-style='verre'] .pestelc-enjeu-ouvrir:focus-visible::after {
   outline: 2px solid var(--verre-focus);
   outline-offset: 2px;
 }
-/* Risque ou piste de progrès (ADR 0116) : lien vers la fiche, pictogramme de la source devant l'intitulé. */
-html[data-style='verre'] a.pestelc-enjeu-ouvrir {
-  display: inline-flex;
-  align-items: flex-start;
-  gap: 0.4em;
-  text-decoration: none;
+/* Mention « N risques liés » sous un enjeu de la liste du facteur (ADR 0116) : texte minimal du style, au-dessus de la
+   zone cliquable de la carte (lien étiré de l'intitulé), pour s'ouvrir elle-même. */
+html[data-style='verre'] .pestel-studio .pestel-fiches-liees {
+  font-size: var(--verre-texte-min);
+  font-weight: 500;
 }
-html[data-style='verre'] a.pestelc-enjeu-ouvrir .pestel-icon {
+html[data-style='verre'] .pestelc-enjeu .pestel-fiches-liees {
+  position: relative;
+  z-index: 1;
+}
+/* Registre des enjeux (ADR 0116) : « Classement » et « Sens » côte à côte à droite de la ligne, alignés d'une ligne à
+   l'autre ; le texte de l'enjeu prend le reste. */
+html[data-style='verre'] .pestel-registry-row > div:first-child {
+  flex: 1 1 auto;
+}
+html[data-style='verre'] .pestel-registry-reglages {
+  display: flex;
   flex: none;
-  width: 1em;
-  height: 1em;
-  margin-top: 0.2em;
-  color: var(--tone);
+  align-items: flex-end;
+  gap: var(--mantine-spacing-md);
 }
 html[data-style='verre'] .pestelc-enjeu .pestel-issue-description {
   margin-top: 0.125rem;

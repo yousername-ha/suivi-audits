@@ -1,8 +1,9 @@
 /* SWOT construit depuis les fiches du registre (ADR 0116, décisions du RSSI du 29/11/2026), style « Verre » : chaque quadrant
    liste d'abord les éléments des fiches (pictogramme de la source, intitulé, lien qui ouvre la fiche avec retour), puis les
    lignes saisies de l'analyse affichée, marquées « saisi » ; la matrice s'affiche sans analyse dès qu'une fiche y figure.
-   PESTEL compact : un risque ou une piste de progrès s'y liste de la même façon. Autres styles inchangés. Données fictives,
-   rendu statique sans réseau (requêtes préremplies). */
+   Enjeux externes orientés (décisions du RSSI du 29/11/2026) : opportunités et menaces, lien vers le registre des enjeux.
+   PESTEL : enjeux seulement ; registre des enjeux avec « Sens » à côté de « Classement » ; sous chaque enjeu, « N risques
+   liés ». Autres styles inchangés. Données fictives, rendu statique sans réseau (requêtes préremplies). */
 import { MantineProvider } from '@mantine/core';
 import {
   PESTEL_PAR_DEFAUT,
@@ -23,7 +24,7 @@ import { CARTES_PROCESSUS_KEY } from '../src/processus/CartesProcessus';
 import { ME_KEY, SessionProvider } from '../src/session';
 import { PestelStudio } from '../src/pilotage/PestelStudio';
 import { SWOT_FICHES_KEY, SwotMatrice } from '../src/pilotage/SwotMatrice';
-import { ficheDOrigine } from '../src/pilotage/pestel-presentation';
+import { OPTIONS_SENS, sensAffiche, sensReglable } from '../src/pilotage/pestel-presentation';
 import { QUADRANTS_SWOT, elementsFiches, lienAvecRetour, pastillesFiches } from '../src/pilotage/swot-presentation';
 
 const P = '00000000-0000-4000-8000-000000000001';
@@ -133,6 +134,15 @@ const FICHES_PR2: SwotFiches = {
       detail: 'Élevé',
       lien: `/pilotage/risques?perimetre=${P}&ouvrir=${R1}`,
     }),
+    // Enjeu externe défavorable (sens réglé dans le registre des enjeux) : menace, lien vers sa ligne du registre.
+    element({
+      quadrant: 'T',
+      source: 'enjeu',
+      ref: 'issue:abc',
+      intitule: 'Enjeu fictif défavorable',
+      detail: 'Enjeu externe défavorable',
+      lien: `/pilotage/pestel?perimetre=${P}&enjeu=issue%3Aabc`,
+    }),
     // Les lignes saisies rendues par l'API ne sont pas reprises : l'écran lit celles de l'analyse affichée.
     element({ quadrant: 'S', source: 'saisi', ref: 'legacy:swots:SW1:S:0', intitule: 'Doublon fictif', analyse: 'x' }),
   ],
@@ -148,6 +158,14 @@ const FICHES_PR1: SwotFiches = {
       intitule: 'Piste fictive',
       detail: 'Piste de progrès',
       lien: `/pilotage/amelioration?perimetre=${P}&ouvrir=${C1}`,
+    }),
+    element({
+      quadrant: 'O',
+      source: 'enjeu',
+      ref: `context:${C1}:0`,
+      intitule: 'Enjeu fictif favorable',
+      detail: 'Enjeu externe favorable',
+      lien: `/pilotage/pestel?perimetre=${P}&enjeu=context%3A${C1}%3A0`,
     }),
   ],
 };
@@ -203,7 +221,10 @@ describe('SWOT construit depuis les fiches : fonctions de présentation', () => 
     const [S, W, , T] = QUADRANTS_SWOT;
     expect(elementsFiches(FICHES_PR2.elements, S).map((e) => e.intitule)).toEqual(['Taux fictif atteint']);
     expect(elementsFiches(FICHES_PR2.elements, W).map((e) => e.intitule)).toEqual(['Écart fictif majeur']);
-    expect(elementsFiches(FICHES_PR2.elements, T).map((e) => e.intitule)).toEqual(['Risque fictif élevé']);
+    expect(elementsFiches(FICHES_PR2.elements, T).map((e) => e.intitule)).toEqual([
+      'Risque fictif élevé',
+      'Enjeu fictif défavorable',
+    ]);
     expect(elementsFiches(undefined, S)).toEqual([]);
   });
   it('quadrants renseignés : fiches ou lignes de l’analyse affichée', () => {
@@ -239,6 +260,11 @@ describe('SWOT construit depuis les fiches : rendu Verre', () => {
     const menaces = quadrant(h, 'T');
     expect(decode(menaces)).toContain(`/pilotage/risques?perimetre=${P}&ouvrir=${R1}&retour=`);
     expect(menaces.indexOf('Risque fictif élevé')).toBeLessThan(menaces.indexOf('Menace saisie fictive'));
+    // Enjeu externe défavorable : menace, après les risques, lien vers sa ligne du registre des enjeux.
+    expect(menaces).toContain('class="swotc-fiche" data-source="enjeu"');
+    expect(menaces.indexOf('Risque fictif élevé')).toBeLessThan(menaces.indexOf('Enjeu fictif défavorable'));
+    expect(decode(menaces)).toContain(`href="/pilotage/pestel?perimetre=${P}&enjeu=issue%3Aabc&retour=`);
+    expect(texte(menaces)).toContain('Enjeu : Enjeu fictif défavorable (Enjeu externe défavorable)');
     expect(texte(quadrant(h, 'O'))).toContain('Aucun élément renseigné.');
     // Repère du rail du processus affiché : quadrants renseignés par les fiches et l'analyse.
     expect(h).toContain('aria-label="Analyse affichée : Forces, Faiblesses, Menaces renseignés ; Opportunités vides"');
@@ -251,8 +277,9 @@ describe('SWOT construit depuis les fiches : rendu Verre', () => {
     const h = rendu(matrice(), 'verre', '/pilotage/swot?processus=PR1');
     expect(h).not.toContain('swot-empty-analysis');
     expect(h).toContain('aria-label="Matrice SWOT PR1"');
-    expect(texte(quadrant(h, 'O'))).toContain('Opportunités 1 élément');
+    expect(texte(quadrant(h, 'O'))).toContain('Opportunités 2 éléments');
     expect(texte(quadrant(h, 'O'))).toContain('Constat : Piste fictive');
+    expect(texte(quadrant(h, 'O'))).toContain('Enjeu : Enjeu fictif favorable');
     expect(texte(quadrant(h, 'S'))).toContain('Aucun élément renseigné.');
     const entete = h.slice(
       h.indexOf('class="swotc-entete"'),
@@ -284,75 +311,148 @@ describe('SWOT construit depuis les fiches : rendu Verre', () => {
   });
 });
 
-describe('PESTEL compact : risques et pistes de progrès listés comme leurs fiches', () => {
+describe('PESTEL : enjeux seulement, sens et risques liés (registre des enjeux)', () => {
   const vue = regrouperPestel(
     [
       {
-        ref: `risk:${R1}`,
-        label: 'Risque fictif externe',
+        ref: 'issue:a',
+        label: 'Loi fictive',
         nature: 'ext',
         description: '',
         processus: [],
         facteur: 'legal',
-        source: 'risque',
-        lien: `/pilotage/risques?perimetre=${P}&ouvrir=${R1}`,
+        source: 'enjeu',
+        sens: 'defavorable',
+        fiches: [
+          {
+            ref: `object:${R1}`,
+            intitule: 'Risque fictif lié',
+            source: 'risque',
+            lien: `/pilotage/risques?perimetre=${P}&ouvrir=${R1}`,
+          },
+          {
+            ref: `object:${C1}`,
+            intitule: 'Piste fictive liée',
+            source: 'piste',
+            lien: `/pilotage/amelioration?perimetre=${P}&ouvrir=${C1}`,
+          },
+        ],
       },
-      { ref: 'issue:a', label: 'Loi fictive', nature: 'ext', description: '', processus: [], facteur: 'legal' },
-    ],
-    PESTEL_PAR_DEFAUT.map((f) => ({ ...f })),
-  );
-  const h = renderToStaticMarkup(
-    createElement(
-      QueryClientProvider,
-      { client: client('verre') },
-      createElement(
-        MantineProvider,
-        null,
-        createElement(
-          MemoryRouter,
-          { initialEntries: ['/pilotage/pestel?facteur=legal'] },
-          createElement(SessionProvider, {
-            fallback: 'Session absente',
-            children: createElement(PestelStudio, {
-              vue,
-              processus: new Map(),
-              modifiable: false,
-              enCours: false,
-              onClasser: async () => true,
-            }),
-          }),
-        ),
-      ),
-    ),
-  );
-
-  it('fiche d’origine : seulement pour un risque ou une piste qui a un lien', () => {
-    expect(ficheDOrigine(vue.parFacteur.find((f) => f.facteur.id === 'legal')!.enjeux[0]!)).toEqual({
-      lien: `/pilotage/risques?perimetre=${P}&ouvrir=${R1}`,
-      icone: 'shield',
-      libelle: 'Risque',
-    });
-    expect(
-      ficheDOrigine({ ref: 'issue:a', label: 'x', nature: 'ext', description: '', processus: [], facteur: null }),
-    ).toBeNull();
-    expect(
-      ficheDOrigine({
-        ref: 'swot:x',
-        label: 'x',
+      {
+        ref: 'issue:b',
+        label: 'Marché fictif',
+        nature: 'ext',
+        description: '',
+        processus: [],
+        facteur: 'legal',
+        source: 'enjeu',
+        sens: null,
+      },
+      {
+        ref: `swot:${C1}:T:0`,
+        label: 'Menace fictive saisie',
         nature: 'ext',
         description: '',
         processus: [],
         facteur: null,
         source: 'saisi',
-      }),
-    ).toBeNull();
+      },
+    ],
+    PESTEL_PAR_DEFAUT.map((f) => ({ ...f })),
+  );
+  const studio = (modifiable: boolean, style: 'verre' | 'sage' = 'verre') =>
+    renderToStaticMarkup(
+      createElement(
+        QueryClientProvider,
+        { client: client(style) },
+        createElement(
+          MantineProvider,
+          null,
+          createElement(
+            MemoryRouter,
+            { initialEntries: ['/pilotage/pestel?facteur=legal'] },
+            createElement(SessionProvider, {
+              fallback: 'Session absente',
+              children: createElement(PestelStudio, {
+                smsi: P,
+                vue,
+                processus: new Map(),
+                modifiable,
+                enCours: false,
+                onClasser: async () => true,
+              }),
+            }),
+          ),
+        ),
+      ),
+    );
+
+  it('sens : réglable pour un enjeu du contexte, celui du quadrant pour une ligne saisie d’un SWOT', () => {
+    const [loi, marche] = vue.parFacteur.find((f) => f.facteur.id === 'legal')!.enjeux;
+    const saisie = vue.nonClasses[0]!;
+    expect(sensReglable(loi!)).toBe(true);
+    expect(sensReglable(saisie)).toBe(false);
+    expect(sensAffiche(loi!)).toBe('defavorable');
+    expect(sensAffiche(marche!)).toBeNull();
+    expect(sensAffiche(saisie)).toBe('defavorable');
+    expect(OPTIONS_SENS).toEqual([
+      { value: 'favorable', label: 'Favorable' },
+      { value: 'defavorable', label: 'Défavorable' },
+    ]);
   });
 
-  it('pictogramme de la source et lien vers la fiche ; un enjeu garde l’ouverture dans le registre', () => {
-    const liste = h.slice(h.indexOf('class="pestel-focus-list"'));
-    expect(liste).toContain('data-source="risque"');
-    expect(decode(liste)).toContain(`href="/pilotage/risques?perimetre=${P}&ouvrir=${R1}&retour=`);
-    expect(texte(liste)).toContain('Risque : Risque fictif externe : ouvrir la fiche');
+  it('liste du facteur : chaque enjeu s’ouvre dans le registre ; « N risques liés » sous l’enjeu qui en a', () => {
+    const h = studio(false);
+    const liste = h.slice(
+      h.indexOf('class="pestel-focus-list"'),
+      h.indexOf('</ul>', h.indexOf('class="pestel-focus-list"')),
+    );
     expect(texte(liste)).toContain('Loi fictive : ouvrir dans le registre');
+    expect(texte(liste)).toContain('1 risque et 1 piste de progrès liés : Loi fictive');
+    // Sans risque lié, rien n'est ajouté à la liste épurée.
+    expect(texte(liste)).not.toContain('Relier des risques');
+    expect(liste.match(/class="pestel-fiches-liees"/g)).toHaveLength(1);
+    // Plus aucun risque ni aucune piste listé comme un enjeu.
+    expect(liste).not.toContain('data-source="risque"');
+    expect(liste).not.toContain('/pilotage/risques');
+  });
+
+  it('registre : « Sens » à côté de « Classement » pour qui peut modifier ; rattachement depuis la ligne', () => {
+    const h = studio(true);
+    const registre = h.slice(h.indexOf('class="pestel-registry"'));
+    expect(registre).toContain('aria-label="Facteur de l’enjeu Loi fictive dans le registre"');
+    expect(decode(registre)).toContain('aria-label="Sens de l’enjeu Loi fictive dans le registre"');
+    expect(decode(registre)).toContain('aria-label="Sens de l’enjeu Marché fictif dans le registre"');
+    expect(decode(registre)).toContain('value="Défavorable"');
+    expect(decode(registre)).toContain('placeholder="Non renseigné"');
+    expect(texte(registre)).toContain('1 risque et 1 piste de progrès liés : Loi fictive');
+    expect(texte(registre)).toContain('Relier des risques : Marché fictif');
+    // Ligne saisie d'un SWOT : le sens de son quadrant, sans liste.
+    expect(decode(registre)).not.toContain('Sens de l’enjeu Menace fictive saisie');
+    expect(texte(registre)).toContain('Sens : Défavorable');
+  });
+
+  it('lecture seule : sens affiché sans liste, aucune invitation à relier', () => {
+    const h = studio(false);
+    const registre = h.slice(h.indexOf('class="pestel-registry"'));
+    expect(decode(registre)).not.toContain('aria-label="Sens de l’enjeu');
+    expect(texte(registre)).toContain('Sens : Défavorable');
+    expect(texte(registre)).toContain('Sens : Sens non renseigné');
+    expect(texte(registre)).not.toContain('Relier des risques');
+    expect(texte(registre)).toContain('1 risque et 1 piste de progrès liés : Loi fictive');
+  });
+
+  it('autres styles : registre inchangé, ni sens ni risques liés (comme le SWOT construit depuis les fiches)', () => {
+    const h = studio(true, 'sage');
+    expect(decode(h)).toContain('aria-label="Facteur de l’enjeu Loi fictive dans le registre"');
+    expect(decode(h)).not.toContain('Sens de l’enjeu');
+    expect(h).not.toContain('pestel-fiches-liees');
+  });
+
+  it('l’adresse « ?enjeu= » ouvre le registre sur la ligne de l’enjeu, puis le paramètre est retiré', () => {
+    const source = lire('../src/pilotage/PestelStudio.tsx');
+    expect(source).toContain("params.get('enjeu')");
+    expect(source).toContain("suite.delete('enjeu')");
+    expect(source).toContain('ouvrirRegistre({ enjeu: enjeuDemande })');
   });
 });

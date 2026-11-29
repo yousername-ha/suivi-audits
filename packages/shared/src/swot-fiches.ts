@@ -2,10 +2,11 @@
    côté serveur, sans copie : chaque élément désigne sa fiche d'origine et s'y ouvre. Les lignes saisies à la main dans les
    analyses SWOT restent un complément, rendues après les éléments des fiches et marquées « saisi ».
    Forces : indicateurs atteints et objectifs atteints ; faiblesses : constats ouverts (non-conformités majeures, mineures,
-   points sensibles) et indicateurs non atteints ; opportunités : pistes de progrès ouvertes ; menaces : risques, niveau le
-   plus élevé d'abord. Les enjeux du contexte ne portent pas de sens favorable ou défavorable : ils ne sont pas repris tant
-   que le RSSI n'en a pas décidé (source « enjeu » réservée). */
+   points sensibles) et indicateurs non atteints ; opportunités : pistes de progrès ouvertes, puis enjeux externes
+   favorables ; menaces : risques, niveau le plus élevé d'abord, puis enjeux externes défavorables. Le sens d'un enjeu se
+   règle dans le registre des enjeux du PESTEL (décision du RSSI du 29/11/2026) ; un enjeu sans sens n'entre pas. */
 import { z } from 'zod';
+import { REF_ENJEU_ORIENTABLE } from './pestel.js';
 
 /** Quadrants, dans l'ordre de la matrice : forces, faiblesses, opportunités, menaces. */
 export const CLES_QUADRANT_SWOT = ['S', 'W', 'O', 'T'] as const;
@@ -83,8 +84,9 @@ export function lignesSwot(data: Record<string, unknown>, quadrant: CleQuadrantS
 }
 
 /** Adresse qui ouvre la fiche d'un élément dans son écran habituel, dans le périmètre donné : indicateurs et objectifs de
-    l'outil de suivi (`?fiche=<id>`), constats et risques du registre (`?ouvrir=<uuid>`). Nulle quand aucun écran ne
-    s'ouvre sur la fiche (ligne saisie, enjeu, référence d'un autre type). */
+    l'outil de suivi (`?fiche=<id>`), constats et risques du registre (`?ouvrir=<uuid>`), enjeu du contexte dans le registre
+    des enjeux du PESTEL (`?enjeu=<référence>`). Nulle quand aucun écran ne s'ouvre sur la fiche (ligne saisie, référence
+    d'un autre type). */
 export function lienFicheSwot(perimetre: string, source: SourceElementSwot, ref: string): string | null {
   const q = (cle: string, id: string) => new URLSearchParams({ perimetre, [cle]: id }).toString();
   const historique = /^legacy:(indicators|objectives):([^\p{Cc}]{1,200})$/u.exec(ref);
@@ -95,5 +97,6 @@ export function lienFicheSwot(perimetre: string, source: SourceElementSwot, ref:
   const objet = /^object:([0-9a-f-]{36})$/.exec(ref);
   if (objet && source === 'constat') return `/pilotage/amelioration?${q('ouvrir', objet[1]!)}`;
   if (objet && source === 'risque') return `/pilotage/risques?${q('ouvrir', objet[1]!)}`;
+  if (source === 'enjeu' && REF_ENJEU_ORIENTABLE.test(ref)) return `/pilotage/pestel?${q('enjeu', ref)}`;
   return null;
 }

@@ -8,6 +8,8 @@ import {
   PilotageRecord,
   Recurrence,
   SuppressionBody,
+  FichesEnjeuBody,
+  SensEnjeuxBody,
   SwotFiches,
   SwotFichesQuery,
 } from '@suivi/shared';
@@ -126,6 +128,28 @@ export const pilotageRoutes = [
     handler: async ({ svc, s, params, body, ip }) =>
       new PilotagePestel(svc.grc, svc).affecter(params.smsi, body, (s as Session).user, ip),
   }),
+  /* Registre des enjeux (ADR 0116, décisions du RSSI du 29/11/2026) : sens de chaque enjeu du contexte, et risques et pistes
+     de progrès qui découlent de chaque enjeu (traçabilité 4.1 → 6.1). */
+  route({
+    ...base,
+    method: 'PUT',
+    url: '/api/grc/:smsi/pilotage/pestel/sens',
+    params: scope,
+    body: SensEnjeuxBody,
+    summary: 'Régler le sens (favorable, défavorable) d’enjeux externes du contexte',
+    handler: async ({ svc, s, params, body, ip }) =>
+      new PilotagePestel(svc.grc, svc).orienter(params.smsi, body, (s as Session).user, ip),
+  }),
+  route({
+    ...base,
+    method: 'PUT',
+    url: '/api/grc/:smsi/pilotage/pestel/fiches',
+    params: scope,
+    body: FichesEnjeuBody,
+    summary: 'Rattacher à un enjeu externe les risques et pistes de progrès qui en découlent, ou les en détacher',
+    handler: async ({ svc, s, params, body, ip }) =>
+      new PilotagePestel(svc.grc, svc).relier(params.smsi, body, (s as Session).user, ip),
+  }),
   /* SWOT d'un processus construit depuis les fiches du registre (ADR 0116), lignes saisies des analyses en complément. */
   route({
     tags: ['Pilotage'],
@@ -138,7 +162,7 @@ export const pilotageRoutes = [
     summary:
       'SWOT d’un processus construit depuis les fiches : indicateurs et objectifs atteints, constats ouverts, indicateurs non atteints, pistes de progrès, risques, puis lignes saisies des analyses',
     handler: async ({ svc, s, params, query }) =>
-      new PilotageSwotFiches(svc.grc).lire(params.smsi, query.processus, (s as Session).user),
+      new PilotageSwotFiches(svc.grc, svc).lire(params.smsi, query.processus, (s as Session).user),
   }),
   route({
     ...base,

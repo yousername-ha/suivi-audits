@@ -1,14 +1,19 @@
 /* PESTEL des enjeux externes (ISO 9001:2015, 4.1) : regroupement des enjeux existants (carte de contexte), jamais un nouvel
    objet. Le facteur de chaque enjeu est rangé dans la fiche de périmètre de l'outil de suivi (`scope.issueFactors`), sous
    verrou et avec le journal d'audit ; la nomenclature des facteurs vient de la politique métier du périmètre.
-   ADR 0116 : chaque élément dit son origine (enjeu du contexte, ligne saisie d'un SWOT) ; les références des risques
-   (`risk:<uuid>`) et des pistes de progrès (`nc:<uuid>`) sont admises par le schéma, mais aucun risque ni aucune piste
-   n'est repris tant que les fiches ne disent pas s'ils sont externes (question ouverte au RSSI) : leur classement est
-   refusé comme celui de tout élément inconnu. */
+   ADR 0116 (décisions du RSSI du 29/11/2026) : le PESTEL ne range que des enjeux (ISO/IEC 27001:2022, 4.1) ; chaque élément
+   dit son origine (enjeu du contexte, ligne saisie d'un SWOT). Le registre des enjeux règle aussi le SENS de chaque enjeu
+   du contexte (favorable, défavorable : 9001, 4.1, note 1 ; repris par le SWOT des processus) et les RISQUES et PISTES DE
+   PROGRÈS qui en découlent (traçabilité 4.1 → 6.1.1), rangés par périmètre dans `settings` (enjeux-reglages.ts), sous
+   verrou et avec le journal d'audit. Les fiches rattachées sont rendues selon la porte de lecture (fichesLisibles). */
 import {
+  FICHES_PAR_ENJEU_MAX,
+  FichesEnjeuBody,
   GRC_MODULES,
   PESTEL_PAR_DEFAUT,
   PestelBody,
+  SensEnjeuxBody,
+  lignesContexte,
   regrouperPestel,
   type EnjeuPestel,
   type VuePestel,
@@ -21,6 +26,8 @@ import { DEFAULT_SMSI, type Grc } from '../grc/core.js';
 import { HttpError } from '../http/errors.js';
 import { verrouillerEtat } from '../legacy/store.js';
 import type { Services } from '../services.js';
+import { lireFiches, lireSens, poserFiches, poserSens } from './enjeux-reglages.js';
+import { fichesLisibles } from './swot-fiches.js';
 
 export class PilotagePestel {
   constructor(
@@ -71,19 +78,18 @@ export class PilotagePestel {
             });
           });
       else
-        lignes(d.issues).forEach((t, n) => {
-          const ref = `context:${r.id}:${n}`;
-          const interne = /^internes?\b/i.test(t);
+        for (const l of lignesContexte(d.issues)) {
+          const ref = `context:${r.id}:${l.rang}`;
           out.push({
             ref,
-            label: t.replace(/^(externes?|internes?)\s*:\s*/i, ''),
-            nature: interne ? 'int' : 'ext',
+            label: l.label,
+            nature: l.nature,
             description: `Contexte · ${r.name}`,
             processus: [],
-            facteur: interne ? null : (affectations[ref] ?? null),
+            facteur: l.nature === 'int' ? null : (affectations[ref] ?? null),
             source: 'enjeu',
           });
-        });
+        }
     }
     return out;
   }
@@ -121,7 +127,95 @@ export class PilotagePestel {
         }));
     }
     enjeux.push(...(await this.enjeuxNatifs(smsi, await this.affectationsNatives(smsi))));
+    // Sens et fiches rattachées (registre des enjeux) : le sens des enjeux du contexte, les fiches lisibles par le lecteur.
+    const sens = await lireSens(this.g.db.k, smsi);
+    const liens = await lireFiches(this.g.db.k, smsi);
+    const lisibles = await fichesLisibles(this.g, smsi, user, Object.values(liens).flat());
+    for (const e of enjeux) {
+      if (e.source !== 'saisi') e.sens = sens[e.ref] ?? null;
+      // Risques d'abord, puis pistes de progrès, chacun par intitulé.
+      const fiches = (liens[e.ref] ?? [])
+        .flatMap((r) => lisibles.get(r) ?? [])
+        .sort(
+          (x, y) =>
+            (x.source === 'risque' ? 0 : 1) - (y.source === 'risque' ? 0 : 1) ||
+            x.intitule.localeCompare(y.intitule, 'fr') ||
+            x.ref.localeCompare(y.ref),
+        );
+      if (fiches.length) e.fiches = fiches;
+    }
     return regrouperPestel(enjeux, await this.facteurs(smsi, user));
+  }
+
+  /** Références des enjeux externes existants du périmètre : carte de contexte (périmètre commun) et fiches du Pilotage. */
+  private async externesConnus(smsi: string, user: SessionUser): Promise<Set<string>> {
+    const carte =
+      smsi === DEFAULT_SMSI
+        ? (await new LegacyCartoSource(this.svc).list({ rights: user.rights }))
+            .filter((o) => o.type === 'external_issue')
+            .map((o) => o.ref)
+        : [];
+    const natifs = (await this.enjeuxNatifs(smsi, {})).filter((e) => e.nature === 'ext').map((e) => e.ref);
+    return new Set([...carte, ...natifs]);
+  }
+
+  /** Sens d'enjeux externes du contexte (vide : non renseigné), posé depuis le registre des enjeux. */
+  async orienter(smsi: string, input: unknown, user: SessionUser, ip: string) {
+    await this.g.access(smsi, user, true);
+    await this.g.permission(user, GRC_MODULES.context, 'modifier');
+    const body = SensEnjeuxBody.parse(input);
+    const connus = await this.externesConnus(smsi, user);
+    for (const ref of Object.keys(body.sens))
+      if (!connus.has(ref)) throw new HttpError(422, 'Seul un enjeu externe existant reçoit un sens.');
+    return this.g.db.tx(async (c) => {
+      await this.g.access(smsi, user, true, c);
+      await this.g.permission(user, GRC_MODULES.context, 'modifier');
+      const actuel = await poserSens(c, smsi, body.sens);
+      await this.g.db.audit(
+        user,
+        ip,
+        'pilotage.enjeux.sens.updated',
+        `swot-enjeux:${smsi}`,
+        { smsiId: smsi, sens: body.sens },
+        c,
+      );
+      return { orientes: Object.keys(actuel).length };
+    }, user.username);
+  }
+
+  /** Risques et pistes de progrès rattachés à un enjeu externe (ajouts et retraits), posés depuis le registre des enjeux.
+      Une fiche ajoutée doit être un risque ou une piste de progrès du périmètre, lisible par la personne ; une fiche qu'elle
+      ne peut pas lire n'est jamais retirée par elle. */
+  async relier(smsi: string, input: unknown, user: SessionUser, ip: string) {
+    await this.g.access(smsi, user, true);
+    await this.g.permission(user, GRC_MODULES.context, 'modifier');
+    const body = FichesEnjeuBody.parse(input);
+    if (!(await this.externesConnus(smsi, user)).has(body.enjeu))
+      throw new HttpError(422, 'Seul un enjeu externe existant reçoit des risques liés.');
+    const lisibles = await fichesLisibles(this.g, smsi, user, [...body.ajouter, ...body.retirer]);
+    for (const ref of body.ajouter)
+      if (!lisibles.has(ref))
+        throw new HttpError(
+          422,
+          'Seul un risque ou une piste de progrès lisible de ce périmètre se rattache à un enjeu.',
+        );
+    const retirer = body.retirer.filter((r) => lisibles.has(r));
+    return this.g.db.tx(async (c) => {
+      await this.g.access(smsi, user, true, c);
+      await this.g.permission(user, GRC_MODULES.context, 'modifier');
+      const suite = await poserFiches(c, smsi, body.enjeu, body.ajouter, retirer);
+      if (suite.length > FICHES_PAR_ENJEU_MAX)
+        throw new HttpError(422, `Un enjeu compte au plus ${FICHES_PAR_ENJEU_MAX} fiches rattachées.`);
+      await this.g.db.audit(
+        user,
+        ip,
+        'pilotage.enjeux.fiches.updated',
+        `enjeux-fiches:${smsi}`,
+        { smsiId: smsi, enjeu: body.enjeu, ajoutees: body.ajouter, retirees: retirer },
+        c,
+      );
+      return { fiches: suite.length };
+    }, user.username);
   }
 
   async affecter(smsi: string, input: unknown, user: SessionUser, ip: string) {
@@ -133,19 +227,9 @@ export class PilotagePestel {
     const historiques = Object.fromEntries(Object.entries(body.assignments).filter(([r]) => r.startsWith('issue:')));
     if (Object.keys(historiques).length && smsi !== DEFAULT_SMSI)
       throw new HttpError(404, 'Ces enjeux appartiennent au pilotage commun.');
-    const connus = new Set(
-      smsi === DEFAULT_SMSI
-        ? (await new LegacyCartoSource(this.svc).list({ rights: user.rights }))
-            .filter((o) => o.type === 'external_issue')
-            .map((o) => o.ref)
-        : [],
-    );
-    const natifsConnus = new Set(
-      (await this.enjeuxNatifs(smsi, {})).filter((e) => e.nature === 'ext').map((e) => e.ref),
-    );
+    const connus = await this.externesConnus(smsi, user);
     for (const ref of Object.keys(body.assignments))
-      if (!connus.has(ref) && !natifsConnus.has(ref))
-        throw new HttpError(422, 'Seul un enjeu externe existant se classe dans le PESTEL.');
+      if (!connus.has(ref)) throw new HttpError(422, 'Seul un enjeu externe existant se classe dans le PESTEL.');
     if (!Object.keys(historiques).length) {
       return this.g.db.tx(async (c) => {
         await this.g.access(smsi, user, true, c);

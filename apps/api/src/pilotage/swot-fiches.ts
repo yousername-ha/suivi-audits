@@ -4,9 +4,14 @@
      `etatIndicateur`, `objectifAtteint`) ;
    - faiblesses : constats ouverts classés non-conformité majeure, mineure ou point sensible (`natureConstat`, statut autre
      que « clos » comme les compteurs d'écarts), puis indicateurs non atteints ;
-   - opportunités : pistes de progrès ouvertes (constats de nature « opportunité ») ;
-   - menaces : risques, niveau résiduel le plus élevé d'abord selon l'échelle de la méthode d'appréciation ;
+   - opportunités : pistes de progrès ouvertes (constats de nature « opportunité »), puis enjeux externes favorables ;
+   - menaces : risques, niveau résiduel le plus élevé d'abord selon l'échelle de la méthode d'appréciation, puis enjeux
+     externes défavorables ;
    - puis, en complément, les lignes saisies dans les analyses SWOT du processus.
+   Enjeux (décisions du RSSI du 29/11/2026) : seul un enjeu EXTERNE dont le sens est réglé dans le registre des enjeux entre ;
+   enjeux de la carte de contexte (périmètre commun) par leurs processus (`procs`, lecture du PESTEL), lignes des fiches de
+   contexte rattachées au processus (lien transverse ou référence de la fiche). Un enjeu tiré d'une ligne de l'analyse SWOT
+   du processus n'est pas repris : il y figure déjà comme ligne saisie.
    Rattachement au processus : objectifs par leur champ `processes` (et leurs indicateurs), comme les cartes des processus ;
    indicateurs, constats, risques et analyses aussi par un lien transverse dans un sens ou dans l'autre ; constats et risques
    par une référence de leur fiche (`grcReferences` : références, champs de liaison typés, valeurs des étapes).
@@ -20,23 +25,29 @@ import {
   formatValeurIndicateur,
   grcReferences,
   lienFicheSwot,
+  lignesContexte,
   lignesSwot,
   natureConstat,
   objectifAtteint,
   objectifsPilotage,
   valeurIndicateur,
   type ElementSwot,
+  type FicheLiee,
   type GrcKind,
+  type SensEnjeu,
   type SwotFiches,
 } from '@suivi/shared';
 import { isObject, type JsonObject } from '@suivi/shared/legacy';
 import { sql } from 'kysely';
 import type { SessionUser } from '../auth.js';
 import { PorteeLecture } from '../acces/portee.js';
+import { LegacyCartoSource } from '../carto/sources.js';
 import { DEFAULT_SMSI, type Grc } from '../grc/core.js';
 import { horsRegistresMasques } from '../grc/registres.js';
 import { etatPilotageDe, perimetreDe } from '../historique/registre.js';
 import { HttpError } from '../http/errors.js';
+import type { Services } from '../services.js';
+import { lireSens } from './enjeux-reglages.js';
 import { PilotageLegacy } from './legacy.js';
 
 type Obj = Record<string, unknown>;
@@ -54,8 +65,59 @@ interface Niveau {
   score: number | null;
 }
 
+/** Risques et pistes de progrès désignés par leur référence (`object:<uuid>`), tels que le lecteur peut les lire (porte de
+    lecture : types lisibles, registres masqués du périmètre, prédicat de la porte) : fiches non archivées du périmètre ;
+    un constat n'est rendu que s'il est une piste de progrès. Sert aux fiches rattachées aux enjeux du PESTEL
+    (traçabilité 4.1 → 6.1, décision du RSSI du 29/11/2026). */
+export async function fichesLisibles(
+  g: Grc,
+  smsi: string,
+  user: SessionUser,
+  refs: Iterable<string>,
+): Promise<Map<string, FicheLiee>> {
+  const ids = [
+    ...new Set([...refs].flatMap((r) => (r.startsWith('object:') && UUID.test(r.slice(7)) ? [r.slice(7)] : []))),
+  ];
+  const out = new Map<string, FicheLiee>();
+  if (!ids.length) return out;
+  const portee = PorteeLecture.pour(g, user);
+  const types = new Set(await portee.typesLisibles());
+  const kinds = (['risk', 'nonconformity'] as const).filter((k) => types.has(k));
+  if (!kinds.length) return out;
+  const lisible = await portee.predicatObjet();
+  const masques = await portee.masquesDuPerimetre(smsi);
+  const rows = await g.db.k
+    .selectFrom('grc_objects')
+    .select(['id', 'kind', 'name', 'data', 'registre_id'])
+    .where('smsi_id', '=', smsi)
+    .where(sql<boolean>`id = any(${ids}::uuid[])`)
+    .where('kind', 'in', kinds)
+    .where('archived', '=', false)
+    .where(horsRegistresMasques(masques))
+    .orderBy(sql`lower(name)`)
+    .orderBy('id')
+    .execute();
+  for (const o of rows) {
+    if (!lisible({ kind: o.kind as GrcKind, registre_id: o.registre_id })) continue;
+    const ref = `object:${o.id}`;
+    const source = o.kind === 'risk' ? 'risque' : natureConstat(o.data as Obj) === 'piste' ? ('piste' as const) : null;
+    if (!source) continue;
+    out.set(ref, {
+      ref,
+      intitule: o.name,
+      source,
+      lien: lienFicheSwot(smsi, source === 'risque' ? 'risque' : 'constat', ref)!,
+    });
+  }
+  return out;
+}
+
 export class PilotageSwotFiches {
-  constructor(private readonly g: Grc) {}
+  constructor(
+    private readonly g: Grc,
+    /** Services : lecture des enjeux de la carte de contexte (comme le PESTEL) ; sans eux, ces enjeux ne sont pas lus. */
+    private readonly svc?: Services,
+  ) {}
 
   async lire(smsi: string, processusRef: string, user: SessionUser): Promise<SwotFiches> {
     await this.g.access(smsi, user);
@@ -134,7 +196,7 @@ export class PilotageSwotFiches {
     // Fiches du registre rattachées : constats, risques et analyses SWOT, selon les droits du lecteur.
     const lisible = await portee.predicatObjet();
     const types = new Set(await portee.typesLisibles());
-    const kinds = (['nonconformity', 'risk', 'swot'] as const).filter((k) => types.has(k));
+    const kinds = (['nonconformity', 'risk', 'swot', 'context'] as const).filter((k) => types.has(k));
     const idsRelies = [...relies].flatMap((r) =>
       r.startsWith('object:') && UUID.test(r.slice(7)) ? [r.slice(7)] : [],
     );
@@ -218,6 +280,18 @@ export class PilotageSwotFiches {
         ),
       );
 
+    // Enjeux externes orientés dans le registre des enjeux : favorables → opportunités, défavorables → menaces.
+    for (const e of await this.enjeux(smsi, user, idHistorique, rattaches))
+      elements.push(
+        fiche({
+          quadrant: e.sens === 'favorable' ? 'O' : 'T',
+          source: 'enjeu',
+          ref: e.ref,
+          intitule: e.label,
+          detail: e.sens === 'favorable' ? 'Enjeu externe favorable' : 'Enjeu externe défavorable',
+        }),
+      );
+
     // Complément : lignes saisies dans les analyses du processus (fiche historique « par processus » et analyses reliées).
     for (const a of this.analyses(smsi, etat, idHistorique, relies, rattaches))
       for (const q of CLES_QUADRANT_SWOT)
@@ -237,6 +311,35 @@ export class PilotageSwotFiches {
     const rang = (e: ElementSwot) => CLES_QUADRANT_SWOT.indexOf(e.quadrant) * 2 + (e.source === 'saisi' ? 1 : 0);
     const tries = elements.map((e, i) => ({ e, i })).sort((a, b) => rang(a.e) - rang(b.e) || a.i - b.i);
     return { processus: { ref: processusRef, nom }, elements: tries.map((x) => x.e), tronque };
+  }
+
+  /** Enjeux externes du processus dont le sens est réglé, par intitulé : enjeux de la carte de contexte (périmètre commun,
+      processus de l'outil de suivi, lus comme le PESTEL) et lignes externes des fiches de contexte rattachées. */
+  private async enjeux(
+    smsi: string,
+    user: SessionUser,
+    idHistorique: string | null,
+    rattaches: readonly { id: string; kind: GrcKind; data: Obj }[],
+  ): Promise<{ ref: string; label: string; sens: SensEnjeu }[]> {
+    const sens = await lireSens(this.g.db.k, smsi);
+    if (!Object.keys(sens).length) return [];
+    const out: { ref: string; label: string; sens: SensEnjeu }[] = [];
+    if (smsi === DEFAULT_SMSI && idHistorique && this.svc)
+      for (const o of await new LegacyCartoSource(this.svc).list({ rights: user.rights })) {
+        const s = sens[o.ref];
+        if (o.type !== 'external_issue' || !s || !(o.procs ?? []).includes(idHistorique)) continue;
+        // Tiré de l'analyse SWOT du processus : déjà présent comme ligne saisie.
+        if ((o.src ?? []).some((x) => x.k === 'swot' && x.proc === idHistorique)) continue;
+        out.push({ ref: o.ref, label: o.name, sens: s });
+      }
+    for (const o of rattaches)
+      if (o.kind === 'context')
+        for (const l of lignesContexte(o.data.issues)) {
+          const ref = `context:${o.id}:${l.rang}`;
+          const s = sens[ref];
+          if (l.nature === 'ext' && s) out.push({ ref, label: l.label, sens: s });
+        }
+    return out.sort((a, b) => a.label.localeCompare(b.label, 'fr') || a.ref.localeCompare(b.ref));
   }
 
   /** Analyses SWOT du processus : fiches historiques du périmètre commun saisies pour ce processus ou reliées, et fiches du

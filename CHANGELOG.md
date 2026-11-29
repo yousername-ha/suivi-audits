@@ -23,9 +23,22 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
   qu'une fiche y figure ; visuel et disposition de la vue compacte inchangés, autres styles inchangés. Lecture agrégée
   `GET /api/grc/:smsi/pilotage/swot/fiches?processus=…` (droit de lire le pilotage, porte de lecture : module de chaque fiche,
   périmètre, registres restreints). L'écran des objectifs et indicateurs ouvre une fiche par `?fiche=<identifiant>`. PESTEL :
-  chaque élément dit son origine, références `risk:<uuid>` et `nc:<uuid>` admises pour le classement ; enjeux favorables ou
-  défavorables, risques et pistes « externes » en attente d'une règle (questions ouvertes de l'ADR). Aucune migration.
+  chaque élément dit son origine (enjeu du contexte, ligne saisie d'un SWOT). Aucune migration.
   (session « Projet audit_suivi Coeur »)
+- **Sens des enjeux, SWOT et traçabilité 4.1 → 6.1** (décisions du RSSI du 29/11/2026, ADR 0116, proposée) : le registre des
+  enjeux du PESTEL (style « Verre ») porte, à côté de « Classement », une liste « Sens » (Non renseigné, Favorable,
+  Défavorable ; ISO 9001:2015, 4.1, note 1) pour chaque enjeu externe du contexte. Le SWOT de chaque processus reprend les
+  enjeux externes orientés qui lui sont rattachés (enjeux de la carte de contexte par leurs processus ; lignes des fiches de
+  contexte reliées au processus par un lien transverse ou une référence) : favorable → opportunité, défavorable → menace,
+  avec un lien vers la ligne du registre (`/pilotage/pestel?enjeu=…`) ; un enjeu sans sens n'y entre pas, un enjeu tiré de
+  l'analyse SWOT du processus n'y figure qu'une fois. Le PESTEL ne range que des enjeux (ISO/IEC 27001:2022, 4.1) : les
+  références `risk:`/`nc:` admises par le premier lot pour le classement sont retirées. À la place, chaque enjeu reçoit, depuis le
+  registre, les risques et pistes de progrès qui en découlent (6.1.1) ; « N risques liés » s'affiche sous l'enjeu et ouvre leur
+  liste, chaque fiche s'ouvrant dans son écran (porte de lecture : registres restreints masqués). Réglages rangés par
+  périmètre dans `settings` (`swot-enjeux:<périmètre>`, `enjeux-fiches:<périmètre>`), sous verrou, avec journal d'audit
+  (`pilotage.enjeux.sens.updated`, `pilotage.enjeux.fiches.updated`) ; API `PUT /api/grc/:smsi/pilotage/pestel/sens` et
+  `PUT …/pestel/fiches` (ajouts et retraits), droit de modifier le pilotage et accès en écriture au périmètre. Autres styles
+  inchangés. Aucune migration. (session « Projet audit_suivi Coeur »)
 - **Essai « Fenêtres et icônes en verre »** (refonte Verre, demande du RSSI du 29/11/2026) : en style « Verre » et en
   mode sombre, un deuxième bouton de l'en-tête, à côté de la goutte du fond bleu nuit, bascule toute la plateforme entre le
   rendu actuel et un rendu d'essai : fenêtres sur fond bleu nuit à halos colorés (blocs, champs, pied et listes flottantes

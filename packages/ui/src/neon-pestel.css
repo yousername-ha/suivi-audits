@@ -694,6 +694,73 @@
   color: var(--tone, var(--pestel-muted));
   font-size: 0.8125rem;
 }
+/* Registre des enjeux (ADR 0116, décisions du RSSI du 29/11/2026), tous styles : liste « Sens » à côté de « Classement »,
+   et sous chaque enjeu la mention « N risques liés » (risques et pistes de progrès qui en découlent), petite et discrète,
+   qui ouvre leur liste. Tailles en em, couleurs des jetons : rien ne grossit les lignes. */
+.pestel-fiches-liees {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  margin-top: 0.4em;
+  padding: 0.15em 0.5em;
+  border: thin solid var(--pestel-edge);
+  border-radius: var(--mantine-radius-sm);
+  background: var(--pestel-soft);
+  color: var(--pestel-ink);
+  font: inherit;
+  font-size: 0.8em;
+  cursor: pointer;
+}
+.pestel-fiches-liees[data-vide='oui'] {
+  padding-inline: 0;
+  border-color: transparent;
+  background: none;
+  color: var(--pestel-muted);
+}
+.pestel-fiches-liees:hover {
+  border-color: var(--pestel-accent);
+}
+.pestel-fiches-liees:focus-visible {
+  outline: 0.15em solid var(--pestel-accent);
+  outline-offset: 0.15em;
+}
+.pestel-fiches-liees .pestel-icon,
+.pestel-fiches-liste .pestel-icon {
+  width: 1em;
+  height: 1em;
+  color: var(--tone-legal);
+}
+.pestel-fiches-liste li[data-source='piste'] .pestel-icon {
+  color: var(--pestel-green);
+}
+.pestel-fiches-fenetre {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-sm);
+}
+.pestel-fiches-note {
+  color: var(--pestel-muted);
+  font-size: 0.875em;
+}
+.pestel-fiches-liste {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pestel-fiches-liste li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5em;
+}
+.pestel-fiches-liste li .pestel-icon {
+  margin-top: 0.2em;
+}
+.pestel-sens-statique {
+  color: var(--pestel-muted);
+}
 .pestel-factor-focus > footer {
   display: flex;
   align-items: center;
