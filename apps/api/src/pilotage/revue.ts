@@ -6,6 +6,7 @@ import {
   GRC_MODULES,
   etatIndicateur,
   indicateursSynthese,
+  objectifAtteint,
   objectifsPilotage,
   plansAnnee,
   type EntreeRevue,
@@ -156,7 +157,7 @@ export class PilotageRevue {
       const indicateurs = lignes(etatObj.indicators);
       faits.d4.push(
         `${synthese.atteints}/${synthese.total} indicateur(s) atteint(s), ${synthese.nonAtteints} non atteint(s), ${synthese.nonMesures} non mesuré(s) ou sans cible.`,
-        `${pluriel(objectifs.length, 'objectif', 'objectifs')} : ${objectifs.filter((o) => o.indicateurs.length && o.atteints === o.indicateurs.length).length} entièrement atteint(s).`,
+        `${pluriel(objectifs.length, 'objectif', 'objectifs')} : ${objectifs.filter(objectifAtteint).length} entièrement atteint(s).`,
       );
       for (const o of objectifs.filter((x) => x.indicateurs.some((i) => i.etat === 'ko')))
         faits.d4.push(

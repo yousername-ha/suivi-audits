@@ -21,8 +21,10 @@ import { get } from '../api';
 import { BoiteOutils } from '../components/BarreOutils';
 import { ErrorAlert } from '../components/common';
 import { ficheCliquable } from '../fiche-cliquable';
+import { notifications } from '@mantine/notifications';
 import { useCan } from '../session';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { FicheIndicateur, FicheObjectif, FicheProcessus, texte, useEcriture, type Ligne } from './FichesObjectifs';
 import { etatDePerimetre } from './perimetre-etat';
 import {
@@ -231,6 +233,26 @@ export function ObjectifsProcessus({ smsi, vue = 'processus' }: { smsi: string; 
   };
   const ouvrirIndicateur = (id: string) => setOuvert({ type: 'indicateur', id });
   const ouvrirObjectif = (id: string) => setOuvert({ type: 'objectif', id });
+  // Ouverture depuis une autre page (`?fiche=<identifiant>`, SWOT construit depuis les fiches, ADR 0116) : la fiche de
+  // l'indicateur ou de l'objectif du périmètre affiché, une fois l'état chargé ; le paramètre est ensuite retiré.
+  const [params, setParams] = useSearchParams();
+  const ficheDemandee = params.get('fiche');
+  useEffect(() => {
+    if (!ficheDemandee || !donnees) return;
+    const ordre = vue === 'objectif' ? (['objectif', 'indicateur'] as const) : (['indicateur', 'objectif'] as const);
+    const type = ordre.find((t) => ligne(t === 'objectif' ? rObjectifs : rIndicateurs, ficheDemandee));
+    if (type) setOuvert({ type, id: ficheDemandee });
+    else
+      notifications.show({ color: 'red', message: 'Fiche introuvable ou non accessible dans le périmètre affiché.' });
+    setParams(
+      (p) => {
+        p.delete('fiche');
+        return p;
+      },
+      { replace: true },
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ficheDemandee, donnees]);
 
   const tableauIndicateurs = (o: ObjectifPilotage) => {
     const lignes = o.indicateurs.filter(garde);

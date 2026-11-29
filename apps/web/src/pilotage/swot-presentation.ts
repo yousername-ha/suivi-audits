@@ -1,7 +1,7 @@
 /* Matrice SWOT Studio (refonte Neon, lot 5) : adaptation de lecture uniquement. Les champs édités de la fiche priment sur
    les anciennes colonnes historiques (S, W, O, T) ; rien n'est recopié ni enregistré. Aucun processus, lien ou élément n'est
    fabriqué pour compléter la présentation. */
-import type { GrcObject, Rattache } from '@suivi/shared';
+import { lignesSwot, type ElementSwot, type GrcObject, type Rattache, type SourceElementSwot } from '@suivi/shared';
 
 export const QUADRANTS_SWOT = [
   { key: 'S', field: 'strengths', label: 'Forces', nature: 'Interne', angle: 'Favorable', sign: '+', icon: 'bolt' },
@@ -40,20 +40,10 @@ export interface LienSwot {
 }
 
 /** Éléments d'un quadrant : une ligne par élément (texte saisi) ou les éléments d'une liste historique. Un champ édité
-    vide ou effacé masque l'ancienne colonne : il ne réaffiche jamais une valeur retirée. */
+    vide ou effacé masque l'ancienne colonne : il ne réaffiche jamais une valeur retirée (règle partagée avec l'API,
+    `lignesSwot`). */
 export function elementsSwot(data: Record<string, unknown>, quadrant: QuadrantSwot): string[] {
-  const value = data[quadrant.field] !== undefined ? data[quadrant.field] : data[quadrant.key];
-  if (typeof value === 'string')
-    return value
-      .split(/\r?\n/)
-      .map((x) => x.trim())
-      .filter(Boolean);
-  if (!Array.isArray(value)) return [];
-  return value.flatMap((x: unknown) => {
-    const o = x && typeof x === 'object' ? (x as Record<string, unknown>) : null;
-    const text = typeof x === 'string' ? x : o ? String(o.text ?? o.t ?? o.label ?? '') : '';
-    return text.trim() ? [text] : [];
-  });
+  return lignesSwot(data, quadrant.key);
 }
 
 /** Référence transverse d'une analyse : `legacy:swots:<id>` (registre historique) ou `object:<id>` (fiche du Pilotage). */
@@ -161,3 +151,38 @@ export function detailAnalyse(data: Record<string, unknown> | undefined): string
 
 /** Nombre de fiches du registre complet, pour le lien qui y descend. */
 export const nombreFiches = (n: number) => `${n} fiche${n > 1 ? 's' : ''}`;
+
+/* ---------------------------------------------------------------- SWOT construit depuis les fiches (ADR 0116, décisions du
+   RSSI du 29/11/2026) : style « Verre », processus affiché. Les éléments venus des fiches précèdent les lignes saisies de
+   l'analyse affichée, marquées « saisi ». */
+
+/** Pictogramme de chaque source d'un élément venu d'une fiche (swot-icones.tsx). */
+export const ICONE_SOURCE_SWOT: Record<SourceElementSwot, string> = {
+  indicateur: 'gauge',
+  objectif: 'target',
+  constat: 'flag',
+  risque: 'shield',
+  enjeu: 'compass',
+  saisi: 'edit',
+};
+
+/** Éléments venus des fiches pour un quadrant, dans l'ordre rendu par l'API (les lignes saisies viennent de l'analyse). */
+export const elementsFiches = (elements: readonly ElementSwot[] | undefined, quadrant: QuadrantSwot): ElementSwot[] =>
+  (elements ?? []).filter((e) => e.quadrant === quadrant.key && e.source !== 'saisi');
+
+/** Quadrants renseignés du SWOT affiché : éléments des fiches, puis lignes saisies de l'analyse affichée. */
+export function pastillesFiches(
+  elements: readonly ElementSwot[],
+  data: Record<string, unknown> | undefined,
+): PastillesSwot {
+  return Object.fromEntries(
+    QUADRANTS_SWOT.map((q) => [
+      q.key,
+      elementsFiches(elements, q).length > 0 || (!!data && elementsSwot(data, q).length > 0),
+    ]),
+  ) as PastillesSwot;
+}
+
+/** Adresse d'un élément, avec le retour vers la page du SWOT (`?retour=`, chemin interne). */
+export const lienAvecRetour = (lien: string, retour: string) =>
+  `${lien}${lien.includes('?') ? '&' : '?'}${new URLSearchParams({ retour })}`;

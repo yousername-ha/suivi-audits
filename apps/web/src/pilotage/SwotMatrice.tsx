@@ -4,14 +4,24 @@
    pages, création, fiche, historique et droits) reste affiché sous la matrice, inchangé. Le décor (cercle, liaisons,
    pictogrammes) ne crée ni processus ni lien : le cercle ouvre le résumé du processus réel.
    Style « Verre » (décision du RSSI du 28/11/2026) : même matrice, compactée pour tenir dans la hauteur de l'écran entre un
-   rail des processus et une colonne des analyses (SwotVerre.tsx) ; le registre complet reste dessous. */
-import { Button, Group, Loader, Modal, Select, Text } from '@mantine/core';
+   rail des processus et une colonne des analyses (SwotVerre.tsx) ; le registre complet reste dessous.
+   SWOT construit depuis les fiches (ADR 0116, décisions du RSSI du 29/11/2026), style « Verre », processus affiché : chaque
+   quadrant liste d'abord les éléments venus des fiches du registre (pictogramme de la source, intitulé, lien qui ouvre la
+   fiche), lus par `GET …/pilotage/swot/fiches`, puis les lignes saisies de l'analyse affichée, marquées « saisi ». La
+   matrice s'affiche dès qu'une fiche y figure, même sans analyse. Autres styles inchangés. */
+import { Button, Group, Loader, Modal, Select, Text, VisuallyHidden } from '@mantine/core';
 import { useReducedMotion } from '@mantine/hooks';
-import type { GrcObject, ProcessusCartes, Rattache } from '@suivi/shared';
+import {
+  LIBELLES_SOURCE_SWOT,
+  type GrcObject,
+  type ProcessusCartes,
+  type Rattache,
+  type SwotFiches,
+} from '@suivi/shared';
 import { retenirFocusFiche } from '@suivi/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useId, useRef, useState, type ReactNode } from 'react';
-import { useSearchParams } from 'react-router';
+import { Link, useLocation, useSearchParams } from 'react-router';
 import { get } from '../api';
 import { ErrorAlert } from '../components/common';
 import { CARTES_PROCESSUS_KEY } from '../processus/CartesProcessus';
@@ -19,6 +29,7 @@ import { useMe } from '../session';
 import { ColonneAnalyses, RailProcessus, useHauteurRestante } from './SwotVerre';
 import { Icone } from './swot-icones';
 import {
+  ICONE_SOURCE_SWOT,
   QUADRANTS_SWOT,
   REGISTRE_SWOT,
   analyseLisible,
@@ -26,9 +37,12 @@ import {
   codeProcessus,
   dateSwot,
   detailAnalyse,
+  elementsFiches,
   elementsSwot,
   indicateurRail,
+  lienAvecRetour,
   metaAnalyse,
+  pastillesFiches,
   processusParDefaut,
   referenceSwot,
   type LienSwot,
@@ -38,6 +52,9 @@ import {
 const SOCLE = '00000000-0000-4000-8000-000000000001';
 /** Valeur du sélecteur pour les analyses du registre, sans processus. */
 const REGISTRE = REGISTRE_SWOT;
+/** SWOT d'un processus construit depuis les fiches (ADR 0116). */
+export const SWOT_FICHES_KEY = (smsi: string, processus: string | undefined) =>
+  ['grc', smsi, 'swot-fiches', processus] as const;
 
 interface ProcessusSwot {
   id: string;
@@ -101,6 +118,7 @@ export function SwotMatrice({
   children: ReactNode;
 }) {
   const [params, setParams] = useSearchParams();
+  const adresse = useLocation();
   const commun = smsi === SOCLE;
   const [lecture, setLecture] = useState<QuadrantSwot | null>(null),
     [resume, setResume] = useState(false);
@@ -158,9 +176,86 @@ export function SwotMatrice({
     enabled: !!choisi,
   });
   const object = courant.data;
+  // Verre, processus affiché : éléments venus des fiches du registre (ADR 0116), avant les lignes saisies de l'analyse.
+  const avecFiches = verre && !!process;
+  const fiches = useQuery({
+    queryKey: SWOT_FICHES_KEY(smsi, process?.ref),
+    queryFn: () =>
+      get<SwotFiches>(`/api/grc/${smsi}/pilotage/swot/fiches?processus=${encodeURIComponent(process!.ref)}`),
+    enabled: avecFiches,
+  });
+  const elementsDesFiches = avecFiches ? (fiches.data?.elements.filter((e) => e.source !== 'saisi') ?? []) : [];
+  // Matrice affichée avec une analyse, ou sans analyse dès qu'une fiche du processus y figure.
+  const vueMatrice = !!object || elementsDesFiches.length > 0;
   const chargement =
-    natifs.isPending || cartes.isPending || (!!process && liens.isPending) || (!!choisi && courant.isPending);
-  const erreur = natifs.error ?? cartes.error ?? liens.error ?? courant.error;
+    natifs.isPending ||
+    cartes.isPending ||
+    (!!process && liens.isPending) ||
+    (!!choisi && courant.isPending) ||
+    (avecFiches && fiches.isPending);
+  const erreur = natifs.error ?? cartes.error ?? liens.error ?? courant.error ?? (avecFiches ? fiches.error : null);
+  const retour = `${adresse.pathname}${adresse.search}`;
+  /** Nombre d'éléments d'un quadrant : fiches du processus (Verre) et lignes saisies de l'analyse affichée. */
+  const nombreElements = (q: QuadrantSwot) =>
+    elementsFiches(elementsDesFiches, q).length + (object ? elementsSwot(object.data, q).length : 0);
+  /** Éléments d'un quadrant, en liste : fiches (pictogramme, lien vers la fiche), puis lignes saisies marquées « saisi ». */
+  const listeElements = (q: QuadrantSwot, agrandie = false) => {
+    const saisies = object ? elementsSwot(object.data, q) : [];
+    const rang = (i: number) => <span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>;
+    const deFiches = elementsFiches(elementsDesFiches, q).map((e, i) => {
+      // Source et détail lus par les aides techniques ; le détail s'affiche dans la lecture agrandie seulement.
+      const libelle = (
+        <>
+          <VisuallyHidden>{LIBELLES_SOURCE_SWOT[e.source]} : </VisuallyHidden>
+          {e.intitule}
+          {e.detail && !agrandie && <VisuallyHidden> ({e.detail})</VisuallyHidden>}
+        </>
+      );
+      const corps = e.lien ? (
+        <Link to={lienAvecRetour(e.lien, retour)} title={e.detail || undefined}>
+          {libelle}
+        </Link>
+      ) : (
+        <span title={e.detail || undefined}>{libelle}</span>
+      );
+      return agrandie ? (
+        <li key={e.ref} className="swotc-fiche" data-source={e.source}>
+          {rang(i)}
+          <p>
+            <Icone nom={ICONE_SOURCE_SWOT[e.source]} />
+            {corps}
+            {e.detail && <small className="swotc-detail"> · {e.detail}</small>}
+          </p>
+        </li>
+      ) : (
+        <li key={e.ref} className="swotc-fiche" data-source={e.source}>
+          <Icone nom={ICONE_SOURCE_SWOT[e.source]} />
+          {corps}
+        </li>
+      );
+    });
+    const depart = deFiches.length;
+    return [
+      ...deFiches,
+      ...saisies.map((texte, i) =>
+        agrandie ? (
+          <li key={`saisi-${i}`}>
+            {rang(depart + i)}
+            <p>
+              {texte}
+              {avecFiches && <small className="swotc-saisi"> saisi</small>}
+            </p>
+          </li>
+        ) : (
+          <li key={`saisi-${i}`}>
+            <i aria-hidden="true" />
+            <span>{texte}</span>
+            {avecFiches && <small className="swotc-saisi">saisi</small>}
+          </li>
+        ),
+      ),
+    ];
+  };
 
   const regler = (cle: string, valeur: string | null, effacer?: string) =>
     setParams(
@@ -189,7 +284,7 @@ export function SwotMatrice({
   const code = process ? codeProcessus(process.id) : 'SWOT';
   const relation = process ? `${code} · ${process.name}` : 'Analyses du registre';
   const secteur = (q: QuadrantSwot) => {
-    const elements = elementsSwot(object!.data, q);
+    const total = nombreElements(q);
     return (
       <article className="swot-sector" data-key={q.key} key={q.key} aria-label={q.label}>
         <span className="swot-sector-cut-line" aria-hidden="true" />
@@ -205,19 +300,14 @@ export function SwotMatrice({
             <h3>{q.label}</h3>
           </div>
           <span className="swot-sector-count">
-            <b>{elements.length}</b>
-            <small>élément{elements.length > 1 ? 's' : ''}</small>
+            <b>{total}</b>
+            <small>élément{total > 1 ? 's' : ''}</small>
           </span>
         </header>
-        {elements.length ? (
+        {total ? (
           // Verre : la liste défile dans le quadrant compacté ; elle se parcourt donc aussi au clavier.
           <ul tabIndex={verre ? 0 : undefined} aria-label={verre ? `Éléments : ${q.label.toLowerCase()}` : undefined}>
-            {elements.map((texte, i) => (
-              <li key={i}>
-                <i aria-hidden="true" />
-                <span>{texte}</span>
-              </li>
-            ))}
+            {listeElements(q)}
           </ul>
         ) : (
           <p className="swot-sector-empty">Aucun élément renseigné.</p>
@@ -294,19 +384,24 @@ export function SwotMatrice({
     </div>
   );
   /** Pied de la matrice ; le style « Verre » y ajoute la date et la version, que porte ailleurs l'en-tête de la matrice. */
-  const piedMatrice = (o: GrcObject, avecMeta = false) => (
+  const piedMatrice = (o: GrcObject | undefined, avecMeta = false) => (
     <footer className="swot-matrix-foot">
       <span>
         <Icone nom="link" />
         <span>
           {process && (
             <>
-              Processus <b className="swot-relation-id">{code}</b> →{' '}
+              Processus <b className="swot-relation-id">{code}</b>
+              {o && <> → </>}
             </>
           )}
-          Analyse <b className="swot-relation-id">{o.name}</b>
-          {avecMeta && <> · {metaAnalyse(o)}</>}
-          {txt(o.data.author) && <> · Auteur : {txt(o.data.author)}</>}
+          {o && (
+            <>
+              Analyse <b className="swot-relation-id">{o.name}</b>
+              {avecMeta && <> · {metaAnalyse(o)}</>}
+              {txt(o.data.author) && <> · Auteur : {txt(o.data.author)}</>}
+            </>
+          )}
         </span>
       </span>
       <span>
@@ -317,7 +412,7 @@ export function SwotMatrice({
   );
   const fenetres = (
     <>
-      {lecture && object && (
+      {lecture && vueMatrice && (
         <Modal
           opened
           size="lg"
@@ -330,7 +425,7 @@ export function SwotMatrice({
             <div className="swot-focus-context">
               <Icone nom="tree" />
               <strong>{relation}</strong>
-              <span>→ SWOT {object.name}</span>
+              {object && <span>→ SWOT {object.name}</span>}
             </div>
             <div className="swot-focus-banner">
               <span className="swot-sector-mark">
@@ -339,19 +434,12 @@ export function SwotMatrice({
               <div>
                 <h3>{lecture.label}</h3>
                 <p>
-                  {lecture.nature} · {lecture.angle} · {elementsSwot(object.data, lecture).length} élément(s)
+                  {lecture.nature} · {lecture.angle} · {nombreElements(lecture)} élément(s)
                 </p>
               </div>
             </div>
-            {elementsSwot(object.data, lecture).length ? (
-              <ol className="swot-focus-list">
-                {elementsSwot(object.data, lecture).map((texte, i) => (
-                  <li key={i}>
-                    <span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-                    <p>{texte}</p>
-                  </li>
-                ))}
-              </ol>
+            {nombreElements(lecture) ? (
+              <ol className="swot-focus-list">{listeElements(lecture, true)}</ol>
             ) : (
               <Text>Aucun élément renseigné.</Text>
             )}
@@ -359,19 +447,21 @@ export function SwotMatrice({
               <Button variant="default" onClick={fermerLecture}>
                 Revenir à la matrice
               </Button>
-              <Button
-                leftSection={<Icone nom="edit" />}
-                onClick={() => {
-                  setLecture(null);
-                  // La lecture est retirée avant l'ouverture de la fiche : une seule fenêtre, un seul piège de focus.
-                  requestAnimationFrame(() => {
-                    origineLecture.current?.focus();
-                    ouvrirFiche(object, origineLecture.current);
-                  });
-                }}
-              >
-                Ouvrir la fiche SWOT
-              </Button>
+              {object && (
+                <Button
+                  leftSection={<Icone nom="edit" />}
+                  onClick={() => {
+                    setLecture(null);
+                    // La lecture est retirée avant l'ouverture de la fiche : une seule fenêtre, un seul piège de focus.
+                    requestAnimationFrame(() => {
+                      origineLecture.current?.focus();
+                      ouvrirFiche(object, origineLecture.current);
+                    });
+                  }}
+                >
+                  Ouvrir la fiche SWOT
+                </Button>
+              )}
             </Group>
           </div>
         </Modal>
@@ -423,12 +513,12 @@ export function SwotMatrice({
   /** Chargement, analyse absente ou lecture en échec : mêmes messages dans tous les styles. */
   const attente = (
     <>
-      {chargement && !object && (
+      {chargement && !vueMatrice && (
         <Group justify="center" py="xl">
           <Loader aria-label="Chargement de l’analyse SWOT" />
         </Group>
       )}
-      {!chargement && !object && !erreur && (
+      {!chargement && !vueMatrice && !erreur && (
         <div className="swot-empty-analysis">
           <span className="swot-tile-icon">
             <Icone nom="layers" />
@@ -440,7 +530,7 @@ export function SwotMatrice({
           </button>
         </div>
       )}
-      {!object && !chargement && !!erreur && (
+      {!vueMatrice && !chargement && !!erreur && (
         <Group>
           <button type="button" className="swot-button" onClick={parcourir}>
             Parcourir le registre <Icone nom="arrow" />
@@ -467,13 +557,12 @@ export function SwotMatrice({
       // Processus affiché : ses analyses (fiche et relations) ; autres : rattachements connus par sa carte, sinon inconnus.
       const choixDuProcessus =
         affiche && (!liens.isPending || p.rattaches) ? choix : p.rattaches ? choixSwot(p.rattaches, [], commun) : null;
-      return {
-        ref: p.ref,
-        code: codeProcessus(p.id),
-        nom: p.name,
-        type: p.family,
-        indicateur: indicateurRail(choixDuProcessus, affiche ? choisi?.ref : undefined, donneesAnalyse),
-      };
+      // Processus affiché, fiches lues : quadrants renseignés par les fiches ou par l'analyse affichée (ADR 0116).
+      const indicateur =
+        affiche && fiches.data && (elementsDesFiches.length || choixDuProcessus?.length)
+          ? { type: 'pastilles' as const, pastilles: pastillesFiches(elementsDesFiches, object?.data) }
+          : indicateurRail(choixDuProcessus, affiche ? choisi?.ref : undefined, donneesAnalyse);
+      return { ref: p.ref, code: codeProcessus(p.id), nom: p.name, type: p.family, indicateur };
     });
     // En-tête de la matrice, sur une ligne : dans sa surface quand une analyse est affichée, au-dessus du message sinon.
     const entete = (
@@ -522,11 +611,11 @@ export function SwotMatrice({
               onChoisir={(ref) => regler('processus', ref, 'analyse')}
             />
             <div className="swotc-centre swot-vue">
-              {!object && entete}
+              {!vueMatrice && entete}
               <ErrorAlert error={erreur} />
               {attente}
-              {object && (
-                <section className="swot-matrix-wrap" aria-label={`Matrice SWOT ${object.name}`}>
+              {vueMatrice && (
+                <section className="swot-matrix-wrap" aria-label={`Matrice SWOT ${object?.name ?? code}`}>
                   <div className="swot-matrix-surface">
                     {entete}
                     {planSwot()}

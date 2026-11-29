@@ -196,6 +196,20 @@ html[data-style='verre'] .pestelc-enjeu-ouvrir:focus-visible::after {
   outline: 2px solid var(--verre-focus);
   outline-offset: 2px;
 }
+/* Risque ou piste de progrès (ADR 0116) : lien vers la fiche, pictogramme de la source devant l'intitulé. */
+html[data-style='verre'] a.pestelc-enjeu-ouvrir {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 0.4em;
+  text-decoration: none;
+}
+html[data-style='verre'] a.pestelc-enjeu-ouvrir .pestel-icon {
+  flex: none;
+  width: 1em;
+  height: 1em;
+  margin-top: 0.2em;
+  color: var(--tone);
+}
 html[data-style='verre'] .pestelc-enjeu .pestel-issue-description {
   margin-top: 0.125rem;
   line-height: 1.45;

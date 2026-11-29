@@ -265,6 +265,16 @@ module qui sort vers un autre passe par une portée de lecture (`apps/api/src/ac
 requête pour un lecteur : droit de module, périmètre, registre restreint, rôle attribué. Le branchement des lecteurs
 existants est progressif ; seul le module existe à ce stade.
 
+SWOT d'un processus construit depuis les fiches ([ADR 0116](../adr/0116-swot-et-pestel-construits-depuis-les-fiches.md),
+proposée) : lecture agrégée `GET /api/grc/:smsi/pilotage/swot/fiches?processus=<ref>` (`apps/api/src/pilotage/swot-fiches.ts`,
+schémas `packages/shared/src/swot-fiches.ts`), sans copie ni écriture. Indicateurs et objectifs de l'outil de suivi du
+périmètre (`etatIndicateur`, `objectifAtteint`), constats (`natureConstat`, statut autre que clos), risques (niveau résiduel
+de l'appréciation retenue, rang dans l'échelle de la méthode) et lignes saisies des analyses (`lignesSwot`) ; rattachement
+par le champ `processes` des objectifs, les liens transverses et les références des fiches (`grcReferences`). Porte de
+lecture : état rédigé, types lisibles, masques des registres restreints du périmètre, lecture unitaire d'un processus du
+Pilotage ; borne de 2 000 fiches signalée par `tronque`. Le PESTEL dit l'origine de chaque élément et admet les références
+`risk:<uuid>` et `nc:<uuid>` (`PestelBody` du paquet partagé), sans encore reprendre de risque ni de piste.
+
 ## Technologies vérifiées
 
 | Technologie                   | Version de source vérifiée                                                  |

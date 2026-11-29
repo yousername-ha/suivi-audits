@@ -129,3 +129,35 @@ describe('PESTEL des fiches saisies à l’écran (BUG-053)', () => {
     expect(JSON.stringify(enfant)).not.toContain('Menace fictive PESTEL');
   });
 });
+
+describe('PESTEL : origine des éléments et références des fiches (ADR 0116)', () => {
+  it('dit l’origine de chaque élément : enjeu du contexte ou ligne saisie d’un SWOT', async () => {
+    const vue = (await a.get(url)).json();
+    const tous = [
+      ...vue.nonClasses,
+      ...vue.internes,
+      ...vue.parFacteur.flatMap((f: { enjeux: unknown[] }) => f.enjeux),
+    ] as {
+      label: string;
+      source?: string;
+    }[];
+    const source = (label: string) => tous.find((e) => e.label === label)?.source;
+    expect(source('Menace cyber')).toBe('enjeu');
+    expect(source('Menace fictive PESTEL')).toBe('saisi');
+    expect(source('obligation réglementaire fictive')).toBe('enjeu');
+    expect(source('compétence fictive')).toBe('enjeu');
+    // Aucun risque ni aucune piste de progrès : les fiches ne disent pas s'ils sont externes.
+    expect(tous.some((e) => e.source === 'risque' || e.source === 'piste')).toBe(false);
+  });
+
+  it('admet les références stables des risques et des pistes, mais refuse de classer ce qui n’est pas repris', async () => {
+    const id = '11111111-1111-4111-8111-111111111111';
+    for (const ref of [`risk:${id}`, `nc:${id}`]) {
+      const r = await a.put(url, { assignments: { [ref]: 'technologique' } });
+      expect(r.statusCode, r.body).toBe(422);
+      expect(r.json().error ?? r.body).toContain('Seul un enjeu externe existant se classe');
+    }
+    // Forme invalide : refusée par le schéma.
+    expect((await a.put(url, { assignments: { 'risk:pas-un-uuid': 'technologique' } })).statusCode).toBe(422);
+  });
+});

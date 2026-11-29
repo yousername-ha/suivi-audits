@@ -8,6 +8,8 @@ import {
   PilotageRecord,
   Recurrence,
   SuppressionBody,
+  SwotFiches,
+  SwotFichesQuery,
 } from '@suivi/shared';
 import type { Session } from '../auth.js';
 import { Pilotage } from '../pilotage/service.js';
@@ -16,6 +18,7 @@ import { PilotageBoites } from '../pilotage/boites.js';
 import { PilotageProcessusCartes } from '../pilotage/processus-cartes.js';
 import { PilotagePestel } from '../pilotage/pestel.js';
 import { PilotageRevue } from '../pilotage/revue.js';
+import { PilotageSwotFiches } from '../pilotage/swot-fiches.js';
 import { PorteeLecture } from '../acces/portee.js';
 import { horsRegistresMasques } from '../grc/registres.js';
 import { HttpError } from '../http/errors.js';
@@ -122,6 +125,20 @@ export const pilotageRoutes = [
     summary: 'Classer des enjeux externes dans les facteurs du PESTEL',
     handler: async ({ svc, s, params, body, ip }) =>
       new PilotagePestel(svc.grc, svc).affecter(params.smsi, body, (s as Session).user, ip),
+  }),
+  /* SWOT d'un processus construit depuis les fiches du registre (ADR 0116), lignes saisies des analyses en complément. */
+  route({
+    tags: ['Pilotage'],
+    access: 'pilotage:lire' as const,
+    method: 'GET',
+    url: '/api/grc/:smsi/pilotage/swot/fiches',
+    params: scope,
+    query: SwotFichesQuery,
+    response: SwotFiches,
+    summary:
+      'SWOT d’un processus construit depuis les fiches : indicateurs et objectifs atteints, constats ouverts, indicateurs non atteints, pistes de progrès, risques, puis lignes saisies des analyses',
+    handler: async ({ svc, s, params, query }) =>
+      new PilotageSwotFiches(svc.grc).lire(params.smsi, query.processus, (s as Session).user),
   }),
   route({
     ...base,

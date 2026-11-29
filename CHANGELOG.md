@@ -14,6 +14,18 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ### Ajouté
 
+- **SWOT d'un processus construit depuis les fiches** (décisions du RSSI du 29/11/2026, ADR 0116, proposée) : la page
+  « SWOT par processus », style « Verre », liste dans chaque quadrant les fiches du registre rattachées au processus, chacune
+  avec le pictogramme de sa source et un lien qui ouvre la fiche : forces (indicateurs atteints, objectifs dont tous les
+  indicateurs sont atteints), faiblesses (constats ouverts classés non-conformité majeure, mineure ou point sensible, puis
+  indicateurs non atteints), opportunités (pistes de progrès ouvertes), menaces (risques, niveau résiduel le plus élevé
+  d'abord). Les lignes saisies de l'analyse affichée suivent, marquées « saisi » ; la matrice s'affiche sans analyse dès
+  qu'une fiche y figure ; visuel et disposition de la vue compacte inchangés, autres styles inchangés. Lecture agrégée
+  `GET /api/grc/:smsi/pilotage/swot/fiches?processus=…` (droit de lire le pilotage, porte de lecture : module de chaque fiche,
+  périmètre, registres restreints). L'écran des objectifs et indicateurs ouvre une fiche par `?fiche=<identifiant>`. PESTEL :
+  chaque élément dit son origine, références `risk:<uuid>` et `nc:<uuid>` admises pour le classement ; enjeux favorables ou
+  défavorables, risques et pistes « externes » en attente d'une règle (questions ouvertes de l'ADR). Aucune migration.
+  (session « Projet audit_suivi Coeur »)
 - **Essai « Fenêtres et icônes en verre »** (refonte Verre, demande du RSSI du 29/11/2026) : en style « Verre » et en
   mode sombre, un deuxième bouton de l'en-tête, à côté de la goutte du fond bleu nuit, bascule toute la plateforme entre le
   rendu actuel et un rendu d'essai : fenêtres sur fond bleu nuit à halos colorés (blocs, champs, pied et listes flottantes

@@ -261,6 +261,10 @@ export function objectifsPilotage(state: Obj): ObjectifPilotage[] {
   });
 }
 
+/** Objectif entièrement atteint : au moins un indicateur, et tous atteints (règle de la revue de direction, 9.3.2 c). */
+export const objectifAtteint = (o: Pick<ObjectifPilotage, 'indicateurs' | 'atteints'>): boolean =>
+  o.indicateurs.length > 0 && o.atteints === o.indicateurs.length;
+
 /** Vue « Par processus » de `viewPilotage` : familles, processus avec objectifs, processus sans objectif. */
 export function objectifsParProcessus(state: Obj): { familles: FamilleProcessus[]; sansProcessus: ObjectifPilotage[] } {
   const objectifs = objectifsPilotage(state);

@@ -1,9 +1,19 @@
 /* PESTEL des enjeux externes (ISO 9001:2015, 4.1) : regroupement des enjeux existants (carte de contexte), jamais un nouvel
    objet. Le facteur de chaque enjeu est rangé dans la fiche de périmètre de l'outil de suivi (`scope.issueFactors`), sous
-   verrou et avec le journal d'audit ; la nomenclature des facteurs vient de la politique métier du périmètre. */
-import { GRC_MODULES, PESTEL_PAR_DEFAUT, regrouperPestel, type EnjeuPestel, type VuePestel } from '@suivi/shared';
+   verrou et avec le journal d'audit ; la nomenclature des facteurs vient de la politique métier du périmètre.
+   ADR 0116 : chaque élément dit son origine (enjeu du contexte, ligne saisie d'un SWOT) ; les références des risques
+   (`risk:<uuid>`) et des pistes de progrès (`nc:<uuid>`) sont admises par le schéma, mais aucun risque ni aucune piste
+   n'est repris tant que les fiches ne disent pas s'ils sont externes (question ouverte au RSSI) : leur classement est
+   refusé comme celui de tout élément inconnu. */
+import {
+  GRC_MODULES,
+  PESTEL_PAR_DEFAUT,
+  PestelBody,
+  regrouperPestel,
+  type EnjeuPestel,
+  type VuePestel,
+} from '@suivi/shared';
 import { isObject, type JsonObject } from '@suivi/shared/legacy';
-import { z } from 'zod';
 import type { SessionUser } from '../auth.js';
 import { LegacyCartoSource } from '../carto/sources.js';
 import { surConnexion, type Client } from '../db/db.js';
@@ -11,18 +21,6 @@ import { DEFAULT_SMSI, type Grc } from '../grc/core.js';
 import { HttpError } from '../http/errors.js';
 import { verrouillerEtat } from '../legacy/store.js';
 import type { Services } from '../services.js';
-
-const PestelBody = z
-  .object({
-    assignments: z
-      .record(
-        // Enjeu historique (`issue:…`) ou ligne d'une fiche du Pilotage (`swot:<id>:<O|T>:<n>`, `context:<id>:<n>`).
-        z.string().regex(/^(issue:[0-9a-z]{1,16}|swot:[0-9a-f-]{36}:[OT]:\d{1,4}|context:[0-9a-f-]{36}:\d{1,4})$/),
-        z.string().max(40),
-      )
-      .refine((a) => Object.keys(a).length <= 1000),
-  })
-  .strict();
 
 export class PilotagePestel {
   constructor(
@@ -69,6 +67,7 @@ export class PilotagePestel {
               description: `${cle === 'T' ? 'Menace' : 'Opportunité'} · ${r.name}`,
               processus: [],
               facteur: affectations[ref] ?? null,
+              source: 'saisi',
             });
           });
       else
@@ -82,6 +81,7 @@ export class PilotagePestel {
             description: `Contexte · ${r.name}`,
             processus: [],
             facteur: interne ? null : (affectations[ref] ?? null),
+            source: 'enjeu',
           });
         });
     }
@@ -117,6 +117,7 @@ export class PilotagePestel {
           description: o.sub ?? '',
           processus: o.procs ?? [],
           facteur: typeof affectations[o.ref] === 'string' ? (affectations[o.ref] as string) : null,
+          source: 'enjeu' as const,
         }));
     }
     enjeux.push(...(await this.enjeuxNatifs(smsi, await this.affectationsNatives(smsi))));

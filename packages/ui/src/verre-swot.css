@@ -311,6 +311,42 @@ html[data-style='verre'] .swotc .swot-sector ul:focus-visible {
   outline-offset: 2px;
 }
 
+/* SWOT construit depuis les fiches (ADR 0116) : éléments des fiches d'abord, pictogramme de la source au lieu de la puce,
+   intitulé en lien vers la fiche (couleur et soulignement des liens de l'application, choix du RSSI du 19/11/2026) ;
+   lignes saisies ensuite, marquées « saisi » en retrait. Tailles en em : rien ne grossit le quadrant, la liste garde sa
+   hauteur et son défilement. */
+html[data-style='verre'] .swot-studio .swotc-fiche .swot-icon {
+  width: 1.05em;
+  height: 1.05em;
+  margin-top: 0.2em;
+  color: var(--sector, var(--verre-secondaire));
+}
+html[data-style='verre'] .swot-studio .swotc-fiche :is(a, span[title]) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+html[data-style='verre'] .swot-studio .swotc-fiche a:focus-visible {
+  border-radius: 0.25em;
+  outline: 0.125em solid var(--verre-focus);
+  outline-offset: 0.125em;
+}
+html[data-style='verre'] .swot-studio .swotc-fiche > p {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 0.4em;
+}
+html[data-style='verre'] .swot-studio :is(.swotc-saisi, .swotc-detail) {
+  color: var(--verre-secondaire);
+  font-size: var(--verre-texte-min);
+  font-weight: 500;
+}
+html[data-style='verre'] .swot-studio .swot-sector li > .swotc-saisi {
+  flex: none;
+  margin-left: auto;
+  padding-left: 0.5em;
+}
+
 /* Pied en une ligne fine : processus → analyse, date et version, auteur ; « Analyse qualitative » à droite. */
 html[data-style='verre'] .swotc .swot-matrix-foot {
   margin: 0.375rem 0 0 1.75rem;

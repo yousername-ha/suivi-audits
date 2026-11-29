@@ -56,6 +56,22 @@ const ICONES: Record<string, ReactNode> = {
     </>
   ),
   plus: <path d="M12 5v14M5 12h14" />,
+  // Sources des éléments venus des fiches (ADR 0116) : indicateur, objectif, constat, risque.
+  gauge: (
+    <>
+      <path d="M3 18a9 9 0 0 1 18 0" />
+      <path d="m12 18 4-6" />
+    </>
+  ),
+  target: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <circle cx="12" cy="12" r="5" />
+      <circle cx="12" cy="12" r="1" />
+    </>
+  ),
+  flag: <path d="M5 21V4h11l-2 4 2 4H5" />,
+  shield: <path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6Z" />,
 };
 export function Icone({ nom }: { nom: string }) {
   return (

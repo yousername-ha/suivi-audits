@@ -2,6 +2,8 @@
    donne comme aide l'environnement juridique, technologique, concurrentiel, commercial, culturel, social et économique.
    Les facteurs « politique » et « environnemental » vont donc au-delà de cette note. Les facteurs forment une nomenclature
    de l'organisme (politique métier, `catalogues.pestelFactors`) ; ceux-ci sont proposés tant qu'elle n'en définit pas. */
+import { z } from 'zod';
+
 export const PESTEL_PAR_DEFAUT = [
   { id: 'politique', label: 'Politique' },
   { id: 'economique', label: 'Économique' },
@@ -14,6 +16,10 @@ export interface FacteurPestel {
   id: string;
   label: string;
 }
+/** Origine d'un élément du PESTEL (ADR 0116) : enjeu du contexte, ligne saisie dans une analyse SWOT, risque ou piste de
+    progrès. Les risques et les pistes n'y entrent que s'ils sont dits externes, ce que les fiches ne disent pas encore. */
+export const SOURCES_PESTEL = ['enjeu', 'saisi', 'risque', 'piste'] as const;
+export type SourcePestel = (typeof SOURCES_PESTEL)[number];
 export interface EnjeuPestel {
   ref: string;
   label: string;
@@ -22,7 +28,27 @@ export interface EnjeuPestel {
   description: string;
   processus: string[];
   facteur: string | null;
+  /** Origine (ADR 0116) ; absente : enjeu du contexte. */
+  source?: SourcePestel;
+  /** Adresse qui ouvre la fiche d'origine (risque, piste de progrès) ; absente ou nulle sinon. */
+  lien?: string | null;
 }
+
+/** Référence stable d'un élément classable dans le PESTEL : enjeu de la carte de contexte (`issue:…`), ligne d'une fiche du
+    Pilotage (`swot:<id>:<O|T>:<n>`, `context:<id>:<n>`) et, depuis l'ADR 0116, risque (`risk:<uuid>`) ou piste de progrès
+    (`nc:<uuid>`). Les références existantes gardent leur forme. */
+const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
+export const REF_PESTEL = new RegExp(
+  `^(issue:[0-9a-z]{1,16}|swot:[0-9a-f-]{36}:[OT]:\\d{1,4}|context:[0-9a-f-]{36}:\\d{1,4}|risk:${UUID}|nc:${UUID})$`,
+);
+/** Corps du classement PESTEL : facteur par référence (vide : retirer le classement), 1 000 au plus. */
+export const PestelBody = z
+  .object({
+    assignments: z
+      .record(z.string().regex(REF_PESTEL), z.string().max(40))
+      .refine((a) => Object.keys(a).length <= 1000),
+  })
+  .strict();
 export interface VuePestel {
   facteurs: FacteurPestel[];
   /** Enjeux externes par facteur (dans l'ordre des facteurs). */

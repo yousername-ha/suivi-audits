@@ -11,15 +11,16 @@ import { BoiteOutils, Surligne } from '../components/BarreOutils';
 import { useReducedMotion } from '@mantine/hooks';
 import type { EnjeuPestel, FacteurPestel, VuePestel } from '@suivi/shared';
 import { useId, useRef, useState, type ReactNode } from 'react';
-import { useSearchParams } from 'react-router';
+import { Link, useLocation, useSearchParams } from 'react-router';
 import { useMe } from '../session';
 import { useHauteurRestante } from './SwotVerre';
-import { nombreFiches } from './swot-presentation';
+import { lienAvecRetour, nombreFiches } from './swot-presentation';
 import {
   NON_CLASSE,
   constellationDense,
   enjeuxExternes,
   facteurAffiche,
+  ficheDOrigine,
   filtrerEnjeux,
   groupesPestel,
   optionsClassement,
@@ -78,6 +79,9 @@ const ICONES: Record<string, ReactNode> = {
     </>
   ),
   document: <path d="M6 2h8l4 4v16H6Zm8 0v5h4M9 11h6m-6 4h6m-6 4h4" />,
+  // Sources venues des fiches du registre (ADR 0116) : risque, piste de progrès.
+  shield: <path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6Z" />,
+  flag: <path d="M5 21V4h11l-2 4 2 4H5" />,
 };
 function Icone({ nom }: { nom: string }) {
   return (
@@ -181,6 +185,7 @@ export function PestelStudio({
   onClasser: Classer;
 }) {
   const [params, setParams] = useSearchParams();
+  const adresse = useLocation();
   const [registre, setRegistre] = useState(false),
     [recherche, setRecherche] = useState(''),
     [statut, setStatut] = useState(''),
@@ -601,23 +606,39 @@ export function PestelStudio({
               </header>
               {selection?.enjeux.length ? (
                 <ul className="pestel-focus-list">
-                  {selection.enjeux.map((e) => (
-                    <li className="pestel-focus-issue pestelc-enjeu" key={e.ref}>
-                      <h3>
-                        <button
-                          type="button"
-                          className="pestelc-enjeu-ouvrir"
-                          onClick={() => ouvrirRegistre({ enjeu: e.ref })}
-                        >
-                          {e.label}
-                          <VisuallyHidden> : ouvrir dans le registre</VisuallyHidden>
-                        </button>
-                      </h3>
-                      {e.description && <p className="pestel-issue-description">{e.description}</p>}
-                      {/* Liste épurée : sans processus, rien n'est affiché (la mention reste dans le registre). */}
-                      {e.processus.length > 0 && <Processus enjeu={e} noms={processus} />}
-                    </li>
-                  ))}
+                  {selection.enjeux.map((e) => {
+                    // Risque ou piste de progrès (ADR 0116) : pictogramme de la source, l'intitulé ouvre sa fiche.
+                    const origine = ficheDOrigine(e);
+                    return (
+                      <li className="pestel-focus-issue pestelc-enjeu" key={e.ref} data-source={e.source}>
+                        <h3>
+                          {origine ? (
+                            <Link
+                              className="pestelc-enjeu-ouvrir"
+                              to={lienAvecRetour(origine.lien, `${adresse.pathname}${adresse.search}`)}
+                            >
+                              <Icone nom={origine.icone} />
+                              <VisuallyHidden>{origine.libelle} : </VisuallyHidden>
+                              {e.label}
+                              <VisuallyHidden> : ouvrir la fiche</VisuallyHidden>
+                            </Link>
+                          ) : (
+                            <button
+                              type="button"
+                              className="pestelc-enjeu-ouvrir"
+                              onClick={() => ouvrirRegistre({ enjeu: e.ref })}
+                            >
+                              {e.label}
+                              <VisuallyHidden> : ouvrir dans le registre</VisuallyHidden>
+                            </button>
+                          )}
+                        </h3>
+                        {e.description && <p className="pestel-issue-description">{e.description}</p>}
+                        {/* Liste épurée : sans processus, rien n'est affiché (la mention reste dans le registre). */}
+                        {e.processus.length > 0 && <Processus enjeu={e} noms={processus} />}
+                      </li>
+                    );
+                  })}
                 </ul>
               ) : (
                 facteurVide

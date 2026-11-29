@@ -1,7 +1,7 @@
 /* PESTEL Studio (refonte Neon, lot 5) : adaptation de lecture de la vue renvoyée par l'API PESTEL existante. Les facteurs
    sont ceux de la nomenclature du périmètre (politique métier), dans leur ordre : aucune liste n'est imposée à la donnée.
    Les six teintes ne servent qu'à la présentation ; un facteur propre à l'organisme reçoit une teinte par rang. */
-import type { EnjeuPestel, FacteurPestel, VuePestel } from '@suivi/shared';
+import type { EnjeuPestel, FacteurPestel, SourcePestel, VuePestel } from '@suivi/shared';
 
 export const TEINTES_PESTEL = [
   'politique',
@@ -127,4 +127,16 @@ export function optionsClassement(vue: VuePestel) {
       compte: vue.parFacteur.find((g) => g.facteur.id === f.id)?.enjeux.length ?? 0,
     })),
   ];
+}
+
+/** Sources du PESTEL qui sont des fiches du registre (ADR 0116) : pictogramme et libellé ; leur intitulé ouvre la fiche
+    plutôt que la ligne du registre des enjeux. Les enjeux du contexte et les lignes saisies des SWOT gardent leur rendu. */
+export const SOURCES_FICHE_PESTEL: Partial<Record<SourcePestel, { icone: string; libelle: string }>> = {
+  risque: { icone: 'shield', libelle: 'Risque' },
+  piste: { icone: 'flag', libelle: 'Piste de progrès' },
+};
+/** Fiche d'origine d'un élément du PESTEL, s'il en a une qui s'ouvre (risque, piste de progrès). */
+export function ficheDOrigine(e: EnjeuPestel): { lien: string; icone: string; libelle: string } | null {
+  const source = e.source ? SOURCES_FICHE_PESTEL[e.source] : undefined;
+  return source && e.lien ? { lien: e.lien, ...source } : null;
 }
