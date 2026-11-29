@@ -4,7 +4,8 @@
    par le PESTEL. Réglages par périmètre dans `settings`, sous verrou, journal d'audit ; droits : modifier le pilotage et
    accès en écriture au périmètre ; fiches rattachées lues par la porte (registres restreints). Données fictives. */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { SwotFiches, type EnjeuPestel, type VuePestel } from '@suivi/shared';
+import { SwotFiches, SwotSynthese, type EnjeuPestel, type VuePestel } from '@suivi/shared';
+import { issueRef } from '@suivi/shared/carto';
 import { DEFAULT_SMSI } from '../src/grc/core.js';
 import { Agent, createTestApp, login, makeUser, seedState, type TestApp } from './helpers.js';
 
@@ -162,9 +163,12 @@ afterAll(() => t.close());
 describe('sens d’un enjeu (registre des enjeux)', () => {
   it('se règle sur un enjeu de la carte de contexte et sur une ligne de fiche de contexte, puis se retire', async () => {
     const marche = await enjeu('Marché fictif en croissance');
-    const ligne = await enjeu('obligation réglementaire fictive', admin, DEFAULT_SMSI, 'context:');
+    // Périmètre commun : la ligne de la fiche de contexte figure aussi sur la carte ; une seule ligne, celle de la carte
+    // (décision du RSSI du 29/11/2026, BUG-053).
+    const ligne = await enjeu('obligation réglementaire fictive');
     expect(marche.sens).toBeNull();
-    expect(ligne.ref).toBe(`context:${contexte}:0`);
+    expect(ligne.ref).toBe(issueRef('obligation réglementaire fictive'));
+    expect(tous(await vue(admin)).filter((e) => e.label === 'obligation réglementaire fictive')).toHaveLength(1);
     const avant = (await t.svc.db.one<{ n: number }>('SELECT count(*)::int n FROM grc_objects'))!.n;
     const r = await contributeur.put(`${pestel()}/sens`, {
       sens: { [marche.ref]: 'favorable', [ligne.ref]: 'defavorable' },
@@ -172,9 +176,7 @@ describe('sens d’un enjeu (registre des enjeux)', () => {
     expect(r.statusCode, r.body).toBe(200);
     expect(r.json()).toEqual({ orientes: 2 });
     expect((await enjeu('Marché fictif en croissance')).sens).toBe('favorable');
-    expect((await enjeu('obligation réglementaire fictive', lecteur, DEFAULT_SMSI, 'context:')).sens).toBe(
-      'defavorable',
-    );
+    expect((await enjeu('obligation réglementaire fictive', lecteur)).sens).toBe('defavorable');
     // Aucun objet créé ; réglage rangé par périmètre.
     expect((await t.svc.db.one<{ n: number }>('SELECT count(*)::int n FROM grc_objects'))!.n).toBe(avant);
     const reglage = await t.svc.db.one<{ value: { sens: Record<string, string> } }>(
@@ -191,16 +193,18 @@ describe('sens d’un enjeu (registre des enjeux)', () => {
     });
     // Retrait : non renseigné.
     expect((await contributeur.put(`${pestel()}/sens`, { sens: { [ligne.ref]: '' } })).statusCode).toBe(200);
-    expect((await enjeu('obligation réglementaire fictive', admin, DEFAULT_SMSI, 'context:')).sens).toBeNull();
+    expect((await enjeu('obligation réglementaire fictive')).sens).toBeNull();
     expect((await contributeur.put(`${pestel()}/sens`, { sens: { [ligne.ref]: 'defavorable' } })).statusCode).toBe(200);
   });
 
-  it('refuse un enjeu interne, inexistant, une ligne saisie d’un SWOT et un sens inconnu', async () => {
+  it('accepte un enjeu interne ; refuse un enjeu inexistant, une ligne saisie d’un SWOT et un sens inconnu', async () => {
     const interne = await enjeu('Compétences internes fictives');
     expect(interne.nature).toBe('int');
     const put = (sens: Record<string, string>) => admin.put(`${pestel()}/sens`, { sens });
-    expect((await put({ [interne.ref]: 'favorable' })).statusCode).toBe(422);
-    expect((await put({ [`context:${contexte}:1`]: 'favorable' })).statusCode).toBe(422);
+    // Enjeux internes (décision du RSSI du 29/11/2026) : ils reçoivent un sens comme les externes.
+    expect((await put({ [interne.ref]: 'favorable' })).statusCode).toBe(200);
+    expect((await enjeu('Compétences internes fictives')).sens).toBe('favorable');
+    expect((await put({ [interne.ref]: '' })).statusCode).toBe(200);
     expect((await put({ 'issue:zzzz': 'favorable' })).statusCode).toBe(422);
     expect((await put({ [(await enjeu('Marché fictif en croissance')).ref]: 'neutre' })).statusCode).toBe(422);
     const saisi = tous(await vue(admin)).find((e) => e.source === 'saisi');
@@ -211,13 +215,14 @@ describe('sens d’un enjeu (registre des enjeux)', () => {
   it('droits : modifier le pilotage et accès en écriture au périmètre', async () => {
     const ref = (await enjeu('Menace cyber fictive')).ref;
     const corps = { sens: { [ref]: 'defavorable' } };
+    const ecrits = (await journal('pilotage.enjeux.sens.updated')).length;
     expect((await new Agent(t).put(`${pestel()}/sens`, corps)).statusCode).toBe(401);
     expect((await lecteur.put(`${pestel()}/sens`, corps)).statusCode).toBe(403);
     expect((await lectureSeule.put(`${pestel()}/sens`, corps)).statusCode).toBe(403);
     expect((await horsPerimetre.put(`${pestel()}/sens`, corps)).statusCode).toBe(404);
     // Rien n'a été posé par ces refus.
     expect((await enjeu('Menace cyber fictive')).sens).toBeNull();
-    expect((await journal('pilotage.enjeux.sens.updated')).some((l) => l.username !== 'enj_contrib')).toBe(false);
+    expect(await journal('pilotage.enjeux.sens.updated')).toHaveLength(ecrits);
   });
 });
 
@@ -268,7 +273,7 @@ describe('SWOT des processus : enjeux externes orientés', () => {
       JSON.stringify((await t.svc.db.one('SELECT value FROM settings WHERE key=$1', [`swot-enjeux:${DEFAULT_SMSI}`]))!),
     ).not.toContain(partenaire.ref);
     // Fiche de contexte non rattachée : ses enjeux n'entrent dans aucun SWOT, même orientés.
-    const isole = (await enjeu('enjeu fictif isolé', admin, DEFAULT_SMSI, 'context:')).ref;
+    const isole = (await enjeu('enjeu fictif isolé')).ref;
     expect((await admin.put(`${pestel()}/sens`, { sens: { [isole]: 'favorable' } })).statusCode).toBe(200);
     for (const p of ['PR1', 'PR2', 'PR3'])
       expect((await enjeuxDuSwot(`legacy:processes:${p}`)).join(' ')).not.toContain('enjeu fictif isolé');
@@ -326,26 +331,25 @@ describe('risques et pistes de progrès rattachés à un enjeu (4.1 → 6.1)', (
   });
 
   it('une ligne de fiche de contexte reçoit aussi des risques', async () => {
-    const ligne = await enjeu('obligation réglementaire fictive', admin, DEFAULT_SMSI, 'context:');
+    const ligne = await enjeu('obligation réglementaire fictive');
     const r = await admin.put(`${pestel()}/fiches`, {
       enjeu: ligne.ref,
       ajouter: [`object:${ids['Risque fictif d’indisponibilité']}`],
       retirer: [],
     });
     expect(r.statusCode, r.body).toBe(200);
-    expect(
-      (await enjeu('obligation réglementaire fictive', admin, DEFAULT_SMSI, 'context:')).fiches?.map((f) => f.source),
-    ).toEqual(['risque']);
+    expect((await enjeu('obligation réglementaire fictive')).fiches?.map((f) => f.source)).toEqual(['risque']);
   });
 
-  it('refuse un écart, un risque archivé ou d’un autre périmètre, un enjeu interne ou inexistant', async () => {
+  it('refuse un écart, un risque archivé ou d’un autre périmètre, un enjeu inexistant', async () => {
     const e = (await enjeu('Menace cyber fictive')).ref;
     const ajouter = (ref: string, enjeuRef = e) =>
       admin.put(`${pestel()}/fiches`, { enjeu: enjeuRef, ajouter: [ref], retirer: [] });
     for (const nom of ['Écart fictif majeur', 'Risque fictif archivé', 'Risque fictif d’un autre périmètre'])
       expect((await ajouter(`object:${ids[nom]}`)).statusCode, nom).toBe(422);
     const risque = `object:${ids['Risque fictif de fuite']}`;
-    expect((await ajouter(risque, (await enjeu('Compétences internes fictives')).ref)).statusCode).toBe(422);
+    // Un enjeu interne reçoit des fiches depuis la décision du RSSI du 29/11/2026 (voir « enjeux internes ») : il n'est plus
+    // refusé ici.
     expect((await ajouter(risque, 'issue:zzzz')).statusCode).toBe(422);
     expect((await ajouter('risk:x')).statusCode).toBe(422);
     expect((await enjeu('Menace cyber fictive')).fiches?.map((f) => f.intitule)).toEqual(['Risque fictif de fuite']);
@@ -394,9 +398,161 @@ describe('risques et pistes de progrès rattachés à un enjeu (4.1 → 6.1)', (
   });
 
   it('une fiche archivée après son rattachement n’est plus rendue', async () => {
-    const e = (await enjeu('obligation réglementaire fictive', admin, DEFAULT_SMSI, 'context:')).ref;
+    const e = (await enjeu('obligation réglementaire fictive')).ref;
     await t.svc.db.q('UPDATE grc_objects SET archived=true WHERE id=$1', [ids['Risque fictif d’indisponibilité']]);
-    expect((await enjeu('obligation réglementaire fictive', admin, DEFAULT_SMSI, 'context:')).fiches).toBeUndefined();
-    expect(e).toBe(`context:${contexte}:0`);
+    expect((await enjeu('obligation réglementaire fictive')).fiches).toBeUndefined();
+    expect(e).toBe(issueRef('obligation réglementaire fictive'));
+  });
+});
+
+describe('enjeux internes (décision du RSSI du 29/11/2026)', () => {
+  it('interne favorable → force, interne défavorable → faiblesse ; sans sens : absent ; pas de classement PESTEL', async () => {
+    const competences = await enjeu('Compétences internes fictives');
+    const culture = await enjeu('culture fictive');
+    expect(culture.nature).toBe('int');
+    const r = await contributeur.put(`${pestel()}/sens`, {
+      sens: { [competences.ref]: 'favorable', [culture.ref]: 'defavorable' },
+    });
+    expect(r.statusCode, r.body).toBe(200);
+    const enjeux = await enjeuxDuSwot('legacy:processes:PR1');
+    expect(enjeux).toContain('S Compétences internes fictives · Enjeu interne favorable');
+    // Ligne interne d'une fiche de contexte reliée à PR1, fusionnée avec la carte au périmètre commun.
+    expect(enjeux).toContain('W culture fictive · Enjeu interne défavorable');
+    const swotPr1 = await lireSwot(admin, 'legacy:processes:PR1');
+    expect(swotPr1.elements.find((e) => e.intitule === 'culture fictive')!.ref).toBe(issueRef('culture fictive'));
+    // Le PESTEL reste externe : un interne ne se classe pas.
+    expect((await admin.put(pestel(), { assignments: { [competences.ref]: 'social' } })).statusCode).toBe(422);
+    expect((await vue(admin)).internes.map((e) => e.label)).toContain('Compétences internes fictives');
+  });
+
+  it('un interne reçoit aussi des risques et des pistes de progrès, rendus sous l’enjeu', async () => {
+    const competences = (await enjeu('Compétences internes fictives')).ref;
+    const r = await contributeur.put(`${pestel()}/fiches`, {
+      enjeu: competences,
+      ajouter: [`object:${ids['Piste fictive de progrès']}`],
+      retirer: [],
+    });
+    expect(r.statusCode, r.body).toBe(200);
+    const interne = (await vue(lecteur)).internes.find((e) => e.label === 'Compétences internes fictives')!;
+    expect(interne.fiches?.map((f) => `${f.source} ${f.intitule}`)).toEqual(['piste Piste fictive de progrès']);
+  });
+});
+
+describe('doublons du périmètre commun : une ligne par enjeu, fusion sans perte (BUG-053)', () => {
+  const tension = 'Tension fictive sur le marché';
+  const ligne = () => `context:${contexte}:2`;
+  const ecrireReglage = (cle: string, value: unknown) =>
+    t.svc.db.q(
+      `INSERT INTO settings(key, value) VALUES ($1, $2::jsonb) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`,
+      [cle, JSON.stringify(value)],
+    );
+  const reglage = async (cle: string) =>
+    (await t.svc.db.one<{ value: Record<string, Record<string, unknown>> }>('SELECT value FROM settings WHERE key=$1', [
+      cle,
+    ]))!.value;
+
+  it('sens divergents : la valeur de la référence de fiche l’emporte ; régler la ligne retire celle de la fiche, tracée', async () => {
+    const carte = issueRef(tension);
+    expect(
+      tous(await vue(admin))
+        .filter((e) => e.label === tension)
+        .map((e) => e.ref),
+    ).toEqual([carte]);
+    const actuel = await reglage(`swot-enjeux:${DEFAULT_SMSI}`);
+    await ecrireReglage(`swot-enjeux:${DEFAULT_SMSI}`, {
+      sens: { ...actuel.sens, [carte]: 'favorable', [ligne()]: 'defavorable' },
+    });
+    expect((await enjeu(tension)).sens).toBe('defavorable');
+    // La ligne réglée depuis le registre : la valeur propre à la fiche est retirée, et tracée dans le journal.
+    const r = await contributeur.put(`${pestel()}/sens`, { sens: { [carte]: 'favorable' } });
+    expect(r.statusCode, r.body).toBe(200);
+    expect((await enjeu(tension)).sens).toBe('favorable');
+    const apres = (await reglage(`swot-enjeux:${DEFAULT_SMSI}`)).sens!;
+    expect(apres[carte]).toBe('favorable');
+    expect(apres[ligne()]).toBeUndefined();
+    expect((await journal('pilotage.enjeux.sens.updated')).at(-1)!.details).toMatchObject({
+      sens: { [carte]: 'favorable' },
+      fusion: { [ligne()]: 'defavorable' },
+    });
+  });
+
+  it('classement : celui de la fiche l’emporte ; classer la ligne retire celui de la fiche, tracé', async () => {
+    const carte = issueRef(tension);
+    const pestelNatif = await t.svc.db.one<{ value: { assignments?: Record<string, string> } }>(
+      'SELECT value FROM settings WHERE key=$1',
+      [`pestel:${DEFAULT_SMSI}`],
+    );
+    await ecrireReglage(`pestel:${DEFAULT_SMSI}`, {
+      assignments: { ...(pestelNatif?.value.assignments ?? {}), [ligne()]: 'legal' },
+    });
+    expect((await admin.put(pestel(), { assignments: { [carte]: 'social' } })).statusCode).toBe(200);
+    // Écriture faite sur la carte, mais la fiche gardait déjà un classement : il est retiré et tracé.
+    expect((await enjeu(tension)).facteur).toBe('social');
+    expect((await reglage(`pestel:${DEFAULT_SMSI}`)).assignments![ligne()]).toBeUndefined();
+    expect((await journal('pilotage.pestel.updated')).at(-1)!.details).toMatchObject({
+      fusion: { [ligne()]: 'legal' },
+    });
+  });
+
+  it('fiches rattachées : réunies à la lecture, reprises par la ligne à la première écriture, tracées', async () => {
+    const carte = issueRef(tension);
+    const actuel = await reglage(`enjeux-fiches:${DEFAULT_SMSI}`);
+    await ecrireReglage(`enjeux-fiches:${DEFAULT_SMSI}`, {
+      liens: { ...actuel.liens, [ligne()]: [`object:${ids['Risque fictif de fuite']}`] },
+    });
+    expect((await enjeu(tension)).fiches?.map((f) => f.intitule)).toEqual(['Risque fictif de fuite']);
+    const r = await contributeur.put(`${pestel()}/fiches`, {
+      enjeu: carte,
+      ajouter: [`object:${ids['Piste fictive de progrès']}`],
+      retirer: [],
+    });
+    expect(r.json()).toEqual({ fiches: 2 });
+    const liens = (await reglage(`enjeux-fiches:${DEFAULT_SMSI}`)).liens!;
+    expect(liens[ligne()]).toBeUndefined();
+    expect(liens[carte]).toEqual([
+      `object:${ids['Risque fictif de fuite']}`,
+      `object:${ids['Piste fictive de progrès']}`,
+    ]);
+    expect((await journal('pilotage.enjeux.fiches.updated')).at(-1)!.details).toMatchObject({
+      fusion: { [ligne()]: [`object:${ids['Risque fictif de fuite']}`] },
+    });
+  });
+
+  it('hors du périmètre commun, les lignes des fiches restent seules (pas de carte)', async () => {
+    expect((await vue(admin, autre)).nonClasses.map((e) => e.ref)).toContain(`context:${contexteAutre}:0`);
+  });
+});
+
+describe('synthèse du SWOT de tous les processus (repères du rail)', () => {
+  const synthese = (smsi = DEFAULT_SMSI) => `/api/grc/${smsi}/pilotage/swot/synthese`;
+  it('une lecture : nombre d’éléments par quadrant pour chaque processus, comme la lecture de chacun', async () => {
+    const r = await lecteur.get(synthese());
+    expect(r.statusCode, r.body).toBe(200);
+    const s = SwotSynthese.parse(r.json());
+    expect(s.processus.map((p) => p.ref)).toEqual([
+      'legacy:processes:PR1',
+      'legacy:processes:PR2',
+      'legacy:processes:PR3',
+    ]);
+    for (const p of s.processus) {
+      const lu = await lireSwot(lecteur, p.ref);
+      for (const q of ['S', 'W', 'O', 'T'] as const)
+        expect(p.quadrants[q], `${p.ref} ${q}`).toBe(lu.elements.filter((e) => e.quadrant === q).length);
+    }
+    expect(s.processus.find((p) => p.ref === 'legacy:processes:PR3')!.quadrants).toEqual({ S: 0, W: 0, O: 0, T: 0 });
+    expect(s.processus.find((p) => p.ref === 'legacy:processes:PR2')!.quadrants.T).toBeGreaterThan(0);
+    // Processus du Pilotage d'un autre périmètre.
+    const autreS = SwotSynthese.parse((await admin.get(synthese(autre))).json());
+    expect(autreS.processus).toEqual([{ ref: `object:${processusNatif}`, quadrants: { S: 0, W: 0, O: 1, T: 0 } }]);
+  });
+
+  it('droits : 401 sans session, 403 sans le droit de lire le pilotage, 404 hors périmètre', async () => {
+    expect((await new Agent(t).get(synthese())).statusCode).toBe(401);
+    const incidents = await login(t, await makeUser(t, 'enj_incidents_2', 'ro', { modules: ['incidents'] }));
+    expect((await incidents.get(synthese())).statusCode).toBe(403);
+    expect((await horsPerimetre.get(synthese())).statusCode).toBe(404);
+    const r = await lecteur.get(synthese(autre));
+    expect(r.statusCode).toBe(404);
+    expect(r.body).not.toContain(processusNatif);
   });
 });

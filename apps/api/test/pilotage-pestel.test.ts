@@ -143,7 +143,10 @@ describe('PESTEL : origine des éléments, enjeux seulement (ADR 0116)', () => {
     }[];
     const source = (label: string) => tous.find((e) => e.label === label)?.source;
     expect(source('Menace cyber')).toBe('enjeu');
-    expect(source('Menace fictive PESTEL')).toBe('saisi');
+    // Périmètre commun : la menace saisie dans une fiche SWOT figure aussi sur la carte de contexte ; une seule ligne, celle
+    // de la carte (décision du RSSI du 29/11/2026, BUG-053).
+    expect(source('Menace fictive PESTEL')).toBe('enjeu');
+    expect(tous.filter((e) => e.label === 'Menace fictive PESTEL')).toHaveLength(1);
     expect(source('obligation réglementaire fictive')).toBe('enjeu');
     expect(source('compétence fictive')).toBe('enjeu');
     // Le PESTEL ne range que des enjeux (décision du RSSI du 29/11/2026) : aucune autre origine.

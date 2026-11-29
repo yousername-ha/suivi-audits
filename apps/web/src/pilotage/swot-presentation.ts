@@ -1,7 +1,14 @@
 /* Matrice SWOT Studio (refonte Neon, lot 5) : adaptation de lecture uniquement. Les champs édités de la fiche priment sur
    les anciennes colonnes historiques (S, W, O, T) ; rien n'est recopié ni enregistré. Aucun processus, lien ou élément n'est
    fabriqué pour compléter la présentation. */
-import { lignesSwot, type ElementSwot, type GrcObject, type Rattache, type SourceElementSwot } from '@suivi/shared';
+import {
+  lignesSwot,
+  type ElementSwot,
+  type GrcObject,
+  type Rattache,
+  type SourceElementSwot,
+  type SwotSynthese,
+} from '@suivi/shared';
 
 export const QUADRANTS_SWOT = [
   { key: 'S', field: 'strengths', label: 'Forces', nature: 'Interne', angle: 'Favorable', sign: '+', icon: 'bolt' },
@@ -115,7 +122,10 @@ export function pastillesSwot(data: Record<string, unknown>): PastillesSwot {
     le nombre d'analyses rattachées ; « aucune » sans analyse ; rien quand les rattachements ne sont pas connus sans requête
     de plus (processus natif autre que celui affiché). */
 export type IndicateurRail =
-  { type: 'pastilles'; pastilles: PastillesSwot } | { type: 'nombre'; nombre: number } | { type: 'aucune' } | null;
+  | { type: 'pastilles'; pastilles: PastillesSwot; synthese?: boolean }
+  | { type: 'nombre'; nombre: number }
+  | { type: 'aucune' }
+  | null;
 export function indicateurRail(
   choix: readonly ChoixSwot[] | null,
   affichee: string | undefined,
@@ -137,9 +147,11 @@ export function libelleIndicateur(indicateur: IndicateurRail): string {
     QUADRANTS_SWOT.filter((q) => indicateur.pastilles[q.key] === renseigne).map((q) => q.label);
   const pleins = noms(true),
     vides = noms(false);
-  if (!vides.length) return 'Analyse affichée : quatre quadrants renseignés';
-  if (!pleins.length) return 'Analyse affichée : aucun quadrant renseigné';
-  return `Analyse affichée : ${pleins.join(', ')} renseignés ; ${vides.join(', ')} vides`;
+  // Synthèse groupée (processus non affiché) : SWOT construit depuis les fiches et les analyses du processus.
+  const objet = indicateur.synthese ? 'SWOT du processus' : 'Analyse affichée';
+  if (!vides.length) return `${objet} : quatre quadrants renseignés`;
+  if (!pleins.length) return `${objet} : aucun quadrant renseigné`;
+  return `${objet} : ${pleins.join(', ')} renseignés ; ${vides.join(', ')} vides`;
 }
 
 /** Ligne secondaire d'une analyse dans la liste du processus : date et auteur, quand la fiche est déjà chargée. */
@@ -181,6 +193,15 @@ export function pastillesFiches(
       elementsFiches(elements, q).length > 0 || (!!data && elementsSwot(data, q).length > 0),
     ]),
   ) as PastillesSwot;
+}
+
+/** Repère d'un processus non affiché d'après la synthèse groupée (décision du RSSI du 29/11/2026) : quadrants renseignés
+    par ses fiches ou les lignes saisies de ses analyses ; nul si la synthèse n'est pas lue ou si son SWOT est vide (le
+    rail retombe alors sur ses analyses : « aucune », nombre). */
+export function pastillesSynthese(synthese: SwotSynthese | undefined, ref: string): PastillesSwot | null {
+  const q = synthese?.processus.find((p) => p.ref === ref)?.quadrants;
+  if (!q || !(q.S || q.W || q.O || q.T)) return null;
+  return { S: q.S > 0, W: q.W > 0, O: q.O > 0, T: q.T > 0 };
 }
 
 /** Adresse d'un élément, avec le retour vers la page du SWOT (`?retour=`, chemin interne). */

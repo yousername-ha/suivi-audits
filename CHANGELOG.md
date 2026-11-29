@@ -25,6 +25,15 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
   périmètre, registres restreints). L'écran des objectifs et indicateurs ouvre une fiche par `?fiche=<identifiant>`. PESTEL :
   chaque élément dit son origine (enjeu du contexte, ligne saisie d'un SWOT). Aucune migration.
   (session « Projet audit_suivi Coeur »)
+- **Enjeux internes, doublons et rail du SWOT** (décisions du RSSI du 29/11/2026, troisième lot, ADR 0116, proposée) : le
+  registre des enjeux (style « Verre ») liste aussi les enjeux internes, avec leur « Sens » et « N risques liés », sans
+  classement PESTEL ; dans le SWOT d'un processus, interne favorable → force, interne défavorable → faiblesse ; risques et
+  pistes de progrès se relient à un enjeu interne (fenêtre « Enjeux internes » du PESTEL). Au périmètre commun, une ligne de
+  fiche SWOT ou de contexte du Pilotage qui figurait aussi sur la carte de contexte n'apparaît plus qu'une fois (ligne de la
+  carte) : sens, classement et fiches des deux références réunis à la lecture, la valeur de la fiche l'emportant en cas
+  d'écart ; une écriture sur la ligne retire la valeur propre de la fiche et la trace dans le journal (`fusion`). Le rail du
+  SWOT montre les quatre pastilles de chaque processus, lues en une fois par `GET /api/grc/:smsi/pilotage/swot/synthese`
+  (porte de lecture, droit de lire le pilotage). Aucune migration. (session « Projet audit_suivi Coeur »)
 - **Sens des enjeux, SWOT et traçabilité 4.1 → 6.1** (décisions du RSSI du 29/11/2026, ADR 0116, proposée) : le registre des
   enjeux du PESTEL (style « Verre ») porte, à côté de « Classement », une liste « Sens » (Non renseigné, Favorable,
   Défavorable ; ISO 9001:2015, 4.1, note 1) pour chaque enjeu externe du contexte. Le SWOT de chaque processus reprend les

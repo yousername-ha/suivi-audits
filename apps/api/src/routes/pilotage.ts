@@ -12,6 +12,7 @@ import {
   SensEnjeuxBody,
   SwotFiches,
   SwotFichesQuery,
+  SwotSynthese,
 } from '@suivi/shared';
 import type { Session } from '../auth.js';
 import { Pilotage } from '../pilotage/service.js';
@@ -163,6 +164,18 @@ export const pilotageRoutes = [
       'SWOT d’un processus construit depuis les fiches : indicateurs et objectifs atteints, constats ouverts, indicateurs non atteints, pistes de progrès, risques, puis lignes saisies des analyses',
     handler: async ({ svc, s, params, query }) =>
       new PilotageSwotFiches(svc.grc, svc).lire(params.smsi, query.processus, (s as Session).user),
+  }),
+  /* Synthèse du SWOT de tous les processus du périmètre (repères du rail, ADR 0116), en une lecture groupée. */
+  route({
+    tags: ['Pilotage'],
+    access: 'pilotage:lire' as const,
+    method: 'GET',
+    url: '/api/grc/:smsi/pilotage/swot/synthese',
+    params: scope,
+    response: SwotSynthese,
+    summary: 'Nombre d’éléments par quadrant du SWOT construit depuis les fiches, pour chaque processus du périmètre',
+    handler: async ({ svc, s, params }) =>
+      new PilotageSwotFiches(svc.grc, svc).synthese(params.smsi, (s as Session).user),
   }),
   route({
     ...base,

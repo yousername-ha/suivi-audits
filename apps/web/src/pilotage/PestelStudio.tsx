@@ -235,9 +235,12 @@ export function PestelStudio({
   const externes = enjeuxExternes(vue);
   const classes = vue.parFacteur.reduce((n, g) => n + g.enjeux.length, 0);
   const dense = constellationDense(groupes);
+  // Verre : le registre liste aussi les enjeux internes (sens et risques liés, sans classement PESTEL ; décision du RSSI du
+  // 29/11/2026), après les externes ; un filtre « Classement » ne retient que des externes.
+  const duRegistre = verre ? [...externes, ...vue.internes] : externes;
   const filtres =
     classement === null
-      ? externes
+      ? duRegistre
       : externes.filter((e) => (classement === NON_CLASSE ? !e.facteur : e.facteur === classement));
   const visibles = filtrerEnjeux(filtres, recherche, vue.facteurs, processus);
   const defilement: ScrollBehavior = reduit ? 'auto' : 'smooth';
@@ -340,7 +343,7 @@ export function PestelStudio({
       },
       { replace: true },
     );
-    if (externes.some((e) => e.ref === enjeuDemande)) ouvrirRegistre({ enjeu: enjeuDemande });
+    if (duRegistre.some((e) => e.ref === enjeuDemande)) ouvrirRegistre({ enjeu: enjeuDemande });
     // Une seule fois par référence demandée.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enjeuDemande]);
@@ -469,6 +472,8 @@ export function PestelStudio({
         <h3>{e.label}</h3>
         {e.description && <p>{e.description}</p>}
         <Processus enjeu={e} noms={processus} />
+        {/* Verre : risques liés à l'enjeu interne (4.1 → 6.1), en lecture ; ils se rattachent dans le registre. */}
+        {verre && <FichesLiees smsi={smsi} enjeu={e} edition={false} enCours={enCours} onRelier={relier} />}
       </article>
     ))
   ) : (
@@ -484,9 +489,9 @@ export function PestelStudio({
     >
       <header>
         <div>
-          <span className="pestel-eyebrow">Tous les enjeux externes</span>
+          <span className="pestel-eyebrow">{verre ? 'Enjeux externes et internes' : 'Tous les enjeux externes'}</span>
           <h2 id={ids.titreRegistre} ref={titreRegistreRef} tabIndex={-1}>
-            Registre complet <span>{externes.length}</span>
+            Registre complet <span>{duRegistre.length}</span>
           </h2>
         </div>
         {verre && (
@@ -495,11 +500,11 @@ export function PestelStudio({
           </span>
         )}
         <BoiteOutils
-          label="Outils du registre des enjeux externes"
-          total={externes.length}
+          label={verre ? 'Outils du registre des enjeux' : 'Outils du registre des enjeux externes'}
+          total={duRegistre.length}
           affiches={visibles.length}
           recherche={{
-            label: 'Rechercher dans les enjeux externes',
+            label: verre ? 'Rechercher dans les enjeux' : 'Rechercher dans les enjeux externes',
             value: recherche,
             onChange: setRecherche,
             placeholder: 'Intitulé, facteur ou processus…',
@@ -539,9 +544,16 @@ export function PestelStudio({
               {verre && <FichesLiees smsi={smsi} enjeu={e} edition={modifiable} enCours={enCours} onRelier={relier} />}
             </div>
             {verre ? (
-              // Verre : « Classement » et « Sens » côte à côte, à droite de la ligne.
+              // Verre : « Classement » et « Sens » côte à côte, à droite de la ligne ; un enjeu interne n'a pas de
+              // classement (le PESTEL reste externe).
               <div className="pestel-registry-reglages">
-                <Classement enjeu={e} {...proprietes} registre />
+                {e.nature === 'int' ? (
+                  <div className="pestel-assignment">
+                    <span className="pestel-static-factor">Interne · hors PESTEL</span>
+                  </div>
+                ) : (
+                  <Classement enjeu={e} {...proprietes} registre />
+                )}
                 <SensEnjeuChamp enjeu={e} modifiable={modifiable} enCours={enCours} onOrienter={orienter} />
               </div>
             ) : (
@@ -552,12 +564,12 @@ export function PestelStudio({
       </div>
       {!visibles.length && (
         <p className="pestel-registry-empty">
-          {externes.length ? 'Aucun enjeu ne correspond à votre recherche.' : 'Aucun enjeu externe.'}
+          {duRegistre.length ? 'Aucun enjeu ne correspond à votre recherche.' : 'Aucun enjeu externe.'}
         </p>
       )}
       <footer>
         <span>
-          {visibles.length} sur {externes.length} enjeux externes
+          {visibles.length} sur {duRegistre.length} {verre ? 'enjeux' : 'enjeux externes'}
         </span>
         <button type="button" className="pestel-button pestel-small" onClick={replierRegistre}>
           Revenir à la vue graphique <Icone nom="arrow" />
@@ -727,7 +739,7 @@ export function PestelStudio({
               <Icone nom="list" />
               <span className="swotc-registre-texte">
                 <span className="swotc-registre-titre">Registre des enjeux</span>
-                <span className="swotc-registre-detail">{nombreFiches(externes.length)} · plus bas</span>
+                <span className="swotc-registre-detail">{nombreFiches(duRegistre.length)} · plus bas</span>
               </span>
               <Icone nom="arrow" />
             </button>

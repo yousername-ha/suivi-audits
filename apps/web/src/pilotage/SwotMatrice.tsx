@@ -17,6 +17,7 @@ import {
   type ProcessusCartes,
   type Rattache,
   type SwotFiches,
+  type SwotSynthese,
 } from '@suivi/shared';
 import { retenirFocusFiche } from '@suivi/ui';
 import { useQuery } from '@tanstack/react-query';
@@ -43,6 +44,7 @@ import {
   lienAvecRetour,
   metaAnalyse,
   pastillesFiches,
+  pastillesSynthese,
   processusParDefaut,
   referenceSwot,
   type LienSwot,
@@ -52,6 +54,8 @@ import {
 const SOCLE = '00000000-0000-4000-8000-000000000001';
 /** Valeur du sélecteur pour les analyses du registre, sans processus. */
 const REGISTRE = REGISTRE_SWOT;
+/** Synthèse du SWOT de tous les processus du périmètre (repères du rail, ADR 0116). */
+export const SWOT_SYNTHESE_KEY = (smsi: string) => ['grc', smsi, 'swot-synthese'] as const;
 /** SWOT d'un processus construit depuis les fiches (ADR 0116). */
 export const SWOT_FICHES_KEY = (smsi: string, processus: string | undefined) =>
   ['grc', smsi, 'swot-fiches', processus] as const;
@@ -185,6 +189,12 @@ export function SwotMatrice({
     enabled: avecFiches,
   });
   const elementsDesFiches = avecFiches ? (fiches.data?.elements.filter((e) => e.source !== 'saisi') ?? []) : [];
+  // Verre : repères du rail pour TOUS les processus (décision du RSSI du 29/11/2026), en une lecture groupée.
+  const synthese = useQuery({
+    queryKey: SWOT_SYNTHESE_KEY(smsi),
+    queryFn: () => get<SwotSynthese>(`/api/grc/${smsi}/pilotage/swot/synthese`),
+    enabled: verre,
+  });
   // Matrice affichée avec une analyse, ou sans analyse dès qu'une fiche du processus y figure.
   const vueMatrice = !!object || elementsDesFiches.length > 0;
   const chargement =
@@ -557,11 +567,15 @@ export function SwotMatrice({
       // Processus affiché : ses analyses (fiche et relations) ; autres : rattachements connus par sa carte, sinon inconnus.
       const choixDuProcessus =
         affiche && (!liens.isPending || p.rattaches) ? choix : p.rattaches ? choixSwot(p.rattaches, [], commun) : null;
-      // Processus affiché, fiches lues : quadrants renseignés par les fiches ou par l'analyse affichée (ADR 0116).
+      // Processus affiché, fiches lues : quadrants renseignés par les fiches ou par l'analyse affichée (ADR 0116). Autres
+      // processus : synthèse groupée (fiches et lignes saisies de leurs analyses), sinon les analyses connues.
+      const resume = affiche ? undefined : pastillesSynthese(synthese.data, p.ref);
       const indicateur =
         affiche && fiches.data && (elementsDesFiches.length || choixDuProcessus?.length)
           ? { type: 'pastilles' as const, pastilles: pastillesFiches(elementsDesFiches, object?.data) }
-          : indicateurRail(choixDuProcessus, affiche ? choisi?.ref : undefined, donneesAnalyse);
+          : resume
+            ? { type: 'pastilles' as const, pastilles: resume, synthese: true }
+            : indicateurRail(choixDuProcessus, affiche ? choisi?.ref : undefined, donneesAnalyse);
       return { ref: p.ref, code: codeProcessus(p.id), nom: p.name, type: p.family, indicateur };
     });
     // En-tête de la matrice, sur une ligne : dans sa surface quand une analyse est affichée, au-dessus du message sinon.

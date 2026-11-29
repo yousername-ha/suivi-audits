@@ -3,8 +3,9 @@
    analyses SWOT restent un complément, rendues après les éléments des fiches et marquées « saisi ».
    Forces : indicateurs atteints et objectifs atteints ; faiblesses : constats ouverts (non-conformités majeures, mineures,
    points sensibles) et indicateurs non atteints ; opportunités : pistes de progrès ouvertes, puis enjeux externes
-   favorables ; menaces : risques, niveau le plus élevé d'abord, puis enjeux externes défavorables. Le sens d'un enjeu se
-   règle dans le registre des enjeux du PESTEL (décision du RSSI du 29/11/2026) ; un enjeu sans sens n'entre pas. */
+   favorables ; menaces : risques, niveau le plus élevé d'abord, puis enjeux externes défavorables. Enjeux internes :
+   favorables en forces, défavorables en faiblesses. Le sens d'un enjeu se règle dans le registre des enjeux du PESTEL
+   (décisions du RSSI du 29/11/2026) ; un enjeu sans sens n'entre pas. */
 import { z } from 'zod';
 import { REF_ENJEU_ORIENTABLE } from './pestel.js';
 
@@ -64,6 +65,30 @@ export const SwotFiches = z
   })
   .strict();
 export type SwotFiches = z.infer<typeof SwotFiches>;
+
+/** Synthèse du SWOT de chaque processus du périmètre, pour les repères du rail (décision du RSSI du 29/11/2026) : nombre
+    d'éléments par quadrant (fiches et lignes saisies des analyses du processus), en une lecture groupée. */
+export const SwotSynthese = z
+  .object({
+    processus: z.array(
+      z
+        .object({
+          ref: RefProcessusSwot,
+          quadrants: z
+            .object({
+              S: z.number().int().min(0),
+              W: z.number().int().min(0),
+              O: z.number().int().min(0),
+              T: z.number().int().min(0),
+            })
+            .strict(),
+        })
+        .strict(),
+    ),
+    tronque: z.boolean(),
+  })
+  .strict();
+export type SwotSynthese = z.infer<typeof SwotSynthese>;
 
 /** Lignes d'un quadrant d'une analyse SWOT : une ligne par élément (texte saisi) ou les éléments d'une liste historique.
     Un champ édité vide ou effacé masque l'ancienne colonne : il ne réaffiche jamais une valeur retirée. */

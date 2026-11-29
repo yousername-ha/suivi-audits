@@ -48,7 +48,10 @@ export function Pestel({ smsi }: { smsi: string }) {
       await api('PUT', `/api/grc/${smsi}/pilotage/pestel${chemin}`, { body });
       await qc.invalidateQueries({ queryKey: ['grc', smsi, 'pestel'] });
       // Le sens d'un enjeu change le SWOT des processus.
-      if (chemin === '/sens') await qc.invalidateQueries({ queryKey: ['grc', smsi, 'swot-fiches'] });
+      if (chemin === '/sens') {
+        await qc.invalidateQueries({ queryKey: ['grc', smsi, 'swot-fiches'] });
+        await qc.invalidateQueries({ queryKey: ['grc', smsi, 'swot-synthese'] });
+      }
       return true;
     } catch (x) {
       setErreur(x);

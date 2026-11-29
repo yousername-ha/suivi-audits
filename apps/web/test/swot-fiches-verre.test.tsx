@@ -13,6 +13,7 @@ import {
   type MeOut,
   type ProcessusCartes,
   type SwotFiches,
+  type SwotSynthese,
 } from '@suivi/shared';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { readFileSync } from 'node:fs';
@@ -23,9 +24,16 @@ import { describe, expect, it } from 'vitest';
 import { CARTES_PROCESSUS_KEY } from '../src/processus/CartesProcessus';
 import { ME_KEY, SessionProvider } from '../src/session';
 import { PestelStudio } from '../src/pilotage/PestelStudio';
-import { SWOT_FICHES_KEY, SwotMatrice } from '../src/pilotage/SwotMatrice';
+import { SWOT_FICHES_KEY, SWOT_SYNTHESE_KEY, SwotMatrice } from '../src/pilotage/SwotMatrice';
 import { OPTIONS_SENS, sensAffiche, sensReglable } from '../src/pilotage/pestel-presentation';
-import { QUADRANTS_SWOT, elementsFiches, lienAvecRetour, pastillesFiches } from '../src/pilotage/swot-presentation';
+import {
+  QUADRANTS_SWOT,
+  elementsFiches,
+  libelleIndicateur,
+  lienAvecRetour,
+  pastillesFiches,
+  pastillesSynthese,
+} from '../src/pilotage/swot-presentation';
 
 const P = '00000000-0000-4000-8000-000000000001';
 const R1 = '55555555-5555-4555-8555-555555555555';
@@ -170,7 +178,7 @@ const FICHES_PR1: SwotFiches = {
   ],
 };
 
-function client(style: 'verre' | 'sage') {
+function client(style: 'verre' | 'sage', synthese?: SwotSynthese) {
   const qc = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, retry: false } } });
   qc.setQueryData(ME_KEY, {
     stage: 'ok',
@@ -185,13 +193,19 @@ function client(style: 'verre' | 'sage') {
   qc.setQueryData(SWOT_FICHES_KEY(P, 'legacy:processes:PR2'), FICHES_PR2);
   qc.setQueryData(SWOT_FICHES_KEY(P, 'legacy:processes:PR1'), FICHES_PR1);
   qc.setQueryData(SWOT_FICHES_KEY(P, 'legacy:processes:PR3'), { ...FICHES_PR1, elements: [] });
+  if (synthese) qc.setQueryData(SWOT_SYNTHESE_KEY(P), synthese);
   return qc;
 }
-const rendu = (e: ReactElement, style: 'verre' | 'sage' = 'verre', adresse = '/pilotage/swot?processus=PR2') =>
+const rendu = (
+  e: ReactElement,
+  style: 'verre' | 'sage' = 'verre',
+  adresse = '/pilotage/swot?processus=PR2',
+  synthese?: SwotSynthese,
+) =>
   renderToStaticMarkup(
     createElement(
       QueryClientProvider,
-      { client: client(style) },
+      { client: client(style, synthese) },
       createElement(
         MantineProvider,
         null,
@@ -454,5 +468,101 @@ describe('PESTEL : enjeux seulement, sens et risques liés (registre des enjeux)
     expect(source).toContain("params.get('enjeu')");
     expect(source).toContain("suite.delete('enjeu')");
     expect(source).toContain('ouvrirRegistre({ enjeu: enjeuDemande })');
+  });
+});
+
+describe('troisième lot (29/11/2026) : enjeux internes, rail de tous les processus', () => {
+  const SYNTHESE: SwotSynthese = {
+    tronque: false,
+    processus: [
+      { ref: 'legacy:processes:PR1', quadrants: { S: 1, W: 0, O: 2, T: 0 } },
+      { ref: 'legacy:processes:PR2', quadrants: { S: 2, W: 1, O: 0, T: 3 } },
+      { ref: 'legacy:processes:PR3', quadrants: { S: 0, W: 0, O: 0, T: 0 } },
+    ],
+  };
+
+  it('repère d’un processus non affiché : quadrants de la synthèse ; SWOT vide ou synthèse absente : rien', () => {
+    expect(pastillesSynthese(SYNTHESE, 'legacy:processes:PR1')).toEqual({ S: true, W: false, O: true, T: false });
+    expect(pastillesSynthese(SYNTHESE, 'legacy:processes:PR3')).toBeNull();
+    expect(pastillesSynthese(undefined, 'legacy:processes:PR1')).toBeNull();
+    expect(
+      libelleIndicateur({ type: 'pastilles', synthese: true, pastilles: { S: true, W: false, O: true, T: false } }),
+    ).toBe('SWOT du processus : Forces, Opportunités renseignés ; Faiblesses, Menaces vides');
+  });
+
+  it('rail : le processus sans analyse reçoit ses pastilles de la synthèse groupée ; l’affiché garde les siennes', () => {
+    const h = rendu(matrice(), 'verre', '/pilotage/swot?processus=PR2', SYNTHESE);
+    expect(h).toContain('aria-label="SWOT du processus : Forces, Opportunités renseignés ; Faiblesses, Menaces vides"');
+    expect(h).toContain('aria-label="Analyse affichée : Forces, Faiblesses, Menaces renseignés ; Opportunités vides"');
+    // PR3 : rien dans son SWOT, le rail garde « aucune ».
+    expect(texte(h)).toContain('aucune');
+    // Sans synthèse, le repère de PR1 reste celui des analyses.
+    expect(rendu(matrice(), 'verre', '/pilotage/swot?processus=PR2')).not.toContain('SWOT du processus :');
+  });
+
+  it('registre (Verre) : enjeu interne avec « Sens » et risques liés, sans « Classement »', () => {
+    const vue = regrouperPestel(
+      [
+        {
+          ref: 'issue:e',
+          label: 'Loi fictive',
+          nature: 'ext',
+          description: '',
+          processus: [],
+          facteur: 'legal',
+          sens: null,
+        },
+        {
+          ref: 'issue:i',
+          label: 'Culture fictive',
+          nature: 'int',
+          description: '',
+          processus: [],
+          facteur: null,
+          sens: 'favorable',
+          fiches: [
+            {
+              ref: `object:${R1}`,
+              intitule: 'Risque fictif interne',
+              source: 'risque',
+              lien: `/pilotage/risques?perimetre=${P}&ouvrir=${R1}`,
+            },
+          ],
+        },
+      ],
+      PESTEL_PAR_DEFAUT.map((f) => ({ ...f })),
+    );
+    const h = renderToStaticMarkup(
+      createElement(
+        QueryClientProvider,
+        { client: client('verre') },
+        createElement(
+          MantineProvider,
+          null,
+          createElement(
+            MemoryRouter,
+            { initialEntries: ['/pilotage/pestel?facteur=legal'] },
+            createElement(SessionProvider, {
+              fallback: 'Session absente',
+              children: createElement(PestelStudio, {
+                smsi: P,
+                vue,
+                processus: new Map(),
+                modifiable: true,
+                enCours: false,
+                onClasser: async () => true,
+              }),
+            }),
+          ),
+        ),
+      ),
+    );
+    const registre = decode(h.slice(h.indexOf('class="pestel-registry"')));
+    expect(texte(registre)).toContain('Registre complet 2');
+    expect(registre).toContain('aria-label="Sens de l’enjeu Culture fictive dans le registre"');
+    expect(registre).not.toContain('aria-label="Facteur de l’enjeu Culture fictive dans le registre"');
+    expect(texte(registre)).toContain('Interne · hors PESTEL');
+    expect(texte(registre)).toContain('1 risque lié : Culture fictive');
+    expect(texte(registre)).toContain('2 sur 2 enjeux');
   });
 });

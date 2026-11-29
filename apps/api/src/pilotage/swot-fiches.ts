@@ -6,12 +6,14 @@
      que « clos » comme les compteurs d'écarts), puis indicateurs non atteints ;
    - opportunités : pistes de progrès ouvertes (constats de nature « opportunité »), puis enjeux externes favorables ;
    - menaces : risques, niveau résiduel le plus élevé d'abord selon l'échelle de la méthode d'appréciation, puis enjeux
-     externes défavorables ;
+     externes défavorables ; enjeux internes favorables en forces, défavorables en faiblesses ;
    - puis, en complément, les lignes saisies dans les analyses SWOT du processus.
-   Enjeux (décisions du RSSI du 29/11/2026) : seul un enjeu EXTERNE dont le sens est réglé dans le registre des enjeux entre ;
-   enjeux de la carte de contexte (périmètre commun) par leurs processus (`procs`, lecture du PESTEL), lignes des fiches de
-   contexte rattachées au processus (lien transverse ou référence de la fiche). Un enjeu tiré d'une ligne de l'analyse SWOT
-   du processus n'est pas repris : il y figure déjà comme ligne saisie.
+   Enjeux (décisions du RSSI du 29/11/2026) : seul un enjeu dont le sens est réglé dans le registre des enjeux entre ; une
+   ligne par enjeu, lue comme le PESTEL (doublons du périmètre commun fusionnés) ; rattachement par les processus de l'enjeu
+   de la carte (`procs`) ou par une fiche de contexte rattachée au processus (lien transverse ou référence de la fiche). Un
+   enjeu tiré de l'analyse SWOT du processus n'est pas repris : il y figure déjà comme ligne saisie.
+   Synthèse (même lot) : nombre d'éléments par quadrant de chaque processus du périmètre, en une lecture groupée, pour les
+   repères du rail.
    Rattachement au processus : objectifs par leur champ `processes` (et leurs indicateurs), comme les cartes des processus ;
    indicateurs, constats, risques et analyses aussi par un lien transverse dans un sens ou dans l'autre ; constats et risques
    par une référence de leur fiche (`grcReferences` : références, champs de liaison typés, valeurs des étapes).
@@ -25,7 +27,6 @@ import {
   formatValeurIndicateur,
   grcReferences,
   lienFicheSwot,
-  lignesContexte,
   lignesSwot,
   natureConstat,
   objectifAtteint,
@@ -34,14 +35,13 @@ import {
   type ElementSwot,
   type FicheLiee,
   type GrcKind,
-  type SensEnjeu,
   type SwotFiches,
+  type SwotSynthese,
 } from '@suivi/shared';
 import { isObject, type JsonObject } from '@suivi/shared/legacy';
 import { sql } from 'kysely';
 import type { SessionUser } from '../auth.js';
 import { PorteeLecture } from '../acces/portee.js';
-import { LegacyCartoSource } from '../carto/sources.js';
 import { DEFAULT_SMSI, type Grc } from '../grc/core.js';
 import { horsRegistresMasques } from '../grc/registres.js';
 import { etatPilotageDe, perimetreDe } from '../historique/registre.js';
@@ -49,6 +49,7 @@ import { HttpError } from '../http/errors.js';
 import type { Services } from '../services.js';
 import { lireSens } from './enjeux-reglages.js';
 import { PilotageLegacy } from './legacy.js';
+import { PilotagePestel, type EnjeuFusionne } from './pestel.js';
 
 type Obj = Record<string, unknown>;
 const lignes = (v: unknown): Obj[] => (Array.isArray(v) ? v.filter(isObject) : []);
@@ -112,6 +113,13 @@ export async function fichesLisibles(
   return out;
 }
 
+/** Processus dont on construit le SWOT : référence et identifiant dans l'outil de suivi (nul pour une fiche du Pilotage). */
+interface ProcessusCible {
+  ref: string;
+  idHistorique: string | null;
+}
+type Rattache = { id: string; kind: GrcKind; name: string; data: Obj; refs: string[] };
+
 export class PilotageSwotFiches {
   constructor(
     private readonly g: Grc,
@@ -119,18 +127,25 @@ export class PilotageSwotFiches {
     private readonly svc?: Services,
   ) {}
 
-  async lire(smsi: string, processusRef: string, user: SessionUser): Promise<SwotFiches> {
+  /** Droits, état rédigé et lecteur : communs à une lecture et à la synthèse. */
+  private async socle(smsi: string, user: SessionUser) {
     await this.g.access(smsi, user);
     await this.g.permission(user, GRC_MODULES.swot, 'lire');
     const portee = PorteeLecture.pour(this.g, user);
     const etat = await portee.etatHistorique();
+    return { smsi, user, portee, etat };
+  }
 
+  async lire(smsi: string, processusRef: string, user: SessionUser): Promise<SwotFiches> {
+    const socle = await this.socle(smsi, user);
     // Processus : de l'outil de suivi (périmètre porté par la fiche, BUG-055) ou fiche du Pilotage (lecture unitaire).
     let nom: string,
       idHistorique: string | null = null;
     if (processusRef.startsWith('legacy:processes:')) {
       const id = processusRef.slice('legacy:processes:'.length);
-      const p = lignes(etat.data.processes).find((x) => texte(x.id) === id && perimetreDe(x as JsonObject) === smsi);
+      const p = lignes(socle.etat.data.processes).find(
+        (x) => texte(x.id) === id && perimetreDe(x as JsonObject) === smsi,
+      );
       if (!p) throw new HttpError(404, 'Processus introuvable dans ce périmètre.');
       nom = texte(p.name) || id;
       idHistorique = id;
@@ -139,18 +154,167 @@ export class PilotageSwotFiches {
       if (o.kind !== 'process' || o.archived) throw new HttpError(404, 'Processus introuvable dans ce périmètre.');
       nom = o.name;
     }
+    const { parProcessus, tronque } = await this.construire(socle, [{ ref: processusRef, idHistorique }], true);
+    return { processus: { ref: processusRef, nom }, elements: parProcessus.get(processusRef) ?? [], tronque };
+  }
 
-    // Liens transverses du processus, dans un sens ou dans l'autre : références des éléments reliés.
+  /** Synthèse pour le rail (décision du RSSI du 29/11/2026) : nombre d'éléments par quadrant du SWOT de CHAQUE processus du
+      périmètre (processus de l'outil de suivi du périmètre, fiches de processus du Pilotage lisibles), en une lecture
+      groupée : mêmes règles et même porte que la lecture d'un processus, sans le niveau des risques (inutile au compte). */
+  async synthese(smsi: string, user: SessionUser): Promise<SwotSynthese> {
+    const socle = await this.socle(smsi, user);
+    const cibles: ProcessusCible[] = lignes(socle.etat.data.processes)
+      .filter((x) => texte(x.id) && perimetreDe(x as JsonObject) === smsi)
+      .map((x) => ({ ref: `legacy:processes:${texte(x.id)}`, idHistorique: texte(x.id) }));
+    if ((await socle.portee.typesLisibles()).includes('process')) {
+      const lisible = await socle.portee.predicatObjet();
+      const masques = await socle.portee.masquesDuPerimetre(smsi);
+      const natifs = await this.g.db.k
+        .selectFrom('grc_objects')
+        .select(['id', 'kind', 'registre_id'])
+        .where('smsi_id', '=', smsi)
+        .where('kind', '=', 'process')
+        .where('archived', '=', false)
+        .where(horsRegistresMasques(masques))
+        .orderBy('id')
+        .limit(LIMITE)
+        .execute();
+      for (const o of natifs)
+        if (lisible({ kind: 'process', registre_id: o.registre_id }))
+          cibles.push({ ref: `object:${o.id}`, idHistorique: null });
+    }
+    const { parProcessus, tronque } = await this.construire(socle, cibles, false);
+    return {
+      processus: cibles.map((p) => {
+        const elements = parProcessus.get(p.ref) ?? [];
+        const compte = (q: (typeof CLES_QUADRANT_SWOT)[number]) => elements.filter((e) => e.quadrant === q).length;
+        return { ref: p.ref, quadrants: { S: compte('S'), W: compte('W'), O: compte('O'), T: compte('T') } };
+      }),
+      tronque,
+    };
+  }
+
+  /** Éléments du SWOT de chaque processus, lus en une fois : liens, fiches rattachées, indicateurs et objectifs, enjeux. */
+  private async construire(
+    socle: Awaited<ReturnType<PilotageSwotFiches['socle']>>,
+    cibles: readonly ProcessusCible[],
+    detail: boolean,
+  ): Promise<{ parProcessus: Map<string, ElementSwot[]>; tronque: boolean }> {
+    const { smsi, user, portee, etat } = socle;
+    const parProcessus = new Map<string, ElementSwot[]>();
+    if (!cibles.length) return { parProcessus, tronque: false };
+    const refs = cibles.map((p) => p.ref);
+    const borne = LIMITE * Math.min(cibles.length, 10);
+
+    // Liens transverses des processus, dans un sens ou dans l'autre : références des éléments reliés à chacun.
     const liens = await this.g.db.k
       .selectFrom('grc_links')
       .select(['source_ref', 'target_ref'])
       .where('smsi_id', '=', smsi)
-      .where((eb) => eb.or([eb('source_ref', '=', processusRef), eb('target_ref', '=', processusRef)]))
-      .limit(LIMITE + 1)
+      .where((eb) => eb.or([eb('source_ref', 'in', refs), eb('target_ref', 'in', refs)]))
+      .limit(borne + 1)
       .execute();
-    let tronque = liens.length > LIMITE;
-    const relies = new Set(liens.map((l) => (l.source_ref === processusRef ? l.target_ref : l.source_ref)));
+    let tronque = liens.length > borne;
+    const relies = new Map(refs.map((r) => [r, new Set<string>()]));
+    for (const l of liens) {
+      relies.get(l.source_ref)?.add(l.target_ref);
+      relies.get(l.target_ref)?.add(l.source_ref);
+    }
 
+    // Fiches du registre rattachées : constats, risques, analyses SWOT et fiches de contexte, selon les droits du lecteur.
+    const lisible = await portee.predicatObjet();
+    const types = new Set(await portee.typesLisibles());
+    const kinds = (['nonconformity', 'risk', 'swot', 'context'] as const).filter((k) => types.has(k));
+    const idsRelies = [
+      ...new Set(
+        [...relies.values()].flatMap((set) =>
+          [...set].flatMap((r) => (r.startsWith('object:') && UUID.test(r.slice(7)) ? [r.slice(7)] : [])),
+        ),
+      ),
+    ];
+    const masques = await portee.masquesDuPerimetre(smsi);
+    const objets = kinds.length
+      ? await this.g.db.k
+          .selectFrom('grc_objects')
+          .select(['id', 'kind', 'name', 'data', 'registre_id'])
+          .where('smsi_id', '=', smsi)
+          .where('kind', 'in', kinds)
+          .where('archived', '=', false)
+          .where(horsRegistresMasques(masques))
+          // Présélection : relié par un lien, ou référence d'un des processus quelque part dans la fiche (valeurs liées,
+          // chemin fixe) ; la règle exacte (`grcReferences`) est appliquée ensuite.
+          .where((eb) =>
+            eb.or([
+              ...(idsRelies.length ? [eb(sql<boolean>`id = any(${idsRelies}::uuid[])`, '=', true)] : []),
+              eb(
+                sql<boolean>`jsonb_path_exists(data, '$.** ? (@ == $refs[*])', jsonb_build_object('refs', to_jsonb(${refs}::text[])))`,
+                '=',
+                true,
+              ),
+            ]),
+          )
+          .orderBy(sql`lower(name)`)
+          .orderBy('id')
+          .limit(borne + 1)
+          .execute()
+      : [];
+    if (objets.length > borne) tronque = true;
+    const fiches: Rattache[] = objets
+      .slice(0, borne)
+      .map((o) => ({ ...o, kind: o.kind as GrcKind, data: o.data as Obj }))
+      .filter((o) => lisible(o))
+      .map((o) => ({ id: o.id, kind: o.kind, name: o.name, data: o.data, refs: grcReferences(o.data) }));
+
+    // Indicateurs et objectifs de l'outil de suivi du périmètre (même modèle que le tableau de bord et la revue).
+    const etatObj = etatPilotageDe(etat.data, [smsi]);
+    const tousObjectifs = objectifsPilotage(etatObj);
+    const indicateursEtat = lignes(etatObj.indicators);
+    // Enjeux orientés, une ligne par enjeu (lecture du PESTEL, doublons du périmètre commun fusionnés).
+    const enjeux = (await this.enjeuxOrientes(smsi, user)).filter((e) => e.sens);
+    // Niveau résiduel des risques (lecture détaillée seulement) : une requête pour tous.
+    const niveaux = detail
+      ? await this.niveauxResiduels(
+          smsi,
+          fiches.filter((o) => o.kind === 'risk').map((o) => o.id),
+        )
+      : new Map<string, Niveau>();
+
+    for (const p of cibles) {
+      const lies = relies.get(p.ref)!;
+      const rattaches = fiches.filter(
+        (o) => lies.has(`object:${o.id}`) || (o.kind !== 'swot' && o.refs.includes(p.ref)),
+      );
+      parProcessus.set(
+        p.ref,
+        this.elements(smsi, etat, etatObj, tousObjectifs, indicateursEtat, p, lies, rattaches, enjeux, niveaux),
+      );
+    }
+    return { parProcessus, tronque };
+  }
+
+  /** Enjeux du périmètre avec leur sens, lus comme le PESTEL (fusion des doublons du périmètre commun) ; sans services,
+      seules les fiches de contexte du périmètre sont lues. */
+  private async enjeuxOrientes(smsi: string, user: SessionUser): Promise<EnjeuFusionne[]> {
+    if (!this.svc) return [];
+    const sens = await lireSens(this.g.db.k, smsi);
+    if (!Object.keys(sens).length) return [];
+    return (await new PilotagePestel(this.g, this.svc).enjeuxFusionnes(smsi, user)).enjeux;
+  }
+
+  /** Éléments du SWOT d'un processus, dans l'ordre de la matrice. */
+  private elements(
+    smsi: string,
+    etat: { version: number; data: JsonObject },
+    etatObj: JsonObject,
+    tousObjectifs: ReturnType<typeof objectifsPilotage>,
+    indicateursEtat: Obj[],
+    p: ProcessusCible,
+    relies: ReadonlySet<string>,
+    rattaches: readonly Rattache[],
+    enjeux: readonly EnjeuFusionne[],
+    niveaux: ReadonlyMap<string, Niveau>,
+  ): ElementSwot[] {
+    const idHistorique = p.idHistorique;
     const elements: ElementSwot[] = [];
     const fiche = (e: Omit<ElementSwot, 'lien' | 'analyse'>): ElementSwot => ({
       ...e,
@@ -158,11 +322,9 @@ export class PilotageSwotFiches {
       analyse: null,
     });
 
-    // Indicateurs et objectifs de l'outil de suivi du périmètre (même modèle que le tableau de bord et la revue).
-    const etatObj = etatPilotageDe(etat.data, [smsi]);
-    const objectifs = objectifsPilotage(etatObj).filter((o) => idHistorique && o.processus.includes(idHistorique));
+    const objectifs = tousObjectifs.filter((o) => idHistorique && o.processus.includes(idHistorique));
     const indicateursDesObjectifs = new Set(objectifs.flatMap((o) => o.indicateurs.map((i) => i.id)));
-    const indicateurs = lignes(etatObj.indicators).filter(
+    const indicateurs = indicateursEtat.filter(
       (i) =>
         texte(i.id) && (indicateursDesObjectifs.has(texte(i.id)) || relies.has(`legacy:indicators:${texte(i.id)}`)),
     );
@@ -191,49 +353,6 @@ export class PilotageSwotFiches {
           intitule: o.nom || o.id,
           detail: `${o.atteints}/${o.indicateurs.length} indicateur${o.indicateurs.length > 1 ? 's' : ''} atteint${o.atteints > 1 ? 's' : ''}`,
         }),
-      );
-
-    // Fiches du registre rattachées : constats, risques et analyses SWOT, selon les droits du lecteur.
-    const lisible = await portee.predicatObjet();
-    const types = new Set(await portee.typesLisibles());
-    const kinds = (['nonconformity', 'risk', 'swot', 'context'] as const).filter((k) => types.has(k));
-    const idsRelies = [...relies].flatMap((r) =>
-      r.startsWith('object:') && UUID.test(r.slice(7)) ? [r.slice(7)] : [],
-    );
-    const masques = await portee.masquesDuPerimetre(smsi);
-    const objets = kinds.length
-      ? await this.g.db.k
-          .selectFrom('grc_objects')
-          .select(['id', 'kind', 'name', 'data', 'registre_id'])
-          .where('smsi_id', '=', smsi)
-          .where('kind', 'in', kinds)
-          .where('archived', '=', false)
-          .where(horsRegistresMasques(masques))
-          // Présélection : relié par un lien, ou référence du processus quelque part dans la fiche (valeur liée, chemin
-          // fixe) ; la règle exacte (`grcReferences`) est appliquée ensuite.
-          .where((eb) =>
-            eb.or([
-              ...(idsRelies.length ? [eb('id', 'in', idsRelies)] : []),
-              eb(
-                sql<boolean>`jsonb_path_exists(data, '$.** ? (@ == $ref)', jsonb_build_object('ref', ${processusRef}::text))`,
-                '=',
-                true,
-              ),
-            ]),
-          )
-          .orderBy(sql`lower(name)`)
-          .orderBy('id')
-          .limit(LIMITE + 1)
-          .execute()
-      : [];
-    if (objets.length > LIMITE) tronque = true;
-    const rattaches = objets
-      .slice(0, LIMITE)
-      .map((o) => ({ ...o, kind: o.kind as GrcKind, data: o.data as Obj }))
-      .filter(
-        (o) =>
-          lisible(o) &&
-          (relies.has(`object:${o.id}`) || (o.kind !== 'swot' && grcReferences(o.data).includes(processusRef))),
       );
 
     // Faiblesses : constats ouverts classés ; puis indicateurs non atteints. Opportunités : pistes de progrès ouvertes.
@@ -266,10 +385,6 @@ export class PilotageSwotFiches {
 
     // Menaces : risques, niveau résiduel retenu (appréciation validée d'abord, sinon la plus récente, comme le registre).
     const risques = rattaches.filter((o) => o.kind === 'risk');
-    const niveaux = await this.niveauxResiduels(
-      smsi,
-      risques.map((r) => r.id),
-    );
     const sansNiveau: Niveau = { libelle: 'Non apprécié', rang: -1, score: null };
     risques
       .map((r) => ({ r, n: niveaux.get(r.id) ?? sansNiveau }))
@@ -280,17 +395,31 @@ export class PilotageSwotFiches {
         ),
       );
 
-    // Enjeux externes orientés dans le registre des enjeux : favorables → opportunités, défavorables → menaces.
-    for (const e of await this.enjeux(smsi, user, idHistorique, rattaches))
-      elements.push(
-        fiche({
-          quadrant: e.sens === 'favorable' ? 'O' : 'T',
-          source: 'enjeu',
-          ref: e.ref,
-          intitule: e.label,
-          detail: e.sens === 'favorable' ? 'Enjeu externe favorable' : 'Enjeu externe défavorable',
-        }),
-      );
+    // Enjeux orientés dans le registre des enjeux : externe favorable → opportunité, externe défavorable → menace, interne
+    // favorable → force, interne défavorable → faiblesse (décisions du RSSI du 29/11/2026). Rattachement : processus de
+    // l'enjeu de la carte (hors analyse SWOT du processus, déjà présente en lignes saisies) ou fiche de contexte rattachée.
+    const contextes = new Set(rattaches.filter((o) => o.kind === 'context').map((o) => o.id));
+    const deContexte = (r: string) => /^context:([0-9a-f-]{36}):\d+$/.exec(r)?.[1];
+    enjeux
+      .filter(
+        (e) =>
+          (idHistorique && e.processus.includes(idHistorique) && !e.swotProcs.includes(idHistorique)) ||
+          [e.ref, ...e.alias].some((r) => contextes.has(deContexte(r) ?? '')),
+      )
+      .sort((a, b) => a.label.localeCompare(b.label, 'fr') || a.ref.localeCompare(b.ref))
+      .forEach((e) => {
+        const favorable = e.sens === 'favorable';
+        const externe = e.nature === 'ext';
+        elements.push(
+          fiche({
+            quadrant: externe ? (favorable ? 'O' : 'T') : favorable ? 'S' : 'W',
+            source: 'enjeu',
+            ref: e.ref,
+            intitule: e.label,
+            detail: `Enjeu ${externe ? 'externe' : 'interne'} ${favorable ? 'favorable' : 'défavorable'}`,
+          }),
+        );
+      });
 
     // Complément : lignes saisies dans les analyses du processus (fiche historique « par processus » et analyses reliées).
     for (const a of this.analyses(smsi, etat, idHistorique, relies, rattaches))
@@ -310,36 +439,7 @@ export class PilotageSwotFiches {
     // Ordre de la matrice : quadrant par quadrant, éléments des fiches avant les lignes saisies (ordre d'ajout conservé).
     const rang = (e: ElementSwot) => CLES_QUADRANT_SWOT.indexOf(e.quadrant) * 2 + (e.source === 'saisi' ? 1 : 0);
     const tries = elements.map((e, i) => ({ e, i })).sort((a, b) => rang(a.e) - rang(b.e) || a.i - b.i);
-    return { processus: { ref: processusRef, nom }, elements: tries.map((x) => x.e), tronque };
-  }
-
-  /** Enjeux externes du processus dont le sens est réglé, par intitulé : enjeux de la carte de contexte (périmètre commun,
-      processus de l'outil de suivi, lus comme le PESTEL) et lignes externes des fiches de contexte rattachées. */
-  private async enjeux(
-    smsi: string,
-    user: SessionUser,
-    idHistorique: string | null,
-    rattaches: readonly { id: string; kind: GrcKind; data: Obj }[],
-  ): Promise<{ ref: string; label: string; sens: SensEnjeu }[]> {
-    const sens = await lireSens(this.g.db.k, smsi);
-    if (!Object.keys(sens).length) return [];
-    const out: { ref: string; label: string; sens: SensEnjeu }[] = [];
-    if (smsi === DEFAULT_SMSI && idHistorique && this.svc)
-      for (const o of await new LegacyCartoSource(this.svc).list({ rights: user.rights })) {
-        const s = sens[o.ref];
-        if (o.type !== 'external_issue' || !s || !(o.procs ?? []).includes(idHistorique)) continue;
-        // Tiré de l'analyse SWOT du processus : déjà présent comme ligne saisie.
-        if ((o.src ?? []).some((x) => x.k === 'swot' && x.proc === idHistorique)) continue;
-        out.push({ ref: o.ref, label: o.name, sens: s });
-      }
-    for (const o of rattaches)
-      if (o.kind === 'context')
-        for (const l of lignesContexte(o.data.issues)) {
-          const ref = `context:${o.id}:${l.rang}`;
-          const s = sens[ref];
-          if (l.nature === 'ext' && s) out.push({ ref, label: l.label, sens: s });
-        }
-    return out.sort((a, b) => a.label.localeCompare(b.label, 'fr') || a.ref.localeCompare(b.ref));
+    return tries.map((x) => x.e);
   }
 
   /** Analyses SWOT du processus : fiches historiques du périmètre commun saisies pour ce processus ou reliées, et fiches du

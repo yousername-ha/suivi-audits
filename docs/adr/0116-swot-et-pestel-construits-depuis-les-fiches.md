@@ -1,6 +1,6 @@
 # ADR 0116 — SWOT et PESTEL construits depuis les fiches du registre
 
-- Statut : proposé (décisions du RSSI du 29/11/2026, deux lots, relayées par la session « Projet audit_suivi Coeur », règle 9
+- Statut : proposé (décisions du RSSI du 29/11/2026, trois lots, relayées par la session « Projet audit_suivi Coeur », règle 9
   d'AGENTS ; questions ouvertes ci-dessous)
 - Date : 2026-11-29
 - Numéro : 0116, attribué par la session « Projet audit_suivi Coeur » (`session_01ES6jrfuR1tD6Az1XDgAnS3`). Aucune migration
@@ -56,13 +56,53 @@ le sens des enjeux et ramené le PESTEL aux seuls enjeux (voir « Lecture des no
    (même endroit et même mécanisme que la liste « Classement » : liste « Sens », Non renseigné / Favorable / Défavorable).
    Dans le SWOT d'un processus : enjeu **externe** favorable → opportunités ; externe défavorable → menaces ; un enjeu sans
    sens n'entre pas. L'enjeu doit être rattaché au processus.
-5. **Enjeux internes** (forces, faiblesses ?) : non décidé, non mis en œuvre (question 1 ci-dessous).
+5. **Enjeux internes** (forces, faiblesses ?) : non décidé au second lot ; tranché par la décision 8 du troisième lot.
 6. **PESTEL = enjeux seulement** (27001, 4.1 et note → 31000, 5.4.1 ; risques et opportunités en 6.1.1 « en tenant compte des
    enjeux du 4.1 ») : les références `risk:` et `nc:` admises par le premier lot sont retirées du schéma du classement. À la
    place, **traçabilité 4.1 → 6.1** : chaque risque (et piste de progrès) est relié à l'enjeu dont il découle ; le PESTEL
    affiche sous chaque enjeu « N risques liés », qui ouvre la liste des fiches, chacune s'ouvrant dans son écran.
 7. Le SWOT est construit **automatiquement pour tous les processus** (processus de l'outil de suivi ou du Pilotage, avec ou
    sans analyse saisie) : aucun traitement propre à un processus.
+
+## Décisions du RSSI (29/11/2026, troisième lot)
+
+8. **Enjeux internes, symétrie** : les enjeux internes sont listés aussi dans le registre des enjeux, avec leur « Sens » (sans
+   « Classement » : le PESTEL reste externe). Dans le SWOT d'un processus : interne favorable → **forces**, interne
+   défavorable → **faiblesses** ; un interne sans sens n'entre pas. Risques et pistes de progrès se relient à un enjeu interne
+   comme à un externe (6.1.1 tient compte de tous les enjeux du 4.1) ; « N risques liés » s'affiche sous l'enjeu interne,
+   dans la fenêtre « Enjeux internes » du PESTEL et dans le registre. Mêmes clés de réglages, mêmes droits, même journal.
+9. **Doublons du périmètre commun** (BUG-053) : une seule ligne par enjeu dans le registre ; sens, classement et fiches déjà
+   posés sur l'une ou l'autre référence sont conservés (fusion déterministe, sans perte, documentée) ; si deux valeurs
+   divergent, celle de la **référence de fiche** est gardée et le cas est signalé. Pas de réécriture destructive sans trace.
+10. **Rail des processus** : le repère des quatre pastilles est calculé pour **tous** les processus, en **une** requête
+    groupée au serveur (porte de lecture, mêmes droits), pas une requête par processus.
+
+### Mécanismes retenus (troisième lot)
+
+- **Internes** : `orienter` et `relier` admettent tout enjeu existant du contexte (externe ou interne) ; `affecter` reste
+  réservé aux externes (422). Le SWOT range un enjeu orienté selon sa nature (externe : O/T ; interne : S/W), détail
+  « Enjeu interne favorable / défavorable ». Écran (Verre) : le registre liste les internes après les externes (sans filtre
+  « Classement » actif), avec « Interne · hors PESTEL » à la place de la liste « Classement », la liste « Sens » et « N risques
+  liés » ; la fenêtre « Enjeux internes » affiche « N risques liés » en lecture.
+- **Fusion des doublons** (`PilotagePestel.enjeuxFusionnes`, `apps/api/src/pilotage/pestel.ts`) : au périmètre commun, une
+  ligne d'une fiche du Pilotage (`swot:<id>:<O|T>:<n>`, `context:<id>:<n>`) dont le libellé donne une ligne de la carte
+  (`issueRef(libellé)` : même empreinte que la carte) est **absorbée** par la ligne de la carte (`issue:…`), seule affichée ;
+  la carte réunit déjà par libellé les enjeux des objectifs, des analyses et des fiches, et porte leurs processus. Lecture :
+  sens et classement = première valeur posée sur une référence absorbée (ordre des fiches : nom, puis rang de ligne), sinon
+  celle de la carte ; fiches rattachées = réunion des listes. Les valeurs écartées sont rendues par `divergences` (non
+  effacées). Écriture sur la ligne : la même transaction retire la valeur propre des références absorbées et la **trace
+  dans le journal** (`fusion` dans les détails de `pilotage.enjeux.sens.updated`, `pilotage.enjeux.fiches.updated` — les
+  fiches des références absorbées rejoignent la ligne — et `pilotage.pestel.updated`). Rien n'est réécrit tant que personne
+  n'écrit sur la ligne. Hors du périmètre commun, il n'y a pas de carte : les lignes des fiches restent seules. Le SWOT lit
+  la même fusion : une ligne de fiche de contexte rattachée au processus fait entrer sa ligne de la carte.
+- **Rail** : `GET /api/grc/:smsi/pilotage/swot/synthese` (`pilotage:lire`, schéma `SwotSynthese`) rend, pour chaque processus
+  du périmètre (processus de l'outil de suivi du périmètre, fiches de processus du Pilotage lisibles), le nombre d'éléments
+  par quadrant (fiches et lignes saisies de ses analyses). Une lecture groupée côté serveur : un état rédigé, une requête de
+  liens pour tous les processus, une requête de fiches (présélection `jsonb_path_exists(data, '$.** ? (@ == $refs[*])')`
+  sur toutes les références), les mêmes règles que la lecture d'un processus (même code), sans le niveau des risques. Borne
+  : 2 000 fiches par processus, dix processus au plus dans le calcul de la borne, signalée par `tronque`. L'écran l'utilise
+  pour les processus non affichés (« SWOT du processus : … renseignés ») ; un processus au SWOT vide garde « aucune » ou le
+  nombre de ses analyses ; le processus affiché garde son repère (fiches et analyse affichée).
 
 ## Règles de lecture retenues
 
@@ -165,29 +205,27 @@ retenus »). Les autres styles sont inchangés (voir les questions).
 
 ## Ce qui n'est pas couvert
 
-- **Enjeux internes dans le SWOT** (forces, faiblesses) : non décidé (question 1). Le sens ne se règle que pour les enjeux
-  externes, les seuls que liste le registre des enjeux.
 - Indicateurs et objectifs saisis comme fiches du Pilotage (`indicator`, `objective`) : ni sens ni règle d'atteinte ; non
   repris. Observations et écarts non classés : non repris.
-- Repère du rail des processus : il ne lit les fiches que du processus affiché (une requête par processus) ; pour les autres,
-  il reste celui des analyses (« aucune » pour un processus sans analyse, même si son SWOT se construit depuis ses fiches).
+- Le registre affiche « Aucun processus renseigné » pour un enjeu rattaché à un processus seulement par sa fiche de contexte
+  (lien transverse) : il n'affiche que les processus de la carte (question 7).
 
 ## Questions ouvertes au RSSI (chacune sans migration)
 
-1. **Enjeux internes → forces et faiblesses ?** Recommandation : oui, symétrique des enjeux externes (27001, 4.1 : enjeux
-   externes ET internes ; 9001, 4.1, note 1 : facteurs positifs ou négatifs, note 3 : valeurs, culture, connaissances,
-   performance), avec le même réglage « Sens » ; il faudrait alors lister aussi les enjeux internes dans le registre des
-   enjeux (aujourd'hui externes seulement), ou dans une section voisine.
+1. ~~Enjeux internes → forces et faiblesses ?~~ Tranché (décision 8).
 2. **Niveau d'un risque** : le niveau résiduel est retenu (base par défaut des projections). Le brut est-il préféré ?
 3. **Pistes de progrès closes** : écartées comme les constats clos dans le SWOT ; elles restent rattachables à un enjeu. À
    confirmer.
 4. **Autres styles** : les éléments des fiches, le sens et les risques liés ne s'affichent qu'en style « Verre » (consigne de
    rendu inchangé). Les étendre aux styles « Sauge » et « Clair bleuté » ?
-5. **Enjeux en double au périmètre commun** (antérieur à cette ADR, BUG-053) : une menace ou une opportunité saisie dans une
-   fiche SWOT du Pilotage, et une ligne de fiche de contexte, figurent deux fois dans le PESTEL (référence de la carte
-   `issue:…` et référence de la fiche) ; la première reçoit une liste « Sens », la seconde porte le sens de son quadrant ou
-   sa propre liste. Faut-il dédoublonner ?
-6. **Risques liés aux enjeux internes** (6.1.1 tient compte de tous les enjeux du 4.1) : à étendre avec la question 1 ?
+5. ~~Enjeux en double au périmètre commun~~ : tranché (décision 9).
+6. ~~Risques liés aux enjeux internes~~ : tranché (décision 8).
+7. **Processus d'un enjeu rattaché par sa fiche de contexte** : les afficher dans le registre (ils font déjà entrer l'enjeu
+   dans le SWOT) ?
+8. **Sens d'une ligne de SWOT absorbée par la carte** (périmètre commun) : une menace ou une opportunité saisie dans une fiche
+   SWOT du Pilotage devient, par la fusion, une ligne de la carte dont le sens se règle (« Non renseigné » au départ). Faut-il
+   en déduire le sens du quadrant (menace → défavorable, opportunité → favorable) ? De même pour les forces et faiblesses
+   des analyses historiques, qui figurent sur la carte comme enjeux internes réglables.
 
 ## Conséquences
 
@@ -201,5 +239,7 @@ retenus »). Les autres styles sont inchangés (voir les questions).
   `apps/api/test/pilotage-pestel.test.ts` ; `apps/web/test/swot-fiches-verre.test.tsx` ;
   `packages/ui/test/verre-swot-fiches-css.test.ts` ; entrée de liste blanche dans `apps/api/test/architecture-acces.test.ts`.
   Second lot : `apps/api/test/pilotage-enjeux.test.ts` (sens, SWOT de tous les processus, fiches liées, droits, journal,
-  registre restreint) ; tests du premier lot adaptés (références `risk:`/`nc:` désormais refusées par le schéma, lien d'un
+  registre restreint) ; troisième lot, même fichier : internes (forces, faiblesses, fiches liées), fusion des doublons
+  (préséance de la fiche, retrait tracé dans le journal pour le sens, le classement et les fiches), synthèse groupée (comptes
+  égaux à la lecture de chaque processus, droits) ; tests du premier lot adaptés (références `risk:`/`nc:` désormais refusées par le schéma, lien d'un
   enjeu, PESTEL sans risque ni piste listés comme enjeux).

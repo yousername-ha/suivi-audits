@@ -55,34 +55,63 @@ async function ecrire(c: Client, cle: string, value: Record<string, unknown>) {
 }
 
 /** Verrouille la clé (créée vide si besoin) : deux écritures concurrentes s'enchaînent sans perte. */
-async function verrouiller(c: Client, cle: string) {
+export async function verrouillerReglage(c: Client, cle: string) {
   await surConnexion(c)
     .insertInto('settings')
     .values({ key: cle, value: JSON.stringify({}) })
     .onConflict((oc) => oc.doNothing())
     .execute();
+  await surConnexion(c).selectFrom('settings').select('key').where('key', '=', cle).forUpdate().execute();
 }
 
-/** Applique des sens (vide : retirer) sous verrou ; rend les sens rangés après écriture. */
-export async function poserSens(c: Client, smsi: string, sens: Record<string, SensEnjeu | ''>) {
-  await verrouiller(c, cleSens(smsi));
+/** Applique des sens (vide : retirer) sous verrou ; `effacer` : références absorbées par une ligne du registre (périmètre
+    commun), dont le sens propre est retiré. Rend les sens rangés après écriture et les sens effacés (pour le journal). */
+export async function poserSens(
+  c: Client,
+  smsi: string,
+  sens: Record<string, SensEnjeu | ''>,
+  effacer: readonly string[] = [],
+) {
+  await verrouillerReglage(c, cleSens(smsi));
   const actuel = await lireSens(surConnexion(c), smsi, true);
+  const effaces: Record<string, SensEnjeu> = {};
+  for (const ref of effacer)
+    if (actuel[ref] && !(ref in sens)) {
+      effaces[ref] = actuel[ref];
+      delete actuel[ref];
+    }
   for (const [ref, s] of Object.entries(sens)) {
     if (s) actuel[ref] = s;
     else delete actuel[ref];
   }
   await ecrire(c, cleSens(smsi), { sens: actuel });
-  return actuel;
+  return { sens: actuel, effaces };
 }
 
-/** Ajoute et retire des fiches rattachées à un enjeu sous verrou ; rend les fiches de l'enjeu après écriture. */
-export async function poserFiches(c: Client, smsi: string, enjeu: string, ajouter: string[], retirer: string[]) {
-  await verrouiller(c, cleFiches(smsi));
+/** Ajoute et retire des fiches rattachées à un enjeu sous verrou ; les fiches des références absorbées (`alias`) rejoignent
+    l'enjeu et leurs entrées sont retirées. Rend les fiches de l'enjeu après écriture et les fiches reprises (journal). */
+export async function poserFiches(
+  c: Client,
+  smsi: string,
+  enjeu: string,
+  ajouter: readonly string[],
+  retirer: readonly string[],
+  alias: readonly string[] = [],
+) {
+  await verrouillerReglage(c, cleFiches(smsi));
   const tous = await lireFiches(surConnexion(c), smsi, true);
+  const fusion: Record<string, string[]> = {};
+  let base = tous[enjeu] ?? [];
+  for (const a of alias)
+    if (tous[a]) {
+      fusion[a] = tous[a];
+      base = [...base, ...tous[a]];
+      delete tous[a];
+    }
   const retires = new Set(retirer);
-  const suite = [...new Set([...(tous[enjeu] ?? []).filter((r) => !retires.has(r)), ...ajouter])];
+  const suite = [...new Set([...base.filter((r) => !retires.has(r)), ...ajouter])];
   if (suite.length) tous[enjeu] = suite;
   else delete tous[enjeu];
   await ecrire(c, cleFiches(smsi), { liens: tous });
-  return suite;
+  return { suite, fusion };
 }

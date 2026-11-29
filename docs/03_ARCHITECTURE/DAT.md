@@ -281,7 +281,13 @@ de progrès) qui en découlent, rangés par périmètre dans `settings` (`swot-e
 retraits ; une fiche que la personne ne lit pas n'est ni ajoutée ni retirée par elle). La lecture du PESTEL joint à chaque
 enjeu son sens et ses fiches lisibles (`fichesLisibles` de `swot-fiches.ts` : types lisibles, masques des registres,
 prédicat de la porte) ; le SWOT d'un processus y ajoute les enjeux externes orientés qui lui sont rattachés (carte de
-contexte, lue comme le PESTEL ; fiches de contexte reliées), en opportunités ou en menaces.
+contexte, lue comme le PESTEL ; fiches de contexte reliées), en opportunités ou en menaces pour un externe, en forces ou en
+faiblesses pour un interne (troisième lot). Au périmètre commun, `PilotagePestel.enjeuxFusionnes` garde une ligne par enjeu :
+la ligne de la carte (`issue:…`) absorbe les lignes de fiches de même libellé (`issueRef`), valeurs de la fiche prioritaires à
+la lecture, retirées et tracées (`fusion` dans le journal) à la première écriture sur la ligne. Repères du rail :
+`GET /api/grc/:smsi/pilotage/swot/synthese` (`PilotageSwotFiches.synthese`) compte les éléments par quadrant de tous les
+processus du périmètre en une lecture groupée (mêmes règles que la lecture d'un processus, une requête de liens et une de
+fiches pour tous).
 
 ## Technologies vérifiées
 

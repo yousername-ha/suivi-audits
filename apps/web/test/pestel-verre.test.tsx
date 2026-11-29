@@ -194,8 +194,9 @@ describe('PESTEL compact (Verre) : grille du SWOT', () => {
     expect(acces[0]).toContain('aria-haspopup="dialog"');
     expect(acces[1]).toContain('aria-haspopup="dialog"');
     expect(acces[2]).toMatch(/aria-expanded="false" aria-controls="[^"]+"/);
+    // Le registre compte aussi l'enjeu interne (décision du RSSI du 29/11/2026) : 4 externes et 1 interne.
     expect(texte(colonne)).toContain(
-      'Enjeux internes · 1 Comprendre cette lecture Registre des enjeux 4 fiches · plus bas',
+      'Enjeux internes · 1 Comprendre cette lecture Registre des enjeux 5 fiches · plus bas',
     );
   });
 
