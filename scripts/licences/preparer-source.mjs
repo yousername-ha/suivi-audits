@@ -115,7 +115,7 @@ export function fichiersSources(root) {
             'Configuration npm authentifiée exclue de la mise à disposition publique ; utiliser un secret de construction.',
           );
       } catch (error) {
-        if (error.code === 'ELOOP') throw Error('Lien symbolique inattendu dans le source : ' + rel);
+        if (error.code === 'ELOOP') throw Error('Lien symbolique inattendu dans le source : ' + rel, { cause: error });
         throw error;
       } finally {
         if (descriptor !== undefined) closeSync(descriptor);
