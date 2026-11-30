@@ -243,8 +243,15 @@ function CartographieContenu() {
   const sec = pc.secondaires ?? false;
   const gen = pc.propositions ?? true;
   const panneau = pc.panneau ?? true;
-  const majPrefs = (patch: Partial<typeof pc>) => void save({ cartographie: { ...pc, ...patch } }).catch(() => {});
+  // Les réglages de la carte sont fusionnés avec les préférences les plus récentes, pas avec la copie de ce rendu : un
+  // enregistrement différé (cadrage) ne ramène pas un référentiel basculé entre-temps (CARTO-06).
+  const majPrefs = (patch: Partial<typeof pc>) =>
+    void save((p) => ({ cartographie: { ...(p.cartographie ?? {}), ...patch } })).catch(() => {});
   const [vps, setVps] = useState<Partial<Record<MapView, Viewport>>>(pc.viewport ?? {});
+  const vpsCourants = useRef(vps);
+  useEffect(() => {
+    vpsCourants.current = vps;
+  }, [vps]);
   const taille = useRef({ w: 800, h: 500 });
   const vpTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const editMode = edit && canEdit;
@@ -266,14 +273,14 @@ function CartographieContenu() {
       if (persist) {
         if (vpTimer.current) clearTimeout(vpTimer.current);
         vpTimer.current = setTimeout(() => {
-          setVps((x) => {
-            void save({ cartographie: { ...pc, viewport: { ...(pc.viewport ?? {}), ...x } } }).catch(() => {});
-            return x;
-          });
+          const x = vpsCourants.current;
+          void save((p) => ({
+            cartographie: { ...(p.cartographie ?? {}), viewport: { ...(p.cartographie?.viewport ?? {}), ...x } },
+          })).catch(() => {});
         }, 1500);
       }
     },
-    [view, pc, save],
+    [view, save],
   );
   // Taille réelle de la zone au moment du centrage ou de l'ajustement : la taille mémorisée n'est mise à jour par
   // l'observateur de redimensionnement qu'à l'image suivante ; juste après l'ouverture de la carte, elle vaut encore
