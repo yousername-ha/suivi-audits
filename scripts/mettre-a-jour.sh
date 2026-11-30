@@ -90,10 +90,8 @@ SAUVEGARDE=''
 SIGNATURE=''
 PHASE=controles
 if declare -F progression > /dev/null; then progression; fi
-MIGRATION_DOSSIER=0
 MIGRATIONS_AVANT=''
 CONTROLE_AVANT=''
-VOLS=''
 REF_AVANT=$(git rev-parse HEAD)
 ACTUELLE=$(valeur_env APP_VERSION)
 DATA_DIR=$(dossier_donnees)
@@ -111,10 +109,9 @@ confirmer() { # question
 rapport() { # resultat message
   local fichier="$DATA_DIR/etat/mises-a-jour/$STAMP.json" migr='' m
   for m in $MIGRATIONS; do migr+="${migr:+,}$(json_chaine "$m")"; done
-  printf '{"date":"%s","depuis":%s,"vers":%s,"resultat":"%s","dureeSecondes":%s,"migrations":[%s],"sauvegarde":%s,"signature":%s,"phase":%s,"message":%s,"migrationDossier":%s}\n' \
+  printf '{"date":"%s","depuis":%s,"vers":%s,"resultat":"%s","dureeSecondes":%s,"migrations":[%s],"sauvegarde":%s,"signature":%s,"phase":%s,"message":%s}\n' \
     "$(horodatage)" "$(json_chaine "$ACTUELLE")" "$(json_chaine "$CIBLE")" "$1" "$(($(date +%s) - DEBUT))" "$migr" \
-    "$(json_chaine "$SAUVEGARDE")" "$(json_chaine "$SIGNATURE")" "$(json_chaine "$PHASE")" "$(json_chaine "$2")" \
-    "$([ "$MIGRATION_DOSSIER" = 1 ] && echo true || echo false)" > "$TMP_RAPPORT"
+    "$(json_chaine "$SAUVEGARDE")" "$(json_chaine "$SIGNATURE")" "$(json_chaine "$PHASE")" "$(json_chaine "$2")" > "$TMP_RAPPORT"
   if [ -d "$DATA_DIR/etat" ]; then ecrire_etat "$fichier" < "$TMP_RAPPORT"; fi
   info "Rapport : $fichier"
   # Journal d'audit de l'application (version en service), si elle sait le faire.
@@ -150,12 +147,7 @@ retour_arriere() { # raison
   MIGRATIONS=$(comm -13 <(printf '%s\n' "$MIGRATIONS_AVANT" | sort) <(printf '%s\n' "$apres" | sort) | tr '\n' ' ')
   git checkout -q "$REF_AVANT"
   [ -f "$REPO/.env.avant-mise-a-jour" ] && cp -p "$REPO/.env.avant-mise-a-jour" "$REPO/.env"
-  if [ "$MIGRATION_DOSSIER" = 1 ]; then
-    # L'ancienne version utilise les volumes Docker, restés intacts : la copie de DATA_DIR est mise de côté.
-    dc --profile antivirus stop > /dev/null 2>&1 || true
-    ecarter_copie_donnees
-    dc up -d --remove-orphans
-  elif [ -n "$apres" ] && [ "$apres" != "$MIGRATIONS_AVANT" ] && [ -n "$SAUVEGARDE" ]; then
+  if [ -n "$apres" ] && [ "$apres" != "$MIGRATIONS_AVANT" ] && [ -n "$SAUVEGARDE" ]; then
     info "La base a été migrée : restauration de la sauvegarde $SAUVEGARDE."
     if [ "$AUTO" = 1 ] || confirmer "Restaurer la sauvegarde faite avant la mise à jour (les données ajoutées depuis seront perdues) ?"; then
       # Le dépôt est revenu à la version précédente : son restore.sh lit la sauvegarde .tar.age avec la clé du serveur.
@@ -177,15 +169,6 @@ retour_arriere() { # raison
     rapport echec "$raison ; retour arrière incomplet"
   fi
   exit 1
-}
-
-ecarter_copie_donnees() {
-  local d="$DATA_DIR" sous="$DATA_DIR/.echec-$STAMP"
-  mkdir -p "$sous"
-  for x in postgres postgres18 secrets caddy clamav; do [ -e "$d/$x" ] && mv "$d/$x" "$sous/"; done
-  mv "$d/$MARQUEUR" "$sous/" 2> /dev/null || true
-  mv "$d/.migration-en-cours" "$sous/" 2> /dev/null || true
-  info "Copie des données mise de côté : $sous"
 }
 
 # Images de l'application (ADR 0106) : seules restent celles de la version en service, de la précédente et du frontal en
@@ -262,12 +245,8 @@ if semver "$ACTUELLE"; then
 else
   avertir "version en service non numérotée (« $ACTUELLE ») : impossible de vérifier qu'il s'agit d'une montée de version."
 fi
-# Somme des deux dossiers (un seul existe avant la migration vers PostgreSQL 18) : « du » sort en erreur si l'un manque,
-# ce qui, avec pipefail, ajouterait une seconde ligne à la valeur.
-taille_base=$(du -sb "$DATA_DIR/postgres" "$DATA_DIR/postgres18" 2> /dev/null | awk '{ s += $1 } END { print s + 0 }' || true)
-for v in $(anciens_volumes); do
-  case "$v" in *_pgdata) taille_base=$(du -sb "$(docker volume inspect -f '{{.Mountpoint}}' "$v")" | cut -f1) ;; esac
-done
+# « du » sort en erreur si le dossier manque, ce qui, avec pipefail, ajouterait une seconde ligne à la valeur : d'où awk.
+taille_base=$(du -sb "$DATA_DIR/postgres18" 2> /dev/null | awk '{ s += $1 } END { print s + 0 }' || true)
 besoin=$((2 * ${taille_base:-0} + 2 * 1024 * 1024 * 1024))
 libre=$(octets_libres "$DATA_DIR")
 info "Espace libre : $((libre / 1048576)) Mo (nécessaire : $((besoin / 1048576)) Mo)"
@@ -345,11 +324,6 @@ NOTES=$(git show "v$CIBLE:CHANGELOG.md" | awk -v de="$ACTUELLE" -v a="$CIBLE" '
 MIGRATIONS_PREVUES=$(git diff --name-only --diff-filter=A "$REF_AVANT" "v$CIBLE" -- apps/api/migrations | xargs -r -n 1 basename)
 etape "Migrations de la base prévues"
 [ -n "$MIGRATIONS_PREVUES" ] && printf '  %s\n' $MIGRATIONS_PREVUES || info "  aucune"
-VOLS=$(anciens_volumes)
-if [ -n "$VOLS" ] && ! donnees_preparees; then
-  etape "Données dans des volumes Docker"
-  info "Elles seront copiées dans $DATA_DIR (volumes conservés jusqu'à confirmation)."
-fi
 if [ "$VERIFIER" = 1 ]; then
   etape "Simulation terminée : rien n'a été modifié."
   exit 0
@@ -477,13 +451,8 @@ ecrire_env APP_VERSION "$CIBLE"
 # ---------------------------------------------------------------- 5. Démarrage, migrations, santé
 PHASE=demarrage
 if declare -F progression > /dev/null; then progression; fi
-if [ -n "$VOLS" ] && ! donnees_preparees; then
-  MIGRATION_DOSSIER=1
-  "$REPO/scripts/migrer-donnees-vers-dossier.sh" --oui --sans-sauvegarde || retour_arriere "échec du passage des données vers $DATA_DIR"
-else
-  etape "Démarrage de la version $CIBLE (migrations de la base au démarrage, sous verrou)"
-  dc up -d --remove-orphans
-fi
+etape "Démarrage de la version $CIBLE (migrations de la base au démarrage, sous verrou)"
+dc up -d --remove-orphans
 PHASE=sante
 if declare -F progression > /dev/null; then progression; fi
 attendre_sante "$DELAI" || retour_arriere "l'application ne devient pas « healthy » en $DELAI s"
@@ -518,5 +487,4 @@ rapport reussie ''
 # par leur empreinte (épinglées dans .env, avant comme après) ; aucune autre image du serveur, et plus de « prune » global.
 menage_images "$CIBLE" "$ACTUELLE" "$REPO/.env" "$REPO/.env.avant-mise-a-jour"
 rm -f "$REPO/.env.avant-mise-a-jour"
-[ "$MIGRATION_DOSSIER" = 1 ] && info "Anciens volumes Docker conservés : après vérification, sudo ./scripts/migrer-donnees-vers-dossier.sh --supprimer-anciens-volumes"
 info "Sauvegarde faite avant la mise à jour : $SAUVEGARDE"

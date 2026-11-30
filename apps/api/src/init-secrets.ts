@@ -1,10 +1,9 @@
 /* Service « init » (en root, sans réseau), exécuté avant les autres services à chaque démarrage, puis arrêté.
    1. Contrôle le dossier des données du serveur (DATA_DIR, monté sur /donnees, EXPL-01) : chemin sûr, système de
-      fichiers persistant, hors du dossier de l'application, préparé par scripts/preparer-donnees.sh ou
-      scripts/migrer-donnees-vers-dossier.sh (fichier témoin) — refus de démarrer sinon.
+      fichiers persistant, hors du dossier de l'application, préparé par scripts/preparer-donnees.sh (fichier témoin) —
+      refus de démarrer sinon.
    2. Crée les sous-dossiers absents avec leurs propriétaires et leurs droits :
         postgres18/    base PostgreSQL 18                    uid 70,   0700
-        postgres/      ancienne base PostgreSQL 17 (si migrée, conservée intacte)   uid 70, 0700
         secrets/       secrets générés ci-dessous            root,     0711 (traversée seule : pas de listage)
         caddy/data/    certificats, autorité interne         uid 1001, 0700
         caddy/config/  configuration du frontal              uid 1001, 0700
@@ -16,8 +15,7 @@
         doc_master_key         -> application seule      (0400, uid 1000)
         saml_sp_key            -> application seule      (0400, uid 1000) : clé RSA du service de connexion unique (ADR 0114)
         saml_sp_cert           -> application seule      (0400, uid 1000) : son certificat auto-signé (public, dix ans)
-   Sans DONNEES (ancien déploiement à volumes nommés) : seules les étapes 3 et l'attribution des dossiers du frontal
-   (CADDY_DIRS) sont faites, comme avant. */
+   DONNEES est obligatoire : sans lui, le service refuse de démarrer. */
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -30,7 +28,7 @@ const WEB_UID = parseInt(process.env.WEB_UID || '1001', 10);
 const CLAMAV_UID = parseInt(process.env.CLAMAV_UID || '100', 10);
 const CLAMAV_GID = parseInt(process.env.CLAMAV_GID || '101', 10);
 
-/** Fichier témoin déposé par preparer-donnees.sh ou migrer-donnees-vers-dossier.sh. */
+/** Fichier témoin déposé par preparer-donnees.sh (installer.sh l'appelle). */
 const MARQUEUR = '.suivi-audits-donnees';
 
 /** Emplacements interdits pour DATA_DIR sur le serveur (système, Docker, fichiers temporaires). */
@@ -101,9 +99,8 @@ function controlerEmplacement(donnees: string, hote: string, projet: string | un
   if (!fs.existsSync(path.join(donnees, MARQUEUR)))
     arret(
       `${hote} n'a pas été préparé.\n` +
-        '  - Nouvelle installation : sudo ./scripts/preparer-donnees.sh\n' +
-        '  - Serveur déjà installé (données dans des volumes Docker) : sudo ./scripts/migrer-donnees-vers-dossier.sh\n' +
-        'Voir docs/INSTALLATION.md, étapes 6.5 et 12.4.',
+        '  - Préparer le dossier : sudo ./scripts/preparer-donnees.sh\n' +
+        'Voir docs/INSTALLATION.md, étapes 6.6 et 6.7.',
     );
   // DATA_DIR dans le dossier de l'application ? Une sonde écrite dans DATA_DIR ne doit apparaître nulle part sous
   // le dossier de l'application (monté sur `projet`), quel que soit le chemin relatif.
@@ -121,16 +118,6 @@ function controlerEmplacement(donnees: string, hote: string, projet: string | un
       fs.rmSync(path.join(donnees, sonde), { force: true });
     }
   }
-}
-
-/** Vrai si une ancienne base PostgreSQL 17 (postgres/) existe sans que la base 18 (postgres18/) ait été créée par la migration
-    (scripts/lib-commun.sh) : démarrer alors PostgreSQL 18 créerait une base vide à côté des données (ADR 0035). La migration
-    pose elle-même le témoin postgres18/.migration-en-cours le temps de son exécution. */
-export function migrationPostgresqlRequise(donnees: string): boolean {
-  const ancienne = fs.existsSync(path.join(donnees, 'postgres', 'PG_VERSION'));
-  const nouvelle = fs.existsSync(path.join(donnees, 'postgres18', '18', 'docker', 'PG_VERSION'));
-  const enCours = fs.existsSync(path.join(donnees, 'postgres18', '.migration-en-cours'));
-  return ancienne && !nouvelle && !enCours;
 }
 
 function dossier(p: string, uid: number, gid: number, mode: number) {
@@ -322,44 +309,35 @@ export function genererCleSaml(dir: string): number {
 
 function main() {
   const donnees = process.env.DONNEES;
-  let secretsDir = process.env.SECRETS_DIR || '/secrets';
-  let caddyDirs = (process.env.CADDY_DIRS || '').split(',').filter(Boolean);
-  if (donnees) {
-    const hote = process.env.DATA_DIR_HOTE || '';
-    controlerEmplacement(donnees, hote, process.env.PROJET);
-    const pg = path.join(donnees, 'postgres18');
-    const neuf = !fs.existsSync(pg) || fs.readdirSync(pg).length === 0;
-    dossier(pg, PG_UID, PG_UID, 0o700);
-    // Ancienne base PostgreSQL 17 : jamais créée, seulement protégée si elle existe (retour arrière possible).
-    const ancien = path.join(donnees, 'postgres');
-    if (fs.existsSync(ancien)) dossier(ancien, PG_UID, PG_UID, 0o700);
-    if (migrationPostgresqlRequise(donnees))
-      arret(
-        "une base PostgreSQL 17 existe (DATA_DIR/postgres) et n'a pas encore été migrée vers PostgreSQL 18 : démarrer avec « docker compose up » " +
-          'créerait une base vide à côté de vos données (qui restent intactes). Lancer la mise à jour avec le script, qui migre la base ' +
-          'avec sauvegarde et retour arrière : sudo ./scripts/mettre-a-jour.sh (docs/INSTALLATION.md, section 12).',
-      );
-    dossier(path.join(donnees, 'secrets'), 0, 0, 0o711);
-    dossier(path.join(donnees, 'caddy'), 0, 0, 0o755);
-    dossier(path.join(donnees, 'clamav'), CLAMAV_UID, CLAMAV_GID, 0o755);
-    dossier(path.join(donnees, 'etat'), 0, 0, 0o755);
-    dossier(path.join(donnees, 'etat', 'updates'), 0, 0, 0o755);
-    dossier(path.join(donnees, 'etat', 'mises-a-jour'), 0, 0, 0o755);
-    // Reçus structurés des installations : lus par l'API (lecture seule), jamais servis par le frontal public.
-    dossier(path.join(donnees, 'etat', 'recus-mises-a-jour'), 0, 0, 0o755);
-    // SBOM vérifiés des versions installées (ADR 0063) : lus par l'API, jamais servis par le frontal public.
-    dossier(path.join(donnees, 'etat', 'sbom'), 0, 0, 0o755);
-    // Monté à la place de /root/.ssh et /root/.docker dans l'exécutant quand aucun identifiant n'est configuré (ADR 0061).
-    dossier(path.join(donnees, 'updater-sans-identifiants'), 0, 0, 0o555);
-    dossier(path.join(donnees, 'etat', 'sauvegardes'), 0, 0, 0o755);
-    const tlsDir = path.join(donnees, 'secrets', 'tls-web');
-    dossier(tlsDir, WEB_UID, WEB_UID, 0o700);
-    for (const nom of ['cert.pem', 'key.pem', 'mode']) protegerFichier(tlsDir, nom, WEB_UID, 0o400);
-    secretsDir = path.join(donnees, 'secrets');
-    caddyDirs = [path.join(donnees, 'caddy', 'data'), path.join(donnees, 'caddy', 'config')];
-    for (const d of caddyDirs) dossier(d, WEB_UID, WEB_UID, 0o700);
-    console.log(`données : ${hote}${neuf ? ' (nouvelle base)' : ''}`);
-  }
+  if (!donnees)
+    arret(
+      'variable DONNEES absente : le dossier des données (DATA_DIR) doit être monté sur /donnees (docker-compose.yml).',
+    );
+  const hote = process.env.DATA_DIR_HOTE || '';
+  controlerEmplacement(donnees, hote, process.env.PROJET);
+  const pg = path.join(donnees, 'postgres18');
+  const neuf = !fs.existsSync(pg) || fs.readdirSync(pg).length === 0;
+  dossier(pg, PG_UID, PG_UID, 0o700);
+  dossier(path.join(donnees, 'secrets'), 0, 0, 0o711);
+  dossier(path.join(donnees, 'caddy'), 0, 0, 0o755);
+  dossier(path.join(donnees, 'clamav'), CLAMAV_UID, CLAMAV_GID, 0o755);
+  dossier(path.join(donnees, 'etat'), 0, 0, 0o755);
+  dossier(path.join(donnees, 'etat', 'updates'), 0, 0, 0o755);
+  dossier(path.join(donnees, 'etat', 'mises-a-jour'), 0, 0, 0o755);
+  // Reçus structurés des installations : lus par l'API (lecture seule), jamais servis par le frontal public.
+  dossier(path.join(donnees, 'etat', 'recus-mises-a-jour'), 0, 0, 0o755);
+  // SBOM vérifiés des versions installées (ADR 0063) : lus par l'API, jamais servis par le frontal public.
+  dossier(path.join(donnees, 'etat', 'sbom'), 0, 0, 0o755);
+  // Monté à la place de /root/.ssh et /root/.docker dans l'exécutant quand aucun identifiant n'est configuré (ADR 0061).
+  dossier(path.join(donnees, 'updater-sans-identifiants'), 0, 0, 0o555);
+  dossier(path.join(donnees, 'etat', 'sauvegardes'), 0, 0, 0o755);
+  const tlsDir = path.join(donnees, 'secrets', 'tls-web');
+  dossier(tlsDir, WEB_UID, WEB_UID, 0o700);
+  for (const nom of ['cert.pem', 'key.pem', 'mode']) protegerFichier(tlsDir, nom, WEB_UID, 0o400);
+  const secretsDir = path.join(donnees, 'secrets');
+  const caddyDirs = [path.join(donnees, 'caddy', 'data'), path.join(donnees, 'caddy', 'config')];
+  for (const d of caddyDirs) dossier(d, WEB_UID, WEB_UID, 0o700);
+  console.log(`données : ${hote}${neuf ? ' (nouvelle base)' : ''}`);
   const created = genererSecrets(secretsDir);
   let fixed = 0;
   for (const d of caddyDirs) {

@@ -1,7 +1,8 @@
 # ADR 0037 — Standards verrouillés, copies personnalisables, jeu de test et contrôle des relations
 
 Statut : Acceptée. Date : 13/10/2026. Point 2 (copies personnalisables **dans la bibliothèque**) remplacé par
-l'[ADR 0082](0082-referentiels-du-perimetre-copie-et-application.md) : la bibliothèque est figée, la copie se fait dans le périmètre.
+l'[ADR 0082](0082-referentiels-du-perimetre-copie-et-application.md) : la bibliothèque est figée, la copie se fait dans le périmètre. Point 5 (contrôle des contraintes à la migration PostgreSQL
+17 → 18) retiré avec cette migration par l'[ADR 0117](0117-retrait-de-la-migration-postgresql-17.md).
 
 ## Contexte
 

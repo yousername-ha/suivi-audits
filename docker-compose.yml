@@ -5,8 +5,8 @@
 # Réseaux : seul « gateway » est exposé ; « app » et « db » n'ont aucun accès sortant.
 # Données (EXPL-01) : toutes dans le dossier du serveur DATA_DIR (montages bind), aucune dans les conteneurs ni dans
 # des volumes Docker. Supprimer les conteneurs, les images ou lancer « docker compose down -v » ne les touche pas.
-#   DATA_DIR/postgres18  base PostgreSQL 18 (postgres18/18/docker). L'ancien dossier postgres (PostgreSQL 17) n'est plus utilisé : il
-#                      est conservé intact après la migration jusqu'à scripts/nettoyer-ancienne-base-postgresql.sh · secrets  secrets générés · caddy/data, caddy/config  certificats · clamav  signatures
+#   DATA_DIR/postgres18  base PostgreSQL 18 (postgres18/18/docker) · secrets  secrets générés · caddy/data, caddy/config  certificats
+#                      · clamav  signatures
 #   DATA_DIR/etat      rapports des scripts du serveur (mises à jour, sauvegardes, version disponible)
 
 name: suivi-audits
@@ -78,8 +78,7 @@ services:
       - -c
       - jit=off
     volumes:
-      # PostgreSQL 18 : l'image range la base dans /var/lib/postgresql/18/docker (donc postgres18/18/docker sur le serveur) et
-      # refuse un dossier contenant déjà une base d'une version plus ancienne : d'où un dossier à part de l'ancien « postgres ».
+      # PostgreSQL 18 : l'image range la base dans /var/lib/postgresql/18/docker (donc postgres18/18/docker sur le serveur).
       - ${DATA_DIR:-/srv/suivi-audits/donnees}/postgres18:/var/lib/postgresql
       - ${DATA_DIR:-/srv/suivi-audits/donnees}/secrets:/run/secrets:ro
       - ./db/init:/docker-entrypoint-initdb.d:ro
@@ -98,27 +97,6 @@ services:
       timeout: 5s
       retries: 10
       start_period: 30s
-
-  # Migration PostgreSQL 17 -> 18 (ADR 0035) : conteneur éphémère lancé par scripts/lib-commun.sh (migrer_postgresql), jamais
-  # au démarrage normal. Moteur 17 sur l'ancien dossier de données, sans réseau ; exporte la base vers etat/migration-postgresql.
-  db-pg17:
-    profiles: ['migration-postgresql']
-    image: postgres:17-alpine@sha256:266d3c257594e195b309ae9d1805e54c788f1d7b375f56bf6c367aac6c917e7b
-    user: '70:70'
-    entrypoint: ['sh', '/migration/exporter-pg17.sh']
-    network_mode: none
-    restart: 'no'
-    security_opt: ['no-new-privileges:true']
-    volumes:
-      - ${DATA_DIR:-/srv/suivi-audits/donnees}/postgres:/var/lib/postgresql/data
-      - ./docker/migration-postgresql:/migration:ro
-      - ${DATA_DIR:-/srv/suivi-audits/donnees}/etat/migration-postgresql:/export
-    read_only: true
-    tmpfs:
-      - /tmp:size=64m
-    cap_drop: [ALL]
-    shm_size: 128m
-    mem_limit: 1g
 
   app:
     <<: *hardening
@@ -360,5 +338,4 @@ networks:
   # Sortie du relais vers le fournisseur du modèle : aucun autre service n'y est relié.
   assistant_sortie: {}
 
-# Aucun volume nommé : voir DATA_DIR ci-dessus. Les anciens volumes (pgdata, secrets, caddy_data, caddy_config,
-# clamav_db) sont repris par scripts/migrer-donnees-vers-dossier.sh.
+# Aucun volume nommé : voir DATA_DIR ci-dessus.

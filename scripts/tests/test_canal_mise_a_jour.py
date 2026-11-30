@@ -219,7 +219,7 @@ class MenageImagesMiseAJour(unittest.TestCase):
         self.assertNotIn('docker image prune', SCRIPT)
         self.assertNotIn("docker image ls --format '{{.Repository}}:{{.Tag}}'", SCRIPT)
         self.assertIn('menage_images "$CIBLE" "$ACTUELLE" "$REPO/.env" "$REPO/.env.avant-mise-a-jour"\nrm -f "$REPO/.env.avant-mise-a-jour"', SCRIPT)
-        retour = SCRIPT[SCRIPT.index('retour_arriere() {'):SCRIPT.index('ecarter_copie_donnees() {')]
+        retour = SCRIPT[SCRIPT.index('retour_arriere() {'):SCRIPT.index('menage_images() {')]
         self.assertIn('[ "$LOCALES" = 1 ] || menage_images "$ACTUELLE" \'\' "$REPO/.env"', retour)
         # Après la santé de l'ancienne version, jamais avant.
         self.assertLess(retour.index('if attendre_sante "$DELAI"; then'), retour.index('menage_images'))

@@ -53,7 +53,7 @@ La reprise couvre également **tout le socle v2 encore dans l'ancienne interface
 - [x] **9 quater — Adaptation à tous les écrans** (du téléphone au 4K, [ADR 0012](adr/0012-adaptation-ecrans-et-ecran-mural.md)) : points de rupture et container queries, grilles auto-fill, maître-détail, tableaux configurables, typographie fluide, préférences « Taille d'affichage » et « Densité » enregistrées sur le serveur ; mode **écran mural** (`/mur`) ; tests de largeur utile et d'absence de défilement horizontal.
 - [x] **9 quinquies — Données sur le serveur et mises à jour** ([spécification](archive/specs/EXPL-donnees-et-mises-a-jour.md), [ADR 0014](adr/0014-donnees-sur-le-serveur-et-mises-a-jour.md)) :
   - `EXPL-01` toutes les données dans `DATA_DIR` (montages bind, plus de volumes nommés), intactes après `docker compose down -v` ;
-  - `EXPL-02` passage des volumes nommés vers `DATA_DIR`, anciens volumes conservés jusqu'à confirmation ;
+  - ~~`EXPL-02` passage des volumes nommés vers `DATA_DIR`, anciens volumes conservés jusqu'à confirmation~~ (retiré, [ADR 0117](adr/0117-retrait-de-la-migration-postgresql-17.md)) ;
   - `EXPL-03` script `mettre-a-jour.sh` (sauvegarde obligatoire, signature des images, santé, retour arrière automatique, rapport) ;
   - `EXPL-04` compatibilité des données entre versions, `GET /api/version`, test CI de montée de version avec retour arrière ;
   - `EXPL-05` Administration > Système : version, historique des mises à jour, dernière sauvegarde, espace disque, nouvelle version disponible ;

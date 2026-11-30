@@ -359,7 +359,7 @@ jobs:
 
   montee:
     name: Montée de version (retour arrière et restauration simulés)
-    # EXPL-02 à EXPL-04 : serveur installé avec la dernière version publiée (6.0.0 ou ultérieure), données
+    # EXPL-03 et EXPL-04 : serveur installé avec la dernière version publiée (6.0.0 ou ultérieure), données
     # fictives, puis scripts/mettre-a-jour.sh vers le commit testé (voir scripts/ci/montee-version.sh).
     runs-on: ubuntu-latest
     needs: [qualite, tests]

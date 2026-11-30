@@ -106,7 +106,7 @@ describe('architecture : flux vers l’extérieur', () => {
     const exposes = servicesExposes(compose);
     for (const s of ['gateway', 'updater', 'assistant-relais', 'freshclam']) expect(exposes, s).toContain(s);
     // Internes seulement, ou sans réseau : jamais exposés.
-    for (const s of ['init', 'db', 'app', 'clamav', 'db-pg17']) expect(exposes, s).not.toContain(s);
+    for (const s of ['init', 'db', 'app', 'clamav']) expect(exposes, s).not.toContain(s);
   });
 
   it('chaque service porteur du registre existe dans le compose, et chaque entrée du cœur est un service exposé', () => {
