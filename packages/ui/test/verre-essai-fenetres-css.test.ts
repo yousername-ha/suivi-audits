@@ -9,9 +9,13 @@ import { describe, expect, it } from 'vitest';
 const brut = readFileSync(new URL('../src/verre.css', import.meta.url), 'utf8');
 const TITRE = 'ESSAI : FENÊTRES ET ICÔNES EN VERRE';
 const debut = brut.lastIndexOf('/* ====', brut.indexOf(TITRE));
+// La section s'arrête au bandeau suivant (essai du menu épuré, 30/11/2026), sinon à la fin de la feuille.
+const suivant = brut.indexOf('/* ====', brut.indexOf('==== */', brut.indexOf(TITRE)) + 1);
+const fin = suivant < 0 ? brut.length : suivant;
 const sansCommentaires = (t: string) => t.replace(/\/\*[\s\S]*?\*\//g, '');
-const section = sansCommentaires(brut.slice(debut));
+const section = sansCommentaires(brut.slice(debut, fin));
 const avant = sansCommentaires(brut.slice(0, debut));
+const apres = sansCommentaires(brut.slice(fin));
 const ESSAI = "html[data-style='verre'][data-fenetres-verre='verre2']";
 const SOMBRE = ":not([data-mantine-color-scheme='light'])";
 
@@ -81,6 +85,7 @@ describe('verre.css, essai « verre 2 » : sans effet tant que l’essai est dé
 
   it('aucune autre règle de la feuille ne lit l’attribut de l’essai ; data-fenetres (style de l’instance) intact', () => {
     expect(avant).not.toContain('data-fenetres-verre');
+    expect(apres).not.toContain('data-fenetres-verre');
     expect(brut).not.toMatch(/data-fenetres='verre2'/);
   });
 

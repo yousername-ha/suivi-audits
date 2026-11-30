@@ -48,6 +48,15 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
   (`pilotage.enjeux.sens.updated`, `pilotage.enjeux.fiches.updated`) ; API `PUT /api/grc/:smsi/pilotage/pestel/sens` et
   `PUT …/pestel/fiches` (ajouts et retraits), droit de modifier le pilotage et accès en écriture au périmètre. Autres styles
   inchangés. Aucune migration. (session « Projet audit_suivi Coeur »)
+- **Essai « Menu épuré »** (refonte Verre, variante A, décision du RSSI du 30/11/2026) : en style « Verre », en mode
+  sombre et sur ordinateur, un troisième bouton de l'en-tête, après celui des fenêtres et icônes en verre, bascule entre le
+  menu complet et un menu épuré. Au repos, seule la famille de la page garde son libellé, son compteur et ses
+  destinations ; les autres familles et le tableau de bord ne montrent que leur icône, à la même place, les légendes
+  s'effacent et la recherche se réduit à sa loupe ; une alerte reste visible en point sur l'icône (rouge si l'alerte est
+  rouge) ; le menu garde sa largeur ; en quittant le menu, seule la famille de la page reste dépliée. Le survol du menu ou le focus clavier dedans
+  le rend complet, en fondu (120 ms à l'apparition, 250 ms à la disparition ; sans fondu si le mouvement est réduit).
+  Choix gardé dans le navigateur, pour comparer ; désactivé par défaut, rendu inchangé ; aucun réglage de l'instance ;
+  tablette et téléphone inchangés. (session « Projet audit_suivi Coeur »)
 - **Essai « Fenêtres et icônes en verre »** (refonte Verre, demande du RSSI du 29/11/2026) : en style « Verre » et en
   mode sombre, un deuxième bouton de l'en-tête, à côté de la goutte du fond bleu nuit, bascule toute la plateforme entre le
   rendu actuel et un rendu d'essai : fenêtres sur fond bleu nuit à halos colorés (blocs, champs, pied et listes flottantes

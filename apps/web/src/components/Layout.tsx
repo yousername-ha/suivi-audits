@@ -53,6 +53,7 @@ import { appliquerStyleFenetres } from '../fenetres';
 import { appliquerPolice } from '../police';
 import { useFenetresVerre } from '../fenetres-verre';
 import { useFondVerre } from '../fond-verre';
+import { useMenuEpure } from '../menu-epure';
 
 /** Identité d'une famille pour sa teinte et son pictogramme : la même quel que soit son rang dans le menu. */
 const IDENTITE_FAMILLE: Record<FamilleId, IdentiteMenu> = {
@@ -137,6 +138,8 @@ export function Layout({ children }: { children: ReactNode }) {
   const [fond, basculerFond] = useFondVerre();
   // Essai des fenêtres et icônes en verre (29/11/2026) : même bascule que le fond, mêmes conditions d'affichage.
   const [fenetres, basculerFenetres] = useFenetresVerre();
+  // Essai du menu épuré (30/11/2026) : même bascule, mêmes conditions d'affichage ; effet sur ordinateur seulement.
+  const [menu, basculerMenu] = useMenuEpure();
   const essaiFond = me.appearance.style === 'verre' && schema === 'dark';
   const tablette = useMediaQuery('(min-width: 36em) and (max-width: 63.99em)');
   // Style « Verre » sur ordinateur : « Compte et administration » devient une rangée de boutons ronds à icône seule
@@ -229,6 +232,12 @@ export function Layout({ children }: { children: ReactNode }) {
         rangee,
       ),
     );
+  // Menu épuré : en quittant le menu (pointeur ou focus clavier), seule la famille de la page reste dépliée, pour qu'au
+  // repos elle garde ses destinations et qu'aucune autre famille dépliée ne laisse un vide sous son icône.
+  const menuEpureActif = menu === 'epure' && essaiFond && !!ordinateur;
+  const replierAuRepos = () => {
+    if (menuEpureActif) setOuvert(familleDeLaPage ?? null);
+  };
   const navigation = (
     <nav
       aria-label="Navigation principale"
@@ -236,6 +245,10 @@ export function Layout({ children }: { children: ReactNode }) {
       data-tri-actif={tri.glisse || undefined}
       data-mouvement={ongletVisible ? 'anime' : 'pause'}
       onClickCapture={tri.surClicCapture}
+      onMouseLeave={replierAuRepos}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) replierAuRepos();
+      }}
     >
       <Link to="/" className="nav-marque" onClick={close} aria-label={`${me.appName} — accueil`}>
         <MarqueOrganisation />
@@ -444,6 +457,27 @@ export function Layout({ children }: { children: ReactNode }) {
                       <rect x="4" y="4" width="16" height="16" rx="5" />
                       <path d="M7.5 9.5c.4-1.3 1.4-2.1 2.8-2.3" />
                       <path d="M4 12.5h16" />
+                    </svg>
+                  </ActionIcon>
+                </Tooltip>
+              )}
+              {essaiFond && (
+                <Tooltip
+                  label={menu === 'epure' ? 'Menu épuré (essai) · revenir au menu complet' : 'Essayer le menu épuré'}
+                  events={{ hover: true, focus: true, touch: false }}
+                >
+                  <ActionIcon
+                    variant="default"
+                    className="theme-bascule menu-bascule"
+                    aria-label="Menu épuré (essai)"
+                    aria-pressed={menu === 'epure'}
+                    onClick={basculerMenu}
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                      <circle cx="6" cy="6" r="1.8" />
+                      <circle cx="6" cy="12" r="1.8" />
+                      <circle cx="6" cy="18" r="1.8" />
+                      <path d="M11 6h9" />
                     </svg>
                   </ActionIcon>
                 </Tooltip>

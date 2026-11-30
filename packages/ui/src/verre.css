@@ -5516,3 +5516,137 @@ html[data-style='verre'][data-fenetres-verre='verre2']:not([data-mantine-color-s
     --verre-discret: var(--verre-texte);
   }
 }
+
+/* ========================================================================
+   ESSAI : MENU ÉPURÉ (« Menu épuré », variante A, décision du RSSI du 30/11/2026, branche refonte-verre)
+   Bouton de l'en-tête (apps/web/src/menu-epure.ts), après celui des fenêtres et icônes en verre : attribut
+   data-menu-verre='epure' de <html>. Mode sombre et ordinateur (64em et plus) seulement ; la tablette garde son rail
+   d'icônes, le téléphone son tiroir ; essai désactivé, aucune règle ci-dessous ne s'applique.
+   - Au repos (pointeur hors du menu, aucun focus clavier dedans) : seule la famille de la page (data-active) garde son
+     libellé, son compteur et ses destinations. Les autres familles et les entrées d'accueil ne montrent que leur icône, à
+     la même place ; les légendes « Espace de travail » et « Compte et administration » s'effacent (les boutons ronds
+     restent) ; la recherche se réduit à sa loupe ; les destinations d'une autre famille dépliée sont masquées, leur place
+     gardée pour que rien ne bouge au survol. Le menu garde sa largeur : la page ne bouge jamais. Le sous-titre de la
+     marque est déjà masqué par le style « Verre ».
+   - Libellés effacés par l'opacité seule : ils restent dans l'arbre d'accessibilité et nomment les liens. Les
+     destinations masquées (visibility) reviennent dès que le focus clavier entre dans le menu.
+   - Survol du menu ou focus clavier dedans (:focus-visible, pour qu'un lien cliqué à la souris ne garde pas le menu
+     ouvert) : menu complet. Apparition après 120 ms, disparition après 250 ms, en fondu, pour qu'un passage rapide du
+     pointeur ne fasse pas clignoter le menu ; sans fondu ni délai quand le mouvement est réduit. Navigateur sans :has() :
+     la règle est ignorée, le menu reste complet.
+   ======================================================================== */
+html[data-style='verre'][data-menu-verre='epure'] .menu-bascule[aria-pressed='true'] {
+  border-color: rgba(148, 170, 255, 0.55);
+  color: #c7d2fe;
+}
+
+@media (min-width: 64em) {
+  /* Repos : icônes seules, sauf la famille de la page ; légendes et champ de recherche effacés. */
+  html[data-style='verre'][data-menu-verre='epure']:not([data-mantine-color-scheme='light'])
+    .shell-nav
+    .nav-neon:not(:hover):not(:has(:focus-visible))
+    .mantine-NavLink-root:not(.nav-famille[data-active], .nav-destination)
+    > .mantine-NavLink-body,
+  html[data-style='verre'][data-menu-verre='epure']:not([data-mantine-color-scheme='light'])
+    .shell-nav
+    .nav-neon:not(:hover):not(:has(:focus-visible))
+    :is(.nav-caption, .nav-recherche__champ input, .nav-recherche__touche) {
+    opacity: 0;
+  }
+  /* Repos : destinations d'une autre famille dépliée et pages trouvées par la recherche masquées, place gardée. */
+  html[data-style='verre'][data-menu-verre='epure']:not([data-mantine-color-scheme='light'])
+    .shell-nav
+    .nav-neon:not(:hover):not(:has(:focus-visible))
+    .nav-famille:not([data-active])
+    + .mantine-NavLink-collapse
+    > .mantine-NavLink-children,
+  html[data-style='verre'][data-menu-verre='epure']:not([data-mantine-color-scheme='light'])
+    .shell-nav
+    .nav-neon:not(:hover):not(:has(:focus-visible))
+    :is(.nav-recherche__resultats, .nav-recherche__vide) {
+    visibility: hidden;
+    opacity: 0;
+  }
+  /* Repos : une famille dont le libellé est effacé garde son alerte, en point sur son icône (rouge si l'alerte est
+     rouge, clair sinon) ; le nombre et le détail reviennent avec le libellé au survol. */
+  html[data-style='verre'][data-menu-verre='epure']:not([data-mantine-color-scheme='light'])
+    .shell-nav
+    .nav-neon:not(:hover):not(:has(:focus-visible))
+    .mantine-NavLink-root:not(.nav-famille[data-active], .nav-destination):has(.nav-pastille)
+    > .mantine-NavLink-section {
+    position: relative;
+  }
+  html[data-style='verre'][data-menu-verre='epure']:not([data-mantine-color-scheme='light'])
+    .shell-nav
+    .nav-neon:not(:hover):not(:has(:focus-visible))
+    .mantine-NavLink-root:not(.nav-famille[data-active], .nav-destination):has(.nav-pastille)
+    > .mantine-NavLink-section::after {
+    content: '';
+    position: absolute;
+    top: -2px;
+    right: -3px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #ede9fe;
+    box-shadow:
+      0 0 0 2px rgba(18, 19, 22, 0.9),
+      0 0 8px rgba(237, 233, 254, 0.7);
+  }
+  html[data-style='verre'][data-menu-verre='epure']:not([data-mantine-color-scheme='light'])
+    .shell-nav
+    .nav-neon:not(:hover):not(:has(:focus-visible))
+    .mantine-NavLink-root:not(.nav-famille[data-active], .nav-destination):has(.nav-pastille[data-alerte='rouge'])
+    > .mantine-NavLink-section::after {
+    background: #ef4444;
+    box-shadow:
+      0 0 0 2px rgba(18, 19, 22, 0.9),
+      0 0 8px rgba(239, 68, 68, 0.8);
+  }
+  /* Repos : recherche réduite à sa loupe (gélule creuse effacée). */
+  html[data-style='verre'][data-menu-verre='epure']:not([data-mantine-color-scheme='light'])
+    .shell-nav
+    .nav-neon:not(:hover):not(:has(:focus-visible))
+    .nav-recherche__champ {
+    border-color: transparent;
+    background-color: transparent;
+    box-shadow: none;
+  }
+}
+
+/* Fondu : délai de 120 ms à l'apparition (règle du menu complet), de 250 ms à la disparition (règle du repos). */
+@media (min-width: 64em) and (prefers-reduced-motion: no-preference) {
+  html[data-style='verre'][data-menu-verre='epure']:not([data-mantine-color-scheme='light'])
+    .shell-nav
+    .nav-neon
+    :is(
+      .mantine-NavLink-body,
+      .mantine-NavLink-children,
+      .nav-caption,
+      .nav-recherche__champ,
+      .nav-recherche__champ input,
+      .nav-recherche__touche,
+      .nav-recherche__resultats,
+      .nav-recherche__vide
+    ) {
+    transition-property: opacity, visibility, border-color, background-color, box-shadow;
+    transition-duration: var(--suivi-motion);
+    transition-timing-function: ease;
+    transition-delay: 120ms;
+  }
+  html[data-style='verre'][data-menu-verre='epure']:not([data-mantine-color-scheme='light'])
+    .shell-nav
+    .nav-neon:not(:hover):not(:has(:focus-visible))
+    :is(
+      .mantine-NavLink-body,
+      .mantine-NavLink-children,
+      .nav-caption,
+      .nav-recherche__champ,
+      .nav-recherche__champ input,
+      .nav-recherche__touche,
+      .nav-recherche__resultats,
+      .nav-recherche__vide
+    ) {
+    transition-delay: 250ms;
+  }
+}
