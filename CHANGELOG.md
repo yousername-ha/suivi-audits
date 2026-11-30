@@ -25,6 +25,13 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
   journal `grc.responsabilites.raci.*` réduit au périmètre et aux comptes, contrôle des relations, remise à vide. Textes de
   14 px au moins, graisse 500 à 700. (session « Projet audit_suivi Coeur »)
 
+### Modifié
+
+- **CI, recherche de secrets (gitleaks)** : l'analyse porte sur tout l'historique de la branche testée (pour une PR : la base
+  et la PR), et non plus sur toutes les branches du dépôt. Une branche tierce non fusionnée, ici un faux positif sur des
+  empreintes de commits Alpine, ne bloque plus les autres PR ; elle est analysée quand elle fait l'objet d'une PR.
+  Décision du RSSI du 30/11/2026. Aucun effet sur l'application. (session « Projet audit_suivi Coeur »)
+
 ## [7.8.0] — 2026-11-26
 
 ### Notes de mise à jour
