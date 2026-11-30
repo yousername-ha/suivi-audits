@@ -1008,8 +1008,7 @@ class Worker:
         taille = rapport.get("tailleOctets") if isinstance(rapport, dict) else None
         if isinstance(taille, int) and not isinstance(taille, bool) and taille >= 0:
             return taille
-        budget = [OCCUPATION_FICHIERS_MAX]
-        return sum(occupation(self.data / d, budget) for d in ("postgres", "postgres18"))
+        return occupation(self.data / "postgres18")
 
     def images_octets(self):
         """Place occupée par les images de l'application (scripts/images-application.py) ; None si elle n'a pas été mesurée."""

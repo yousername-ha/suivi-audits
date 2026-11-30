@@ -52,7 +52,6 @@ if [ "${RESTAURER_SANS_CONFIRMATION:-}" != 1 ]; then
 fi
 
 if ! donnees_preparees; then
-  [ -z "$(anciens_volumes)" ] || arret "données encore dans des volumes Docker : faire d'abord sudo ./scripts/migrer-donnees-vers-dossier.sh."
   "$REPO/scripts/preparer-donnees.sh"
 fi
 # Exclusivité avec le worker et toutes les sauvegardes, avant tout remplacement.

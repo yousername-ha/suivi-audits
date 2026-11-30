@@ -1,6 +1,9 @@
 # ADR 0014 — Données sur le serveur et mises à jour outillées
 
-**Statut** : acceptée (phase 0, chantier 9 quinquies, exigences `EXPL-01` à `EXPL-09`).
+**Statut** : acceptée (phase 0, chantier 9 quinquies, exigences `EXPL-01` à `EXPL-09`) ; remplacée en partie par
+l'[ADR 0117](0117-retrait-de-la-migration-postgresql-17.md) (décision du RSSI du 30/11/2026) : la reprise des volumes
+Docker (`EXPL-02`, `scripts/migrer-donnees-vers-dossier.sh`, retour sur les volumes en cas d'échec) est retirée, et la base
+est dans `postgres18/` ; le reste de la décision reste en vigueur.
 Le numéro 0013 est réservé à la cartographie, rédigée dans le chantier suivant.
 
 ## Contexte

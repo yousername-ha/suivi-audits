@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# CI, job « montée de version » (EXPL-02, EXPL-03, EXPL-04) : serveur simulé dans $SERVEUR, installé avec la version de
+# CI, job « montée de version » (EXPL-03, EXPL-04) : serveur simulé dans $SERVEUR, installé avec la version de
 # départ (dernière version publiée, 6.0.0 ou ultérieure : ADR 0077), données fictives, puis mises à jour par
 # scripts/mettre-a-jour.sh vers le commit testé :
 #   1. échec simulé de la santé → retour arrière (ancienne version en service, données identiques) ;
 #   2. simulation (--verifier) → rien ne change ;
 #   3. mise à jour réelle → nouvelle version, données identiques (comptes, données de suivi, document chiffré relu),
-#      passage des volumes Docker vers DATA_DIR si la version de départ les utilisait, puis suppression des anciens volumes ;
+#      base PostgreSQL 18 dans DATA_DIR/postgres18 ;
 #   4. version suivante avec une migration, échec simulé → retour arrière AVEC restauration de la sauvegarde ;
 #   5. « docker compose down -v » → données intactes.
 # Les images ghcr.io/yousername-ha/suivi-audits-{api,web,updater}:<version> de départ et cible doivent exister localement.
@@ -82,7 +82,6 @@ api instantane "$URL" "$RUNNER_TEMP/reference.json"
 command -v age-keygen > /dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq age > /dev/null; }
 age-keygen -o "$RUNNER_TEMP/cle-secours.key" 2> /dev/null
 sudo "$SOURCE/scripts/generer-cles-sauvegarde.sh" --secours "$(age-keygen -y "$RUNNER_TEMP/cle-secours.key")" --confirmer > /dev/null
-VOLUMES_DEPART=$(sudo docker volume ls -q | grep -c '^suivi-audits_' || true)
 fin_groupe
 
 groupe "1. Échec simulé de la santé : retour arrière"
@@ -113,21 +112,7 @@ grep -q "\"version\": \"$CIBLE_VERSION\"" "$RUNNER_TEMP/apres-maj.json" || echec
 dernier_rapport | grep -q '"resultat":"reussie"' || echec "rapport « reussie » absent"
 sudo docker compose exec -T app suivi controle-donnees > /dev/null || echec "contrôle des données (documents relus) en échec"
 sudo test -s /srv/suivi-audits/donnees/postgres18/18/docker/PG_VERSION || echec "la base PostgreSQL 18 n'est pas dans DATA_DIR/postgres18"
-# Migration PostgreSQL 17 → 18 (ADR 0035) : seulement si la version de départ était encore en 17.
-if sudo test -s /srv/suivi-audits/donnees/postgres/PG_VERSION; then
-  [ "$(sudo cat /srv/suivi-audits/donnees/postgres/PG_VERSION)" = 17 ] || echec "l'ancien dossier postgres n'est pas resté en version 17 (il doit rester intact)"
-  [ "$(sudo docker compose exec -T -u postgres db psql -d suivi -Atc 'SHOW server_version_num' | cut -c1-2)" = 18 ] || echec "la base en service n'est pas PostgreSQL 18"
-  sudo test -s /srv/suivi-audits/donnees/etat/migration-postgresql/migration-17-vers-18.json || echec "rapport de migration PostgreSQL absent"
-  sudo test ! -e /srv/suivi-audits/donnees/etat/migration-postgresql/suivi-pg17.dump || echec "l'export non chiffré de la base n'a pas été supprimé"
-  echo "Migration PostgreSQL 17 → 18 vérifiée : base 18 en service, ancien dossier intact, export supprimé."
-fi
 api systeme "$URL" || true
-if [ "$VOLUMES_DEPART" -gt 0 ]; then
-  sudo docker volume ls -q | grep -q '^suivi-audits_pgdata$' || echec "anciens volumes supprimés sans confirmation"
-  sudo ./scripts/migrer-donnees-vers-dossier.sh --supprimer-anciens-volumes --oui
-  [ "$(sudo docker volume ls -q | grep -c '^suivi-audits_' || true)" = 0 ] || echec "anciens volumes encore présents"
-  api instantane "$URL" "$RUNNER_TEMP/apres-suppression.json" "$RUNNER_TEMP/reference.json"
-fi
 fin_groupe
 
 groupe "4. Version $SUIVANTE avec migration, échec simulé : retour arrière avec restauration"

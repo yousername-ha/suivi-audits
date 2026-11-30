@@ -25,8 +25,8 @@ partie de l’installation Compose ; pas de cron supplémentaire normal.
 
 Conserver .env, DATA_DIR, secrets, certificats et clé des archives anciennes.
 Avant une opération, sauvegarder selon le guide et connaître la version actuelle.
-Pour une installation v2/volumes, suivre 12.4/12.5 ; ne pas appliquer aveuglément
-une reconstruction v3 ni supprimer les anciens volumes.
+Une installation v2 ou en volumes Docker n'est plus prise en charge (ADR 0117) :
+elle se réinstalle.
 
 Sur un serveur v3 de test déjà préparé, récupération de source :
 

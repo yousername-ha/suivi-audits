@@ -1,6 +1,8 @@
 # ADR 0035 — PostgreSQL 18 avec migration automatique, et Node 26
 
-**Statut** : proposée le 13/10/2026. Demande du RSSI : « les dernières versions LTS possibles de Node et de PostgreSQL ». Remplace
+**Statut** : remplacée par l'[ADR 0117](0117-retrait-de-la-migration-postgresql-17.md) (décision du RSSI du 30/11/2026) : la
+migration automatique depuis PostgreSQL 17 (points 3 à 8) est retirée ; Node 26 et PostgreSQL 18 dans `DATA_DIR/postgres18`
+restent en vigueur. Proposée le 13/10/2026. Demande du RSSI : « les dernières versions LTS possibles de Node et de PostgreSQL ». Remplace
 la ligne « Node 24 LTS et PostgreSQL 17 » de l'[ADR 0009](0009-dependances-et-versions.md).
 
 ## Constats vérifiés le 13/10/2026

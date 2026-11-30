@@ -9,6 +9,13 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 - Migration automatique additive `108` (table `responsabilites_raci`, vide au départ), appliquée au démarrage, quelques
   secondes ; sans reprise de données ni commande sur le serveur. Aucun flux nouveau vers l'extérieur. Aucune action.
   (session « Projet audit_suivi Coeur »)
+- Un serveur encore en PostgreSQL 17 ou dont les données sont encore dans des volumes Docker n'est plus pris en charge : la
+  migration automatique vers PostgreSQL 18 et le passage des volumes Docker au dossier du serveur sont retirés
+  ([ADR 0117](docs/adr/0117-retrait-de-la-migration-postgresql-17.md)). Sur un tel serveur, cette version démarre une base
+  18 vide à côté d'une base 17, ou refuse de démarrer sur un dossier des données non préparé ; la voie est la réinstallation.
+  Toutes les installations étant dans le dossier des données, en PostgreSQL 18, aucune action ; l'ancien dossier
+  `DATA_DIR/postgres` et les copies `DATA_DIR/.echec-*`, s'ils subsistent, ne sont plus lus et peuvent être supprimés à la
+  main. (session « Projet audit_suivi Coeur »)
 
 ### Ajouté
 
@@ -24,6 +31,22 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
   du pilotage et accès au périmètre ; écriture avec le droit de modifier le pilotage et un accès en écriture, `If-Match`),
   journal `grc.responsabilites.raci.*` réduit au périmètre et aux comptes, contrôle des relations, remise à vide. Textes de
   14 px au moins, graisse 500 à 700. (session « Projet audit_suivi Coeur »)
+
+### Retiré
+
+- **Migration PostgreSQL 17 → 18 et passage des volumes Docker au dossier du serveur** (décisions du RSSI du 30/11/2026,
+  [ADR 0117](docs/adr/0117-retrait-de-la-migration-postgresql-17.md), qui remplace l'ADR 0035 pour cette migration et l'ADR
+  0014 pour la reprise des volumes) : l'application tourne directement en PostgreSQL 18 (`DATA_DIR/postgres18`) et ne
+  connaît que le dossier des données. Retirés : la migration lancée avant `docker compose up` par les scripts du serveur
+  (`scripts/lib-commun.sh`), le conteneur `db-pg17` et son script d'export (`docker/migration-postgresql`), le refus de
+  démarrer du service `init` devant une base 17 non migrée et la protection de l'ancien dossier `postgres/`, le script
+  `scripts/nettoyer-ancienne-base-postgresql.sh` ; le script `scripts/migrer-donnees-vers-dossier.sh`, la reprise des
+  volumes par `scripts/mettre-a-jour.sh` (avec son retour sur les volumes et le champ `migrationDossier` du rapport), la
+  détection des anciens volumes et ses refus dans `preparer-donnees.sh` et `restore.sh`, la voie sans dossier des données du
+  service `init` ; les étapes « 3 bis », 12.4 et 12.5 du guide d'installation et leurs renvois ; les contrôles
+  correspondants du job CI « Montée de version » et les tests propres à la migration. Le calcul de l'espace disque et la
+  recette du serveur ne regardent plus que `postgres18/`. (session « Projet audit_suivi Coeur »)
+
 
 ## [7.8.0] — 2026-11-26
 

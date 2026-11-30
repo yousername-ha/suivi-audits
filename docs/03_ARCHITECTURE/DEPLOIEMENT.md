@@ -26,5 +26,5 @@ Variables : SITE_ADDRESS, APP_VERSION, DATA_DIR, CADDY_TLS, GATEWAY_VERSION,
 API_IMAGE/WEB_IMAGE/UPDATER_IMAGE si références épinglées, EXPLOITATION_AUTO et
 options BACKUP. Valeurs et chemins serveur réels non collectés.
 Ne pas remplacer le .env existant par .env.example ni changer DATA_DIR pendant
-une mise à jour. Les migrateurs volumes → bind conservent les anciens volumes ;
-destruction éventuelle après recette distincte, jamais exécutée dans cet audit.
+une mise à jour. Le passage des anciens volumes Docker vers DATA_DIR est retiré
+(ADR 0117) : un serveur encore en volumes n'est plus pris en charge.

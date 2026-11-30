@@ -368,7 +368,7 @@ Le service `init` crée ces sous-dossiers avec les bons propriétaires et droits
 >
 > ⚠️ **Ne copiez jamais `cles-sauvegarde/` avec les archives** : la clé du serveur qu'il contient déchiffre toutes les sauvegardes, et les deux réunis annulent leur chiffrement ([ADR 0071](adr/0071-sauvegardes-chiffrees-avec-age.md)). Si l'équipe infrastructure copie tout le serveur (instantané de la machine virtuelle), cette copie contient déjà la base en clair : elle se protège comme le serveur lui-même, et doit exclure `cles-sauvegarde/` si elle est conservée avec les archives. La clé du serveur n'a pas besoin d'être sauvegardée : après une perte, un nouveau serveur en crée une autre et les archives se restaurent avec la clé de secours du coffre-fort.
 
-**6.7 La préparation du dossier des données** est faite par `installer.sh`. Pour un autre disque, choisi par l'équipe infrastructure : avant la première installation, créez `.env` (`sudo cp .env.example .env && sudo chmod 600 .env`), indiquez le dossier sur la ligne `DATA_DIR`, puis lancez `sudo ./installer.sh`. Le script `sudo ./scripts/preparer-donnees.sh` refait cette préparation seule ; il signale `des données existent déjà dans des volumes Docker` sur un serveur déjà installé avec des volumes : suivez alors l'étape 12.5.
+**6.7 La préparation du dossier des données** est faite par `installer.sh`. Pour un autre disque, choisi par l'équipe infrastructure : avant la première installation, créez `.env` (`sudo cp .env.example .env && sudo chmod 600 .env`), indiquez le dossier sur la ligne `DATA_DIR`, puis lancez `sudo ./installer.sh`. Le script `sudo ./scripts/preparer-donnees.sh` refait cette préparation seule.
 
 **6.8 Les clés de sauvegarde : rien à faire.** Chaque sauvegarde est chiffrée avec [age](https://github.com/FiloSottile/age) pour deux clés ([ADR 0071](adr/0071-sauvegardes-chiffrees-avec-age.md), [ADR 0077](adr/0077-installation-sans-ligne-de-commande.md)) :
 
@@ -546,8 +546,6 @@ Une personne connectée (même avec le seul rôle **Lecteur**) peut aussi ouvrir
 
 Sautez cette étape si vous démarrez sans historique.
 
-> **Vous mettez à jour un serveur v2 existant ?** N'importez rien : les données sont reprises automatiquement à la mise à jour (étape 12.4).
-
 **10.1 Exporter depuis l'ancien outil** (le fichier HTML utilisé jusqu'ici), sur votre poste :
 1. Ouvrez-le dans le navigateur, comme d'habitude.
 2. Cliquez sur **Exporter**, puis :
@@ -593,7 +591,7 @@ Le chargement n'est jamais automatique : il est **refusé si le pilotage n'est p
 sudo docker compose exec app suivi controle-relations --anomalies
 ```
 
-La commande vérifie les références logiques entre objets (processus, objectifs, indicateurs, fournisseurs, risques, décisions, liens) et affiche une ligne par anomalie ; sans `--anomalies`, elle renvoie un JSON. Le script de mise à jour l'exécute avant et après la montée de version et signale l'écart **sans bloquer** la mise à jour. Pour PostgreSQL 18, la migration depuis la version 17 compare en plus le nombre de lignes et les contraintes (clés étrangères, unicité) avant d'être déclarée réussie ([ADR 0035](adr/0035-postgresql-18-migration-automatique.md)).
+La commande vérifie les références logiques entre objets (processus, objectifs, indicateurs, fournisseurs, risques, décisions, liens) et affiche une ligne par anomalie ; sans `--anomalies`, elle renvoie un JSON. Le script de mise à jour l'exécute avant et après la montée de version et signale l'écart **sans bloquer** la mise à jour.
 
 ---
 
@@ -1116,7 +1114,7 @@ La version **3.1.0** est la version stable unique : elle est publiée depuis `ma
 
 Sur une installation **v3** disposant déjà de `gateway`/`updater`, ouvrir **Configuration système → Mises à jour et versions**, choisir **Vérifier**, lire les nouveautés de `3.1.0`, puis confirmer **METTRE À JOUR**. La sauvegarde chiffrée, la maintenance persistante, les contrôles et le retour arrière sont ceux décrits ci-dessus. Aucune installation automatique. La migration additive `016_risques_acceptation.sql` s'applique au démarrage ; un retour à `3.0.2` reste possible (voir `docs/unification/PLAN-EVOLUTION.md`, « Retour arrière »).
 
-Le dépôt est public depuis le 11 octobre 2026 : `/releases/latest` désigne la dernière version stable. Les installations v2 suivent d'abord la montée de version 12.4.
+Le dépôt est public depuis le 11 octobre 2026 : `/releases/latest` désigne la dernière version stable.
 
 **Premier redéploiement d'un ancien updater** : si l'installation utilise une image construite avant `3.0.2`, celle-ci peut manquer de GNU find, indispensable à son ancien script de rotation des archives. Une première reconstruction/redéploiement depuis cette branche est alors nécessaire, selon la section 7 ; les trois images doivent être reconstruites et les services redémarrés. L'ancienne image ne peut pas corriger elle-même l'outil qui lui manque avant remplacement. Cette livraison contient l'outil et la coordination des verrous ; les mises à jour suivantes utilisent le menu. Conserver un numéro local inférieur à `3.0.2` et les accès Git/GHCR pour installer ensuite la préversion depuis le menu.
 
@@ -1185,16 +1183,6 @@ sudo ./scripts/mettre-a-jour.sh
 
 Si la mise à jour échoue, le script affiche `ERREUR : mise à jour vers … en échec`, puis `Retour arrière terminé : la version … est en service.` Rien n'est perdu ; transmettez le rapport indiqué à l'équipe projet. S'il demande de restaurer la sauvegarde, répondez `OUI` : sans cela, l'ancienne version risque de ne pas démarrer sur une base déjà modifiée.
 
-**3 bis. Passage de PostgreSQL 17 à 18** (versions 3.2 et suivantes, serveur encore en PostgreSQL 17). La migration est **automatique** pendant la mise à jour : après la sauvegarde chiffrée, l'application est arrêtée, la base est exportée avec PostgreSQL 17, recréée en PostgreSQL 18 dans `postgres18/`, restaurée, puis contrôlée (nombres de lignes identiques table par table). Durée : quelques minutes, proportionnelle à la taille de la base ; il faut deux fois la taille de la base d'espace libre, plus 512 Mo. **L'ancien dossier `postgres/` n'est jamais modifié** : en cas d'échec, la version précédente redémarre dessus. N'utilisez pas `docker compose up` seul pour cette montée de version : le démarrage est refusé tant que la base n'est pas migrée (message explicite).
-
-Après avoir vérifié l'application (connexion, données, téléchargement d'un document), libérez la place de l'ancienne base :
-
-<!-- ci: skip — l'ancienne base n'existe que sur un serveur migré depuis PostgreSQL 17 (testé par le job CI « montée de version ») -->
-```bash
-sudo ./scripts/nettoyer-ancienne-base-postgresql.sh
-```
-**Résultat attendu** : le volume à libérer, puis la demande de taper `SUPPRIMER`. Le script refuse d'agir si la base 18 est absente ou si l'application n'est pas en bon état. Cette suppression est définitive : après elle, un retour à la version précédente passe par la restauration d'une sauvegarde.
-
 **4. Vérifier l'état :**
 
 <!-- ci: run -->
@@ -1203,12 +1191,6 @@ sudo ./scripts/nettoyer-ancienne-base-postgresql.sh
 sudo docker compose ps -a
 ```
 **Résultat attendu** : les mêmes états qu'à l'étape 7.1. Dans l'application, **Administration**, onglet **Système** : la nouvelle version, et la mise à jour dans l'historique avec le résultat « Réussie ».
-
-> **Première mise à jour avec le script.** Si la version en service ne contient pas encore `scripts/mettre-a-jour.sh` (message `No such file or directory`), lancez-le directement depuis la nouvelle version, en remplaçant `<version>` par son numéro (sans le « v ») :
-> ```text
-> sudo git fetch --tags && sudo git show v<version>:scripts/mettre-a-jour.sh | sudo bash -s -- <version>
-> ```
-> Si la version en service gardait ses données dans des volumes Docker, le script les copie au passage dans le dossier des données (étape 12.5).
 
 #### Vérifier l'authenticité des images avant une première installation (facultatif) et réglages GitHub à contrôler
 
@@ -1266,35 +1248,6 @@ sudo dnf needs-restarting -r && echo "Pas de redémarrage nécessaire" || echo "
 ```
 **Résultat attendu** : l'un des deux messages ; même conduite à tenir que ci-dessus.
 
-### 12.4 Passer d'un serveur v2 à cette version
-
-La v2 construisait l'application sur le serveur, avec un service `proxy`, et gardait ses données dans des volumes Docker. La base, les secrets et les certificats sont **conservés** : rien n'est à réimporter.
-1. Faites une sauvegarde (étape 11.2), et installez cosign (étape 12.1, point 0).
-2. Récupérez la nouvelle version : `sudo git fetch --tags`, puis `sudo git checkout v<version>`.
-3. Dans `.env` (`sudo nano .env`), **ajoutez** à la fin les lignes `APP_VERSION=<version>` et `DATA_DIR=/srv/suivi-audits/donnees`.
-4. Téléchargez les images : `sudo docker compose pull`.
-5. Copiez les données des volumes Docker dans le dossier des données, puis démarrez : `sudo ./scripts/migrer-donnees-vers-dossier.sh` (étape 12.5). Au démarrage, `app` met la base à niveau, et `init` remet les certificats au nouvel utilisateur du frontal.
-6. Retirez l'ancien service `proxy`, qui libère les ports 80 et 443 : `sudo docker compose up -d --remove-orphans`.
-7. Vérifiez que vos comptes, vos documents et vos données de suivi sont présents. Les mises à jour suivantes se font par l'étape 12.1.
-
-### 12.5 Passer des volumes Docker au dossier du serveur
-
-Les premières installations gardaient les données dans des **volumes Docker** (dans `/var/lib/docker/volumes`), effacés par `docker compose down -v`. Elles sont désormais dans le dossier des données (étape 6.6). La mise à jour de l'étape 12.1 fait ce passage toute seule ; le script suivant le fait aussi à la demande :
-
-<!-- ci: skip — installation neuve : aucun volume Docker à reprendre (testé par le job CI « montée de version ») -->
-```bash
-sudo ./scripts/migrer-donnees-vers-dossier.sh
-```
-**Résultat attendu** : une ligne par volume copié (`suivi-audits_pgdata → /srv/suivi-audits/donnees/postgres : … fichiers`), puis `Migration terminée`. Le script fait d'abord une sauvegarde chiffrée des volumes (dans `/srv/sauvegardes/suivi-audits`), arrête l'application, copie chaque volume en conservant propriétaires et droits, compare le nombre de fichiers, les tailles et le nombre d'enregistrements, puis redémarre l'application. Relancé, il ne refait rien.
-
-Les **anciens volumes sont conservés**. Après avoir vérifié l'application (connexion, données, téléchargement d'un document), libérez la place :
-
-<!-- ci: skip — installation neuve : aucun volume Docker à supprimer -->
-```bash
-sudo ./scripts/migrer-donnees-vers-dossier.sh --supprimer-anciens-volumes
-```
-**Résultat attendu** : la liste des volumes, la demande de confirmation (taper `OUI`), puis `supprimé : …` pour chacun.
-
 ---
 
 ## 13. En cas de problème
@@ -1323,8 +1276,8 @@ Si vous demandez de l'aide, joignez ces deux sorties. Elles ne contiennent aucun
 | `no configuration file provided: not found` | Commande lancée hors du dossier de l'application | `cd /opt/suivi-audits`, puis relancer |
 | `Bind for 0.0.0.0:443 failed: port is already allocated` ou `address already in use` (80 ou 443) | Un autre service web (Apache, nginx, ou l'ancien service `proxy`) occupe le port | `sudo ss -ltnp \| grep -E ':(80\|443) '` pour l'identifier. Ancien `proxy` : `sudo docker compose up -d --remove-orphans`. Sinon, arrêter ce service, ou changer `HTTPS_PORT` et `HTTP_PORT` dans `.env` |
 | `required variable SITE_ADDRESS is missing a value: Renseigner SITE_ADDRESS dans .env` | `SITE_ADDRESS` vide, ou fichier `.env` absent | `sudo ./installer.sh` (étape 5) crée `.env` |
-| `Renseigner APP_VERSION dans .env` | Ligne `APP_VERSION=` absente (serveur v2) | Étape 12.4 |
-| `init` affiche `ERREUR (dossier des données) : … n'a pas été préparé` | Dossier des données jamais préparé, ou données encore dans des volumes Docker | Nouvelle installation : `sudo ./installer.sh` (étape 5). Serveur déjà installé : étape 12.5 |
+| `Renseigner APP_VERSION dans .env` | Ligne `APP_VERSION=` absente de `.env` | Ajoutez `APP_VERSION=<version>` à `.env` (étape 6.3) |
+| `init` affiche `ERREUR (dossier des données) : … n'a pas été préparé` | Dossier des données jamais préparé | Nouvelle installation : `sudo ./installer.sh` (étape 5) ; autre disque : étape 6.7 |
 | `ERREUR (dossier des données) : DATA_DIR … est dans le dossier de l'application` (ou dans un dossier système, ou « non persistant ») | `DATA_DIR` mal choisi dans `.env` | Choisir un dossier dédié, par exemple `/srv/suivi-audits/donnees`, puis étape 6.7 |
 | `mettre-a-jour.sh` : `cosign est nécessaire` | cosign non installé | Étape 12.1, point 0 |
 | `mettre-a-jour.sh` : `signature de l'image … invalide ou absente` | Image modifiée, ou flux vers `rekor.sigstore.dev` bloqué | Ne pas forcer : vérifier les flux de l'étape 0, puis prévenir l'équipe projet. La version précédente reste en service |
@@ -1394,7 +1347,7 @@ Les conteneurs de l'assistant et de l'antivirus, démarrés par l'exécutant d'e
 | **Conteneur** | Une boîte en fonctionnement, créée à partir d'une image |
 | **Dossier des données (`DATA_DIR`)** | Le dossier du serveur où sont rangées toutes les données de l'application (étape 6.6). Il survit à tout : mises à jour, suppression des conteneurs et des images, `down -v` |
 | **Montage (bind)** | Un dossier du serveur rendu visible à l'intérieur d'un conteneur : les données restent sur le serveur |
-| **Volume** | Ancien emplacement des données, géré par Docker et effacé par `down -v` ; repris dans le dossier des données (étape 12.5) |
+| **Volume** | Espace de stockage géré par Docker et effacé par `down -v` : l'application n'en utilise aucun, tout est dans le dossier des données |
 | **cosign, signature** | Vérification que les images viennent bien de la chaîne de publication du dépôt, sans modification |
 | **docker compose** | La commande qui démarre et arrête ensemble toutes les boîtes de l'application |
 | **`.env`** | Le fichier de réglages de l'application |

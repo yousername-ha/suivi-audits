@@ -18,7 +18,10 @@ function service(nom) {
 test('les images du compose et des Dockerfiles sont épinglées par empreinte', () => {
   // Images tierces seulement : les images du projet (GHCR) sont versionnées, signées et attestées par la publication.
   const images = [...compose.matchAll(/^\s+image: (?![*$]|ghcr\.io\/)(\S+)/gm)].map((m) => m[1]);
-  assert.ok(images.length >= 4);
+  // PostgreSQL 18, clamav et freshclam (le moteur 17 de la migration est retiré, ADR 0117) : la lecture n'est pas aveugle.
+  assert.ok(images.length >= 3);
+  assert.ok(images.some((image) => image.startsWith('postgres:18-alpine@')));
+  assert.equal(images.filter((image) => image.startsWith('clamav/clamav:')).length, 2);
   for (const image of images) assert.match(image, /@sha256:[0-9a-f]{64}$/, image);
   for (const fichier of ['api', 'web', 'updater']) {
     const args = [...lire(`docker/${fichier}.Dockerfile`).matchAll(/^ARG \w+_IMAGE=(\S+)/gm)].map((m) => m[1]);
