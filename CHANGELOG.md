@@ -54,6 +54,19 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
   correspondants du job CI « Montée de version » et les tests propres à la migration. Le calcul de l'espace disque et la
   recette du serveur ne regardent plus que `postgres18/`. (session « Projet audit_suivi Coeur »)
 
+### Corrigé
+
+- **Cartographie, filtres de référentiels** (CARTO-06) : un interrupteur basculé (ISO 27001, HDS) pouvait revenir seul à son
+  ancien état, à l'écran et dans les préférences enregistrées. Après un recadrage (« Ajuster à l'écran », zoom, recherche),
+  l'enregistrement différé de la vue, 1,5 s plus tard, reprenait une copie des réglages de la carte prise au moment du
+  recadrage. Les réglages de la carte sont désormais fusionnés avec les préférences les plus récentes. Au niveau commun des
+  préférences du compte (colonnes, thème, ordre du menu, parcours ISO, machines…), les écritures partent dans l'ordre où
+  elles sont faites, et une relecture de la session qui croise une écriture ne ramène plus l'état précédent. Instabilité du
+  test de bout en bout CARTO-06 de la recette de la cartographie. Décision du RSSI du 30/11/2026.
+  (session « Projet audit_suivi Coeur »)
+- **Cartographie, menu « Actions sur la carte »** (CARTO-16) : pendant la navigation au clavier, le focus revenait sur la
+  première entrée à chaque nouveau rendu de la page (par exemple l'enregistrement différé de la vue). Le focus n'est plus
+  placé qu'à l'ouverture du menu. (session « Projet audit_suivi Coeur »)
 
 ## [7.8.0] — 2026-11-26
 
