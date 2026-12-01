@@ -1,0 +1,22 @@
+{
+  "workspaces": {
+    ".": { "entry": ["scripts/**/*.mjs!"], "project": ["scripts/**/*.mjs!"] },
+    "apps/api": {
+      "entry": ["src/server.ts!", "src/cli.ts!", "src/init-secrets.ts!", "src/assistant-relais.ts!", "src/openapi-cli.ts!", "src/db/types-cli.ts!"],
+      "project": ["src/**/*.ts!"]
+    },
+    "apps/web": {
+      "entry": ["src/main.tsx!", "scripts/*.ts!"],
+      "project": ["src/**/*.{ts,tsx}!", "scripts/*.ts!"]
+    },
+    "packages/shared": {
+      "entry": ["src/index.ts!", "src/legacy/index.ts!", "src/carto/index.ts!", "src/audit/index.ts!", "scripts/*.mjs!"],
+      "project": ["src/**/*.ts!", "scripts/*.mjs!"]
+    },
+    "packages/ui": {
+      "entry": ["src/index.ts!", "src/theme.ts!", "src/tokens.ts!"],
+      "project": ["src/**/*.{ts,tsx}!"]
+    },
+    "tests/e2e": { "entry": ["specs/**/*.ts!"], "project": ["**/*.ts!"] }
+  }
+}

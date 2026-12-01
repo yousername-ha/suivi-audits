@@ -2,6 +2,9 @@
 
 ## Jeu court à lire d'abord (18/10/2026)
 
+0. [Code mort à traiter pendant la refonte Verre — 01/12/2026](refonte-verre/CODE-MORT-A-TRAITER.md) : relevé fait sur
+   la 7.8.0 et rangé par écran de la refonte ; rien n'est retiré avant le lot qui reprend l'écran (décision du RSSI).
+
 0. [Fiches sobres et harmonisation — intégration du 22/11/2026](refonte-neon/integration-fiches-sobres-2026-11-22/README.md) :
    comparaison avec la livraison Codex `0ac9992d`, habillage sobre et aides contextuelles, fiches élargies puis
    découpées, recette sur pile réelle (134 fenêtres balayées), captures natives et points à valider par le RSSI.
