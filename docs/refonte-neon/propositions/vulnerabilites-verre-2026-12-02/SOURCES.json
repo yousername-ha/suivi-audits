@@ -1,0 +1,29 @@
+{
+  "base": "fc603e2192eafd7e9fcd280a2cd6640990cf4ad3",
+  "fichiers": [
+    {
+      "fichier": "index.html",
+      "sha256": "6983796d58c4b260c05201d673c1d5667bea98a4fd3563e306f8f0f1eae64e68"
+    },
+    {
+      "fichier": "style.css",
+      "sha256": "5ccf94efa29811cadec7b7257b52f3c8eddd085c20b6cea2bf018140d1f90c4c"
+    },
+    {
+      "fichier": "apercu.js",
+      "sha256": "a3f088e5ed5a73fa47c2464db436c4483b42d38fdf701ea72c4b1ea95fe6f60d"
+    },
+    {
+      "fichier": "assets/lexend.woff2",
+      "sha256": "b7e7538f59bff1812841d7627f8e49e70fe86438f9f7b397a028c0d05301c874"
+    },
+    {
+      "fichier": "assets/LICENSE-Lexend",
+      "sha256": "cdfed8f91b0660b004befb744757918b7c7d40dc2201b6c6d0a86b2fab9408f8"
+    },
+    {
+      "fichier": "outils/capturer.py",
+      "sha256": "7e3e3f20e46b98509ff960f421791171eb9e37388f400c5f80f2f965081ba26f"
+    }
+  ]
+}
