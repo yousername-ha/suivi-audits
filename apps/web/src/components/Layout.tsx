@@ -53,7 +53,8 @@ import { appliquerStyleFenetres } from '../fenetres';
 import { appliquerPolice } from '../police';
 import { useFenetresVerre } from '../fenetres-verre';
 import { useFondVerre } from '../fond-verre';
-import { useMenuEpure } from '../menu-epure';
+import { adresseDeFamille, useDernieresDestinations, useMenuEpure } from '../menu-epure';
+import { SousPages } from './SousPages';
 import { useTeinteVerre } from '../teinte-verre';
 
 /** Identité d'une famille pour sa teinte et son pictogramme : la même quel que soit son rang dans le menu. */
@@ -139,8 +140,8 @@ export function Layout({ children }: { children: ReactNode }) {
   const [fond, basculerFond] = useFondVerre();
   // Essai des fenêtres et icônes en verre (29/11/2026) : même bascule que le fond, mêmes conditions d'affichage.
   const [fenetres, basculerFenetres] = useFenetresVerre();
-  // Essai du menu épuré (variante B, 02/12/2026) : même bascule, en mode sombre comme en mode clair ; effet sur ordinateur
-  // seulement.
+  // Essai du menu épuré (« Rail fixe + sous-pages en onglets », 02/12/2026) : même bascule, en mode sombre comme en mode
+  // clair ; effet sur ordinateur seulement.
   const [menu, basculerMenu] = useMenuEpure();
   const essaiMenu = me.appearance.style === 'verre';
   const essaiFond = me.appearance.style === 'verre' && schema === 'dark';
@@ -210,13 +211,17 @@ export function Layout({ children }: { children: ReactNode }) {
       setLoggingOut(false);
     }
   };
+  // Menu épuré (rail fixe) : sur ordinateur, avec le style « Verre » et l'essai activé. Le nom de chaque entrée du rail
+  // s'affiche en info-bulle, à droite, au survol ou au focus clavier ; rien d'autre ne s'ouvre.
+  const menuEpureActif = menu === 'epure' && essaiMenu && !!ordinateur;
+  const rail = menuEpureActif;
   const withTip = (label: string, node: ReactNode, rangee = false) => (
     <Tooltip
       key={label}
       label={label}
-      position={rangee ? 'top' : 'right'}
-      disabled={!tablette && !rangee}
-      events={rangee ? { hover: true, focus: true, touch: false } : undefined}
+      position={rangee && !rail ? 'top' : 'right'}
+      disabled={!tablette && !rangee && !rail}
+      events={rangee || rail ? { hover: true, focus: true, touch: false } : undefined}
     >
       <div>{node}</div>
     </Tooltip>
@@ -238,12 +243,11 @@ export function Layout({ children }: { children: ReactNode }) {
         rangee,
       ),
     );
-  // Menu épuré : en quittant le menu (pointeur ou focus clavier), seule la famille de la page reste dépliée, pour qu'à la
-  // prochaine ouverture le menu complet montre ses destinations et rien d'autre (au repos, le rail les replie).
-  const menuEpureActif = menu === 'epure' && essaiMenu && !!ordinateur;
-  const replierAuRepos = () => {
-    if (menuEpureActif) setOuvert(familleDeLaPage ?? null);
-  };
+  // Menu épuré : la destination de la page est retenue pour sa famille ; un clic sur l'icône de la famille y ramène.
+  const lieu = localiser(loc.pathname);
+  const dernieres = useDernieresDestinations(
+    rail && lieu ? { famille: lieu.famille.id, destination: lieu.destination.id } : undefined,
+  );
   const navigation = (
     <nav
       aria-label="Navigation principale"
@@ -251,10 +255,6 @@ export function Layout({ children }: { children: ReactNode }) {
       data-tri-actif={tri.glisse || undefined}
       data-mouvement={ongletVisible ? 'anime' : 'pause'}
       onClickCapture={tri.surClicCapture}
-      onMouseLeave={replierAuRepos}
-      onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) replierAuRepos();
-      }}
     >
       <Link to="/" className="nav-marque" onClick={close} aria-label={`${me.appName} — accueil`}>
         <MarqueOrganisation />
@@ -278,11 +278,14 @@ export function Layout({ children }: { children: ReactNode }) {
         {familles.map(({ famille, destinations }) => {
           const identite = IDENTITE_FAMILLE[famille.id];
           const dansLaFamille = familleDeLaPage === famille.id;
-          return (
+          // Menu épuré : un lien simple vers la dernière destination visitée (ou la première), sans destinations
+          // dépliables ; ses destinations sont les onglets de la barre de sous-pages.
+          const depliable = !tablette && !rail;
+          const lien = (
             <NavLink
               key={famille.id}
               component={Link}
-              to={destinations[0]!.to}
+              to={rail ? adresseDeFamille(destinations, dernieres[famille.id])! : destinations[0]!.to}
               className="nav-famille"
               data-famille={famille.id}
               data-identite={identite}
@@ -297,14 +300,14 @@ export function Layout({ children }: { children: ReactNode }) {
               }
               leftSection={<IconeMenu identite={identite} />}
               active={dansLaFamille}
-              aria-expanded={!tablette && ouvert === famille.id}
-              opened={!tablette && ouvert === famille.id}
-              onChange={(o) => basculer(famille.id, o)}
+              aria-expanded={rail ? undefined : !tablette && ouvert === famille.id}
+              opened={depliable && ouvert === famille.id}
+              onChange={rail ? undefined : (o) => basculer(famille.id, o)}
               // Tablette : le menu est replié en icônes, un clic mène à la première destination de la famille.
               onClick={tablette ? () => close() : undefined}
               {...tri.deplacable({ id: famille.id }, idsFamilles, famille.label)}
             >
-              {!tablette &&
+              {depliable &&
                 destinations.map((d) => (
                   <NavLink
                     key={d.id}
@@ -323,6 +326,18 @@ export function Layout({ children }: { children: ReactNode }) {
                   />
                 ))}
             </NavLink>
+          );
+          if (!rail) return lien;
+          const alerte = alerteDeFamille(alertes, destinations);
+          return (
+            <Tooltip
+              key={famille.id}
+              label={alerte ? `${famille.label} · ${alerte.detail}` : famille.label}
+              position="right"
+              events={{ hover: true, focus: true, touch: false }}
+            >
+              {lien}
+            </Tooltip>
           );
         })}
       </Stack>
@@ -536,6 +551,8 @@ export function Layout({ children }: { children: ReactNode }) {
           data-famille={familleDeLaPage}
           data-famille-libelle={localiser(loc.pathname)?.famille.label}
         >
+          {/* Menu épuré (rail fixe) : destinations de la famille de la page en onglets, sous l'en-tête. */}
+          {rail && <SousPages familles={familles} alertes={alertes} />}
           <ErrorAlert error={logoutError} />
           <BandeauCrise />
           {/* Lot R1 : barre de recherche globale du module, en tête de toutes ses pages (droit de lire le module).

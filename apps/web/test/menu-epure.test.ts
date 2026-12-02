@@ -1,10 +1,22 @@
-/* Essai du menu épuré, variante B (demande du RSSI du 02/12/2026, remplace la variante A du 30/11/2026, branche
-   refonte-verre) : choix propre au navigateur, bouton de l'en-tête après ceux des autres essais, en mode sombre comme en
-   mode clair ; section de verre.css limitée au style « Verre » et à l'ordinateur : au repos, rail fin de 76 px et page
-   élargie ; au survol ou au focus clavier, menu complet par-dessus la page, sans la déplacer. */
+/* Essai du menu épuré, « Rail fixe + sous-pages en onglets » (décision du RSSI du 02/12/2026, remplace la variante B du
+   même jour et la variante A du 30/11/2026, branche refonte-verre) : choix propre au navigateur, bouton de l'en-tête après
+   ceux des autres essais, en mode sombre comme en mode clair ; section de verre.css limitée au style « Verre » et à
+   l'ordinateur : rail fin de 76 px toujours visible, rien ne s'ouvre par-dessus la page au survol ni au focus, et les
+   destinations de la famille de la page en onglets sous l'en-tête (SousPages.tsx). */
+import type { Action, Module } from '@suivi/shared';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { appliquerMenu, ecrireMenu, lireMenu, menuSuivant } from '../src/menu-epure';
+import {
+  adresseDeFamille,
+  appliquerMenu,
+  ecrireDernieres,
+  ecrireMenu,
+  lireDernieres,
+  lireMenu,
+  menuSuivant,
+  sousPages,
+} from '../src/menu-epure';
+import { famillesVisibles } from '../src/navigation';
 
 const memoire = () => {
   const m = new Map<string, string>();
@@ -78,8 +90,159 @@ describe('essai du menu épuré (refonte Verre)', () => {
   });
 });
 
-/* Section de verre.css : chaque règle exige l'attribut de l'essai ; celles de la mise en page exigent l'ordinateur et la
-   prise en charge de :has() ; aucune autre règle de la feuille ne lit l'attribut. */
+describe('menu épuré : dernière destination de chaque famille, mémorisée dans le navigateur', () => {
+  it('lit un objet vide par défaut, puis les destinations écrites, sous la clé suivi.verre.menu.destinations', () => {
+    const s = memoire();
+    expect(lireDernieres(s)).toEqual({});
+    ecrireDernieres({ risques: 'vulnerabilites', organisation: 'fournisseurs' }, s);
+    expect(JSON.parse(s.brut('suivi.verre.menu.destinations') ?? '')).toEqual({
+      risques: 'vulnerabilites',
+      organisation: 'fournisseurs',
+    });
+    expect(lireDernieres(s)).toEqual({ risques: 'vulnerabilites', organisation: 'fournisseurs' });
+  });
+  it('ignore une valeur illisible ou étrangère : seuls des identifiants sont gardés, jamais une adresse', () => {
+    for (const v of ['', 'risques', '[]', 'null', '"x"', '{', '42'])
+      expect(lireDernieres({ getItem: () => v }), v).toEqual({});
+    const melange = JSON.stringify({
+      risques: 'vulnerabilites',
+      pilotage: '/pilotage/revues',
+      actions: 'https://exemple.invalid',
+      documents: 3,
+      'Organisation ': 'contexte',
+    });
+    expect(lireDernieres({ getItem: () => melange })).toEqual({ risques: 'vulnerabilites' });
+  });
+  it('reste vide et ne lève rien si le stockage est bloqué', () => {
+    const bloque = {
+      getItem: () => {
+        throw new Error('bloqué');
+      },
+      setItem: () => {
+        throw new Error('bloqué');
+      },
+    };
+    expect(lireDernieres(bloque)).toEqual({});
+    expect(() => ecrireDernieres({ risques: 'vulnerabilites' }, bloque)).not.toThrow();
+  });
+  it('la famille mène à sa dernière destination si elle est encore lisible, sinon à sa première', () => {
+    const destinations = [
+      { id: 'risques', to: '/pilotage/risques' },
+      { id: 'vulnerabilites', to: '/vulnerabilites/vue' },
+    ];
+    expect(adresseDeFamille(destinations, 'vulnerabilites')).toBe('/vulnerabilites/vue');
+    expect(adresseDeFamille(destinations, undefined)).toBe('/pilotage/risques');
+    // Droit retiré depuis la visite : la destination n'est plus dans le menu de la personne.
+    expect(adresseDeFamille(destinations.slice(0, 1), 'vulnerabilites')).toBe('/pilotage/risques');
+    expect(adresseDeFamille(destinations, 'inconnue')).toBe('/pilotage/risques');
+  });
+});
+
+describe('menu épuré : barre de sous-pages (destinations de la famille en onglets)', () => {
+  const tout = () => true;
+  const seulement =
+    (...modules: Module[]) =>
+    (m: Module, a: Action) =>
+      modules.includes(m) && a === 'lire';
+
+  it('Risques : « Gestion des risques » et « Vulnérabilités », l’onglet de la page actif', () => {
+    const barre = sousPages(famillesVisibles(tout), '/vulnerabilites/failles');
+    expect(barre?.famille.id).toBe('risques');
+    expect(barre?.onglets.map((o) => o.label)).toEqual(['Gestion des risques', 'Vulnérabilités']);
+    expect(barre?.onglets.map((o) => o.to)).toEqual(['/pilotage/risques', '/vulnerabilites/vue']);
+    expect(barre?.onglets.filter((o) => o.actif).map((o) => o.id)).toEqual(['vulnerabilites']);
+    // Une rubrique de la destination (études EBIOS RM) rend actif l'onglet de sa destination.
+    const etudes = sousPages(famillesVisibles(tout), '/pilotage/etudes');
+    expect(etudes?.onglets.filter((o) => o.actif).map((o) => o.id)).toEqual(['risques']);
+  });
+
+  it('affichée seulement quand la famille a plus d’une destination lisible avec les droits de la personne', () => {
+    // Lecture du seul module Vulnérabilités : une destination dans Risques, pas de barre.
+    expect(sousPages(famillesVisibles(seulement('vulnerabilites')), '/vulnerabilites/vue')).toBeUndefined();
+    // Avec le Pilotage : la gestion des risques s'ajoute, la barre apparaît.
+    expect(
+      sousPages(famillesVisibles(seulement('vulnerabilites', 'pilotage')), '/vulnerabilites/vue')?.onglets.map(
+        (o) => o.id,
+      ),
+    ).toEqual(['risques', 'vulnerabilites']);
+    // Documents : « Imports et exports » demande l'import ou l'export ; sans eux, une seule destination.
+    expect(sousPages(famillesVisibles(seulement('documents')), '/documents')).toBeUndefined();
+  });
+
+  it('droits respectés : une destination illisible n’a pas d’onglet', () => {
+    // Sans le droit de cartographie, la Cartographie du SMSI disparaît des onglets d'Organisation.
+    const ids = (can: (m: Module, a: Action) => boolean) =>
+      sousPages(famillesVisibles(can), '/pilotage/contexte')?.onglets.map((o) => o.id);
+    expect(ids(tout)).toContain('cartographie');
+    expect(ids((m, a) => m !== 'cartographie' && a === 'lire')).not.toContain('cartographie');
+    expect(ids((m, a) => m !== 'cartographie' && a === 'lire')).toContain('contexte');
+  });
+
+  it('suit l’ordre du menu choisi par la personne', () => {
+    const ordre = { destinations: { risques: ['vulnerabilites', 'risques'] } };
+    expect(sousPages(famillesVisibles(tout, ordre), '/pilotage/risques')?.onglets.map((o) => o.id)).toEqual([
+      'vulnerabilites',
+      'risques',
+    ]);
+  });
+
+  it('rien hors du menu : tableau de bord, compte, administration', () => {
+    for (const chemin of ['/', '/account', '/plateforme', '/aide', '/systeme'])
+      expect(sousPages(famillesVisibles(tout), chemin), chemin).toBeUndefined();
+  });
+
+  it('composant : navigation nommée, onglet de la page en aria-current="page", pastille des destinations', () => {
+    const composant = readFileSync(new URL('../src/components/SousPages.tsx', import.meta.url), 'utf8');
+    expect(composant).toContain('<nav aria-label={`Pages : ${barre.famille.label}`} className="sous-pages">');
+    expect(composant).toContain("aria-current={o.actif ? 'page' : undefined}");
+    expect(composant).toContain('<LibelleAlerte libelle={o.label} alerte={alertes[o.id]} />');
+    expect(composant).not.toMatch(/style=|<style/);
+  });
+});
+
+describe('menu épuré dans la coquille : rail fixe, info-bulles, aucune ouverture au survol', () => {
+  const layout = readFileSync(new URL('../src/components/Layout.tsx', import.meta.url), 'utf8');
+
+  it('la barre de sous-pages n’est rendue qu’en menu épuré sur ordinateur, en tête de la page', () => {
+    expect(layout).toContain('const rail = menuEpureActif;');
+    expect(layout).toContain('{rail && <SousPages familles={familles} alertes={alertes} />}');
+    // Avant les bandeaux et l'en-tête du module (onglets des rubriques, second niveau).
+    const barre = layout.indexOf('<SousPages');
+    expect(barre).toBeGreaterThan(layout.indexOf('<main'));
+    expect(barre).toBeLessThan(layout.indexOf('<ErrorAlert error={logoutError} />'));
+    expect(barre).toBeLessThan(layout.indexOf('<OngletsRubriques />'));
+  });
+
+  it('aucune ouverture du menu au survol ni au focus : plus de gestionnaire de sortie, familles non dépliables', () => {
+    expect(layout).not.toMatch(/onMouseLeave|onMouseEnter|replierAuRepos/);
+    expect(layout).toContain('const depliable = !tablette && !rail;');
+    expect(layout).toContain('opened={depliable && ouvert === famille.id}');
+    expect(layout).toMatch(/\{depliable &&\s*destinations\.map/);
+    expect(layout).toContain('onChange={rail ? undefined : (o) => basculer(famille.id, o)}');
+    expect(layout).toContain('aria-expanded={rail ? undefined : !tablette && ouvert === famille.id}');
+  });
+
+  it('un clic sur une famille mène à sa dernière destination visitée, sinon à la première', () => {
+    expect(layout).toContain(
+      'to={rail ? adresseDeFamille(destinations, dernieres[famille.id])! : destinations[0]!.to}',
+    );
+    expect(layout).toMatch(
+      /useDernieresDestinations\(\s*rail && lieu \? \{ famille: lieu\.famille\.id, destination: lieu\.destination\.id \} : undefined,/,
+    );
+  });
+
+  it('info-bulles à droite du rail, au survol et au focus clavier (familles, tableau de bord, compte et administration)', () => {
+    expect(layout).toMatch(
+      /if \(!rail\) return lien;[\s\S]*?<Tooltip[\s\S]*?position="right"\s*events=\{\{ hover: true, focus: true, touch: false \}\}/,
+    );
+    expect(layout).toContain("position={rangee && !rail ? 'top' : 'right'}");
+    expect(layout).toContain('disabled={!tablette && !rangee && !rail}');
+    expect(layout).toContain('events={rangee || rail ? { hover: true, focus: true, touch: false } : undefined}');
+  });
+});
+
+/* Section de verre.css : chaque règle exige l'attribut de l'essai ; celles de la mise en page exigent l'ordinateur ; aucune
+   autre règle de la feuille ne lit l'attribut. */
 const brut = readFileSync(new URL('../../../packages/ui/src/verre.css', import.meta.url), 'utf8');
 const nuit = readFileSync(new URL('../../../packages/ui/src/verre-nuit.css', import.meta.url), 'utf8');
 const TITRE = 'ESSAI : MENU ÉPURÉ';
@@ -90,9 +253,9 @@ const sansCommentaires = (t: string) => t.replace(/\/\*[\s\S]*?\*\//g, '');
 const section = sansCommentaires(brut.slice(debut, fin));
 const ESSAI = "html[data-style='verre'][data-menu-verre='epure']";
 const CLAIR = ":where([data-mantine-color-scheme='light'])";
-const REPOS = '.shell-nav .nav-neon:not(:hover):not(:has(:focus-visible))';
-const ORDINATEUR = '@media (min-width: 64em) @supports selector(:has(*))';
-const FONDU = '@media (min-width: 64em) and (prefers-reduced-motion: no-preference) @supports selector(:has(*))';
+const RAIL = '.shell .shell-nav .shell-nav-inner.nav-neon';
+const BARRE = '.app-main > .sous-pages';
+const ORDINATEUR = '@media (min-width: 64em)';
 
 interface Regle {
   prelude: string;
@@ -142,29 +305,33 @@ const liste = regles(section);
 const BOUTON = ".menu-bascule[aria-pressed='true']";
 const estBouton = (r: Regle) => selecteurs(r.prelude).every((s) => s.endsWith(BOUTON));
 const estJetons = (r: Regle) => selecteurs(r.prelude).every((s) => s === ESSAI || s === `${ESSAI}${CLAIR}`);
+const estBarre = (r: Regle) => selecteurs(r.prelude).every((s) => s.startsWith(`${ESSAI} ${BARRE}`));
 const miseEnPage = liste.filter((r) => !estBouton(r) && !estJetons(r));
+const duRail = miseEnPage.filter((r) => selecteurs(r.prelude).every((s) => s.startsWith(`${ESSAI} ${RAIL}`)));
+const barre = miseEnPage.filter(estBarre);
 const declaration = (r: Regle | undefined, propriete: string) =>
   new RegExp(`(^|[\\s;{])${propriete}:\\s*([^;]+);`).exec(r?.corps ?? '')?.[2]?.trim();
+const recherche = (r: Regle) => r.prelude.includes('.nav-recherche:focus-within');
 
 describe('verre.css, essai du menu épuré : sans effet tant que l’essai est désactivé', () => {
   it('la section existe, après celle de l’essai des fenêtres, et contient des règles', () => {
     expect(debut).toBeGreaterThan(brut.indexOf('ESSAI : FENÊTRES ET ICÔNES EN VERRE'));
     expect(liste.length).toBeGreaterThan(4);
-    expect(brut.slice(debut, fin)).toContain('variante B');
+    expect(brut.slice(debut, fin)).toContain('Rail fixe + sous-pages en onglets');
   });
 
-  it('chaque sélecteur exige l’attribut de l’essai ; la mise en page vise la coquille ou le menu latéral', () => {
+  it('chaque sélecteur exige l’attribut de l’essai ; la mise en page vise la coquille, le rail ou la barre de sous-pages', () => {
     for (const r of liste)
       for (const s of selecteurs(r.prelude)) {
         expect(s.startsWith(ESSAI), s).toBe(true);
         if (estBouton(r) || estJetons(r)) continue;
         expect(
-          s === `${ESSAI} .shell` ||
-            s.startsWith(`${ESSAI} .shell-nav .nav-neon`) ||
-            s.startsWith(`${ESSAI} .shell-nav .shell-nav-inner.nav-neon`),
+          s === `${ESSAI} .shell` || s.startsWith(`${ESSAI} ${RAIL}`) || s.startsWith(`${ESSAI} ${BARRE}`),
           s,
         ).toBe(true);
       }
+    // Toute la mise en page est rangée : coquille, rail ou barre.
+    expect(miseEnPage.length).toBe(1 + duRail.length + barre.length);
   });
 
   it('mode sombre comme mode clair : aucune règle n’est réservée au mode sombre', () => {
@@ -173,10 +340,10 @@ describe('verre.css, essai du menu épuré : sans effet tant que l’essai est d
     for (const r of miseEnPage) expect(r.prelude, r.prelude).not.toContain('data-mantine-color-scheme');
   });
 
-  it('ordinateur seulement, et navigateur avec :has() : toute règle de mise en page est sous les deux conditions', () => {
+  it('ordinateur seulement : toute règle de mise en page est sous la condition de largeur', () => {
     expect(miseEnPage.length).toBeGreaterThan(10);
     for (const r of miseEnPage) {
-      expect([ORDINATEUR, FONDU], r.prelude).toContain(r.condition);
+      expect(r.condition, r.prelude).toBe(ORDINATEUR);
       expect(r.condition, r.prelude).not.toMatch(/max-width/);
     }
     for (const r of liste.filter((x) => estBouton(x) || estJetons(x))) expect(r.condition, r.prelude).toBe('');
@@ -196,32 +363,25 @@ describe('verre.css, essai du menu épuré : sans effet tant que l’essai est d
       "html[data-style='verre'][data-teinte='nuit'][data-menu-verre='epure'][data-mantine-color-scheme='light']",
     ]);
     for (const r of regNuit)
-      for (const j of ['--menu-epure-voile', '--menu-epure-ombre', '--menu-epure-point', '--menu-epure-point-anneau'])
+      for (const j of ['--menu-epure-ombre', '--menu-epure-point', '--menu-epure-point-anneau'])
         expect(declaration(r, j), `${r.prelude} ${j}`).toBeTruthy();
     for (const r of regNuit) expect(r.corps.replace(/--menu-epure-[a-z-]+:[^;]+;/g, '').trim(), r.prelude).toBe('');
   });
 });
 
-describe('verre.css, essai du menu épuré : rail fin au repos, menu complet par-dessus la page', () => {
-  const auRepos = miseEnPage.filter((r) => r.condition === ORDINATEUR && r.prelude.includes(':not(:hover)'));
+describe('verre.css, essai du menu épuré : rail fixe, rien par-dessus la page au survol ni au focus', () => {
   const jetons = liste.find((r) => r.prelude === ESSAI);
-  const rail = auRepos.find((r) => r.prelude === `${ESSAI} ${REPOS}`);
-  const menuOuvert = miseEnPage.find((r) => r.prelude === `${ESSAI} .shell-nav .shell-nav-inner.nav-neon`);
+  const rail = duRail.find((r) => r.prelude === `${ESSAI} ${RAIL}`);
   const colonne = miseEnPage.find((r) => r.prelude === `${ESSAI} .shell`);
 
-  it('au repos seulement : chaque règle de repos exige le pointeur hors du menu et aucun focus clavier dedans', () => {
-    expect(auRepos.length).toBeGreaterThan(8);
-    for (const r of miseEnPage.filter((x) => x.prelude.includes(':not(:hover)')))
-      for (const s of selecteurs(r.prelude)) expect(s.startsWith(`${ESSAI} ${REPOS}`), s).toBe(true);
-  });
-
-  it('rail de 76 px au repos (4,75 rem), marge de 16 px de part et d’autre des liens de 42 px', () => {
+  it('rail de 76 px (4,75 rem), marge de 16 px de part et d’autre des liens de 42 px, sans condition d’état', () => {
     expect(declaration(jetons, '--menu-epure-rail')).toBe('4.75rem');
     expect(declaration(rail, 'width')).toBe('var(--menu-epure-rail)');
     expect(declaration(rail, 'padding-inline')).toBe('1rem');
+    expect(rail?.condition).toBe(ORDINATEUR);
   });
 
-  it('la page récupère la place : la colonne du menu se réduit au rail et à sa marge, quel que soit l’état du menu', () => {
+  it('la page récupère la place : la colonne du menu se réduit au rail et à sa marge', () => {
     expect(colonne?.condition).toBe(ORDINATEUR);
     expect(declaration(colonne, 'grid-template-columns')).toBe(
       'calc(var(--menu-epure-marge) + var(--menu-epure-rail)) minmax(0, 1fr)',
@@ -229,32 +389,56 @@ describe('verre.css, essai du menu épuré : rail fin au repos, menu complet par
     // Marge du menu dans sa colonne : celle du style « Verre » sur ordinateur.
     expect(declaration(jetons, '--menu-epure-marge')).toBe('0.875rem');
     expect(brut.slice(0, debut)).toContain('margin: 0.875rem 0 0.875rem 0.875rem;');
-    // Ni le survol ni le focus ne touchent la coquille : la page ne bouge pas à l'ouverture.
-    for (const r of liste.filter((x) => /:hover|focus-visible/.test(x.prelude)))
-      for (const s of selecteurs(r.prelude)) expect(s.startsWith(`${ESSAI} .shell-nav`), s).toBe(true);
     for (const r of liste.filter((x) => x !== colonne)) expect(r.corps, r.prelude).not.toMatch(/grid-template/);
   });
 
-  it('menu ouvert : largeur habituelle, par-dessus la page et l’en-tête, sous les fenêtres modales', () => {
-    expect(declaration(menuOuvert, 'width')).toBe('calc(var(--suivi-nav-l) - var(--menu-epure-marge))');
-    const z = Number(declaration(menuOuvert, 'z-index'));
-    expect(z).toBeGreaterThan(100); // en-tête collant (styles.css)
-    expect(z).toBeLessThan(200); // fenêtres modales et tiroirs de Mantine
-    expect(declaration(menuOuvert, 'overflow-x')).toBe('hidden');
-    expect(declaration(menuOuvert, 'background-color')).toBe('var(--menu-epure-voile)');
-    const ombre = miseEnPage.find(
-      (r) => r.prelude === `${ESSAI} .shell-nav .nav-neon:is(:hover, :has(:focus-visible))`,
-    );
-    expect(declaration(ombre, 'box-shadow')).toBe('var(--verre-reflet), var(--menu-epure-ombre)');
-    // Le menu reste dans le flux de sa colonne (collant, verre.css) : aucune règle ne le sort du flux de la page.
-    for (const r of miseEnPage.filter((x) => !x.prelude.endsWith('::after')))
-      expect(r.corps, r.prelude).not.toMatch(/position:\s*(fixed|absolute)/);
+  it('aucune ouverture au survol : aucune règle du rail ne dépend du survol, aucun fondu, le rail ne s’élargit jamais', () => {
+    // Le survol et le focus clavier ne changent rien au rail (la variante B y ouvrait le menu complet par-dessus la page).
+    for (const r of duRail) expect(r.prelude, r.prelude).not.toMatch(/:hover|:focus-visible|:not\(:has/);
+    expect(section).not.toMatch(/transition|animation/);
+    // Seuls le rail (sa largeur), les boutons ronds de 40 px et le point d'alerte (10 px) déclarent une largeur ; la
+    // largeur habituelle du menu (--suivi-nav-l) n'apparaît plus.
+    for (const r of duRail.filter((x) => declaration(x, 'width') && x !== rail))
+      expect(declaration(r, 'width') === '2.5rem' || r.prelude.endsWith('::after'), r.prelude).toBe(true);
+    expect(section).not.toContain('--suivi-nav-l');
+    // Rail au-dessus de la page et de l'en-tête collant (100), pour le seul champ de recherche élargi ; sous les
+    // fenêtres modales et les tiroirs (200).
+    const z = Number(declaration(rail, 'z-index'));
+    expect(z).toBeGreaterThan(100);
+    expect(z).toBeLessThan(200);
+    // Le rail reste dans le flux de sa colonne (collant, verre.css).
+    expect(rail?.corps).not.toMatch(/position:/);
   });
 
-  it('libellés effacés par l’opacité seule (nom accessible lu) ; aucun display dans la section', () => {
-    const libelles = auRepos.find(
-      (r) => r.prelude.includes('> .mantine-NavLink-body') && /opacity:\s*0;/.test(r.corps),
+  it('aucune ouverture au focus : seul le champ de recherche s’élargit, quand il est actif (clic sur la loupe, Ctrl K)', () => {
+    const debord = `${ESSAI} ${RAIL}:has(.nav-recherche:focus-within)`;
+    for (const r of duRail.filter((x) => /:focus/.test(x.prelude)))
+      for (const s of selecteurs(r.prelude))
+        expect(s.startsWith(`${ESSAI} ${RAIL} .nav-recherche:focus-within`) || s === debord, s).toBe(true);
+    // Le rail défile seul en hauteur (app.css) : il déborde le temps de la recherche, sans rien changer d'autre (ni
+    // largeur, ni position, ni contenu affiché).
+    const regleDebord = duRail.find((r) => r.prelude === debord);
+    expect(regleDebord?.corps.trim()).toBe('overflow: visible;');
+    // Hors du point d'alerte, seuls le champ actif et ses pages trouvées sortent du flux.
+    for (const r of duRail.filter((x) => /position:\s*(fixed|absolute)/.test(x.corps)))
+      expect(recherche(r) || r.prelude.endsWith('::after'), r.prelude).toBe(true);
+    const cadre = duRail.find((r) => r.prelude.endsWith('.nav-recherche:focus-within .nav-recherche__cadre'));
+    expect(declaration(cadre, 'inline-size')).toBe('var(--menu-epure-recherche)');
+    expect(declaration(jetons, '--menu-epure-recherche')).toBe('20rem');
+    const pages = duRail.find(
+      (r) => recherche(r) && r.prelude.includes('.nav-recherche__resultats') && /display/.test(r.corps),
     );
+    expect(declaration(pages, 'display')).toBe('block');
+    expect(declaration(pages, 'inline-size')).toBe('var(--menu-epure-recherche)');
+    // Champ inactif : pages trouvées retirées du rendu (une saisie laissée dans le champ ne pousse ni n'élargit le rail).
+    const masquees = duRail.find(
+      (r) => r.prelude === `${ESSAI} ${RAIL} :is(.nav-recherche__resultats, .nav-recherche__vide)`,
+    );
+    expect(declaration(masquees, 'display')).toBe('none');
+  });
+
+  it('libellés effacés par l’opacité seule (nom accessible lu) ; display seulement pour les pages trouvées', () => {
+    const libelles = duRail.find((r) => r.prelude.includes('> .mantine-NavLink-body') && /opacity:\s*0;/.test(r.corps));
     for (const c of [
       '.mantine-NavLink-root:not(.nav-destination) > .mantine-NavLink-body',
       '.nav-marque > span:not(.brand-mark)',
@@ -266,66 +450,74 @@ describe('verre.css, essai du menu épuré : rail fin au repos, menu complet par
     ])
       expect(libelles?.prelude).toContain(c);
     expect(libelles?.corps).not.toMatch(/visibility|display/);
-    expect(section).not.toMatch(/(^|[\s;{])display:/);
+    // Seules les pages trouvées de la recherche changent d'affichage (retirées au repos, rendues quand le champ est actif).
+    for (const r of duRail.filter((x) => /(^|[\s;{])display:/.test(x.corps)))
+      expect(r.prelude, r.prelude).toMatch(/:is\(\.nav-recherche__resultats, \.nav-recherche__vide\)$/);
+    expect(section.match(/display:\s*none/g)?.length).toBe(1);
   });
 
-  it('au repos, destinations repliées sans place gardée ; elles reviennent avec le focus clavier', () => {
-    const destinations = auRepos.find((r) => r.prelude.includes('.mantine-NavLink-children'));
+  it('destinations repliées sans place gardée si elles sont rendues un instant (le rail ne les rend plus)', () => {
+    const destinations = duRail.find((r) => r.prelude.includes('.mantine-NavLink-children'));
     expect(destinations?.prelude).toBe(
-      `${ESSAI} ${REPOS} .nav-famille + .mantine-NavLink-collapse > .mantine-NavLink-children`,
+      `${ESSAI} ${RAIL} .nav-famille + .mantine-NavLink-collapse > .mantine-NavLink-children`,
     );
     expect(declaration(destinations, 'max-block-size')).toBe('0');
     expect(declaration(destinations, 'visibility')).toBe('hidden');
   });
 
   it('zones cliquables de 40 px au moins dans le rail', () => {
-    const admin = auRepos.find((r) => r.prelude.endsWith('.nav-administration .mantine-NavLink-root'));
+    const admin = duRail.find((r) => r.prelude.endsWith('.nav-administration .mantine-NavLink-root'));
     for (const p of ['width', 'min-width', 'height', 'min-height']) expect(declaration(admin, p), p).toBe('2.5rem');
-    const theme = miseEnPage.find((r) => r.prelude.endsWith('.nav-footer .theme-bascule'));
+    const theme = duRail.find((r) => r.prelude.endsWith('.nav-footer .theme-bascule'));
     for (const p of ['width', 'min-width', 'height', 'min-height']) expect(declaration(theme, p), p).toBe('2.5rem');
-    const champ = miseEnPage.find((r) => r.prelude === `${ESSAI} .shell-nav .nav-neon .nav-recherche__champ`);
+    const champ = duRail.find((r) => r.prelude === `${ESSAI} ${RAIL} .nav-recherche__champ`);
     expect(declaration(champ, 'block-size')).toBe('2.5rem');
     // Liens du tableau de bord et des familles : 4,75 rem − 2 × 1 rem de marge − 2 px de bord = 42 px de large, 40 px
     // de haut (2,5 rem, verre.css).
     expect(brut.slice(0, debut)).toMatch(/\[data-identite='dashboard'\] \{\s*min-height: 2\.5rem;/);
   });
 
-  it('au repos, une famille garde son alerte en point sur son icône (rouge si l’alerte est rouge)', () => {
-    const points = miseEnPage.filter((r) => r.prelude.endsWith('> .mantine-NavLink-section::after'));
-    expect(points.length).toBe(3);
+  it('une famille garde son alerte en point sur son icône (rouge si l’alerte est rouge)', () => {
+    const points = duRail.filter((r) => r.prelude.endsWith('> .mantine-NavLink-section::after'));
+    expect(points.length).toBe(2);
     for (const r of points)
       expect(r.prelude).toContain('.mantine-NavLink-root:not(.nav-destination):has(.nav-pastille');
     const rouge = points.find((r) => r.prelude.includes(".nav-pastille[data-alerte='rouge']"));
-    const commun = points.find((r) => r !== rouge && /content:/.test(r.corps));
-    const repos = points.find((r) => r.prelude.includes(REPOS));
+    const commun = points.find((r) => r !== rouge);
+    expect(commun?.corps).toMatch(/content:/);
     expect(commun?.corps).toMatch(/position:\s*absolute;/);
-    expect(declaration(commun, 'opacity')).toBe('0');
-    expect(declaration(repos, 'opacity')).toBe('1');
+    expect(commun?.corps).not.toMatch(/opacity/);
     expect(rouge?.corps).toMatch(/background:\s*#ef4444;/);
   });
 
-  it('fondu : 120 ms avant l’ouverture, 250 ms avant la fermeture, et rien si le mouvement est réduit', () => {
-    const fondu = liste.filter((r) => /transition/.test(r.corps));
-    expect(fondu.length).toBe(2);
-    for (const r of fondu) expect(r.condition).toBe(FONDU);
-    const entree = fondu.find((r) => !r.prelude.includes(':not(:hover)'));
-    const sortie = fondu.find((r) => r.prelude.includes(REPOS));
-    const delais = (r: Regle | undefined) =>
-      (declaration(r, 'transition-delay') ?? '').split(/,\s*/).map((d) => parseInt(d, 10));
-    expect(Math.min(...delais(entree))).toBe(120);
-    expect(Math.min(...delais(sortie))).toBe(250);
-    const proprietes = (declaration(entree, 'transition-property') ?? '').split(/,\s*/);
-    expect(delais(entree).length).toBe(proprietes.length);
-    expect(delais(sortie).length).toBe(proprietes.length);
-    for (const p of ['width', 'opacity', 'visibility', 'max-block-size']) expect(proprietes).toContain(p);
-    // Ouverture : les libellés (opacité) apparaissent après l'élargissement ; fermeture : ils s'effacent avant.
-    const i = proprietes.indexOf('opacity'),
-      w = proprietes.indexOf('width');
-    expect(delais(entree)[i]).toBeGreaterThan(delais(entree)[w]!);
-    expect(delais(sortie)[i]).toBeLessThan(delais(sortie)[w]!);
+  it('aucune taille de texte ni graisse redéfinie dans le rail (lisibilité inchangée)', () => {
+    for (const r of duRail) expect(r.corps, r.prelude).not.toMatch(/font-(size|weight)/);
+  });
+});
+
+describe('verre.css, essai du menu épuré : barre de sous-pages', () => {
+  const onglet = barre.find((r) => r.prelude === `${ESSAI} ${BARRE} > .sous-pages__onglet`);
+  const actif = barre.find((r) => r.prelude.endsWith(".sous-pages__onglet[aria-current='page']"));
+  const conteneur = barre.find((r) => r.prelude === `${ESSAI} ${BARRE}`);
+
+  it('onglets soulignés sur un filet, sans fond', () => {
+    expect(declaration(conteneur, 'display')).toBe('flex');
+    expect(declaration(conteneur, 'border-block-end')).toBe('1px solid var(--verre-bord)');
+    expect(conteneur?.corps).not.toMatch(/background/);
+    expect(declaration(onglet, 'border-block-end')).toBe('2px solid transparent');
+    expect(declaration(actif, 'border-block-end-color')).toBe('var(--verre-focus)');
   });
 
-  it('aucune taille de texte ni graisse redéfinie (lisibilité inchangée)', () => {
-    expect(section).not.toMatch(/font-(size|weight)/);
+  it('texte de 13 px au moins, graisse 500 et 600 pour l’onglet de la page ; zones de 40 px de haut', () => {
+    expect(declaration(onglet, 'font-size')).toBe('max(var(--verre-texte-min), 0.875rem)');
+    expect(brut).toContain('--verre-texte-min: max(13px, 0.8125rem);');
+    expect(declaration(onglet, 'font-weight')).toBe('500');
+    expect(declaration(actif, 'font-weight')).toBe('600');
+    expect(declaration(onglet, 'min-block-size')).toBe('2.5rem');
+  });
+
+  it('focus clavier visible', () => {
+    const focus = barre.find((r) => r.prelude.endsWith('.sous-pages__onglet:focus-visible'));
+    expect(declaration(focus, 'outline')).toBe('2px solid var(--verre-focus)');
   });
 });
