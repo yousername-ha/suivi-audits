@@ -50,6 +50,11 @@ export function useMe(): MeOut {
   return me;
 }
 
+/** Style d'instance « Verre » choisi (Paramètres > Apparence) ; faux hors session (rendu isolé d'un composant, tests). */
+export function useStyleVerre(): boolean {
+  return useContext(Ctx)?.appearance?.style === 'verre';
+}
+
 /** Recharge la session (après connexion, double authentification, déconnexion…). */
 export function useRefreshMe() {
   const qc = useQueryClient();

@@ -370,7 +370,7 @@ export function RiskMap({ smsi, onOpen }: { smsi: string; onOpen: (o: GrcObject)
             ).values(),
           ].map((m) => (
             <Card key={m.publicationId} withBorder>
-              <Text fw={600}>
+              <Text className="texte-titre">
                 {m.name} · publication {m.publicationId.slice(0, 8)}
               </Text>
               {m.levels.map((l) => (
@@ -427,7 +427,7 @@ export function RiskMap({ smsi, onOpen }: { smsi: string; onOpen: (o: GrcObject)
           </div>
           {selected?.k === 'n' && (
             <Card withBorder>
-              <Text fw={600}>{sceneData.lookup(selected.ref)?.name}</Text>
+              <Text className="texte-titre">{sceneData.lookup(selected.ref)?.name}</Text>
               {data.data?.nodes
                 .filter((n) => n.ref === selected.ref && n.kind !== 'risk')
                 .map((n) => (

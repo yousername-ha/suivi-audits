@@ -96,7 +96,7 @@ export function Overview({ smsi }: { smsi: string }) {
           .map(([title, summary]) => (
             <Card key={title} withBorder>
               <Stack>
-                <Text fw={600}>{title}</Text>
+                <Text className="texte-titre">{title}</Text>
                 {(() => {
                   const g = parts(title, summary as Summary & { pending?: number });
                   return <Anneau titre={title} parts={g.parts} centre={g.centre} sousCentre={g.sous} />;
@@ -119,7 +119,7 @@ export function Overview({ smsi }: { smsi: string }) {
       {sections?.frameworks && (
         <Card withBorder>
           <Stack>
-            <Text fw={600}>Référentiels activés</Text>
+            <Text className="texte-titre">Référentiels activés</Text>
             <Table.ScrollContainer
               minWidth={600}
               scrollAreaProps={{

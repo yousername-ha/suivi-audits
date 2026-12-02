@@ -157,7 +157,7 @@ export function UsersPanel() {
                   {...ficheCliquable(() => setRightsOf(u), `Afficher les droits de ${u.display_name || u.username}`)}
                 >
                   <Table.Td>
-                    <Text fw={600}>{u.display_name}</Text>
+                    <Text className="texte-titre">{u.display_name}</Text>
                     <Text size="xs" c="dimmed">
                       {u.username} {u.email && `· ${u.email}`}
                     </Text>
@@ -736,7 +736,7 @@ export function GroupsPanel() {
                   {...(admin ? ficheCliquable(() => setEdit({ group: g }), `Afficher ${g.name}`) : {})}
                 >
                   <Table.Td>
-                    <Text fw={600}>{g.name}</Text>
+                    <Text className="texte-titre">{g.name}</Text>
                     {g.description && (
                       <Text size="xs" c="dimmed">
                         {g.description}
@@ -895,7 +895,7 @@ export function RolesPanel() {
               {(q.data ?? []).map((r) => (
                 <Table.Tr key={r.id} {...ficheCliquable(() => setMatrix(r), `Afficher ${r.name}`)}>
                   <Table.Td>
-                    <Text fw={600}>{r.name}</Text>
+                    <Text className="texte-titre">{r.name}</Text>
                     <Text size="xs" c="dimmed">
                       {r.description}
                     </Text>

@@ -106,7 +106,7 @@ export function PlanningSerie({
   };
   return (
     <Stack gap="sm" role="group" aria-label="Planning de la série">
-      <Text fw={600}>Fenêtre de réalisation</Text>
+      <Text className="texte-titre">Fenêtre de réalisation</Text>
       <Checkbox
         label="Limiter la période pendant laquelle une occurrence peut être réalisée"
         checked={!!fenetre}
@@ -137,7 +137,7 @@ export function PlanningSerie({
           />
         </Group>
       )}
-      <Text fw={600}>Jours exclus</Text>
+      <Text className="texte-titre">Jours exclus</Text>
       <Text size="sm" c="dimmed">
         Une échéance qui tombe un jour exclu est reportée au prochain jour disponible ; deux échéances reportées sur le
         même jour n’en font qu’une.
@@ -164,7 +164,7 @@ export function PlanningSerie({
       />
       {enregistree && !readonly && (
         <Stack gap="xs" role="group" aria-label="Calendrier de la plateforme">
-          <Text fw={600}>Reprendre un calendrier de la plateforme</Text>
+          <Text className="texte-titre">Reprendre un calendrier de la plateforme</Text>
           {avecJours.length === 0 ? (
             <Text size="sm" c="dimmed">
               Aucun calendrier de plateforme ne porte encore de jours. L’administrateur les tient dans Administration,
@@ -231,7 +231,7 @@ export function PlanningSerie({
           )}
         </Stack>
       )}
-      <Text fw={600}>Importer un calendrier iCalendar</Text>
+      <Text className="texte-titre">Importer un calendrier iCalendar</Text>
       {!enregistree ? (
         <Alert>Enregistrez d’abord la série : l’import ajoute ses jours à la série enregistrée.</Alert>
       ) : (

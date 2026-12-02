@@ -204,7 +204,7 @@ export function Chemins({
       <LegendePictos />
       {actuel && (
         <Stack gap="xs" aria-live="polite" data-testid="chemin-detail">
-          <Text fw={600}>{actuel.nom}</Text>
+          <Text className="texte-titre">{actuel.nom}</Text>
           <Text size="sm">Gravité du scénario : {actuel.gravite}</Text>
           {!actuel.manques.length && (
             <ol aria-label="Étapes du chemin choisi">
@@ -224,7 +224,7 @@ export function Chemins({
           )}
           {alt && (alt.memeEvenement.length > 0 || alt.memeSource.length > 0) && (
             <Stack gap="2xs">
-              <Text size="sm" fw={600}>
+              <Text className="texte-titre" size="sm">
                 Chemins alternatifs
               </Text>
               {alt.memeEvenement.length > 0 && (
@@ -251,7 +251,7 @@ export function Chemins({
           </Group>
           {operationnels.length > 0 && (
             <Stack gap="2xs">
-              <Text size="sm" fw={600}>
+              <Text className="texte-titre" size="sm">
                 Scénarios opérationnels qui en découlent
               </Text>
               {operationnels.map((o) => (

@@ -138,7 +138,7 @@ function SocleSecurite({ socle }: { socle: unknown }) {
   const lignes = Array.isArray(socle) ? (socle as { referential: string; status: string; gap?: string }[]) : [];
   return (
     <Stack gap="2xs" data-testid="socle-securite">
-      <Text fw={600} size="sm">
+      <Text className="texte-titre" size="sm">
         Socle de sécurité
       </Text>
       {lignes.length ? (
@@ -177,7 +177,7 @@ function BibliothequeSources({
     <Card withBorder>
       <Stack gap="xs">
         <Group justify="space-between">
-          <Text fw={600}>Bibliothèque de sources de risque</Text>
+          <Text className="texte-titre">Bibliothèque de sources de risque</Text>
           {can('pilotage', 'modifier') && (
             <Button size="xs" variant="light" onClick={() => onCreate('risk_source')}>
               Ajouter une source à la bibliothèque
@@ -370,7 +370,7 @@ export function EtudesEbios({
       <ErrorAlert error={vue.error} />
       {v && (
         <>
-          <Text fw={600}>{v.etude.name}</Text>
+          <Text className="texte-titre">{v.etude.name}</Text>
           <Group gap="xs">
             {v.ateliers.map((a) => (
               <Badge

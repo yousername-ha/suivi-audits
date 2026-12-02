@@ -847,7 +847,13 @@ export function CartesPerimetres({
                       <Text size="xs" className="graphe-fournisseur-type">
                         Fournisseur extérieur
                       </Text>
-                      <Anchor component={Link} to="/pilotage/fournisseurs" size="sm" fw={600} title={f.name}>
+                      <Anchor
+                        className="texte-fort"
+                        component={Link}
+                        to="/pilotage/fournisseurs"
+                        size="sm"
+                        title={f.name}
+                      >
                         {f.name}
                       </Anchor>
                     </div>
@@ -1071,7 +1077,7 @@ export function CartesPerimetres({
             </dl>
             {detailCarte.sousPerimetres > 0 && (
               <section aria-label={`Total de ${detailCarte.name} avec ses sous-périmètres`}>
-                <Text fw={600}>Total avec {n(detailCarte.sousPerimetres)} sous-périmètre(s)</Text>
+                <Text className="texte-titre">Total avec {n(detailCarte.sousPerimetres)} sous-périmètre(s)</Text>
                 <dl className="graphe-compteurs perimetre-detail-compteurs">
                   {lignesCompteurs(detailCarte.total, detailCarte.id, false).map((l) => (
                     <div key={l.libelle}>

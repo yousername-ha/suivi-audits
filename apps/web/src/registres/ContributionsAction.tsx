@@ -46,7 +46,7 @@ export function ContributionsAction({ smsi, object, acces }: { smsi: string; obj
   const items = journal.data?.items ?? [];
   return (
     <Stack gap="xs" role="region" aria-label="Commentaires et preuves">
-      <Text fw={600}>Commentaires et preuves</Text>
+      <Text className="texte-titre">Commentaires et preuves</Text>
       <ErrorAlert error={erreur ?? journal.error} />
       {journal.data && !items.length && (
         <Text size="sm" c="dimmed">

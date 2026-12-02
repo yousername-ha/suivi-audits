@@ -291,7 +291,7 @@ export function Perimetres({ affiche, onChoisir }: { affiche: string; onChoisir:
                     : {})}
                 >
                   <Table.Td className={`hier-n${Math.min(profondeur, 8)}`}>
-                    <Text fw={600}>{p.name}</Text>
+                    <Text className="texte-titre">{p.name}</Text>
                     <Text size="xs">
                       {LIBELLES_TYPE_PERIMETRE[p.entityKind] ?? p.entityKind}
                       {p.parentId && nomParent(p.parentId)

@@ -97,7 +97,7 @@ export function NoteSilene({ notes, peutConfigurer = false }: { notes: NoteSilen
             <Group gap="sm" wrap="nowrap" align="flex-start">
               <StatusChip etat={e.etat}>{e.libelle}</StatusChip>
               <Stack gap="2xs">
-                <Text size="sm" fw={600}>
+                <Text className="texte-titre" size="sm">
                   {n.nom}
                 </Text>
                 <Text size="xs" c="dimmed">
@@ -540,7 +540,7 @@ export function PerimetresSileneTable({
           {instances.map((p) => (
             <Table.Tr key={p.integrationId}>
               <Table.Td>
-                <Text size="sm" fw={600}>
+                <Text className="texte-titre" size="sm">
                   {p.nom}
                 </Text>
               </Table.Td>

@@ -34,10 +34,20 @@ export function PageHeader({
   );
 }
 
-/** Explication d'une page, repliée par défaut pour laisser les données en haut de l'écran (en-tête compact, 7.3.0). */
-export function APropos({ children, label = 'À propos de cette page' }: { children: ReactNode; label?: ReactNode }) {
+/** Explication d'une page, repliée par défaut pour laisser les données en haut de l'écran (en-tête compact, 7.3.0).
+    Aide (défaut) : le style « Verre » la réduit à une icône « ? » nommée par le libellé, dont le texte s'ouvre en bulle au
+    clic (data-aide, verre.css, 02/12/2026) ; `section` : contenu replié de la fiche (liens, historique), laissé en ligne. */
+export function APropos({
+  children,
+  label = 'À propos de cette page',
+  section = false,
+}: {
+  children: ReactNode;
+  label?: ReactNode;
+  section?: boolean;
+}) {
   return (
-    <details className="a-propos">
+    <details className="a-propos" data-aide={section ? undefined : ''}>
       <summary>{label}</summary>
       <div className="a-propos__texte">{children}</div>
     </details>

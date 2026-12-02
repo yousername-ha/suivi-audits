@@ -301,7 +301,7 @@ function DocumentsPageClassique() {
           <aside className="maitre-detail__fiche" aria-label="Fiche du document">
             <Card withBorder>
               <Group justify="space-between" mb="xs">
-                <Text fw={600}>Fiche du document</Text>
+                <Text className="texte-titre">Fiche du document</Text>
                 <Button variant="subtle" size="xs" onClick={close}>
                   Fermer
                 </Button>
@@ -744,7 +744,7 @@ function DocumentList({
                 className={d.id === selected ? 'ligne-choisie' : undefined}
               >
                 <Table.Td>
-                  <Anchor component="button" type="button" onClick={() => onOpen(d.id)} fw={600}>
+                  <Anchor className="texte-fort" component="button" type="button" onClick={() => onOpen(d.id)}>
                     <Surligne texte={d.title} recherche={q} />
                   </Anchor>
                   <Text size="xs" c="dimmed">
@@ -1321,7 +1321,7 @@ function LinkList({ canWrite }: { canWrite: boolean }) {
               {(list.data ?? []).map((l) => (
                 <Table.Tr key={l.id}>
                   <Table.Td>
-                    <Anchor href={l.url} target="_blank" rel="noopener noreferrer" fw={600}>
+                    <Anchor className="texte-fort" href={l.url} target="_blank" rel="noopener noreferrer">
                       <Surligne texte={l.title} recherche={q} />
                     </Anchor>
                     <Text size="xs" c="dimmed" className="mono">

@@ -210,7 +210,7 @@ export function Ajout({
                 .filter((t) => visibles.some((o) => o.type === t))
                 .map((t) => (
                   <Stack key={t} gap="2xs">
-                    <Text size="sm" fw={700}>
+                    <Text className="texte-appuye" size="sm">
                       {TYPE_LABELS[t]} ({visibles.filter((o) => o.type === t).length})
                     </Text>
                     {visibles

@@ -34,7 +34,7 @@ function Rating({
   return (
     <Card withBorder>
       <Stack>
-        <Text fw={600}>{title}</Text>
+        <Text className="texte-titre">{title}</Text>
         {method.dimensions.map((d) => (
           <Select
             allowDeselect={false}
@@ -238,7 +238,7 @@ export function RiskEvaluation({ smsi, risk, onClose }: { smsi: string; risk: Gr
             )}
           </>
         )}
-        <Text fw={600}>Décisions conservées</Text>
+        <Text className="texte-titre">Décisions conservées</Text>
         {history.data?.map((e) => (
           <Card withBorder key={String(e.id)}>
             <Text>

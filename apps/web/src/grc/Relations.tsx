@@ -75,7 +75,7 @@ export function Relations({ smsi, source, sourceKind }: { smsi: string; source: 
   };
   return (
     <Stack>
-      <Text fw={600}>Relations bidirectionnelles et justificatifs</Text>
+      <Text className="texte-titre">Relations bidirectionnelles et justificatifs</Text>
       <Text size="sm">
         Sélectionnez les données existantes, y compris une version précise de document. Aucune copie n’est créée.
       </Text>

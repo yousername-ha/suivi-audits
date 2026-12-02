@@ -477,7 +477,7 @@ export function FicheConstat({ c }: { c: ConstatDto }) {
       </Title>
       {groupesParRole(c).map((g) => (
         <Stack key={g.role} gap="2xs" role="group" aria-label={g.libelle}>
-          <Text fw={600} size="sm">
+          <Text className="texte-titre" size="sm">
             {g.libelle} ({g.machines.length})
           </Text>
           <DataTable label={`Machines : ${g.libelle}`}>

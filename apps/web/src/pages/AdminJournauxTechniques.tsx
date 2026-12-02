@@ -112,7 +112,7 @@ export function JournauxTechniquesPanel() {
         <Card withBorder>
           <Stack gap="xs">
             <Group gap="xs">
-              <Text fw={600}>Niveau appliqué par le serveur :</Text>
+              <Text className="texte-fort">Niveau appliqué par le serveur :</Text>
               <StatusChip etat={ETAT_NIVEAU[e.niveauApplique] ?? 'neutre'}>
                 {LIBELLES_NIVEAU[e.niveauApplique] ?? e.niveauApplique}
               </StatusChip>

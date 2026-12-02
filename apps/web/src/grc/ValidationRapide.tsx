@@ -66,7 +66,7 @@ export function ValidationRapide({
       classNames={{ content: 'validation-rapide' }}
     >
       <Stack gap="sm">
-        <Text fw={600} lineClamp={2} title={object.name} className="validation-rapide__titre">
+        <Text lineClamp={2} title={object.name} className="texte-titre validation-rapide__titre">
           {object.name}
         </Text>
         <Group gap="xs" className="validation-rapide__etat">

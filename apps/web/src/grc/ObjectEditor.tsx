@@ -267,7 +267,7 @@ export function ObjectEditor({
               Source historique conservée. La réalisation est enregistrée directement dans cette source, sans copie
               d’action.
             </Alert>
-            <Text fw={600}>{object.name}</Text>
+            <Text className="texte-titre">{object.name}</Text>
             <Text>Responsable : {String(object.data.ownerLabel || 'Non attribué')}</Text>
             <TextInput
               type="date"
@@ -417,7 +417,7 @@ export function ObjectEditor({
             )}
             {kind === 'task_series' && data.recurrence && (
               <>
-                <Text fw={600}>Récurrence et automatisation</Text>
+                <Text className="texte-titre">Récurrence et automatisation</Text>
                 <SelecteurPeriodicite
                   value={data.recurrence as Recurrence}
                   onChange={(r) => set('recurrence', r)}
@@ -513,7 +513,7 @@ export function ObjectEditor({
                   disabled={readonly}
                 />
                 {/* Fiche longue : l'analyse du risque forme sa propre partie (FichesSansDefilement). */}
-                <Text fw={600} mt="sm" data-fiche-section="Analyse">
+                <Text className="texte-titre" mt="sm" data-fiche-section="Analyse">
                   Identification (processus inspiré de l’ISO/IEC 27005)
                 </Text>
                 <ChampLien
@@ -543,7 +543,7 @@ export function ObjectEditor({
                     disabled={readonly}
                   />
                 ))}
-                <Text fw={600} mt="sm">
+                <Text className="texte-titre" mt="sm">
                   Filiation EBIOS RM (facultatif)
                 </Text>
                 <ChampLien
@@ -602,7 +602,7 @@ export function ObjectEditor({
               <PanneauElement smsi={smsi} object={object} policy={policy} acces={acces} onOpenObject={onOpenObject} />
             )}
             {object && (
-              <APropos label="Liens et preuves">
+              <APropos label="Liens et preuves" section>
                 <Relations
                   smsi={smsi}
                   source={object.id.startsWith('legacy:') ? object.id : 'object:' + object.id}
@@ -639,7 +639,7 @@ export function ObjectEditor({
               </>
             )}
             {history.data && history.data.length > 0 && (
-              <APropos label="Historique de la fiche">
+              <APropos label="Historique de la fiche" section>
                 {history.data.map((h) => (
                   <Text key={h.version}>
                     Version {h.version} · {h.createdBy} · {h.reason}
@@ -681,7 +681,7 @@ function Stages({
           onChange({ ...stages, [step.id]: { ...current, values: { ...current.values, [key]: value as string } } });
         return (
           <Stack key={step.id}>
-            <Text fw={600}>{step.label}</Text>
+            <Text className="texte-titre">{step.label}</Text>
             <Text size="sm">{step.description}</Text>
             {method.fields
               .filter((f) => f.stage === step.id)

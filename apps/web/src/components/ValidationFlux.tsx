@@ -60,12 +60,12 @@ export function DetailValidationFlux({
         </Title>
         <Destinations f={f} />
         {precision && (
-          <Text size="sm" fw={600}>
+          <Text className="texte-fort" size="sm">
             {precision}
           </Text>
         )}
         {passeParMandataire(module, mandataire) && (
-          <Text size="sm" fw={600}>
+          <Text className="texte-fort" size="sm">
             {PRECISION_MANDATAIRE}
           </Text>
         )}

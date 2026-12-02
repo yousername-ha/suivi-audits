@@ -39,7 +39,7 @@ export function TravauxPresents({
   const plusieurs = liste.reduce((n, t) => n + (t.etat === 'ok' ? (t.total ?? 0) : 0), 0) > 1;
   return (
     <Stack gap="xs" role="group" aria-label="Travaux déjà présents dans le périmètre">
-      <Text fw={600} size="sm">
+      <Text className="texte-titre" size="sm">
         Travaux déjà présents dans ce périmètre
       </Text>
       {liste.map((t) => (
@@ -133,13 +133,13 @@ export function SousActionDetail({
       {ouverte && (
         <Stack gap="sm" id={idPanneau} className="parcours-sousaction__contenu">
           <div>
-            <Text fw={600} size="sm">
+            <Text className="texte-titre" size="sm">
               L’attendu
             </Text>
             <Text size="sm">{sousAction.attendu}</Text>
           </div>
           <div>
-            <Text fw={600} size="sm">
+            <Text className="texte-titre" size="sm">
               Exemple de livrable
             </Text>
             <Text size="sm">{sousAction.livrable}</Text>

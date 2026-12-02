@@ -286,7 +286,7 @@ function MiseAJour({ calendrier, onFait }: { calendrier: CalendrierPlateformeDto
       <ErrorAlert error={erreur} />
       {calendrier.kind === 'feries' && (
         <Stack gap="xs" role="group" aria-label="Jours fériés légaux">
-          <Text fw={600}>Jours fériés légaux français</Text>
+          <Text className="texte-titre">Jours fériés légaux français</Text>
           <Text size="sm" c="dimmed">
             Onze jours de la métropole (Code du travail, art. L3133-1). Les jours propres à l’Alsace-Moselle ou à
             l’outre-mer se chargent par un fichier iCalendar.
@@ -317,7 +317,7 @@ function MiseAJour({ calendrier, onFait }: { calendrier: CalendrierPlateformeDto
         </Stack>
       )}
       <Stack gap="xs" role="group" aria-label="Import iCalendar">
-        <Text fw={600}>Importer un fichier iCalendar</Text>
+        <Text className="texte-titre">Importer un fichier iCalendar</Text>
         <FileInput label="Fichier .ics" accept=".ics,text/calendar" clearable onChange={(f) => void lireFichier(f)} />
         <Textarea
           label="Ou collez le contenu du calendrier"
@@ -379,7 +379,7 @@ function MiseAJour({ calendrier, onFait }: { calendrier: CalendrierPlateformeDto
       )}
       {calendrier.years.length > 0 && peut && (
         <Stack gap="xs" role="group" aria-label="Retirer une année">
-          <Text fw={600}>Retirer une année</Text>
+          <Text className="texte-titre">Retirer une année</Text>
           <Group align="flex-end">
             <Select
               allowDeselect={false}

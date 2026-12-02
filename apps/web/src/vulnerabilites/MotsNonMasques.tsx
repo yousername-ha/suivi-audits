@@ -80,7 +80,7 @@ export function ListeMots({
         <List.Item key={e.mot}>
           <Group justify="space-between" align="flex-start" wrap="nowrap">
             <Stack gap="2xs">
-              <Text fw={600}>{e.mot}</Text>
+              <Text className="texte-titre">{e.mot}</Text>
               <EffetMot effet={e} />
             </Stack>
             <Button variant="default" size="xs" disabled={envoi} onClick={() => onRetirer(e.mot)}>

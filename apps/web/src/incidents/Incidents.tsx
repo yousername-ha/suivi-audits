@@ -104,7 +104,7 @@ export function RegistreIncidents({ smsi }: { smsi?: string }) {
       <ErrorAlert error={erreur} />
       <Group justify="space-between" align="flex-end">
         <div>
-          <Text fw={600}>Registre des incidents</Text>
+          <Text className="texte-titre">Registre des incidents</Text>
           <APropos>
             Incidents, événements et demandes. Ouvrez la fiche d’un incident pour le qualifier (qualification guidée),
             suivre ses obligations et conduire son retour d’expérience (chronologie et RETEX). La priorité suit la
@@ -187,7 +187,7 @@ export function RegistreIncidents({ smsi }: { smsi?: string }) {
               return (
                 <Table.Tr key={i.id} {...ficheCliquable(() => ouvrir(i.id), `Afficher l’incident ${i.id}`)}>
                   <Table.Td>
-                    <Anchor component="button" type="button" fw={600} onClick={() => ouvrir(i.id)}>
+                    <Anchor className="texte-fort" component="button" type="button" onClick={() => ouvrir(i.id)}>
                       {i.id}
                     </Anchor>
                   </Table.Td>
@@ -365,10 +365,12 @@ function ContenuFiche({ i, d, modifiable, agir }: { i: Incident; d: Donnees; mod
             onCommit={(v) => maj({ urgency: v })}
           />
           <div>
-            <Text size="sm" fw={500}>
+            <Text className="texte-moyen" size="sm">
               Priorité
             </Text>
-            <Text fw={700}>{prioriteIncident(i.impact, i.urgency) || 'Impact et urgence à renseigner'}</Text>
+            <Text className="texte-appuye">
+              {prioriteIncident(i.impact, i.urgency) || 'Impact et urgence à renseigner'}
+            </Text>
           </div>
           <ChampTexte
             label="Résolu le"
@@ -402,7 +404,7 @@ function ContenuFiche({ i, d, modifiable, agir }: { i: Incident; d: Donnees; mod
       />
       {obligations.length > 0 && (
         <Stack gap="xs">
-          <Text fw={600}>Obligations à vérifier</Text>
+          <Text className="texte-titre">Obligations à vérifier</Text>
           {obligations.map(([titre, detail], k) => (
             <Checkbox
               key={titre}

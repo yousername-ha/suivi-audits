@@ -164,7 +164,7 @@ export function Decision({
       closeButtonProps={{ 'aria-label': 'Fermer la décision' }}
     >
       <Stack>
-        <Text fw={600}>{object?.name}</Text>
+        <Text className="texte-titre">{object?.name}</Text>
         <ErrorAlert error={error ?? sources.error} />
         <TextInput
           type="date"

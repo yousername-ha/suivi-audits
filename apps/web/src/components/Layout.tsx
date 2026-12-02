@@ -338,7 +338,7 @@ export function Layout({ children }: { children: ReactNode }) {
             <IconeAdministration />
           </span>
           <div>
-            <Text size="sm" fw={600}>
+            <Text className="texte-fort" size="sm">
               {me.orgName}
             </Text>
             <Text size="xs">Pilotage de l’organisation</Text>
@@ -391,7 +391,7 @@ export function Layout({ children }: { children: ReactNode }) {
                 <Group gap="xs" wrap="nowrap">
                   <MarqueOrganisation />
                   <div className="brand-wordmark">
-                    <Text fw={700} visibleFrom="xs">
+                    <Text className="texte-appuye" visibleFrom="xs">
                       {me.appName}
                     </Text>
                     <Text className="brand-subtitle" size="xs" visibleFrom="sm">
@@ -512,7 +512,7 @@ export function Layout({ children }: { children: ReactNode }) {
                 </Tooltip>
               )}
               {can('pilotage', 'lire') && <ClocheRappels />}
-              <Text size="sm" fw={600} visibleFrom="sm" className="header-user">
+              <Text size="sm" visibleFrom="sm" className="texte-fort header-user">
                 {me.user?.displayName || me.user?.username}
               </Text>
               <Badge variant="light" visibleFrom="md">

@@ -107,8 +107,8 @@ export function GroupesDuFournisseurSection({
                   <Table.Td>{libelleMachinesLues(g.machinesLues, g.horsLecture)}</Table.Td>
                   <Table.Td>
                     <Text
+                      className={g.faillesCritiquesOuvertes ? 'texte-fort' : undefined}
                       size="sm"
-                      fw={g.faillesCritiquesOuvertes ? 600 : undefined}
                       c={g.faillesCritiquesOuvertes ? 'red' : undefined}
                     >
                       {g.faillesCritiquesOuvertes}

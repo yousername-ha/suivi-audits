@@ -389,7 +389,7 @@ export function ReferentielsDuPerimetre({ smsi }: { smsi: string }) {
             <Group justify="space-between" wrap="nowrap" align="flex-start">
               <div>
                 <Group gap="xs">
-                  <Text fw={600}>{r.name}</Text>
+                  <Text className="texte-titre">{r.name}</Text>
                   <StatusChip etat={s.etat}>{s.libelle}</StatusChip>
                 </Group>
                 <Text size="sm" c="dimmed">
@@ -642,7 +642,7 @@ function EditeurCopie({
         if (!exigences.length && !modifiable) return null;
         return (
           <Stack key={d.id} gap="2xs">
-            <Text fw={600}>{d.label}</Text>
+            <Text className="texte-titre">{d.label}</Text>
             {exigences.length === 0 && (
               <Text size="sm" c="dimmed">
                 Aucune exigence dans ce domaine.
@@ -732,7 +732,7 @@ function FormulaireExigence({
   const valide = id.trim() && titre.trim() && (nouveau.trim() || domaine);
   return (
     <Stack gap="xs">
-      <Text fw={600}>{exigence ? `Modifier l’exigence ${exigence.id}` : 'Nouvelle exigence'}</Text>
+      <Text className="texte-titre">{exigence ? `Modifier l’exigence ${exigence.id}` : 'Nouvelle exigence'}</Text>
       <Select
         label="Domaine"
         searchable
@@ -930,7 +930,7 @@ function StandardsDisponibles({ onDone }: { onDone: () => unknown }) {
   };
   return (
     <Stack gap="xs" aria-label="Standards disponibles">
-      <Text fw={600}>Standards disponibles</Text>
+      <Text className="texte-titre">Standards disponibles</Text>
       <Text size="sm">
         Repris de l’outil de suivi : les intitulés et textes qui y sont saisis, sans rien ajouter. Une fois ajouté, un
         standard est figé dans la bibliothèque ; pour l’adapter, attribuez-le à un périmètre et modifiez sa copie.
@@ -939,7 +939,7 @@ function StandardsDisponibles({ onDone }: { onDone: () => unknown }) {
       {proposes.map((c) => (
         <Group key={c.definition.identifier} justify="space-between" wrap="nowrap">
           <div>
-            <Text fw={500}>{c.definition.name}</Text>
+            <Text className="texte-moyen">{c.definition.name}</Text>
             <Text size="sm" c="dimmed">
               {c.requirements} exigence(s) · {c.domains} domaine(s) · {c.definition.source.organisation}
               {c.error ? ` · non repris : ${c.error}` : ''}

@@ -175,7 +175,7 @@ export function ValidationOccurrence({
   return (
     <Stack gap="xs" role="group" aria-label="Validation de l’occurrence">
       <Group gap="xs">
-        <Text fw={600}>Validation de l’occurrence</Text>
+        <Text className="texte-titre">Validation de l’occurrence</Text>
         <Badge variant="light" color={etat === 'validee' ? 'teal' : 'gray'}>
           {ETAT_LABELS[etat]}
         </Badge>

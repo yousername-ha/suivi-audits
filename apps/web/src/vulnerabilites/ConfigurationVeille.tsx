@@ -136,7 +136,7 @@ export function SourcesTable({
                 <Table.Td>
                   <Group gap="xs" wrap="nowrap" align="center">
                     <PictoSource source={pictoVeille(s.source)} />
-                    <Text fw={600}>{s.libelle}</Text>
+                    <Text className="texte-titre">{s.libelle}</Text>
                   </Group>
                   <Text size="xs" c="dimmed">
                     {s.organisme} · <span className="veille-code">{s.hote}</span>
@@ -294,7 +294,7 @@ export function SourcesFacultatives({
           return (
             <Table.Tr key={s.source}>
               <Table.Td>
-                <Text size="sm" fw={600}>
+                <Text className="texte-titre" size="sm">
                   {s.libelle}
                 </Text>
                 <Text size="xs" c="dimmed">

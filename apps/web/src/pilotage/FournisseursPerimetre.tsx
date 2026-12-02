@@ -35,19 +35,19 @@ export function FournisseursPerimetre({ smsi }: { smsi: string }) {
         <Group>
           <Card withBorder>
             <Text size="sm">Rattachés</Text>
-            <Text fw={700}>{s.attached}</Text>
+            <Text className="texte-appuye">{s.attached}</Text>
           </Card>
           <Card withBorder>
             <Text size="sm">Évalués</Text>
-            <Text fw={700}>{s.evaluated}</Text>
+            <Text className="texte-appuye">{s.evaluated}</Text>
           </Card>
           <Card withBorder>
             <Text size="sm">Non évalués</Text>
-            <Text fw={700}>{s.notEvaluated}</Text>
+            <Text className="texte-appuye">{s.notEvaluated}</Text>
           </Card>
           <Card withBorder>
             <Text size="sm">À réévaluer</Text>
-            <Text fw={700}>{s.toReview}</Text>
+            <Text className="texte-appuye">{s.toReview}</Text>
           </Card>
         </Group>
       )}
@@ -64,7 +64,7 @@ export function FournisseursPerimetre({ smsi }: { smsi: string }) {
             {(q.data?.suppliers ?? []).map((f) => (
               <Table.Tr key={f.id}>
                 <Table.Td>
-                  <Text fw={600}>{f.name}</Text>
+                  <Text className="texte-titre">{f.name}</Text>
                 </Table.Td>
                 <Table.Td>
                   {f.current ? (

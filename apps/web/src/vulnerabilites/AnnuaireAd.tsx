@@ -200,7 +200,7 @@ const libelleNom = (n: NomObjetAds) => `${n.nom} (${NATURE_OBJET_ADS_LIBELLES[n.
 function ListeNoms({ titre, noms }: { titre: string; noms: readonly NomObjetAds[] }) {
   return (
     <Stack gap="2xs">
-      <Text size="sm" fw={600}>
+      <Text className="texte-titre" size="sm">
         {titre} ({noms.length.toLocaleString('fr-FR')})
       </Text>
       {noms.length ? (
@@ -327,7 +327,7 @@ function PointLigne({
     <>
       <Table.Tr>
         <Table.Td>
-          <Text size="sm" fw={600}>
+          <Text className="texte-titre" size="sm">
             {p.titre}
           </Text>
           <Text size="xs" c="dimmed">

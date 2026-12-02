@@ -171,7 +171,7 @@ function AffichageCard() {
           onChange={(v) => v && set({ taille: v as Preferences['taille'] })}
         />
         <div>
-          <Text size="sm" fw={500} mb="2xs" id="densite-label">
+          <Text className="texte-moyen" size="sm" mb="2xs" id="densite-label">
             Densité
           </Text>
           <SegmentedControl
@@ -183,7 +183,7 @@ function AffichageCard() {
           />
         </div>
         <div>
-          <Text size="sm" fw={500} mb="2xs" id="theme-label">
+          <Text className="texte-moyen" size="sm" mb="2xs" id="theme-label">
             Thème
           </Text>
           <SegmentedControl
@@ -195,7 +195,7 @@ function AffichageCard() {
           />
         </div>
         <div>
-          <Text size="sm" fw={500} mb="2xs" id="onglets-label">
+          <Text className="texte-moyen" size="sm" mb="2xs" id="onglets-label">
             Onglets de page (essai)
           </Text>
           <SegmentedControl
@@ -207,7 +207,7 @@ function AffichageCard() {
           />
         </div>
         <div>
-          <Text size="sm" fw={500} mb="2xs">
+          <Text className="texte-moyen" size="sm" mb="2xs">
             Ordre du menu
           </Text>
           <Text size="xs" c="dimmed" mb="xs" className="lecture">

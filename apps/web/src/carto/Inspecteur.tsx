@@ -376,7 +376,7 @@ export function Inspecteur(p: InspecteurProps) {
           {d.counts.map((x) => (
             <Group key={x.label} justify="space-between">
               <Text size="sm">{x.label}</Text>
-              <Text size="sm" fw={700} className="chiffres">
+              <Text size="sm" className="texte-appuye chiffres">
                 {x.value}
               </Text>
             </Group>

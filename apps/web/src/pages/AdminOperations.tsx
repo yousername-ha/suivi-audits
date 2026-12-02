@@ -468,7 +468,7 @@ export function OperationsPanel() {
               </Group>
               {apercu && (
                 <Stack gap="2xs" role="group" aria-label="Contrôles du certificat avant installation">
-                  <Text size="sm" fw={600}>
+                  <Text className="texte-fort" size="sm">
                     {apercu.ok
                       ? 'Contrôles réussis : le certificat peut être installé.'
                       : 'Un contrôle a échoué : l’installation serait refusée.'}

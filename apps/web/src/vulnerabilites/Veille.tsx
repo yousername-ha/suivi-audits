@@ -128,13 +128,11 @@ export function FichesCertSante({ f }: { f: EtatVeilleDto['fichesCertSante'] }) 
 /** Identifiant d'une CVE ; avec `onOuvrir`, bouton qui ouvre sa fiche illustrée (lot PC4). */
 function CodeCve({ cve, onOuvrir }: { cve: string; onOuvrir?: (cve: string) => void }) {
   return onOuvrir ? (
-    <Anchor component="button" type="button" fw={600} className="veille-code" onClick={() => onOuvrir(cve)}>
+    <Anchor component="button" type="button" className="texte-fort veille-code" onClick={() => onOuvrir(cve)}>
       {cve}
     </Anchor>
   ) : (
-    <Text fw={600} className="veille-code">
-      {cve}
-    </Text>
+    <Text className="texte-fort veille-code">{cve}</Text>
   );
 }
 

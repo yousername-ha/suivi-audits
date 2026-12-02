@@ -1,253 +1,15 @@
 /* ========================================================================
    STYLE « VERRE » : MODE CLAIR SOBRE (demande du RSSI du 02/12/2026, branche refonte-verre)
-   « Le plus important c'est la clarté : pas de côté agressif à coup de texte gras inutile. » Complète les jetons clairs de
-   verre.css et de verre-nuit.css ; vaut pour les deux habillages (Verre actuel, essai « Nuit technique »). Chaque règle est
-   limitée à html[data-style='verre'][data-mantine-color-scheme='light'] (test packages/ui/test/verre-clair-css.test.ts) :
-   le mode sombre et les styles « Sauge » et « Clair bleuté » ne changent pas. Chargée après toutes les feuilles du verre
-   (apps/web/src/main.tsx) : à spécificité égale, elle l'emporte.
-   Échelle des graisses en clair (13 px au moins, graisse de 500 à 700) :
-   - 500 : texte courant, libellés de champs, commandes, onglets, puces, compteurs, lignes secondaires ;
-   - 600 : titres de page, de dalle et de section, en-têtes de colonnes, surtitres, nom de chaque ligne, élément actif
-     (onglet, segment, entrée du menu), priorité P1, mots mis en relief (strong, b) ;
-   - 700 : grands chiffres des indicateurs seulement.
-   Surtitres en capitales : gardés, mais en 600, peu espacés et en teinte secondaire ; en-têtes de colonnes sans capitales.
+   « Le plus important c'est la clarté : pas de côté agressif à coup de texte gras inutile. » Couleurs et surfaces propres
+   au mode clair : surtitres et en-têtes en teinte secondaire, astérisque et pastille lisibles, dalle phare du tableau de
+   bord en verre blanc, sans reflet ni lueur. La typographie (graisses, tailles, capitales), commune aux deux modes, est dans
+   verre-sobre.css. Complète les jetons clairs de verre.css et de verre-nuit.css ; vaut pour les deux habillages (Verre
+   actuel, essai « Nuit technique »). Chaque règle est limitée à html[data-style='verre'][data-mantine-color-scheme='light']
+   (test packages/ui/test/verre-clair-css.test.ts) : le mode sombre et les styles « Sauge » et « Clair bleuté » ne changent
+   pas. Chargée après toutes les feuilles du verre (apps/web/src/main.tsx) : à spécificité égale, elle l'emporte.
    ======================================================================== */
 
-/* ---------------------------------------------------------------- Texte courant : 500 */
-html[data-style='verre'][data-mantine-color-scheme='light'] {
-  --mantine-font-weight-regular: 500;
-  --mantine-font-weight-bold: 600;
-}
-html[data-style='verre'][data-mantine-color-scheme='light'] body {
-  font-weight: 500;
-}
-/* Mots mis en relief : 600 au lieu du « bolder » du navigateur (700 sur un texte en 500). */
-html[data-style='verre'][data-mantine-color-scheme='light'] :is(strong, b) {
-  font-weight: 600;
-}
-
-/* ---------------------------------------------------------------- Titres : 600 */
-html[data-style='verre'][data-mantine-color-scheme='light']
-  :is(
-    h1,
-    h2,
-    h3,
-    h4,
-    .mantine-Title-root,
-    .mantine-Modal-title,
-    .mantine-Drawer-title,
-    .mantine-Alert-title,
-    .app-main .page-header h1,
-    .app-main .page h1.mantine-Title-root
-  ) {
-  font-weight: 600;
-}
-html[data-style='verre'][data-mantine-color-scheme='light']
-  :is(
-    .app-main:has(.tdb) .page-header h1,
-    .app-main:is([data-famille='organisation'], [data-famille='pilotage']) .page-header h1,
-    .app-main[data-famille='risques'] .page-header h1,
-    .app-main[data-famille='documents'] .page-header h1,
-    :is(.mantine-Modal-content, .mantine-Drawer-content) :is(.mantine-Modal-title, .mantine-Drawer-title)
-  ) {
-  font-weight: 600;
-}
-/* Titres de dalle, de panneau et de section. */
-html[data-style='verre'][data-mantine-color-scheme='light']
-  :is(
-    .tdb .tdb-dalle-titre,
-    .tdbv-choix-titre,
-    .liste-outils__titre,
-    .app-main[data-famille='organisation'] .pr-lane-header h2,
-    .contexte-bref .contexte-bref__titre,
-    .contexte-bref__rappel-titre,
-    .contexte-dossier .contexte-dossier__nom,
-    .contexte-rubrique .contexte-rubrique__titre,
-    .fsv-fiche-titre,
-    :is(.fsv-raci, .qui-decide-quoi) .mantine-Alert-root .mantine-Alert-title,
-    .vr-verre__liste-tete h2,
-    .vr-verre__detail-titre,
-    .timeline-studio:is([data-mode='occurrences'], [data-mode='plan']) .frise-barre__titre,
-    .timeline-studio:is([data-mode='occurrences'], [data-mode='plan']) .frise-pied__titre,
-    .pa-total__nom,
-    .ris-tuile__titre,
-    .docv-liste__titre,
-    .docv-detail__titre,
-    .impv-tete h2,
-    .impv-carte h3,
-    .expv-carte__titre,
-    .swotc .swotc-identite h2,
-    .swotc-registre-titre,
-    .pestelc .pestel-factor-focus > header > h2,
-    .pestelc-enjeu h3,
-    .parties-studio .pi-cluster h2,
-    .parties-studio .pi-unknown h2,
-    .ff h3,
-    .dda-section-title
-  ) {
-  font-weight: 600;
-}
-/* Libellé d'une tuile au-dessus de son grand chiffre : libellé, pas titre. */
-html[data-style='verre'][data-mantine-color-scheme='light'] :is(.taches-tuile__titre, .docv-tuile__titre) {
-  font-weight: 500;
-}
-
-/* ---------------------------------------------------------------- Grands chiffres : 700 au plus */
-html[data-style='verre'][data-mantine-color-scheme='light']
-  :is(
-    .tdb .tdb-dalle.tdb-bandeau .na-stats dd,
-    .app-main:is([data-module='vulnerabilites'], [data-module='veille-reglementaire']) .vu-niveau .pc-niveau__libelle
-  ) {
-  font-weight: 700;
-}
-/* Grands chiffres « fins » (300) : 500 en clair, la règle du dépôt (500 à 700) vaut aussi pour eux. */
-html[data-style='verre'][data-mantine-color-scheme='light']
-  :is(.contexte-bref__tuile .contexte-bref__chiffre, .ris-tuile__valeur .ris-tuile__nombre) {
-  font-weight: 500;
-}
-/* Jauge du niveau d'alerte : crans en 500, cran courant en 600. */
-html[data-style='verre'][data-mantine-color-scheme='light'] :is(.pc-jauge__cran, .pc-jauge__cran > span) {
-  font-weight: 500;
-}
-html[data-style='verre'][data-mantine-color-scheme='light']
-  :is(.pc-jauge__cran[aria-current='step'], .pc-jauge__cran[aria-current='step'] > span) {
-  font-weight: 600;
-}
-/* Libellés de la jauge : casse normale, sans espacement (les libellés de 13 px tiennent sur une ligne) ; libellé du
-   niveau en capitales, moins espacées. */
-html[data-style='verre'][data-mantine-color-scheme='light'] .pc-jauge__cran {
-  letter-spacing: normal;
-  text-transform: none;
-}
-html[data-style='verre'][data-mantine-color-scheme='light']
-  .app-main:is([data-module='vulnerabilites'], [data-module='veille-reglementaire'])
-  .vu-niveau
-  .pc-niveau__libelle {
-  letter-spacing: 0.08em;
-}
-/* Fiche d'une faille : la cible (identifiants et titre) se lit en casse normale, sans espacement. */
-html[data-style='verre'][data-mantine-color-scheme='light'] :is(.ff-tete__cible, .ff-tete__cible .pc-mono) {
-  letter-spacing: normal;
-  text-transform: none;
-}
-
-/* ---------------------------------------------------------------- Nom de chaque ligne : 600, le reste en 500 */
-html[data-style='verre'][data-mantine-color-scheme='light']
-  :is(
-    .fsv-nom,
-    .pa-nom,
-    .ris-risque__nom,
-    .docv-ligne__titre,
-    .impv-fichier__nom,
-    .swotc-analyse-nom,
-    .swotc-processus-code,
-    .parties-studio .pi-card strong,
-    .timeline-studio:is([data-mode='occurrences'], [data-mode='plan']) .timeline-occurrences__nom
-  ) {
-  font-weight: 600;
-}
-html[data-style='verre'][data-mantine-color-scheme='light']
-  .app-main.app-main:is([data-module='vulnerabilites'], [data-module='veille-reglementaire'])
-  :is(.pc-table__nom, .veille-texte, .pc-cible__bouton, td .mantine-Anchor-root).mantine-Anchor-root {
-  font-weight: 600;
-}
-html[data-style='verre'][data-mantine-color-scheme='light']
-  :is(
-    .tdb .na-stats dt,
-    .tdb .na-compteur strong,
-    .tdb .tdb-favoris > a,
-    .tdb .tdbv-etiq,
-    .tdb .tdbv-pied dt,
-    .tdb .tdbv-anneau-libelle,
-    .tdb .tdbv-axes,
-    .tdb .tdbv-radar-libelle,
-    .tdb .tdbv-bulle,
-    .tdbv-choix a,
-    .app-main[data-famille='organisation']
-      .mantine-Card-root
-      > p.mantine-Text-root:first-child
-      + p.mantine-Text-root:last-child,
-    .app-main[data-famille='organisation'] .pr-resume > span,
-    .contexte-bref__detail,
-    .contexte-dossier__meta,
-    .liste-recherche__compte,
-    .ris-tuile__detail,
-    .ris-tuile__sur,
-    .ris-tuile__bornes,
-    .ris-risque__sous,
-    .ris-revue,
-    .ris-etudes__terminees .mantine-Checkbox-label,
-    .fsv-acces,
-    .fsv-retard,
-    .fsv-prochain,
-    .fsv-texte--fort,
-    .fsv-ligne-puce,
-    .fsv-alerte,
-    .fsv-prevu,
-    .fsv-edition__champ,
-    .fsv-edition .mantine-Input-input,
-    .fsv-groupe__nombre,
-    .fsv-groupe > a,
-    .indv-definition dd,
-    .indv-alerte,
-    .indv-dernieres strong,
-    .vr-verre__libelle,
-    .vr-verre__texte-titre,
-    .timeline-studio:is([data-mode='occurrences'], [data-mode='plan']) .frise-barre__periode,
-    .timeline-studio:is([data-mode='occurrences'], [data-mode='plan']) .frise-legende,
-    .timeline-studio:is([data-mode='occurrences'], [data-mode='plan']) .timeline-occurrences__rythme,
-    .timeline-studio:is([data-mode='occurrences'], [data-mode='plan']) .frise-pied__recap,
-    .timeline-studio:is([data-mode='occurrences'], [data-mode='plan']) .frise-resultats__titre,
-    .timeline-studio:is([data-mode='occurrences'], [data-mode='plan']) .frise-date,
-    .timeline-studio:is([data-mode='occurrences'], [data-mode='plan']) .frise-resultat,
-    .frise-resp,
-    .pa-sous,
-    .pa-total__recap,
-    .pa-total__retard,
-    .docv-tuile__sur,
-    .docv-ligne__infos,
-    .docv-ligne__reste,
-    .docv-ligne__date,
-    .docv-depot,
-    .docv-detail__corbeille,
-    .docv-frise__date,
-    .docv-frise__texte,
-    .lienv-adresse,
-    .lienv-creux__adresse,
-    .impv-avertissement,
-    .impv-confirmation > p,
-    .impv-modele,
-    .rolev-lettres__decision,
-    .rolev-lien,
-    .swotc-processus-nom,
-    .swotc-aucune,
-    .pestelc .pestel-focus-count,
-    .parties-studio .pi-treatment,
-    .partie-presentation .pi-treatment,
-    .vu-raison,
-    .swot-axis,
-    .objectifs-compact-meta > span,
-    .objectifs-compact-avancement > span,
-    .objectifs-etat-libelle > span
-  ) {
-  font-weight: 500;
-}
-html[data-style='verre'][data-mantine-color-scheme='light']
-  :is(.tdb .na-ligne b, .tdb .na-legende b, .tdb .na-barres b, .ris-compteurs > li b, .fsv-groupe__nom > strong) {
-  font-weight: 600;
-}
-/* Cellules des tableaux et codes du vecteur d'attaque : 500 (aucune cellule en 400 ou 450). */
-html[data-style='verre'][data-mantine-color-scheme='light'] :is(.mantine-Table-td, .ff-impact__code) {
-  font-weight: 500;
-}
-/* Identifiants, dates et codes du module Vulnérabilités : chasse fixe en 500. */
-html[data-style='verre'][data-mantine-color-scheme='light']
-  .app-main:is([data-module='vulnerabilites'], [data-module='veille-reglementaire'])
-  :is(.veille-code, .pc-mono, .horodatage) {
-  font-weight: 500;
-}
-
-/* ---------------------------------------------------------------- Surtitres et en-têtes de colonnes : 600, teinte secondaire */
+/* ---------------------------------------------------------------- Surtitres et en-têtes de colonnes : teinte secondaire */
 html[data-style='verre'][data-mantine-color-scheme='light']
   :is(
     .app-main:is([data-famille='organisation'], [data-famille='pilotage']):has(> .page > .page-header),
@@ -255,60 +17,6 @@ html[data-style='verre'][data-mantine-color-scheme='light']
     .app-main[data-famille='documents']:has(> .page > .page-header)
   )::before {
   color: var(--verre-secondaire-2);
-  font-weight: 600;
-  letter-spacing: 0.06em;
-}
-html[data-style='verre'][data-mantine-color-scheme='light']
-  :is(
-    .nav-caption,
-    .page-eyebrow,
-    .tdb .na-surtitre,
-    .tdb .na-hero-titre > span,
-    .contexte-bref__libelle,
-    .indv-bloc__titre,
-    .vr-verre__surtitre,
-    .vr-verre__bloc h3,
-    .pa-coin,
-    .timeline-occurrences__coin,
-    .taches-studio .grc-timeline__entete,
-    .timeline-studio:is([data-mode='occurrences'], [data-mode='plan']) .frise-regle__libelle,
-    .docv-detail__bloc h3,
-    .impv-cle,
-    .impv-etape__libelle,
-    .docv-frise__version,
-    .swotc-titre,
-    .swotc-surtitre,
-    .rolev-bloc__titre,
-    .pestel-studio .pestel-eyebrow,
-    .ris-carte__surtitre,
-    .ris-carte .matrice-risques th,
-    .ris-carte .matrice-ref,
-    .pc-etiquette,
-    .pc-mesures dt,
-    .pc-journal__etiquette,
-    .pc-r-secteur,
-    .vu-surtitre,
-    .vr-source,
-    .vr-champs dt,
-    .va-etiquette,
-    .vf-faits dt,
-    .ac-kicker,
-    .ac-faits dt,
-    .sc-pile__titre,
-    .sc-colonne,
-    .parc-etiquette,
-    .rv__etiquette,
-    .pc-ecran__tete,
-    .retex-bandeau__chiffres dt,
-    .verre-pilule,
-    .dda-eyebrow,
-    .dda-section-title,
-    .parc-mur__nom,
-    .revue-temps__sur,
-    .objectifs-repere
-  ) {
-  font-weight: 600;
-  letter-spacing: 0.06em;
 }
 html[data-style='verre'][data-mantine-color-scheme='light']
   :is(
@@ -328,10 +36,8 @@ html[data-style='verre'][data-mantine-color-scheme='light']
     .pc-etiquette
   ) {
   color: var(--verre-secondaire-2);
-  font-weight: 600;
-  letter-spacing: 0.06em;
 }
-/* En-têtes de colonnes : 600, sans capitales espacées, teinte secondaire. */
+/* En-têtes de colonnes : teinte secondaire. */
 html[data-style='verre'][data-mantine-color-scheme='light']
   :is(
     .objectifs-entete-colonne > span,
@@ -340,165 +46,14 @@ html[data-style='verre'][data-mantine-color-scheme='light']
     .app-main:is([data-module='vulnerabilites'], [data-module='veille-reglementaire']) .data-table .mantine-Table-th
   ) {
   color: var(--verre-secondaire-2);
-  font-weight: 600;
-  letter-spacing: normal;
-  text-transform: none;
-}
-
-/* ---------------------------------------------------------------- Puces, pastilles et compteurs : 500 */
-html[data-style='verre'][data-mantine-color-scheme='light']
-  :is(
-    .mantine-Badge-root,
-    .fsv-puce,
-    .fsv-fiche .fs-chip,
-    .indv-puce,
-    .indv-tendance,
-    .indv-etiquette-cible,
-    .vr-verre__puce,
-    .vr-statut,
-    .va-nature,
-    .docv-puce,
-    .docv-classif,
-    .expv-puce,
-    .docv-badge,
-    .rolev-puce,
-    .qui-decide-quoi .raci-puce,
-    .qui-decide-quoi .qui-decide-quoi__grille td[data-controle] .mantine-Badge-root,
-    .pa-priorite,
-    .ris-niveau__libelle,
-    .ris-option,
-    .impv-referentiel,
-    .expv-carte__feuilles,
-    .liste-puce__nombre,
-    .nav-neon .nav-compte,
-    .nav-neon .nav-recherche__touche,
-    .tdb .tdbv-rail-n,
-    .tdb .tdbv-carre--reste,
-    .pa-total__nb,
-    .swotc-nombre,
-    .pestelc-alerte,
-    .parc-mention,
-    .verre-pilule
-  ) {
-  font-weight: 500;
-}
-/* Repères qui doivent rester nets : initiales, lettres RACI, signes, étapes, cases de la grille des risques. */
-html[data-style='verre'][data-mantine-color-scheme='light']
-  :is(
-    .fsv-initiales,
-    .fsv-signe,
-    :is(.rolev-lettre, .qui-decide-quoi .raci-puce[data-lettre]),
-    .qui-decide-quoi .qui-decide-quoi__grille td[data-lettre] select,
-    .impv-etape__pastille,
-    .tdb .tdbv-case,
-    .parties-studio .pi-hub-circle > span,
-    .revue-temps__anneau.verre-pilule
-  ) {
-  font-weight: 600;
-}
-/* Puces rouges (priorité P1, état « erreur » : critique, délai dépassé) : restent bien visibles, en 600. */
-html[data-style='verre'][data-mantine-color-scheme='light'] .mantine-Badge-root[style*='--mantine-color-red-'] {
-  font-weight: 600;
-}
-
-/* ---------------------------------------------------------------- Commandes : 500, élément actif en 600 */
-html[data-style='verre'][data-mantine-color-scheme='light']
-  :is(
-    .mantine-Button-root,
-    :is(.mantine-Modal-content, .mantine-Drawer-content:not(.nav-tiroir))
-      :is(.mantine-Modal-body, .mantine-Drawer-body)
-      .mantine-Button-root,
-    .mantine-SegmentedControl-label,
-    .mantine-Tooltip-tooltip,
-    .app-main .onglets-rubriques a,
-    .mantine-Tabs-list:not([data-orientation='vertical']) > .mantine-Tabs-tab,
-    .retex-onglet,
-    .as-tabs > button,
-    .liste-puce,
-    .liste-plus,
-    .liste-puces__effacer.liste-puces__effacer,
-    .timeline-studio:is([data-mode='occurrences'], [data-mode='plan']) .frise-segment,
-    .timeline-studio:is([data-mode='occurrences'], [data-mode='plan']) :is(.frise-plus__bouton, .frise-plus__norme),
-    .pa-plus__bouton,
-    .tdb .tdbv-rail-bouton,
-    .vr-verre__rail > button,
-    .docv-gelule,
-    .impv-gelule,
-    .expv-bouton,
-    .docv-rond,
-    .pestel-studio .pestel-button
-  ) {
-  font-weight: 500;
-}
-html[data-style='verre'][data-mantine-color-scheme='light']
-  :is(
-    .mantine-Button-root[data-variant='filled'],
-    .mantine-SegmentedControl-label[data-active],
-    .app-main .onglets-rubriques a[aria-current='page'],
-    .retex-onglet[aria-current='page'],
-    .as-tabs > button[aria-selected='true'],
-    .mantine-Tabs-list:not([data-orientation='vertical']) > .mantine-Tabs-tab[data-active],
-    .liste-puce[aria-pressed='true'],
-    .timeline-studio:is([data-mode='occurrences'], [data-mode='plan']) .frise-segment[aria-pressed='true'],
-    .tdb .tdb-favoris > a:is([aria-current], [aria-selected='true'], [data-actif])
-  ) {
-  font-weight: 600;
-}
-/* Liens dans le texte : 500 (soulignés ou en couleur d'accent, le gras n'ajoute rien). */
-html[data-style='verre'][data-mantine-color-scheme='light']
-  :is(.app-main, .mantine-Modal-body, .mantine-Drawer-body)
-  a.mantine-Anchor-root {
-  font-weight: 500;
-}
-html[data-style='verre'][data-mantine-color-scheme='light']
-  .app-main.app-main:is([data-module='vulnerabilites'], [data-module='veille-reglementaire'])
-  :is(a.mantine-Anchor-root, p a:not([class])):not(td a, .pc-tuile, .pc-tuile *) {
-  font-weight: 500;
-}
-
-/* ---------------------------------------------------------------- Champs : libellés en 500 */
-html[data-style='verre'][data-mantine-color-scheme='light']
-  :is(
-    .mantine-InputWrapper-label,
-    :is(.mantine-Modal-content, .mantine-Drawer-content:not(.nav-tiroir))
-      :is(.mantine-Modal-body, .mantine-Drawer-body)
-      .mantine-InputWrapper-label,
-    .rolev-champs .mantine-InputWrapper-label,
-    .auth-connexion .auth-label
-  ) {
-  font-weight: 500;
 }
 /* Astérisque des champs requis : rouge foncé lisible (4,5:1 au moins sur le verre blanc). */
 html[data-style='verre'][data-mantine-color-scheme='light'] .mantine-InputWrapper-required {
   color: #b42318;
 }
-
-/* ---------------------------------------------------------------- Menu et en-tête */
-html[data-style='verre'][data-mantine-color-scheme='light']
-  :is(
-    .nav-neon .mantine-NavLink-label,
-    .nav-neon .nav-footer > .nav-signature .mantine-Text-root,
-    .nav-neon .nav-footer > .app-version,
-    .shell-header .header-user
-  ) {
-  font-weight: 500;
-}
-html[data-style='verre'][data-mantine-color-scheme='light']
-  :is(
-    .nav-neon .nav-marque strong,
-    .nav-neon .nav-famille:is([data-expanded], [data-active]) > .mantine-NavLink-body .mantine-NavLink-label,
-    .nav-neon .nav-destination[data-active] .mantine-NavLink-label
-  ) {
-  font-weight: 600;
-}
-/* Pastille du nombre de rappels : 13 px, rouge foncé (texte blanc à 5,5:1), graisse 600. */
+/* Pastille du nombre de rappels : rouge foncé (texte blanc à 5,5:1) ; taille et graisse dans verre-sobre.css. */
 html[data-style='verre'][data-mantine-color-scheme='light'] .cloche-rappels__nombre {
-  min-inline-size: 1.35rem;
-  block-size: 1.35rem;
   background: #c92a2a;
-  font-size: var(--verre-texte-min);
-  font-weight: 600;
-  line-height: 1.2;
 }
 
 /* ---------------------------------------------------------------- Tableau de bord : dalle phare sobre en clair
@@ -516,9 +71,6 @@ html[data-style='verre'][data-mantine-color-scheme='light'] .tdb .tdb-dalle.tdb-
   border-color: rgba(77, 124, 15, 0.28);
   background: rgba(132, 204, 22, 0.1);
   color: var(--acr-encre-2);
-}
-html[data-style='verre'][data-mantine-color-scheme='light'] .tdb .tdb-dalle.tdb-bandeau .na-hero-titre strong {
-  font-weight: 600;
 }
 html[data-style='verre'][data-mantine-color-scheme='light'] .tdb .tdb-dalle.tdb-bandeau .neon-motif {
   opacity: 0.1;
@@ -539,63 +91,7 @@ html[data-style='verre'][data-mantine-color-scheme='light'] .rv .rv__champ input
 html[data-style='verre'][data-mantine-color-scheme='light'] .rv .rv__champ input::placeholder {
   color: var(--verre-discret);
 }
-
-/* ---------------------------------------------------------------- Tailles : 13 px au moins
-   Petits textes hérités des feuilles communes (9 à 12 px : indicateurs, parties intéressées, compteurs des fournisseurs,
-   en-têtes de colonnes, jauge du niveau d'alerte) : relevés à 13 px en clair (le mode sombre reste tel quel). */
-html[data-style='verre'][data-mantine-color-scheme='light']
-  :is(
-    .mantine-Table-th,
-    .data-table :is(thead th, thead th:first-child, .mantine-Table-th),
-    .app-main:is([data-module='vulnerabilites'], [data-module='veille-reglementaire']) .data-table .mantine-Table-th,
-    .objectifs-repere,
-    .objectifs-kpi-texte > small,
-    .objectifs-kpi-nombre > span,
-    .objectifs-source > span,
-    .objectifs-code,
-    .objectifs-filtre-nombre,
-    .objectifs-compact-meta > span,
-    .objectifs-compact-avancement > span,
-    .objectifs-etat-libelle > span,
-    .objectifs-donnee > strong,
-    .objectifs-valeur,
-    .ff-vecteur__brut > small,
-    .fs-stat > span,
-    .fs-stat > small,
-    .fs-workspace > .fs-caption,
-    .parties-studio :is(.pi-card-category, .pi-card-code, .pi-card-type, .pi-review, .pi-treatment, .pi-hub-label),
-    .parties-studio :is(.pi-hub-caption > small, .pi-footer > span, .pi-cluster header > span),
-    .swot-axis,
-    .pc-jauge__cran,
-    .app-main:is([data-module='vulnerabilites'], [data-module='veille-reglementaire']) .vu-niveau .pc-niveau__libelle
-  ) {
-  font-size: var(--verre-texte-min);
-}
-
-/* ---------------------------------------------------------------- Essai « Nuit technique » en clair
-   Onglets : police du texte en 500 (Barlow Semi Condensed n'existe qu'en 600 et 700), onglet actif en 600, trait sans
-   lueur. Les titres gardent Barlow Semi Condensed, en 600. */
-html[data-style='verre'][data-mantine-color-scheme='light'][data-teinte='nuit']
-  :is(
-    .app-main .onglets-rubriques a,
-    .mantine-Tabs-list:not([data-orientation='vertical']) > .mantine-Tabs-tab,
-    .retex-onglet,
-    .as-tabs > button
-  ) {
-  font-family: var(--mantine-font-family);
-  font-size: var(--mantine-font-size-sm);
-  font-weight: 500;
-  letter-spacing: normal;
-}
-html[data-style='verre'][data-mantine-color-scheme='light'][data-teinte='nuit']
-  :is(
-    .app-main .onglets-rubriques a[aria-current='page'],
-    .mantine-Tabs-list:not([data-orientation='vertical']) > .mantine-Tabs-tab[data-active],
-    .retex-onglet[aria-current='page'],
-    .as-tabs > button[aria-selected='true']
-  ) {
-  font-weight: 600;
-}
+/* Essai « Nuit technique » en clair : trait de l'onglet actif sans lueur. */
 html[data-style='verre'][data-mantine-color-scheme='light'][data-teinte='nuit']
   :is(
     .app-main .onglets-rubriques a[aria-current='page'],

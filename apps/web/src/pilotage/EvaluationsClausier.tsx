@@ -62,7 +62,7 @@ export function EvaluationsClausier() {
         <>
           <Group justify="space-between" align="flex-end">
             <div>
-              <Text fw={600}>Évaluations sécurité des fournisseurs — par le clausier</Text>
+              <Text className="texte-titre">Évaluations sécurité des fournisseurs — par le clausier</Text>
               <Text size="sm" c="dimmed">
                 Évaluation facultative, en plus des évaluations natives de l’organisation : grille issue du{' '}
                 {d?.clausier.source ?? 'Clausier Conformité Numérique 2026 du Club RSSI Santé'}. Les chapitres propres à
@@ -114,7 +114,7 @@ export function EvaluationsClausier() {
                   {d.evaluations.map((e) => (
                     <Table.Tr key={e.id} {...ficheCliquable(() => setSel(e.id), `Afficher l’évaluation ${e.id}`)}>
                       <Table.Td>
-                        <Anchor component="button" type="button" fw={600} onClick={() => setSel(e.id)}>
+                        <Anchor className="texte-fort" component="button" type="button" onClick={() => setSel(e.id)}>
                           {nom(e.supplier)}
                         </Anchor>
                         <Text size="xs" c="dimmed">
@@ -195,7 +195,7 @@ function DetailEvaluation({
         </Anchor>
       </Group>
       <Group>
-        <Text fw={700} size="lg">
+        <Text className="texte-appuye" size="lg">
           {sp?.name ?? 'Évaluation'} {e.product ? `— ${e.product}` : ''}
         </Text>
       </Group>
@@ -249,7 +249,7 @@ function DetailEvaluation({
               />
             </div>
           </div>
-          <Text fw={600}>Chapitres applicables</Text>
+          <Text className="texte-titre">Chapitres applicables</Text>
           <Stack gap="xs">
             {CAS_CLAUSIER.map(([k, l]) => (
               <Checkbox
@@ -329,7 +329,7 @@ function DetailEvaluation({
         return (
           <Stack key={ch} gap="xs">
             <Group justify="space-between">
-              <Text fw={600}>{tous[0]!.libelleChapitre}</Text>
+              <Text className="texte-titre">{tous[0]!.libelleChapitre}</Text>
               <Text size="sm" c="dimmed">
                 {tous.filter((p) => st(p) === 'Conforme').length}/{tous.length} conformes
               </Text>
@@ -341,7 +341,7 @@ function DetailEvaluation({
               return (
                 <Stack key={p.id} gap="xs">
                   {sous && (
-                    <Text size="sm" fw={600} c="dimmed">
+                    <Text className="texte-titre" size="sm" c="dimmed">
                       {sous}
                     </Text>
                   )}

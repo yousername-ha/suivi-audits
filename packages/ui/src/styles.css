@@ -761,6 +761,21 @@ h3,
 .mantine-Title-root:is(h2, h3, h4) {
   font-weight: 600;
 }
+/* Graisses des textes posées par classe (02/12/2026) : elles remplacent la prop « fw » de Mantine, qui écrivait un style en
+   ligne. Le sélecteur :not(#_) leur donne le poids d'un identifiant, donc la priorité qu'avait ce style en ligne sur les
+   règles de classe, sans !important : rendu identique dans les styles « Sauge » et « Clair bleuté ». Le style « Verre » les
+   ramène à son échelle (verre-sobre.css). texte-moyen : 500 ; texte-fort : mot ou valeur en relief ; texte-titre : titre de
+   bloc, nom d'un élément ; texte-appuye : titre ou chiffre appuyé (700). */
+.texte-moyen:not(#_) {
+  font-weight: 500;
+}
+.texte-fort:not(#_),
+.texte-titre:not(#_) {
+  font-weight: 600;
+}
+.texte-appuye:not(#_) {
+  font-weight: 700;
+}
 ::selection {
   background: var(--mantine-color-suivi-1);
   color: var(--suivi-encre);

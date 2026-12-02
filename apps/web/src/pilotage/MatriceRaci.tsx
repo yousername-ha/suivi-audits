@@ -376,7 +376,7 @@ export function MatriceRaciFournisseur({
   const conflit = erreur instanceof ApiError && erreur.status === 412;
   return (
     <Stack gap="sm">
-      <Text fw={600} data-fiche-section="Matrice RACI">
+      <Text className="texte-titre" data-fiche-section="Matrice RACI">
         Matrice RACI
       </Text>
       <ErrorAlert error={erreur ?? lue.error} />

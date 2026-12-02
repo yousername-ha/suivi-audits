@@ -187,7 +187,7 @@ export function FicheProcessus({
           {champ('improvement', 'Amélioration du processus et du système de management (h)')}
         </RubriqueObjectifs>
         <RubriqueObjectifs titre="Rattachements">
-          <Text fw={600}>Indicateurs associés (c)</Text>
+          <Text className="texte-titre">Indicateurs associés (c)</Text>
           {indicateursLies.length ? (
             <Text size="sm">
               {indicateursLies.map((i) => `${texte(i.id)} ${texte(i.name)}`).join(' · ')} — rattachés par leurs
@@ -196,7 +196,7 @@ export function FicheProcessus({
           ) : (
             <Text size="sm">Aucun indicateur rattaché à ce processus.</Text>
           )}
-          <Text fw={600}>Objectifs rattachés</Text>
+          <Text className="texte-titre">Objectifs rattachés</Text>
           <Text size="sm">
             {siens.length ? siens.map((o) => `${texte(o.id)} ${texte(o.name)}`).join(' · ') : 'Aucun.'}
           </Text>
@@ -310,7 +310,7 @@ export function FicheObjectif({
         </RubriqueObjectifs>
         <RubriqueObjectifs titre="Processus et enjeux">
           <div>
-            <Text fw={600}>Processus associés</Text>
+            <Text className="texte-titre">Processus associés</Text>
             <Chip.Group multiple value={liens} onChange={setLiens}>
               <Group gap="xs">
                 {processus.map((p) => (
@@ -359,7 +359,7 @@ export function FicheObjectif({
         </RubriqueObjectifs>
         <RubriqueObjectifs titre="Indicateurs de l’objectif">
           <div>
-            <Text fw={600}>Indicateurs</Text>
+            <Text className="texte-titre">Indicateurs</Text>
             <Group gap="xs">
               {siens.map((i) => (
                 <Button key={texte(i.id)} size="xs" variant="default" onClick={() => onOpenIndicateur(texte(i.id))}>
@@ -593,7 +593,7 @@ export function FicheIndicateur({
         />
       </Group>
       <div>
-        <Text fw={600}>Processus concernés (en plus de ceux de l’objectif)</Text>
+        <Text className="texte-titre">Processus concernés (en plus de ceux de l’objectif)</Text>
         <Chip.Group multiple value={v.processes} onChange={(p) => maj('processes', p)}>
           <Group gap="xs">
             {processus.map((p) => (

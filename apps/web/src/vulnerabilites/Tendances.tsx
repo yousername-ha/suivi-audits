@@ -145,7 +145,7 @@ export function IndicateurTendance({ tendance }: { tendance: TendancesDto['tenda
   return (
     <section className="vt-indicateur" aria-label="Tendance de la période">
       <Group gap="xs">
-        <Text fw={600}>Tendance de la période :</Text>
+        <Text className="texte-fort">Tendance de la période :</Text>
         <StatusChip etat={TENDANCE_PUCE[tendance.sens]}>
           <span aria-hidden="true">{TENDANCE_FLECHE[tendance.sens]} </span>
           {TENDANCE_LIBELLES[tendance.sens]}

@@ -215,7 +215,7 @@ function ListeGroupes({ onOuvrir, onNouveau }: { onOuvrir: (id: string) => void;
               {groupes.data.map((g) => (
                 <Table.Tr key={g.id}>
                   <Table.Td>
-                    <Text size="sm" fw={600}>
+                    <Text className="texte-titre" size="sm">
                       {g.nom}
                     </Text>
                     {g.description && (

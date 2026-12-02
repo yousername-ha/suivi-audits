@@ -127,7 +127,7 @@ export function PlansSmsi({ vue, smsi }: { vue: VuePlans; smsi?: string }) {
       <Button variant="default" aria-label="Année précédente" onClick={() => setAnnee(annee - 1)}>
         ‹
       </Button>
-      <Text fw={700}>{annee}</Text>
+      <Text className="texte-appuye">{annee}</Text>
       <Button variant="default" aria-label="Année suivante" onClick={() => setAnnee(annee + 1)}>
         ›
       </Button>
@@ -138,7 +138,7 @@ export function PlansSmsi({ vue, smsi }: { vue: VuePlans; smsi?: string }) {
       <ErrorAlert error={q.error ?? erreur} />
       <Group justify="space-between" align="flex-end">
         <div>
-          {(vue === 'audit' || vue === 'exo') && <Text fw={500}>{entete.titre}</Text>}
+          {(vue === 'audit' || vue === 'exo') && <Text className="texte-moyen">{entete.titre}</Text>}
           <APropos>{entete.description}</APropos>
         </div>
         {(vue === 'calendrier' || vue === 'planning') && choixAnnee}
@@ -202,7 +202,7 @@ function Calendrier({ d, annee, onOuvrir }: { d: Donnees; annee: number; onOuvri
           ],
         ].map(([n, l]) => (
           <Card key={String(l)} withBorder padding="xs">
-            <Text fw={700} size="lg">
+            <Text className="texte-appuye" size="lg">
               {n}
             </Text>
             <Text size="xs" c="dimmed">
@@ -228,7 +228,7 @@ function Calendrier({ d, annee, onOuvrir }: { d: Donnees; annee: number; onOuvri
               return (
                 <Table.Tr key={type}>
                   <Table.Td>
-                    <Text fw={600} size="sm">
+                    <Text className="texte-titre" size="sm">
                       {PLANS[type].plan}
                     </Text>
                     <Text size="xs" c="dimmed">
@@ -262,7 +262,7 @@ function Calendrier({ d, annee, onOuvrir }: { d: Donnees; annee: number; onOuvri
             {actives.length > 0 && (
               <Table.Tr>
                 <Table.Td>
-                  <Text fw={600} size="sm">
+                  <Text className="texte-titre" size="sm">
                     Tâches récurrentes
                   </Text>
                   <Text size="xs" c="dimmed">
@@ -341,7 +341,7 @@ function Liste({
     <Stack>
       <Group>
         <Card withBorder padding="xs">
-          <Text fw={700} size="lg">
+          <Text className="texte-appuye" size="lg">
             {s.realises}/{s.total}
           </Text>
           <Text size="xs" c="dimmed">
@@ -349,7 +349,7 @@ function Liste({
           </Text>
         </Card>
         <Card withBorder padding="xs">
-          <Text fw={700} size="lg">
+          <Text className="texte-appuye" size="lg">
             {s.enRetard}
           </Text>
           <Text size="xs" c="dimmed">
@@ -357,7 +357,7 @@ function Liste({
           </Text>
         </Card>
         <Card withBorder padding="xs">
-          <Text fw={700} size="lg">
+          <Text className="texte-appuye" size="lg">
             {liste.length}
           </Text>
           <Text size="xs" c="dimmed">

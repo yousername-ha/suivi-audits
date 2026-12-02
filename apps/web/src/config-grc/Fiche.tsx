@@ -202,7 +202,7 @@ function FicheChargee({ item, onClose }: { item: ElementDetail; onClose: () => v
       <Stack>
         <Group justify="space-between" align="start">
           <div>
-            <Text fw={700} size="lg">
+            <Text className="texte-appuye" size="lg">
               {item.name || item.key}
             </Text>
             <Text size="sm" c="dimmed">
@@ -520,7 +520,7 @@ function Versions({ item }: { item: ElementDetail }) {
       </div>
       {comparaison !== null && diff.data && (
         <Card withBorder>
-          <Text fw={600}>
+          <Text className="texte-titre">
             Version {comparaison - 1} → version {comparaison}
           </Text>
           <DiffEchelle diff={diff.data.diff} />

@@ -434,7 +434,7 @@ function SaisieRetex({ incident, modifiable, agir }: { incident: Incident; modif
                     <TypeRetex type={p.type} />
                   </Table.Td>
                   <Table.Td>
-                    <Text size="sm" fw={500}>
+                    <Text className="texte-moyen" size="sm">
                       {p.titre}
                     </Text>
                     {p.description && (
@@ -627,7 +627,7 @@ function Contributeurs({ i, c, modifiable, agir }: { i: Incident; c: CollecteRet
                 const p = parAuteur(x.id);
                 return (
                   <Table.Tr key={x.id}>
-                    <Table.Td fw={500}>{x.nom}</Table.Td>
+                    <Table.Td className="texte-moyen">{x.nom}</Table.Td>
                     <Table.Td>{x.pole || '–'}</Table.Td>
                     <Table.Td>
                       {dateCourte(x.inviteLe)}

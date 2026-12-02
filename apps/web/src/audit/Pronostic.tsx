@@ -73,7 +73,7 @@ export function Pronostic() {
     <Stack>
       <Group justify="space-between" align="flex-end">
         <div>
-          <Text fw={600}>Carte du prochain audit</Text>
+          <Text className="texte-titre">Carte du prochain audit</Text>
           <Text size="sm" c="dimmed">
             {lentille === 'prono'
               ? `Probabilité que chaque mesure soit examinée par l’auditeur AFNOR en ${N}, d’après la couverture ${P} et les écarts encore ouverts. Sélectionnez une case pour le détail.`
@@ -125,7 +125,7 @@ export function Pronostic() {
         {lignes.map((l) => (
           <div key={l.cle} className="audit-ligne">
             <div className="audit-ligne-titre">
-              <Text size="sm" fw={600}>
+              <Text className="texte-titre" size="sm">
                 {l.libelle}
               </Text>
               <Text size="xs" c="dimmed">
@@ -166,7 +166,7 @@ export function Pronostic() {
       </Stack>
       <Group justify="space-between" align="flex-end">
         <div>
-          <Text fw={600}>Mesures à préparer</Text>
+          <Text className="texte-titre">Mesures à préparer</Text>
           <Text size="sm" c="dimmed">
             Classées par probabilité puis par poids des motifs. Indiquez l’avancement des preuves au fil de la
             préparation.
@@ -260,7 +260,7 @@ function MesureAPreparer({
         <Stack gap={0}>
           <Group gap="xs">
             <span className={`audit-niveau audit-niv-${a.level}`}>{LV[a.level].l}</span>
-            <Anchor component="button" type="button" fw={600} onClick={onOuvrir}>
+            <Anchor className="texte-fort" component="button" type="button" onClick={onOuvrir}>
               {itemCode(it)}
             </Anchor>
             <Text size="sm">{it.title}</Text>
@@ -311,7 +311,7 @@ function FicheExigence({
       </ul>
       <Preparation it={it} modifiable={modifiable} />
       <div>
-        <Text fw={600} size="sm">
+        <Text className="texte-titre" size="sm">
           Écarts liés ({a.findings.length})
         </Text>
         {!a.findings.length && <Text size="sm">Aucun écart lié.</Text>}
@@ -332,7 +332,7 @@ function FicheExigence({
       {guide && (
         <>
           <div>
-            <Text fw={600} size="sm">
+            <Text className="texte-titre" size="sm">
               Preuves types
             </Text>
             <ul className="audit-motifs">
@@ -342,7 +342,7 @@ function FicheExigence({
             </ul>
           </div>
           <div>
-            <Text fw={600} size="sm">
+            <Text className="texte-titre" size="sm">
               Questions probables de l’auditeur
             </Text>
             <ul className="audit-motifs">

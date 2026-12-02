@@ -141,7 +141,7 @@ export function Anneau({
             <Text size="sm" component="span">
               {p.libelle}
             </Text>
-            <Text size="sm" fw={600} component="span">
+            <Text className="texte-fort" size="sm" component="span">
               {p.texte ?? p.valeur}
             </Text>
             <Text size="sm" c="dimmed" component="span">
@@ -176,7 +176,7 @@ export function Chiffres({ items }: { items: { valeur: string | number; libelle:
     <Group>
       {items.map((i) => (
         <Card key={i.libelle} withBorder padding="sm">
-          <Text fw={700} size="lg">
+          <Text className="texte-appuye" size="lg">
             {i.valeur}
           </Text>
           <Text size="xs" c="dimmed">

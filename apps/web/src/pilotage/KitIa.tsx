@@ -57,7 +57,7 @@ export function KitIa() {
   const d = dernier.data;
   return (
     <Stack gap="xs" data-testid="kit-ia">
-      <Text fw={600}>Kit d’intégration IA</Text>
+      <Text className="texte-titre">Kit d’intégration IA</Text>
       <ErrorAlert error={dernier.error} />
       {d?.importe ? (
         <Text size="sm">
@@ -235,7 +235,7 @@ function Veille({ dernier, onClose }: { dernier: Dernier; onClose: () => void })
           {a.actions?.length ?? 0} action(s) suggérée(s), {a.scenarios?.length ?? 0} scénario(s) de risque,{' '}
           {a.questionnaire?.length ?? 0} question(s) de qualification, conservés avec le kit.
         </Text>
-        <Text fw={600}>Deltas HDS 2.1 préparatoires</Text>
+        <Text className="texte-titre">Deltas HDS 2.1 préparatoires</Text>
         <DataTable label="Deltas HDS 2.1">
           <Table>
             <Table.Thead>
@@ -267,7 +267,7 @@ function Veille({ dernier, onClose }: { dernier: Dernier; onClose: () => void })
             </Table.Tbody>
           </Table>
         </DataTable>
-        <Text fw={600}>Sources citées</Text>
+        <Text className="texte-titre">Sources citées</Text>
         <List size="sm">
           {(a.sources ?? []).map((s) => (
             <List.Item key={s.url}>

@@ -410,7 +410,7 @@ function FicheFournisseur({
   );
   const certificats = (
     <>
-      <Text fw={600}>Certificats</Text>
+      <Text className="texte-titre">Certificats</Text>
       {!certs.length && (
         <Text size="sm">
           {fournisseur.hds === 'Oui' || fournisseur.critical === 'Oui'
@@ -472,7 +472,7 @@ function FicheFournisseur({
   );
   const controlesFiche = (
     <>
-      <Text fw={600}>Contrôles à effectuer</Text>
+      <Text className="texte-titre">Contrôles à effectuer</Text>
       {!controles.length && <Text size="sm">Aucun contrôle.</Text>}
       {controles.map((c, i) => (
         <Group key={c.id ?? i} align="flex-end" wrap="wrap">
@@ -631,7 +631,7 @@ function CriteresDuFournisseur({ fournisseur }: { fournisseur: Fournisseur }) {
   };
   return (
     <Stack gap="xs">
-      <Text fw={600}>Critères d’évaluation rattachés</Text>
+      <Text className="texte-titre">Critères d’évaluation rattachés</Text>
       <ErrorAlert error={erreur ?? liste.error} />
       {!rattaches.length ? (
         <Text size="sm">
@@ -780,7 +780,7 @@ function EvaluationForm({ fournisseur, onDone }: { fournisseur: Fournisseur; onD
       </Group>
       {groupes.map((g) => (
         <Stack key={g.titre} gap="xs">
-          {avecRattaches && <Text fw={600}>{g.titre}</Text>}
+          {avecRattaches && <Text className="texte-titre">{g.titre}</Text>}
           {g.liste.map((k) => {
             const c = choix[k.id];
             return (
@@ -851,7 +851,7 @@ function HistoriqueEvaluations({ fournisseur }: { fournisseur: Fournisseur }) {
       {(q.data ?? []).map((e, i) => (
         <Stack key={e.id} gap="xs">
           <Group>
-            <Text fw={600}>
+            <Text className="texte-titre">
               Évaluation du {e.evaluatedAt} · {e.evaluator}
             </Text>
             {i === 0 && <StatusChip etat="succes">Courante</StatusChip>}

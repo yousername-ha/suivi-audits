@@ -231,7 +231,7 @@ export function MachinesTable({
                 </Table.Td>
               )}
               <Table.Td>
-                <Text size="sm" fw={600}>
+                <Text className="texte-fort" size="sm">
                   {m.rang.position} / {m.rang.total}
                 </Text>
                 <Text size="xs" c="dimmed">
@@ -241,7 +241,7 @@ export function MachinesTable({
               <Table.Td>
                 {m.marques ? (
                   <span className="parc-liste-marques">
-                    <Text size="sm" fw={600} span>
+                    <Text className="texte-fort" size="sm" span>
                       {libellePrioriteMachine(m.marques.priorite)}
                     </Text>
                     <MarquesMachine marques={m.marques} texte />
@@ -363,7 +363,7 @@ export function DepotsTenableTable({
           {depots.map((d) => (
             <Table.Tr key={d.id}>
               <Table.Td>
-                <Text size="sm" fw={600} className="veille-texte">
+                <Text size="sm" className="texte-titre veille-texte">
                   {d.nom}
                 </Text>
                 <Text size="xs" c="dimmed">

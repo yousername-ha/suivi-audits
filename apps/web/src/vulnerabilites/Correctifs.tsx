@@ -115,7 +115,7 @@ export function CorrectifsTable({ groupes, onOuvrir }: { groupes: CorrectifDto[]
                 </Anchor>
               </Table.Td>
               <Table.Td>
-                <Text size="sm" fw={600}>
+                <Text className="texte-fort" size="sm">
                   {g.failles} faille{g.failles > 1 ? 's' : ''}
                 </Text>
                 <Text size="xs" c="dimmed">

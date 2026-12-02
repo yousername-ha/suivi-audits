@@ -136,6 +136,26 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
   4,5:1 au moins. Feuille `packages/ui/src/verre-clair.css`, limitée à
   `html[data-style='verre'][data-mantine-color-scheme='light']` et chargée en dernier, et jetons clairs de `verre.css` et
   `verre-nuit.css`. Mode sombre, styles « Sauge » et « Clair bleuté » inchangés. (session « Projet audit_suivi Coeur »)
+- **Typographie sobre du style « Verre » étendue au mode sombre** (refonte Verre, demande du RSSI du 02/12/2026 : « de la
+  clarté, une plateforme épurée et professionnelle, de la qualité plutôt que de la quantité ») : la même échelle vaut
+  désormais dans les deux modes, avec ou sans l'essai « Nuit technique » (texte, libellés, commandes, puces et menu en
+  500 ; titres, en-têtes, surtitres, nom de chaque ligne et élément actif en 600 ; 700 pour les seuls grands chiffres ;
+  surtitres peu espacés, en-têtes de colonnes sans capitales) ; le sombre garde ses couleurs, son verre, la dalle
+  acrylique et ses lueurs. Les graisses intermédiaires des feuilles communes (400, 450, 520 à 680, 750, 800) sont ramenées
+  à l'échelle ; les petits textes des vues denses (processus, DDA, filtres des indicateurs, objectifs, SWOT, parties
+  intéressées) passent à 13 px, colonnes des barres du DDA élargies ; contrastes AA en sombre (pastille des rappels,
+  astérisque des champs requis, initiales et puces des fournisseurs). Les 261 props Mantine `fw` de l'interface deviennent
+  des classes de la charte (`texte-moyen`, `texte-fort`, `texte-titre`, `texte-appuye`) de même graisse hors du style
+  « Verre », ramenées à 500 ou 600 sous ce style (nom de l'utilisateur, libellés des tuiles, codes et liens en 500).
+  Nouvelle feuille `packages/ui/src/verre-sobre.css` (typographie, deux modes) ; `verre-clair.css` ne garde que les
+  couleurs du mode clair. Moins de texte et moins de vide (décision du RSSI du 02/12/2026, « couper franchement ») : sous
+  le style « Verre », les blocs « À propos de cette page » et les explications des écrans revus deviennent une aide « ? »
+  nommée, dont le texte s'ouvre au clic dans une bulle (Vulnérabilités, suivi de l'assistant, objectifs et indicateurs,
+  délais de l'amélioration continue) ; l'état d'un connecteur (Tenable, imports Nessus, AlgoLightHouse) tient sur une
+  ligne, « Tenable · synchronisé le … », détail et lien de configuration au clic ; pied des fenêtres opaque (le titre qui
+  défilait dessous ne se lit plus à travers), alertes du mode sombre sans aplat saturé, champ de recherche de la
+  cartographie non tronqué. Aucune information ni action retirée. Styles « Sauge » et « Clair bleuté » inchangés.
+  (session « Projet audit_suivi Coeur »)
 - **PESTEL des enjeux externes allégé et aligné sur le SWOT compact dans le style « Verre »** (décisions du RSSI du
   29/11/2026 : écrans moins chargés ; les styles « Sauge » et « Clair bleuté » gardent leur disposition). Même grille et
   mêmes marges que le SWOT par processus (colonne de droite un peu plus large), et la page tient dans la hauteur de

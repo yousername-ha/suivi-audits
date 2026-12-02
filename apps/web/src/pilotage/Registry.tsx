@@ -450,14 +450,14 @@ export function BusinessRegistry({
       closeButtonProps={{ 'aria-label': 'Fermer l’historique' }}
     >
       <Stack>
-        <Text fw={600}>{history?.name}</Text>
+        <Text className="texte-titre">{history?.name}</Text>
         <ErrorAlert error={decisions.error} />
         {decisions.data?.pages
           .flatMap((p) => p.items)
           .map((h) => (
             <Card key={h.id} withBorder>
               <Stack gap="xs">
-                <Text fw={600}>
+                <Text className="texte-titre">
                   {OPERATION_LABELS[h.operation]} · {stateLabel(h.result)}
                 </Text>
                 <Text size="sm">
@@ -660,7 +660,7 @@ export function BusinessRegistry({
               {rows.map((o) => (
                 <Table.Tr key={o.id} {...ficheCliquable(() => onOpen(o), `Afficher ${o.name}`)}>
                   <Table.Td>
-                    <Text fw={600}>
+                    <Text className="texte-titre">
                       <Surligne texte={o.name} recherche={terme} />
                     </Text>
                     <Text size="xs" c="dimmed" lineClamp={1}>
@@ -704,7 +704,7 @@ export function BusinessRegistry({
           {rows.map((o) => (
             <Card key={o.id} withBorder {...ficheCliquable(() => onOpen(o), `Afficher ${o.name}`)}>
               <Stack gap="xs">
-                <Text fw={600}>
+                <Text className="texte-titre">
                   <Surligne texte={o.name} recherche={terme} />
                 </Text>
                 <Text size="sm">

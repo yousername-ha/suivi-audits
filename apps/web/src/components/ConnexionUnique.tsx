@@ -183,7 +183,7 @@ function CarteFournisseur({
       <Stack gap="xs">
         <Group justify="space-between">
           <Group gap="xs">
-            <Text fw={600}>{f.libelle}</Text>
+            <Text className="texte-titre">{f.libelle}</Text>
             <Badge variant="outline">{LIBELLES_SSO_TYPES[f.type]}</Badge>
           </Group>
           <Group gap="xs">

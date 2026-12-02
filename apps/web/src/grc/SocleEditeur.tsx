@@ -27,7 +27,7 @@ export function SocleEditeur({
   const maj = (i: number, patch: Partial<Ligne>) => onChange(lignes.map((l, k) => (k === i ? { ...l, ...patch } : l)));
   return (
     <Stack>
-      <Text fw={600}>Socle de sécurité (atelier 1)</Text>
+      <Text className="texte-titre">Socle de sécurité (atelier 1)</Text>
       <Text size="sm">Référentiels appliqués et écarts constatés. Ces lignes ne mesurent aucune conformité.</Text>
       {lignes.map((l, i) => (
         <fieldset key={i} disabled={readonly} className="grc-fieldset">

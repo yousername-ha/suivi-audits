@@ -115,7 +115,7 @@ export function SynthesePartiesBandeau({ smsi }: { smsi: string }) {
         [s.nonRevues, 'non revues depuis un an'],
       ].map(([n, l]) => (
         <div key={String(l)}>
-          <Text fw={700} size="xl">
+          <Text className="texte-appuye" size="xl">
             {n}
           </Text>
           <Text size="sm">{l}</Text>

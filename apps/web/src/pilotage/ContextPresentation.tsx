@@ -155,7 +155,7 @@ export function LiensEnLecture({
   return (
     <Stack>
       <ErrorAlert error={links.error} />
-      <Text fw={600}>Références de la fiche</Text>
+      <Text className="texte-titre">Références de la fiche</Text>
       {refs.length ? (
         <ul className="contexte-references">
           {refs.map((ref) => (
@@ -167,7 +167,7 @@ export function LiensEnLecture({
           Aucune référence renseignée.
         </Text>
       )}
-      <Text fw={600}>Relations et justificatifs</Text>
+      <Text className="texte-titre">Relations et justificatifs</Text>
       {links.isPending ? (
         <Text role="status">Chargement des relations…</Text>
       ) : links.data?.length ? (

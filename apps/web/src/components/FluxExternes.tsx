@@ -144,7 +144,7 @@ export function TableauFlux({
             return (
               <Table.Tr key={f.id}>
                 <Table.Td data-label="Module">
-                  <Text size="sm" fw={600}>
+                  <Text className="texte-titre" size="sm">
                     {f.libelle}
                   </Text>
                   <Text size="xs" c="dimmed">

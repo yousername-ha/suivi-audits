@@ -3,11 +3,14 @@
    visible seulement de qui peut administrer les intégrations (décision du RSSI du 19/11/2026, lot F1). Lot F1 : fréquence
    de la synchronisation automatique et prochaine synchronisation prévue, en lecture. Aucun réglage, aucune clé, aucun bouton de test ni de synchronisation :
    tout cela vit dans la carte. Composants sans état (droit passé par l'appelant), réutilisables par un futur outil.
-   Lot N1 : nature « import » (Nessus, import de fichier) : « Dernier import : date, N machines », sans fréquence. */
+   Lot N1 : nature « import » (Nessus, import de fichier) : « Dernier import : date, N machines », sans fréquence.
+   Style « Verre » (décision du RSSI du 02/12/2026, « couper franchement ») : une ligne par connecteur (pastille, nom, date
+   de la dernière synchronisation), le détail et le lien de configuration s'ouvrent au clic (repli .etat-connecteur). */
 import { Anchor, Group, Stack, Text } from '@mantine/core';
 import { StatusChip, type Etat } from '@suivi/ui';
 import { Link } from 'react-router';
 import { fmtDate } from '../components/common';
+import { useStyleVerre } from '../session';
 import {
   dateDerniereSynchronisation,
   erreurSynchronisation,
@@ -54,6 +57,7 @@ export function EtatIntegration<C extends ConnecteurLu>({
   apresDate?: (c: C) => string | null | undefined;
 }) {
   const imp = nature === 'import';
+  const verre = useStyleVerre();
   return (
     <Stack gap="xs" component="section" aria-label={`État de l’intégration ${type}`}>
       {connecteurs.length === 0 ? (
@@ -68,11 +72,69 @@ export function EtatIntegration<C extends ConnecteurLu>({
           const erreur = erreurSynchronisation(c);
           const complement = detail?.(c);
           const suite = apresDate?.(c);
+          if (verre)
+            return (
+              <details key={c.integrationId} className="etat-connecteur">
+                <summary>
+                  <StatusChip etat={q.etat}>{q.libelle}</StatusChip>
+                  <span className="etat-connecteur__nom texte-titre">{c.nom}</span>
+                  <span>
+                    {imp ? 'importé ' : 'synchronisé '}
+                    {date ? (
+                      <>
+                        le <span className="horodatage">{fmtDate(date)}</span>
+                      </>
+                    ) : (
+                      'pas encore'
+                    )}
+                  </span>
+                </summary>
+                <div className="etat-connecteur__detail">
+                  <Text size="sm">
+                    {imp ? 'Dernier import' : 'Dernière synchronisation'} :{' '}
+                    {date ? (
+                      <span className="horodatage">{fmtDate(date)}</span>
+                    ) : imp ? (
+                      'aucun pour le moment'
+                    ) : (
+                      'aucune pour le moment'
+                    )}
+                    {date && suite ? `, ${suite}` : ''}
+                    {!imp && c.derniereCompleteLe && c.derniereCompleteLe !== date && (
+                      <>
+                        {' '}
+                        · dernière complète : <span className="horodatage">{fmtDate(c.derniereCompleteLe)}</span>
+                      </>
+                    )}
+                  </Text>
+                  {c.frequenceHeures !== undefined && (
+                    <Text size="sm">
+                      {texteFrequence(c.frequenceHeures)} · {texteProchaine(c.prochaineSynchronisation ?? null)}
+                      {c.prochaineSynchronisation && (
+                        <span className="horodatage">{fmtDate(c.prochaineSynchronisation)}</span>
+                      )}
+                    </Text>
+                  )}
+                  {erreur && (
+                    <Text size="sm" role="status">
+                      <strong>{imp ? 'Erreur du dernier import :' : 'Erreur de la dernière synchronisation :'}</strong>{' '}
+                      {erreur}
+                    </Text>
+                  )}
+                  {complement && (
+                    <Text size="sm" role="status">
+                      {complement}
+                    </Text>
+                  )}
+                  <LienConfigurerIntegration visible={peutConfigurer} />
+                </div>
+              </details>
+            );
           return (
             <Group key={c.integrationId} gap="sm" wrap="nowrap" align="flex-start">
               <StatusChip etat={q.etat}>{q.libelle}</StatusChip>
               <Stack gap="2xs">
-                <Text size="sm" fw={600}>
+                <Text className="texte-titre" size="sm">
                   {c.nom}
                 </Text>
                 <Text size="xs" c="dimmed">
@@ -116,7 +178,7 @@ export function EtatIntegration<C extends ConnecteurLu>({
           );
         })
       )}
-      {peutConfigurer && (
+      {peutConfigurer && (!verre || connecteurs.length === 0) && (
         <div>
           <LienConfigurerIntegration visible />
         </div>

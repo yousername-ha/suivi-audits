@@ -230,7 +230,7 @@ function Contribution({ id }: { id: string }) {
                       <TypeRetex type={p.type} />
                     </Table.Td>
                     <Table.Td>
-                      <Text size="sm" fw={500}>
+                      <Text className="texte-moyen" size="sm">
                         {p.titre}
                       </Text>
                       {p.description && (

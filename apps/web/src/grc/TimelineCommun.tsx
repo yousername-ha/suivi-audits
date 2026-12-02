@@ -718,7 +718,7 @@ export function ListeHors({
   if (!objets.length) return null;
   return (
     <Stack gap="xs" className="timeline-hors">
-      <Text size="sm" fw={600}>
+      <Text className="texte-titre" size="sm">
         {titre}
       </Text>
       {message && (

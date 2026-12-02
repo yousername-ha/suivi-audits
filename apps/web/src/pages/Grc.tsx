@@ -72,7 +72,7 @@ export function Registry({
         .map((o) => (
           <Card withBorder key={o.id} {...ficheCliquable(() => onOpen(o), `Afficher ${o.name}`)}>
             <Stack>
-              <Text fw={600}>{o.name}</Text>
+              <Text className="texte-titre">{o.name}</Text>
               <Text size="sm">
                 Version {o.version} · {o.updatedBy}
               </Text>

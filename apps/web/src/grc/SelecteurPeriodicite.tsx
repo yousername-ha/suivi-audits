@@ -73,7 +73,7 @@ export function SelecteurPeriodicite({
           </>
         )}
       </Group>
-      <Text size="sm" fw={600}>
+      <Text className="texte-titre" size="sm">
         Prochaines échéances
       </Text>
       {apercu.length ? (

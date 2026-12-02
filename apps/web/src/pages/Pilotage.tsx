@@ -12,7 +12,7 @@ import {
   TextInput,
   Textarea,
 } from '@mantine/core';
-import { Page, PageHeader } from '@suivi/ui';
+import { APropos, Page, PageHeader } from '@suivi/ui';
 import {
   GRC_MODULES,
   type BusinessPolicy,
@@ -29,7 +29,7 @@ import { Link, useParams, useNavigate, useSearchParams } from 'react-router';
 import { api, get } from '../api';
 import { ErrorAlert } from '../components/common';
 import { ObjectifsPerimetre } from '../pilotage/ObjectifsPerimetre';
-import { useCan, useMe } from '../session';
+import { useCan, useMe, useStyleVerre } from '../session';
 import { Icone } from '../pilotage/swot-icones';
 import { PILOTAGE_LABELS } from '../pilotage-navigation';
 import { Overview } from '../grc/Overview';
@@ -397,7 +397,7 @@ export function PilotagePage() {
               <>
                 <Card withBorder>
                   <Stack>
-                    <Text fw={600}>Vos travaux de pilotage</Text>
+                    <Text className="texte-titre">Vos travaux de pilotage</Text>
                     <Text>
                       Commencez par vos référentiels et votre contexte, ou reprenez les actions et contrôles en cours.
                       Les parcours guidés (ISO 27001 / HDS, ou par démarche qualité, sécurité ou intégrée) vous
@@ -525,7 +525,7 @@ export function PilotagePage() {
                 {can('pilotage', 'administrer') && smsi !== '00000000-0000-4000-8000-000000000001' && (
                   <Card withBorder>
                     <Stack>
-                      <Text fw={600}>Accès au périmètre existant</Text>
+                      <Text className="texte-titre">Accès au périmètre existant</Text>
                       <Members smsi={smsi} />
                     </Stack>
                   </Card>
@@ -604,6 +604,8 @@ function TableauPilotage() {
   );
 }
 function ImprovementIndicators({ smsi }: { smsi: string }) {
+  // Style « Verre » (décision du RSSI du 02/12/2026) : la note sur les délais devient l'aide « ? » de la tuile du délai.
+  const verre = useStyleVerre();
   const q = useQuery({
     queryKey: ['grc', smsi, 'improvement-indicators'],
     queryFn: () =>
@@ -626,26 +628,33 @@ function ImprovementIndicators({ smsi }: { smsi: string }) {
         <>
           <div className="grc-dashboard-grid">
             <Card withBorder>
-              <Text fw={600}>Actions</Text>
+              <Text className="texte-fort">Actions</Text>
               <Text>
                 {q.data.tasks.total - q.data.tasks.closed} ouvertes · {q.data.tasks.closed} closes ·{' '}
                 {q.data.tasks.overdue} en retard
               </Text>
             </Card>
             <Card withBorder>
-              <Text fw={600}>Constats</Text>
+              <Text className="texte-fort">Constats</Text>
               <Text>
                 {q.data.findings} au total · {q.data.closed} clos
               </Text>
             </Card>
             <Card withBorder>
-              <Text fw={600}>Efficacité vérifiée</Text>
+              <Text className="texte-fort">Efficacité vérifiée</Text>
               <Text>
                 {q.data.effective} résultats positifs sur {q.data.verified} vérifications renseignées
               </Text>
             </Card>
             <Card withBorder>
-              <Text fw={600}>Délai moyen de traitement</Text>
+              {verre ? (
+                <Group gap="xs" wrap="nowrap" justify="space-between">
+                  <Text className="texte-fort">Délai moyen de traitement</Text>
+                  <APropos label="Précisions sur les délais">{q.data.note}</APropos>
+                </Group>
+              ) : (
+                <Text className="texte-fort">Délai moyen de traitement</Text>
+              )}
               <Text>
                 {q.data.meanDays === null
                   ? 'Dates insuffisantes'
@@ -658,7 +667,7 @@ function ImprovementIndicators({ smsi }: { smsi: string }) {
               Cause récurrente : {c.cause} · {c.count} constats
             </Text>
           ))}
-          <Text size="sm">{q.data.note}</Text>
+          {!verre && <Text size="sm">{q.data.note}</Text>}
         </>
       )}
     </Stack>
@@ -767,7 +776,7 @@ function Reminders({ smsi, onOpen }: { smsi: string; onOpen: (o: GrcObject) => v
       <ErrorAlert error={error ?? q.error} />
       {alertes.map((n) => (
         <Card key={n.id} withBorder>
-          <Text fw={600}>{n.title}</Text>
+          <Text className="texte-titre">{n.title}</Text>
           <Text>{n.message}</Text>
           <Group>
             <Button variant="light" component={Link} to={n.lien!}>
@@ -795,7 +804,7 @@ function Reminders({ smsi, onOpen }: { smsi: string; onOpen: (o: GrcObject) => v
         ?.filter((n) => n.smsiId === smsi)
         .map((n) => (
           <Card key={n.id} withBorder>
-            <Text fw={600}>{n.title}</Text>
+            <Text className="texte-titre">{n.title}</Text>
             <Text>{n.message}</Text>
             {n.kind === 'assistant_question' && (
               <ReponseQuestion id={n.id} reponse={n.reponse ?? null} onError={setError} />

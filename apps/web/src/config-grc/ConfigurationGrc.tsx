@@ -508,7 +508,7 @@ function Modeles({ onOpen }: { onOpen: (kind: CfgKind, id: string) => void }) {
       {q.data?.map((m) => (
         <Card withBorder key={m.id} component="section" aria-label={m.label}>
           <Stack>
-            <Text fw={600}>{m.label}</Text>
+            <Text className="texte-titre">{m.label}</Text>
             <Text size="sm">{m.description}</Text>
             {m.source ? (
               <Text size="sm">

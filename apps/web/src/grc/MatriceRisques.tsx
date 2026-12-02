@@ -118,7 +118,7 @@ export function MatriceRisques({
         </Table>
       </div>
       <Group justify="space-between">
-        <Text fw={600} role="status">
+        <Text className="texte-titre" role="status">
           {sel ? `Risques sélectionnés · ${choisis.length}` : `Risques de la matrice · ${choisis.length}`}
         </Text>
         {sel && (

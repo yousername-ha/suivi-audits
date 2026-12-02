@@ -72,7 +72,7 @@ export function Journey({
       <ErrorAlert error={journeys.error ?? data.error} />
       {data.data && (
         <>
-          <Text fw={600}>{data.data.object.name}</Text>
+          <Text className="texte-titre">{data.data.object.name}</Text>
           <Text>
             {completed} étapes de travaux validées sur {data.data.steps.length} · {data.data.note}
           </Text>
@@ -86,7 +86,7 @@ export function Journey({
             <Card key={step.id} withBorder>
               <Stack gap="xs">
                 <Group justify="space-between">
-                  <Text fw={600}>
+                  <Text className="texte-titre">
                     {index + 1}. {step.label}
                   </Text>
                   <Text>{step.state === 'completed' ? 'Travaux validés' : 'À réaliser'}</Text>

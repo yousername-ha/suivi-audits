@@ -61,7 +61,7 @@ function Contribuer({ smsi, object, policy }: { smsi: string; object: GrcObject;
   };
   return (
     <Stack gap="xs" role="group" aria-label="Contribuer à l’avancement">
-      <Text fw={600}>Contribuer à l’avancement</Text>
+      <Text className="texte-titre">Contribuer à l’avancement</Text>
       <Text size="sm">
         Vous renseignez l’avancement de cette action ; sa définition (titre, échéance, responsable…) reste inchangée.
       </Text>
@@ -118,7 +118,7 @@ export function PanneauElement({
       {acces.peut.gerer && peutEtreDeplace(object) && <DeplacerElement smsi={smsi} object={object} />}
       {acces.peut.gerer && (
         <Stack gap="xs">
-          <Text fw={600}>Droits sur cet élément</Text>
+          <Text className="texte-titre">Droits sur cet élément</Text>
           <Droits type="objet" id={object.id} peutAttribuer={acces.peutAttribuer} />
         </Stack>
       )}

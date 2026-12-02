@@ -111,7 +111,7 @@ export function CouvertureCycle() {
     <Stack>
       <Group justify="space-between" align="flex-end">
         <div>
-          <Text fw={600}>Couverture sur le cycle</Text>
+          <Text className="texte-titre">Couverture sur le cycle</Text>
           <Text size="sm" c="dimmed">
             Ce qui a été audité chaque année, par l’AFNOR et en interne. Sélectionnez une pastille pour la faire passer
             de vide à prévue puis auditée.
@@ -169,7 +169,7 @@ export function CouvertureCycle() {
               {groupes.flatMap(({ g, items }) => [
                 <Table.Tr key={g.id}>
                   <Table.Td colSpan={3 + d.years.length * 2}>
-                    <Text fw={600} size="sm">
+                    <Text className="texte-titre" size="sm">
                       {g.ref === 'A' ? `A.${g.num} ${g.title}` : g.ref === 'HDS' ? g.title : `${g.num}. ${g.title}`} (
                       {items.length})
                     </Text>

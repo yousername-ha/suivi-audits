@@ -20,6 +20,7 @@ import { DataTable, NeonAnneau } from '@suivi/ui';
 import { get } from '../api';
 import { BoiteOutils } from '../components/BarreOutils';
 import { ErrorAlert } from '../components/common';
+import { Explication } from '../components/Explication';
 import { ficheCliquable } from '../fiche-cliquable';
 import { notifications } from '@mantine/notifications';
 import { useCan } from '../session';
@@ -370,10 +371,10 @@ export function ObjectifsProcessus({ smsi, vue = 'processus' }: { smsi: string; 
   return (
     <Stack className="objectifs-module">
       <Group justify="space-between" className="objectifs-commandes">
-        <Text size="sm">
+        <Explication libelle="À propos des objectifs et indicateurs" size="sm">
           Processus, objectifs de sécurité et indicateurs associés. Les indicateurs marqués « calculé » sont alimentés
           par les autres modules ; aucune valeur n’est estimée.
-        </Text>
+        </Explication>
         {modifiable && (
           <Group>
             <Button variant="default" onClick={() => ajouter('processes')}>
@@ -559,8 +560,7 @@ export function ObjectifsProcessus({ smsi, vue = 'processus' }: { smsi: string; 
                               <Anchor
                                 component="button"
                                 type="button"
-                                fw={700}
-                                className="objectifs-boite-titre"
+                                className="texte-appuye objectifs-boite-titre"
                                 aria-label={`Ouvrir le processus ${id}`}
                                 onClick={() => setOuvert({ type: 'processus', id })}
                               >
@@ -577,10 +577,10 @@ export function ObjectifsProcessus({ smsi, vue = 'processus' }: { smsi: string; 
                               {tous.map((i) => (
                                 <li key={i.id} data-etat={i.etat}>
                                   <Anchor
+                                    className="texte-fort"
                                     component="button"
                                     type="button"
                                     size="sm"
-                                    fw={600}
                                     aria-label={`Ouvrir l’indicateur ${i.id}`}
                                     onClick={() => ouvrirIndicateur(i.id)}
                                   >
@@ -629,7 +629,7 @@ export function ObjectifsProcessus({ smsi, vue = 'processus' }: { smsi: string; 
               <Stack>
                 {parProcessus?.familles.map((f) => (
                   <Stack key={f.famille} gap="xs">
-                    <Text fw={600} className="objectifs-famille">
+                    <Text className="texte-titre objectifs-famille">
                       {f.famille === 'Autres' ? 'Processus non classés' : `Processus de ${f.famille.toLowerCase()}`}
                     </Text>
                     {f.avecObjectif.map((p) => (
@@ -645,9 +645,7 @@ export function ObjectifsProcessus({ smsi, vue = 'processus' }: { smsi: string; 
                             >
                               <span className="objectifs-code">{p.id}</span>
                             </Button>
-                            <Text fw={600} className="objectifs-processus-nom">
-                              {p.nom}
-                            </Text>
+                            <Text className="texte-titre objectifs-processus-nom">{p.nom}</Text>
                           </Group>
                           <Text size="sm" className="objectifs-processus-meta">
                             Pilote : {p.pilote || 'à définir'} · {pluriel(p.objectifs.length, 'objectif')} ·{' '}
@@ -677,9 +675,7 @@ export function ObjectifsProcessus({ smsi, vue = 'processus' }: { smsi: string; 
                 {!!parProcessus?.sansProcessus.length && (
                   <Card withBorder className="objectifs-processus">
                     <Stack gap="xs">
-                      <Text fw={600} className="objectifs-processus-nom">
-                        Objectifs sans processus
-                      </Text>
+                      <Text className="texte-titre objectifs-processus-nom">Objectifs sans processus</Text>
                       {parProcessus.sansProcessus.map(blocObjectif)}
                     </Stack>
                   </Card>

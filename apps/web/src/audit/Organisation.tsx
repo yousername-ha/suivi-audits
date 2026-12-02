@@ -98,7 +98,7 @@ export function Organisation({ vue }: { vue: VueOrganisation }) {
       <ErrorAlert error={erreur} />
       <Group justify="space-between" align="flex-end">
         <div className="audit-plan-note">
-          <Text fw={600}>Organisation de l’audit {d.nextYear}</Text>
+          <Text className="texte-titre">Organisation de l’audit {d.nextYear}</Text>
           <TextInput
             label="Note"
             disabled={!modifiable}
@@ -246,7 +246,7 @@ function Deroule({
           <section key={j.id} aria-label={j.label}>
             <Group justify="space-between" align="flex-end">
               <Group align="flex-end">
-                <Text fw={600}>{j.label}</Text>
+                <Text className="texte-titre">{j.label}</Text>
                 <TextInput
                   aria-label={`Date du ${j.label}`}
                   type="date"
@@ -719,7 +719,7 @@ function FicheCreneau({
         onChange={(e) => regler('detail', e.currentTarget.value)}
       />
       <div>
-        <Text fw={600} size="sm">
+        <Text className="texte-titre" size="sm">
           Participants
         </Text>
         <Group gap="xs">
@@ -755,7 +755,7 @@ function FicheCreneau({
             nothingFoundMessage="Aucune mesure"
           />
           <div>
-            <Text fw={600} size="sm">
+            <Text className="texte-titre" size="sm">
               Écarts ouverts à présenter
             </Text>
             {!ecarts.length && <Text size="sm">Aucun écart ouvert sur les mesures de ce créneau.</Text>}
@@ -768,7 +768,7 @@ function FicheCreneau({
             </ul>
           </div>
           <div>
-            <Text fw={600} size="sm">
+            <Text className="texte-titre" size="sm">
               Preuves à préparer ({v.proofs.filter((p) => p.done).length}/{v.proofs.length})
             </Text>
             <Stack gap="xs">
@@ -843,7 +843,7 @@ function FicheCreneau({
             )}
           </div>
           <div>
-            <Text fw={600} size="sm">
+            <Text className="texte-titre" size="sm">
               Questions probables de l’auditeur
             </Text>
             <Stack gap="xs">

@@ -897,7 +897,7 @@ export function TechnologiesAlh({ technologies }: { technologies: TechnologieAlh
                 )}
               </Table.Td>
               <Table.Td>
-                <Text size="sm" fw={600} className="veille-texte">
+                <Text size="sm" className="texte-titre veille-texte">
                   {t.nom}
                 </Text>
                 <Text size="xs" c="dimmed" className="veille-texte">
@@ -992,7 +992,7 @@ export function PerimetresAlhTable({
           {perimetres.map((p) => (
             <Table.Tr key={p.id}>
               <Table.Td>
-                <Text size="sm" fw={600} className="veille-texte">
+                <Text size="sm" className="texte-titre veille-texte">
                   {p.nom}
                 </Text>
                 <Text size="xs" c="dimmed">

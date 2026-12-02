@@ -83,7 +83,7 @@ export function AssociationsSousAction({ smsi, sousAction }: { smsi: string; sou
   if (!can('pilotage', 'lire')) return null;
   return (
     <Stack gap="xs" role="group" aria-label="Fiches et preuves associées à cette sous-action">
-      <Text fw={600} size="sm">
+      <Text className="texte-titre" size="sm">
         Fiches et preuves associées
       </Text>
       <Text size="xs" c="dimmed">

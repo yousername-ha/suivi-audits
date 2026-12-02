@@ -508,7 +508,7 @@ export function Tasks({
         <div className="grc-kanban" role="region" aria-label="Kanban des actions, défilement possible" tabIndex={0}>
           {policy.statuses.map((s) => (
             <Stack key={s.id} role="group" aria-label={`Colonne ${s.label}`}>
-              <Text fw={600} className="grc-kanban__titre">
+              <Text className="texte-titre grc-kanban__titre">
                 {s.label} ({items.filter((o) => o.data.status === s.id).length})
               </Text>
               {items.filter((o) => o.data.status === s.id).map(card)}
@@ -523,7 +523,7 @@ export function Tasks({
               ? ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi']
               : ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche']
             ).map((d) => (
-              <Text key={d} fw={600}>
+              <Text className="texte-titre" key={d}>
                 {d}
               </Text>
             ))}
@@ -536,7 +536,7 @@ export function Tasks({
                 key={d}
                 className={fond.jours.some((j) => j.date === d) ? 'grc-calendar__fond' : undefined}
               >
-                <Text fw={600}>{d.slice(-2)}</Text>
+                <Text className="texte-titre">{d.slice(-2)}</Text>
                 {fond.jours
                   .filter((j) => j.date === d)
                   .map((j) => (
@@ -664,7 +664,7 @@ export function Tasks({
             }).map(([name, n]) => (
               <Card withBorder key={name}>
                 <Text>{name}</Text>
-                <Text size="xl" fw={600}>
+                <Text className="texte-titre" size="xl">
                   {n}
                 </Text>
               </Card>

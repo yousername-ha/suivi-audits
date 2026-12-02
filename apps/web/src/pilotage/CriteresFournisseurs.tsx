@@ -175,7 +175,7 @@ export function CriteresFournisseurs() {
                 {...(administrer && !k.archived ? ficheCliquable(() => ouvrir(k), `Afficher ${k.label}`) : {})}
               >
                 <Table.Td>
-                  <Text fw={600}>{k.label}</Text>
+                  <Text className="texte-titre">{k.label}</Text>
                   <Text size="xs" c="dimmed">
                     Version {k.version}
                     {k.description ? ` · ${k.description}` : ''}
@@ -273,7 +273,7 @@ export function CriteresFournisseurs() {
               onChange={(v) => champ('purposes', v)}
             />
             <Stack gap="xs">
-              <Text fw={600}>Exigences visées (référentiels de la bibliothèque)</Text>
+              <Text className="texte-titre">Exigences visées (référentiels de la bibliothèque)</Text>
               <Group gap="xs">
                 {formulaire.requirementRefs.map((r) => (
                   <Badge key={r} variant="default" size="lg" tt="none">

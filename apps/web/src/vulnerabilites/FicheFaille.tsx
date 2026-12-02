@@ -401,7 +401,7 @@ function SchemaFaille({ f, brut }: { f: FicheFailleDto; brut: string }) {
       <Dessin p={large} nom={s.nom} classe="ff-schema__large" />
       <Dessin p={etroit} nom={s.nom} classe="ff-schema__etroit" />
       <figcaption id={`${id}-legende`} className="ff-schema__texte">
-        <Text size="xs" fw={600} component="span">
+        <Text className="texte-fort" size="xs" component="span">
           Schéma composé par la plateforme à partir du vecteur et de ce que vous lisez :
         </Text>
         <ol>
@@ -503,7 +503,7 @@ export function RecommandationsEditeur({ defauts }: { defauts: DefautAlh[] }) {
     <Stack gap="xs">
       {defauts.map((d, i) => (
         <div key={`${i}-${d.nom}`} role="group" aria-label={`Défaut : ${d.nom}`} className="ff-defaut">
-          <Text size="sm" fw={600} className="veille-texte">
+          <Text size="sm" className="texte-titre veille-texte">
             {d.nom}
           </Text>
           {d.description && (
@@ -515,7 +515,7 @@ export function RecommandationsEditeur({ defauts }: { defauts: DefautAlh[] }) {
             <ul className="ff-resolutions">
               {d.resolutions.map((r, j) => (
                 <li key={`${j}-${r.nom}`}>
-                  <Text size="sm" fw={600} span className="veille-texte">
+                  <Text size="sm" span className="texte-titre veille-texte">
                     {r.nom}
                   </Text>
                   {(r.facilite || r.gain) && (
@@ -595,7 +595,7 @@ function Recommandations({ f }: { f: FicheFailleDto }) {
               source="cisa-kev"
               urgent
             >
-              <Text size="sm" fw={600} lang="en" className="veille-texte">
+              <Text size="sm" lang="en" className="texte-fort veille-texte">
                 {k.action}
               </Text>
               <Text size="xs" c="dimmed">
@@ -606,7 +606,7 @@ function Recommandations({ f }: { f: FicheFailleDto }) {
           {r.tenable && (
             <Reco etiquette="Tenable · correctif du contrôle" source="tenable">
               {r.tenable.correctif ? (
-                <Text size="sm" fw={600} lang="en" className="veille-texte">
+                <Text size="sm" lang="en" className="texte-fort veille-texte">
                   {r.tenable.correctif}
                 </Text>
               ) : (
@@ -623,7 +623,7 @@ function Recommandations({ f }: { f: FicheFailleDto }) {
               <ul className="ff-reco__lignes">
                 {r.tenableRegroupes.map((c) => (
                   <li key={c.identifiant}>
-                    <Text size="sm" fw={600} lang="en" className="veille-texte">
+                    <Text size="sm" lang="en" className="texte-fort veille-texte">
                       {c.solution}
                     </Text>
                     <Text size="xs" c="dimmed">
@@ -675,7 +675,7 @@ function Recommandations({ f }: { f: FicheFailleDto }) {
               source={a.source}
               urgent={a.source === 'cert-fr' && a.nature === 'alerte'}
             >
-              <Text size="sm" fw={600} className="veille-texte">
+              <Text size="sm" className="texte-titre veille-texte">
                 {a.titre}
               </Text>
               <Text size="xs" c="dimmed">

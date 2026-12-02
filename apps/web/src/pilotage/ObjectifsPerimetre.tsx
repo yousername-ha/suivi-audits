@@ -22,7 +22,7 @@ export function ObjectifsPerimetre({ smsi }: { smsi: string }) {
   return (
     <Card withBorder aria-label="Objectifs et indicateurs du périmètre">
       <Stack gap="xs">
-        <Text component="h2" fw={600} size="lg">
+        <Text className="texte-titre" component="h2" size="lg">
           Objectifs et indicateurs
         </Text>
         <Text>

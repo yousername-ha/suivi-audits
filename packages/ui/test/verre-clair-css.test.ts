@@ -1,8 +1,9 @@
 /* Mode clair sobre du style « Verre » (demande du RSSI du 02/12/2026 : « la clarté avant tout, pas de texte gras inutile »).
    La feuille verre-clair.css ne touche jamais le mode sombre ni les autres styles : chaque règle est limitée à
-   html[data-style='verre'][data-mantine-color-scheme='light']. Graisses de 500 à 700 (700 pour les seuls grands chiffres),
-   13 px au moins ; jetons clairs de verre.css et verre-nuit.css contrastés (AA) et sans reflet ni lueur. Sur le modèle de
-   verre-css.test.ts et verre-nuit-css.test.ts. */
+   html[data-style='verre'][data-mantine-color-scheme='light']. Elle ne porte que des couleurs et des aplats : la typographie
+   (graisses de 500 à 700, 13 px au moins) vaut pour les deux modes et se trouve dans verre-sobre.css
+   (verre-sobre-css.test.ts). Jetons clairs de verre.css et verre-nuit.css contrastés (AA) et sans reflet ni lueur. Sur le
+   modèle de verre-css.test.ts et verre-nuit-css.test.ts. */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { contrast } from '../src/tokens.ts';
@@ -71,7 +72,8 @@ describe('verre-clair.css : limitée au mode clair du style « Verre »', () => 
   const liste = toutes(css);
 
   it('la feuille contient des règles (lecture réussie)', () => {
-    expect(liste.length).toBeGreaterThan(30);
+    // 18 règles de couleur depuis que la typographie est commune aux deux modes (verre-sobre.css, 02/12/2026).
+    expect(liste.length).toBeGreaterThan(15);
   });
 
   it("chaque sélecteur commence par html[data-style='verre'][data-mantine-color-scheme='light']", () => {
@@ -87,7 +89,8 @@ describe('verre-clair.css : limitée au mode clair du style « Verre »', () => 
 
   it('les règles propres à l’essai « Nuit technique » portent sa teinte après la portée du mode clair', () => {
     const nuit = liste.flatMap((r) => selecteurs(r.prelude)).filter((s) => s.includes("[data-teinte='nuit']"));
-    expect(nuit.length).toBeGreaterThan(3);
+    // Trait de l'onglet actif, marque et code de processus (les onglets de l'essai sont dans verre-sobre.css, 02/12/2026).
+    expect(nuit.length).toBeGreaterThanOrEqual(3);
     for (const s of nuit) expect(s.startsWith(NUIT), s).toBe(true);
   });
 
@@ -97,68 +100,22 @@ describe('verre-clair.css : limitée au mode clair du style « Verre »', () => 
   });
 });
 
-describe('verre-clair.css : graisses sobres', () => {
-  it('graisses de 500 à 700, et 700 pour les seuls grands chiffres', () => {
-    const graisses = [...css.matchAll(/font-weight:\s*(\d+);/g)].map((m) => Number(m[1]));
-    expect(graisses.length).toBeGreaterThan(20);
-    for (const g of graisses) expect([500, 600, 700]).toContain(g);
-    const lourdes = toutes(css).filter((r) => /font-weight:\s*700;/.test(r.corps));
-    expect(lourdes).toHaveLength(1);
-    expect(lourdes[0]!.prelude).toContain('.na-stats dd');
-    expect(lourdes[0]!.prelude).toContain('.pc-niveau__libelle');
-  });
-
-  it('texte courant en 500 : corps de page, texte Mantine ; mots en relief en 600', () => {
-    const racine = toutes(css).find((r) => r.prelude === PORTEE)?.corps ?? '';
-    expect(racine).toMatch(/--mantine-font-weight-regular:\s*500;/);
-    expect(racine).toMatch(/--mantine-font-weight-bold:\s*600;/);
-    expect(corpsAvec(`${PORTEE} body`)).toMatch(/font-weight:\s*500;/);
-    expect(corpsAvec(`${PORTEE} :is(strong, b)`)).toMatch(/font-weight:\s*600;/);
-  });
-
-  it('titres de page et de dalle en 600', () => {
-    expect(corpsAvec('.mantine-Modal-title, .mantine-Drawer-title, .mantine-Alert-title')).toMatch(
-      /font-weight:\s*600;/,
+describe('verre-clair.css : couleurs et aplats seulement, la typographie est commune aux deux modes', () => {
+  it('ni graisse, ni taille, ni capitales, ni espacement des lettres, ni police : tout est dans verre-sobre.css', () => {
+    expect(css).not.toMatch(
+      /(font-weight|font-size|font-family|letter-spacing|text-transform|--mantine-font-weight-\w+):/,
     );
-    expect(corpsAvec('.tdb .tdb-dalle-titre')).toMatch(/font-weight:\s*600;/);
-    expect(corpsAvec('.liste-outils__titre')).toMatch(/font-weight:\s*600;/);
   });
 
-  it('commandes, libellés de champs, puces et menu en 500 ; élément actif en 600', () => {
-    expect(corpsAvec(':is( .mantine-Button-root,')).toMatch(/font-weight:\s*500;/);
-    expect(corpsAvec(':is( .mantine-InputWrapper-label,')).toMatch(/font-weight:\s*500;/);
-    expect(corpsAvec(':is( .mantine-Badge-root,')).toMatch(/font-weight:\s*500;/);
-    expect(corpsAvec('.nav-neon .mantine-NavLink-label,')).toMatch(/font-weight:\s*500;/);
-    expect(corpsAvec(".mantine-Button-root[data-variant='filled']")).toMatch(/font-weight:\s*600;/);
-    expect(corpsAvec('.nav-neon .nav-destination[data-active] .mantine-NavLink-label')).toMatch(/font-weight:\s*600;/);
+  it('surtitres et en-têtes de colonnes en teinte secondaire', () => {
+    expect(corpsAvec('.data-table :is(thead th, thead th:first-child, .mantine-Table-th)')).toMatch(
+      /color:\s*var\(--verre-secondaire-2\);/,
+    );
+    expect(corpsAvec('.pc-etiquette')).toMatch(/color:\s*var\(--verre-secondaire-2\);/);
   });
 
-  it('en-têtes de colonnes : 600, teinte secondaire, sans capitales espacées', () => {
-    const th = corpsAvec('.data-table :is(thead th, thead th:first-child, .mantine-Table-th)');
-    expect(th).toMatch(/font-weight:\s*600;/);
-    expect(th).toMatch(/color:\s*var\(--verre-secondaire-2\);/);
-    expect(th).toMatch(/text-transform:\s*none;/);
-    expect(th).toMatch(/letter-spacing:\s*normal;/);
-  });
-
-  it('surtitres en capitales : 600, peu espacés (0,06 em au plus)', () => {
-    const espacements = [...css.matchAll(/letter-spacing:\s*([\d.]+)em;/g)].map((m) => Number(m[1]));
-    expect(espacements.length).toBeGreaterThan(0);
-    for (const e of espacements) expect(e).toBeLessThanOrEqual(0.08);
-    expect(corpsAvec('.pc-etiquette')).toMatch(/font-weight:\s*600;/);
-  });
-});
-
-describe('verre-clair.css : tailles, couleurs, aplats', () => {
-  it('aucune taille de texte sous 13 px', () => {
-    const tailles = [...css.matchAll(/font-size:\s*([^;]+);/g)].map((m) => m[1]!.trim());
-    expect(tailles.length).toBeGreaterThan(0);
-    for (const t of tailles) expect(t).toMatch(/^var\(--(verre-texte-min|mantine-font-size-sm)\)$/);
-  });
-
-  it('pastille des rappels lisible : 13 px, rouge foncé à 4,5:1 au moins sous le texte blanc', () => {
+  it('pastille des rappels lisible : rouge foncé à 4,5:1 au moins sous le texte blanc', () => {
     const cloche = corpsAvec(`${PORTEE} .cloche-rappels__nombre`);
-    expect(cloche).toMatch(/font-size:\s*var\(--verre-texte-min\);/);
     const fond = /background:\s*(#[0-9a-f]{6});/.exec(cloche)?.[1] ?? '';
     expect(contrast('#ffffff', fond)).toBeGreaterThanOrEqual(4.5);
   });

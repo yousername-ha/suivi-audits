@@ -47,8 +47,11 @@ import '@suivi/ui/verre-pestel.css';
 // Essai du style « Nuit technique » (décision du RSSI du 02/12/2026) : chaque règle est limitée à
 // html[data-style='verre'][data-teinte='nuit'] (bouton de l'en-tête, teinte-verre.ts). Chargé en dernier.
 import '@suivi/ui/verre-nuit.css';
-// Mode clair sobre du style « Verre » (demande du RSSI du 02/12/2026) : chaque règle est limitée à
-// html[data-style='verre'][data-mantine-color-scheme='light'] ; graisses allégées pour les deux habillages. Chargé en dernier.
+// Typographie sobre du style « Verre », modes clair et sombre (demandes du RSSI du 02/12/2026) : chaque règle est limitée
+// à html[data-style='verre'][data-mantine-color-scheme] ; graisses de 500 à 700, 13 px au moins, capitales peu espacées.
+import '@suivi/ui/verre-sobre.css';
+// Mode clair sobre du style « Verre » (02/12/2026) : couleurs et surfaces propres au mode clair, chaque règle limitée à
+// html[data-style='verre'][data-mantine-color-scheme='light']. Chargé en dernier.
 import '@suivi/ui/verre-clair.css';
 import { FichesSansDefilement } from './components/FichesSansDefilement';
 import { Center, Loader, MantineProvider } from '@mantine/core';

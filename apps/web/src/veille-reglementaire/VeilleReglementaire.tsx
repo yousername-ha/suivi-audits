@@ -290,7 +290,7 @@ export function SourcesReglementaires({
                 <Table.Td>
                   <Group gap="xs" wrap="nowrap" align="center">
                     <PictoReglementaire source={s.source} />
-                    <Text fw={600}>{s.libelle}</Text>
+                    <Text className="texte-titre">{s.libelle}</Text>
                   </Group>
                   <Text size="xs" c="dimmed">
                     {s.organisme}
@@ -436,7 +436,7 @@ export function MotsClesEurLex({
         <Group align="flex-start" grow>
           {DOMAINES_REGLEMENTAIRES.map((d) => (
             <Stack key={d} gap="2xs">
-              <Text size="sm" fw={600}>
+              <Text className="texte-titre" size="sm">
                 {LIBELLES_DOMAINES[d]}
               </Text>
               <Text size="sm" className="veille-texte">

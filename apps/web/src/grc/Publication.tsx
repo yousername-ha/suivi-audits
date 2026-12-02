@@ -298,7 +298,7 @@ export function Publication({ smsi, type }: { smsi: string; type: 'methods' | 'f
         write &&
         (list.data as MethodVersion[] | undefined)?.map((m) => (
           <Card withBorder key={m.methodId}>
-            <Text fw={600}>
+            <Text className="texte-titre">
               {m.definition.name} · version {m.version}
             </Text>
             <Button
@@ -323,7 +323,7 @@ export function Publication({ smsi, type }: { smsi: string; type: 'methods' | 'f
       {type === 'frameworks' &&
         (list.data as GrcObject[] | undefined)?.map((o) => (
           <Card withBorder key={o.id}>
-            <Text fw={600}>{o.name}</Text>
+            <Text className="texte-titre">{o.name}</Text>
             <Text>
               Version de fiche {o.version} · {o.data.enabled ? 'Actif' : 'Inactif'}
             </Text>

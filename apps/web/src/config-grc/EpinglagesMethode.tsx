@@ -50,7 +50,7 @@ export function EpinglagesMethode({
   };
   return (
     <Stack>
-      <Text fw={600}>Éléments du catalogue (facultatif)</Text>
+      <Text className="texte-titre">Éléments du catalogue (facultatif)</Text>
       <Text size="sm" c="dimmed">
         Épingler une échelle ou une matrice remplace, à la publication, les niveaux et le calcul intégrés par ceux du
         catalogue (copie figée, version précise). Sans épinglage, la méthode garde ses valeurs intégrées.
@@ -102,7 +102,7 @@ export function EpinglagesMethode({
           axes doivent correspondre à ces échelles.
         </Alert>
       )}
-      <Text fw={600}>Objets et livrables (facultatif)</Text>
+      <Text className="texte-titre">Objets et livrables (facultatif)</Text>
       <MultiSelect
         label="Types d’objets mobilisés par la méthode"
         description="Indicatif : aucun type n’est imposé."

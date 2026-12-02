@@ -122,7 +122,7 @@ export function FicheFournisseurVerre({
                 </Button>
               </Group>
             )}
-            <Text fw={600}>Historique des évaluations</Text>
+            <Text className="texte-titre">Historique des évaluations</Text>
             {historique}
           </div>
         </Tabs.Panel>

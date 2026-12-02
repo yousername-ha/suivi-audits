@@ -266,7 +266,7 @@ function Evaluation({
           Enregistrer une nouvelle version
         </Button>
       </Group>
-      <Text fw={600}>Historique des versions</Text>
+      <Text className="texte-titre">Historique des versions</Text>
       <ErrorAlert error={historique.error} />
       {historique.data && !historique.data.length && <Text size="sm">Aucune évaluation enregistrée.</Text>}
       {(historique.data ?? []).map((h) => (
@@ -381,7 +381,7 @@ export function DetailExigences({
     <Card withBorder id="couverture-detail">
       <Stack>
         <Group justify="space-between">
-          <Text fw={600}>Exigences de {nom} dans le périmètre</Text>
+          <Text className="texte-titre">Exigences de {nom} dans le périmètre</Text>
           <Button variant="default" onClick={onClose}>
             Fermer le détail
           </Button>

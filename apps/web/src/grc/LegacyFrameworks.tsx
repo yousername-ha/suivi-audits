@@ -39,7 +39,7 @@ export function LegacyFrameworks({ smsi }: { smsi: string }) {
       <ErrorAlert error={state.error} />
       {(state.data?.frameworks ?? []).map((f) => (
         <Card key={f.id} withBorder>
-          <Text fw={600}>
+          <Text className="texte-titre">
             {f.name} · {f.version}
           </Text>
           <Text>
@@ -52,7 +52,7 @@ export function LegacyFrameworks({ smsi }: { smsi: string }) {
       ))}
       {can('audit', 'lire') && (
         <>
-          <Text fw={600}>Exigences ISO/HDS et mesures historiques</Text>
+          <Text className="texte-titre">Exigences ISO/HDS et mesures historiques</Text>
           {/* Boîte d'outils commune (7.3.0) : la recherche seule, libellé inchangé. */}
           <BoiteOutils
             label="Outils des exigences historiques"

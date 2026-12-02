@@ -45,7 +45,7 @@ export function CarteCompacte({
           <path d={iconeParcours(raccourci.icone)} />
         </svg>
         <Stack gap="xs">
-          <Text fw={700}>{raccourci.libelle}</Text>
+          <Text className="texte-appuye">{raccourci.libelle}</Text>
           <Badge variant="light" color={pres === 'presents' ? 'teal' : pres === 'indisponible' ? 'orange' : 'gray'}>
             {LIBELLE_PRESENCE[pres]}
           </Badge>

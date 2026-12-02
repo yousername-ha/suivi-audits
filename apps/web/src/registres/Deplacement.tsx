@@ -67,7 +67,7 @@ export function DeplacerElement({ smsi, object, onDone }: { smsi: string; object
     (l.autresPerimetres ? `${l.perimetres.length ? ' ; ' : ''}${l.autresPerimetres} autre(s) non accessible(s)` : '');
   return (
     <Stack gap="xs" role="group" aria-label="Déplacer vers un autre registre">
-      <Text fw={600}>Déplacer vers un autre registre</Text>
+      <Text className="texte-titre">Déplacer vers un autre registre</Text>
       <Text size="sm">
         L’élément garde son identifiant et son historique ; il hérite des périmètres du registre choisi.
       </Text>

@@ -395,7 +395,7 @@ function CourrielForm({ p }: { p: P }) {
         spellCheck={false}
       />
       <Stack gap="xs" role="group" aria-label="Mot de passe du compte SMTP">
-        <Text fw={600}>Mot de passe du compte</Text>
+        <Text className="texte-titre">Mot de passe du compte</Text>
         <Text size="sm" c="dimmed">
           {defini
             ? 'Un mot de passe est enregistré (scellé, jamais affiché). Il ne vaut que pour ce relais : changer le serveur, le port, le chiffrement, le compte ou l’autorité de certification le supprime, il faut alors le ressaisir.'
@@ -445,7 +445,7 @@ function CourrielForm({ p }: { p: P }) {
       </Stack>
       {!p.ro && (
         <Stack gap="xs" role="group" aria-label="Message de test">
-          <Text fw={600}>Message de test</Text>
+          <Text className="texte-titre">Message de test</Text>
           <Text size="sm" c="dimmed">
             Envoie un vrai message au contact technique, avec les paramètres enregistrés. Enregistrez d’abord vos
             modifications.
@@ -538,7 +538,7 @@ function ApercuConservationPanel() {
   });
   return (
     <Stack gap="xs" role="region" aria-label="Aperçu de conservation">
-      <Text fw={600}>Aperçu de ce qui serait purgé</Text>
+      <Text className="texte-titre">Aperçu de ce qui serait purgé</Text>
       <Text size="sm" c="dimmed">
         D’après les durées enregistrées. Enregistrez vos modifications pour mettre l’aperçu à jour.
       </Text>
@@ -713,7 +713,7 @@ const SECTIONS: Record<SettingsSection, (p: P) => ReactNode> = {
   apparence: (p) => (
     <Stack>
       <Stack gap="2xs">
-        <Text size="sm" fw={500}>
+        <Text className="texte-moyen" size="sm">
           Thème par défaut
         </Text>
         <SegmentedControl
@@ -729,7 +729,7 @@ const SECTIONS: Record<SettingsSection, (p: P) => ReactNode> = {
         />
       </Stack>
       <Stack gap="2xs">
-        <Text size="sm" fw={500}>
+        <Text className="texte-moyen" size="sm">
           Densité par défaut
         </Text>
         <SegmentedControl
@@ -849,7 +849,7 @@ function FenetreMaintenanceForm({ p }: { p: P }) {
   const set = (changes: Partial<FenetreMaintenance>) => p.set('fenetreMaintenance', { ...f, ...changes });
   return (
     <Stack gap="xs">
-      <Text fw={600}>Fenêtre de maintenance des mises à jour</Text>
+      <Text className="texte-titre">Fenêtre de maintenance des mises à jour</Text>
       <Switch
         label="Limiter l’installation des mises à jour à un créneau"
         description="Hors créneau, le serveur refuse l’installation ; la vérification des nouvelles versions reste possible."
@@ -921,7 +921,7 @@ function General({ p }: { p: P }) {
         minRows={2}
       />
       <Stack gap="xs">
-        <Text size="sm" fw={500}>
+        <Text className="texte-moyen" size="sm">
           Logo (PNG ou JPEG, 256 Ko au plus)
         </Text>
         {hasLogo ? (
@@ -1096,7 +1096,7 @@ function Etablissement({ p }: { p: P }) {
           description="Au sens des annexes I et II de la directive (par exemple : Santé)."
         />
       </div>
-      <Text fw={600} size="sm">
+      <Text className="texte-titre" size="sm">
         Contact de signalement
       </Text>
       <div className="grille-formulaire__champs">

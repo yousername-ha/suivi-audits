@@ -178,7 +178,7 @@ function ListeRegistres() {
                       {...ficheCliquable(() => void nav(`/registres/${r.id}`), `Afficher ${r.name}`)}
                     >
                       <Table.Td>
-                        <Text component={Link} to={`/registres/${r.id}`} fw={600}>
+                        <Text className="texte-fort" component={Link} to={`/registres/${r.id}`}>
                           {r.name}
                         </Text>
                         <Puces r={r} />

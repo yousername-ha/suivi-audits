@@ -42,7 +42,7 @@ const cle = cleQuiDecideQuoi;
 export function NoteRolesRetires({ nombre }: { nombre: number }) {
   if (!nombre) return null;
   return (
-    <Text size="sm" fw={500} mt="xs">
+    <Text className="texte-moyen" size="sm" mt="xs">
       {nombre === 1 ? 'Un rôle a quitté' : `${nombre} rôles ont quitté`} le registre : ses lettres sont conservées dans
       la colonne « Rôle retiré » mais ne comptent plus dans le contrôle. Reportez-les sur un rôle actuel, puis
       effacez-les (bouton × de la colonne).
@@ -115,13 +115,13 @@ export function QuiDecideQuoi({ smsi }: { smsi: string }) {
         ) : (
           <>
             {!roles.length && (
-              <Text size="sm" fw={500}>
+              <Text className="texte-moyen" size="sm">
                 Aucun rôle dans le registre de ce périmètre : les rôles ajoutés ci-dessus forment les colonnes du
                 tableau.
               </Text>
             )}
             {!contenu.activites.length ? (
-              <Text size="sm" fw={500}>
+              <Text className="texte-moyen" size="sm">
                 Aucune décision pour le moment.
                 {modifiable &&
                   ' « Ajouter une décision » ouvre une ligne à nommer ; chaque rôle du registre a sa colonne.'}

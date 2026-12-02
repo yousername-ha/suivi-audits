@@ -447,7 +447,7 @@ export function FichePreparationVue({
         <Stack key={r.cle} gap="xs" className="declaration-rubrique">
           <Group justify="space-between" align="flex-end" wrap="nowrap">
             <div>
-              <Text fw={600} size="sm">
+              <Text className="texte-titre" size="sm">
                 {r.libelle}
               </Text>
               <Text size="xs" c="dimmed">

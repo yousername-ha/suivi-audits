@@ -143,7 +143,7 @@ function OuvertureCellule({
   return (
     <>
       <div>
-        <Text fw={600}>Cellule de crise</Text>
+        <Text className="texte-titre">Cellule de crise</Text>
         <Text size="sm" c="dimmed">
           Ouvrez une cellule pour tenir la main courante horodatée, suivre le temps écoulé et les échéances, cocher la
           check-list du scénario et joindre les contacts. Le mode « Exercice » permet de s’entraîner sans confusion avec
@@ -213,7 +213,7 @@ function OuvertureCellule({
       )}
       {historique.length > 0 && (
         <>
-          <Text fw={600}>Cellules précédentes</Text>
+          <Text className="texte-titre">Cellules précédentes</Text>
           <DataTable label="Cellules précédentes">
             <Table>
               <Table.Thead>
@@ -229,7 +229,7 @@ function OuvertureCellule({
                 {historique.map((h) => (
                   <Table.Tr key={h.id} {...ficheCliquable(() => onSelect(h.id), `Afficher la cellule ${h.title}`)}>
                     <Table.Td>
-                      <Anchor component="button" type="button" fw={600} onClick={() => onSelect(h.id)}>
+                      <Anchor className="texte-fort" component="button" type="button" onClick={() => onSelect(h.id)}>
                         {h.title}
                       </Anchor>
                     </Table.Td>
@@ -288,7 +288,7 @@ function DetailCellule({
       <Group justify="space-between" align="flex-start">
         <div>
           <Group>
-            <Text fw={700} size="lg">
+            <Text className="texte-appuye" size="lg">
               {c.title}
             </Text>
             <Mode mode={c.mode} />
@@ -363,7 +363,7 @@ function DetailCellule({
       />
       <Group align="flex-start" grow>
         <Stack>
-          <Text fw={600}>Main courante</Text>
+          <Text className="texte-titre">Main courante</Text>
           {edition && (
             <Stack gap="xs">
               <Group align="flex-end">
@@ -417,7 +417,7 @@ function DetailCellule({
           </ol>
         </Stack>
         <Stack>
-          <Text fw={600}>Échéances</Text>
+          <Text className="texte-titre">Échéances</Text>
           <ul>
             {c.deadlines.map((e, k) => {
               const reste = resteEcheance(e, maintenant);
@@ -496,13 +496,13 @@ function DetailCellule({
               </Group>
             </Stack>
           )}
-          <Text fw={600}>Check-list{sc ? ` — ${sc.title}` : ''}</Text>
+          <Text className="texte-titre">Check-list{sc ? ` — ${sc.title}` : ''}</Text>
           {sc?.items.length ? (
             PHASES_CRISE.map((ph) => {
               const l = sc.items.map((x, k) => [x, k] as const).filter(([x]) => (x.phase || 'Gestion') === ph);
               return l.length ? (
                 <Stack key={ph} gap="xs">
-                  <Text fw={600} size="sm">
+                  <Text className="texte-titre" size="sm">
                     {ph}
                   </Text>
                   {l.map(([x, k]) => (
@@ -524,7 +524,7 @@ function DetailCellule({
               Aucune check-list : associez un scénario (page Scénarios et check-lists).
             </Text>
           )}
-          <Text fw={600}>Contacts</Text>
+          <Text className="texte-titre">Contacts</Text>
           <ul>
             {contacts.map((x, k) => (
               <li key={k}>
@@ -577,7 +577,7 @@ export function ContactsCrise({ smsi }: { smsi?: string }) {
       {d && <ComptesPlateformeCrise comptes={d.contactsComptes ?? []} lienAdmin={can('administration', 'lire')} />}
       <Group justify="space-between" align="flex-end">
         <div>
-          <Text fw={600}>Contacts de crise</Text>
+          <Text className="texte-titre">Contacts de crise</Text>
           <Text size="sm" c="dimmed">
             Fournisseurs importants, astreintes, autorités et interlocuteurs internes. Les contacts cochés « clé »
             apparaissent en premier dans la cellule de crise.
@@ -671,7 +671,7 @@ export function ComptesPlateformeCrise({
   return (
     <Stack gap="xs">
       <div>
-        <Text fw={600}>Comptes de la plateforme</Text>
+        <Text className="texte-titre">Comptes de la plateforme</Text>
         <Text size="sm" c="dimmed">
           Comptes de la plateforme désignés contacts de crise, en lecture seule.{' '}
           {lienAdmin ? (
@@ -735,7 +735,7 @@ export function ScenariosCrise({ smsi }: { smsi?: string }) {
       <ErrorAlert error={erreur} />
       <Group justify="space-between" align="flex-end">
         <div>
-          <Text fw={600}>Scénarios et check-lists</Text>
+          <Text className="texte-titre">Scénarios et check-lists</Text>
           <Text size="sm" c="dimmed">
             Un scénario regroupe les actions à mener par phase (alerte, mobilisation, gestion, sortie de crise).
           </Text>

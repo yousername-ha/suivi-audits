@@ -40,7 +40,7 @@ export function SeriesProposees({ onPreparer }: { onPreparer: (name: string, dat
     <Card withBorder aria-label="Séries proposées" id={ID_SERIES_PROPOSEES} ref={bloc}>
       <Stack gap="xs">
         <Group justify="space-between" wrap="nowrap">
-          <Text fw={600}>Séries proposées (ISO 9001:2015)</Text>
+          <Text className="texte-titre">Séries proposées (ISO 9001:2015)</Text>
           {verre && (
             <Button size="xs" variant="default" onClick={() => setNorme('0')}>
               Replier
@@ -55,7 +55,7 @@ export function SeriesProposees({ onPreparer }: { onPreparer: (name: string, dat
         {SERIES_PROPOSEES.map((s) => (
           <Group key={s.id} justify="space-between" wrap="nowrap">
             <div>
-              <Text fw={500}>{s.titre}</Text>
+              <Text className="texte-moyen">{s.titre}</Text>
               <Text size="sm" c="dimmed">
                 Article {s.article} — {s.description}
               </Text>
