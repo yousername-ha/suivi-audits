@@ -115,6 +115,15 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ### Modifié
 
+- **Essai « Menu épuré » : rail fixe et sous-pages en onglets** (refonte Verre, décision du RSSI du 02/12/2026, qui rejette
+  la variante B : « le menu qui vient dessus » est gênant) : même bouton d'essai. Sur ordinateur, un rail fin d'icônes de
+  76 px toujours visible, le nom de chaque entrée en info-bulle au survol ou au focus clavier ; plus rien ne s'ouvre
+  par-dessus la page. Un clic sur une famille mène à la dernière destination visitée de cette famille (mémorisée dans le
+  navigateur), sinon à la première ; ses destinations deviennent des onglets soulignés sous l'en-tête (navigation nommée,
+  onglet de la page en `aria-current`, pastilles d'alerte), affichés seulement quand la personne en lit plus d'une ; les
+  rubriques gardent leur rangée d'onglets plus bas. La loupe (ou Ctrl K) ouvre la recherche existante à côté du rail. Verre
+  et Nuit technique, clair et sombre ; tablette, téléphone et essai désactivé inchangés. (session « Projet audit_suivi
+  Coeur »)
 - **Essai « Menu épuré » : variante B** (refonte Verre, demande du RSSI du 02/12/2026, « il a beau être épuré, il reste
   ouvert en grand » ; planches MenuEpureB du 30/11/2026) : remplace la variante A. Au repos, le menu devient un rail fin
   de 76 px (pictogramme de la marque, loupe, icônes centrées, famille de la page marquée, alerte en point sur l'icône,

@@ -5684,26 +5684,29 @@ html[data-style='verre'][data-fenetres-verre='verre2']:not([data-mantine-color-s
 }
 
 /* ========================================================================
-   ESSAI : MENU ÉPURÉ (« Menu épuré », variante B, demande du RSSI du 02/12/2026, branche refonte-verre ; remplace la
-   variante A du 30/11/2026, qui gardait au repos la largeur du menu)
+   ESSAI : MENU ÉPURÉ (« Rail fixe + sous-pages en onglets », décision du RSSI du 02/12/2026, branche refonte-verre ;
+   remplace la variante B du même jour, dont le menu complet s'ouvrait par-dessus la page au survol, et la variante A du
+   30/11/2026, qui gardait la largeur du menu)
    Bouton de l'en-tête (apps/web/src/menu-epure.ts) : attribut data-menu-verre='epure' de <html>. Style « Verre », en mode
    sombre comme en mode clair, avec ou sans l'essai « Nuit technique » (verre-nuit.css en reprend les couleurs) ; ordinateur
    (64em et plus) seulement : la tablette garde son rail d'icônes, le téléphone son tiroir. Essai désactivé, aucune règle
-   ci-dessous ne s'applique. Planches MenuEpureB et MenuEpureBSurvol.
-   - Au repos (pointeur hors du menu, aucun focus clavier dedans) : rail fin de 76 px (4,75 rem). La colonne du menu se
-     réduit au rail et à sa marge : la page récupère la place. Marque réduite à son pictogramme, recherche à sa loupe,
-     icônes du tableau de bord et des familles centrées ; la famille de la page garde sa bulle teintée et son fond actif ;
-     une alerte reste visible en point sur l'icône (rouge si l'alerte est rouge). Destinations repliées ; « Compte et
+   ci-dessous ne s'applique et la barre de sous-pages n'est pas rendue.
+   - Rail fin de 76 px (4,75 rem), toujours visible, le même au survol et au focus : rien ne s'ouvre par-dessus la page. La
+     colonne du menu se réduit au rail et à sa marge : la page récupère la place. Marque réduite à son pictogramme,
+     recherche à sa loupe, icônes du tableau de bord et des familles centrées ; la famille de la page garde sa bulle
+     teintée et son fond actif ; une alerte reste visible en point sur l'icône (rouge si l'alerte est rouge). « Compte et
      administration » en boutons ronds empilés ; bascule du thème conservée ; organisation et version masquées. Zones
-     cliquables de 40 px au moins.
+     cliquables de 40 px au moins. Le nom de chaque entrée s'affiche en info-bulle à droite (Tooltip de Mantine, au survol
+     ou au focus clavier) ; un clic sur une famille mène à sa page (Layout.tsx), ses destinations ne sont plus rendues
+     dans le menu.
    - Libellés effacés par l'opacité seule (aucun display ni visibility) : ils restent dans l'arbre d'accessibilité et
-     nomment les liens. Les destinations repliées reviennent dès que le focus clavier entre dans le menu.
-   - Survol du rail ou focus clavier dedans (:focus-visible, pour qu'un lien cliqué à la souris ne garde pas le menu
-     ouvert) : le menu complet, à sa largeur habituelle, s'ouvre par-dessus la page (le rail déborde de sa colonne, au-dessus
-     de l'en-tête, sous les fenêtres modales), sans la déplacer. Ouverture après 120 ms, fermeture après 250 ms, en fondu,
-     pour qu'un passage rapide du pointeur ne fasse pas clignoter le menu ; sans fondu ni délai quand le mouvement est
-     réduit. Le menu s'élargit avant que les libellés n'apparaissent, et se resserre après leur effacement.
-   - Navigateur sans :has() : aucune règle de mise en page ne s'applique (@supports), le menu reste complet, à sa place.
+     nomment les liens.
+   - Recherche : un clic sur la loupe, ou Ctrl K, place le curseur dans le champ, qui s'élargit alors à côté du rail avec
+     ses pages trouvées ; il se referme quand le curseur le quitte. C'est la seule partie du rail qui s'élargit, et
+     seulement à la demande (champ de saisie actif), jamais au survol.
+   - Barre de sous-pages (apps/web/src/components/SousPages.tsx) : destinations de la famille de la page, en onglets
+     soulignés sous l'en-tête ; l'onglet de la page en graisse 600, les autres en 500, texte de 14 px (13 px au moins) ;
+     zones de 40 px de haut. Les rubriques d'une destination gardent leur rangée d'onglets en gélule, plus bas.
    ======================================================================== */
 html[data-style='verre'][data-menu-verre='epure'] .menu-bascule[aria-pressed='true'] {
   border-color: rgba(148, 170, 255, 0.55);
@@ -5716,20 +5719,19 @@ html[data-style='verre'][data-menu-verre='epure']:where([data-mantine-color-sche
   color: #4338ca;
 }
 
-/* Jetons de l'essai : largeur du rail, marge du menu dans sa colonne (celle du style « Verre »), voile sous le verre du
-   menu ouvert (lisible par-dessus la page), ombre portée de la superposition, point d'alerte. La teinte nuit les
-   redéfinit (verre-nuit.css). */
+/* Jetons de l'essai : largeur du rail, marge du menu dans sa colonne (celle du style « Verre »), largeur du champ de
+   recherche élargi, ombre de ce champ et de ses pages trouvées (sur la surface opaque de la charte, lisibles par-dessus la
+   page), point d'alerte. La teinte nuit les redéfinit (verre-nuit.css). */
 html[data-style='verre'][data-menu-verre='epure'] {
   --menu-epure-rail: 4.75rem;
   --menu-epure-marge: 0.875rem;
-  --menu-epure-voile: rgba(18, 19, 22, 0.62);
+  --menu-epure-recherche: 20rem;
   --menu-epure-ombre: 0 28px 64px rgba(0, 0, 0, 0.55);
   --menu-epure-point: #ede9fe;
   --menu-epure-point-anneau: rgba(18, 19, 22, 0.9);
   --menu-epure-point-halo: rgba(237, 233, 254, 0.7);
 }
 html[data-style='verre'][data-menu-verre='epure']:where([data-mantine-color-scheme='light']) {
-  --menu-epure-voile: rgba(255, 255, 255, 0.72);
   --menu-epure-ombre: 0 24px 56px rgba(30, 34, 70, 0.22);
   --menu-epure-point: #7c3aed;
   --menu-epure-point-anneau: rgba(255, 255, 255, 0.95);
@@ -5737,277 +5739,288 @@ html[data-style='verre'][data-menu-verre='epure']:where([data-mantine-color-sche
 }
 
 @media (min-width: 64em) {
-  @supports selector(:has(*)) {
-    /* La colonne du menu se réduit au rail et à sa marge, en permanence : la page ne bouge plus à l'ouverture. */
-    html[data-style='verre'][data-menu-verre='epure'] .shell {
-      grid-template-columns: calc(var(--menu-epure-marge) + var(--menu-epure-rail)) minmax(0, 1fr);
-    }
-    /* Menu ouvert : largeur habituelle, débordant de sa colonne par-dessus la page ; au-dessus de l'en-tête (100), sous
-       les fenêtres modales et les listes flottantes (200 et plus). */
-    html[data-style='verre'][data-menu-verre='epure'] .shell-nav .shell-nav-inner.nav-neon {
-      z-index: 150;
-      width: calc(var(--suivi-nav-l) - var(--menu-epure-marge));
-      overflow-x: hidden;
-      background-color: var(--menu-epure-voile);
-    }
-    html[data-style='verre'][data-menu-verre='epure'] .shell-nav .nav-neon:is(:hover, :has(:focus-visible)) {
-      box-shadow: var(--verre-reflet), var(--menu-epure-ombre);
-    }
-    /* Corps des liens et légendes sur une ligne, nom de l'application, pied et touche plafonnés : au repos, rien ne
-       s'allonge dans le rail ; ce sont aussi les valeurs de départ du fondu. */
-    html[data-style='verre'][data-menu-verre='epure']
-      .shell-nav
-      .nav-neon
-      :is(.mantine-NavLink-root:not(.nav-destination) > .mantine-NavLink-body, .nav-caption) {
-      overflow: hidden;
-      white-space: nowrap;
-    }
-    html[data-style='verre'][data-menu-verre='epure'] .shell-nav .nav-neon .nav-marque > span:not(.brand-mark) {
-      min-inline-size: 0;
-      max-block-size: 2.5rem;
-      overflow: hidden;
-    }
-    html[data-style='verre'][data-menu-verre='epure'] .shell-nav .nav-neon .nav-recherche__touche {
-      max-inline-size: 4rem;
-      overflow: hidden;
-    }
-    html[data-style='verre'][data-menu-verre='epure'] .shell-nav .nav-neon .nav-caption {
-      max-block-size: 2rem;
-    }
-    /* Champ de recherche et bascule du thème : 40 px, au repos comme menu ouvert. */
-    html[data-style='verre'][data-menu-verre='epure'] .shell-nav .nav-neon .nav-recherche__champ {
-      block-size: 2.5rem;
-    }
-    html[data-style='verre'][data-menu-verre='epure'] .shell-nav .nav-neon .mantine-NavLink-children {
-      max-block-size: 100dvh;
-    }
-    html[data-style='verre'][data-menu-verre='epure']
-      .shell-nav
-      .nav-neon
-      .nav-footer
-      > :is(.nav-signature, .app-version) {
-      min-inline-size: 0;
-      max-block-size: 6rem;
-      overflow: hidden;
-    }
-    html[data-style='verre'][data-menu-verre='epure'] .shell-nav .nav-neon .nav-footer .theme-bascule {
-      width: 2.5rem;
-      min-width: 2.5rem;
-      height: 2.5rem;
-      min-height: 2.5rem;
-    }
-
-    /* Repos : rail fin. */
-    html[data-style='verre'][data-menu-verre='epure'] .shell-nav .nav-neon:not(:hover):not(:has(:focus-visible)) {
-      width: var(--menu-epure-rail);
-      padding-inline: 1rem;
-    }
-    /* Repos : libellés, légendes, nom de l'application, champ de recherche, organisation et version effacés. */
-    html[data-style='verre'][data-menu-verre='epure']
-      .shell-nav
-      .nav-neon:not(:hover):not(:has(:focus-visible))
-      :is(
-        .mantine-NavLink-root:not(.nav-destination) > .mantine-NavLink-body,
-        .nav-marque > span:not(.brand-mark),
-        .nav-caption,
-        .nav-recherche__champ input,
-        .nav-recherche__touche,
-        .nav-footer > .nav-signature,
-        .nav-footer > .app-version
-      ) {
-      opacity: 0;
-    }
-    /* Repos : bulles de 30 px centrées dans des liens de 42 × 40 px (marge du menu de 16 px, bulle à 5 px du bord). */
-    html[data-style='verre'][data-menu-verre='epure']
-      .shell-nav
-      .nav-neon:not(:hover):not(:has(:focus-visible))
-      .mantine-NavLink-root:not(.nav-destination, .nav-administration *)
-      > .mantine-NavLink-section[data-position='left'] {
-      margin-inline-end: 0;
-    }
-    html[data-style='verre'][data-menu-verre='epure']
-      .shell-nav
-      .nav-neon:not(:hover):not(:has(:focus-visible))
-      .nav-marque {
-      gap: 0;
-      padding-inline: 0.0625rem;
-    }
-    html[data-style='verre'][data-menu-verre='epure']
-      .shell-nav
-      .nav-neon:not(:hover):not(:has(:focus-visible))
-      .nav-recherche__champ {
-      gap: 0;
-      padding-inline: 0.75rem;
-    }
-    html[data-style='verre'][data-menu-verre='epure']
-      .shell-nav
-      .nav-neon:not(:hover):not(:has(:focus-visible))
-      .nav-recherche__touche {
-      max-inline-size: 0;
-      padding-inline: 0;
-    }
-    /* Repos : légendes, destinations repliées (aucune place gardée : le rail tient dans la hauteur de l'écran) ; pages
-       trouvées par la recherche masquées. */
-    html[data-style='verre'][data-menu-verre='epure']
-      .shell-nav
-      .nav-neon:not(:hover):not(:has(:focus-visible))
-      .nav-caption {
-      max-block-size: 0;
-      margin-block: 0;
-    }
-    html[data-style='verre'][data-menu-verre='epure']
-      .shell-nav
-      .nav-neon:not(:hover):not(:has(:focus-visible))
-      .nav-famille
-      + .mantine-NavLink-collapse
-      > .mantine-NavLink-children {
-      max-block-size: 0;
-      margin-block: 0;
-      overflow: hidden;
-      visibility: hidden;
-      opacity: 0;
-    }
-    html[data-style='verre'][data-menu-verre='epure']
-      .shell-nav
-      .nav-neon:not(:hover):not(:has(:focus-visible))
-      :is(.nav-recherche__resultats, .nav-recherche__vide) {
-      visibility: hidden;
-      opacity: 0;
-    }
-    /* Repos : « Compte et administration » en boutons ronds de 40 px empilés ; pied réduit à la bascule du thème. */
-    html[data-style='verre'][data-menu-verre='epure']
-      .shell-nav
-      .nav-neon:not(:hover):not(:has(:focus-visible))
-      :is(.nav-administration, .nav-footer) {
-      column-gap: 0;
-      padding-inline: 0.0625rem;
-    }
-    html[data-style='verre'][data-menu-verre='epure']
-      .shell-nav
-      .nav-neon:not(:hover):not(:has(:focus-visible))
-      .nav-administration
-      .mantine-NavLink-root {
-      width: 2.5rem;
-      min-width: 2.5rem;
-      height: 2.5rem;
-      min-height: 2.5rem;
-      min-block-size: 2.5rem;
-    }
-    html[data-style='verre'][data-menu-verre='epure']
-      .shell-nav
-      .nav-neon:not(:hover):not(:has(:focus-visible))
-      .nav-footer
-      > :is(.nav-signature, .app-version) {
-      max-block-size: 0;
-    }
-    /* Alerte d'une famille, en point sur son icône (rouge si l'alerte est rouge) : posé en permanence, visible au repos
-       seulement ; le nombre et le détail reviennent avec le libellé à l'ouverture. */
-    html[data-style='verre'][data-menu-verre='epure']
-      .shell-nav
-      .nav-neon
-      .mantine-NavLink-root:not(.nav-destination):has(.nav-pastille)
-      > .mantine-NavLink-section {
-      position: relative;
-    }
-    html[data-style='verre'][data-menu-verre='epure']
-      .shell-nav
-      .nav-neon
-      .mantine-NavLink-root:not(.nav-destination):has(.nav-pastille)
-      > .mantine-NavLink-section::after {
-      content: '';
-      position: absolute;
-      top: -2px;
-      right: -3px;
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--menu-epure-point);
-      box-shadow:
-        0 0 0 2px var(--menu-epure-point-anneau),
-        0 0 8px var(--menu-epure-point-halo);
-      opacity: 0;
-      pointer-events: none;
-    }
-    html[data-style='verre'][data-menu-verre='epure']
-      .shell-nav
-      .nav-neon
-      .mantine-NavLink-root:not(.nav-destination):has(.nav-pastille[data-alerte='rouge'])
-      > .mantine-NavLink-section::after {
-      background: #ef4444;
-      box-shadow:
-        0 0 0 2px var(--menu-epure-point-anneau),
-        0 0 8px rgba(239, 68, 68, 0.8);
-    }
-    html[data-style='verre'][data-menu-verre='epure']
-      .shell-nav
-      .nav-neon:not(:hover):not(:has(:focus-visible))
-      .mantine-NavLink-root:not(.nav-destination):has(.nav-pastille)
-      > .mantine-NavLink-section::after {
-      opacity: 1;
-    }
+  /* La colonne du menu se réduit au rail et à sa marge. */
+  html[data-style='verre'][data-menu-verre='epure'] .shell {
+    grid-template-columns: calc(var(--menu-epure-marge) + var(--menu-epure-rail)) minmax(0, 1fr);
   }
-}
+  /* Rail : au-dessus de la page et de l'en-tête (100) pour que le champ de recherche élargi les recouvre, sous les
+     fenêtres modales et les listes flottantes (200 et plus). */
+  html[data-style='verre'][data-menu-verre='epure'] .shell .shell-nav .shell-nav-inner.nav-neon {
+    z-index: 150;
+    width: var(--menu-epure-rail);
+    padding-inline: 1rem;
+  }
+  /* Corps des liens et légendes sur une ligne, nom de l'application et pied plafonnés : rien ne s'allonge dans le rail. */
+  html[data-style='verre'][data-menu-verre='epure']
+    .shell
+    .shell-nav
+    .shell-nav-inner.nav-neon
+    :is(.mantine-NavLink-root:not(.nav-destination) > .mantine-NavLink-body, .nav-caption) {
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  /* Libellés, légendes, nom de l'application, champ de recherche, organisation et version effacés. */
+  html[data-style='verre'][data-menu-verre='epure']
+    .shell
+    .shell-nav
+    .shell-nav-inner.nav-neon
+    :is(
+      .mantine-NavLink-root:not(.nav-destination) > .mantine-NavLink-body,
+      .nav-marque > span:not(.brand-mark),
+      .nav-caption,
+      .nav-recherche__champ input,
+      .nav-recherche__touche,
+      .nav-footer > .nav-signature,
+      .nav-footer > .app-version
+    ) {
+    opacity: 0;
+  }
+  /* Bulles de 30 px centrées dans des liens de 42 × 40 px (marge du menu de 16 px, bulle à 5 px du bord). */
+  html[data-style='verre'][data-menu-verre='epure']
+    .shell
+    .shell-nav
+    .shell-nav-inner.nav-neon
+    .mantine-NavLink-root:not(.nav-destination, .nav-administration *)
+    > .mantine-NavLink-section[data-position='left'] {
+    margin-inline-end: 0;
+  }
+  html[data-style='verre'][data-menu-verre='epure'] .shell .shell-nav .shell-nav-inner.nav-neon .nav-marque {
+    gap: 0;
+    padding-inline: 0.0625rem;
+  }
+  html[data-style='verre'][data-menu-verre='epure']
+    .shell
+    .shell-nav
+    .shell-nav-inner.nav-neon
+    .nav-marque
+    > span:not(.brand-mark) {
+    min-inline-size: 0;
+    max-block-size: 2.5rem;
+    overflow: hidden;
+  }
+  html[data-style='verre'][data-menu-verre='epure'] .shell .shell-nav .shell-nav-inner.nav-neon .nav-caption {
+    max-block-size: 0;
+    margin-block: 0;
+  }
+  /* Destinations : plus rendues dans le rail (Layout.tsx) ; repliées sans place gardée si elles l'étaient un instant. */
+  html[data-style='verre'][data-menu-verre='epure']
+    .shell
+    .shell-nav
+    .shell-nav-inner.nav-neon
+    .nav-famille
+    + .mantine-NavLink-collapse
+    > .mantine-NavLink-children {
+    max-block-size: 0;
+    margin-block: 0;
+    overflow: hidden;
+    visibility: hidden;
+    opacity: 0;
+  }
+  /* « Compte et administration » en boutons ronds de 40 px empilés ; pied réduit à la bascule du thème (40 px). */
+  html[data-style='verre'][data-menu-verre='epure']
+    .shell
+    .shell-nav
+    .shell-nav-inner.nav-neon
+    :is(.nav-administration, .nav-footer) {
+    column-gap: 0;
+    padding-inline: 0.0625rem;
+  }
+  html[data-style='verre'][data-menu-verre='epure']
+    .shell
+    .shell-nav
+    .shell-nav-inner.nav-neon
+    .nav-administration
+    .mantine-NavLink-root {
+    width: 2.5rem;
+    min-width: 2.5rem;
+    height: 2.5rem;
+    min-height: 2.5rem;
+    min-block-size: 2.5rem;
+  }
+  html[data-style='verre'][data-menu-verre='epure']
+    .shell
+    .shell-nav
+    .shell-nav-inner.nav-neon
+    .nav-footer
+    > :is(.nav-signature, .app-version) {
+    min-inline-size: 0;
+    max-block-size: 0;
+    overflow: hidden;
+  }
+  html[data-style='verre'][data-menu-verre='epure']
+    .shell
+    .shell-nav
+    .shell-nav-inner.nav-neon
+    .nav-footer
+    .theme-bascule {
+    width: 2.5rem;
+    min-width: 2.5rem;
+    height: 2.5rem;
+    min-height: 2.5rem;
+  }
+  /* Alerte d'une famille, en point sur son icône (rouge si l'alerte est rouge) ; le nombre et le détail sont lus avec
+     le libellé et repris dans l'info-bulle et sur l'onglet de la destination. */
+  html[data-style='verre'][data-menu-verre='epure']
+    .shell
+    .shell-nav
+    .shell-nav-inner.nav-neon
+    .mantine-NavLink-root:not(.nav-destination):has(.nav-pastille)
+    > .mantine-NavLink-section {
+    position: relative;
+  }
+  html[data-style='verre'][data-menu-verre='epure']
+    .shell
+    .shell-nav
+    .shell-nav-inner.nav-neon
+    .mantine-NavLink-root:not(.nav-destination):has(.nav-pastille)
+    > .mantine-NavLink-section::after {
+    content: '';
+    position: absolute;
+    top: -2px;
+    right: -3px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--menu-epure-point);
+    box-shadow:
+      0 0 0 2px var(--menu-epure-point-anneau),
+      0 0 8px var(--menu-epure-point-halo);
+    pointer-events: none;
+  }
+  html[data-style='verre'][data-menu-verre='epure']
+    .shell
+    .shell-nav
+    .shell-nav-inner.nav-neon
+    .mantine-NavLink-root:not(.nav-destination):has(.nav-pastille[data-alerte='rouge'])
+    > .mantine-NavLink-section::after {
+    background: #ef4444;
+    box-shadow:
+      0 0 0 2px var(--menu-epure-point-anneau),
+      0 0 8px rgba(239, 68, 68, 0.8);
+  }
 
-/* Fondu : rien ne bouge avant 120 ms à l'ouverture (règle du menu ouvert), avant 250 ms à la fermeture (règle du repos).
-   À l'ouverture, le menu s'élargit d'abord, puis les libellés apparaissent (120 ms plus tard) ; à la fermeture, les
-   libellés s'effacent d'abord, puis le menu se resserre (120 ms plus tard) : aucun libellé n'est lu à demi-largeur. Le
-   débordement (propriété discrète) bascule au milieu de son fondu là où le navigateur le permet. */
-@media (min-width: 64em) and (prefers-reduced-motion: no-preference) {
-  @supports selector(:has(*)) {
-    html[data-style='verre'][data-menu-verre='epure'] .shell-nav .nav-neon,
-    html[data-style='verre'][data-menu-verre='epure'] .shell-nav .nav-neon .mantine-NavLink-section::after,
-    html[data-style='verre'][data-menu-verre='epure']
-      .shell-nav
-      .nav-neon
-      :is(
-        .mantine-NavLink-body,
-        .mantine-NavLink-section[data-position='left'],
-        .mantine-NavLink-children,
-        .nav-marque,
-        .nav-marque > span:not(.brand-mark),
-        .nav-caption,
-        .nav-recherche__champ,
-        .nav-recherche__champ input,
-        .nav-recherche__touche,
-        .nav-recherche__resultats,
-        .nav-recherche__vide,
-        .nav-footer,
-        .nav-footer > .nav-signature,
-        .nav-footer > .app-version
-      ) {
-      transition-property:
-        width, padding, gap, column-gap, margin, max-inline-size, max-block-size, box-shadow, opacity, visibility,
-        overflow;
-      transition-duration: var(--suivi-motion);
-      transition-timing-function: ease;
-      transition-delay: 120ms, 120ms, 120ms, 120ms, 120ms, 120ms, 120ms, 120ms, 240ms, 240ms, 240ms;
-      transition-behavior: allow-discrete;
-    }
-    html[data-style='verre'][data-menu-verre='epure'] .shell-nav .nav-neon:not(:hover):not(:has(:focus-visible)),
-    html[data-style='verre'][data-menu-verre='epure']
-      .shell-nav
-      .nav-neon:not(:hover):not(:has(:focus-visible))
-      .mantine-NavLink-section::after,
-    html[data-style='verre'][data-menu-verre='epure']
-      .shell-nav
-      .nav-neon:not(:hover):not(:has(:focus-visible))
-      :is(
-        .mantine-NavLink-body,
-        .mantine-NavLink-section[data-position='left'],
-        .mantine-NavLink-children,
-        .nav-marque,
-        .nav-marque > span:not(.brand-mark),
-        .nav-caption,
-        .nav-recherche__champ,
-        .nav-recherche__champ input,
-        .nav-recherche__touche,
-        .nav-recherche__resultats,
-        .nav-recherche__vide,
-        .nav-footer,
-        .nav-footer > .nav-signature,
-        .nav-footer > .app-version
-      ) {
-      transition-delay: 370ms, 370ms, 370ms, 370ms, 370ms, 370ms, 370ms, 370ms, 250ms, 250ms, 250ms;
-    }
+  /* Recherche réduite à sa loupe (bouton de 40 px) ; pages trouvées retirées du rendu tant que le champ n'est pas actif
+     (une saisie laissée dans le champ ne doit ni pousser ni élargir le rail). */
+  html[data-style='verre'][data-menu-verre='epure'] .shell .shell-nav .shell-nav-inner.nav-neon .nav-recherche {
+    position: relative;
+    min-block-size: 2.5rem;
+  }
+  html[data-style='verre'][data-menu-verre='epure'] .shell .shell-nav .shell-nav-inner.nav-neon .nav-recherche__champ {
+    block-size: 2.5rem;
+    gap: 0;
+    padding-inline: 0.75rem;
+    cursor: pointer;
+  }
+  html[data-style='verre'][data-menu-verre='epure'] .shell .shell-nav .shell-nav-inner.nav-neon .nav-recherche__touche {
+    max-inline-size: 0;
+    padding-inline: 0;
+    overflow: hidden;
+  }
+  html[data-style='verre'][data-menu-verre='epure']
+    .shell
+    .shell-nav
+    .shell-nav-inner.nav-neon
+    :is(.nav-recherche__resultats, .nav-recherche__vide) {
+    display: none;
+  }
+  /* Champ actif (clic sur la loupe ou Ctrl K) : il s'élargit à côté du rail, avec ses pages trouvées dessous. Le rail
+     défile seul en hauteur (app.css), ce qui rognerait le champ élargi : il déborde le temps de la recherche. */
+  html[data-style='verre'][data-menu-verre='epure']
+    .shell
+    .shell-nav
+    .shell-nav-inner.nav-neon:has(.nav-recherche:focus-within) {
+    overflow: visible;
+  }
+  html[data-style='verre'][data-menu-verre='epure']
+    .shell
+    .shell-nav
+    .shell-nav-inner.nav-neon
+    .nav-recherche:focus-within
+    .nav-recherche__cadre {
+    position: absolute;
+    z-index: 1;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    inline-size: var(--menu-epure-recherche);
+  }
+  html[data-style='verre'][data-menu-verre='epure']
+    .shell
+    .shell-nav
+    .shell-nav-inner.nav-neon
+    .nav-recherche:focus-within
+    .nav-recherche__champ {
+    gap: var(--mantine-spacing-xs);
+    padding-inline: 0.875rem 0.625rem;
+    background: var(--verre-surface-opaque);
+    box-shadow: var(--menu-epure-ombre);
+    cursor: text;
+  }
+  html[data-style='verre'][data-menu-verre='epure']
+    .shell
+    .shell-nav
+    .shell-nav-inner.nav-neon
+    .nav-recherche:focus-within
+    :is(.nav-recherche__champ input, .nav-recherche__touche) {
+    opacity: 1;
+  }
+  html[data-style='verre'][data-menu-verre='epure']
+    .shell
+    .shell-nav
+    .shell-nav-inner.nav-neon
+    .nav-recherche:focus-within
+    .nav-recherche__touche {
+    max-inline-size: 4rem;
+    padding-inline: 0.35rem;
+  }
+  html[data-style='verre'][data-menu-verre='epure']
+    .shell
+    .shell-nav
+    .shell-nav-inner.nav-neon
+    .nav-recherche:focus-within
+    :is(.nav-recherche__resultats, .nav-recherche__vide) {
+    position: absolute;
+    z-index: 1;
+    inset-block-start: 100%;
+    inset-inline-start: 0;
+    display: block;
+    inline-size: var(--menu-epure-recherche);
+    background: var(--verre-surface-opaque);
+    box-shadow: var(--menu-epure-ombre);
+  }
+
+  /* Barre de sous-pages : onglets soulignés sur un filet, sans fond ; deux niveaux lisibles avec les rangées d'onglets
+     en gélule des pages. */
+  html[data-style='verre'][data-menu-verre='epure'] .app-main > .sous-pages {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1.75rem;
+    margin-block-end: var(--mantine-spacing-md);
+    border-block-end: 1px solid var(--verre-bord);
+  }
+  html[data-style='verre'][data-menu-verre='epure'] .app-main > .sous-pages > .sous-pages__onglet {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.5rem;
+    margin-block-end: -1px;
+    padding-inline: 0.125rem;
+    border-block-end: 2px solid transparent;
+    color: var(--verre-secondaire-2);
+    font-size: max(var(--verre-texte-min), 0.875rem);
+    font-weight: 500;
+    text-decoration: none;
+  }
+  html[data-style='verre'][data-menu-verre='epure'] .app-main > .sous-pages > .sous-pages__onglet:hover {
+    border-block-end-color: var(--verre-bord-fort);
+    color: var(--verre-texte-fort);
+  }
+  html[data-style='verre'][data-menu-verre='epure'] .app-main > .sous-pages > .sous-pages__onglet[aria-current='page'] {
+    border-block-end-color: var(--verre-focus);
+    color: var(--verre-texte-fort);
+    font-weight: 600;
+  }
+  html[data-style='verre'][data-menu-verre='epure'] .app-main > .sous-pages > .sous-pages__onglet:focus-visible {
+    outline: 2px solid var(--verre-focus);
+    outline-offset: 2px;
+    border-radius: 0.25rem;
   }
 }
