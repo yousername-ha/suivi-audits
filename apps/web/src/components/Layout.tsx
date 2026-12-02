@@ -54,6 +54,7 @@ import { appliquerPolice } from '../police';
 import { useFenetresVerre } from '../fenetres-verre';
 import { useFondVerre } from '../fond-verre';
 import { useMenuEpure } from '../menu-epure';
+import { useTeinteVerre } from '../teinte-verre';
 
 /** Identité d'une famille pour sa teinte et son pictogramme : la même quel que soit son rang dans le menu. */
 const IDENTITE_FAMILLE: Record<FamilleId, IdentiteMenu> = {
@@ -141,6 +142,9 @@ export function Layout({ children }: { children: ReactNode }) {
   // Essai du menu épuré (30/11/2026) : même bascule, mêmes conditions d'affichage ; effet sur ordinateur seulement.
   const [menu, basculerMenu] = useMenuEpure();
   const essaiFond = me.appearance.style === 'verre' && schema === 'dark';
+  // Essai du style « Nuit technique » (02/12/2026) : même bascule que le fond, mais en mode sombre comme en mode clair.
+  const [teinte, basculerTeinte] = useTeinteVerre();
+  const essaiTeinte = me.appearance.style === 'verre';
   const tablette = useMediaQuery('(min-width: 36em) and (max-width: 63.99em)');
   // Style « Verre » sur ordinateur : « Compte et administration » devient une rangée de boutons ronds à icône seule
   // (verre.css) ; le libellé reste lu par les lecteurs d'écran et s'affiche en info-bulle au survol ou au focus.
@@ -433,6 +437,29 @@ export function Layout({ children }: { children: ReactNode }) {
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
                       <path d="M12 3.5c3 3.6 5.5 6.7 5.5 10a5.5 5.5 0 01-11 0c0-3.3 2.5-6.4 5.5-10z" />
                       <path d="M9.5 14.5a2.6 2.6 0 002.5 2.4" />
+                    </svg>
+                  </ActionIcon>
+                </Tooltip>
+              )}
+              {essaiTeinte && (
+                <Tooltip
+                  label={
+                    teinte === 'nuit'
+                      ? 'Style Nuit technique (essai) · revenir au style actuel'
+                      : 'Essayer le style Nuit technique'
+                  }
+                  events={{ hover: true, focus: true, touch: false }}
+                >
+                  <ActionIcon
+                    variant="default"
+                    className="theme-bascule teinte-bascule"
+                    aria-label="Style Nuit technique (essai)"
+                    aria-pressed={teinte === 'nuit'}
+                    onClick={basculerTeinte}
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                      <path d="M12 3.5l1.9 5.6 5.6 1.9-5.6 1.9-1.9 5.6-1.9-5.6-5.6-1.9 5.6-1.9z" />
+                      <path d="M18.5 16.5v4M16.5 18.5h4" />
                     </svg>
                   </ActionIcon>
                 </Tooltip>

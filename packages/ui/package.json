@@ -51,7 +51,8 @@
     "./verre-documents.css": "./src/verre-documents.css",
     "./verre-roles.css": "./src/verre-roles.css",
     "./verre-swot.css": "./src/verre-swot.css",
-    "./verre-pestel.css": "./src/verre-pestel.css"
+    "./verre-pestel.css": "./src/verre-pestel.css",
+    "./verre-nuit.css": "./src/verre-nuit.css"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json --noEmit",

@@ -48,6 +48,19 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
   (`pilotage.enjeux.sens.updated`, `pilotage.enjeux.fiches.updated`) ; API `PUT /api/grc/:smsi/pilotage/pestel/sens` et
   `PUT …/pestel/fiches` (ajouts et retraits), droit de modifier le pilotage et accès en écriture au périmètre. Autres styles
   inchangés. Aucune migration. (session « Projet audit_suivi Coeur »)
+- **Essai du style « Nuit technique »** (refonte Verre, décision du RSSI du 02/12/2026) : en style « Verre », en mode
+  sombre comme en mode clair, un bouton de l'en-tête (étincelle, après la goutte du fond bleu nuit) bascule toute la
+  plateforme entre le style actuel et le style Nuit technique des planches validées : fond bleu nuit à lueurs sarcelle et
+  cyan, dalles en verre bleu pétrole (coins de 16 px, bord plus clair en haut, reflet diagonal, liseré lumineux), un seul
+  accent sarcelle à la place du violet (focus, sélection, liens, bouton principal en verre sarcelle, bulles actives du menu,
+  onglets soulignés d'un trait lumineux), coins de 10 px pour boutons, champs, puces et segments, titres en Barlow Semi
+  Condensed et identifiants et chiffres en JetBrains Mono (polices SIL OFL hébergées avec l'application, chargées seulement
+  si l'essai est choisi) ; mode clair : verre blanc teinté, accent sarcelle foncé, bouton principal sarcelle plein à texte
+  blanc. Couleurs de la donnée (priorités, états) inchangées ; module Vulnérabilités : style seulement, fonctionnement et
+  structure inchangés. L'essai l'emporte sur ceux du fond bleu nuit et des fenêtres en verre. Feuille
+  `packages/ui/src/verre-nuit.css`, limitée à `html[data-style='verre'][data-teinte='nuit']` ; replis opaques (transparence
+  réduite, contraste renforcé, navigateur sans flou). Choix gardé dans le navigateur, pour comparer ; désactivé par défaut,
+  rendu inchangé ; aucun réglage de l'instance, aucun flux nouveau. (session « Projet audit_suivi Coeur »)
 - **Essai « Menu épuré »** (refonte Verre, variante A, décision du RSSI du 30/11/2026) : en style « Verre », en mode
   sombre et sur ordinateur, un troisième bouton de l'en-tête, après celui des fenêtres et icônes en verre, bascule entre le
   menu complet et un menu épuré. Au repos, seule la famille de la page garde son libellé, son compteur et ses
