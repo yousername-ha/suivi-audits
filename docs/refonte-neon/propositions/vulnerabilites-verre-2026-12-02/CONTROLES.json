@@ -1,0 +1,360 @@
+{
+  "date": "2026-12-02T13:59:49+01:00",
+  "sourceApplication": "fc603e2192eafd7e9fcd280a2cd6640990cf4ad3",
+  "type": "Maquette HTML/CSS de validation, indépendante du frontend React ; données entièrement fictives.",
+  "cas": [
+    {
+      "largeur": 1920,
+      "hauteur": 1080,
+      "documentLargeur": 1920,
+      "documentHauteur": 1080,
+      "font": "Lexend, system-ui, sans-serif",
+      "fond": "rgb(251, 252, 254)",
+      "encre": "rgb(23, 36, 58)",
+      "panneaux": [
+        {
+          "nom": "\n                \n                  \n                  \n                  \n                  Radar des failles\n              ",
+          "hauteur": 262,
+          "contenu": 262,
+          "filtre": "blur(16px) saturate(1.3)"
+        },
+        {
+          "nom": "\n                Cibles\n                prioritaires\n              ",
+          "hauteur": 262,
+          "contenu": 262,
+          "filtre": "blur(16px) saturate(1.3)"
+        },
+        {
+          "nom": "\n                \n                  Sur 7 jours\n              ",
+          "hauteur": 182,
+          "contenu": 183,
+          "filtre": "blur(16px) saturate(1.3)"
+        },
+        {
+          "nom": "\n                \n                  \n                  Capteurs\n              ",
+          "hauteur": 182,
+          "contenu": 182,
+          "filtre": "blur(16px) saturate(1.3)"
+        },
+        {
+          "nom": "\n                \n                  Journal de veille\n              ",
+          "hauteur": 182,
+          "contenu": 182,
+          "filtre": "blur(16px) saturate(1.3)"
+        }
+      ],
+      "table": {
+        "hauteur": 151,
+        "contenu": 331
+      },
+      "pointsRadar": 82,
+      "contrasteTextePage": 15.15,
+      "theme": "clair",
+      "capture": "captures/vulnerabilites-verre-clair-1920.png",
+      "interactions": "Filtres, recherche, état vide, Échap/focus, ouverture par la ligne et Entrée, fermeture et bascule du thème : réussis localement."
+    },
+    {
+      "largeur": 1920,
+      "hauteur": 1080,
+      "documentLargeur": 1920,
+      "documentHauteur": 1080,
+      "font": "Lexend, system-ui, sans-serif",
+      "fond": "rgb(12, 22, 39)",
+      "encre": "rgb(224, 234, 246)",
+      "panneaux": [
+        {
+          "nom": "\n                \n                  \n                  \n                  \n                  Radar des failles\n              ",
+          "hauteur": 262,
+          "contenu": 262,
+          "filtre": "blur(16px) saturate(1.3)"
+        },
+        {
+          "nom": "\n                Cibles\n                prioritaires\n              ",
+          "hauteur": 262,
+          "contenu": 262,
+          "filtre": "blur(16px) saturate(1.3)"
+        },
+        {
+          "nom": "\n                \n                  Sur 7 jours\n              ",
+          "hauteur": 182,
+          "contenu": 183,
+          "filtre": "blur(16px) saturate(1.3)"
+        },
+        {
+          "nom": "\n                \n                  \n                  Capteurs\n              ",
+          "hauteur": 182,
+          "contenu": 182,
+          "filtre": "blur(16px) saturate(1.3)"
+        },
+        {
+          "nom": "\n                \n                  Journal de veille\n              ",
+          "hauteur": 182,
+          "contenu": 182,
+          "filtre": "blur(16px) saturate(1.3)"
+        }
+      ],
+      "table": {
+        "hauteur": 151,
+        "contenu": 331
+      },
+      "pointsRadar": 82,
+      "contrasteTextePage": 14.89,
+      "theme": "sombre",
+      "capture": "captures/vulnerabilites-verre-sombre-1920.png",
+      "interactions": "Filtres, recherche, état vide, Échap/focus, ouverture par la ligne et Entrée, fermeture et bascule du thème : réussis localement."
+    },
+    {
+      "largeur": 1440,
+      "hauteur": 1000,
+      "documentLargeur": 1440,
+      "documentHauteur": 1044,
+      "font": "Lexend, system-ui, sans-serif",
+      "fond": "rgb(251, 252, 254)",
+      "encre": "rgb(23, 36, 58)",
+      "panneaux": [
+        {
+          "nom": "\n                \n                  \n                  \n                  \n                  Radar des failles\n              ",
+          "hauteur": 250,
+          "contenu": 250,
+          "filtre": "blur(16px) saturate(1.3)"
+        },
+        {
+          "nom": "\n                Cibles\n                prioritaires\n              ",
+          "hauteur": 250,
+          "contenu": 250,
+          "filtre": "blur(16px) saturate(1.3)"
+        },
+        {
+          "nom": "\n                \n                  Sur 7 jours\n              ",
+          "hauteur": 183,
+          "contenu": 183,
+          "filtre": "blur(16px) saturate(1.3)"
+        },
+        {
+          "nom": "\n                \n                  \n                  Capteurs\n              ",
+          "hauteur": 183,
+          "contenu": 183,
+          "filtre": "blur(16px) saturate(1.3)"
+        },
+        {
+          "nom": "\n                \n                  Journal de veille\n              ",
+          "hauteur": 183,
+          "contenu": 183,
+          "filtre": "blur(16px) saturate(1.3)"
+        }
+      ],
+      "table": {
+        "hauteur": 151,
+        "contenu": 331
+      },
+      "pointsRadar": 82,
+      "contrasteTextePage": 15.15,
+      "theme": "clair",
+      "capture": "captures/vulnerabilites-verre-clair-1440.png",
+      "interactions": "Filtres, recherche, état vide, Échap/focus, ouverture par la ligne et Entrée, fermeture et bascule du thème : réussis localement."
+    },
+    {
+      "largeur": 1440,
+      "hauteur": 1000,
+      "documentLargeur": 1440,
+      "documentHauteur": 1044,
+      "font": "Lexend, system-ui, sans-serif",
+      "fond": "rgb(12, 22, 39)",
+      "encre": "rgb(224, 234, 246)",
+      "panneaux": [
+        {
+          "nom": "\n                \n                  \n                  \n                  \n                  Radar des failles\n              ",
+          "hauteur": 250,
+          "contenu": 250,
+          "filtre": "blur(16px) saturate(1.3)"
+        },
+        {
+          "nom": "\n                Cibles\n                prioritaires\n              ",
+          "hauteur": 250,
+          "contenu": 250,
+          "filtre": "blur(16px) saturate(1.3)"
+        },
+        {
+          "nom": "\n                \n                  Sur 7 jours\n              ",
+          "hauteur": 183,
+          "contenu": 183,
+          "filtre": "blur(16px) saturate(1.3)"
+        },
+        {
+          "nom": "\n                \n                  \n                  Capteurs\n              ",
+          "hauteur": 183,
+          "contenu": 183,
+          "filtre": "blur(16px) saturate(1.3)"
+        },
+        {
+          "nom": "\n                \n                  Journal de veille\n              ",
+          "hauteur": 183,
+          "contenu": 183,
+          "filtre": "blur(16px) saturate(1.3)"
+        }
+      ],
+      "table": {
+        "hauteur": 151,
+        "contenu": 331
+      },
+      "pointsRadar": 82,
+      "contrasteTextePage": 14.89,
+      "theme": "sombre",
+      "capture": "captures/vulnerabilites-verre-sombre-1440.png",
+      "interactions": "Filtres, recherche, état vide, Échap/focus, ouverture par la ligne et Entrée, fermeture et bascule du thème : réussis localement."
+    },
+    {
+      "largeur": 1280,
+      "hauteur": 900,
+      "documentLargeur": 1280,
+      "documentHauteur": 1044,
+      "font": "Lexend, system-ui, sans-serif",
+      "fond": "rgb(251, 252, 254)",
+      "encre": "rgb(23, 36, 58)",
+      "panneaux": [
+        {
+          "nom": "\n                \n                  \n                  \n                  \n                  Radar des failles\n              ",
+          "hauteur": 250,
+          "contenu": 250,
+          "filtre": "blur(16px) saturate(1.3)"
+        },
+        {
+          "nom": "\n                Cibles\n                prioritaires\n              ",
+          "hauteur": 250,
+          "contenu": 250,
+          "filtre": "blur(16px) saturate(1.3)"
+        },
+        {
+          "nom": "\n                \n                  Sur 7 jours\n              ",
+          "hauteur": 183,
+          "contenu": 183,
+          "filtre": "blur(16px) saturate(1.3)"
+        },
+        {
+          "nom": "\n                \n                  \n                  Capteurs\n              ",
+          "hauteur": 183,
+          "contenu": 183,
+          "filtre": "blur(16px) saturate(1.3)"
+        },
+        {
+          "nom": "\n                \n                  Journal de veille\n              ",
+          "hauteur": 183,
+          "contenu": 183,
+          "filtre": "blur(16px) saturate(1.3)"
+        }
+      ],
+      "table": {
+        "hauteur": 151,
+        "contenu": 331
+      },
+      "pointsRadar": 82,
+      "contrasteTextePage": 15.15,
+      "theme": "clair",
+      "capture": "captures/vulnerabilites-verre-clair-1280.png",
+      "interactions": "Filtres, recherche, état vide, Échap/focus, ouverture par la ligne et Entrée, fermeture et bascule du thème : réussis localement."
+    },
+    {
+      "largeur": 1280,
+      "hauteur": 900,
+      "documentLargeur": 1280,
+      "documentHauteur": 1044,
+      "font": "Lexend, system-ui, sans-serif",
+      "fond": "rgb(12, 22, 39)",
+      "encre": "rgb(224, 234, 246)",
+      "panneaux": [
+        {
+          "nom": "\n                \n                  \n                  \n                  \n                  Radar des failles\n              ",
+          "hauteur": 250,
+          "contenu": 250,
+          "filtre": "blur(16px) saturate(1.3)"
+        },
+        {
+          "nom": "\n                Cibles\n                prioritaires\n              ",
+          "hauteur": 250,
+          "contenu": 250,
+          "filtre": "blur(16px) saturate(1.3)"
+        },
+        {
+          "nom": "\n                \n                  Sur 7 jours\n              ",
+          "hauteur": 183,
+          "contenu": 183,
+          "filtre": "blur(16px) saturate(1.3)"
+        },
+        {
+          "nom": "\n                \n                  \n                  Capteurs\n              ",
+          "hauteur": 183,
+          "contenu": 183,
+          "filtre": "blur(16px) saturate(1.3)"
+        },
+        {
+          "nom": "\n                \n                  Journal de veille\n              ",
+          "hauteur": 183,
+          "contenu": 183,
+          "filtre": "blur(16px) saturate(1.3)"
+        }
+      ],
+      "table": {
+        "hauteur": 151,
+        "contenu": 331
+      },
+      "pointsRadar": 82,
+      "contrasteTextePage": 14.89,
+      "theme": "sombre",
+      "capture": "captures/vulnerabilites-verre-sombre-1280.png",
+      "interactions": "Filtres, recherche, état vide, Échap/focus, ouverture par la ligne et Entrée, fermeture et bascule du thème : réussis localement."
+    }
+  ],
+  "erreurs": [],
+  "requetesExternes": [],
+  "captures": [
+    {
+      "fichier": "captures/verre-detail-hd.png",
+      "largeur": 1642,
+      "hauteur": 530,
+      "sha256": "db0f424c7a7570499cbdca1fa001f06a5ee1a2cdcd963026f270381b3f6decad"
+    },
+    {
+      "fichier": "captures/vulnerabilites-verre-clair-1280.png",
+      "largeur": 1280,
+      "hauteur": 1044,
+      "sha256": "8dd10f2a08792371f89bf7110913c778f95661c296a3f097355ec91ae5a5376e"
+    },
+    {
+      "fichier": "captures/vulnerabilites-verre-clair-1440.png",
+      "largeur": 1440,
+      "hauteur": 1044,
+      "sha256": "9779d7e7d3a49f34289fd109b579f84f5ea0ec965c47021ba9449363641b3d60"
+    },
+    {
+      "fichier": "captures/vulnerabilites-verre-clair-1920.png",
+      "largeur": 1920,
+      "hauteur": 1080,
+      "sha256": "74879e04a54e47b68e54cec2ec5ac835a5614bc7d27db4b8acd701ea4bd80a3a"
+    },
+    {
+      "fichier": "captures/vulnerabilites-verre-sombre-1280.png",
+      "largeur": 1280,
+      "hauteur": 1044,
+      "sha256": "a0883e2aa7c4f0550029fdd5770ba3852f0db59fd71ccab7441031232a6018f3"
+    },
+    {
+      "fichier": "captures/vulnerabilites-verre-sombre-1440.png",
+      "largeur": 1440,
+      "hauteur": 1044,
+      "sha256": "64aa7f3a81458c75ca75700579b0750457c34fb59e9bf2db0a33aca8cf030b5b"
+    },
+    {
+      "fichier": "captures/vulnerabilites-verre-sombre-1920.png",
+      "largeur": 1920,
+      "hauteur": 1080,
+      "sha256": "cf790b135a01d6304122eb7fb04a82b662000d88811f73d6d0cd9d8a127d20ef"
+    }
+  ],
+  "limites": [
+    "Validation graphique à recueillir ; aucune validation humaine simulée.",
+    "Maquette autonome, aucun changement des composants React, de l’API ou du calcul métier.",
+    "Aucun test serveur/base/Docker, test métier ou build du frontend applicatif effectué pour cette proposition.",
+    "Le défilement vertical du document reste disponible sur les écrans plus courts ; aucun débordement horizontal ou contenu de panneau masqué."
+  ],
+  "incidentPresentationCorrige": "Le fond clair avait initialement priorité sur la variable du thème sombre. Spécificité corrigée, puis les six captures et interactions rejouées avec contrôle du contraste du texte de page et du niveau de luminance de chaque thème."
+}
