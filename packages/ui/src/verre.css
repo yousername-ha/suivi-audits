@@ -167,49 +167,54 @@ html[data-style='verre'][data-fond='bleu'] .fond-bascule[aria-pressed='true'] {
   color: #bfdbfe;
 }
 
-/* ---------------------------------------------------------------- Jetons : mode clair (verre blanc, texte foncé) */
+/* ---------------------------------------------------------------- Jetons : mode clair (verre blanc, texte foncé)
+   Mode clair sobre (demande du RSSI du 02/12/2026 : « la clarté avant tout ») : fond à peine teinté, halos discrets, verre
+   blanc presque opaque à bord fin foncé, ombres douces sans halo, aucun reflet ; texte foncé non noir, texte secondaire
+   gris ardoise (5:1 au moins sur le fond de page), accent violet réservé à l'action principale, à la sélection et au
+   focus. Graisses allégées par verre-clair.css. */
 html[data-style='verre'][data-mantine-color-scheme='light'] {
   --verre-fond-page: #eef0f6;
   --verre-halos:
-    radial-gradient(30% 40% at 10% 10%, rgba(124, 58, 237, 0.16), transparent 70%),
-    radial-gradient(30% 40% at 88% 18%, rgba(26, 120, 120, 0.14), transparent 70%),
-    radial-gradient(34% 44% at 55% 105%, rgba(217, 145, 60, 0.14), transparent 70%);
-  --verre-bord: rgba(255, 255, 255, 0.85);
+    radial-gradient(30% 40% at 10% 10%, rgba(124, 58, 237, 0.07), transparent 70%),
+    radial-gradient(30% 40% at 88% 18%, rgba(26, 120, 120, 0.06), transparent 70%),
+    radial-gradient(34% 44% at 55% 105%, rgba(217, 145, 60, 0.06), transparent 70%);
+  --verre-bord: rgba(30, 34, 70, 0.1);
   --verre-bord-fort: rgba(30, 34, 70, 0.16);
-  --verre-surface: linear-gradient(150deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.55));
+  --verre-surface: linear-gradient(150deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.8));
   --verre-surface-flottante:
-    linear-gradient(150deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.78)), rgba(246, 247, 251, 0.92);
+    linear-gradient(150deg, rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.92)), rgba(248, 249, 252, 0.96);
   --verre-surface-opaque: #f8f9fc;
-  --verre-reflet: inset 0 1px 0 #ffffff;
-  --verre-ombre: 0 18px 40px rgba(30, 34, 70, 0.14);
-  --verre-ombre-douce: 0 6px 18px rgba(30, 34, 70, 0.12);
+  /* Aucun reflet en clair : ombre nulle (la variable reste utilisable dans une liste d'ombres). */
+  --verre-reflet: 0 0 transparent;
+  --verre-ombre: 0 1px 2px rgba(30, 34, 70, 0.05), 0 6px 20px rgba(30, 34, 70, 0.06);
+  --verre-ombre-douce: 0 1px 2px rgba(30, 34, 70, 0.05), 0 3px 10px rgba(30, 34, 70, 0.05);
   --verre-relief-fond: #ffffff;
-  --verre-relief-bord: rgba(124, 58, 237, 0.3);
-  --verre-relief-ombre: 0 6px 18px rgba(30, 34, 70, 0.12);
-  --verre-survol: rgba(30, 34, 70, 0.05);
-  --verre-creux-fond: rgba(255, 255, 255, 0.7);
-  --verre-creux-bord: rgba(30, 34, 70, 0.16);
-  --verre-creux-ombre: inset 0 1px 3px rgba(30, 34, 70, 0.1);
-  --verre-rail-fond: rgba(30, 34, 70, 0.07);
-  --verre-rail-ombre: inset 0 1px 3px rgba(30, 34, 70, 0.12);
-  --verre-gelule-fond: rgba(255, 255, 255, 0.85);
+  --verre-relief-bord: rgba(109, 40, 217, 0.28);
+  --verre-relief-ombre: 0 1px 3px rgba(30, 34, 70, 0.08);
+  --verre-survol: rgba(30, 34, 70, 0.045);
+  --verre-creux-fond: #ffffff;
+  --verre-creux-bord: rgba(30, 34, 70, 0.18);
+  --verre-creux-ombre: 0 0 transparent;
+  --verre-rail-fond: rgba(30, 34, 70, 0.05);
+  --verre-rail-ombre: 0 0 transparent;
+  --verre-gelule-fond: #ffffff;
   --verre-gelule-bord: rgba(30, 34, 70, 0.16);
-  --verre-gelule-reflet: 0 4px 12px rgba(30, 34, 70, 0.08);
-  /* Texte blanc sur le dégradé : opaque en clair pour garder 4,5:1 au moins. */
-  --verre-primaire: linear-gradient(135deg, #7c3aed, #4f46e5);
-  --verre-primaire-bord: rgba(79, 70, 229, 0.6);
-  --verre-primaire-ombre: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 8px 20px rgba(79, 70, 229, 0.25);
-  --verre-bulle-active: linear-gradient(140deg, #7c3aed, #4f46e5);
-  --verre-bulle-active-bord: rgba(124, 58, 237, 0.5);
-  --verre-ligne-fond: rgba(255, 255, 255, 0.7);
+  --verre-gelule-reflet: 0 1px 2px rgba(30, 34, 70, 0.05);
+  /* Bouton principal : violet plein (texte blanc à 7:1), sans dégradé ni lueur. */
+  --verre-primaire: linear-gradient(180deg, #6d28d9, #6425cc);
+  --verre-primaire-bord: #6d28d9;
+  --verre-primaire-ombre: 0 1px 2px rgba(76, 29, 149, 0.2);
+  --verre-bulle-active: linear-gradient(180deg, #6d28d9, #6425cc);
+  --verre-bulle-active-bord: rgba(109, 40, 217, 0.5);
+  --verre-ligne-fond: rgba(255, 255, 255, 0.85);
   --verre-ligne-survol: #ffffff;
   --verre-ligne-trait: rgba(30, 34, 70, 0.08);
-  --verre-entete: rgba(238, 240, 246, 0.6);
-  --verre-texte: #1c2033;
+  --verre-entete: rgba(238, 240, 246, 0.7);
+  --verre-texte: #1f2639;
   --verre-texte-fort: #1c2033;
   --verre-texte-menu: #262b45;
-  --verre-secondaire: #3c4260;
-  --verre-secondaire-2: #4a5070;
+  --verre-secondaire: #4b5470;
+  --verre-secondaire-2: #515a75;
   --verre-discret: #5d6380;
   --verre-focus: #6d28d9;
   /* Teintes 800 : 6:1 au moins sur le verre blanc, y compris au-dessus des halos. */

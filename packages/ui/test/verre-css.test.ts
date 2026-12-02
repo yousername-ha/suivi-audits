@@ -126,8 +126,20 @@ describe('verre.css : repli opaque et accessibilité', () => {
 
   it('variante claire : texte foncé sur verre blanc', () => {
     const clair = regles(css).find((r) => r.prelude === `${PORTEE}[data-mantine-color-scheme='light']`);
-    expect(clair?.corps).toMatch(/--verre-texte:\s*#1c2033;/);
-    expect(clair?.corps).toMatch(/--verre-surface:\s*linear-gradient\(150deg, rgba\(255, 255, 255, 0\.78\)/);
+    // Mode clair sobre (demande du RSSI du 02/12/2026) : texte foncé non noir, verre blanc presque opaque, bord fin foncé.
+    expect(clair?.corps).toMatch(/--verre-texte:\s*#1f2639;/);
+    expect(clair?.corps).toMatch(/--verre-surface:\s*linear-gradient\(150deg, rgba\(255, 255, 255, 0\.9\)/);
+    expect(clair?.corps).toMatch(/--verre-bord:\s*rgba\(30, 34, 70, 0\.1\);/);
+  });
+
+  it('variante sombre inchangée par le mode clair sobre (02/12/2026)', () => {
+    const sombre = regles(css).find((r) => r.prelude === PORTEE)?.corps ?? '';
+    expect(sombre).toMatch(/--verre-texte:\s*#f4f5fa;/);
+    expect(sombre).toMatch(/--verre-reflet:\s*inset 0 1px 0 rgba\(255, 255, 255, 0\.24\);/);
+    expect(sombre).toMatch(/--verre-ombre:\s*0 24px 56px rgba\(0, 0, 0, 0\.42\);/);
+    expect(sombre).toMatch(
+      /--verre-primaire:\s*linear-gradient\(135deg, rgba\(124, 58, 237, 0\.75\), rgba\(79, 70, 229, 0\.7\)\);/,
+    );
   });
 });
 
