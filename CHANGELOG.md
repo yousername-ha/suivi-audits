@@ -115,6 +115,18 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ### Modifié
 
+- **Mode clair sobre du style « Verre »** (refonte Verre, demande du RSSI du 02/12/2026 : « la clarté avant tout, pas de
+  texte gras inutile ») : en mode clair, pour le Verre actuel comme pour l'essai « Nuit technique », texte courant en 500,
+  libellés, commandes, onglets, puces et menu en 500, titres, en-têtes de colonnes, surtitres et nom de chaque ligne en 600,
+  700 pour les seuls grands chiffres ; en-têtes de colonnes sans capitales espacées, surtitres peu espacés en teinte
+  secondaire ; texte foncé non noir, texte secondaire ardoise contrasté (5:1 au moins sur son fond), verre blanc presque
+  opaque à bord fin, ombres douces, ni reflet ni lueur, halos discrets ; dalle phare du tableau de bord en verre à peine
+  teinté de vert au lieu de l'acrylique lumineux ; bouton principal violet plein (sarcelle pour Nuit technique) ; petits
+  textes de 9 à 12 px relevés à 13 px (indicateurs, parties intéressées, compteurs, en-têtes de colonnes, jauge
+  d'alerte) ; pastille des rappels, astérisque des champs requis, marque de Nuit technique et processus choisi du SWOT à
+  4,5:1 au moins. Feuille `packages/ui/src/verre-clair.css`, limitée à
+  `html[data-style='verre'][data-mantine-color-scheme='light']` et chargée en dernier, et jetons clairs de `verre.css` et
+  `verre-nuit.css`. Mode sombre, styles « Sauge » et « Clair bleuté » inchangés. (session « Projet audit_suivi Coeur »)
 - **PESTEL des enjeux externes allégé et aligné sur le SWOT compact dans le style « Verre »** (décisions du RSSI du
   29/11/2026 : écrans moins chargés ; les styles « Sauge » et « Clair bleuté » gardent leur disposition). Même grille et
   mêmes marges que le SWOT par processus (colonne de droite un peu plus large), et la page tient dans la hauteur de

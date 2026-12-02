@@ -52,7 +52,8 @@
     "./verre-roles.css": "./src/verre-roles.css",
     "./verre-swot.css": "./src/verre-swot.css",
     "./verre-pestel.css": "./src/verre-pestel.css",
-    "./verre-nuit.css": "./src/verre-nuit.css"
+    "./verre-nuit.css": "./src/verre-nuit.css",
+    "./verre-clair.css": "./src/verre-clair.css"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json --noEmit",
