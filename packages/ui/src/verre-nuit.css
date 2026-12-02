@@ -988,28 +988,21 @@ html[data-style='verre'][data-teinte='nuit'][data-fenetres-verre='verre2']:not([
   ) {
   border-radius: 0.5rem;
 }
-/* Essai du menu épuré : point d'alerte au repos en sarcelle clair (au lieu du lavande). */
-@media (min-width: 64em) {
-  html[data-style='verre'][data-teinte='nuit'][data-menu-verre='epure']:not([data-mantine-color-scheme='light'])
-    .shell-nav
-    .nav-neon:not(:hover):not(:has(:focus-visible))
-    .mantine-NavLink-root:not(.nav-famille[data-active], .nav-destination):has(.nav-pastille)
-    > .mantine-NavLink-section::after {
-    background: #ccfbf1;
-    box-shadow:
-      0 0 0 2px rgba(5, 13, 22, 0.9),
-      0 0 8px rgba(94, 234, 212, 0.7);
-  }
-  html[data-style='verre'][data-teinte='nuit'][data-menu-verre='epure']:not([data-mantine-color-scheme='light'])
-    .shell-nav
-    .nav-neon:not(:hover):not(:has(:focus-visible))
-    .mantine-NavLink-root:not(.nav-famille[data-active], .nav-destination):has(.nav-pastille[data-alerte='rouge'])
-    > .mantine-NavLink-section::after {
-    background: #ef4444;
-    box-shadow:
-      0 0 0 2px rgba(5, 13, 22, 0.9),
-      0 0 8px rgba(239, 68, 68, 0.8);
-  }
+/* Essai du menu épuré (variante B, verre.css) : rail et menu ouvert par-dessus la page habillés de la teinte nuit
+   (voile bleu nuit ou blanc sarcelle sous le verre, ombre, point d'alerte au repos en sarcelle au lieu du lavande). */
+html[data-style='verre'][data-teinte='nuit'][data-menu-verre='epure']:not([data-mantine-color-scheme='light']) {
+  --menu-epure-voile: rgba(5, 13, 22, 0.66);
+  --menu-epure-ombre: 0 28px 64px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(45, 212, 191, 0.08);
+  --menu-epure-point: #ccfbf1;
+  --menu-epure-point-anneau: rgba(5, 13, 22, 0.9);
+  --menu-epure-point-halo: rgba(94, 234, 212, 0.7);
+}
+html[data-style='verre'][data-teinte='nuit'][data-menu-verre='epure'][data-mantine-color-scheme='light'] {
+  --menu-epure-voile: rgba(246, 252, 251, 0.78);
+  --menu-epure-ombre: 0 24px 56px rgba(15, 63, 70, 0.2);
+  --menu-epure-point: #0f766e;
+  --menu-epure-point-anneau: rgba(255, 255, 255, 0.95);
+  --menu-epure-point-halo: rgba(15, 118, 110, 0.4);
 }
 
 /* ---------------------------------------------------------------- Tableau de bord : série « violet » en cyan */

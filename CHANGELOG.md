@@ -115,6 +115,15 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ### Modifié
 
+- **Essai « Menu épuré » : variante B** (refonte Verre, demande du RSSI du 02/12/2026, « il a beau être épuré, il reste
+  ouvert en grand » ; planches MenuEpureB du 30/11/2026) : remplace la variante A. Au repos, le menu devient un rail fin
+  de 76 px (pictogramme de la marque, loupe, icônes centrées, famille de la page marquée, alerte en point sur l'icône,
+  boutons de « Compte et administration » empilés, bascule du thème ; zones cliquables de 40 px) et la page s'élargit
+  d'autant ; le survol du rail ou le focus clavier dedans ouvre le menu complet par-dessus la page, sans la déplacer
+  (ouverture après 120 ms, fermeture après 250 ms, en fondu ; sans délai ni fondu si le mouvement est réduit ; menu complet
+  habituel sur un navigateur sans `:has()`). L'essai vaut désormais en mode clair comme en mode sombre, avec ou sans le
+  style « Nuit technique », qui habille le rail et le menu ouvert. Ordinateur seulement ; tablette, téléphone et essai
+  désactivé inchangés. (session « Projet audit_suivi Coeur »)
 - **PESTEL des enjeux externes allégé et aligné sur le SWOT compact dans le style « Verre »** (décisions du RSSI du
   29/11/2026 : écrans moins chargés ; les styles « Sauge » et « Clair bleuté » gardent leur disposition). Même grille et
   mêmes marges que le SWOT par processus (colonne de droite un peu plus large), et la page tient dans la hauteur de

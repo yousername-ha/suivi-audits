@@ -1,10 +1,12 @@
-/* Essai du menu épuré de la refonte Verre (décision du RSSI du 30/11/2026, « Menu épuré », variante A, branche
-   refonte-verre) : un bouton de l'en-tête, après celui des fenêtres et icônes en verre (fenetres-verre.ts), bascule entre le
-   menu complet et un menu épuré, pour comparer. Au repos, seule la famille de la page garde son libellé, son compteur et
-   ses destinations ; les autres entrées ne montrent que leur icône, à la même place, et le menu garde sa largeur. Le
-   survol du menu ou le focus clavier dedans rend le menu complet. Le choix est une commodité d'affichage propre au
-   navigateur (stockage local), pas un réglage de l'instance ; il ne vaut qu'avec le style « Verre » en mode sombre, sur
-   ordinateur (packages/ui/src/verre.css, attribut data-menu-verre de <html>). */
+/* Essai du menu épuré de la refonte Verre, variante B (demande du RSSI du 02/12/2026, « il a beau être épuré, il reste
+   ouvert en grand » ; planches MenuEpureB et MenuEpureBSurvol du 30/11/2026, branche refonte-verre ; remplace la variante A
+   du 30/11/2026, qui gardait la largeur du menu). Un bouton de l'en-tête, après ceux des autres essais, bascule entre le
+   menu complet et le menu épuré, pour comparer. Au repos, le menu devient un rail fin de 76 px (pictogramme de la marque,
+   loupe, icônes centrées, famille de la page marquée, alertes en point sur l'icône, boutons de « Compte et
+   administration » empilés, bascule du thème) et la page récupère la place ; le survol du rail ou le focus clavier dedans
+   ouvre le menu complet par-dessus la page, sans la déplacer. Le choix est une commodité d'affichage propre au navigateur
+   (stockage local), pas un réglage de l'instance ; il vaut avec le style « Verre », en mode sombre comme en mode clair, avec
+   ou sans l'essai « Nuit technique », sur ordinateur (packages/ui/src/verre.css, attribut data-menu-verre de <html>). */
 import { useCallback, useEffect, useState } from 'react';
 
 export type MenuVerre = 'complet' | 'epure';

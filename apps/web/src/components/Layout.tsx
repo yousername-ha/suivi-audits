@@ -139,8 +139,10 @@ export function Layout({ children }: { children: ReactNode }) {
   const [fond, basculerFond] = useFondVerre();
   // Essai des fenêtres et icônes en verre (29/11/2026) : même bascule que le fond, mêmes conditions d'affichage.
   const [fenetres, basculerFenetres] = useFenetresVerre();
-  // Essai du menu épuré (30/11/2026) : même bascule, mêmes conditions d'affichage ; effet sur ordinateur seulement.
+  // Essai du menu épuré (variante B, 02/12/2026) : même bascule, en mode sombre comme en mode clair ; effet sur ordinateur
+  // seulement.
   const [menu, basculerMenu] = useMenuEpure();
+  const essaiMenu = me.appearance.style === 'verre';
   const essaiFond = me.appearance.style === 'verre' && schema === 'dark';
   // Essai du style « Nuit technique » (02/12/2026) : même bascule que le fond, mais en mode sombre comme en mode clair.
   const [teinte, basculerTeinte] = useTeinteVerre();
@@ -236,9 +238,9 @@ export function Layout({ children }: { children: ReactNode }) {
         rangee,
       ),
     );
-  // Menu épuré : en quittant le menu (pointeur ou focus clavier), seule la famille de la page reste dépliée, pour qu'au
-  // repos elle garde ses destinations et qu'aucune autre famille dépliée ne laisse un vide sous son icône.
-  const menuEpureActif = menu === 'epure' && essaiFond && !!ordinateur;
+  // Menu épuré : en quittant le menu (pointeur ou focus clavier), seule la famille de la page reste dépliée, pour qu'à la
+  // prochaine ouverture le menu complet montre ses destinations et rien d'autre (au repos, le rail les replie).
+  const menuEpureActif = menu === 'epure' && essaiMenu && !!ordinateur;
   const replierAuRepos = () => {
     if (menuEpureActif) setOuvert(familleDeLaPage ?? null);
   };
@@ -488,7 +490,7 @@ export function Layout({ children }: { children: ReactNode }) {
                   </ActionIcon>
                 </Tooltip>
               )}
-              {essaiFond && (
+              {essaiMenu && (
                 <Tooltip
                   label={menu === 'epure' ? 'Menu épuré (essai) · revenir au menu complet' : 'Essayer le menu épuré'}
                   events={{ hover: true, focus: true, touch: false }}
