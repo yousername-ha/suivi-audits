@@ -5312,6 +5312,51 @@ html[data-style='verre'] .liste-recherche:has(> .carte-recherche) {
   min-inline-size: 19rem;
 }
 
+/* ---------------------------------------------------------------- Cartographie : nom de l'objet au survol ou au focus
+   Prototype du 03/12/2026 (décisions du RSSI, variante « nom court agrandi ») : la carte reste entière ; sous le seuil de
+   lisibilité, chaque case écrit son nom sur une ligne à 13 px à l'écran, coupé par « … » (apps/web/src/carto/rendu.tsx).
+   Quand ce nom est coupé ou masqué, le nom complet de l'objet survolé ou atteint au clavier s'affiche sur une plaque à
+   taille fixe (Etiquette.tsx, foreignObject positionné par attributs) : 14 px, graisse 600, texte fort sur la surface
+   opaque du verre, trois lignes au plus. La plaque n'intercepte pas le pointeur. */
+html[data-style='verre'] .carte-etiquette {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
+}
+html[data-style='verre'] .carte-etiquette--dessous {
+  align-items: flex-start;
+}
+html[data-style='verre'] .carte-etiquette--gauche {
+  justify-content: flex-start;
+}
+html[data-style='verre'] .carte-etiquette--droite {
+  justify-content: flex-end;
+}
+html[data-style='verre'] .carte-etiquette-nom {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  overflow: hidden;
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--verre-bord-fort);
+  border-radius: 0.625rem;
+  background: var(--verre-surface-opaque);
+  box-shadow: var(--verre-ombre-douce);
+  color: var(--verre-texte-fort);
+  font-family: var(--mantine-font-family);
+  font-size: max(var(--verre-texte-min), 0.875rem);
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
 /* ========================================================================
    ESSAI : FENÊTRES ET ICÔNES EN VERRE (« verre 2 », décision du RSSI du 29/11/2026, branche refonte-verre)
    Bouton de l'en-tête (apps/web/src/fenetres-verre.ts), à côté de la goutte du fond bleu nuit : attribut

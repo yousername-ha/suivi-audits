@@ -115,6 +115,14 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ### Modifié
 
+- **Style « Verre » : noms lisibles sur la cartographie du SMSI (prototype)** (refonte Verre, décisions du RSSI du
+  03/12/2026, variante « nom court agrandi ») : la carte reste entière et sa disposition inchangée. Quand le nom d'une case
+  ferait moins de 13 px à l'écran (zoom d'ajustement), il est écrit sur une ligne à 13 px à l'écran, graisse 600, coupé par
+  « … » s'il ne tient pas dans la case, jamais au-delà ; titres des couloirs et du périmètre de même. Sous-titres, codes et
+  texte des pastilles sont masqués sous leur seuil de 13 px (la forme et la couleur des pastilles restent). Le nom complet
+  s'affiche au survol ou au focus clavier quand le nom écrit est coupé ou masqué. Au-delà du seuil, rendu normal. Page
+  Cartographie seulement : exports, carte des risques et styles « Sauge » et « Clair bleuté » inchangés. (session « Projet
+  audit_suivi Coeur »)
 - **Style « Verre » : onglets de second niveau en segment en Nuit technique sombre** (refonte Verre, décision du RSSI du
   03/12/2026) : avec le menu épuré, sur ordinateur, la rangée des rubriques de la page passe en segment discret en Nuit
   technique sombre comme en clair (rail creux, rubrique active en relief, plus de soulignement) ; la barre de sous-pages

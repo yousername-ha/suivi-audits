@@ -112,7 +112,7 @@ import { exporter, type FormatExport } from '../carto/exports';
 import { Inspecteur } from '../carto/Inspecteur';
 import { Panneau } from '../carto/Panneau';
 import { usePresence, usePresenceOn } from '../realtime';
-import { useCan, usePreferences } from '../session';
+import { useCan, useMe, usePreferences } from '../session';
 
 interface Travail {
   base: MapOut | null;
@@ -138,6 +138,8 @@ function CartographieContenu() {
   const nav = useNavigate();
   const qc = useQueryClient();
   const can = useCan();
+  // Style « Verre » : libellés lisibles au survol, au focus et au zoom (décision du RSSI du 03/12/2026, prototype).
+  const verre = useMe().appearance.style === 'verre';
   const canEdit = can('cartographie', 'modifier'),
     canDelete = can('cartographie', 'supprimer'),
     canExport = can('cartographie', 'exporter');
@@ -1314,6 +1316,7 @@ function CartographieContenu() {
                 arme={!!arme}
                 onPlace={(m) => arme && demander(arme, m)}
                 apiRef={canevasApi}
+                lisibilite={verre}
                 surcouche={(t) => (
                   <>
                     {glisse?.ecran && <Fantome e={glisse.e} ecran={glisse.ecran} />}

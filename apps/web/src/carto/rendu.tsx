@@ -14,8 +14,100 @@ import {
   type MapView,
   type SceneEdge,
 } from '@suivi/shared/carto';
-import { memo, type ReactNode } from 'react';
+import { createContext, memo, useContext, type ReactNode } from 'react';
 import { ICONES_CARTE } from './icones';
+
+/* ---------------------------------------------------------------- Lisibilité des libellés
+   Style « Verre », décisions du RSSI du 03/12/2026 (prototype, variante « nom court agrandi ») : la carte reste entière et
+   sa disposition inchangée. Quand le nom d'un objet ferait moins de 13 px à l'écran, il est écrit sur une ligne, en
+   graisse 600, à la taille qui donne 13 px à l'écran (13 / zoom unités), coupé par « … » s'il ne tient pas dans la largeur
+   de la case ; s'il ne tient pas du tout (case trop petite), il est masqué. Les autres libellés (sous-titres, codes,
+   pastilles) sont masqués sous leur seuil de 13 px. Le nom complet s'affiche au survol ou au focus clavier quand le nom
+   écrit est coupé ou masqué (Etiquette.tsx, attribut data-nom-coupe). Au-delà du seuil, rendu normal. Sans contexte
+   (exports, autres styles), tout est dessiné comme avant. */
+/** Taille minimale d'un libellé à l'écran, en pixels CSS. */
+export const LIBELLE_MIN_ECRAN = 13;
+/** Largeur d'un texte en graisse 600 à la taille fs (unités du dessin). */
+export type Mesure = (texte: string, fs: number) => number;
+/** Zoom du canevas et mesure des textes, quand la lisibilité est demandée ; null : rendu historique. */
+export interface Lisibilite {
+  k: number;
+  mesurer: Mesure;
+}
+export const ZoomLibelles = createContext<Lisibilite | null>(null);
+/** Vrai si un texte de taille fs (unités du dessin) mesure au moins 13 px à l'écran au zoom k (toujours vrai sans zoom). */
+export const libelleLisible = (fs: number, k: number | null): boolean => k === null || fs * k >= LIBELLE_MIN_ECRAN;
+
+/** Estimation prudente (sans mesure possible) : 0,62 em par caractère en graisse 600. */
+export const estimerLargeur: Mesure = (t, fs) => [...t].length * fs * 0.62;
+/** Mesure exacte par un canevas 2D à la police de la carte (marge de 3 %), estimation prudente à défaut. */
+export function mesureur(police: string): Mesure {
+  const ctx = police && typeof document !== 'undefined' ? document.createElement('canvas').getContext('2d') : null;
+  if (!ctx) return estimerLargeur;
+  ctx.font = `600 100px ${police}`;
+  const cache = new Map<string, number>();
+  return (t, fs) => {
+    let l = cache.get(t);
+    if (l === undefined) {
+      l = ctx.measureText(t).width;
+      cache.set(t, l);
+    }
+    return ((l * fs) / 100) * 1.03;
+  };
+}
+
+/** Une ligne qui tient dans la largeur : le texte entier, ou son plus long début suivi de « … » ; null si rien ne tient. */
+export function couperLigne(
+  t: string,
+  largeur: number,
+  fs: number,
+  mesurer: Mesure,
+): { texte: string; coupe: boolean } | null {
+  const s = String(t ?? '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!s) return null;
+  if (mesurer(s, fs) <= largeur) return { texte: s, coupe: false };
+  const avec = (n: number) => s.slice(0, n).replace(/[\s,;:.–-]+$/, '') + '…';
+  let bas = 0,
+    haut = s.length - 1;
+  while (bas < haut) {
+    const m = Math.ceil((bas + haut) / 2);
+    if (mesurer(avec(m), fs) <= largeur) bas = m;
+    else haut = m - 1;
+  }
+  return bas >= 1 && mesurer(avec(bas), fs) <= largeur ? { texte: avec(bas), coupe: true } : null;
+}
+
+/** Emplacement du nom agrandi dans la case : de x0 à x1, centré verticalement sur cy, ou commençant à haut. */
+export interface CibleNom {
+  x0: number;
+  x1: number;
+  cy?: number;
+  haut?: number;
+  milieu?: boolean;
+}
+/** Nom agrandi (13 px à l'écran) sur une ligne, entièrement dans la case ; null si la case est trop petite. */
+export function nomAgrandi(
+  nom: string,
+  z: Lisibilite,
+  n: Pick<MapNode, 'y' | 'h'>,
+  c: CibleNom,
+): { texte: string; coupe: boolean; x: number; y: number; fs: number } | null {
+  const fs = LIBELLE_MIN_ECRAN / z.k;
+  if (fs > n.h - 4) return null;
+  const voulu = c.cy ?? (c.haut ?? n.y + 4) + fs / 2;
+  const cy = Math.min(n.y + n.h - 2 - fs / 2, Math.max(n.y + 2 + fs / 2, voulu));
+  const ligne = couperLigne(nom, c.x1 - c.x0, fs, z.mesurer);
+  if (!ligne) return null;
+  return { ...ligne, x: c.milieu ? (c.x0 + c.x1) / 2 : c.x0, y: cy + 0.35 * fs, fs };
+}
+/** Le texte écrit (lignes coupées par wrap) ne reprend pas tout le nom. */
+const estCoupe = (lignes: string[], nom: unknown) =>
+  lignes.some((l) => l.endsWith('…')) &&
+  !String(nom ?? '')
+    .trimEnd()
+    .endsWith('…');
 
 /* ---------------------------------------------------------------- Texte */
 /** Coupe un texte en lignes (largeur estimée d'après la taille de police), avec points de suspension. */
@@ -64,7 +156,8 @@ function Texte({
   anchor?: 'middle';
   interligne?: number;
 }) {
-  if (!lines.length) return null;
+  const zoom = useContext(ZoomLibelles);
+  if (!lines.length || !libelleLisible(fs, zoom?.k ?? null)) return null;
   const h = interligne ?? Math.round(fs * 1.3);
   return (
     <text x={x} y={y} fontSize={fs} className={cls} fontWeight={bold ? 700 : undefined} textAnchor={anchor}>
@@ -129,6 +222,8 @@ const PUCE_TEINTE: Record<Puce, string> = {
 export const chipW = (l: string, k: Puce) => Math.round(String(l).length * 5.85 + (k === 'in' ? 27 : 16));
 function Pastille({ x, y, l, k }: { x: number; y: number; l: string; k: Puce }) {
   const w = chipW(l, k);
+  // Texte trop petit au zoom courant : la pastille garde sa forme et sa couleur, sans texte.
+  const lisible = libelleLisible(10.5, useContext(ZoomLibelles)?.k ?? null);
   return (
     <g className={`ct-${PUCE_TEINTE[k]}`}>
       <rect x={x} y={y} width={w} height={18} rx={9} className="c-doux" />
@@ -145,9 +240,11 @@ function Pastille({ x, y, l, k }: { x: number; y: number; l: string; k: Puce }) 
           />
         </>
       )}
-      <text x={x + (k === 'in' ? 19 : 8)} y={y + 12.7} fontSize={10.5} fontWeight={600} className="c-accent-f">
-        {l}
-      </text>
+      {lisible && (
+        <text x={x + (k === 'in' ? 19 : 8)} y={y + 12.7} fontSize={10.5} fontWeight={600} className="c-accent-f">
+          {l}
+        </text>
+      )}
     </g>
   );
 }
@@ -219,8 +316,41 @@ export interface EtatNoeud {
   inaccessible: boolean;
 }
 
-function corps(ref: string, n: MapNode, o: MapObject | undefined, st: EtatNoeud): ReactNode {
+function corps(
+  ref: string,
+  n: MapNode,
+  o: MapObject | undefined,
+  st: EtatNoeud,
+  z: Lisibilite | null,
+  m: { coupe: boolean },
+): ReactNode {
   const { x, y, w, h } = n;
+  /* Nom de la case : au-dessus de son seuil, le texte normal (marqué coupé si wrap l'a raccourci) ; en dessous, le nom
+     agrandi sur une ligne, ou rien si la case est trop petite (marqué coupé : l'étiquette donne le nom). */
+  const nom = (texte: string, fs0: number, cible: CibleNom, cls: string, lignes?: string[]): ReactNode => {
+    if (!z) return null;
+    if (libelleLisible(fs0, z.k)) {
+      if (lignes && estCoupe(lignes, texte)) m.coupe = true;
+      return null;
+    }
+    const r = nomAgrandi(texte, z, n, cible);
+    if (!r || r.coupe) m.coupe = true;
+    return (
+      r && (
+        <text
+          key="agrandi"
+          x={r.x}
+          y={r.y}
+          fontSize={r.fs}
+          fontWeight={600}
+          className={cls}
+          textAnchor={cible.milieu ? 'middle' : undefined}
+        >
+          {r.texte}
+        </text>
+      )
+    );
+  };
   if (!o) {
     return (
       <g className="ct-gris">
@@ -234,6 +364,13 @@ function corps(ref: string, n: MapNode, o: MapObject | undefined, st: EtatNoeud)
           cls="c-texte"
           bold
         />
+        {nom(
+          n.label || ref,
+          12,
+          { x0: x + 46, x1: x + w - 10, cy: y + h / 2 },
+          'c-texte',
+          wrap(n.label || ref, w - 56, 12, 1, true),
+        )}
         <Texte
           x={x + 46}
           y={y + h / 2 + 12}
@@ -252,6 +389,7 @@ function corps(ref: string, n: MapNode, o: MapObject | undefined, st: EtatNoeud)
         <rect x={x} y={y} width={w} height={h} rx={14} className="c-fond-plein" filter="url(#carteOmbre)" />
         <Icone k="building" x={x + w / 2 - 13} y={y + 13} s={26} cls="c-sur-marine-s" sw={1.7} />
         <Texte x={x + w / 2} y={y + 60} lines={t} fs={15} cls="c-sur-marine" bold anchor="middle" />
+        {nom(o.name, 15, { x0: x + 15, x1: x + w - 15, haut: y + 44, milieu: true }, 'c-sur-marine', t)}
         <Texte
           x={x + w / 2}
           y={subY}
@@ -279,6 +417,7 @@ function corps(ref: string, n: MapNode, o: MapObject | undefined, st: EtatNoeud)
         <rect x={x} y={y} width={w} height={h} rx={20} className="c-fond c-perimetre" />
         <Icone k="shield" x={x + 22} y={y + 20} s={26} cls="c-accent-s" />
         <Texte x={x + 58} y={y + 38} lines={['Périmètre SMSI']} fs={17} cls="c-titre-marine" bold />
+        {nom('Périmètre SMSI', 17, { x0: x + 58, x1: x + w - cw - 30, cy: y + 33 }, 'c-titre-marine')}
         <Texte
           x={x + 58}
           y={y + 57}
@@ -296,6 +435,7 @@ function corps(ref: string, n: MapNode, o: MapObject | undefined, st: EtatNoeud)
       <g className="ct-orange">
         <rect x={x} y={y} width={w} height={h} rx={16} className="c-fond" />
         <Texte x={x + 18} y={y + 29} lines={[o.name]} fs={15} cls="c-accent-f" bold />
+        {nom(o.name, 15, { x0: x + 18, x1: x + w - 18, haut: y + 10 }, 'c-accent-f')}
       </g>
     );
   if (o.type === 'zone')
@@ -303,6 +443,7 @@ function corps(ref: string, n: MapNode, o: MapObject | undefined, st: EtatNoeud)
       <g className="ct-gris">
         <rect x={x} y={y} width={w} height={h} rx={14} className="c-fond c-tirets" />
         <Texte x={x + 16} y={y + 25} lines={[o.name]} fs={13} cls="c-accent-f" bold />
+        {nom(o.name, 13, { x0: x + 16, x1: x + w - 16, haut: y + 8 }, 'c-accent-f')}
         <Texte x={x + 130} y={y + 25} lines={[o.sub ?? '']} fs={11.5} cls="c-sec" />
       </g>
     );
@@ -311,18 +452,14 @@ function corps(ref: string, n: MapNode, o: MapObject | undefined, st: EtatNoeud)
     const lignes = String(o.name)
       .split('\n')
       .flatMap((l) => (l.trim() ? wrap(l, w - 28, fs, 50) : ['']));
+    const visibles = lignes.slice(0, Math.max(1, Math.floor((h - 18) / 17)));
+    if (z && libelleLisible(fs, z.k) && (visibles.length < lignes.length || estCoupe(visibles, o.name))) m.coupe = true;
     return (
       <g className={`ct-${teinteOf(o)}`}>
         <rect x={x} y={y} width={w} height={h} rx={8} className="c-doux c-note" />
         <path d={`M${x + w - 18} ${y}v18h18`} className="c-note-coin" fill="none" />
-        <Texte
-          x={x + 14}
-          y={y + 24}
-          lines={lignes.slice(0, Math.max(1, Math.floor((h - 18) / 17)))}
-          fs={fs}
-          cls="c-texte"
-          interligne={17}
-        />
+        <Texte x={x + 14} y={y + 24} lines={visibles} fs={fs} cls="c-texte" interligne={17} />
+        {nom(o.name, fs, { x0: x + 14, x1: x + w - 22, haut: y + 8 }, 'c-texte')}
       </g>
     );
   }
@@ -331,6 +468,7 @@ function corps(ref: string, n: MapNode, o: MapObject | undefined, st: EtatNoeud)
       <g className={`ct-${teinteOf(o)}`}>
         <rect x={x} y={y} width={w} height={h} rx={16} className="c-fond c-cadre-libre" />
         <Texte x={x + 18} y={y + 30} lines={wrap(o.name, w - 36, 15, 1, true)} fs={15} cls="c-accent-f" bold />
+        {nom(o.name, 15, { x0: x + 18, x1: x + w - 18, haut: y + 10 }, 'c-accent-f', wrap(o.name, w - 36, 15, 1, true))}
       </g>
     );
   if (o.type === 'lane') {
@@ -340,6 +478,7 @@ function corps(ref: string, n: MapNode, o: MapObject | undefined, st: EtatNoeud)
         <rect x={x} y={y} width={w} height={h} rx={18} className="c-fond" />
         <Icone k={f.ic} x={x + 22} y={y + 20} s={30} cls="c-accent-s" sw={2} />
         <Texte x={x + 64} y={y + 40} lines={[o.name]} fs={19} cls="c-accent-f" bold />
+        {nom(o.name, 19, { x0: x + 64, x1: x + w - 16, cy: y + 35 }, 'c-accent-f')}
         <Texte x={x + 64} y={y + 62} lines={[o.sub ?? '']} fs={13} cls="c-sec" />
       </g>
     );
@@ -392,6 +531,9 @@ function corps(ref: string, n: MapNode, o: MapObject | undefined, st: EtatNoeud)
       out.push(<Texte key="code" x={x + 62} y={y + 30} lines={[c.code]} fs={12.5} cls="c-accent-f" bold />);
     }
     const tl = wrap(c.name, cont ? w - 80 : w - 28, 14, cont ? 1 : 3, true);
+    // Nom agrandi à droite de l'icône ; dans un cadre, avant ses pastilles (en haut à droite).
+    const pastilles = cont ? chips.reduce((t, [l, k]) => t + chipW(l, k) + 6, 0) : 0;
+    out.push(nom(c.name, 14, { x0: x + 62, x1: x + w - 14 - pastilles - 8, cy: y + 33 }, 'c-texte', tl));
     if (cont) {
       out.push(<Texte key="nom" x={x + 62} y={y + 50} lines={tl} fs={14} cls="c-texte" bold />);
       ty = y + 50 + 16;
@@ -440,6 +582,7 @@ function corps(ref: string, n: MapNode, o: MapObject | undefined, st: EtatNoeud)
     const room = h - (ty - y) - (chips.length && h >= 74 ? 26 : 6);
     const tl = wrap(c.name, tw, 12.5, Math.max(1, Math.min(2, Math.floor(room / 16))), true);
     out.push(<Texte key="nom" x={tx} y={ty} lines={tl} fs={12.5} cls="c-texte" bold interligne={15} />);
+    out.push(nom(c.name, 12.5, { x0: ix + 42, x1: x + w - 8, cy: iy + 17 }, 'c-texte', tl));
     ty += tl.length * 15;
     const left = y + h - (chips.length && h >= 74 ? 26 : 6) - ty;
     if (sub && left >= 10)
@@ -480,6 +623,9 @@ export const Noeud = memo(function Noeud({
   st: EtatNoeud;
 }) {
   const { x, y, w, h } = n;
+  const z = useContext(ZoomLibelles);
+  const marque = { coupe: false };
+  const dessin = corps(ref_, n, o, st, z, marque);
   const titre = o
     ? `${TYPE_LABELS[o.type] ?? o.type} — ${o.name}`
     : `${st.inaccessible ? 'Objet non accessible' : 'Objet indisponible'} — ${n.label || ref_}`;
@@ -491,9 +637,10 @@ export const Noeud = memo(function Noeud({
       role="button"
       aria-label={titre}
       aria-pressed={st.sel}
+      data-nom-coupe={z && marque.coupe ? '' : undefined}
     >
       <title>{titre}</title>
-      {corps(ref_, n, o, st)}
+      {dessin}
       {o && !isFrame(o) && o.riskColor && /^#[a-fA-F0-9]{6}$/.test(o.riskColor) && (
         <rect x={x} y={y + h - 6} width={w} height={6} rx={3} fill={o.riskColor} />
       )}

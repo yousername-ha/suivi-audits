@@ -21,6 +21,7 @@ import {
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -29,7 +30,8 @@ import {
   type PointerEvent,
   type ReactNode,
 } from 'react';
-import { Definitions, Lien, Noeud, teinteOf, type EtatNoeud } from './rendu';
+import { EtiquetteSurvol } from './Etiquette';
+import { Definitions, Lien, mesureur, Noeud, teinteOf, ZoomLibelles, type EtatNoeud } from './rendu';
 
 export interface Viewport {
   x: number;
@@ -111,10 +113,14 @@ export interface CanevasProps {
   /** Éléments flottants dessinés dans la surcouche (coordonnées de la zone). */
   surcouche?: (taille: { w: number; h: number }) => ReactNode;
   apiRef?: MutableRefObject<CanevasApi | null>;
+  /** Style « Verre » (décision du RSSI du 03/12/2026) : libellés de moins de 13 px à l'écran masqués, nom de l'objet
+      affiché au survol ou au focus clavier (Etiquette.tsx). Absent : rendu inchangé. */
+  lisibilite?: boolean;
 }
 
 export function Canevas(p: CanevasProps) {
   const box = useRef<HTMLDivElement>(null);
+  const svg = useRef<SVGSVGElement>(null);
   const drag = useRef<Drag | null>(null);
   const raf = useRef(0);
   const pending = useRef<MapLayout | null>(null);
@@ -127,6 +133,16 @@ export function Canevas(p: CanevasProps) {
   const { vp, setVp } = p;
   const latest = useRef(p);
   latest.current = p;
+  // Lisibilité (style « Verre ») : police réelle de la carte, lue après le rendu, pour mesurer les noms agrandis.
+  const [police, setPolice] = useState('');
+  useLayoutEffect(() => {
+    if (!p.lisibilite || !svg.current) return;
+    const f = getComputedStyle(svg.current).fontFamily;
+    if (f !== police) setPolice(f);
+    // Relue après chaque déplacement ou zoom : la teinte (donc la police) a pu changer entre-temps.
+  }, [p.lisibilite, police, vp]);
+  const mesurer = useMemo(() => mesureur(police), [police]);
+  const lisibilite = useMemo(() => (p.lisibilite ? { k: vp.k, mesurer } : null), [p.lisibilite, vp.k, mesurer]);
 
   useEffect(() => {
     const el = box.current;
@@ -429,6 +445,7 @@ export function Canevas(p: CanevasProps) {
       }${p.arme ? ' carte-armee' : ''}`}
     >
       <svg
+        ref={svg}
         className="carte-svg"
         role="application"
         aria-label="Carte : glisser pour se déplacer, molette pour zoomer, Tab pour parcourir les objets"
@@ -447,8 +464,9 @@ export function Canevas(p: CanevasProps) {
         }}
       >
         <Definitions />
-        {contenu}
+        {lisibilite ? <ZoomLibelles.Provider value={lisibilite}>{contenu}</ZoomLibelles.Provider> : contenu}
       </svg>
+      {p.lisibilite && <EtiquetteSurvol svg={svg} scene={p.scene} vp={vp} zone={size} />}
       {p.surcouche && <svg className="carte-surcouche">{p.surcouche(size)}</svg>}
       <div className="carte-zoom">
         <Tooltip label="Zoom avant" position="left">
