@@ -267,8 +267,14 @@ export const OUTILS: readonly Outil[] = [
           modifieLe: o.updatedAt,
           archive: o.archived,
           // L'identifiant d'une personne n'apprend rien au modèle et n'a pas à sortir : seul le fait qu'un responsable
-          // est nommé est transmis.
-          champs: { ...o.data, ownerId: o.data.ownerId ? 'responsable nommé (identité non transmise)' : null },
+          // est nommé est transmis. De même pour un responsable ou un porteur typé (personne, groupe ou fonction, ADR 0118).
+          champs: {
+            ...o.data,
+            ownerId: o.data.ownerId ? 'responsable nommé (identité non transmise)' : null,
+            ...(o.data.responsable !== undefined
+              ? { responsable: o.data.responsable ? 'responsable désigné (identité non transmise)' : null }
+              : {}),
+          },
         },
         elements: 1,
         sources: [{ perimetre: a.perimetre, objet: o.id, type: o.kind, nom: o.name }],

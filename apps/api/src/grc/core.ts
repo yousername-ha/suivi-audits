@@ -28,6 +28,7 @@ import {
   type Permission,
   type GrcKind,
   type GrcObject,
+  type ResponsableRef,
   type SmsiUpdate,
   type Action,
   type CfgRef,
@@ -1027,6 +1028,21 @@ export class Grc {
       throw new HttpError(409, 'Les exigences se publient avec leur référentiel pour conserver la version exacte.');
     if (kind in PILOTAGE_SCHEMAS) {
       data = PILOTAGE_SCHEMAS[kind as keyof typeof PILOTAGE_SCHEMAS].parse(data);
+      // Porteur d'une mesure (ADR 0118) : une seule désignation (une personne reste portée par `ownerId`), contrôlée comme
+      // celle d'une action. Simple affichage : une mesure n'appartient à aucun registre, son accès suit le périmètre et
+      // le module Audit, jamais la désignation. Seule une désignation nouvelle ou changée est résolue (comme les tâches
+      // d'une action, ADR 0111) : une désignation déjà enregistrée ne bloque pas la mise à jour de la mesure. Comparaison
+      // par type et identifiant (jsonb ne conserve pas l'ordre des clés).
+      if (kind === 'measure') {
+        const d = data as { ownerId: string | null; responsable?: ResponsableRef | null };
+        const avant = previous?.data.responsable as ResponsableRef | null | undefined;
+        await this.annuaires.normaliser(
+          smsi,
+          d,
+          c,
+          !d.responsable || d.responsable.type !== avant?.type || d.responsable.id !== avant?.id,
+        );
+      }
       await this.checkTypedRefs(smsi, kind, data, user, c);
       if (kind === 'risk_study') await this.checkStudyConfiguration(smsi, data, previous, c);
       if (
