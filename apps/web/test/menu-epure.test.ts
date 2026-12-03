@@ -365,7 +365,8 @@ describe('verre.css, essai du menu épuré : sans effet tant que l’essai est d
       r.prelude.includes('data-menu-verre'),
     );
     // Finitions du 02/12/2026 : en mode clair, la rangée des rubriques de la page (second niveau) passe en segment
-    // discret, sur ordinateur ; ce sont les seules règles de la teinte, hors jetons, qui lisent l'attribut de l'essai.
+    // discret, sur ordinateur ; avec leur pendant sombre (ci-dessous), ce sont les seules règles de la teinte, hors jetons,
+    // qui lisent l'attribut de l'essai.
     const CLAIR_NUIT =
       "html[data-style='verre'][data-teinte='nuit'][data-menu-verre='epure'][data-mantine-color-scheme='light']";
     const secondNiveau = regNuit.filter((r) => r.prelude.startsWith(`${CLAIR_NUIT} .app-main .onglets-rubriques`));
@@ -377,7 +378,33 @@ describe('verre.css, essai du menu épuré : sans effet tant que l’essai est d
       " .app-main .onglets-rubriques a[aria-current='page']::after",
     ]);
     for (const r of secondNiveau) expect(r.condition, r.prelude).toBe(ORDINATEUR);
-    const jetonsNuit = regNuit.filter((r) => !secondNiveau.includes(r));
+    // Décision du RSSI du 03/12/2026 : même segment en mode sombre, avec les jetons sombres de la teinte (mêmes règles,
+    // même ordre, même condition) ; plus de soulignement de la rubrique active.
+    const SOMBRE_NUIT =
+      "html[data-style='verre'][data-teinte='nuit'][data-menu-verre='epure']:not([data-mantine-color-scheme='light'])";
+    const secondNiveauSombre = regNuit.filter((r) =>
+      r.prelude.startsWith(`${SOMBRE_NUIT} .app-main .onglets-rubriques`),
+    );
+    expect(secondNiveauSombre.map((r) => r.prelude.slice(SOMBRE_NUIT.length))).toEqual([
+      ' .app-main .onglets-rubriques',
+      ' .app-main .onglets-rubriques a',
+      ' .app-main .onglets-rubriques a:hover',
+      " .app-main .onglets-rubriques a[aria-current='page']",
+      " .app-main .onglets-rubriques a[aria-current='page']::after",
+    ]);
+    for (const r of secondNiveauSombre) expect(r.condition, r.prelude).toBe(ORDINATEUR);
+    secondNiveauSombre.forEach((r, i) => expect(r.corps.trim(), r.prelude).toBe(secondNiveau[i]?.corps.trim()));
+    const [railSombre, , survolSombre, activeSombre, traitSombre] = secondNiveauSombre;
+    expect(declaration(railSombre, 'border')).toBe('1px solid var(--verre-creux-bord)');
+    expect(declaration(railSombre, 'background')).toBe('var(--verre-rail-fond)');
+    expect(declaration(survolSombre, 'background')).toBe('var(--verre-survol)');
+    expect(declaration(activeSombre, 'border-color')).toBe('var(--verre-relief-bord)');
+    expect(declaration(activeSombre, 'background')).toBe('var(--verre-relief-fond)');
+    expect(declaration(activeSombre, 'box-shadow')).toBe('var(--verre-relief-ombre)');
+    expect(declaration(traitSombre, 'display')).toBe('none');
+    // Premier niveau (barre de sous-pages) : toujours souligné, aucune règle de la teinte ne le touche.
+    expect(regNuit.filter((r) => r.prelude.includes('sous-pages'))).toEqual([]);
+    const jetonsNuit = regNuit.filter((r) => !secondNiveau.includes(r) && !secondNiveauSombre.includes(r));
     expect(jetonsNuit.map((r) => r.prelude)).toEqual([
       "html[data-style='verre'][data-teinte='nuit'][data-menu-verre='epure']:not([data-mantine-color-scheme='light'])",
       CLAIR_NUIT,

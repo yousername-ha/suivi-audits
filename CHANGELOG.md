@@ -115,6 +115,10 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ### Modifié
 
+- **Style « Verre » : onglets de second niveau en segment en Nuit technique sombre** (refonte Verre, décision du RSSI du
+  03/12/2026) : avec le menu épuré, sur ordinateur, la rangée des rubriques de la page passe en segment discret en Nuit
+  technique sombre comme en clair (rail creux, rubrique active en relief, plus de soulignement) ; la barre de sous-pages
+  reste soulignée. Styles « Sauge » et « Clair bleuté » inchangés. (session « Projet audit_suivi Coeur »)
 - **Finitions du style « Verre »** (refonte Verre, décision du RSSI du 02/12/2026 : « une plateforme claire, épurée et
   professionnelle, de la qualité plutôt que de la quantité ») : titres du mini-menu des fiches entiers quand ils tiennent,
   coupés par des points de suspension seulement faute de place, titre complet en info-bulle ; nom du compte sur une ligne

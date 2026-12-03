@@ -1119,7 +1119,7 @@ html[data-style='verre'][data-teinte='nuit']
 /* ---------------------------------------------------------------- Menu épuré, mode clair : deux niveaux d'onglets distincts
    Finitions du 02/12/2026 : la barre de sous-pages (premier niveau, verre.css) reste soulignée ; la rangée des rubriques
    de la page (second niveau) passe en segment discret, rail creux et rubrique active en relief, comme les segments de la
-   teinte, au lieu d'un second soulignement. Menu complet et mode sombre : inchangés. */
+   teinte, au lieu d'un second soulignement. Menu complet : inchangé ; mode sombre : bloc suivant (03/12/2026). */
 @media (min-width: 64em) {
   html[data-style='verre'][data-teinte='nuit'][data-menu-verre='epure'][data-mantine-color-scheme='light']
     .app-main
@@ -1153,6 +1153,50 @@ html[data-style='verre'][data-teinte='nuit']
     box-shadow: var(--verre-relief-ombre);
   }
   html[data-style='verre'][data-teinte='nuit'][data-menu-verre='epure'][data-mantine-color-scheme='light']
+    .app-main
+    .onglets-rubriques
+    a[aria-current='page']::after {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------- Menu épuré, mode sombre : deux niveaux d'onglets distincts
+   Décision du RSSI du 03/12/2026 : même dessin qu'en mode clair (bloc ci-dessus), avec les jetons sombres de la teinte. La
+   barre de sous-pages (premier niveau) reste soulignée ; la rangée des rubriques de la page (second niveau) passe en
+   segment discret : rail creux, rubrique active en relief sarcelle, plus de soulignement. Menu complet : inchangé. */
+@media (min-width: 64em) {
+  html[data-style='verre'][data-teinte='nuit'][data-menu-verre='epure']:not([data-mantine-color-scheme='light'])
+    .app-main
+    .onglets-rubriques {
+    gap: 0.25rem;
+    padding: 0.1875rem;
+    border: 1px solid var(--verre-creux-bord);
+    border-radius: var(--nuit-rayon-commande);
+    background: var(--verre-rail-fond);
+  }
+  html[data-style='verre'][data-teinte='nuit'][data-menu-verre='epure']:not([data-mantine-color-scheme='light'])
+    .app-main
+    .onglets-rubriques
+    a {
+    padding-inline: 0.75rem;
+    border: 1px solid transparent;
+    border-radius: calc(var(--nuit-rayon-commande) - 0.1875rem);
+  }
+  html[data-style='verre'][data-teinte='nuit'][data-menu-verre='epure']:not([data-mantine-color-scheme='light'])
+    .app-main
+    .onglets-rubriques
+    a:hover {
+    background: var(--verre-survol);
+  }
+  html[data-style='verre'][data-teinte='nuit'][data-menu-verre='epure']:not([data-mantine-color-scheme='light'])
+    .app-main
+    .onglets-rubriques
+    a[aria-current='page'] {
+    border-color: var(--verre-relief-bord);
+    background: var(--verre-relief-fond);
+    box-shadow: var(--verre-relief-ombre);
+  }
+  html[data-style='verre'][data-teinte='nuit'][data-menu-verre='epure']:not([data-mantine-color-scheme='light'])
     .app-main
     .onglets-rubriques
     a[aria-current='page']::after {
