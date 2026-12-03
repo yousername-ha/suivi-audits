@@ -268,7 +268,18 @@ export const OUTILS: readonly Outil[] = [
           archive: o.archived,
           // L'identifiant d'une personne n'apprend rien au modèle et n'a pas à sortir : seul le fait qu'un responsable
           // est nommé est transmis.
-          champs: { ...o.data, ownerId: o.data.ownerId ? 'responsable nommé (identité non transmise)' : null },
+          // Les responsables des tâches d'une action (ADR 0111) suivent la même règle.
+          champs: {
+            ...o.data,
+            ownerId: o.data.ownerId ? 'responsable nommé (identité non transmise)' : null,
+            ...(Array.isArray(o.data.taches)
+              ? {
+                  taches: (o.data.taches as Record<string, unknown>[]).map((x) =>
+                    x.responsable ? { ...x, responsable: 'responsable désigné (identité non transmise)' } : x,
+                  ),
+                }
+              : {}),
+          },
         },
         elements: 1,
         sources: [{ perimetre: a.perimetre, objet: o.id, type: o.kind, nom: o.name }],
