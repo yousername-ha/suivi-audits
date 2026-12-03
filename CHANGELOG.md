@@ -39,6 +39,12 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ### Corrigé
 
+- **Tâches d'une action** ([ADR 0111](docs/adr/0111-taches-d-une-action-et-avancement.md)) : la désignation d'une tâche (personne,
+  groupe ou fonction) était recontrôlée à chaque enregistrement, car la comparaison avec la valeur enregistrée dépendait de
+  l'ordre des clés, que PostgreSQL ne conserve pas. Une tâche confiée à un groupe vidé depuis ou à une fonction archivée
+  bloquait la mise à jour de toute l'action (422). Seule une désignation nouvelle ou changée est désormais contrôlée,
+  comme le prévoit l'ADR. L'assistant ne reçoit plus l'identifiant des responsables de tâches (« responsable désigné
+  (identité non transmise) »), comme pour le responsable de la fiche. (session « Projet audit_suivi Coeur »)
 - **Cartographie, filtres de référentiels** (CARTO-06) : un interrupteur basculé (ISO 27001, HDS) pouvait revenir seul à son
   ancien état, à l'écran et dans les préférences enregistrées. Après un recadrage (« Ajuster à l'écran », zoom, recherche),
   l'enregistrement différé de la vue, 1,5 s plus tard, reprenait une copie des réglages de la carte prise au moment du
