@@ -19,9 +19,15 @@ const SMSI = '11111111-1111-4111-8111-111111111111';
 const M = (n: number) => `object:${n}0000000-0000-4000-8000-000000000000`;
 const champs = (kind: GrcKind, data: Record<string, unknown>, readonly = false) =>
   rendu(createElement(Fields, { kind, data, onChange: () => {}, sources: [], readonly, smsi: SMSI }));
+/** Texte d'un fragment rendu : on garde ce qui est hors des balises (lecture seule de l'HTML produit par le test). */
+const texte = (fragment: string) =>
+  fragment
+    .split('<')
+    .map((morceau, i) => (i === 0 ? morceau : morceau.slice(morceau.indexOf('>') + 1)))
+    .join('');
 /** Libellés des champs rendus, dans l'ordre. */
 const libelles = (html: string) =>
-  [...html.matchAll(/<label[^>]*>([\s\S]*?)<\/label>/g)].map((m) => m[1]!.replace(/<[^>]+>/g, '').trim());
+  [...html.matchAll(/<label[^>]*>([\s\S]*?)<\/label>/g)].map((m) => texte(m[1]!).trim());
 
 describe('fiche d’un scénario opérationnel : mode opératoire structuré', () => {
   const html = champs('operational_scenario', {
@@ -101,7 +107,7 @@ describe('atelier 4 et en-tête de l’étude', () => {
       }),
     );
     expect(html).toContain('aria-label="Mode opératoire structuré"');
-    const items = [...html.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map((m) => m[1]!.replace(/<[^>]+>/g, ''));
+    const items = [...html.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map((m) => texte(m[1]!));
     expect(items).toEqual([
       '1 · Connaître Recherche en sources ouvertes (aucune mesure)',
       '4 · Exploiter Chiffrement des serveurs (2 mesures)',
