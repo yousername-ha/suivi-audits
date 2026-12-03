@@ -9,6 +9,8 @@ import { useReducedMotion } from '@mantine/hooks';
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { NeonAnneau } from '@suivi/ui';
+import { TitreAide } from '../components/Explication';
+import { useStyleVerre } from '../session';
 import { libelleTypePerimetre, type CartePerimetre, type Couverture, type CouvertureReferentiel } from '@suivi/shared';
 import {
   cadrer,
@@ -62,6 +64,10 @@ const CLASSES = [
   ['mineure', 'Mineurs', 'orange'],
   ['point_sensible', 'Sensibles', 'violet'],
 ] as const;
+
+/** Explication de la synthèse globale : texte sous le titre, ou aide « ? » du titre sous le style « Verre ». */
+const MENTION_SYNTHESE =
+  'Chaque élément n’est compté qu’une fois : un registre partagé entre plusieurs périmètres figure dans chacune de leurs cartes, mais une seule fois ici.';
 
 /** Une ligne par référentiel (et version) : testées ou validées sur applicables, avec sa provenance (carte seule : rattaché ici
     ou hérité de tel parent) ou le nombre de périmètres comptés (total avec sous-périmètres). */
@@ -531,6 +537,7 @@ export function CartesPerimetres({
   fournisseurs?: readonly FournisseurRattache[];
   chargement?: boolean;
 }) {
+  const verre = useStyleVerre();
   const identifiant = useId();
   const [detail, setDetail] = useState<string | null>(null);
   const [depliees, setDepliees] = useState<ReadonlySet<string>>(() => new Set());
@@ -686,11 +693,17 @@ export function CartesPerimetres({
         {total && (
           <section className="graphe-total" aria-label="Total sans doublon sur tous les périmètres accessibles">
             <div className="perimetres-synthese-titre">
-              <strong>Synthèse globale</strong>
-              <small>
-                Chaque élément n’est compté qu’une fois : un registre partagé entre plusieurs périmètres figure dans
-                chacune de leurs cartes, mais une seule fois ici.
-              </small>
+              {verre ? (
+                // Style « Verre » (finitions du 02/12/2026) : l'explication devient l'aide « ? » du titre.
+                <TitreAide titre={<strong>Synthèse globale</strong>} libelle="À propos de la synthèse globale">
+                  {MENTION_SYNTHESE}
+                </TitreAide>
+              ) : (
+                <>
+                  <strong>Synthèse globale</strong>
+                  <small>{MENTION_SYNTHESE}</small>
+                </>
+              )}
             </div>
             <dl>
               {lignesCompteurs(total, affiche, false)

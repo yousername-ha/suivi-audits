@@ -55,6 +55,7 @@ import {
   STATUT_RAPPROCHEMENT_LIBELLES,
 } from '@suivi/shared';
 import { DataTable, ErrorAlert, Page, StatusChip } from '@suivi/ui';
+import { TitreExplique } from '../components/Explication';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router';
@@ -850,14 +851,18 @@ export function FaillesDetecteesPage() {
         )}
         {vue === 'failles' && (
           <Stack gap="xs">
-            <Title order={2} size="h4">
-              Failles déclarées (produits surveillés reliés aux machines)
-            </Title>
-            <Text size="sm" c="dimmed">
+            <TitreExplique
+              titre={
+                <Title order={2} size="h4">
+                  Failles déclarées (produits surveillés reliés aux machines)
+                </Title>
+              }
+              libelle="À propos des failles déclarées"
+            >
               Une CVE rattachée à un produit surveillé (d’office ou confirmée) apparaît sur chaque machine reliée au
               produit avec la mention « déclaré », sans prétendre à une détection. Si Tenable la détecte aussi sur une
               machine, elle n’y est comptée qu’une fois, comme détectée.
-            </Text>
+            </TitreExplique>
             <ErrorAlert error={declarees.error} />
             {declarees.data && <DeclareesTable failles={declarees.data.elements} onOuvrir={setDeclareeOuverte} />}
             {declarees.data && nombrePages(declarees.data.total, declarees.data.parPage) > 1 && (

@@ -34,7 +34,8 @@ import {
   type FiltreIncidents,
   type Incident,
 } from '@suivi/shared';
-import { APropos, ConfirmButton, DataTable, StatusChip } from '@suivi/ui';
+import { ConfirmButton, DataTable, StatusChip } from '@suivi/ui';
+import { TitreAide } from '../components/Explication';
 import { ErrorAlert } from '../components/common';
 import { ficheCliquable } from '../fiche-cliquable';
 import { ChampChoix, ChampTexte, ChampZone, useModule } from '../historique/champs';
@@ -104,13 +105,12 @@ export function RegistreIncidents({ smsi }: { smsi?: string }) {
       <ErrorAlert error={erreur} />
       <Group justify="space-between" align="flex-end">
         <div>
-          <Text className="texte-titre">Registre des incidents</Text>
-          <APropos>
+          <TitreAide titre={<Text className="texte-titre">Registre des incidents</Text>}>
             Incidents, événements et demandes. Ouvrez la fiche d’un incident pour le qualifier (qualification guidée),
             suivre ses obligations et conduire son retour d’expérience (chronologie et RETEX). La priorité suit la
             matrice ITIL impact × urgence. Les chiffres alimentent la revue de direction (entrée d 2), le tableau de
             bord et le rapport de pilotage du périmètre.
-          </APropos>
+          </TitreAide>
         </div>
         {modifiable && (
           <Button

@@ -8,7 +8,8 @@
 import { ActionIcon, Button, Table, Tooltip } from '@mantine/core';
 import { useState, type MouseEvent, type ReactNode } from 'react';
 import { jourParis } from '@suivi/shared';
-import { APropos, DataTable, retenirFocusFiche } from '@suivi/ui';
+import { DataTable, retenirFocusFiche } from '@suivi/ui';
+import { AideDePage, TitreAide } from '../components/Explication';
 import { BoiteOutils, Surligne, type CriterePuces } from '../components/BarreOutils';
 import { ficheCliquable } from '../fiche-cliquable';
 import {
@@ -194,6 +195,11 @@ const TYPES = [
 
 export function FournisseursStudio(p: FournisseursStudioProps) {
   const [densite, setDensite] = useState<'compact' | 'detail'>('compact');
+  const etatListe = p.disponible
+    ? `${p.affiches.length} fournisseur${p.affiches.length > 1 ? 's' : ''}`
+    : p.chargement
+      ? 'Chargement des fournisseurs…'
+      : 'Fournisseurs indisponibles';
   const effacer = () => {
     p.onRecherche('');
     p.onFiltre('all');
@@ -265,12 +271,12 @@ export function FournisseursStudio(p: FournisseursStudioProps) {
       data-presentation={p.verre ? 'verre' : undefined}
       aria-label="Registre des fournisseurs"
     >
-      <APropos>
+      <AideDePage>
         Les fournisseurs et leurs évaluations appartiennent à l’organisation, pas à un périmètre : un fournisseur évalué
         l’est de la même façon dans tous les périmètres où il est rattaché. Les critères sont définis par vos soins ;
         aucune grille ni aucun seuil n’est fourni. La fiche d’un fournisseur regroupe ses informations de suivi (MFA,
         SSO, criticité, hébergeur HDS), ses certificats et ses contrôles périodiques.
-      </APropos>
+      </AideDePage>
       <div className="fs-summary" role="group" aria-label="Indicateurs des services SaaS">
         {indicateurs.map((s) => (
           <div className="fs-stat" data-tone={s.ton} key={s.libelle}>
@@ -314,17 +320,30 @@ export function FournisseursStudio(p: FournisseursStudioProps) {
             )
           }
         />
-        <p className="fs-caption">
-          {p.disponible
-            ? `${p.affiches.length} fournisseur${p.affiches.length > 1 ? 's' : ''}`
-            : p.chargement
-              ? 'Chargement des fournisseurs…'
-              : 'Fournisseurs indisponibles'}
-          {' · '}Évaluations communes à tous les périmètres · Les critères sont définis par l’organisation ; aucun seuil
-          ni score global n’est ajouté.
-          {p.disponible && ` · ${p.tous.filter((f) => f.mfa !== 'Oui').length} sans MFA confirmée`}
-          {p.verre && p.affiches.length > 0 && ' · Cliquez sur une ligne pour la déplier.'}
-        </p>
+        {p.verre ? (
+          // Style « Verre » (finitions du 02/12/2026) : les chiffres restent en légende, l'explication passe dans l'aide
+          // « ? » à leur droite.
+          <TitreAide
+            titre={
+              <p className="fs-caption">
+                {etatListe}
+                {p.disponible && ` · ${p.tous.filter((f) => f.mfa !== 'Oui').length} sans MFA confirmée`}
+              </p>
+            }
+            libelle="À propos de la liste des fournisseurs"
+          >
+            Évaluations communes à tous les périmètres. Les critères sont définis par l’organisation ; aucun seuil ni
+            score global n’est ajouté.
+            {p.affiches.length > 0 && ' Cliquez sur une ligne pour la déplier.'}
+          </TitreAide>
+        ) : (
+          <p className="fs-caption">
+            {etatListe}
+            {' · '}Évaluations communes à tous les périmètres · Les critères sont définis par l’organisation ; aucun
+            seuil ni score global n’est ajouté.
+            {p.disponible && ` · ${p.tous.filter((f) => f.mfa !== 'Oui').length} sans MFA confirmée`}
+          </p>
+        )}
         {p.verre ? (
           p.affiches.length > 0 && (
             <ListeFournisseursVerre

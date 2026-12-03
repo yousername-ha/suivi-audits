@@ -49,7 +49,8 @@ import {
   type StatutQualifie,
   type SyntheseVeilleReglementaireDto,
 } from '@suivi/shared';
-import { APropos, ConfirmButton, DataTable, ErrorAlert, Page, PageHeader, StatusChip } from '@suivi/ui';
+import { ConfirmButton, DataTable, ErrorAlert, Page, PageHeader, StatusChip } from '@suivi/ui';
+import { AideDePage } from '../components/Explication';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
 import { api, errorMessage, get } from '../api';
@@ -755,7 +756,7 @@ export function VeilleReglementairePage() {
             </>
           }
         />
-        <APropos label="À propos de la veille réglementaire">{description}</APropos>
+        <AideDePage libelle="À propos de la veille réglementaire">{description}</AideDePage>
         <Stack>
           <ErrorAlert error={synthese.error || erreur} />
           {s && <TuilesVeilleVerre s={s} statut={filtres.statut} onStatut={(statut) => filtrer({ statut })} />}

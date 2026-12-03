@@ -29,7 +29,8 @@ import {
   type SyntheseCartes,
   type TypePerimetre,
 } from '@suivi/shared';
-import { APropos, DataTable, StatusChip } from '@suivi/ui';
+import { DataTable, StatusChip } from '@suivi/ui';
+import { AideDePage } from '../components/Explication';
 import { api, ApiError, get } from '../api';
 import { ErrorAlert } from '../components/common';
 import { CartesPerimetres, type FournisseurRattache } from './CartesPerimetres';
@@ -221,11 +222,11 @@ export function Perimetres({ affiche, onChoisir }: { affiche: string; onChoisir:
     });
   return (
     <Stack>
-      <APropos>
+      <AideDePage>
         Un périmètre est une organisation ou un fournisseur. Une organisation peut avoir pour enfants des organisations
         et des fournisseurs ; un fournisseur, seulement des fournisseurs (ses sous-traitants). Méthode de risque,
         politique métier et référentiels se gèrent dans les rubriques du Pilotage, pour le périmètre affiché.
-      </APropos>
+      </AideDePage>
       <ErrorAlert error={liste.error} />
       <Group justify="space-between">
         <Text>

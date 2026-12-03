@@ -3,7 +3,8 @@
    Style « Verre » (dessin DocExports validé par le RSSI le 28/11/2026, ExportsVerre.tsx) : périmètre dans l'en-tête,
    bandeau Classique / Pro et grille de cartes ; mêmes appels. Les autres styles gardent le rendu ci-dessous. */
 import { Alert, Button, Card, Group, Select, Stack, Text, Title } from '@mantine/core';
-import { APropos, Page, PageHeader } from '@suivi/ui';
+import { Page, PageHeader } from '@suivi/ui';
+import { AideDePage } from '../components/Explication';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { download, get } from '../api';
@@ -61,7 +62,7 @@ export function ExportsPage() {
           }
         />
         {(perimetres.data?.length ?? 0) > 1 && (
-          <APropos label="À propos du périmètre exporté">{AIDE_PERIMETRE}</APropos>
+          <AideDePage libelle="À propos du périmètre exporté">{AIDE_PERIMETRE}</AideDePage>
         )}
         <Stack>
           <ErrorAlert error={q.error ?? perimetres.error} />

@@ -6023,4 +6023,111 @@ html[data-style='verre'][data-menu-verre='epure']:where([data-mantine-color-sche
     outline-offset: 2px;
     border-radius: 0.25rem;
   }
+  /* Rythme régulier sous la barre (finitions du 02/12/2026) : dans les pages dont la zone principale est une colonne
+     espacée (familles Organisation, Pilotage, Risques et Documents), l'espacement de la colonne suffit (24 px) ; ailleurs,
+     la marge de la barre (16 px) le tient. Avant : 16 + 24 = 40 px. */
+  html[data-style='verre'][data-menu-verre='epure']
+    .app-main:is(
+      [data-famille='organisation'],
+      [data-famille='pilotage'],
+      [data-famille='risques'],
+      [data-famille='documents']
+    ):has(> .page > .page-header)
+    > .sous-pages {
+    margin-block-end: 0;
+  }
+}
+
+/* ========================================================================
+   FINITIONS (décision du RSSI du 02/12/2026 : « une plateforme claire, épurée et professionnelle ») : style « Verre »
+   seulement, avec ou sans l'essai « Nuit technique », menu épuré actif ou non ; aucune règle ne vaut hors de ce style.
+   ======================================================================== */
+
+/* Mini-menu des fiches longues : intitulé entier quand il tient (FichesSansDefilement.tsx, titreCourt(…, entier)) ; coupé
+   seulement si la place manque vraiment, par des points de suspension, le titre complet restant en info-bulle (title). */
+html[data-style='verre'] .fiche-mini-menu > button {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+html[data-style='verre'] .fiche-mini-menu > button > span[aria-hidden='true'] {
+  flex: none;
+}
+html[data-style='verre'] .fiche-mini-menu .fiche-mini-menu__titre {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 1;
+}
+
+/* Comptes (Administration, Utilisateurs) : le nom du compte, les en-têtes et les pastilles tiennent sur une ligne ; les
+   commandes de la ligne passent à la ligne quand la place manque, au lieu d'écraser les autres colonnes. */
+html[data-style='verre'] .table-comptes :is(.mantine-Table-th, .mantine-Badge-root, .mantine-Badge-label) {
+  white-space: nowrap;
+}
+html[data-style='verre'] .table-comptes .mantine-Table-td:first-child > .mantine-Text-root:first-child {
+  white-space: nowrap;
+}
+html[data-style='verre'] .table-comptes .mantine-Table-td:last-child > .mantine-Group-root.mantine-Group-root {
+  flex-wrap: wrap;
+}
+
+/* Barre de recherche et de filtres des listes (BarreOutils.tsx) : une seule ligne quand elle tient. « Plus de filtres »,
+   « Tout effacer » et les puces d'état rejoignent la ligne de la recherche, dans l'ordre du clavier ; ils passent
+   dessous, en bloc, quand la place manque. La recherche garde sa largeur utile. */
+html[data-style='verre'] .liste-outils {
+  flex-flow: row wrap;
+  align-items: center;
+  column-gap: var(--mantine-spacing-sm);
+}
+html[data-style='verre'] .liste-outils > .liste-outils__ligne {
+  flex: 1 1 auto;
+  min-inline-size: min(100%, var(--suivi-champ-l));
+}
+html[data-style='verre'] .liste-outils > .liste-puces {
+  flex: 0 1 auto;
+}
+
+/* Aide « ? » de page : dans l'en-tête, après le titre et les actions (Explication.tsx, AideDePage), comme dans le module
+   Vulnérabilités ; le titre garde la place à gauche. */
+html[data-style='verre'] .page-header:has(> .page-header__aide) > .page-header__titre {
+  margin-inline-end: auto;
+}
+html[data-style='verre'] .page-header > .page-header__aide {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+/* Aide « ? » d'une section (Explication.tsx, TitreAide et TitreExplique) : juste à droite du titre, centrée sur lui. */
+html[data-style='verre'] .titre-explique.titre-explique {
+  justify-content: flex-start;
+  align-items: center;
+}
+html[data-style='verre'] .titre-explique > .a-propos[data-aide] {
+  align-self: center;
+}
+/* Objectifs et indicateurs : l'aide partie dans l'en-tête, les commandes restent à droite. */
+html[data-style='verre'] .objectifs-commandes:not(:has(> .a-propos)) {
+  justify-content: flex-end;
+}
+
+/* Fenêtres : rien ne reste visible sous le pied collant (Fermer, Enregistrer). Collé, le pied s'arrête au retrait bas du
+   corps qui défile ; la bande de ce retrait, où passait le contenu, est rognée et laisse voir le fond de la fenêtre. Les
+   fiches découpées en parties (pied posé en bas, sans défilement vertical) ne sont pas concernées. */
+html[data-style='verre']
+  :is(.mantine-Modal-content, .mantine-Drawer-content:not(.nav-tiroir)):not([data-fiche-paginee])
+  > :is(.mantine-Modal-body, .mantine-Drawer-body):has(
+    .fenetre-actions,
+    > .mantine-Stack-root > .mantine-Group-root:last-child > .mantine-Button-root
+  ) {
+  clip-path: inset(0 0 var(--suivi-padding-dialogue) 0);
+}
+
+/* Légende de la liste des fournisseurs suivie de son aide « ? » : même place que la légende seule. */
+html[data-style='verre'] .fs-workspace > .titre-explique {
+  margin-block-start: 0.625rem;
+}
+html[data-style='verre'] .fs-workspace > .titre-explique > .fs-caption {
+  margin: 0;
 }

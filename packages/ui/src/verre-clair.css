@@ -141,3 +141,87 @@ html[data-style='verre'][data-mantine-color-scheme='light']
   :is(.fenetre-actions, .mantine-Stack-root > .mantine-Group-root:last-child:has(> .mantine-Button-root)) {
   border-color: transparent;
 }
+
+/* ---------------------------------------------------------------- Connexion en mode clair (finitions du 02/12/2026)
+   La page de connexion suit le mode clair : celui de la dernière session dans ce navigateur, sinon la préférence du
+   système (prefers-color-scheme, Mantine en mode « auto »). Fond clair à halos discrets, carte en verre blanc à bord fin
+   et ombre douce, texte foncé, champs creux blancs, bouton principal plein (texte blanc à 5,4:1 au moins), pastille
+   sobre teintée de vert ; graisses de verre-sobre.css (500 et 600). Le mode sombre garde la carte de verre sombre. */
+html[data-style='verre'][data-mantine-color-scheme='light'] .auth-wrap.auth-connexion {
+  background: var(--verre-halos), var(--verre-fond-page);
+}
+html[data-style='verre'][data-mantine-color-scheme='light'] .auth-connexion > .auth-panneau {
+  --mantine-color-text: var(--verre-texte);
+  --mantine-color-dimmed: var(--verre-secondaire);
+  --mantine-color-body: var(--verre-creux-fond);
+  --mantine-color-default: var(--verre-gelule-fond);
+  --mantine-color-default-hover: #ffffff;
+  --mantine-color-default-border: var(--verre-gelule-bord);
+  --mantine-color-default-color: var(--verre-texte);
+  --suivi-nav-texte: var(--verre-texte);
+  --suivi-nav-secondaire: var(--verre-secondaire);
+  border-color: var(--verre-bord);
+  background: var(--verre-surface);
+  color: var(--verre-texte);
+  box-shadow: var(--verre-ombre-douce);
+}
+html[data-style='verre'][data-mantine-color-scheme='light'] .auth-connexion .auth-verre-pastille {
+  border-color: rgba(77, 124, 15, 0.28);
+  background: linear-gradient(155deg, rgba(132, 204, 22, 0.18), rgba(132, 204, 22, 0.06));
+  color: #1f3311;
+  box-shadow: var(--verre-ombre-douce);
+}
+html[data-style='verre'][data-mantine-color-scheme='light'] .auth-connexion .auth-verre-titre {
+  color: var(--verre-texte-fort);
+}
+html[data-style='verre'][data-mantine-color-scheme='light']
+  .auth-connexion
+  :is(.auth-verre-org, .auth-aide, .auth-sso__ou) {
+  color: var(--verre-secondaire);
+}
+html[data-style='verre'][data-mantine-color-scheme='light']
+  .auth-connexion
+  :is(.auth-carte--identifiant, .auth-carte--mot-de-passe) {
+  --suivi-nav-fond: var(--verre-creux-fond);
+  --suivi-nav-texte: var(--verre-texte);
+  --suivi-nav-secondaire: var(--verre-secondaire);
+  --suivi-nav-repere: var(--verre-secondaire);
+  --suivi-nav-active: var(--verre-creux-bord);
+  --suivi-nav-survol: var(--verre-creux-bord);
+  color: var(--verre-texte);
+}
+html[data-style='verre'][data-mantine-color-scheme='light'] .auth-connexion .auth-label {
+  color: var(--verre-texte);
+}
+html[data-style='verre'][data-mantine-color-scheme='light'] .auth-connexion .auth-champ:focus-visible {
+  border-color: var(--verre-focus);
+  outline-color: var(--verre-focus);
+}
+html[data-style='verre'][data-mantine-color-scheme='light'] .auth-connexion .auth-carte--valider,
+html[data-style='verre'][data-mantine-color-scheme='light']
+  .auth-connexion
+  .auth-panneau
+  .mantine-Button-root:is([data-variant='filled'], :not([data-variant])):not(:disabled, [data-disabled]) {
+  border-color: var(--verre-primaire-bord);
+  background: var(--verre-primaire);
+  color: #ffffff;
+  box-shadow: var(--verre-primaire-ombre);
+}
+html[data-style='verre'][data-mantine-color-scheme='light']
+  .auth-connexion
+  .auth-carte--valider
+  :is(svg, .auth-attente) {
+  --loader-color: #ffffff;
+  color: #ffffff;
+}
+html[data-style='verre'][data-mantine-color-scheme='light'] .auth-connexion .auth-carte--valider:focus-visible {
+  outline-color: var(--verre-focus);
+}
+html[data-style='verre'][data-mantine-color-scheme='light'] .auth-connexion .auth-panneau .mantine-PinInput-input {
+  border-color: var(--verre-creux-bord);
+  background: var(--verre-creux-fond);
+  color: var(--verre-texte-fort);
+}
+html[data-style='verre'][data-mantine-color-scheme='light'] .auth-connexion .auth-panneau a {
+  color: var(--verre-violet);
+}

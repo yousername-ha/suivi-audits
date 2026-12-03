@@ -115,6 +115,18 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ### Modifié
 
+- **Finitions du style « Verre »** (refonte Verre, décision du RSSI du 02/12/2026 : « une plateforme claire, épurée et
+  professionnelle, de la qualité plutôt que de la quantité ») : titres du mini-menu des fiches entiers quand ils tiennent,
+  coupés par des points de suspension seulement faute de place, titre complet en info-bulle ; nom du compte sur une ligne
+  dans le tableau des utilisateurs ; barre de recherche et de filtres des listes sur une ligne quand elle tient (« Plus de
+  filtres » et « Tout effacer » à côté de la recherche) ; aide « ? » dans l'en-tête de la page, ou à droite du titre de sa
+  section, au lieu d'occuper seule une ligne (DDA, incidents, plans, périmètres, fournisseurs, objectifs et indicateurs,
+  publication, imports, parcours, veille réglementaire, exports) ; explications restantes en aide « ? » (priorité d'une
+  faille, failles déclarées, liste des fournisseurs, synthèse des périmètres) ; page de connexion claire en mode clair
+  (dernier mode de ce navigateur, sinon préférence du système) ; plus aucun contenu visible sous le pied collant des
+  fenêtres, pied opaque en Nuit technique sombre ; menu épuré : rangée des rubriques en segment discret en Nuit technique
+  claire, espace régulier (24 px au lieu de 40) sous la barre de sous-pages. Aucune information ni action retirée ; styles
+  « Sauge » et « Clair bleuté » inchangés. (session « Projet audit_suivi Coeur »)
 - **Essai « Menu épuré » : rail fixe et sous-pages en onglets** (refonte Verre, décision du RSSI du 02/12/2026, qui rejette
   la variante B : « le menu qui vient dessus » est gênant) : même bouton d'essai. Sur ordinateur, un rail fin d'icônes de
   76 px toujours visible, le nom de chaque entrée en info-bulle au survol ou au focus clavier ; plus rien ne s'ouvre

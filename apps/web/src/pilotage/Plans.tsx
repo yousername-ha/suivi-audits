@@ -37,7 +37,8 @@ import {
   type TacheRecurrente,
   type TypePlan,
 } from '@suivi/shared';
-import { APropos, ConfirmButton, DataTable, StatusChip, type Etat } from '@suivi/ui';
+import { ConfirmButton, DataTable, StatusChip, type Etat } from '@suivi/ui';
+import { AideDePage, TitreAide } from '../components/Explication';
 import { api, get } from '../api';
 import { ErrorAlert } from '../components/common';
 import { useCan } from '../session';
@@ -138,8 +139,11 @@ export function PlansSmsi({ vue, smsi }: { vue: VuePlans; smsi?: string }) {
       <ErrorAlert error={q.error ?? erreur} />
       <Group justify="space-between" align="flex-end">
         <div>
-          {(vue === 'audit' || vue === 'exo') && <Text className="texte-moyen">{entete.titre}</Text>}
-          <APropos>{entete.description}</APropos>
+          {vue === 'audit' || vue === 'exo' ? (
+            <TitreAide titre={<Text className="texte-moyen">{entete.titre}</Text>}>{entete.description}</TitreAide>
+          ) : (
+            <AideDePage>{entete.description}</AideDePage>
+          )}
         </div>
         {(vue === 'calendrier' || vue === 'planning') && choixAnnee}
         {vue !== 'calendrier' && vue !== 'planning' && modifier && (

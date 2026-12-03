@@ -4,7 +4,8 @@
 import { Card, Group, Stack, Table, Text } from '@mantine/core';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
-import { APropos, DataTable, StatusChip } from '@suivi/ui';
+import { DataTable, StatusChip } from '@suivi/ui';
+import { AideDePage } from '../components/Explication';
 import { get } from '../api';
 import { ErrorAlert } from '../components/common';
 import type { Fournisseur } from './Fournisseurs';
@@ -22,14 +23,14 @@ export function FournisseursPerimetre({ smsi }: { smsi: string }) {
   const s = q.data?.summary;
   return (
     <Stack>
-      <APropos>
+      <AideDePage>
         Seuls les fournisseurs rattachés à ce périmètre sont listés. Leur évaluation est celle de l’organisation : elle
         est identique dans tous les périmètres. Le rattachement se gère dans{' '}
         <Text component={Link} to="/pilotage/fournisseurs" inherit td="underline">
           les fournisseurs de l’organisation
         </Text>
         .
-      </APropos>
+      </AideDePage>
       <ErrorAlert error={q.error} />
       {s && (
         <Group>

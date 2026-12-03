@@ -31,6 +31,24 @@ describe('intitulés des parties d’une fiche', () => {
     expect(titreCourt('Un intitulé de section fictif beaucoup trop long pour un onglet')).toHaveLength(30);
   });
 
+  it('style « Verre » : intitulé entier, la coupe revenant au CSS seulement faute de place', () => {
+    const long = 'Un intitulé de section fictif beaucoup trop long pour un onglet';
+    expect(titreCourt(long, true)).toBe(long);
+    expect(titreCourt('Procédures et ordre des opérations', true)).toBe('Procédures et ordre des opérations');
+    // La parenthèse d'explication finale est toujours retirée.
+    expect(titreCourt('Identification (processus inspiré de l’ISO/IEC 27005)', true)).toBe('Identification');
+    // Sans l'option (styles « Sauge » et « Clair bleuté ») : coupe inchangée à 30 caractères.
+    expect(titreCourt('Procédures et ordre des opérations')).toBe('Procédures et ordre des opéra…');
+    // Les parties nommées par leur premier champ gardent le libellé entier, suivi des points de suspension de suite.
+    expect(nommerParties(2, [], ['Type de plan', 'Procédures et ordre des opérations'], true)).toEqual([
+      PREMIERE_PARTIE,
+      'Procédures et ordre des opérations…',
+    ]);
+    expect(nommerParties(2, [], ['Type de plan', 'Procédures et ordre des opérations'])[1]).toBe(
+      'Procédures et ordre des opéra…',
+    );
+  });
+
   it('nomme chaque partie par la section déclarée qui l’ouvre', () => {
     const reperes = [
       repere(1, 'Analyse', { explicite: true, enTete: true }),

@@ -2,7 +2,7 @@
    rapport de pilotage et d'audit, modèles fictifs. Style « Verre » (dessin DocImports validé par le RSSI le 28/11/2026,
    ImportsVerre.tsx) : mêmes appels, mêmes droits, même confirmation ; les autres styles gardent le rendu ci-dessous. */
 import { Alert, Button, Card, FileInput, Group, Select, Stack, Text, Textarea } from '@mantine/core';
-import { APropos } from '@suivi/ui';
+import { AideDePage } from '../components/Explication';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import type { FrameworkDefinition, GrcObject } from '@suivi/shared';
@@ -151,10 +151,10 @@ export function Imports({ smsi }: { smsi: string }) {
     );
   return (
     <Stack>
-      <APropos>
+      <AideDePage>
         Les fichiers sont lus localement dans le navigateur, puis validés par le serveur de cette installation. Aucune
         donnée n’est envoyée à un service tiers. Une simulation puis une confirmation humaine sont obligatoires.
-      </APropos>
+      </AideDePage>
       <Group>
         <Button variant="light" onClick={exempleJson}>
           Exemple fictif JSON

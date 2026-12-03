@@ -27,6 +27,8 @@ import {
 interface Pagination {
   page: number;
   titres: string[];
+  /** Style « Verre » : intitulés entiers, coupés par le CSS seulement si la place manque. */
+  entier: boolean;
 }
 
 /** Contenus que la fragmentation ne sait pas découper : la fiche qui en contient un garde son défilement. */
@@ -60,7 +62,7 @@ const ERREURS = '[role="alert"], .mantine-InputWrapper-error';
 
 function FichePaginee({ cadre }: { cadre: HTMLElement }) {
   const [hote, setHote] = useState<HTMLElement | null>(null);
-  const [pagination, setPagination] = useState<Pagination>({ page: 0, titres: [] });
+  const [pagination, setPagination] = useState<Pagination>({ page: 0, titres: [], entier: false });
   const aller = useRef<(page: number, clavier?: boolean) => void>(() => {});
   useLayoutEffect(() => {
     const corps = cadre.querySelector<HTMLElement>(':scope > .mantine-Modal-body, :scope > .mantine-Drawer-body');
@@ -95,8 +97,11 @@ function FichePaginee({ cadre }: { cadre: HTMLElement }) {
     let etendue: boolean | null = null;
     const modifiees = new Set<HTMLElement>();
     const publier = (titres: string[], page: number) => {
+      const entier = document.documentElement.dataset.style === 'verre';
       setPagination((ancienne) =>
-        ancienne.page === page && ancienne.titres.join('\n') === titres.join('\n') ? ancienne : { page, titres },
+        ancienne.page === page && ancienne.entier === entier && ancienne.titres.join('\n') === titres.join('\n')
+          ? ancienne
+          : { page, titres, entier },
       );
     };
     let titres: string[] = [];
@@ -327,12 +332,14 @@ function FichePaginee({ cadre }: { cadre: HTMLElement }) {
       const haute = corps.getBoundingClientRect().top + parseFloat(style.paddingTop);
       const seuil = corps.clientHeight * 0.15;
       const reperes: RepereDePartie[] = [];
+      // Style « Verre » : intitulés entiers, coupés à l'affichage seulement si la place manque (fiches-parties.ts).
+      const entier = document.documentElement.dataset.style === 'verre';
       for (const e of corps.querySelectorAll<HTMLElement>('[data-fiche-section], [data-fiche-titre]')) {
         if (!visible(e)) continue;
         const declare = e.getAttribute('data-fiche-section');
         reperes.push({
           page: pageDe(e),
-          titre: titreCourt(declare || (e.textContent ?? '')),
+          titre: titreCourt(declare || (e.textContent ?? ''), entier),
           explicite: !!declare,
           enTete: e.getBoundingClientRect().top - haute <= seuil,
         });
@@ -350,7 +357,7 @@ function FichePaginee({ cadre }: { cadre: HTMLElement }) {
           .join(' ')
           .trim();
       }
-      titres = nommerParties(total, reperes, champs);
+      titres = nommerParties(total, reperes, champs, entier);
       if (
         focus instanceof HTMLElement &&
         focus !== corps &&
@@ -496,7 +503,7 @@ function FichePaginee({ cadre }: { cadre: HTMLElement }) {
           }}
         >
           <span aria-hidden="true">{i + 1}</span>
-          {titre}
+          {pagination.entier ? <span className="fiche-mini-menu__titre">{titre}</span> : titre}
         </button>
       ))}
     </nav>,

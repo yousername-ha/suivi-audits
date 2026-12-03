@@ -255,6 +255,8 @@ const ESSAI = "html[data-style='verre'][data-menu-verre='epure']";
 const CLAIR = ":where([data-mantine-color-scheme='light'])";
 const RAIL = '.shell .shell-nav .shell-nav-inner.nav-neon';
 const BARRE = '.app-main > .sous-pages';
+/** Barre de sous-pages des pages en colonne espacée (finitions du 02/12/2026 : rythme régulier sous la barre). */
+const BARRE_COLONNE = `${ESSAI} .app-main:is([data-famille='organisation'], [data-famille='pilotage'], [data-famille='risques'], [data-famille='documents']):has(> .page > .page-header) > .sous-pages`;
 const ORDINATEUR = '@media (min-width: 64em)';
 
 interface Regle {
@@ -305,7 +307,8 @@ const liste = regles(section);
 const BOUTON = ".menu-bascule[aria-pressed='true']";
 const estBouton = (r: Regle) => selecteurs(r.prelude).every((s) => s.endsWith(BOUTON));
 const estJetons = (r: Regle) => selecteurs(r.prelude).every((s) => s === ESSAI || s === `${ESSAI}${CLAIR}`);
-const estBarre = (r: Regle) => selecteurs(r.prelude).every((s) => s.startsWith(`${ESSAI} ${BARRE}`));
+const estBarre = (r: Regle) =>
+  selecteurs(r.prelude).every((s) => s.startsWith(`${ESSAI} ${BARRE}`) || s === BARRE_COLONNE);
 const miseEnPage = liste.filter((r) => !estBouton(r) && !estJetons(r));
 const duRail = miseEnPage.filter((r) => selecteurs(r.prelude).every((s) => s.startsWith(`${ESSAI} ${RAIL}`)));
 const barre = miseEnPage.filter(estBarre);
@@ -326,7 +329,10 @@ describe('verre.css, essai du menu épuré : sans effet tant que l’essai est d
         expect(s.startsWith(ESSAI), s).toBe(true);
         if (estBouton(r) || estJetons(r)) continue;
         expect(
-          s === `${ESSAI} .shell` || s.startsWith(`${ESSAI} ${RAIL}`) || s.startsWith(`${ESSAI} ${BARRE}`),
+          s === `${ESSAI} .shell` ||
+            s.startsWith(`${ESSAI} ${RAIL}`) ||
+            s.startsWith(`${ESSAI} ${BARRE}`) ||
+            s === BARRE_COLONNE,
           s,
         ).toBe(true);
       }
@@ -358,14 +364,28 @@ describe('verre.css, essai du menu épuré : sans effet tant que l’essai est d
     const regNuit = regles(sansCommentaires(nuit).replace(/@font-face\s*\{[^}]*\}/g, '')).filter((r) =>
       r.prelude.includes('data-menu-verre'),
     );
-    expect(regNuit.map((r) => r.prelude)).toEqual([
-      "html[data-style='verre'][data-teinte='nuit'][data-menu-verre='epure']:not([data-mantine-color-scheme='light'])",
-      "html[data-style='verre'][data-teinte='nuit'][data-menu-verre='epure'][data-mantine-color-scheme='light']",
+    // Finitions du 02/12/2026 : en mode clair, la rangée des rubriques de la page (second niveau) passe en segment
+    // discret, sur ordinateur ; ce sont les seules règles de la teinte, hors jetons, qui lisent l'attribut de l'essai.
+    const CLAIR_NUIT =
+      "html[data-style='verre'][data-teinte='nuit'][data-menu-verre='epure'][data-mantine-color-scheme='light']";
+    const secondNiveau = regNuit.filter((r) => r.prelude.startsWith(`${CLAIR_NUIT} .app-main .onglets-rubriques`));
+    expect(secondNiveau.map((r) => r.prelude.slice(CLAIR_NUIT.length))).toEqual([
+      ' .app-main .onglets-rubriques',
+      ' .app-main .onglets-rubriques a',
+      ' .app-main .onglets-rubriques a:hover',
+      " .app-main .onglets-rubriques a[aria-current='page']",
+      " .app-main .onglets-rubriques a[aria-current='page']::after",
     ]);
-    for (const r of regNuit)
+    for (const r of secondNiveau) expect(r.condition, r.prelude).toBe(ORDINATEUR);
+    const jetonsNuit = regNuit.filter((r) => !secondNiveau.includes(r));
+    expect(jetonsNuit.map((r) => r.prelude)).toEqual([
+      "html[data-style='verre'][data-teinte='nuit'][data-menu-verre='epure']:not([data-mantine-color-scheme='light'])",
+      CLAIR_NUIT,
+    ]);
+    for (const r of jetonsNuit)
       for (const j of ['--menu-epure-ombre', '--menu-epure-point', '--menu-epure-point-anneau'])
         expect(declaration(r, j), `${r.prelude} ${j}`).toBeTruthy();
-    for (const r of regNuit) expect(r.corps.replace(/--menu-epure-[a-z-]+:[^;]+;/g, '').trim(), r.prelude).toBe('');
+    for (const r of jetonsNuit) expect(r.corps.replace(/--menu-epure-[a-z-]+:[^;]+;/g, '').trim(), r.prelude).toBe('');
   });
 });
 
@@ -519,5 +539,15 @@ describe('verre.css, essai du menu épuré : barre de sous-pages', () => {
   it('focus clavier visible', () => {
     const focus = barre.find((r) => r.prelude.endsWith('.sous-pages__onglet:focus-visible'));
     expect(declaration(focus, 'outline')).toBe('2px solid var(--verre-focus)');
+  });
+  it('rythme régulier sous la barre : 16 px de marge, aucune dans les pages en colonne espacée de 24 px (au lieu de 40 px)', () => {
+    expect(declaration(conteneur, 'margin-block-end')).toBe('var(--mantine-spacing-md)');
+    const colonne = barre.find((r) => selecteurs(r.prelude).join() === BARRE_COLONNE);
+    expect(colonne?.condition).toBe(ORDINATEUR);
+    expect(colonne?.corps.trim()).toBe('margin-block-end: 0;');
+    // Colonne espacée de ces pages : 24 px (--mantine-spacing-lg).
+    expect(brut).toMatch(
+      /\.app-main:is\(\[data-famille='organisation'\], \[data-famille='pilotage'\]\):has\(> \.page > \.page-header\) \{\s*display: flex;\s*flex-direction: column;\s*gap: var\(--mantine-spacing-lg\);/,
+    );
   });
 });

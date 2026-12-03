@@ -882,6 +882,7 @@ html[data-style='verre'][data-mantine-color-scheme]
     .fs-stat > span,
     .fs-stat > small,
     .fs-workspace > .fs-caption,
+    .fs-workspace > .titre-explique > .fs-caption,
     .parties-studio :is(.pi-card-category, .pi-card-code, .pi-card-type, .pi-review, .pi-treatment, .pi-hub-label),
     .parties-studio :is(.pi-hub-caption > small, .pi-footer > span, .pi-cluster header > span),
     .swot-axis,

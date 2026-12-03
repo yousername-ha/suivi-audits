@@ -371,7 +371,7 @@ export function ObjectifsProcessus({ smsi, vue = 'processus' }: { smsi: string; 
   return (
     <Stack className="objectifs-module">
       <Group justify="space-between" className="objectifs-commandes">
-        <Explication libelle="À propos des objectifs et indicateurs" size="sm">
+        <Explication libelle="À propos des objectifs et indicateurs" size="sm" enTete>
           Processus, objectifs de sécurité et indicateurs associés. Les indicateurs marqués « calculé » sont alimentés
           par les autres modules ; aucune valeur n’est estimée.
         </Explication>
