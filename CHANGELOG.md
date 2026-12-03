@@ -45,6 +45,11 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ### Modifié
 
+- **Dépendances, avis de sécurité du 03/12/2026** : `react-router` 8.5.3 (deux avis graves, déni de service et pollution de
+  prototype), ESLint 10.15.0 et `typescript-eslint` 8.74.0, qui passent `minimatch` en 11.0.9 (avis modéré). L'exception
+  de l'audit sur `minimatch` est retirée. Exception temporaire pour `cross-spawn` (injection sous Windows, tiré par ESLint
+  seul), jusqu'au 05/12/2026 où la 7.1.x devient adoptable ([ADR 0063](docs/adr/0063-chaine-de-publication-durcie.md),
+  décision du RSSI du 03/12/2026). (session « Projet audit_suivi Coeur »)
 - **CI, recherche de secrets (gitleaks)** : l'analyse porte sur tout l'historique de la branche testée (pour une PR : la base
   et la PR), et non plus sur toutes les branches du dépôt. Une branche tierce non fusionnée, ici un faux positif sur des
   empreintes de commits Alpine, ne bloque plus les autres PR ; elle est analysée quand elle fait l'objet d'une PR.

@@ -119,3 +119,15 @@ dans `picomatch` ≤ 4.0.7 (gravité élevée), sur des motifs « extglob » ré
   copie du dépôt sans aucune exception) ni le registre npm ne signalent plus cet avis pour `picomatch` 4.0.7, restée la
   dernière version ; la raison de ce retrait de l'avis n'a pas été établie. L'exception ne servait donc plus à rien. Si
   l'avis réapparaît, le job « Qualité » échouera de nouveau et la question sera reposée au RSSI.
+
+Première exception **retirée le 03/12/2026** : ESLint 10.15.0 et `typescript-eslint` 8.74.0 acceptent `minimatch` 11, qui se
+résout en 11.0.9 ; `pnpm audit` ne signale plus GHSA-g3hv-75wg-m249 ni le nouvel avis GHSA-c859-jr93-m5j4 (`minimatch` ≤ 11.0.7).
+
+Troisième exception (décision du RSSI du 03/12/2026) : **GHSA-ghv9-86vm-4v8m**, injection de commande dans `cross-spawn` < 7.1.0
+(gravité critique), seulement sous Windows quand un fichier de commandes est lancé.
+- `cross-spawn` n'est tiré que par ESLint, outil de développement absent des images publiées ; la CI et les images tournent
+  sous Linux.
+- La 7.1.0 est publiée le 28/11/2026 ; `minimumReleaseAge` (7 jours) la refuse jusqu'au 05/12/2026 au soir. L'avis, publié
+  depuis, faisait échouer le job « Qualité » de toutes les branches.
+- Exception retirée le **05/12/2026** dans la PR qui adopte `cross-spawn` 7.1.x (mise à jour du fichier de verrouillage).
+
