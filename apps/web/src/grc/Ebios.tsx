@@ -5,6 +5,7 @@ import { Alert, Badge, Button, Card, Group, Modal, Select, Stack, Table, Tabs, T
 import {
   ECHELLE_GRAVITE,
   ECHELLE_VRAISEMBLANCE,
+  etapesModeOperatoire,
   GRC_LABELS,
   libelleOptionTraitement,
   type GrcKind,
@@ -111,6 +112,48 @@ function resume(o: ObjetEtude, noms: Map<string, string>) {
     default:
       return String(o.data.description ?? '') || '—';
   }
+}
+
+const nombreMesures = (n: number) => (n > 1 ? `${n} mesures` : n === 1 ? '1 mesure' : 'aucune mesure');
+
+/** Mode opératoire structuré d'un scénario opérationnel (ADR 0118) : étapes saisies et nombre de mesures qui les
+    coupent ; rien n'est affiché tant qu'aucune étape ni mesure de protection n'est saisie. */
+export function EtapesScenario({ data }: { data: Record<string, unknown> }) {
+  const { etapes, protection } = etapesModeOperatoire(data);
+  if (!etapes.length && !protection) return null;
+  return (
+    <ol className="texte-etapes" aria-label="Mode opératoire structuré">
+      {etapes.map((e) => (
+        <li key={e.phase.id}>
+          <span className="texte-etape-phase">
+            {e.phase.numero} · {e.phase.label}
+          </span>{' '}
+          {e.libelle} ({nombreMesures(e.mesures)})
+        </li>
+      ))}
+      {!!protection && (
+        <li className="texte-etape-protection">
+          <span className="texte-etape-phase">Protection</span> ({nombreMesures(protection)})
+        </li>
+      )}
+    </ol>
+  );
+}
+
+/** Date AAAA-MM-JJ affichée JJ/MM/AAAA, sans conversion de fuseau ; null si vide ou illisible. */
+const jourAffiche = (v: unknown) =>
+  typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v.split('-').reverse().join('/') : null;
+
+/** En-tête d'une étude (ADR 0118) : date d'évaluation et prochaine revue. */
+export function DatesEtude({ data }: { data: Record<string, unknown> }) {
+  const evaluee = jourAffiche(data.assessedAt),
+    revue = jourAffiche(data.reviewAt);
+  return (
+    <p className="texte-etude-dates" data-testid="dates-etude">
+      {evaluee ? `Évaluée le ${evaluee}` : 'Évaluation non datée'} ·{' '}
+      {revue ? `Prochaine revue le ${revue}` : 'Prochaine revue non planifiée'}
+    </p>
+  );
 }
 
 const ETAT_SOCLE: Record<string, string> = { applied: 'Appliqué', partial: 'Partiellement appliqué', gap: 'Écart' };
@@ -373,6 +416,7 @@ export function EtudesEbios({
       {v && (
         <>
           <Text fw={600}>{v.etude.name}</Text>
+          <DatesEtude data={v.etude.data} />
           <Group gap="xs">
             {v.ateliers.map((a) => (
               <Badge
@@ -465,7 +509,10 @@ export function EtudesEbios({
                                 )}
                               </Table.Td>
                               <Table.Td>{GRC_LABELS[o.kind]}</Table.Td>
-                              <Table.Td>{resume(o, noms)}</Table.Td>
+                              <Table.Td>
+                                {resume(o, noms)}
+                                {o.kind === 'operational_scenario' && <EtapesScenario data={o.data} />}
+                              </Table.Td>
                               <Table.Td>
                                 <Group gap="xs" wrap="nowrap">
                                   <Button size="xs" variant="default" onClick={() => void ouvrir(o.id)}>

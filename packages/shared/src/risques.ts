@@ -108,8 +108,20 @@ export const RiskStudyData = common
       )
       .max(200)
       .default([]),
+    /** Date à laquelle l'étude a été évaluée et prochaine revue prévue (ADR 0118) ; facultatives, la revue ne précède
+        pas l'évaluation. */
+    assessedAt: date,
+    reviewAt: date,
   })
-  .passthrough();
+  .passthrough()
+  .superRefine((d, c) => {
+    if (d.assessedAt && d.reviewAt && d.reviewAt < d.assessedAt)
+      c.addIssue({
+        code: 'custom',
+        path: ['reviewAt'],
+        message: 'La prochaine revue ne peut pas précéder la date d’évaluation de l’étude.',
+      });
+  });
 export const BusinessAssetData = common
   .extend({
     nature: z.enum(['process', 'information', '']).default(''),
@@ -205,6 +217,91 @@ export const StrategicScenarioData = common
     severityLevel: GrcKey.nullable().default(null),
   })
   .passthrough();
+/* ---------------------------------------------------------------- Mode opératoire structuré (ADR 0118) */
+
+/** Phases du mode opératoire d'un scénario opérationnel (ADR 0118) : Connaître, Rentrer, Trouver, Exploiter. Pour chaque
+    phase, `etape` est le champ du libellé saisi et `mesures` celui des mesures qui coupent le chemin à cette étape
+    (prévention). Les mesures de protection, qui jouent après l'événement redouté, sont dans `protectionMeasureRefs`. */
+export const PHASES_MODE_OPERATOIRE = [
+  {
+    id: 'know',
+    numero: 1,
+    label: 'Connaître',
+    etape: 'knowStep',
+    mesures: 'knowMeasureRefs',
+    aide: 'Ce que l’attaquant apprend de la cible avant d’agir.',
+  },
+  {
+    id: 'enter',
+    numero: 2,
+    label: 'Rentrer',
+    etape: 'enterStep',
+    mesures: 'enterMeasureRefs',
+    aide: 'Comment il prend pied dans le système d’information.',
+  },
+  {
+    id: 'find',
+    numero: 3,
+    label: 'Trouver',
+    etape: 'findStep',
+    mesures: 'findMeasureRefs',
+    aide: 'Comment il repère et atteint les biens supports visés.',
+  },
+  {
+    id: 'exploit',
+    numero: 4,
+    label: 'Exploiter',
+    etape: 'exploitStep',
+    mesures: 'exploitMeasureRefs',
+    aide: 'Comment il agit sur les biens supports pour atteindre son objectif.',
+  },
+] as const;
+export type PhaseModeOperatoire = (typeof PHASES_MODE_OPERATOIRE)[number];
+/** Champ des mesures de protection d'un scénario opérationnel (après l'événement redouté). */
+export const CHAMP_MESURES_PROTECTION = 'protectionMeasureRefs';
+/** Longueur maximale du libellé d'une étape, après nettoyage. */
+export const ETAPE_MODE_OPERATOIRE_MAX = 200;
+/** Nombre maximal de mesures rattachées à une étape (ou de mesures de protection). */
+export const MESURES_ETAPE_MAX = 50;
+/** Libellé d'une ligne : caractères de contrôle remplacés par une espace, espaces superflues retirées. */
+const uneLigne = (s: string) =>
+  s
+    // eslint-disable-next-line no-control-regex
+    .replace(/[\u0000-\u001f\u007f]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+const etape = z
+  .string()
+  .max(2000)
+  .transform(uneLigne)
+  .pipe(
+    z
+      .string()
+      .max(
+        ETAPE_MODE_OPERATOIRE_MAX,
+        `Une étape du mode opératoire tient en ${ETAPE_MODE_OPERATOIRE_MAX} caractères au plus.`,
+      ),
+  )
+  .default('');
+/** Mesures d'une étape : fiches « mesure » du périmètre seulement (type vérifié par le serveur, RISK_REF_KINDS). */
+const mesuresEtape = z
+  .array(GrcRef.refine((r) => r.startsWith('object:'), 'Seule une mesure de sécurité peut être rattachée.'))
+  .max(MESURES_ETAPE_MAX, `Au plus ${MESURES_ETAPE_MAX} mesures par étape.`)
+  .default([]);
+
+/** Étapes saisies du mode opératoire structuré d'un scénario opérationnel, dans l'ordre des phases, avec le nombre de
+    mesures qui coupent chacune ; une phase sans libellé est omise. `protection` : nombre de mesures de protection. */
+export function etapesModeOperatoire(data: Record<string, unknown>) {
+  const nombre = (v: unknown) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string').length : 0);
+  return {
+    etapes: PHASES_MODE_OPERATOIRE.flatMap((phase) => {
+      const libelle = typeof data[phase.etape] === 'string' ? (data[phase.etape] as string).trim() : '';
+      return libelle ? [{ phase, libelle, mesures: nombre(data[phase.mesures]) }] : [];
+    }),
+    protection: nombre(data[CHAMP_MESURES_PROTECTION]),
+  };
+}
+
 export const OperationalScenarioData = common
   .extend({
     strategicScenarioRef: ref,
@@ -213,8 +310,31 @@ export const OperationalScenarioData = common
     likelihood: z.union([niveau, z.string().max(10000)]).default(null),
     /** Vraisemblance retenue sur l'échelle publiée que l'étude a épinglée (remplace `likelihood` quand l'étude en épingle une). */
     likelihoodLevel: GrcKey.nullable().default(null),
+    // Mode opératoire structuré (ADR 0118) : libellé de chaque étape et mesures qui coupent le chemin à cette étape.
+    knowStep: etape,
+    enterStep: etape,
+    findStep: etape,
+    exploitStep: etape,
+    knowMeasureRefs: mesuresEtape,
+    enterMeasureRefs: mesuresEtape,
+    findMeasureRefs: mesuresEtape,
+    exploitMeasureRefs: mesuresEtape,
+    /** Mesures de protection : elles limitent les effets après l'événement redouté. */
+    protectionMeasureRefs: mesuresEtape,
   })
-  .passthrough();
+  .passthrough()
+  .superRefine((d, c) => {
+    for (const p of PHASES_MODE_OPERATOIRE)
+      if (d[p.mesures].length && !d[p.etape])
+        c.addIssue({
+          code: 'custom',
+          path: [p.etape],
+          message: `Décrivez l’étape « ${p.label} » avant d’y rattacher des mesures.`,
+        });
+    for (const champ of [...PHASES_MODE_OPERATOIRE.map((p) => p.mesures), CHAMP_MESURES_PROTECTION] as const)
+      if (new Set(d[champ]).size !== d[champ].length)
+        c.addIssue({ code: 'custom', path: [champ], message: 'Une même mesure figure deux fois dans la liste.' });
+  });
 export const TreatmentData = common
   .extend({
     strategy: z.enum(['reduce', 'accept', 'avoid', 'transfer', '']).default(''),
@@ -246,6 +366,8 @@ export const RISK_SCHEMAS = {
 export type CibleRef = `object:${GrcKind}` | `legacy:${string}` | 'requirement';
 const PROCESSUS: CibleRef[] = ['object:process', 'legacy:processes'];
 export const STUDY_REF: CibleRef[] = ['object:risk_study'];
+/** Mesure de sécurité (fiche « mesure » du module Audit). */
+const MESURE: CibleRef[] = ['object:measure'];
 
 /** Champs de liaison typés par type d'objet ; le serveur refuse toute autre cible. */
 export const RISK_REF_KINDS: Partial<Record<GrcKind, Record<string, CibleRef[]>>> = {
@@ -270,6 +392,12 @@ export const RISK_REF_KINDS: Partial<Record<GrcKind, Record<string, CibleRef[]>>
     studyRef: STUDY_REF,
     strategicScenarioRef: ['object:strategic_scenario'],
     supportAssetRefs: ['object:support_asset'],
+    // Mode opératoire structuré (ADR 0118) : mesures de sécurité seulement (ni DdA, ni exigence, ni fiche historique).
+    knowMeasureRefs: MESURE,
+    enterMeasureRefs: MESURE,
+    findMeasureRefs: MESURE,
+    exploitMeasureRefs: MESURE,
+    protectionMeasureRefs: MESURE,
   },
   treatment: {
     studyRef: STUDY_REF,

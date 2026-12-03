@@ -16,8 +16,10 @@ export class HttpError extends Error {
 
 /** Libellés des champs de saisie du Pilotage, pour nommer le champ refusé plutôt que sa clé technique (BUG-057). */
 const LIBELLES_CHAMPS = new Map<string, string>();
+// Le porteur typé d'une mesure (ADR 0118) partage la clé `responsable` avec les actions : la clé reste nommée telle quelle.
 for (const f of Object.values(PILOTAGE_FIELDS).flat())
-  if (!LIBELLES_CHAMPS.has(f.key)) LIBELLES_CHAMPS.set(f.key, f.label.replace(/\s*\(.*\)\s*$/, ''));
+  if (f.type !== 'responsable' && !LIBELLES_CHAMPS.has(f.key))
+    LIBELLES_CHAMPS.set(f.key, f.label.replace(/\s*\(.*\)\s*$/, ''));
 /** Message français d'une anomalie de validation : un message déjà rédigé (règle propre) est conservé, les messages
     génériques de la bibliothèque sont traduits sans reprendre la valeur refusée. */
 const messageZod = (i: ZodError['issues'][number]): string => {

@@ -9,9 +9,27 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 - Migration automatique additive `108` (table `responsabilites_raci`, vide au départ), appliquée au démarrage, quelques
   secondes ; sans reprise de données ni commande sur le serveur. Aucun flux nouveau vers l'extérieur. Aucune action.
   (session « Projet audit_suivi Coeur »)
+- Scénarios EBIOS RM ([ADR 0118](docs/adr/0118-scenarios-ebios-dans-la-carte-des-risques.md)) : champs facultatifs des
+  fiches, sans migration ni reprise de données ; les fiches existantes restent valides. Aucune action.
+  (session « Projet audit_suivi Coeur »)
 
 ### Ajouté
 
+- **Scénarios EBIOS RM, données et saisie** (lots 1 et 2, décisions du RSSI du 03/12/2026,
+  [ADR 0118](docs/adr/0118-scenarios-ebios-dans-la-carte-des-risques.md)) : la fiche d'un scénario opérationnel reçoit un
+  groupe « Mode opératoire structuré » après la séquence d'attaque (texte libre conservé) : pour chaque étape « 1 ·
+  Connaître », « 2 · Rentrer », « 3 · Trouver », « 4 · Exploiter », un libellé d'une ligne (200 caractères au plus) et les
+  mesures qui coupent l'étape, puis les « Mesures de protection (après l'événement) ». Seules des mesures de sécurité se
+  rattachent (une DdA, une exigence ou une fiche historique est refusée), 50 au plus par liste, sans doublon, et une étape
+  doit être décrite avant d'y rattacher des mesures (422 avec un message clair) ; il faut le droit de modifier le pilotage
+  et celui de lire les mesures. La fiche d'une mesure reçoit « État » (En place, En cours, Prévue), « Échéance » et un
+  « Porteur » personne, groupe ou fonction (droit de modifier le module Audit) : simple affichage, la désignation n'ouvre
+  l'accès à la mesure à personne. La fiche d'une étude reçoit « Évaluée le » et « Prochaine revue » (la revue ne précède
+  pas l'évaluation). L'atelier 4 liste les étapes saisies et le nombre de mesures de chacune ; l'en-tête de l'étude
+  affiche ses dates. Les rattachements apparaissent dans les liens des mesures et dans le graphe et l'export JSON de la
+  carte des risques ; l'assistant ne transmet pas l'identité d'un porteur. Fonction partagée de l'échéance affichée d'une
+  mesure (la sienne, sinon celle de l'action ouverte liée la plus proche) prête pour la vue « Scénarios » à venir. Format
+  historique inchangé. (session « Projet audit_suivi Coeur »)
 - **« Qui décide quoi »** dans Pilotage > Rôles et responsabilités (décision du RSSI du 27/11/2026,
   [ADR 0115](docs/adr/0115-matrice-qui-decide-quoi.md)) : sous la liste des fiches du registre, une matrice RACI des
   décisions de l'organisation par périmètre (sélecteur « Périmètre affiché »). Lignes : décisions saisies librement, aucune

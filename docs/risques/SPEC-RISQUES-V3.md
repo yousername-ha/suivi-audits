@@ -29,13 +29,30 @@ Date : 2026-10-11 (Europe/Paris). Branche `claude-suivi-smsi`. Constat de dépar
 | 1. Cadrage et socle de sécurité | `risk_study` (objet, périmètre, participants, période) ; `business_asset` (valeur métier) ; `support_asset` (bien support) ; `feared_event` (événement redouté) ; socle : écarts au référentiel | valeur métier : nature, responsable, processus ; bien support : valeurs métier soutenues ; événement redouté : valeur métier, impacts, **gravité** (échelle publiée) | gravité maximale par valeur métier |
 | 2. Sources de risque | `risk_source` ; `sr_ov` (couple source de risque / objectif visé) | motivation, ressources, activité (1 à 4), **retenu** et justification | couples retenus |
 | 3. Scénarios stratégiques | `ecosystem_party` (partie prenante) ; `strategic_scenario` | partie prenante : dépendance, pénétration, maturité, confiance (1 à 4) ; scénario : couple SR/OV, événements redoutés, parties prenantes du chemin d'attaque, **gravité** | indice de menace d'une partie prenante = (dépendance × pénétration) / (maturité × confiance), présenté comme aide à la décision ; gravité proposée = maximum des événements redoutés liés |
-| 4. Scénarios opérationnels | `operational_scenario` | scénario stratégique, biens supports visés, mode opératoire, **vraisemblance** (échelle publiée) | — |
+| 4. Scénarios opérationnels | `operational_scenario` | scénario stratégique, biens supports visés, mode opératoire (texte libre, et mode opératoire structuré de l'ADR 0118 : étapes Connaître, Rentrer, Trouver, Exploiter, mesures qui coupent chaque étape, mesures de protection), **vraisemblance** (échelle publiée) | étapes saisies et nombre de mesures par étape |
 | 5. Traitement | `treatment` (mesure de traitement) ; risques du registre ; actions | stratégie, mesures (mesures et DdA), risques résiduels, plan d'amélioration continue (actions) | matrice gravité × vraisemblance des risques de l'étude |
 
 Chaque atelier a un statut (brouillon, revu, validé). La **validation d'un atelier** est une décision immuable
 (`pilotage_decisions`, opération `step_validation`), exige `pilotage:administrer` et une justification. Une étude
 liste ses objets par atelier ; « Créer le risque » sur un scénario opérationnel crée une fiche du registre reliée à
 l'étude, au scénario stratégique, au couple SR/OV et aux événements redoutés.
+
+### Scénarios dans la carte des risques (ADR 0118, 03/12/2026)
+
+Décisions : [ADR 0118](../adr/0118-scenarios-ebios-dans-la-carte-des-risques.md). Champs facultatifs du JSON des fiches,
+sans migration ni reprise :
+
+- **Scénario opérationnel** : `knowStep`, `enterStep`, `findStep`, `exploitStep` (une ligne, 200 caractères au plus) ;
+  `knowMeasureRefs`, `enterMeasureRefs`, `findMeasureRefs`, `exploitMeasureRefs` (prévention) et `protectionMeasureRefs`
+  (protection, après l'événement redouté) : 50 mesures au plus par liste, sans doublon, cibles `object:measure` seulement ;
+  une liste d'étape non vide exige le libellé de l'étape (422). Ordre et libellés : `PHASES_MODE_OPERATOIRE`.
+- **Mesure** (module Audit) : `implementationState` (En place, En cours, Prévue), `dueAt`, `responsable` (porteur :
+  personne, groupe ou fonction ; simple affichage, aucun accès ouvert). Échéance affichée : celle de la mesure, sinon celle
+  de l'action ouverte liée la plus proche, « d'après l'action », sans recopie (`echeanceMesure`).
+- **Étude** : `assessedAt` (« Évaluée le ») et `reviewAt` (« Prochaine revue »), la revue ne précède pas l'évaluation.
+- **Vue « Scénarios »** (lot 3, à venir) : une ligne par scénario opérationnel ; un scénario stratégique sans scénario
+  opérationnel est « mode opératoire à décrire », un scénario sans risque lié « non apprécié » ; une mesure d'un traitement
+  qui ne coupe aucune étape du scénario traité sera signalée « hors chemin ».
 
 ## 3. Processus ISO/IEC 27005 (fiche de risque du registre)
 
@@ -63,7 +80,8 @@ l'outil historique ; le registre les **référence en lecture** (lien vers leur 
 ## 5. Droits et sécurité
 
 Lecture `pilotage:lire`, modification `pilotage:modifier`, validation d'atelier et acceptation `pilotage:administrer`,
-création d'actions `ecarts:modifier`. Contrôles serveur à chaque requête, périmètres respectés, références typées
+création d'actions `ecarts:modifier`. Rattacher une mesure à une étape exige aussi de pouvoir la lire (`audit:lire`) ; son
+état, son échéance et son porteur relèvent de `audit:modifier` (ADR 0118). Contrôles serveur à chaque requête, périmètres respectés, références typées
 vérifiées, décisions immuables et idempotentes, journal d'audit. Aucune exécution de règle fournie par l'utilisateur.
 
 ## 6. Tests attendus

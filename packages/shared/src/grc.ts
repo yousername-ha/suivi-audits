@@ -530,6 +530,12 @@ export const CHAMPS_REF_RISQUES = [
   'assetRefs',
   'auditRef',
   'recidiveRef',
+  // Mode opératoire structuré d'un scénario opérationnel (ADR 0118).
+  'knowMeasureRefs',
+  'enterMeasureRefs',
+  'findMeasureRefs',
+  'exploitMeasureRefs',
+  'protectionMeasureRefs',
 ];
 
 export function grcReferences(data: Record<string, unknown>): string[] {
