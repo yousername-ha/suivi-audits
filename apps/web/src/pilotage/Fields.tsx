@@ -1,4 +1,4 @@
-import { Checkbox, MultiSelect, NumberInput, Select, Stack, Textarea, TextInput, Text } from '@mantine/core';
+import { Checkbox, Fieldset, MultiSelect, NumberInput, Select, Stack, Textarea, TextInput, Text } from '@mantine/core';
 import { PILOTAGE_FIELDS, type GrcKind, type PilotageField } from '@suivi/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -7,6 +7,7 @@ import { ancienChamp, BlocEchelleScenario, estScenario, useEchelleScenario } fro
 import { BlocGravite, useGravite } from '../config-grc/Gravite';
 import { BlocPertinence, ConfigurationEtude, usePertinence } from '../config-grc/Pertinence';
 import { SocleEditeur } from '../grc/SocleEditeur';
+import { SelecteurResponsableTypé } from '../components/selecteurs';
 /** Contexte (refonte Neon, lot 3) : les deux champs restent des textes libres ; seule une catégorie écrite explicitement
     classe ses lignes dans la présentation (categories-contexte.ts). */
 const AIDE_CATEGORIES_CONTEXTE: Record<string, string> = {
@@ -155,6 +156,33 @@ export function Fields({
   );
   const input = (f: PilotageField) => {
     const value = data[f.key];
+    // Porteur typé (ADR 0118) : une personne reste portée par `ownerId`, un groupe ou une fonction par `responsable`.
+    if (f.type === 'responsable' && smsi)
+      return (
+        <SelecteurResponsableTypé
+          key={f.key}
+          smsi={smsi}
+          data={data}
+          label={f.label}
+          description={f.hint}
+          onChange={(patch) => {
+            onChange('ownerId', patch.ownerId);
+            onChange('responsable', patch.responsable);
+          }}
+          disabled={readonly}
+        />
+      );
+    if (f.type === 'ligne')
+      return (
+        <TextInput
+          key={f.key}
+          label={f.label}
+          description={f.hint}
+          value={String(value ?? '')}
+          onChange={(e) => onChange(f.key, e.currentTarget.value)}
+          disabled={readonly}
+        />
+      );
     if ((f.type === 'ref' || f.type === 'refs') && f.cibles && smsi)
       return (
         <ChampLien
@@ -263,9 +291,24 @@ export function Fields({
       />
     );
   };
+  // Champs consécutifs d'un même groupe (mode opératoire structuré, ADR 0118) : présentés ensemble sous leur titre.
+  const blocs: { groupe?: string; champs: PilotageField[] }[] = [];
+  for (const f of fields) {
+    const dernier = blocs.at(-1);
+    if (f.groupe && dernier?.groupe === f.groupe) dernier.champs.push(f);
+    else blocs.push({ groupe: f.groupe, champs: [f] });
+  }
   return (
     <Stack className="fenetre-champs">
-      {fields.map(input)}
+      {blocs.map((b, i) =>
+        b.groupe ? (
+          <Fieldset key={'groupe-' + i} legend={b.groupe} className="champs-groupe">
+            <Stack className="fenetre-champs">{b.champs.map(input)}</Stack>
+          </Fieldset>
+        ) : (
+          b.champs.map(input)
+        ),
+      )}
       {kind === 'risk_study' && (
         <SocleEditeur value={data.baseline} onChange={(v) => onChange('baseline', v)} readonly={readonly} />
       )}

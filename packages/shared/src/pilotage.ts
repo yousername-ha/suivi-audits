@@ -1,7 +1,15 @@
 import { z } from 'zod';
 import { ENTREES_REVUE, SORTIES_REVUE, cleEntree } from './revue-direction.js';
 import { GrcRef, validDate, type GrcKind } from './grc.js';
-import { ECHELLE_GRAVITE, ECHELLE_VRAISEMBLANCE, RISK_REF_KINDS, RISK_SCHEMAS, type CibleRef } from './risques.js';
+import { ResponsableRef } from './responsables.js';
+import {
+  ECHELLE_GRAVITE,
+  ECHELLE_VRAISEMBLANCE,
+  PHASES_MODE_OPERATOIRE,
+  RISK_REF_KINDS,
+  RISK_SCHEMAS,
+  type CibleRef,
+} from './risques.js';
 
 /** Classification d'un écart : non-conformité majeure, mineure ou point sensible (point d'attention sans écart avéré). */
 export const CLASSIFICATIONS_ECART = ['majeure', 'mineure', 'point_sensible'] as const;
@@ -126,7 +134,51 @@ export const JourneyData = common
     hdsApplicability: text.default(''),
   })
   .passthrough();
+/** État de mise en œuvre d'une mesure de sécurité (ADR 0118) ; vide tant qu'il n'est pas renseigné. */
+export const ETATS_MISE_EN_OEUVRE_MESURE = ['in_place', 'in_progress', 'planned'] as const;
+export type EtatMiseEnOeuvreMesure = (typeof ETATS_MISE_EN_OEUVRE_MESURE)[number];
+export const ETAT_MISE_EN_OEUVRE_LABELS: Record<EtatMiseEnOeuvreMesure, string> = {
+  in_place: 'En place',
+  in_progress: 'En cours',
+  planned: 'Prévue',
+};
+/** Mesure de sécurité (module Audit). Les champs déjà saisis sont conservés (`passthrough`) ; l'état de mise en œuvre,
+    l'échéance et le porteur (ADR 0118) sont facultatifs. Le porteur est une personne (portée par `ownerId`), un groupe ou
+    une fonction : un simple affichage, qui n'ouvre l'accès à la mesure à personne. */
+export const MeasureData = common
+  .extend({
+    category: z.string().max(64).default(''),
+    implementation: text.default(''),
+    verification: text.default(''),
+    implementationState: z.enum(['', ...ETATS_MISE_EN_OEUVRE_MESURE]).default(''),
+    dueAt: date,
+    responsable: ResponsableRef.nullable().optional(),
+  })
+  .passthrough();
+export type MeasureData = z.infer<typeof MeasureData>;
+
+/** Échéance affichée d'une mesure (ADR 0118, décision 5) : la sienne quand elle est saisie ; à défaut, la plus proche des
+    actions liées encore ouvertes (la plus ancienne échéance, donc une échéance dépassée reste affichée), présentée
+    « d'après l'action » ; rien n'est recopié dans la mesure. Les dates sont comparées au jour (AAAA-MM-JJ) ; une date
+    illisible est ignorée. Null quand aucune échéance n'est connue. */
+export function echeanceMesure(
+  mesure: { dueAt?: unknown },
+  actions: readonly { id: string; dueAt?: unknown; ouverte: boolean }[],
+): { date: string; origine: 'mesure' } | { date: string; origine: 'action'; actionId: string } | null {
+  const jour = (v: unknown) => (typeof v === 'string' && validDate(v.slice(0, 10)) ? v.slice(0, 10) : null);
+  const propre = jour(mesure.dueAt);
+  if (propre) return { date: propre, origine: 'mesure' };
+  let retenue: { date: string; origine: 'action'; actionId: string } | null = null;
+  for (const a of actions) {
+    const d = a.ouverte ? jour(a.dueAt) : null;
+    if (d && (!retenue || d < retenue.date || (d === retenue.date && a.id < retenue.actionId)))
+      retenue = { date: d, origine: 'action', actionId: a.id };
+  }
+  return retenue;
+}
+
 export const PILOTAGE_SCHEMAS = {
+  measure: MeasureData,
   evidence: ProofData,
   control: ControlData,
   management_review: ManagementReviewData,
@@ -304,14 +356,18 @@ export const JOURNEY_STEPS = [
 export interface PilotageField {
   key: string;
   label: string;
-  /** ref : une référence typée ; niveau : échelle à quatre niveaux (nombre de 1 à 4) ; multi : choix multiples. */
-  type?: 'text' | 'date' | 'number' | 'select' | 'boolean' | 'refs' | 'ref' | 'niveau' | 'multi';
+  /** ref : une référence typée ; niveau : échelle à quatre niveaux (nombre de 1 à 4) ; multi : choix multiples ; ligne :
+      texte d'une seule ligne ; responsable : personne (`ownerId`), groupe ou fonction (`responsable`). */
+  type?:
+    'text' | 'ligne' | 'date' | 'number' | 'select' | 'boolean' | 'refs' | 'ref' | 'niveau' | 'multi' | 'responsable';
   options?: { value: string; label: string }[];
   hint?: string;
   /** Cibles autorisées d'une référence typée (vérifiées aussi par le serveur). */
   cibles?: CibleRef[];
   /** Libellés des quatre niveaux d'une échelle. */
   echelle?: readonly string[];
+  /** Groupe d'affichage : les champs consécutifs d'un même groupe sont présentés ensemble sous ce titre. */
+  groupe?: string;
 }
 const field = (
   key: string,
@@ -347,6 +403,27 @@ const niveauChamp = (key: string, label: string, echelle: readonly string[], hin
 });
 const ECHELLE_CRITERE = ['1 — faible', '2 — moyen', '3 — fort', '4 — très fort'];
 const etude = (kind: GrcKind) => lien(kind, 'studyRef', 'Étude EBIOS RM');
+/** Mode opératoire structuré d'un scénario opérationnel (ADR 0118) : pour chaque phase, son libellé puis les mesures qui
+    coupent le chemin à cette étape ; enfin les mesures de protection, qui jouent après l'événement redouté. */
+const MODE_OPERATOIRE = 'Mode opératoire structuré';
+const modeOperatoire: PilotageField[] = [
+  ...PHASES_MODE_OPERATOIRE.flatMap((p): PilotageField[] => [
+    { key: p.etape, label: `${p.numero} · ${p.label}`, type: 'ligne', hint: p.aide, groupe: MODE_OPERATOIRE },
+    {
+      ...lien('operational_scenario', p.mesures, `Mesures qui coupent l’étape « ${p.label} »`),
+      groupe: MODE_OPERATOIRE,
+    },
+  ]),
+  {
+    ...lien(
+      'operational_scenario',
+      'protectionMeasureRefs',
+      'Mesures de protection (après l’événement)',
+      'Elles limitent les effets une fois l’événement redouté survenu.',
+    ),
+    groupe: MODE_OPERATOIRE,
+  },
+];
 export const PILOTAGE_FIELDS: Partial<Record<GrcKind, PilotageField[]>> = {
   treatment: [
     etude('treatment'),
@@ -369,6 +446,8 @@ export const PILOTAGE_FIELDS: Partial<Record<GrcKind, PilotageField[]>> = {
     field('participants', 'Participants'),
     field('startAt', 'Début', 'date'),
     field('endAt', 'Fin prévue', 'date'),
+    field('assessedAt', 'Évaluée le', 'date'),
+    field('reviewAt', 'Prochaine revue', 'date'),
   ],
   risk_source: [
     etude('risk_source'),
@@ -448,6 +527,7 @@ export const PILOTAGE_FIELDS: Partial<Record<GrcKind, PilotageField[]>> = {
     lien('operational_scenario', 'strategicScenarioRef', 'Scénario stratégique'),
     lien('operational_scenario', 'supportAssetRefs', 'Biens supports visés'),
     field('attackSequence', 'Mode opératoire (séquence d’attaque)'),
+    ...modeOperatoire,
     niveauChamp('likelihood', 'Vraisemblance', ECHELLE_VRAISEMBLANCE),
   ],
   context: [
@@ -524,7 +604,21 @@ export const PILOTAGE_FIELDS: Partial<Record<GrcKind, PilotageField[]>> = {
     field('docs', 'Documents et preuves'),
     field('comment', 'Commentaire'),
   ],
-  measure: [field('implementation', 'Mise en œuvre'), field('verification', 'Vérification attendue')],
+  measure: [
+    field('implementation', 'Mise en œuvre'),
+    field('verification', 'Vérification attendue'),
+    field('implementationState', 'État', 'select', [
+      { value: '', label: 'Non renseigné' },
+      ...ETATS_MISE_EN_OEUVRE_MESURE.map((value) => ({ value, label: ETAT_MISE_EN_OEUVRE_LABELS[value] })),
+    ]),
+    field('dueAt', 'Échéance', 'date'),
+    {
+      key: 'responsable',
+      label: 'Porteur',
+      type: 'responsable',
+      hint: 'Personne, groupe ou fonction. Simple affichage : la désignation n’ouvre l’accès à la mesure à personne.',
+    },
+  ],
   audit: [
     field('scope', 'Périmètre de l’audit'),
     field('plannedAt', 'Date prévue', 'date'),
