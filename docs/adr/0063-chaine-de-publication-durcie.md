@@ -130,4 +130,7 @@ Troisième exception (décision du RSSI du 03/12/2026) : **GHSA-ghv9-86vm-4v8m**
 - La 7.1.0 est publiée le 28/11/2026 ; `minimumReleaseAge` (7 jours) la refuse jusqu'au 05/12/2026 au soir. L'avis, publié
   depuis, faisait échouer le job « Qualité » de toutes les branches.
 - Exception retirée le **05/12/2026** dans la PR qui adopte `cross-spawn` 7.1.x (mise à jour du fichier de verrouillage).
+- Complément (décision du RSSI du 04/12/2026) : **GHSA-m6qr-m48x-3xhh**, injection d'arguments dans `cross-spawn` < 7.1.0
+  (gravité élevée), sous Windows seulement, publié le 04/12/2026 : même paquet, même chemin (ESLint), même correctif. Il est
+  ajouté à la même exception et retiré avec elle le 05/12/2026.
 
