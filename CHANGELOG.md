@@ -56,6 +56,13 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 - **Cartographie, menu « Actions sur la carte »** (CARTO-16) : pendant la navigation au clavier, le focus revenait sur la
   première entrée à chaque nouveau rendu de la page (par exemple l'enregistrement différé de la vue). Le focus n'est plus
   placé qu'à l'ouverture du menu. (session « Projet audit_suivi Coeur »)
+- **Panneau des filtres, listes de choix** : dans « Délais et exceptions » (Vulnérabilités), la liste « Statut de
+  l'exception » ouverte en bas de l'écran était rognée par le panneau des filtres, et un clic sur une option tombait sur les
+  pastilles « Exceptions par statut » voisines, ce qui refermait la liste. Les listes de choix et menus ouverts depuis le
+  panneau des filtres d'une barre d'outils (toutes les pages) sortent désormais du panneau qui défile : ils s'affichent
+  entiers, au-dessus du panneau et de la page, et s'ouvrent vers le haut quand la place manque en bas de l'écran.
+  Instabilité du test de bout en bout des délais et exceptions. Défaut retenu par le RSSI le 03/12/2026.
+  (session « Projet audit_suivi Coeur »)
 
 ## [7.8.0] — 2026-11-26
 
