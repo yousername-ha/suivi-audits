@@ -11,6 +11,9 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
   ne change pas : le style « Verre » ne s'applique que si un administrateur le choisit dans Paramètres > Apparence. Aucune
   action.
   (session « Projet audit_suivi Coeur »)
+- Scénarios EBIOS RM ([ADR 0118](docs/adr/0118-scenarios-ebios-dans-la-carte-des-risques.md)) : champs facultatifs des
+  fiches, sans migration ni reprise de données ; les fiches existantes restent valides. Aucune action.
+  (session « Projet audit_suivi Coeur »)
 
 ### Ajouté
 
@@ -364,6 +367,21 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
   choisi montre ses actions. Aspect « Verre » dans `verre.css` (gélule creuse à lueur violette, puces translucides, puce
   active en relief, surlignage violet) ; présentation sobre dans les autres styles. Aucune migration, aucun changement
   d'API. (session « Projet audit_suivi Coeur »)
+- **Scénarios EBIOS RM, données et saisie** (lots 1 et 2, décisions du RSSI du 03/12/2026,
+  [ADR 0118](docs/adr/0118-scenarios-ebios-dans-la-carte-des-risques.md)) : la fiche d'un scénario opérationnel reçoit un
+  groupe « Mode opératoire structuré » après la séquence d'attaque (texte libre conservé) : pour chaque étape « 1 ·
+  Connaître », « 2 · Rentrer », « 3 · Trouver », « 4 · Exploiter », un libellé d'une ligne (200 caractères au plus) et les
+  mesures qui coupent l'étape, puis les « Mesures de protection (après l'événement) ». Seules des mesures de sécurité se
+  rattachent (une DdA, une exigence ou une fiche historique est refusée), 50 au plus par liste, sans doublon, et une étape
+  doit être décrite avant d'y rattacher des mesures (422 avec un message clair) ; il faut le droit de modifier le pilotage
+  et celui de lire les mesures. La fiche d'une mesure reçoit « État » (En place, En cours, Prévue), « Échéance » et un
+  « Porteur » personne, groupe ou fonction (droit de modifier le module Audit) : simple affichage, la désignation n'ouvre
+  l'accès à la mesure à personne. La fiche d'une étude reçoit « Évaluée le » et « Prochaine revue » (la revue ne précède
+  pas l'évaluation). L'atelier 4 liste les étapes saisies et le nombre de mesures de chacune ; l'en-tête de l'étude
+  affiche ses dates. Les rattachements apparaissent dans les liens des mesures et dans le graphe et l'export JSON de la
+  carte des risques ; l'assistant ne transmet pas l'identité d'un porteur. Fonction partagée de l'échéance affichée d'une
+  mesure (la sienne, sinon celle de l'action ouverte liée la plus proche) prête pour la vue « Scénarios » à venir. Format
+  historique inchangé. (session « Projet audit_suivi Coeur »)
 - **« Qui décide quoi »** dans Pilotage > Rôles et responsabilités (décision du RSSI du 27/11/2026,
   [ADR 0115](docs/adr/0115-matrice-qui-decide-quoi.md)) : sous la liste des fiches du registre, une matrice RACI des
   décisions de l'organisation par périmètre (sélecteur « Périmètre affiché »). Lignes : décisions saisies librement, aucune
@@ -376,6 +394,46 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
   du pilotage et accès au périmètre ; écriture avec le droit de modifier le pilotage et un accès en écriture, `If-Match`),
   journal `grc.responsabilites.raci.*` réduit au périmètre et aux comptes, contrôle des relations, remise à vide. Textes de
   14 px au moins, graisse 500 à 700. (session « Projet audit_suivi Coeur »)
+
+### Modifié
+
+- **Dépendances, avis de sécurité du 03/12/2026** : `react-router` 8.5.3 (deux avis graves, déni de service et pollution de
+  prototype), ESLint 10.15.0 et `typescript-eslint` 8.74.0, qui passent `minimatch` en 11.0.9 (avis modéré). L'exception
+  de l'audit sur `minimatch` est retirée. Exception temporaire pour `cross-spawn` (injection sous Windows, tiré par ESLint
+  seul), jusqu'au 05/12/2026 où la 7.1.x devient adoptable ([ADR 0063](docs/adr/0063-chaine-de-publication-durcie.md),
+  décision du RSSI du 03/12/2026 ; second avis GHSA-m6qr-m48x-3xhh sur le même paquet ajouté à la même exception, décision
+  du RSSI du 04/12/2026). (session « Projet audit_suivi Coeur »)
+- **CI, recherche de secrets (gitleaks)** : l'analyse porte sur tout l'historique de la branche testée (pour une PR : la base
+  et la PR), et non plus sur toutes les branches du dépôt. Une branche tierce non fusionnée, ici un faux positif sur des
+  empreintes de commits Alpine, ne bloque plus les autres PR ; elle est analysée quand elle fait l'objet d'une PR.
+  Décision du RSSI du 30/11/2026. Aucun effet sur l'application. (session « Projet audit_suivi Coeur »)
+
+### Corrigé
+
+- **Tâches d'une action** ([ADR 0111](docs/adr/0111-taches-d-une-action-et-avancement.md)) : la désignation d'une tâche (personne,
+  groupe ou fonction) était recontrôlée à chaque enregistrement, car la comparaison avec la valeur enregistrée dépendait de
+  l'ordre des clés, que PostgreSQL ne conserve pas. Une tâche confiée à un groupe vidé depuis ou à une fonction archivée
+  bloquait la mise à jour de toute l'action (422). Seule une désignation nouvelle ou changée est désormais contrôlée,
+  comme le prévoit l'ADR. L'assistant ne reçoit plus l'identifiant des responsables de tâches (« responsable désigné
+  (identité non transmise) »), comme pour le responsable de la fiche. (session « Projet audit_suivi Coeur »)
+- **Cartographie, filtres de référentiels** (CARTO-06) : un interrupteur basculé (ISO 27001, HDS) pouvait revenir seul à son
+  ancien état, à l'écran et dans les préférences enregistrées. Après un recadrage (« Ajuster à l'écran », zoom, recherche),
+  l'enregistrement différé de la vue, 1,5 s plus tard, reprenait une copie des réglages de la carte prise au moment du
+  recadrage. Les réglages de la carte sont désormais fusionnés avec les préférences les plus récentes. Au niveau commun des
+  préférences du compte (colonnes, thème, ordre du menu, parcours ISO, machines…), les écritures partent dans l'ordre où
+  elles sont faites, et une relecture de la session qui croise une écriture ne ramène plus l'état précédent. Instabilité du
+  test de bout en bout CARTO-06 de la recette de la cartographie. Décision du RSSI du 30/11/2026.
+  (session « Projet audit_suivi Coeur »)
+- **Cartographie, menu « Actions sur la carte »** (CARTO-16) : pendant la navigation au clavier, le focus revenait sur la
+  première entrée à chaque nouveau rendu de la page (par exemple l'enregistrement différé de la vue). Le focus n'est plus
+  placé qu'à l'ouverture du menu. (session « Projet audit_suivi Coeur »)
+- **Panneau des filtres, listes de choix** : dans « Délais et exceptions » (Vulnérabilités), la liste « Statut de
+  l'exception » ouverte en bas de l'écran était rognée par le panneau des filtres, et un clic sur une option tombait sur les
+  pastilles « Exceptions par statut » voisines, ce qui refermait la liste. Les listes de choix et menus ouverts depuis le
+  panneau des filtres d'une barre d'outils (toutes les pages) sortent désormais du panneau qui défile : ils s'affichent
+  entiers, au-dessus du panneau et de la page, et s'ouvrent vers le haut quand la place manque en bas de l'écran.
+  Instabilité du test de bout en bout des délais et exceptions. Défaut retenu par le RSSI le 03/12/2026.
+  (session « Projet audit_suivi Coeur »)
 
 ## [7.8.0] — 2026-11-26
 

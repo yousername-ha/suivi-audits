@@ -8,16 +8,32 @@ import {
   type Preferences,
   type Permission,
 } from '@suivi/shared';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { createContext, useContext, useEffect, type ReactNode } from 'react';
+import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { createContext, useCallback, useContext, useEffect, type ReactNode } from 'react';
 import { api, get, setCsrf } from './api';
 import { closeLocalSession, isPrivateSessionQuery, SESSION_CHANNEL } from './logout';
 
 export const ME_KEY = ['me'] as const;
 
+/* Écritures des préférences, communes à toute l'interface. Elles partent dans l'ordre où elles sont faites, pour que le
+   serveur garde la dernière. Une lecture de la session qui a croisé une écriture (lancée pendant qu'une écriture était en
+   cours, ou avant qu'une nouvelle parte) peut rapporter des préférences plus anciennes que celles affichées : elle garde
+   alors les dernières préférences enregistrées depuis cet onglet (CARTO-06 : un interrupteur de référentiel revenait à
+   son ancien état). */
+const ecritures = {
+  file: Promise.resolve() as Promise<unknown>,
+  enCours: 0,
+  lancees: 0,
+  dernieres: null as { user: string; prefs: Preferences } | null,
+};
+
 export async function fetchMe(): Promise<MeOut> {
+  const lancees = ecritures.lancees,
+    calme = ecritures.enCours === 0;
   const me = await get<MeOut>('/api/auth/me');
   setCsrf(me.csrf);
+  const d = ecritures.dernieres;
+  if (d && me.user?.id === d.user && (!calme || ecritures.lancees !== lancees)) return { ...me, preferences: d.prefs };
   return me;
 }
 
@@ -87,15 +103,35 @@ export const canAdminArea = (can: (m: Module, a: Action) => boolean) =>
 /** Au moins un module métier lisible : accès à l'outil historique. */
 export const canReadBusiness = (can: (m: Module, a: Action) => boolean) => BUSINESS_MODULES.some((m) => can(m, 'lire'));
 
+/** Modification des préférences : valeurs à remplacer, ou fonction qui les calcule depuis les préférences les plus récentes
+    (pour fusionner une sous-partie, comme les réglages de la cartographie, sans reprendre une copie périmée). */
+export type PatchPreferences = Partial<Preferences> | ((actuelles: Preferences) => Partial<Preferences>);
+
+/** Enregistre les préférences : affichage immédiat (cache de la session), puis écriture sur le serveur, à la suite des
+    précédentes. Le calcul part du cache et non d'une copie prise au rendu : un enregistrement différé (cadrage de la
+    carte) n'efface plus une modification faite entre-temps. */
+export async function enregistrerPreferences(qc: QueryClient, patch: PatchPreferences): Promise<void> {
+  const me = qc.getQueryData<MeOut>(ME_KEY);
+  const actuelles = me?.preferences ?? DEFAULT_PREFERENCES;
+  const next = { ...actuelles, ...(typeof patch === 'function' ? patch(actuelles) : patch) };
+  qc.setQueryData<MeOut>(ME_KEY, (m) => (m ? { ...m, preferences: next } : m));
+  ecritures.lancees++;
+  ecritures.enCours++;
+  if (me?.user) ecritures.dernieres = { user: me.user.id, prefs: next };
+  const envoi = ecritures.file.then(() => api('PUT', '/api/account/preferences', { body: next }));
+  ecritures.file = envoi.catch(() => {});
+  try {
+    await envoi;
+  } finally {
+    ecritures.enCours--;
+  }
+}
+
 /** Préférences d'affichage de la personne (enregistrées sur le serveur, communes à tous ses appareils). */
 export function usePreferences() {
   const me = useMe();
   const qc = useQueryClient();
   const prefs = me.preferences ?? DEFAULT_PREFERENCES;
-  const save = async (patch: Partial<Preferences>) => {
-    const next = { ...prefs, ...patch };
-    qc.setQueryData<MeOut>(ME_KEY, (m) => (m ? { ...m, preferences: next } : m));
-    await api('PUT', '/api/account/preferences', { body: next });
-  };
+  const save = useCallback((patch: PatchPreferences) => enregistrerPreferences(qc, patch), [qc]);
   return { prefs, save };
 }

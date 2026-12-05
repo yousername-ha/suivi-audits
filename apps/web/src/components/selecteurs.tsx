@@ -102,12 +102,15 @@ export function SelecteurResponsableTypé({
   onChange,
   disabled,
   label = 'Responsable',
+  description,
 }: {
   smsi: string;
   data: Record<string, unknown>;
   onChange: (patch: { ownerId: string | null; responsable: ResponsableRef | null }) => void;
   disabled?: boolean;
   label?: string;
+  /** Précision affichée sous le libellé. */
+  description?: string;
 }) {
   const q = useProposables(smsi);
   const p = q.data;
@@ -115,6 +118,7 @@ export function SelecteurResponsableTypé({
   return (
     <Select
       label={label}
+      description={description}
       searchable
       clearable
       data={[

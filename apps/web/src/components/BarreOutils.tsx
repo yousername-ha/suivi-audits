@@ -17,6 +17,7 @@ import {
   Checkbox,
   Divider,
   Group,
+  MantineThemeProvider,
   Popover,
   Select,
   Stack,
@@ -38,7 +39,7 @@ import {
   type Ref,
   type RefObject,
 } from 'react';
-import type { TextInputProps } from '@mantine/core';
+import type { MantineThemeOverride, TextInputProps } from '@mantine/core';
 import { pucesUtiles, rechercheVisible, segmentsSurlignes, SEUIL_PUCES, type OptionPuce } from './recherche-liste';
 
 /** Loupe du champ de recherche (décorative : le champ garde son libellé). */
@@ -210,6 +211,18 @@ export function Puce({
   );
 }
 
+/** Listes de choix et menus ouverts depuis le panneau des filtres (défaut du 03/12/2026) : rendus dans le panneau
+    (`withinPortal: false`, sans quoi un clic dans la liste fermerait le panneau), ils étaient positionnés en absolu dans
+    une boîte qui défile (`.filtres-avances`, `overflow: auto`) ; la liste était rognée par le panneau, son retournement
+    calculé sur la hauteur du panneau et non sur celle de l'écran, et un clic sur une option tombait sur le contenu voisin
+    (pastilles « Exceptions par statut » des Délais et exceptions). En position fixe, la liste sort de la boîte qui défile
+    (son bloc conteneur est la boîte d'outils vitrée, ou l'écran, jamais le panneau) : elle reste entière, au-dessus du panneau et de la
+    page, et se retourne selon la place réellement disponible à l'écran. Les réglages propres à une liste restent
+    prioritaires. */
+export const THEME_PANNEAU_FILTRES: MantineThemeOverride = {
+  components: { Popover: Popover.extend({ defaultProps: { floatingStrategy: 'fixed' } }) },
+};
+
 /** « Plus de filtres » : gélule qui ouvre un petit panneau avec les champs qui ne se prêtent pas aux puces. Le panneau
     reste dans le DOM (et dans son formulaire) quand il est fermé : valeurs, contraintes et propriétaires des champs sont
     conservés. */
@@ -245,7 +258,7 @@ export function PlusDeFiltres({
       </Popover.Target>
       <Popover.Dropdown className="filtres-avances liste-plus__panneau" aria-label="Plus de filtres">
         <Stack gap="sm">
-          {children}
+          <MantineThemeProvider theme={THEME_PANNEAU_FILTRES}>{children}</MantineThemeProvider>
           {onReinitialiser && (
             <Group justify="flex-end">
               <Button size="xs" variant="subtle" disabled={!actifs} onClick={onReinitialiser}>

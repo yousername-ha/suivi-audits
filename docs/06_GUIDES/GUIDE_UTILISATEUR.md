@@ -524,6 +524,20 @@ un environnement de recette autorisé pour les opérations sensibles.
 4. Dans le Registre, « Plan d’action » d’un risque : mesures en place pour l’atténuer et actions rattachées (« Générer une action » depuis un traitement) ; consulter les évaluations antérieures.
 5. Après réalisation d’un traitement, déclencher une réévaluation explicite ; aucun résiduel automatiquement diminué.
 
+Scénarios EBIOS RM ([ADR 0118](../adr/0118-scenarios-ebios-dans-la-carte-des-risques.md)) :
+
+- Fiche d’une étude : « Évaluée le » et « Prochaine revue » (facultatives ; la revue ne peut pas précéder l’évaluation).
+  L’en-tête de l’étude les rappelle (« Évaluation non datée », « Prochaine revue non planifiée » sinon).
+- Fiche d’un scénario opérationnel, groupe « Mode opératoire structuré » (sous la séquence d’attaque, qui reste un texte
+  libre) : pour chaque étape « 1 · Connaître », « 2 · Rentrer », « 3 · Trouver », « 4 · Exploiter », décrire l’étape en
+  une ligne (200 caractères au plus), puis choisir les « Mesures qui coupent l’étape » ; enfin les « Mesures de
+  protection (après l’événement) ». Seules les fiches « Mesure » se rattachent, 50 au plus par liste, sans doublon ; une
+  étape doit être décrite avant d’y rattacher des mesures. Il faut pouvoir modifier le pilotage et lire les mesures.
+  L’atelier 4 de l’étude liste ensuite les étapes saisies et le nombre de mesures de chacune.
+- Fiche d’une mesure (Pilotage > Mesures, droit de modifier le module Audit) : « État » (En place, En cours, Prévue),
+  « Échéance » et « Porteur » (personne, groupe ou fonction). Le porteur est un simple affichage : il ne donne accès à la
+  mesure à personne, et une personne désignée doit déjà accéder au périmètre.
+
 Champs/paramètres : Champs exacts dans le formulaire courant ou le contrat API ; pour une famille historique, inventaire détaillé restant à recetter.
 Résultat attendu : fiche/décision/rapport dans la source décrite, visible selon
 les droits ; le résultat serveur prime sur l’affichage du bouton.

@@ -102,6 +102,7 @@ export function RecordEditor({
     enabled: opened && !!object && !object.id.startsWith('legacy:'),
   });
   const readonly = !can(GRC_MODULES[kind], 'modifier') || object?.data.status === 'closed';
+  const porteurType = (PILOTAGE_FIELDS[kind] ?? []).some((f) => f.type === 'responsable');
   useEffect(() => {
     if (opened) {
       setName(object?.name ?? (typeof initial?.name === 'string' ? initial.name : ''));
@@ -112,7 +113,7 @@ export function RecordEditor({
           : { description: '', ownerId: null, refs: [] };
       if (!object)
         for (const f of PILOTAGE_FIELDS[kind] ?? [])
-          if (d[f.key] === undefined)
+          if (d[f.key] === undefined && f.type !== 'responsable')
             d[f.key] =
               f.type === 'boolean'
                 ? false
@@ -275,7 +276,8 @@ export function RecordEditor({
       disabled={readonly}
     />
   );
-  const champResponsable = (
+  // Un porteur typé déclaré dans les champs (mesure, ADR 0118) remplace le choix d'une seule personne.
+  const champResponsable = !porteurType && (
     <SelecteurResponsable
       smsi={smsi}
       value={typeof data.ownerId === 'string' ? data.ownerId : null}

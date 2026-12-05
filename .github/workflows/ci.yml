@@ -26,8 +26,11 @@ jobs:
           fetch-depth: 0
       - name: gitleaks (publication officielle, empreinte vérifiée, ADR 0063)
         run: scripts/ci/installer-outils.sh gitleaks
-      - name: Recherche de secrets dans tout l'historique (valeurs masquées dans le journal)
-        run: gitleaks git . --config .gitleaks.toml --redact --verbose --no-banner --exit-code 1
+      # Tout l'historique de la branche testée (pour une PR : base + PR), et non toutes les branches récupérées : une branche
+      # tierce non fusionnée ne bloque plus les autres PR (décision du RSSI du 30/11/2026). Une branche est analysée quand
+      # elle fait l'objet d'une PR, et main à chaque push.
+      - name: Recherche de secrets dans tout l'historique de la branche (valeurs masquées dans le journal)
+        run: gitleaks git . --config .gitleaks.toml --redact --verbose --no-banner --exit-code 1 --log-opts="--full-history HEAD"
 
   qualite:
     name: Qualité (lint, format, typage, contrôles)
