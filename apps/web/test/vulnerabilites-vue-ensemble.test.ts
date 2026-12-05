@@ -34,7 +34,9 @@ import {
   filtrerCibles,
   ligneJournal,
   LIENS_TUILES,
+  motifAlerteCritique,
   ouvertureCible,
+  texteBandeauAlerte,
   URL_VUE,
 } from '../src/vulnerabilites/vue-ensemble';
 
@@ -92,6 +94,9 @@ const tuiles: VueEnsembleDto['tuiles'] = {
   },
 };
 
+/** Tuiles de la même vue, avec un nombre de failles exploitées et présentes donné (concordance du bandeau, constat F1). */
+const tuilesAvec = (exploiteesPresentes: number): VueEnsembleDto['tuiles'] => ({ ...tuiles, exploiteesPresentes });
+
 describe('tuiles : chaque tuile mène à la liste filtrée', () => {
   it('liens et nombres', () => {
     const html = rendre(createElement(Tuiles, { tuiles }));
@@ -128,18 +133,64 @@ describe('bandeau d’alerte critique', () => {
     id: '00000000-0000-4000-8000-0000000000a1',
     cve: 'CVE-2026-90001',
     titre: 'Fictional Product Remote Code Execution',
+    exploitation: [{ source: 'cisa_kev', le: '2026-11-01' }],
+    priorite: { niveau: 'P1', faits: [{ fait: 'exploitation', sources: ['cisa_kev'] }] },
     machines: { lisibles: 3, horsLecture: true },
-  } as AlerteVulnerabiliteDto;
-  it('affiché quand une alerte critique est en cours, avec le lien vers sa fiche', () => {
-    const html = rendre(createElement(BandeauAlerte, { alertes: [alerte], total: 1 }));
+  } as unknown as AlerteVulnerabiliteDto;
+  /** Alerte critique sans exploitation avérée : montée en P1 sur une machine en fin de support (lot PRIO-1). */
+  const finSupport = {
+    ...alerte,
+    id: '00000000-0000-4000-8000-0000000000a2',
+    cve: 'CVE-2026-90002',
+    exploitation: [],
+    priorite: { niveau: 'P1', faits: [{ fait: 'presence', presence: 'detectee' }, { fait: 'fin_de_support' }] },
+  } as unknown as AlerteVulnerabiliteDto;
+  it('affiché quand une alerte critique est en cours, avec son motif et le lien vers sa fiche', () => {
+    const html = rendre(createElement(BandeauAlerte, { alertes: [alerte], total: 1, exploiteesPresentes: 1 }));
     expect(html).toContain('role="status"');
-    expect(html).toContain('Une faille exploitée est présente chez nous');
+    expect(html).toContain(
+      'Une alerte critique en cours (faille en P1 présente chez nous) · exploitées et présentes : 1.',
+    );
+    expect(html).toContain('motif : exploitation avérée');
     expect(html).toContain('3 machines que vous pouvez lire, et d’autres hors de vos droits');
     expect(html).toContain('href="/vulnerabilites/alertes?alerte=00000000-0000-4000-8000-0000000000a1"');
     sansStyle(html);
   });
   it('absent sans alerte critique', () => {
-    expect(rendre(createElement(BandeauAlerte, { alertes: [], total: 0 }))).toBe('');
+    expect(rendre(createElement(BandeauAlerte, { alertes: [], total: 0, exploiteesPresentes: 0 }))).toBe('');
+  });
+  it('concorde avec la tuile « Exploitées et présentes » : jamais « exploitée » quand la tuile vaut 0 (constat F1)', () => {
+    // Trois alertes critiques, aucune exploitation avérée (tuile à 0) : le bandeau parle d'alertes et de leur motif.
+    const html = rendre(createElement(BandeauAlerte, { alertes: [finSupport], total: 3, exploiteesPresentes: 0 }));
+    expect(html).toContain('3 alertes critiques en cours (failles en P1 présentes chez nous).');
+    expect(html).toContain('motif : P1 par une machine en fin de support, sans exploitation avérée');
+    expect(html).not.toMatch(/exploitée/);
+    // Le nombre de failles dites « exploitées » est celui de la tuile, jamais le nombre d'alertes.
+    for (const [total, tuile] of [
+      [3, 0],
+      [3, 1],
+      [5, 2],
+      [1, 1],
+    ] as const) {
+      const texte = texteBandeauAlerte(total, tuile);
+      const exploitees = /exploitées et présentes : (\d+)/.exec(texte);
+      expect(exploitees ? Number(exploitees[1]) : 0, texte).toBe(tuile);
+      // Tuile 01 : même nombre (rendu sur deux chiffres hors du style « Verre »).
+      const tuile01 = /Exploitées et présentes[\s\S]*?<b>(\d+)<\/b>/.exec(
+        rendre(createElement(Tuiles, { tuiles: tuilesAvec(tuile) })),
+      );
+      expect(Number(tuile01?.[1])).toBe(tuile);
+    }
+  });
+  it('motif de chaque alerte critique d’après ses faits', () => {
+    expect(motifAlerteCritique(alerte)).toBe('exploitation avérée');
+    expect(motifAlerteCritique(finSupport)).toBe('P1 par une machine en fin de support, sans exploitation avérée');
+    expect(
+      motifAlerteCritique({
+        exploitation: [],
+        priorite: { niveau: 'P1', faits: [{ fait: 'machine_interne_vulnerable' }] },
+      }),
+    ).toBe('P1 par une machine interne vulnérable, sans exploitation avérée');
   });
 });
 

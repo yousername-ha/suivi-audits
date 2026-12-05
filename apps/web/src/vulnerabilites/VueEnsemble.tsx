@@ -62,9 +62,11 @@ import {
   libelleCase,
   LIENS_TUILES,
   ligneJournal,
+  motifAlerteCritique,
   ouvertureCible,
   TEINTE_NIVEAU,
   TEINTE_PRIORITE,
+  texteBandeauAlerte,
   totauxSecteurs,
   URL_VUE,
 } from './vue-ensemble';
@@ -72,7 +74,16 @@ import {
 type Ouverte = { nature: 'constat' | 'declaree'; id: string } | { nature: 'aucune'; cible: CibleVueDto } | null;
 
 /* ------------------------------------------------------------------ Bandeau d'alerte critique (lot V6) */
-export function BandeauAlerte({ alertes, total }: { alertes: AlerteVulnerabiliteDto[]; total: number }) {
+export function BandeauAlerte({
+  alertes,
+  total,
+  exploiteesPresentes,
+}: {
+  alertes: AlerteVulnerabiliteDto[];
+  total: number;
+  /** Tuile « Exploitées et présentes » de la même vue : seul nombre de failles dites « exploitées » (constat F1). */
+  exploiteesPresentes: number;
+}) {
   const a = alertes[0];
   if (!a || total < 1) return null;
   return (
@@ -81,15 +92,11 @@ export function BandeauAlerte({ alertes, total }: { alertes: AlerteVulnerabilite
         <path d="m12 3 10 18H2Zm0 5v6m0 3v1" />
       </svg>
       <p>
-        <strong>
-          {total > 1
-            ? `${total} failles exploitées sont présentes chez nous (alertes critiques en cours).`
-            : 'Une faille exploitée est présente chez nous (alerte critique en cours).'}
-        </strong>{' '}
+        <strong>{texteBandeauAlerte(total, exploiteesPresentes)}</strong> {total > 1 ? 'Plus récente : ' : ''}
         {a.titre}
-        {a.cve ? ` (${a.cve})` : ''}
+        {a.cve ? ` (${a.cve})` : ''}, motif : {motifAlerteCritique(a)}
         {a.machines.lisibles || a.machines.horsLecture
-          ? ` : ${a.machines.lisibles} machine${a.machines.lisibles > 1 ? 's' : ''} que vous pouvez lire${a.machines.horsLecture ? ', et d’autres hors de vos droits' : ''}.`
+          ? ` ; ${a.machines.lisibles} machine${a.machines.lisibles > 1 ? 's' : ''} que vous pouvez lire${a.machines.horsLecture ? ', et d’autres hors de vos droits' : ''}.`
           : '.'}
       </p>
       <Anchor component={Link} to={lienFicheAlerte(a.id)} className="pc-bandeau__lien">
@@ -882,7 +889,13 @@ export function VueEnsemblePage() {
               Calculée le <span className="horodatage">{fmtDate(v.calculeLe)}</span>
             </span>
           </p>
-          {alertes.data && <BandeauAlerte alertes={alertes.data.elements} total={alertes.data.total} />}
+          {alertes.data && (
+            <BandeauAlerte
+              alertes={alertes.data.elements}
+              total={alertes.data.total}
+              exploiteesPresentes={v.tuiles.exploiteesPresentes}
+            />
+          )}
           <div className="poste__grille">
             <div className="poste__colonne">
               <NiveauAlerteBloc niveau={v.niveau} />

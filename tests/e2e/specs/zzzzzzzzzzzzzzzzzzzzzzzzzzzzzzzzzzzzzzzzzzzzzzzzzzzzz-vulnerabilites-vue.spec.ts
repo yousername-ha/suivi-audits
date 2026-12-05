@@ -50,7 +50,7 @@ for (const [mode, scheme] of [
       await expect(niveau).toContainText('Veille');
       await expect(niveau).toContainText('à confirmer par le RSSI');
       await expect(page.getByText('Radar vide : aucune faille suivie.')).toBeVisible();
-      await expect(page.getByText(/Une faille exploitée est présente chez nous/)).toHaveCount(0);
+      await expect(page.getByText(/alertes? critiques? en cours/)).toHaveCount(0);
       await expect(page.getByRole('alertdialog')).toHaveCount(0);
 
       // Tuiles : liens vers les listes filtrées.
