@@ -25,6 +25,30 @@ describe('alertes du menu', () => {
     });
     expect(alerteDeFamille(a, [{ id: 'revues' }])).toBeUndefined();
   });
+  it('dit ce que compte la pastille des échéances dépassées : actions et constats (constat F23)', () => {
+    expect(alertesDepuisSynthese(base)['plan-actions']?.detail).toBe('5 échéances dépassées : 3 actions, 2 constats');
+    const seul = { ...base, ecarts: { ...base.ecarts!, enRetard: 0 } } as SyntheseApi;
+    expect(alertesDepuisSynthese(seul)['plan-actions']).toMatchObject({
+      n: 3,
+      detail: '3 échéances dépassées : 3 actions',
+    });
+  });
+  it('style Verre : chaque destination compte ses propres retards, la famille les additionne (constat F23)', () => {
+    const a = alertesDepuisSynthese(base, { separerRetards: true });
+    // Plan d'actions : le nombre de sa tuile « En retard » (actions seulement), rouge réservé au retard.
+    expect(a['plan-actions']).toEqual({ n: 3, rouge: true, detail: '3 actions en retard (échéance dépassée)' });
+    expect(a['amelioration']).toEqual({ n: 2, rouge: true, detail: '2 constats en retard (échéance dépassée)' });
+    expect(a['risques']).toMatchObject({ n: 2, rouge: false });
+    expect(
+      alerteDeFamille(a, [{ id: 'amelioration' }, { id: 'plan-actions' }, { id: 'recurrences' }, { id: 'registres' }]),
+    ).toEqual({
+      n: 5,
+      rouge: true,
+      detail: '2 constats en retard (échéance dépassée), 3 actions en retard (échéance dépassée)',
+    });
+    const sansConstat = { ...base, ecarts: { ...base.ecarts!, enRetard: 0 } } as SyntheseApi;
+    expect(alertesDepuisSynthese(sansConstat, { separerRetards: true })['amelioration']).toBeUndefined();
+  });
   it('n’affiche aucune pastille sans donnée ni droit de lecture', () => {
     expect(alertesDepuisSynthese(undefined)).toEqual({});
     const sain = {

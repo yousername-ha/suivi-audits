@@ -10,6 +10,7 @@ import type { ReactNode } from 'react';
 import { ADRESSE_REGISTRE_INCIDENTS } from '../incidents/anciennes-adresses';
 import { compterMois, journalNeon, type EvenementNeon } from './neon-donnees';
 import type { DalleTableauDeBord, RenduDalle } from './tdb-types';
+import { ATraiterVerre, VulnerabilitesVerre } from './tdb-verre-accueil';
 import {
   ApplicabiliteVerre,
   ConformiteVerre,
@@ -101,6 +102,10 @@ export interface DonneesNeon {
   /** Style d'instance « Verre » (décision du RSSI du 27/11/2026) : sept cartes prennent le dessin validé (tdb-verre.tsx) ;
       sans lui, rendu inchangé. */
   verre?: boolean;
+  /** Style « Verre » (critique du 05/12/2026, constats F4 et F5) : la personne lit le module Vulnérabilités, sur un
+      tableau à ses propres chiffres. La dalle « Vulnérabilités » et la ligne des alertes critiques de « À traiter » en
+      dépendent ; sans ce droit, ni l'une ni l'autre. */
+  vulnerabilites?: boolean;
 }
 
 /** Cartes Neon disponibles pour cette synthèse et ces droits, dans l'ordre de la vue analytique. */
@@ -465,7 +470,7 @@ export function dallesNeon(
           'Répartition chronologique des 500 derniers événements au plus',
           logs ? (
             <>
-              <NeonCourbes {...journalNeon(logs)} />
+              <NeonCourbes {...journalNeon(logs)} axesHors={!!donnees.verre} />
               <Stats
                 valeurs={[
                   ['Événements chargés', logs.length],
@@ -505,6 +510,7 @@ export function dallesNeon(
                 valeur={ind.atteints}
                 total={ind.total}
                 detail="objectifs atteints"
+                detailHors={!!donnees.verre}
               />
             </div>
             <Stats
@@ -537,7 +543,39 @@ export function dallesNeon(
         maturite: (p) => <MaturiteVerre p={p} s={s} refs={refs} />,
       }
     : {};
-  return dalles
+  // Style « Verre » (constats F4 et F5) : « À traiter » à la place du bandeau décoratif (même emplacement), et la dalle
+  // « Vulnérabilités » en première rangée (disposition standard), proposée avec le droit de lire le module.
+  const accueil: DalleTableauDeBord[] = donnees.verre
+    ? [
+        {
+          id: 'bandeau',
+          titre: 'À traiter',
+          description: 'Retards, alertes critiques et prochaines échéances, avec un lien vers chaque liste',
+          groupe: 'Pilotage',
+          largeur: 3,
+          route: '/pilotage/actions',
+          droit: ['pilotage', 'lire'],
+          rendu: (p) => <ATraiterVerre p={p} s={s} alertes={!!donnees.vulnerabilites} />,
+        },
+        ...(donnees.vulnerabilites
+          ? [
+              {
+                id: 'vulnerabilites' as const,
+                titre: 'Vulnérabilités',
+                description: 'Niveau d’alerte du module, alertes critiques en cours et cible prioritaire',
+                groupe: 'Risques et incidents' as const,
+                largeur: 3 as const,
+                route: '/vulnerabilites/vue',
+                droit: ['vulnerabilites', 'lire'] as const,
+                rendu: (p: RenduDalle) => <VulnerabilitesVerre p={p} />,
+              },
+            ]
+          : []),
+      ]
+    : [];
+  const remplace = new Map(accueil.map((x) => [x.id, x]));
+  const liste = dalles
     .filter((x): x is DalleTableauDeBord => !!x)
-    .map((x) => (verre[x.id] ? { ...x, rendu: verre[x.id]! } : x));
+    .map((x) => remplace.get(x.id) ?? (verre[x.id] ? { ...x, rendu: verre[x.id]! } : x));
+  return [...liste, ...accueil.filter((x) => !liste.some((y) => y.id === x.id))];
 }

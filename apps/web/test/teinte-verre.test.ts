@@ -70,4 +70,10 @@ describe('essai du style Nuit technique (refonte Verre)', () => {
       layout.lastIndexOf('{essaiFond && (', bouton),
     );
   });
+  it('posée sur <html> au démarrage, avant le premier rendu : la page de connexion l’a aussi (constat F10)', () => {
+    const main = readFileSync(new URL('../src/main.tsx', import.meta.url), 'utf8');
+    const pose = main.indexOf('appliquerTeinte(document.documentElement, lireTeinte());');
+    expect(pose).toBeGreaterThan(-1);
+    expect(pose).toBeLessThan(main.indexOf('createRoot('));
+  });
 });

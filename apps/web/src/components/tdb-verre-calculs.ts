@@ -205,12 +205,13 @@ export function vueRisques(
   };
 }
 
-/** Rangées de la grille dans l'ordre d'affichage : vraisemblance décroissante de haut en bas, gravité croissante de
-    gauche à droite. */
+/** Rangées de la grille dans l'ordre d'affichage, comme la matrice de la Cartographie des risques (convention EBIOS RM,
+    critique du 05/12/2026, constat F2) : gravité en ordonnée, décroissante de haut en bas ; vraisemblance en abscisse,
+    croissante de gauche à droite. */
 export function rangeesGrille(g: GrilleRisques): GrilleRisques['cases'][] {
-  return [...g.lignes.keys()]
+  return [...g.colonnes.keys()]
     .reverse()
-    .map((ligne) => g.cases.filter((c) => c.ligne === ligne).sort((a, b) => a.colonne - b.colonne));
+    .map((colonne) => g.cases.filter((c) => c.colonne === colonne).sort((a, b) => a.ligne - b.ligne));
 }
 
 /* ---------------------------------------------------------------- Incidents : douze mois */
@@ -270,6 +271,20 @@ export function moisIncidents(
     }
     return { ...base, n: source.parMois.find((p) => p.libelle === cle)?.valeur ?? 0, incidents: null };
   });
+}
+
+/** Zones cliquables de l'histogramme des incidents (critique du 05/12/2026, constat F44) : les mois consécutifs qui ont des
+    incidents forment une seule zone, large d'autant de colonnes (24 px au moins dès deux mois) ; un mois isolé garde sa
+    colonne, séparée des autres zones par un mois vide (exception d'espacement du critère WCAG 2.5.8). Chaque élément :
+    les mois de la zone, dans l'ordre ; un mois sans incident est seul. */
+export function zonesIncidents(mois: readonly MoisIncidents[]): MoisIncidents[][] {
+  const zones: MoisIncidents[][] = [];
+  for (const m of mois) {
+    const derniere = zones.at(-1);
+    if (m.n && derniere?.[0]?.n) derniere.push(m);
+    else zones.push([m]);
+  }
+  return zones;
 }
 
 /* ---------------------------------------------------------------- Constats par nature */

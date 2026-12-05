@@ -351,6 +351,18 @@
   width: 100%;
   height: 11rem;
 }
+/* Graduations et détail écrits sous le dessin, en texte de la page (props axesHors et detailHors de neon-graphiques.tsx,
+   passées par le style « Verre » seulement ; couleur et taille : verre-lisibilite.css). */
+.neon-hors {
+  margin: 0;
+  text-align: center;
+}
+.neon-hors--axes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--mantine-spacing-xs);
+}
 .neon-alternative {
   position: absolute;
   width: 1px;

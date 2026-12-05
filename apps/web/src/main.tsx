@@ -55,6 +55,10 @@ import '@suivi/ui/verre-sobre.css';
 // Mode clair sobre du style « Verre » (02/12/2026) : couleurs et surfaces propres au mode clair, chaque règle limitée à
 // html[data-style='verre'][data-mantine-color-scheme='light']. Chargé en dernier.
 import '@suivi/ui/verre-clair.css';
+// Lisibilité et sobriété du style « Verre » (critique du 05/12/2026) : rampe graduée des niveaux, 13 px au moins, casse de
+// phrase des Vulnérabilités, dalles « À traiter » et « Vulnérabilités » ; chaque règle est limitée à
+// html[data-style='verre'][data-mantine-color-scheme]. Chargé en dernier.
+import '@suivi/ui/verre-lisibilite.css';
 import { FichesSansDefilement } from './components/FichesSansDefilement';
 import { Center, Loader, MantineProvider } from '@mantine/core';
 import { Notifications } from '@mantine/notifications';
@@ -104,6 +108,7 @@ import { RealtimeProvider } from './realtime';
 import { canAdminArea, SessionProvider, useCan, useMe } from './session';
 import { theme } from '@suivi/ui/theme';
 import { surveillerRefus } from '@suivi/ui';
+import { appliquerTeinte, lireTeinte } from './teinte-verre';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -215,6 +220,10 @@ const loading = (
 
 // Après un enregistrement refusé, le focus rejoint le premier champ invalide ou le message d'erreur (focus-erreur.ts).
 surveillerRefus();
+
+// Teinte « Nuit technique » mémorisée par le navigateur, posée sur <html> avant le premier rendu (critique du 05/12/2026,
+// constat F10) : la page de connexion et les écrans hors de Layout l'ont aussi. Layout la tient ensuite à jour.
+appliquerTeinte(document.documentElement, lireTeinte());
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

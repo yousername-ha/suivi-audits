@@ -16,12 +16,14 @@ import {
   type NiveauScenario,
   type ScenariosEtudeOut,
 } from '@suivi/shared';
+import { couleurRampe } from '@suivi/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useId, useMemo, useState, type ReactNode } from 'react';
 import { get } from '../api';
 import { ErrorAlert } from '../components/common';
 import { useCan } from '../session';
 import { Pastille } from './EchelleRisques';
+import { useRampeVerre } from './rampe-verre';
 import {
   ETATS_VUE,
   LIBELLES_ETAT,
@@ -65,7 +67,14 @@ function Niveau({ base, niveau }: { base: string; niveau: NiveauScenario | null 
       <span className="ris-scen__niveau-base">{base}</span>
       {niveau ? (
         <span className="ris-scen__niveau-valeur">
-          {niveau.couleur && <Pastille couleur={niveau.couleur} className="ris-scen__pastille" />}
+          {niveau.couleur && (
+            <Pastille
+              couleur={niveau.couleur}
+              className="ris-scen__pastille"
+              rang={niveau.rang}
+              niveaux={niveau.niveaux}
+            />
+          )}
           {niveau.libelle}
         </span>
       ) : (
@@ -426,15 +435,22 @@ function Ligne({
   onOuvrir: (id: string) => void;
 }) {
   const base = useId();
+  const rampe = useRampeVerre();
   const niveau = niveauDeLigne(ligne);
+  // Bande gauche : niveau résiduel sur la rampe graduée des niveaux (constat F3), comme sa pastille.
+  const residuel = niveau.residuel;
+  const bande =
+    residuel?.couleur && rampe && residuel.rang !== null && residuel.niveaux > 0
+      ? couleurRampe(residuel.couleur, residuel.rang, residuel.niveaux, rampe).fond
+      : residuel?.couleur;
   const comptage = compterMesures(mesuresDeLigne(ligne, mesures));
   const evenement = ligne.evenements[0];
   const valeurs = [...new Set(ligne.evenements.flatMap((e) => (e.valeurMetier ? [e.valeurMetier] : [])))];
   return (
     <li className="ris-scen__ligne" data-ouverte={ouverte || undefined}>
       <svg className="ris-scen__bande" viewBox="0 0 4 10" preserveAspectRatio="none" aria-hidden="true">
-        {niveau.residuel?.couleur ? (
-          <rect width="4" height="10" fill={niveau.residuel.couleur} />
+        {bande ? (
+          <rect width="4" height="10" fill={bande} />
         ) : (
           <rect width="4" height="10" className="ris-scen__bande-vide" />
         )}

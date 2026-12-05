@@ -3,10 +3,12 @@
    sont des données : la CSP interdit les styles en ligne, elles passent donc par des attributs SVG (fill). */
 import type { RiskMethod } from '@suivi/shared';
 import { libelleAcceptabilite } from '@suivi/shared';
+import { couleurRampe } from '@suivi/ui';
 import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { get } from '../api';
 import { legendeMethode, segmentsRepartition, type NiveauMethode } from './gestion-risques';
+import { useRampeVerre } from './rampe-verre';
 import type { MethodVersion } from './Risks';
 
 /** Méthode d'appréciation du périmètre : la version choisie pour le périmètre ; à défaut de choix, la seule méthode publiée
@@ -39,11 +41,32 @@ export function useMethodePerimetre(smsi: string): { methode: RiskMethod | null;
   };
 }
 
-/** Pastille de couleur d'un niveau (disque SVG rempli de la couleur publiée). */
-export function Pastille({ couleur, className = 'ris-pastille' }: { couleur: string; className?: string }) {
+/** Pastille de couleur d'un niveau (disque SVG rempli de la couleur publiée). Avec son rang dans l'échelle (0 : le plus
+    faible), le style « Verre » la passe sur la rampe graduée des niveaux (constat F3), cerclée pour rester visible sur
+    le fond. */
+export function Pastille({
+  couleur,
+  className = 'ris-pastille',
+  rang = null,
+  niveaux = 0,
+}: {
+  couleur: string;
+  className?: string;
+  rang?: number | null;
+  niveaux?: number;
+}) {
+  const rampe = useRampeVerre();
+  const gradue =
+    rampe && rang !== null && rang >= 0 && niveaux > 0 ? couleurRampe(couleur, rang, niveaux, rampe) : null;
   return (
-    <svg className={className} viewBox="0 0 10 10" aria-hidden="true" focusable="false">
-      <circle cx="5" cy="5" r="5" fill={couleur} />
+    <svg
+      className={className}
+      viewBox="0 0 10 10"
+      aria-hidden="true"
+      focusable="false"
+      data-rampe={gradue ? 'oui' : undefined}
+    >
+      <circle cx="5" cy="5" r={gradue ? 4.4 : 5} fill={gradue?.fond ?? couleur} />
     </svg>
   );
 }
@@ -97,9 +120,9 @@ export function LegendeEchelle({ methode, compacte }: { methode: RiskMethod; com
     <div className="ris-legende" data-compacte={compacte ? 'oui' : undefined}>
       <p className="ris-legende__formule">{l.formule}</p>
       <ul className="ris-legende__niveaux" aria-label="Niveaux de risque de la méthode">
-        {l.niveaux.map((n) => (
+        {l.niveaux.map((n, k) => (
           <li key={n.id}>
-            <Pastille couleur={n.color} />
+            <Pastille couleur={n.color} rang={k} niveaux={l.niveaux.length} />
             <span className="ris-legende__libelle">{n.label}</span>
             {n.plage && <span className="ris-legende__plage chiffres">{n.plage}</span>}
           </li>

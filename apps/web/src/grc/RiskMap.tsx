@@ -555,10 +555,10 @@ export function RiskMap({ smsi, onOpen }: { smsi: string; onOpen: (o: GrcObject)
                     Du brut au résiduel
                   </h3>
                   <ul className="ris-repartition">
-                    {placement.niveaux.map((n) => (
+                    {placement.niveaux.map((n, k) => (
                       <li key={n.id} aria-label={`${n.label} : ${n.brut} en brut, ${n.residuel} en résiduel`}>
                         <span className="ris-repartition__niveau" aria-hidden="true">
-                          <Pastille couleur={n.color} />
+                          <Pastille couleur={n.color} rang={k} niveaux={placement.niveaux.length} />
                           {n.label}
                         </span>
                         <span className="ris-repartition__barres" aria-hidden="true">

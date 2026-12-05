@@ -1,0 +1,276 @@
+/* Lisibilité et sobriété du style « Verre » (critique Impeccable du 05/12/2026, lot décidé par le RSSI : fiabilité des
+   chiffres, ton sobre « comme la vue Scénarios », accessibilité). Chaque règle est limitée à
+   html[data-style='verre'][data-mantine-color-scheme] (variantes claires : [data-mantine-color-scheme='light'], puis teinte
+   Nuit : [data-teinte='nuit']) : les styles « Sauge » et « Clair bleuté » ne changent pas. Chargée après toutes les autres
+   feuilles (apps/web/src/main.tsx). Jetons de la charte ; les seules couleurs écrites ici sont celles de la rampe graduée
+   des niveaux, calculées par rampe-niveaux.ts et vérifiées par test/verre-lisibilite-css.test.ts. */
+
+/* ---------------------------------------------------------------- F3 : rampe graduée des niveaux de risque */
+/* Dalle « Niveau de risque » du tableau de bord : quatre crans de clarté croissante en sombre (décroissante en clair),
+   teintes d'origine gardées (vert, ambre, rose, rouge) ; deux crans voisins à 1,5:1 au moins, le plus haut à 3:1 au moins
+   sur le fond, le nombre écrit dessus à 4,5:1 au moins (blanc ou encre selon la case). */
+html[data-style='verre'][data-mantine-color-scheme] .tdb {
+  --tdbv-chaleur-0: #0d3d2b;
+  --tdbv-chaleur-1: #6a4d02;
+  --tdbv-chaleur-2: #df0626;
+  --tdbv-chaleur-3: #f65a74;
+}
+html[data-style='verre'][data-mantine-color-scheme='light'] .tdb {
+  --tdbv-chaleur-0: #c1f2e0;
+  --tdbv-chaleur-1: #edac04;
+  --tdbv-chaleur-2: #fa526a;
+  --tdbv-chaleur-3: #d80c2f;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .tdb
+  .tdbv-case:is(.tdbv-chaleur-0, .tdbv-chaleur-1, .tdbv-chaleur-2) {
+  color: #ffffff;
+  text-shadow: none;
+}
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv-case.tdbv-chaleur-3 {
+  color: #0b0d14;
+  text-shadow: none;
+}
+html[data-style='verre'][data-mantine-color-scheme='light']
+  .tdb
+  .tdbv-case:is(.tdbv-chaleur-0, .tdbv-chaleur-1, .tdbv-chaleur-2) {
+  color: #0b0d14;
+}
+html[data-style='verre'][data-mantine-color-scheme='light'] .tdb .tdbv-case.tdbv-chaleur-3 {
+  color: #ffffff;
+}
+/* Matrices de la cartographie : la case reçoit la couleur graduée (MatriceRisques.tsx), pleine, et le texte choisi pour
+   elle (data-rampe : clair ou foncé). */
+html[data-style='verre'][data-mantine-color-scheme] .matrice-cellule[data-rampe] .matrice-fond {
+  opacity: 1;
+}
+html[data-style='verre'][data-mantine-color-scheme] .matrice-cellule[data-rampe='clair'] {
+  color: #ffffff;
+}
+html[data-style='verre'][data-mantine-color-scheme] .matrice-cellule[data-rampe='fonce'] {
+  color: #0b0d14;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .ris-carte
+  .matrice-cellule[data-rampe]
+  :is(.matrice-niveau, .matrice-score) {
+  color: inherit;
+}
+/* Références des risques posées sur une case graduée : pastille opaque, encre sur blanc ou blanc sur encre. */
+html[data-style='verre'][data-mantine-color-scheme] .ris-carte .matrice-cellule[data-rampe] .matrice-ref {
+  background: #0b0d14;
+  color: #ffffff;
+}
+html[data-style='verre'][data-mantine-color-scheme='light'] .ris-carte .matrice-cellule[data-rampe] .matrice-ref {
+  background: #ffffff;
+  color: #0b0d14;
+}
+/* Pastilles des niveaux (légende, répartition, vue Scénarios) : cerclées pour rester visibles sur le fond. */
+html[data-style='verre'][data-mantine-color-scheme] svg[data-rampe] circle {
+  stroke: var(--verre-texte-menu);
+  stroke-width: 0.6;
+}
+
+/* ---------------------------------------------------------------- F19 : Vulnérabilités, ton sobre */
+/* Casse de phrase à la place des capitales espacées. */
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main[data-module='vulnerabilites']
+  :is(
+    .pc-etiquette,
+    .poste__tete .pc-etiquette,
+    .pc-ecran__tete,
+    .pc-journal__etiquette,
+    .pc-mesures dt,
+    .pc-niveau__libelle,
+    .pc-jauge__cran,
+    .pc-r-secteur
+  ) {
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+/* ---------------------------------------------------------------- F20 : 13 px au moins */
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main[data-module='vulnerabilites']
+  :is(
+    .pc-tuile .pc-etiquette,
+    .pc-tuile .pc-etiquette small,
+    .pc-journal li,
+    .pc-journal li span,
+    .pc-journal .horodatage,
+    .pc-journal__etiquette
+  ) {
+  font-size: var(--verre-texte-min);
+}
+/* Accueil : « Votre espace de travail » et les cartes d'accès. */
+html[data-style='verre'][data-mantine-color-scheme]
+  :is(
+    .section-label > .page-eyebrow,
+    .section-label > .mantine-Text-root,
+    .acces-carte .mantine-Text-root:not(.mantine-Title-root)
+  ) {
+  font-size: var(--verre-texte-min);
+}
+/* Graduations et détails des graphiques écrits sous le dessin (NeonCourbes, NeonAnneau, prop axesHors / detailHors). */
+html[data-style='verre'][data-mantine-color-scheme] .neon-hors {
+  color: var(--verre-secondaire-2);
+  font-size: var(--verre-texte-min);
+  font-weight: 500;
+}
+
+/* ---------------------------------------------------------------- F43 : nombres des puces de filtre, Nuit clair */
+html[data-style='verre'][data-mantine-color-scheme='light'][data-teinte='nuit'] .liste-puce__nombre {
+  color: #115e59;
+  opacity: 1;
+}
+
+/* ---------------------------------------------------------------- F44 : zones des incidents par mois */
+/* Mois consécutifs avec incidents : une zone large d'autant de colonnes (tdb-verre-calculs.ts, zonesIncidents). */
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv-colonne-boite--2 {
+  grid-column: span 2;
+}
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv-colonne-boite--3 {
+  grid-column: span 3;
+}
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv-colonne-boite--4 {
+  grid-column: span 4;
+}
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv-colonne-boite--5 {
+  grid-column: span 5;
+}
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv-colonne-boite--6 {
+  grid-column: span 6;
+}
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv-colonne-boite--7 {
+  grid-column: span 7;
+}
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv-colonne-boite--8 {
+  grid-column: span 8;
+}
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv-colonne-boite--9 {
+  grid-column: span 9;
+}
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv-colonne-boite--10 {
+  grid-column: span 10;
+}
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv-colonne-boite--11 {
+  grid-column: span 11;
+}
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv-colonne-boite--12 {
+  grid-column: span 12;
+}
+
+/* ---------------------------------------------------------------- F4 et F5 : « À traiter » et « Vulnérabilités » */
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv-traiter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--mantine-spacing-sm);
+  min-width: 0;
+}
+html[data-style='verre'][data-mantine-color-scheme] .tdb :is(.tdbv-traiter__liste, .tdbv-traiter__echeances ul) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--mantine-spacing-xs);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv-traiter__lien {
+  display: flex;
+  align-items: baseline;
+  gap: var(--mantine-spacing-xs);
+  min-width: 0;
+  min-height: 1.5rem;
+  color: var(--verre-texte-fort);
+  font-size: var(--verre-texte-min);
+  font-weight: 500;
+  text-decoration: none;
+}
+html[data-style='verre'][data-mantine-color-scheme] .tdb a.tdbv-traiter__lien:is(:hover, :focus-visible) {
+  text-decoration: underline;
+}
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv-traiter__n {
+  flex: none;
+  min-width: 2ch;
+  color: var(--verre-texte-fort);
+  font-size: var(--mantine-font-size-lg);
+  font-weight: 600;
+  text-align: end;
+}
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv-traiter__n--alerte {
+  color: var(--tdbv-t-retard);
+}
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv-traiter__titre {
+  margin: 0 0 var(--mantine-spacing-xs);
+  color: var(--verre-secondaire-2);
+  font-size: var(--verre-texte-min);
+  font-weight: 600;
+}
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv-traiter__date {
+  flex: none;
+  color: var(--verre-secondaire-2);
+}
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv-traiter__texte {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- F18 : liste par priorité à la place du radar */
+html[data-style='verre'][data-mantine-color-scheme] .pc-liste-prio {
+  display: grid;
+  gap: var(--mantine-spacing-sm);
+}
+html[data-style='verre'][data-mantine-color-scheme] .pc-liste-prio__raison {
+  margin: 0;
+  color: var(--verre-secondaire-2);
+  font-size: var(--verre-texte-min);
+  font-weight: 500;
+}
+html[data-style='verre'][data-mantine-color-scheme] :is(.pc-liste-prio__niveaux, .pc-liste-prio__niveau ul) {
+  display: grid;
+  gap: var(--mantine-spacing-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+html[data-style='verre'][data-mantine-color-scheme] .pc-liste-prio__niveaux {
+  gap: var(--mantine-spacing-md);
+}
+html[data-style='verre'][data-mantine-color-scheme] .pc-liste-prio__titre {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+  margin: 0;
+  color: var(--verre-texte-fort);
+  font-size: var(--verre-texte-min);
+  font-weight: 600;
+}
+/* Priorité écrite en texte fort (4,5:1 au moins), sa teinte reste sur le cadre. */
+html[data-style='verre'][data-mantine-color-scheme] .pc-liste-prio__titre .pc-prio {
+  color: var(--verre-texte-fort);
+}
+html[data-style='verre'][data-mantine-color-scheme] .pc-liste-prio__niveau ul > li {
+  display: grid;
+  min-width: 0;
+}
+html[data-style='verre'][data-mantine-color-scheme] .pc-liste-prio__nom {
+  overflow: hidden;
+  min-height: 1.5rem;
+  font-size: var(--verre-texte-min);
+  font-weight: 600;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html[data-style='verre'][data-mantine-color-scheme] :is(.pc-liste-prio__detail, .pc-liste-prio__reste) {
+  color: var(--verre-secondaire-2);
+  font-size: var(--verre-texte-min);
+  font-weight: 500;
+}
+html[data-style='verre'][data-mantine-color-scheme] .pc-liste-prio__reste {
+  justify-self: start;
+  min-height: 1.5rem;
+}

@@ -3,6 +3,7 @@
    par un point, lignes du journal, état des capteurs. Le serveur reste seul juge des droits ; aucun nom de machine, de
    domaine, d'adresse ni de périmètre n'arrive ici. */
 import {
+  type AlerteVulnerabiliteDto,
   type CibleVueDto,
   type EntreeJournalVueDto,
   type EtatSurfaceExterneDto,
@@ -11,6 +12,7 @@ import {
   type NiveauPriorite,
   NIVEAUX_PRIORITE,
   SECTEUR_RADAR_LIBELLES,
+  SECTEURS_RADAR,
   type SecteurRadar,
 } from '@suivi/shared';
 import { etatConnecteur as etatConnecteurCommun } from '../integrations/etat-integration';
@@ -37,6 +39,30 @@ export const LIENS_TUILES = {
   correctifs: '/vulnerabilites/failles?vue=correctifs',
   tout: '/vulnerabilites/failles',
 } as const;
+
+/* ------------------------------------------------------------------ Bandeau d'alerte critique */
+/** Tête du bandeau d'alerte critique (critique du 05/12/2026, constat F1) : il parle d'alertes, dont il donne le nombre et
+    la règle (faille en P1 présente chez nous : exploitation avérée, ou montée en P1 sur une machine en fin de support).
+    « Exploitée » est réservé à l'exploitation avérée, et le nombre est celui de la tuile « Exploitées et présentes » (même
+    calcul du serveur), jamais le nombre d'alertes. */
+export function texteBandeauAlerte(total: number, exploiteesPresentes: number): string {
+  const tete =
+    total > 1
+      ? `${total} alertes critiques en cours (failles en P1 présentes chez nous)`
+      : 'Une alerte critique en cours (faille en P1 présente chez nous)';
+  return exploiteesPresentes > 0 ? `${tete} · exploitées et présentes : ${exploiteesPresentes}.` : `${tete}.`;
+}
+
+/** Motif d'une alerte critique, d'après ses faits : exploitation avérée (mêmes sources que la tuile « Exploitées et
+    présentes »), sinon le fait qui l'a fait monter en P1. */
+export function motifAlerteCritique(a: Pick<AlerteVulnerabiliteDto, 'exploitation' | 'priorite'>): string {
+  if (a.exploitation.length) return 'exploitation avérée';
+  const faits = a.priorite.faits.map((f) => f.fait);
+  if (faits.includes('fin_de_support')) return 'P1 par une machine en fin de support, sans exploitation avérée';
+  if (faits.includes('machine_interne_vulnerable'))
+    return 'P1 par une machine interne vulnérable, sans exploitation avérée';
+  return 'P1, sans exploitation avérée';
+}
 
 /** Teinte (classe) d'un niveau d'alerte et d'une priorité : le texte porte toujours le sens, la teinte le double. */
 export const TEINTE_NIVEAU: Record<NiveauAlerteGlobal, 'vert' | 'bleu' | 'orange' | 'rouge'> = {
@@ -183,3 +209,26 @@ export function totauxSecteurs(
     parPriorite: NIVEAUX_PRIORITE.map((p) => cases.find((c) => c.secteur === s && c.priorite === p)?.total ?? 0),
   }));
 }
+
+/* ------------------------------------------------------------------ Radar ou liste (style « Verre ») */
+/** Part d'un secteur au-delà de laquelle le radar n'apprend plus rien (constat F18) : une liste classée par priorité le
+    remplace. */
+export const SEUIL_SECTEUR_DOMINANT = 0.8;
+
+/** Style « Verre » (critique du 05/12/2026, constat F18) : le radar reste quand ses secteurs départagent les failles ;
+    quand un seul secteur en porte plus de 80 %, une liste classée par priorité le remplace (mêmes failles, mêmes fiches).
+    Les secteurs vides du radar gardé ne sont pas nommés (RadarTactique). */
+export function modeRadar(
+  cases: readonly { secteur: SecteurRadar; priorite: NiveauPriorite; total: number }[],
+  total: number,
+): { mode: 'radar' | 'liste'; secteur: SecteurRadar | null; dansLeSecteur: number } {
+  if (total <= 0) return { mode: 'radar', secteur: null, dansLeSecteur: 0 };
+  const lignes = totauxSecteurs(cases, SECTEURS_RADAR);
+  const plus = lignes.reduce((a, b) => (b.total > a.total ? b : a), lignes[0]!);
+  return plus.total / total > SEUIL_SECTEUR_DOMINANT
+    ? { mode: 'liste', secteur: plus.secteur, dansLeSecteur: plus.total }
+    : { mode: 'radar', secteur: null, dansLeSecteur: 0 };
+}
+
+/** Failles montrées par priorité dans la liste qui remplace le radar. */
+export const LISTE_PAR_PRIORITE = 3;

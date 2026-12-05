@@ -876,6 +876,7 @@ export function useDallesTableauDeBord(
     journal: { lisible: lireJournal, data: journal.data, pending: journal.isPending, error: journal.error },
     portee,
     verre,
+    vulnerabilites: can('vulnerabilites', 'lire') && !ouverts,
   });
 }
 

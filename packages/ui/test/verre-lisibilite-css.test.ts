@@ -1,0 +1,175 @@
+/* Lisibilité et sobriété du style « Verre » (critique Impeccable du 05/12/2026) : la feuille verre-lisibilite.css ne touche
+   que le style « Verre » (chaque sélecteur commence par html[data-style='verre'][data-mantine-color-scheme]) ; les couleurs
+   de la dalle « Niveau de risque » sont celles de la rampe graduée (rampe-niveaux.ts, constat F3), avec le texte choisi pour
+   chaque case ; aucune taille de texte en dessous de 13 px (constat F20) ; nombres des puces de filtre lisibles en Nuit
+   clair (constat F43) ; zones des incidents par mois (constat F44). Sur le modèle de verre-clair-css.test.ts. */
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { BLANC_RAMPE, couleurRampe, ENCRE_RAMPE } from '../src/rampe-niveaux.ts';
+import { contrast } from '../src/tokens.ts';
+
+const lire = (f: string) =>
+  readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+const css = lire('verre-lisibilite.css');
+const PORTEE = "html[data-style='verre'][data-mantine-color-scheme]";
+const CLAIR = "html[data-style='verre'][data-mantine-color-scheme='light']";
+
+interface Regle {
+  prelude: string;
+  corps: string;
+}
+/** Règles de premier niveau d'une feuille (accolades équilibrées). */
+function regles(texte: string): Regle[] {
+  const out: Regle[] = [];
+  let i = 0;
+  while (i < texte.length) {
+    const ouvre = texte.indexOf('{', i);
+    if (ouvre < 0) {
+      expect(texte.slice(i).trim(), 'texte hors règle').toBe('');
+      break;
+    }
+    let profondeur = 0,
+      j = ouvre;
+    for (; j < texte.length; j++) {
+      if (texte[j] === '{') profondeur++;
+      else if (texte[j] === '}' && --profondeur === 0) break;
+    }
+    out.push({ prelude: texte.slice(i, ouvre).trim(), corps: texte.slice(ouvre + 1, j) });
+    i = j + 1;
+  }
+  return out;
+}
+/** Sélecteurs d'une liste, séparés aux virgules de premier niveau (hors parenthèses). */
+function selecteurs(prelude: string): string[] {
+  const out: string[] = [];
+  let profondeur = 0,
+    debut = 0;
+  for (let k = 0; k < prelude.length; k++) {
+    if (prelude[k] === '(') profondeur++;
+    else if (prelude[k] === ')') profondeur--;
+    else if (prelude[k] === ',' && profondeur === 0) {
+      out.push(prelude.slice(debut, k).trim());
+      debut = k + 1;
+    }
+  }
+  out.push(prelude.slice(debut).trim());
+  return out.map((s) => s.replace(/\s+/g, ' '));
+}
+const liste = regles(css);
+/** Corps de la règle dont l'unique sélecteur (blancs normalisés) vaut exactement `selecteur`. */
+const corps = (selecteur: string) =>
+  liste.find((r) => selecteurs(r.prelude).length === 1 && selecteurs(r.prelude)[0] === selecteur)?.corps ?? '';
+const valeur = (bloc: string, propriete: string) =>
+  new RegExp(`(?:^|;|\\s)${propriete}:\\s*([^;]+);`).exec(bloc)?.[1]?.trim() ?? '';
+
+/** Teintes d'origine des quatre crans de la dalle (verre.css, --tdbv-chaleur-0 à 3 : vert, ambre, rose, rouge). */
+const TEINTES_DALLE = ['#34d399', '#fbbf24', '#fb7185', '#f43f5e'];
+
+describe('verre-lisibilite.css : limitée au style « Verre »', () => {
+  it('chaque sélecteur commence par la portée du style « Verre » ; ni @import, ni :root, ni !important', () => {
+    expect(liste.length).toBeGreaterThan(20);
+    for (const r of liste) {
+      expect(r.prelude.startsWith('@'), r.prelude).toBe(false);
+      // Portée commune, éventuellement restreinte au mode clair (puis à la teinte Nuit).
+      for (const s of selecteurs(r.prelude)) expect(s.startsWith(PORTEE) || s.startsWith(CLAIR), s).toBe(true);
+    }
+    expect(css).not.toMatch(/:root\b/);
+    expect(css).not.toContain('!important');
+  });
+
+  it('chargée après toutes les autres feuilles et exportée par la charte', () => {
+    const pkg = readFileSync(new URL('../package.json', import.meta.url), 'utf8');
+    expect(pkg).toContain('"./verre-lisibilite.css": "./src/verre-lisibilite.css"');
+  });
+});
+
+describe('dalle « Niveau de risque » : rampe graduée (constat F3)', () => {
+  for (const [mode, portee] of [
+    ['sombre', PORTEE],
+    ['clair', CLAIR],
+  ] as const)
+    it(`${mode} : les quatre crans sont ceux de la rampe, texte lisible sur chaque case`, () => {
+      const bloc = corps(`${portee} .tdb`);
+      const crans = TEINTES_DALLE.map((t, k) => couleurRampe(t, k, 4, mode));
+      crans.forEach((c, k) => expect(valeur(bloc, `--tdbv-chaleur-${k}`), `cran ${k}`).toBe(c.fond));
+      // Texte de chaque case : la règle qui la vise dans ce mode donne la couleur prévue par la rampe.
+      const texte = (k: number) => {
+        const r = liste.filter(
+          (x) =>
+            selecteurs(x.prelude).some(
+              (s) => s.startsWith(`${portee} .tdb .tdbv-case`) && s.includes(`chaleur-${k}`),
+            ) && valeur(x.corps, 'color'),
+        );
+        return valeur(r.at(-1)!.corps, 'color');
+      };
+      crans.forEach((c, k) => {
+        const couleur = texte(k);
+        expect(couleur, `texte du cran ${k}`).toBe(c.texte === 'clair' ? BLANC_RAMPE : ENCRE_RAMPE);
+        expect(contrast(c.fond, couleur), `cran ${k}`).toBeGreaterThanOrEqual(4.5);
+      });
+      for (let k = 1; k < 4; k++)
+        expect(contrast(crans[k]!.fond, crans[k - 1]!.fond), `crans ${k - 1} et ${k}`).toBeGreaterThanOrEqual(1.5);
+    });
+
+  it('matrices : la case graduée est pleine et prend le texte choisi pour elle', () => {
+    expect(valeur(corps(`${PORTEE} .matrice-cellule[data-rampe] .matrice-fond`), 'opacity')).toBe('1');
+    expect(valeur(corps(`${PORTEE} .matrice-cellule[data-rampe='clair']`), 'color')).toBe(BLANC_RAMPE);
+    expect(valeur(corps(`${PORTEE} .matrice-cellule[data-rampe='fonce']`), 'color')).toBe(ENCRE_RAMPE);
+  });
+});
+
+describe('textes de 13 px au moins (constat F20)', () => {
+  it('toute taille de texte de la feuille est le plancher du style ou un jeton plus grand', () => {
+    const tailles = liste.map((r) => valeur(r.corps, 'font-size')).filter(Boolean);
+    expect(tailles.length).toBeGreaterThan(5);
+    for (const t of tailles) expect(t, t).toMatch(/^var\(--(verre-texte-min|mantine-font-size-(md|lg|xl))\)$/);
+    // Le plancher vaut 13 px au moins, quelle que soit la taille de base.
+    expect(lire('verre.css')).toMatch(/--verre-texte-min: max\(13px, 0\.8125rem\);/);
+  });
+
+  it('étiquettes des tuiles, journal des Vulnérabilités et cartes de l’accueil passent au plancher', () => {
+    const plancher = liste
+      .filter((r) => valeur(r.corps, 'font-size') === 'var(--verre-texte-min)')
+      .map((r) => r.prelude);
+    const tout = plancher.join('\n');
+    for (const morceau of [
+      '.pc-tuile .pc-etiquette small',
+      '.pc-journal__etiquette',
+      '.section-label > .page-eyebrow',
+      '.acces-carte .mantine-Text-root',
+      '.neon-hors',
+    ])
+      expect(tout, morceau).toContain(morceau);
+  });
+});
+
+describe('sobriété et accessibilité', () => {
+  it('Vulnérabilités : casse de phrase à la place des capitales espacées (constat F19)', () => {
+    const r = liste.find((x) => x.prelude.includes('.pc-r-secteur') && valeur(x.corps, 'text-transform'));
+    expect(r && valeur(r.corps, 'text-transform')).toBe('none');
+    expect(r && valeur(r.corps, 'letter-spacing')).toBe('normal');
+    expect(r!.prelude).toContain(".app-main[data-module='vulnerabilites']");
+  });
+
+  it('Nuit clair : nombres des puces de filtre à 4,5:1 au moins sur leurs fonds mesurés (constat F43)', () => {
+    const bloc = corps(`${CLAIR}[data-teinte='nuit'] .liste-puce__nombre`);
+    const couleur = valeur(bloc, 'color');
+    expect(valeur(bloc, 'opacity')).toBe('1');
+    for (const fond of ['#d4eae9', '#e2f0f0', '#e2f0ef', '#ffffff'])
+      expect(contrast(couleur, fond), fond).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('incidents : une zone couvre autant de colonnes que de mois consécutifs (constat F44)', () => {
+    for (let n = 2; n <= 12; n++)
+      expect(valeur(corps(`${PORTEE} .tdb .tdbv-colonne-boite--${n}`), 'grid-column'), String(n)).toBe(`span ${n}`);
+  });
+});
+
+describe('références des risques sur une case graduée', () => {
+  it('pastille opaque, texte à 4,5:1 au moins, sombre comme clair', () => {
+    for (const portee of [PORTEE, CLAIR]) {
+      const bloc = corps(`${portee} .ris-carte .matrice-cellule[data-rampe] .matrice-ref`);
+      expect(contrast(valeur(bloc, 'background'), valeur(bloc, 'color')), portee).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+});

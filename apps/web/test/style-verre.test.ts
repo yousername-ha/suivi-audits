@@ -33,7 +33,8 @@ describe('style « Verre »', () => {
     // responsabilités, puis SWOT par processus, 28/11/2026, puis PESTEL des enjeux externes, 29/11/2026, puis vue
     // « Scénarios » EBIOS RM de la carte des risques, 05/12/2026), puis l'essai
     // du style « Nuit technique » (02/12/2026), pour l'emporter sur les autres essais, puis la typographie sobre des deux
-    // modes et le mode clair sobre (02/12/2026), en dernier pour alléger les graisses des deux habillages.
+    // modes et le mode clair sobre (02/12/2026), en dernier pour alléger les graisses des deux habillages, puis la
+    // lisibilité et la sobriété issues de la critique du 05/12/2026.
     const rang = feuilles.indexOf('@suivi/ui/verre.css');
     expect(feuilles.slice(rang + 1)).toEqual([
       '@suivi/ui/verre-documents.css',
@@ -44,6 +45,7 @@ describe('style « Verre »', () => {
       '@suivi/ui/verre-nuit.css',
       '@suivi/ui/verre-sobre.css',
       '@suivi/ui/verre-clair.css',
+      '@suivi/ui/verre-lisibilite.css',
     ]);
     expect(feuilles.filter((f) => f === '@suivi/ui/verre.css')).toHaveLength(1);
   });

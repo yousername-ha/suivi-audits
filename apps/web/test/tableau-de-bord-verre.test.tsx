@@ -3,13 +3,31 @@
    accessible (bulle reliée par aria-describedby, aucun lien en mode modification). Données fictives, rendu statique sans
    réseau ni base. */
 import { MantineProvider } from '@mantine/core';
-import type { Action, EtatActionTdb, GrilleRisques, Module, PlanActions, Synthese } from '@suivi/shared';
+import type {
+  Action,
+  EtatActionTdb,
+  FenetreAlertesDto,
+  GrilleRisques,
+  Module,
+  PlanActions,
+  Synthese,
+  VueEnsembleDto,
+} from '@suivi/shared';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { dallesNeon, type DonneesNeon } from '../src/components/tdb-neon';
-import { ConstatsVerre, PlanActionVerre, RisquesVerre } from '../src/components/tdb-verre';
+import { ConstatsVerre, IncidentsVerreDalle, PlanActionVerre, RisquesVerre } from '../src/components/tdb-verre';
+import {
+  ATraiterVerre,
+  echeancesProches,
+  lignesATraiter,
+  PAGE_ALERTES_CRITIQUES,
+  PAGE_CONSTATS,
+  VulnerabilitesVerre,
+} from '../src/components/tdb-verre-accueil';
 import {
   CAPACITE_ACTIONS,
   casesActions,
@@ -24,10 +42,14 @@ import {
   rangeesGrille,
   teinteNiveau,
   vueRisques,
+  zonesIncidents,
 } from '../src/components/tdb-verre-calculs';
+import { CLE_FENETRE } from '../src/vulnerabilites/alertes';
+import { CLE_VUE } from '../src/vulnerabilites/vue-ensemble';
 
 const { permissions } = vi.hoisted(() => ({ permissions: new Set<string>() }));
-vi.mock('../src/session', () => ({
+vi.mock('../src/session', async (original) => ({
+  ...(await original<Record<string, unknown>>()),
   useCan: () => (m: Module, a: Action) => permissions.has(`${m}:${a}`),
 }));
 beforeEach(() => {
@@ -36,8 +58,19 @@ beforeEach(() => {
 });
 
 const P = '11111111-1111-4111-8111-111111111111';
+/** Cache des requêtes du rendu (dalles « À traiter » et « Vulnérabilités ») : vidé avant chaque test, garni par le test. */
+let cache = new QueryClient();
+beforeEach(() => {
+  cache = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+});
 const html = (n: ReactNode) =>
-  renderToStaticMarkup(createElement(MantineProvider, null, createElement(MemoryRouter, null, n)));
+  renderToStaticMarkup(
+    createElement(
+      QueryClientProvider,
+      { client: cache },
+      createElement(MantineProvider, null, createElement(MemoryRouter, null, n)),
+    ),
+  );
 const decode = (h: string) => h.replace(/&amp;/g, '&');
 /** Liens d'un rendu : attributs de chaque balise <a>, quel que soit leur ordre, et contenu. */
 const liensDe = (h: string) =>
@@ -269,11 +302,12 @@ describe('plan d’action : une case par action, bornée', () => {
 });
 
 describe('grille des risques', () => {
-  it('vraisemblance décroissante de haut en bas, gravité croissante de gauche à droite', () => {
+  it('comme la Cartographie (EBIOS RM) : gravité décroissante de haut en bas, vraisemblance croissante de gauche à droite', () => {
+    // `colonne` : rang de gravité (axe de la méthode), `ligne` : rang de vraisemblance (constat F2).
     const r = rangeesGrille(grille);
     expect(r.map((rangee) => rangee.map((c) => `${c.colonne}${c.ligne}`))).toEqual([
-      ['01', '11'],
-      ['00', '10'],
+      ['10', '11'],
+      ['00', '01'],
     ]);
   });
   it('teintes de chaleur selon le rang du niveau dans l’échelle de la méthode', () => {
@@ -392,8 +426,9 @@ describe('rendu des dalles cliquables', () => {
     expect(h).toContain('R2 · Risque fictif A');
     // Cases vides : sans chiffre ni lien ; axes et rangée du bas.
     expect(h.match(/class="tdbv-case tdbv-chaleur-[^"]*"><\/span>/g)).toHaveLength(2);
-    expect(h).toContain('Gravité →');
-    expect(h).toContain('Vraisemblance ↑');
+    expect(h).toContain('Gravité ↑');
+    expect(h).toContain('Vraisemblance →');
+    expect(h.indexOf('Gravité ↑')).toBeLessThan(h.indexOf('Vraisemblance →'));
     for (const t of ['Critiques', 'À apprécier', 'Revues échues']) expect(h).toContain(`<dt>${t}</dt>`);
   });
 
@@ -438,8 +473,10 @@ describe('rendu des dalles cliquables', () => {
       'aria-label="Action Action fictive retard 0 (À faire · en retard · priorité haute · échéance le 20/11/2026) : ouvrir sa fiche"',
     );
     expect(h).toContain('Planifiée · échéance le 31/01/2027');
-    // Chiffre clé : nombre d’actions, sans « en retard ».
-    expect(h).toMatch(/<span class="tdbv-gros chiffres">6<\/span><span class="tdbv-etiq">actions<\/span>/);
+    // Chiffre clé : nombre d’actions, sans « en retard », et le périmètre compté (constat F21).
+    expect(h).toMatch(
+      /<span class="tdbv-gros chiffres">6<\/span><span class="tdbv-etiq" title="Actions de tous les périmètres que vous pouvez lire\. La page Plan d’actions compte celles du périmètre affiché\.">actions · tous vos périmètres<\/span>/,
+    );
     // Légende sur trois lignes de deux colonnes, dans l’ordre du dessin.
     const legende = [...h.matchAll(/<dt>([^<]*)<\/dt><dd class="chiffres ([^"]*)">([^<]*)<\/dd>/g)].map((m) => [
       m[1],
@@ -551,7 +588,9 @@ describe('cartes du style « Verre » seulement quand le style de l’instance e
   };
   it('style « Verre » : les sept cartes au dessin validé', () => {
     for (const id of VERRE) expect(rendre(true, id), id).toContain('class="tdb-dalle tdb-l3 tdb-neon tdbv tdbv--');
-    expect(rendre(true, 'bandeau')).not.toContain('tdbv');
+    // Critique du 05/12/2026 (constat F4) : le bandeau décoratif laisse sa place à la dalle sobre « À traiter ».
+    expect(rendre(true, 'bandeau')).toContain('tdbv--traiter');
+    expect(rendre(false, 'bandeau')).not.toContain('tdbv');
   });
   it('autres styles : cartes inchangées, sans classe ni lien du dessin', () => {
     for (const id of VERRE) {
@@ -559,5 +598,144 @@ describe('cartes du style « Verre » seulement quand le style de l’instance e
       expect(h, id).not.toContain('tdbv');
       expect(h, id).not.toContain('role="tooltip"');
     }
+  });
+});
+
+/* ---------------------------------------------------------------- Critique Impeccable du 05/12/2026 */
+
+describe('accueil « Verre » : « À traiter » et « Vulnérabilités » (constats F4 et F5)', () => {
+  const donnees = (verre: boolean, vulnerabilites: boolean): DonneesNeon => ({
+    incidents: { lisible: true, pending: false, error: null, data: { total: 0, enCours: 0, clos: 0, parMois: [] } },
+    journal: { lisible: false, pending: false, error: null },
+    portee: 'global',
+    verre,
+    vulnerabilites,
+  });
+  const ids = (verre: boolean, vulnerabilites: boolean) =>
+    dallesNeon(synthese(), donnees(verre, vulnerabilites), () => ({ pourcent: 50 })).map((d) => d.id);
+  const fenetre = (enCours: number): FenetreAlertesDto => ({
+    alertes: [],
+    total: enCours,
+    enCours,
+    peutPrendreEnCompte: false,
+  });
+
+  it('lignes : nombres de la synthèse, page qui les montre ; module non lisible : pas de ligne', () => {
+    const l = lignesATraiter(synthese(), 3);
+    expect(l.map((x) => [x.cle, x.n, x.vers])).toEqual([
+      ['alertes', 3, PAGE_ALERTES_CRITIQUES],
+      ['actions', 1, '/pilotage/actions'],
+      ['constats', 1, PAGE_CONSTATS],
+      ['revues', 1, '/pilotage/risques'],
+    ]);
+    expect(l[0]!.libelle).toBe('alertes critiques de vulnérabilités');
+    expect(l[1]!.libelle).toBe('action en retard');
+    // Sans droit sur les vulnérabilités (null) ni sur les risques (synthèse sans `risques`) : lignes absentes, rien inventé.
+    expect(lignesATraiter(synthese({ risques: null }), null).map((x) => x.cle)).toEqual(['actions', 'constats']);
+  });
+
+  it('échéances proches : seulement celles qui ne sont pas dépassées, trois au plus', () => {
+    const e = (id: string, enRetard: boolean) => ({
+      id,
+      type: 'Action' as const,
+      texte: `Échéance fictive ${id}`,
+      echeance: '2026-12-10',
+      enRetard,
+      perimetre: 'Périmètre fictif',
+      pilote: 'Pilote fictif',
+      statut: 'A faire',
+    });
+    const s = synthese({ echeances: [e('a', true), e('b', false), e('c', false), e('d', false), e('e', false)] });
+    expect(echeancesProches(s).map((x) => x.id)).toEqual(['b', 'c', 'd']);
+  });
+
+  it('rendu : chaque ligne mène à sa liste, rouge seulement pour un nombre non nul', () => {
+    cache.setQueryData(CLE_FENETRE, fenetre(2));
+    const h = html(
+      createElement(ATraiterVerre, {
+        p: { id: 'bandeau', largeur: 3, interactif: true },
+        s: synthese(),
+        alertes: true,
+      }),
+    );
+    const liens = liensDe(decode(h));
+    expect(liens.map((l) => l.href)).toEqual([
+      PAGE_ALERTES_CRITIQUES,
+      '/pilotage/actions',
+      PAGE_CONSTATS,
+      '/pilotage/risques',
+    ]);
+    expect(liens[0]!.contenu).toContain('tdbv-traiter__n chiffres tdbv-traiter__n--alerte">2<');
+    const sansRetard = html(
+      createElement(ATraiterVerre, {
+        p: { id: 'bandeau', largeur: 3, interactif: true },
+        s: synthese({ actions: { total: 3, ouvertes: 2, enRetard: 0, terminees: 1 } }),
+        alertes: false,
+      }),
+    );
+    expect(sansRetard).toContain('tdbv-traiter__n chiffres">0<');
+    expect(sansRetard).not.toContain('alertes critiques');
+  });
+
+  it('dalle « Vulnérabilités » proposée seulement en « Verre » avec le droit de lire le module, en première rangée', () => {
+    expect(ids(true, true)).toContain('vulnerabilites');
+    expect(ids(true, false)).not.toContain('vulnerabilites');
+    expect(ids(false, true)).not.toContain('vulnerabilites');
+    const d = dallesNeon(synthese(), donnees(true, true), () => ({ pourcent: 50 })).find(
+      (x) => x.id === 'vulnerabilites',
+    )!;
+    expect(d.droit).toEqual(['vulnerabilites', 'lire']);
+    expect(d.route).toBe('/vulnerabilites/vue');
+  });
+
+  it('« Vulnérabilités » : niveau d’alerte, alertes critiques en cours, cible prioritaire, sans rien inventer', () => {
+    cache.setQueryData(CLE_FENETRE, fenetre(1));
+    cache.setQueryData(CLE_VUE, {
+      niveau: { niveau: 4, libelle: 'Maximale', explication: '', faits: {} },
+      cibles: [{ cve: 'CVE-2099-0001', titre: 'Faille fictive', priorite: { niveau: 'P1' } }],
+      tuiles: { aTraiter: { p1: 1, p2: 0 }, exploiteesPresentes: 0 },
+    } as unknown as VueEnsembleDto);
+    const h = decode(
+      html(createElement(VulnerabilitesVerre, { p: { id: 'vulnerabilites', largeur: 3, interactif: true } })),
+    );
+    expect(h).toContain('niveau d’alerte maximale');
+    expect(liensDe(h).map((l) => l.href)).toEqual([PAGE_ALERTES_CRITIQUES, '/vulnerabilites/vue']);
+    expect(h).toContain('alerte critique en cours');
+    expect(h).toContain('Cible prioritaire : CVE-2099-0001');
+  });
+});
+
+describe('incidents : zones cliquables d’au moins 24 px (constat F44)', () => {
+  const liste = [
+    { id: 'INC-1', title: 'Incident fictif 1', smsi: P, detectedAt: '2026-09-02T08:00' },
+    { id: 'INC-2', title: 'Incident fictif 2', smsi: P, detectedAt: '2026-10-20T08:00' },
+    { id: 'INC-3', title: 'Incident fictif 3', smsi: P, detectedAt: '2026-11-01T08:00' },
+    { id: 'INC-4', title: 'Incident fictif 4', smsi: P, detectedAt: '2026-05-01T08:00' },
+  ];
+  it('les mois consécutifs avec incidents forment une seule zone ; un mois isolé garde sa colonne', () => {
+    const zones = zonesIncidents(moisIncidents('2026-11-27T10:00:00.000Z', { liste }));
+    expect(zones.map((z) => z.map((m) => m.cle))).toHaveLength(12 - 2);
+    expect(zones.filter((z) => z[0]!.n).map((z) => z.map((m) => m.cle))).toEqual([
+      ['2026-05'],
+      ['2026-09', '2026-10', '2026-11'],
+    ]);
+    // Les mois sans incident restent un par colonne : douze colonnes en tout.
+    expect(zones.reduce((n, z) => n + z.length, 0)).toBe(12);
+  });
+  it('rendu : une zone de trois mois, un choix entre ses trois incidents', () => {
+    const h = decode(
+      html(
+        createElement(IncidentsVerreDalle, {
+          p: { id: 'incidents', largeur: 3, interactif: true },
+          s: synthese({ genereLe: '2026-11-27T10:00:00.000Z' }),
+          i: { total: 4, clos: 0, parMois: [], liste } as never,
+          etat: null,
+        }),
+      ),
+    );
+    expect(h).toContain('tdbv-colonne-boite tdbv-colonne-boite--3');
+    expect(h).toContain('aria-label="3 incidents · de septembre 2026 à novembre 2026 : choisir un incident"');
+    expect(h).toContain('tdbv-colonne-boite tdbv-colonne-boite--1');
+    expect(h).toContain('aria-label="Incident détecté en mai 2026 : Incident fictif 4, ouvrir sa fiche"');
   });
 });

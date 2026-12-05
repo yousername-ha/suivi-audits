@@ -139,6 +139,27 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ### Modifié
 
+- **Style « Verre » : lisibilité et sobriété** (critique de la refonte du 05/12/2026, lot décidé par le RSSI : fiabilité des
+  chiffres, ton sobre comme la vue « Scénarios », accessibilité). Accueil : la carte décorative « ISO 27001 / HDS » laisse
+  sa place à une dalle « À traiter » (alertes critiques de vulnérabilités, actions, constats et tâches récurrentes en
+  retard, revues de risque échues, trois prochaines échéances, chacun avec un lien vers sa liste ; rouge seulement pour un
+  nombre non nul) et une dalle « Vulnérabilités » rejoint le catalogue (niveau d'alerte, alertes critiques en cours, cible
+  prioritaire, P1, P2 et failles exploitées). Lectures existantes seulement, avec les droits de la personne : sans le droit
+  de lire les vulnérabilités, la ligne des alertes et la dalle disparaissent. La dalle « Vulnérabilités » prend la deuxième
+  place de la disposition standard ; une disposition déjà enregistrée la reçoit en fin de grille. Niveaux de risque : une
+  rampe graduée commune aux cases des matrices, à la dalle « Niveau de risque » et aux pastilles de la vue « Scénarios »
+  (teinte de la méthode gardée, clarté imposée par le rang : deux niveaux voisins à 1,5:1 au moins, le plus haut à 3:1
+  au moins sur le fond, texte à 4,5:1 au moins, clair et sombre). Dalle « Niveau de risque » : gravité en ordonnée,
+  vraisemblance en abscisse, comme les matrices de la cartographie, dont l'en-tête dit « Vraisemblance ». Vue d'ensemble
+  des Vulnérabilités : sans balayage du radar, sans index « 01 » à « 06 » ni zéro de tête, en casse de phrase, titre
+  « Situation » ; quand un secteur porte plus de 80 % des failles, une liste classée par priorité remplace le radar (trois
+  failles par priorité, chacune ouvre sa fiche, le reste renvoie au tableau « Cibles par priorité ») ; secteurs vides non
+  nommés. Textes de 13 px au moins à 1440 et 1920 px (radar, tuiles, journal, graphiques du tableau de bord, cartes de
+  l'accueil). Points du radar et colonnes des incidents : zones cliquables de 24 px au moins (mois consécutifs regroupés).
+  Pastilles du menu : en « Verre », « Plan d'actions » compte les actions en retard et « Amélioration continue » les
+  constats en retard, avec un nom accessible explicite dans tous les styles. Feuille `packages/ui/src/verre-lisibilite.css`,
+  chargée en dernier ; styles « Sauge » et « Clair bleuté » inchangés. (session « Projet audit_suivi Coeur »)
+
 - **Style « Verre » : noms lisibles sur la cartographie du SMSI (prototype)** (refonte Verre, décisions du RSSI du
   03/12/2026, variante « nom court agrandi ») : la carte reste entière et sa disposition inchangée. Quand le nom d'une case
   ferait moins de 13 px à l'écran (zoom d'ajustement), il est écrit sur une ligne à 13 px à l'écran, graisse 600, coupé par
@@ -430,6 +451,18 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
   Décision du RSSI du 30/11/2026. Aucun effet sur l'application. (session « Projet audit_suivi Coeur »)
 
 ### Corrigé
+
+- **Vulnérabilités, bandeau d’alerte critique de la vue d’ensemble** : il disait « exploitée » pour des alertes critiques dues à une
+  machine en fin de support, alors que la tuile « Exploitées et présentes » comptait 0. Le bandeau donne le nombre
+  d'alertes critiques en cours, le nombre de failles exploitées et présentes (même source que la tuile) et le motif réel de
+  la plus récente (exploitation avérée, machine en fin de support, machine interne vulnérable). Tous les styles.
+  (session « Projet audit_suivi Coeur »)
+- **Style « Verre », dalle « Plan d'action » de l'accueil** : son total (toutes les actions des périmètres que la personne
+  lit) différait de la page « Plan d'actions » (périmètre affiché) sans le dire ; la dalle l'indique désormais.
+  (session « Projet audit_suivi Coeur »)
+- **Teinte « Nuit technique » sur la page de connexion** : la teinte mémorisée n'était posée qu'une fois la session
+  ouverte ; elle est posée au démarrage, avant le premier rendu. Nombres des puces de filtre en Nuit technique clair
+  portés à 4,5:1 au moins. (session « Projet audit_suivi Coeur »)
 
 - **Tâches d'une action** ([ADR 0111](docs/adr/0111-taches-d-une-action-et-avancement.md)) : la désignation d'une tâche (personne,
   groupe ou fonction) était recontrôlée à chaque enregistrement, car la comparaison avec la valeur enregistrée dépendait de

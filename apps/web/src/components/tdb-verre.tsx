@@ -38,10 +38,11 @@ import {
   rangeesGrille,
   teinteNiveau,
   vueRisques,
+  zonesIncidents,
 } from './tdb-verre-calculs';
 import type { RenduDalle } from './tdb-types';
 
-type Teinte = 'violet' | 'sarcelle' | 'jaune' | 'vert' | 'ambre' | 'rouge' | 'rose' | 'bleu' | 'orange' | 'gris';
+export type Teinte = 'violet' | 'sarcelle' | 'jaune' | 'vert' | 'ambre' | 'rouge' | 'rose' | 'bleu' | 'orange' | 'gris';
 /** Teintes successives des séries (référentiels). */
 const SERIES: readonly Teinte[] = ['violet', 'sarcelle', 'jaune', 'bleu', 'rose', 'orange'];
 const pourcent = (v: number) => `${Math.round(v)}\u202f%`;
@@ -239,13 +240,13 @@ function LienSvg({
 
 /* ---------------------------------------------------------------- Cadre commun */
 
-interface ChiffrePied {
+export interface ChiffrePied {
   libelle: string;
   valeur: ReactNode;
   teinte: Teinte;
 }
 
-function Pied({ chiffres }: { chiffres: readonly ChiffrePied[] }) {
+export function Pied({ chiffres }: { chiffres: readonly ChiffrePied[] }) {
   return (
     <dl className={`tdbv-pied tdbv-pied--${Math.min(4, chiffres.length)}`}>
       {chiffres.map((c) => (
@@ -258,7 +259,7 @@ function Pied({ chiffres }: { chiffres: readonly ChiffrePied[] }) {
   );
 }
 
-function Cle({
+export function Cle({
   valeur,
   etiquette,
   teinte,
@@ -282,7 +283,7 @@ function Cle({
 
 /** Dalle au cadre du dessin : titre et flèche, bandeau facultatif sous le titre (rail de choix), centre (chiffre clé et
     graphique), rangée du bas. */
-function Cadre({
+export function Cadre({
   p,
   titre,
   variante,
@@ -313,7 +314,7 @@ function Cadre({
   );
 }
 
-function Vide({ children }: { children: ReactNode }) {
+export function Vide({ children }: { children: ReactNode }) {
   return <p className="tdbv-vide">{children}</p>;
 }
 
@@ -599,7 +600,7 @@ export function RisquesVerre({ p, s }: { p: RenduDalle; s: Synthese }) {
           {g ? (
             <div className="tdbv-graphe">
               <div
-                className={`tdbv-grille${g.lignes.length > 4 ? ' tdbv-grille--dense' : ''}`}
+                className={`tdbv-grille${g.colonnes.length > 4 ? ' tdbv-grille--dense' : ''}`}
                 role="group"
                 aria-label={`Grille ${g.axe.toLocaleLowerCase('fr')} × vraisemblance, méthode ${g.methode}, niveaux ${g.base === 'gross' ? 'bruts' : 'résiduels'}${g.horsGrille ? `, ${pluriel(g.horsGrille, 'risque apprécié', 'risques appréciés')} hors de la grille` : ''}`}
               >
@@ -662,9 +663,10 @@ export function RisquesVerre({ p, s }: { p: RenduDalle; s: Synthese }) {
                   </div>
                 ))}
               </div>
+              {/* Gravité en ordonnée, vraisemblance en abscisse (Cartographie des risques, constat F2). */}
               <p className="tdbv-axes" aria-hidden="true">
-                <span>{g.axe} →</span>
-                <span>Vraisemblance ↑</span>
+                <span>{g.axe} ↑</span>
+                <span>Vraisemblance →</span>
               </p>
             </div>
           ) : (
@@ -735,6 +737,16 @@ export function IncidentsVerreDalle({
   const ligne = pts.map((q) => `${q.x.toFixed(1)},${q.y.toFixed(1)}`).join(' ');
   const aire = `M${pts[0]!.x.toFixed(1)} ${H} ${pts.map((q) => `L${q.x.toFixed(1)} ${q.y.toFixed(1)}`).join(' ')} L${pts.at(-1)!.x.toFixed(1)} ${H} Z`;
   const ouverts = s.incidents?.ouverts ?? i.total - i.clos;
+  // Mois consécutifs avec incidents : une seule zone cliquable (constat F44), une bulle par zone.
+  const zones = zonesIncidents(mois).map((z) => {
+    const n = z.reduce((t, m) => t + m.n, 0);
+    const periode = z.length > 1 ? `de ${z[0]!.long} à ${z.at(-1)!.long}` : z[0]!.long;
+    const incidents = z.every((m) => m.incidents)
+      ? z.flatMap((m) => (m.incidents ?? []).map((x) => ({ ...x, mois: m.long })))
+      : null;
+    return { cle: `mois-${z[0]!.cle}`, mois: z, n, periode, incidents };
+  });
+  const zoneDuMois = new Map(zones.flatMap((z) => z.mois.map((m) => [m.cle, z.cle] as const)));
   return (
     <Cadre
       p={p}
@@ -763,8 +775,8 @@ export function IncidentsVerreDalle({
                       key={m.cle}
                       cx={pts[k]!.x}
                       cy={pts[k]!.y}
-                      r={b.actif === `mois-${m.cle}` || k === mois.length - 1 ? 4.5 : 3}
-                      className={`tdbv-courbe-point${b.actif === `mois-${m.cle}` ? ' actif' : ''}${k === mois.length - 1 ? ' fin' : ''}`}
+                      r={b.actif === zoneDuMois.get(m.cle) || k === mois.length - 1 ? 4.5 : 3}
+                      className={`tdbv-courbe-point${b.actif === zoneDuMois.get(m.cle) ? ' actif' : ''}${k === mois.length - 1 ? ' fin' : ''}`}
                     />
                   ) : null,
                 )}
@@ -775,28 +787,31 @@ export function IncidentsVerreDalle({
                 ))}
               </p>
               <div className="tdbv-colonnes tdbv-colonnes--12">
-                {mois.map((m) => {
-                  const cle = `mois-${m.cle}`;
-                  if (!m.n) return <span key={cle} className="tdbv-colonne" />;
-                  const titre = `${pluriel(m.n, 'incident')} · ${m.long}`;
-                  const liste = m.incidents ?? [];
+                {zones.map((z) => {
+                  if (!z.n) return <span key={z.cle} className="tdbv-colonne" />;
+                  const titre = `${pluriel(z.n, 'incident')} · ${z.periode}`;
+                  const liste = z.incidents ?? [];
+                  const seul = z.incidents && z.n === 1 ? liste[0]! : null;
                   return (
-                    <span key={cle} className="tdbv-colonne-boite">
+                    <span key={z.cle} className={`tdbv-colonne-boite tdbv-colonne-boite--${z.mois.length}`}>
                       <Point
                         b={b}
-                        cle={cle}
+                        cle={z.cle}
                         className="tdbv-colonne"
                         nom={
-                          m.incidents && m.n === 1
-                            ? `Incident détecté en ${m.long} : ${liste[0]!.titre}, ouvrir sa fiche`
+                          seul
+                            ? `Incident détecté en ${seul.mois} : ${seul.titre}, ouvrir sa fiche`
                             : `${titre} : choisir un incident`
                         }
-                        vers={m.incidents && m.n === 1 ? lienIncident(liste[0]!.perimetre, liste[0]!.id) : null}
+                        vers={seul ? lienIncident(seul.perimetre, seul.id) : null}
                         choix={
-                          m.incidents && m.n > 1
+                          z.incidents && z.n > 1
                             ? {
                                 titre,
-                                liens: liste.map((x) => ({ nom: x.titre, vers: lienIncident(x.perimetre, x.id) })),
+                                liens: liste.map((x) => ({
+                                  nom: z.mois.length > 1 ? `${x.titre} · ${x.mois}` : x.titre,
+                                  vers: lienIncident(x.perimetre, x.id),
+                                })),
                               }
                             : null
                         }
@@ -806,22 +821,22 @@ export function IncidentsVerreDalle({
                 })}
               </div>
             </div>
-            {mois.map((m) =>
-              m.n ? (
+            {zones.map((z) =>
+              z.n ? (
                 <Bulle
-                  key={m.cle}
+                  key={z.cle}
                   b={b}
-                  cle={`mois-${m.cle}`}
-                  titre={`${pluriel(m.n, 'incident')} · ${m.long}`}
+                  cle={z.cle}
+                  titre={`${pluriel(z.n, 'incident')} · ${z.periode}`}
                   liste={
-                    m.incidents
+                    z.incidents
                       ? [
-                          ...m.incidents.slice(0, 4).map((x) => x.titre),
-                          ...(m.n > 4 ? [`+ ${pluriel(m.n - 4, 'autre')}`] : []),
+                          ...z.incidents.slice(0, 4).map((x) => x.titre),
+                          ...(z.n > 4 ? [`+ ${pluriel(z.n - 4, 'autre')}`] : []),
                         ]
                       : undefined
                   }
-                  invite={m.incidents ? (m.n === 1 ? 'Ouvrir l’incident ›' : 'Choisir un incident ›') : undefined}
+                  invite={z.incidents ? (z.n === 1 ? 'Ouvrir l’incident ›' : 'Choisir un incident ›') : undefined}
                 />
               ) : null,
             )}
@@ -968,6 +983,11 @@ const CLASSE_ETAT_ACTION: Record<EtatActionTdb, string> = {
   terminee: 'terminee',
 };
 
+/** Ce que compte la dalle « Plan d'action » (constat F21) : les actions de tous les périmètres que la personne lit. */
+export const PORTEE_ACTIONS = 'tous vos périmètres';
+export const DETAIL_PORTEE_ACTIONS =
+  'Actions de tous les périmètres que vous pouvez lire. La page Plan d’actions compte celles du périmètre affiché.';
+
 export function PlanActionVerre({ p, s }: { p: RenduDalle; s: Synthese }) {
   const b = useBulles(!!p.interactif);
   const c = casesActions(s.planActions, s.actions);
@@ -979,7 +999,13 @@ export function PlanActionVerre({ p, s }: { p: RenduDalle; s: Synthese }) {
       variante="actions"
       centre={
         <>
-          <Cle valeur={c.total} etiquette={c.total > 1 ? 'actions' : 'action'} />
+          {/* Périmètre compté (constat F21) : toutes les actions lisibles, alors que la page « Plan d'actions » ne montre
+              que le périmètre choisi. */}
+          <Cle
+            valeur={c.total}
+            etiquette={`${c.total > 1 ? 'actions' : 'action'} · ${PORTEE_ACTIONS}`}
+            titre={DETAIL_PORTEE_ACTIONS}
+          />
           {c.total > 0 ? (
             <div className="tdbv-graphe">
               <div className="tdbv-cases" role="group" aria-label="Actions, une case par action">

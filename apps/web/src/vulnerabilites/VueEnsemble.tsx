@@ -28,6 +28,7 @@ import {
   REGLE_NIVEAU_ALERTE_GLOBAL,
   SECTEUR_RADAR_LIBELLES,
   SECTEURS_RADAR,
+  type SecteurRadar,
   type VueEnsembleDto,
 } from '@suivi/shared';
 import { DataTable, ErrorAlert, Page, StatusChip } from '@suivi/ui';
@@ -39,12 +40,22 @@ import { get } from '../api';
 import { fmtDate } from '../components/common';
 import { LienConfigurerIntegration } from '../integrations/EtatIntegration';
 import { erreurSynchronisation, peutConfigurerIntegration } from '../integrations/etat-integration';
-import { useCan } from '../session';
+import { useCan, useStyleVerre } from '../session';
 import { CLE_ALERTES, lienFicheAlerte, urlAlertes } from './alertes';
 import { FicheConstat, FicheDeclaree } from './FaillesDetectees';
 import { FicheFaille } from './FicheFaille';
 import { Ondes, Reacteur, TeteCase } from './Instruments';
-import { ANNEAUX, disposerRadar, libelleEpss, libelleTouches, RAYON, type SceneRadar, VUE } from './radar';
+import {
+  ANNEAUX,
+  disposerRadar,
+  ETIQUETTES_MAX,
+  libelleEpss,
+  libelleTouches,
+  RAYON,
+  REGLAGE_RADAR_LISIBLE,
+  type SceneRadar,
+  VUE,
+} from './radar';
 import { SuiviFaille } from './SuiviFaille';
 import { ADRESSE_TENDANCES } from './tendances';
 import { etatSource } from './veille';
@@ -61,10 +72,14 @@ import {
   filtrerCibles,
   libelleCase,
   LIENS_TUILES,
+  LISTE_PAR_PRIORITE,
+  modeRadar,
+  motifAlerteCritique,
   ligneJournal,
   ouvertureCible,
   TEINTE_NIVEAU,
   TEINTE_PRIORITE,
+  texteBandeauAlerte,
   totauxSecteurs,
   URL_VUE,
 } from './vue-ensemble';
@@ -72,7 +87,16 @@ import {
 type Ouverte = { nature: 'constat' | 'declaree'; id: string } | { nature: 'aucune'; cible: CibleVueDto } | null;
 
 /* ------------------------------------------------------------------ Bandeau d'alerte critique (lot V6) */
-export function BandeauAlerte({ alertes, total }: { alertes: AlerteVulnerabiliteDto[]; total: number }) {
+export function BandeauAlerte({
+  alertes,
+  total,
+  exploiteesPresentes,
+}: {
+  alertes: AlerteVulnerabiliteDto[];
+  total: number;
+  /** Tuile « Exploitées et présentes » de la même vue : seul nombre de failles dites « exploitées » (constat F1). */
+  exploiteesPresentes: number;
+}) {
   const a = alertes[0];
   if (!a || total < 1) return null;
   return (
@@ -81,15 +105,11 @@ export function BandeauAlerte({ alertes, total }: { alertes: AlerteVulnerabilite
         <path d="m12 3 10 18H2Zm0 5v6m0 3v1" />
       </svg>
       <p>
-        <strong>
-          {total > 1
-            ? `${total} failles exploitées sont présentes chez nous (alertes critiques en cours).`
-            : 'Une faille exploitée est présente chez nous (alerte critique en cours).'}
-        </strong>{' '}
+        <strong>{texteBandeauAlerte(total, exploiteesPresentes)}</strong> {total > 1 ? 'Plus récente : ' : ''}
         {a.titre}
-        {a.cve ? ` (${a.cve})` : ''}
+        {a.cve ? ` (${a.cve})` : ''}, motif : {motifAlerteCritique(a)}
         {a.machines.lisibles || a.machines.horsLecture
-          ? ` : ${a.machines.lisibles} machine${a.machines.lisibles > 1 ? 's' : ''} que vous pouvez lire${a.machines.horsLecture ? ', et d’autres hors de vos droits' : ''}.`
+          ? ` ; ${a.machines.lisibles} machine${a.machines.lisibles > 1 ? 's' : ''} que vous pouvez lire${a.machines.horsLecture ? ', et d’autres hors de vos droits' : ''}.`
           : '.'}
       </p>
       <Anchor component={Link} to={lienFicheAlerte(a.id)} className="pc-bandeau__lien">
@@ -146,13 +166,17 @@ function libelleLu(n: { lisibles: number; horsLecture: boolean }, feminin: boole
 }
 
 export function Tuiles({ tuiles }: { tuiles: VueEnsembleDto['tuiles'] }) {
+  // Style « Verre » (constat F19) : nombres sans zéro de tête, sans index de tuile.
+  const verre = useStyleVerre();
+  const nombre = verre ? String : deuxChiffres;
+  const rang = (n: number) => (verre ? null : n);
   return (
     <nav className="pc-tuiles" aria-label="Chiffres clés : listes filtrées">
       <Link
         to={LIENS_TUILES.exploitees}
         className={`pc-tuile pc-teinte--rouge${tuiles.exploiteesPresentes > 0 ? ' vu-case--active' : ''}`}
       >
-        <TeteCase icone="exploitees" rang={1} />
+        <TeteCase icone="exploitees" rang={rang(1)} />
         <span className="pc-etiquette">
           Exploitées et présentes
           {tuiles.exploiteesPresentes > 0 && (
@@ -162,25 +186,25 @@ export function Tuiles({ tuiles }: { tuiles: VueEnsembleDto['tuiles'] }) {
             </small>
           )}
         </span>
-        <b>{deuxChiffres(tuiles.exploiteesPresentes)}</b>
+        <b>{nombre(tuiles.exploiteesPresentes)}</b>
         {tuiles.exploiteesPresentes > 0 && <Ondes />}
       </Link>
       <div
         className={`pc-tuile pc-tuile--double pc-teinte--orange${tuiles.aTraiter.p1 + tuiles.aTraiter.p2 > 0 ? ' vu-case--active' : ''}`}
       >
-        <TeteCase icone="aTraiter" rang={2} />
+        <TeteCase icone="aTraiter" rang={rang(2)} />
         <span className="pc-etiquette">À traiter (P1 et P2)</span>
         <span className="pc-tuile__liens">
           <Link to={LIENS_TUILES.p1} aria-label={`P1 : ${tuiles.aTraiter.p1}`}>
-            P1 <b>{deuxChiffres(tuiles.aTraiter.p1)}</b>
+            P1 <b>{nombre(tuiles.aTraiter.p1)}</b>
           </Link>
           <Link to={LIENS_TUILES.p2} aria-label={`P2 : ${tuiles.aTraiter.p2}`}>
-            P2 <b>{deuxChiffres(tuiles.aTraiter.p2)}</b>
+            P2 <b>{nombre(tuiles.aTraiter.p2)}</b>
           </Link>
         </span>
       </div>
       <Link to={LIENS_TUILES.aConfirmer} className="pc-tuile pc-teinte--violet">
-        <TeteCase icone="aConfirmer" rang={3} />
+        <TeteCase icone="aConfirmer" rang={rang(3)} />
         <span className="pc-etiquette">
           Produits à confirmer
           <small>
@@ -188,22 +212,22 @@ export function Tuiles({ tuiles }: { tuiles: VueEnsembleDto['tuiles'] }) {
             produit{tuiles.aConfirmer.produits > 1 ? 's' : ''}
           </small>
         </span>
-        <b>{deuxChiffres(tuiles.aConfirmer.failles)}</b>
+        <b>{nombre(tuiles.aConfirmer.failles)}</b>
       </Link>
       <Link
         to={LIENS_TUILES.depassement}
         className={`pc-tuile pc-teinte--rouge${tuiles.enDepassement > 0 ? ' vu-case--active' : ''}`}
       >
-        <TeteCase icone="depassement" rang={4} />
+        <TeteCase icone="depassement" rang={rang(4)} />
         <span className="pc-etiquette">
           En dépassement
           <small>délai de correction dépassé</small>
         </span>
-        <b>{deuxChiffres(tuiles.enDepassement)}</b>
+        <b>{nombre(tuiles.enDepassement)}</b>
         {tuiles.enDepassement > 0 && <Ondes />}
       </Link>
       <Link to={LIENS_TUILES.finSupport} className="pc-tuile pc-teinte--orange">
-        <TeteCase icone="finSupport" rang={5} />
+        <TeteCase icone="finSupport" rang={rang(5)} />
         <span className="pc-etiquette">
           Fin de support
           <small>
@@ -211,12 +235,12 @@ export function Tuiles({ tuiles }: { tuiles: VueEnsembleDto['tuiles'] }) {
             {libelleLu(tuiles.finDeSupport.services, false)}
           </small>
         </span>
-        <b>{deuxChiffres(tuiles.finDeSupport.constats)}</b>
+        <b>{nombre(tuiles.finDeSupport.constats)}</b>
       </Link>
       <Link to={LIENS_TUILES.corrigees} className="pc-tuile pc-teinte--vert">
-        <TeteCase icone="corrigees" rang={6} />
+        <TeteCase icone="corrigees" rang={rang(6)} />
         <span className="pc-etiquette">Corrigées ce mois</span>
-        <b>{deuxChiffres(tuiles.corrigeesCeMois)}</b>
+        <b>{nombre(tuiles.corrigeesCeMois)}</b>
       </Link>
     </nav>
   );
@@ -260,13 +284,14 @@ export function VariationSeptJours({ variation }: { variation: VueEnsembleDto['v
 
 export function Secteurs({ vue }: { vue: VueEnsembleDto }) {
   const id = useId();
+  const nombre = useStyleVerre() ? String : deuxChiffres;
   const lignes = totauxSecteurs(vue.cases, SECTEURS_RADAR);
   const max = Math.max(1, ...lignes.map((l) => l.total));
   return (
     <section className="pc-panneau" aria-labelledby={id}>
       <h2 className="pc-etiquette pc-panneau__titre" id={id}>
         <span>Failles par secteur</span>
-        <span className="pc-mono">{deuxChiffres(vue.total)}</span>
+        <span className="pc-mono">{nombre(vue.total)}</span>
       </h2>
       <ul className="pc-secteurs">
         {lignes.map((l) => (
@@ -276,7 +301,7 @@ export function Secteurs({ vue }: { vue: VueEnsembleDto }) {
               <rect x={0} y={0} width={100} height={4} className="pc-secteurs__fond" />
               <rect x={0} y={0} width={(l.total / max) * 100} height={4} className="pc-secteurs__plein" />
             </svg>
-            <b className="pc-mono">{deuxChiffres(l.total)}</b>
+            <b className="pc-mono">{nombre(l.total)}</b>
           </li>
         ))}
       </ul>
@@ -346,11 +371,16 @@ export function RadarTactique({
     else noeuds.current.delete(cle);
   };
   const etiquettes = new Map(scene.etiquettes.map((e) => [e.cle, e]));
+  // Style « Verre » (constats F18 à F20, F44) : « Situation », sans balayage, secteurs vides sans nom, polices et zones
+  // cliquables du réglage lisible (scene.reglage).
+  const verre = useStyleVerre();
+  const police = scene.reglage.police;
   return (
     <div className="pc-ecran">
       <p className="pc-ecran__tete">
         <span>
-          <b>Situation tactique</b> · {total} faille{total > 1 ? 's' : ''} suivie{total > 1 ? 's' : ''}
+          <b>{verre ? 'Situation' : 'Situation tactique'}</b> · {total} faille{total > 1 ? 's' : ''} suivie
+          {total > 1 ? 's' : ''}
         </span>
         <span>
           {scene.points.length} affichée{scene.points.length > 1 ? 's' : ''} une à une
@@ -387,27 +417,44 @@ export function RadarTactique({
             {scene.secteurs.map((s) => (
               <path key={s.secteur} d={`M0 0L${s.bord.x} ${s.bord.y}`} className="pc-r-rayon" />
             ))}
-            <g className="pc-balayage">
-              <circle r={RAYON} className="pc-r-invisible" />
-              <path
-                d={`M0 0L0 ${-RAYON}A${RAYON} ${RAYON} 0 0 1 ${(RAYON * Math.sin(0.6)).toFixed(1)} ${(-RAYON * Math.cos(0.6)).toFixed(1)}Z`}
-                className="pc-balayage__secteur"
-              />
-              <path
-                d={`M0 0L${(RAYON * Math.sin(0.6)).toFixed(1)} ${(-RAYON * Math.cos(0.6)).toFixed(1)}`}
-                className="pc-balayage__trait"
-              />
-            </g>
+            {!verre && (
+              <g className="pc-balayage">
+                <circle r={RAYON} className="pc-r-invisible" />
+                <path
+                  d={`M0 0L0 ${-RAYON}A${RAYON} ${RAYON} 0 0 1 ${(RAYON * Math.sin(0.6)).toFixed(1)} ${(-RAYON * Math.cos(0.6)).toFixed(1)}Z`}
+                  className="pc-balayage__secteur"
+                />
+                <path
+                  d={`M0 0L${(RAYON * Math.sin(0.6)).toFixed(1)} ${(-RAYON * Math.cos(0.6)).toFixed(1)}`}
+                  className="pc-balayage__trait"
+                />
+              </g>
+            )}
             {NIVEAUX_PRIORITE.map((n) => (
-              <text key={n} x={4} y={-ANNEAUX[n][1] + 11} fontSize={9} className="pc-r-anneau-nom">
+              <text
+                key={n}
+                x={4}
+                y={-ANNEAUX[n][1] + police.anneau + 2}
+                fontSize={police.anneau}
+                className="pc-r-anneau-nom"
+              >
                 {n}
               </text>
             ))}
-            {scene.secteurs.map((s) => (
-              <text key={s.secteur} x={s.x} y={s.y} textAnchor={s.ancre} fontSize={11} className="pc-r-secteur">
-                {s.libelle} · {s.total}
-              </text>
-            ))}
+            {scene.secteurs
+              .filter((s) => !verre || s.total > 0)
+              .map((s) => (
+                <text
+                  key={s.secteur}
+                  x={s.x}
+                  y={s.y}
+                  textAnchor={s.ancre}
+                  fontSize={police.secteur}
+                  className="pc-r-secteur"
+                >
+                  {s.libelle} · {s.total}
+                </text>
+              ))}
           </g>
           {scene.points.map((p) => (
             <g
@@ -424,13 +471,15 @@ export function RadarTactique({
               <title>{p.nom}</title>
               {p.exploitee && <circle cx={p.x} cy={p.y} r={p.r + 3} className="pc-halo" />}
               <circle cx={p.x} cy={p.y} r={p.r} className={p.aConfirmer ? 'pc-noyau pc-noyau--vide' : 'pc-noyau'} />
-              <circle cx={p.x} cy={p.y} r={Math.max(p.r + 2, 7)} className="pc-zone" />
+              <circle cx={p.x} cy={p.y} r={Math.max(p.r + 2, 7, scene.reglage.zone)} className="pc-zone" />
             </g>
           ))}
           {scene.groupes.map((g) => {
             const cle = `groupe:${g.cle}`;
             const texte = `+${g.nombre}`;
-            const l = Math.max(17, texte.length * 5.4 + 6);
+            // Pastille : hauteur de la zone cliquable du réglage (24 px au moins en style « Verre »).
+            const h = Math.max(15, scene.reglage.zone * 2);
+            const l = Math.max(h + 2, texte.length * police.groupe * 0.6 + 6);
             return (
               <g
                 key={cle}
@@ -444,8 +493,14 @@ export function RadarTactique({
                 onFocus={() => setActif(cle)}
               >
                 <title>{g.nom}</title>
-                <rect x={g.x - l / 2} y={g.y - 7.5} width={l} height={15} rx={7.5} className="pc-groupe__fond" />
-                <text x={g.x} y={g.y + 3.3} textAnchor="middle" fontSize={9} className="pc-groupe__texte">
+                <rect x={g.x - l / 2} y={g.y - h / 2} width={l} height={h} rx={h / 2} className="pc-groupe__fond" />
+                <text
+                  x={g.x}
+                  y={g.y + (scene.reglage.zone ? police.groupe * 0.37 : 3.3)}
+                  textAnchor="middle"
+                  fontSize={police.groupe}
+                  className="pc-groupe__texte"
+                >
                   {texte}
                 </text>
               </g>
@@ -459,18 +514,26 @@ export function RadarTactique({
                 return (
                   <g key={e.cle} className={`pc-etiquette-point pc-p--${p.niveau}`}>
                     <path d={e.trait} className="pc-etiquette-point__trait" />
-                    <text x={e.x} y={e.y} textAnchor={e.ancre} fontSize={11} className="pc-etiquette-point__titre">
-                      {e.titre}
-                    </text>
                     <text
                       x={e.x}
-                      y={e.y + 11.5}
+                      y={e.y}
                       textAnchor={e.ancre}
-                      fontSize={9.5}
-                      className="pc-etiquette-point__detail"
+                      fontSize={police.titre}
+                      className="pc-etiquette-point__titre"
                     >
-                      {e.detail}
+                      {e.titre}
                     </text>
+                    {e.detail && (
+                      <text
+                        x={e.x}
+                        y={e.y + police.titre + 0.5}
+                        textAnchor={e.ancre}
+                        fontSize={police.detail}
+                        className="pc-etiquette-point__detail"
+                      >
+                        {e.detail}
+                      </text>
+                    )}
                   </g>
                 );
               })}
@@ -518,13 +581,77 @@ export function RadarTactique({
   );
 }
 
+/** Style « Verre » (constat F18) : liste classée par priorité, à la place d'un radar dont un seul secteur porte plus de
+    80 % des failles. Mêmes failles et mêmes fiches que les points du radar ; les autres sont dans « Cibles par priorité ». */
+export function ListePriorites({
+  vue,
+  secteur,
+  dansLeSecteur,
+  onPoint,
+  onTableau,
+}: {
+  vue: Pick<VueEnsembleDto, 'cibles' | 'parPriorite' | 'total'>;
+  secteur: SecteurRadar;
+  dansLeSecteur: number;
+  onPoint: (c: CibleVueDto) => void;
+  onTableau: () => void;
+}) {
+  const id = useId();
+  const total = vue.total;
+  return (
+    <section className="pc-ecran pc-liste-prio" aria-labelledby={id}>
+      <p className="pc-ecran__tete" id={id}>
+        <span>
+          <b>Situation</b> · {total} faille{total > 1 ? 's' : ''} suivie{total > 1 ? 's' : ''}, par priorité
+        </span>
+      </p>
+      <p className="pc-liste-prio__raison">
+        Liste à la place du radar : {dansLeSecteur} faille{dansLeSecteur > 1 ? 's' : ''} sur {total} dans le secteur «{' '}
+        {SECTEUR_RADAR_LIBELLES[secteur]} ».
+      </p>
+      <ol className="pc-liste-prio__niveaux">
+        {NIVEAUX_PRIORITE.filter((n) => vue.parPriorite[n] > 0).map((n) => {
+          const failles = vue.cibles.filter((c) => c.priorite.niveau === n).slice(0, LISTE_PAR_PRIORITE);
+          const reste = vue.parPriorite[n] - failles.length;
+          return (
+            <li key={n} className={`pc-liste-prio__niveau pc-p--${n}`}>
+              <p className="pc-liste-prio__titre">
+                <span className="pc-prio">{n}</span>
+                {vue.parPriorite[n]} faille{vue.parPriorite[n] > 1 ? 's' : ''}
+              </p>
+              <ul>
+                {failles.map((c) => (
+                  <li key={c.cle}>
+                    <Anchor component="button" type="button" onClick={() => onPoint(c)} className="pc-liste-prio__nom">
+                      {c.titre}
+                    </Anchor>
+                    <span className="pc-liste-prio__detail">
+                      {[c.cve ?? 'Sans CVE', libelleTouches(c), libelleEpss(c.epss)].join(' · ')}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              {reste > 0 && (
+                <Anchor component="button" type="button" onClick={onTableau} className="pc-liste-prio__reste">
+                  {reste} autre{reste > 1 ? 's' : ''} en {n} : tableau « Cibles par priorité »
+                </Anchor>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}
+
 /** Radar sans aucune faille suivie : aucun point n'est inventé. */
 export function RadarVide() {
+  const verre = useStyleVerre();
   return (
     <div className="pc-ecran">
       <p className="pc-ecran__tete">
         <span>
-          <b>Situation tactique</b> · aucune faille suivie
+          <b>{verre ? 'Situation' : 'Situation tactique'}</b> · aucune faille suivie
         </span>
       </p>
       <p className="pc-vide" role="status">
@@ -702,6 +829,8 @@ export function Capteurs({
   peutConfigurer?: boolean;
 }) {
   const id = useId();
+  // Style « Verre » (constat F19) : pas d'index décoratif « 01 », « 02 » devant chaque capteur.
+  const index = !useStyleVerre();
   const sources: EtatSourceVeilleDto[] = veille?.sources ?? [];
   const connecteurs = [
     ...(tenable ?? []).map((c) => ({ c, type: 'Tenable Security Center', imp: false })),
@@ -721,7 +850,7 @@ export function Capteurs({
             const e = etatSource(s, !!veille?.flux.ouvert);
             return (
               <li key={s.source} className={`pc-capteur pc-capteur--${e.etat}`}>
-                <span className="pc-capteur__num pc-mono">{deuxChiffres(i + 1)}</span>
+                {index && <span className="pc-capteur__num pc-mono">{deuxChiffres(i + 1)}</span>}
                 <strong>{s.libelle}</strong>
                 <span className="pc-capteur__pied">
                   <StatusChip etat={e.etat}>{e.libelle}</StatusChip>
@@ -744,7 +873,7 @@ export function Capteurs({
             const erreur = erreurSynchronisation(c);
             return (
               <li key={c.integrationId} className={`pc-capteur pc-capteur--${e.etat}`}>
-                <span className="pc-capteur__num pc-mono">{deuxChiffres(i + 1)}</span>
+                {index && <span className="pc-capteur__num pc-mono">{deuxChiffres(i + 1)}</span>}
                 <strong>{c.nom}</strong>
                 <small>{type}</small>
                 {erreur && <small>Erreur : {erreur}</small>}
@@ -828,7 +957,14 @@ export function VueEnsemblePage() {
     queryFn: () => get<FicheDeclareeDto>(`/api/vulnerabilites/declarees/${(ouverte as { id: string }).id}`),
     enabled: lire && ouverte?.nature === 'declaree',
   });
-  const scene = useMemo(() => (vue.data ? disposerRadar(vue.data.cibles, vue.data.cases) : null), [vue.data]);
+  const verre = useStyleVerre();
+  const scene = useMemo(
+    () =>
+      vue.data
+        ? disposerRadar(vue.data.cibles, vue.data.cases, ETIQUETTES_MAX, verre ? REGLAGE_RADAR_LISIBLE : undefined)
+        : null,
+    [vue.data, verre],
+  );
   const responsables = useMemo(
     () =>
       new Map(
@@ -858,6 +994,8 @@ export function VueEnsemblePage() {
     tableau.current?.focus();
   };
   const v = vue.data;
+  // Style « Verre » (constat F18) : liste par priorité quand un seul secteur porte plus de 80 % des failles.
+  const radar = v && verre ? modeRadar(v.cases, v.total) : { mode: 'radar' as const, secteur: null, dansLeSecteur: 0 };
   const filtrees = v ? filtrerCibles(v.cibles, filtre, caseChoisie) : [];
   const pages = Math.max(1, Math.ceil(filtrees.length / CIBLES_PAR_PAGE));
   const affichees = filtrees.slice((page - 1) * CIBLES_PAR_PAGE, page * CIBLES_PAR_PAGE);
@@ -882,7 +1020,13 @@ export function VueEnsemblePage() {
               Calculée le <span className="horodatage">{fmtDate(v.calculeLe)}</span>
             </span>
           </p>
-          {alertes.data && <BandeauAlerte alertes={alertes.data.elements} total={alertes.data.total} />}
+          {alertes.data && (
+            <BandeauAlerte
+              alertes={alertes.data.elements}
+              total={alertes.data.total}
+              exploiteesPresentes={v.tuiles.exploiteesPresentes}
+            />
+          )}
           <div className="poste__grille">
             <div className="poste__colonne">
               <NiveauAlerteBloc niveau={v.niveau} />
@@ -893,6 +1037,20 @@ export function VueEnsemblePage() {
             <div className="poste__colonne">
               {v.total === 0 ? (
                 <RadarVide />
+              ) : radar.mode === 'liste' && radar.secteur ? (
+                <ListePriorites
+                  vue={v}
+                  secteur={radar.secteur}
+                  dansLeSecteur={radar.dansLeSecteur}
+                  onPoint={ouvrir}
+                  onTableau={() => {
+                    setCaseChoisie(null);
+                    setFiltre('toutes');
+                    setPage(1);
+                    tableau.current?.scrollIntoView({ block: 'start' });
+                    tableau.current?.focus();
+                  }}
+                />
               ) : (
                 <RadarTactique scene={scene} total={v.total} onPoint={ouvrir} onGroupe={choisirCase} />
               )}
@@ -975,8 +1133,10 @@ export function VueEnsemblePage() {
             peutConfigurer={peutConfigurerIntegration(can)}
           />
           <p className="poste__note">
-            Chaque point du radar est une faille suivie, placée par la plateforme ; seul le balayage est décoratif. La
-            plateforme décide des alertes ; une personne décide du traitement.
+            {verre
+              ? 'Chaque point du radar est une faille suivie, placée par la plateforme. '
+              : 'Chaque point du radar est une faille suivie, placée par la plateforme ; seul le balayage est décoratif. '}
+            La plateforme décide des alertes ; une personne décide du traitement.
           </p>
         </div>
       )}

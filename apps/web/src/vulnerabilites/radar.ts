@@ -45,6 +45,37 @@ export const VUE = { x: -400, y: -285, l: 800, h: 570 } as const;
 /** Tailles de police des étiquettes (unités de la viewBox) et largeur moyenne d'un caractère. */
 export const POLICE = { titre: 11, detail: 9.5, secteur: 11, rapport: 0.58 } as const;
 
+/** Réglage de la scène : polices (unités de la viewBox), écart entre deux emplacements et rayon de la zone cliquable d'un
+    point. Le réglage standard est celui d'origine ; le réglage « lisible » (style « Verre », critique du 05/12/2026,
+    constats F20 et F44) garde 13 px au moins à l'écran et des cibles de 24 px au moins, le radar étant rendu à 0,92 fois
+    sa viewBox à 1440 px et à 1,05 fois à 1920 px : polices de 14,5 à 15 unités, zones de 27 unités de diamètre, séparées
+    d'au moins leur diamètre (moins de points individuels par case, plus de pastilles). Les étiquettes des points y
+    commencent plus près du cercle et ne portent que leur titre : à 13 px, le détail (machines lisibles, EPSS) ne tient
+    plus dans la scène ; il reste dans le nom du point, sa fiche et le tableau « Cibles par priorité ». */
+export interface ReglageRadar {
+  police: { titre: number; detail: number; secteur: number; anneau: number; groupe: number; rapport: number };
+  espace: number;
+  zone: number;
+  /** Abscisse du début des étiquettes (de part et d'autre du cercle). */
+  marge: number;
+  /** Étiquettes avec leur ligne de détail. */
+  detail: boolean;
+}
+export const REGLAGE_RADAR: ReglageRadar = {
+  police: { ...POLICE, anneau: 9, groupe: 9 },
+  espace: ESPACE,
+  zone: 0,
+  marge: MARGE_ETIQUETTES,
+  detail: true,
+};
+export const REGLAGE_RADAR_LISIBLE: ReglageRadar = {
+  police: { titre: 14.5, detail: 14.5, secteur: 15, anneau: 14.5, groupe: 14.5, rapport: 0.58 },
+  espace: 27,
+  zone: 13.5,
+  marge: RAYON + 10,
+  detail: false,
+};
+
 const ANGLE = (2 * Math.PI) / SECTEURS_RADAR.length;
 export const angleSecteur = (s: SecteurRadar) => SECTEURS_RADAR.indexOf(s) * ANGLE;
 /** Point du plan à l'angle `a` (0 en haut, sens des aiguilles d'une montre) et au rayon `r`. */
@@ -53,17 +84,24 @@ const arrondi = (v: number) => Math.round(v * 10) / 10;
 
 /** Emplacements d'une case, du centre vers le bord puis dans le sens des aiguilles d'une montre ; `rang` : numéro du
     sous-anneau (0 : le plus proche du centre). */
-export function emplacements(secteur: SecteurRadar, niveau: NiveauPriorite): { x: number; y: number; rang: number }[] {
+export function emplacements(
+  secteur: SecteurRadar,
+  niveau: NiveauPriorite,
+  espace = ESPACE,
+): { x: number; y: number; rang: number }[] {
   const [r0, r1] = ANNEAUX[niveau];
   const a0 = angleSecteur(secteur);
+  // Marge au bord : celle d'origine, ou la moitié de l'écart quand il est plus grand (zones cliquables jamais superposées
+  // d'une case à l'autre).
+  const marge = Math.max(MARGE, espace / 2);
   const out: { x: number; y: number; rang: number }[] = [];
   let rang = 0;
-  for (let r = Math.max(r0 + MARGE, 22); r <= r1 - MARGE; r += ESPACE, rang++) {
-    const utile = ANGLE * r - 2 * MARGE;
-    const n = Math.max(1, Math.floor(utile / ESPACE) + 1);
+  for (let r = Math.max(r0 + marge, 22); r <= r1 - marge; r += espace, rang++) {
+    const utile = ANGLE * r - 2 * marge;
+    const n = Math.max(1, Math.floor(utile / espace) + 1);
     const pas = n > 1 ? utile / (n - 1) : 0;
     for (let j = 0; j < n; j++) {
-      const a = n > 1 ? a0 + (MARGE + j * pas) / r : a0 + ANGLE / 2;
+      const a = n > 1 ? a0 + (marge + j * pas) / r : a0 + ANGLE / 2;
       const p = polaire(a, r);
       out.push({ x: arrondi(p.x), y: arrondi(p.y), rang });
     }
@@ -183,6 +221,8 @@ export interface SceneRadar {
   secteurs: SecteurScene[];
   /** Ordre de parcours au clavier : points et pastilles, du plus prioritaire au moins prioritaire. */
   ordre: string[];
+  /** Réglage utilisé (polices, zone cliquable). */
+  reglage: ReglageRadar;
 }
 
 const tronque = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
@@ -202,7 +242,9 @@ export function disposerRadar(
   cibles: readonly CibleVueDto[],
   cases: readonly CaseRadarDto[],
   etiquettesMax = ETIQUETTES_MAX,
+  reglage: ReglageRadar = REGLAGE_RADAR,
 ): SceneRadar {
+  const police = reglage.police;
   const triees = [...cibles].sort(comparerCibles);
   const parCase = new Map<string, CibleVueDto[]>();
   for (const c of triees) {
@@ -220,7 +262,7 @@ export function disposerRadar(
       const liste = parCase.get(k) ?? [];
       const total = Math.max(totalCase.get(k) ?? 0, liste.length);
       if (!total) continue;
-      const places = emplacements(secteur, niveau);
+      const places = emplacements(secteur, niveau, reglage.espace);
       const deborde = total > places.length;
       const debord = deborde ? placesDebordement(places) : null;
       const libres = debord ? debord.libres.map((i) => places[i]!) : places;
@@ -258,13 +300,13 @@ export function disposerRadar(
     }
   const secteurs: SecteurScene[] = SECTEURS_RADAR.map((s) => {
     const milieu = angleSecteur(s) + ANGLE / 2;
-    const p = polaire(milieu, RAYON + 18);
+    const p = polaire(milieu, RAYON + 18 + (police.secteur - POLICE.secteur));
     const sin = Math.sin(milieu);
     return {
       secteur: s,
       libelle: SECTEUR_RADAR_LIBELLES[s],
       x: arrondi(p.x),
-      y: arrondi(p.y + (Math.cos(milieu) < -0.5 ? 10 : 0)),
+      y: arrondi(p.y + (Math.cos(milieu) < -0.5 ? police.secteur - 1 : 0)),
       ancre: Math.abs(sin) < 0.35 ? 'middle' : sin > 0 ? 'start' : 'end',
       bord: (() => {
         const b = polaire(angleSecteur(s), RAYON);
@@ -278,21 +320,23 @@ export function disposerRadar(
   const etiquettes: EtiquetteRadar[] = [];
   // Noms des secteurs : obstacles pour les étiquettes (largeur estimée comme celle des étiquettes).
   const obstacles = secteurs.map((x) => {
-    const l = `${x.libelle} · ${x.total}`.length * POLICE.secteur * POLICE.rapport * 1.4;
+    const l = `${x.libelle} · ${x.total}`.length * police.secteur * police.rapport * 1.4;
     const gauche = x.ancre === 'start' ? x.x : x.ancre === 'end' ? x.x - l : x.x - l / 2;
-    return { x: gauche - 4, y: x.y - POLICE.secteur - 3, l: l + 8, h: POLICE.secteur + 9 };
+    return { x: gauche - 4, y: x.y - police.secteur - 3, l: l + 8, h: police.secteur + 9 };
   });
   const parRang = [...points].sort((a, b) => comparerCibles(a.cible, b.cible));
-  const h = POLICE.titre + POLICE.detail + 7;
+  const h = reglage.detail ? police.titre + police.detail + 7 : police.titre + 7;
   for (const p of parRang) {
     if (etiquettes.length >= etiquettesMax) break;
-    const { titre, detail } = texteEtiquette(p.cible);
-    const l = Math.max(titre.length * POLICE.titre, detail.length * POLICE.detail) * POLICE.rapport;
+    const texte = texteEtiquette(p.cible);
+    const titre = texte.titre;
+    const detail = reglage.detail ? texte.detail : '';
+    const l = Math.max(titre.length * police.titre, detail.length * police.detail) * police.rapport;
     const droite = p.x >= 0;
-    const x = droite ? MARGE_ETIQUETTES : -MARGE_ETIQUETTES;
+    const x = droite ? reglage.marge : -reglage.marge;
     for (const dy of [0, -h, h, -2 * h, 2 * h, -3 * h, 3 * h, -4 * h, 4 * h]) {
-      const y = arrondi(Math.max(VUE.y + POLICE.titre + 2, Math.min(VUE.y + VUE.h - h, p.y + dy)));
-      const boite = { x: droite ? x : x - l, y: y - POLICE.titre, l, h };
+      const y = arrondi(Math.max(VUE.y + police.titre + 2, Math.min(VUE.y + VUE.h - h, p.y + dy)));
+      const boite = { x: droite ? x : x - l, y: y - police.titre, l, h };
       const dehors =
         boite.x < VUE.x || boite.x + boite.l > VUE.x + VUE.l || boite.y < VUE.y || boite.y + h > VUE.y + VUE.h;
       if (dehors || etiquettes.some((e) => recouvre(e.boite, boite)) || obstacles.some((o) => recouvre(o, boite)))
@@ -318,5 +362,5 @@ export function disposerRadar(
       for (const p of parRang) if (p.niveau === niveau && p.cible.secteur === secteur) ordre.push(p.cle);
       for (const g of groupes) if (g.niveau === niveau && g.secteur === secteur) ordre.push(`groupe:${g.cle}`);
     }
-  return { points, groupes, etiquettes, secteurs, ordre };
+  return { points, groupes, etiquettes, secteurs, ordre, reglage };
 }

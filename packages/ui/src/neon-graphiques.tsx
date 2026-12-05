@@ -53,11 +53,15 @@ export function NeonAnneau({
   total,
   centre,
   detail,
+  detailHors = false,
 }: {
   titre: string;
   valeur: number;
   total: number;
   centre?: string;
+  /** Détail écrit sous le dessin, en texte de la page (style « Verre » : 13 px au moins, quelle que soit l'échelle du
+      dessin ; critique du 05/12/2026, constat F20) plutôt que dans le SVG. */
+  detailHors?: boolean;
   detail?: string;
 }) {
   const id = useId();
@@ -84,10 +88,17 @@ export function NeonAnneau({
         <text x="80" y="82" textAnchor="middle" className="neon-ring-centre">
           {centre ?? (t ? `${Math.round(fraction * 100)}%` : '—')}
         </text>
-        <text x="80" y="101" textAnchor="middle" className="neon-axe">
-          {detail}
-        </text>
+        {!detailHors && (
+          <text x="80" y="101" textAnchor="middle" className="neon-axe">
+            {detail}
+          </text>
+        )}
       </svg>
+      {detailHors && detail && (
+        <figcaption className="neon-hors" aria-hidden="true">
+          {detail}
+        </figcaption>
+      )}
       <Alternative>
         {titre} : {t ? `${v} sur ${t}` : 'aucune donnée'}
       </Alternative>
@@ -297,6 +308,7 @@ export function NeonCourbes({
   marques = false,
   entieres = false,
   etiquettes,
+  axesHors = false,
 }: {
   series: readonly SerieNeon[];
   debut: string;
@@ -309,6 +321,9 @@ export function NeonCourbes({
   entieres?: boolean;
   /** Libellé de chaque intervalle (bulle des marques). */
   etiquettes?: readonly string[];
+  /** Début, fin et échelle écrits sous le dessin, en texte de la page (style « Verre » : 13 px au moins, quelle que soit
+      l'échelle du dessin ; critique du 05/12/2026, constat F20), plutôt que dans le SVG. */
+  axesHors?: boolean;
 }) {
   const max = Math.max(1, ...series.flatMap((s) => s.valeurs.flatMap((v) => (v === null ? [] : [nombreNeon(v)]))));
   const axe = graduationsCourbes(max, entieres);
@@ -322,9 +337,11 @@ export function NeonCourbes({
           return (
             <g key={i}>
               <line x1="25" x2="345" y1={yy} y2={yy} className="neon-grille" />
-              <text x="21" y={yy + 4} textAnchor="end" className="neon-axe">
-                {v}
-              </text>
+              {!axesHors && (
+                <text x="21" y={yy + 4} textAnchor="end" className="neon-axe">
+                  {v}
+                </text>
+              )}
             </g>
           );
         })}
@@ -351,13 +368,24 @@ export function NeonCourbes({
             </g>
           );
         })}
-        <text x="25" y="170" className="neon-axe">
-          {debut}
-        </text>
-        <text x="345" y="170" textAnchor="end" className="neon-axe">
-          {fin}
-        </text>
+        {!axesHors && (
+          <>
+            <text x="25" y="170" className="neon-axe">
+              {debut}
+            </text>
+            <text x="345" y="170" textAnchor="end" className="neon-axe">
+              {fin}
+            </text>
+          </>
+        )}
       </svg>
+      {axesHors && (
+        <figcaption className="neon-hors neon-hors--axes" aria-hidden="true">
+          <span>{debut}</span>
+          <span>Échelle 0 à {axe.haut}</span>
+          <span>{fin}</span>
+        </figcaption>
+      )}
       <Alternative>
         {series
           .map((s) => `${s.libelle} : ${s.valeurs.map((v) => (v === null ? 'aucune mesure' : v)).join(', ')}`)

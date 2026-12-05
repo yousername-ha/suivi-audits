@@ -83,7 +83,7 @@ const ICONES = {
 export type IconeTuile = keyof typeof ICONES;
 
 /** En-tête décoratif d'une case : icône dans un carré bordé, numéro à deux chiffres. */
-export function TeteCase({ icone, rang }: { icone: IconeTuile; rang: number }) {
+export function TeteCase({ icone, rang }: { icone: IconeTuile; rang: number | null }) {
   return (
     <>
       <span className="vu-case__icone" aria-hidden="true">
@@ -91,9 +91,12 @@ export function TeteCase({ icone, rang }: { icone: IconeTuile; rang: number }) {
           <path d={ICONES[icone]} />
         </svg>
       </span>
-      <span className="vu-case__rang" aria-hidden="true">
-        {String(rang).padStart(2, '0')}
-      </span>
+      {/* Index décoratif (« 01 » à « 06 ») ; absent dans le style « Verre » (constat F19). */}
+      {rang !== null && (
+        <span className="vu-case__rang" aria-hidden="true">
+          {String(rang).padStart(2, '0')}
+        </span>
+      )}
     </>
   );
 }
