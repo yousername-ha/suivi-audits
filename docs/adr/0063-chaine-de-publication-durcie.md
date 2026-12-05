@@ -133,4 +133,8 @@ Troisième exception (décision du RSSI du 03/12/2026) : **GHSA-ghv9-86vm-4v8m**
 - Complément (décision du RSSI du 04/12/2026) : **GHSA-m6qr-m48x-3xhh**, injection d'arguments dans `cross-spawn` < 7.1.0
   (gravité élevée), sous Windows seulement, publié le 04/12/2026 : même paquet, même chemin (ESLint), même correctif. Il est
   ajouté à la même exception et retiré avec elle le 05/12/2026.
+- Complément (décision du RSSI du 05/12/2026) : **GHSA-w3gc-668g-rf8f**, troisième avis sur `cross-spawn` (>= 7.0.0 et
+  < 7.1.1, gravité élevée), même chemin (ESLint). Il n'est corrigé qu'en 7.1.1, publiée le 28/11/2026 à 23:09 UTC et admise
+  par `minimumReleaseAge` le 05/12/2026 après 23:10 UTC : il rejoint la même exception, retirée avec elle le 05/12/2026 au
+  soir par la montée en 7.1.1 ou plus.
 
