@@ -275,7 +275,7 @@ export async function etudeEbios(g: Grc, smsi: string, id: string, user: Session
 }
 
 /** Libellés des niveaux des échelles de vraisemblance et de gravité des scénarios épinglées par l'étude (vides sans liaison). */
-async function libellesEchellesScenario(g: Grc, configuration: unknown) {
+export async function libellesEchellesScenario(g: Grc, configuration: unknown) {
   const conf = StudyConfiguration.safeParse(configuration);
   const lire = async (ref: { item: string; version: number } | null | undefined) => {
     const noms = new Map<string, string>();
@@ -304,7 +304,7 @@ async function libellesEchellesScenario(g: Grc, configuration: unknown) {
 }
 
 /** Libellés des niveaux de gravité de l'échelle d'arrivée de la correspondance épinglée par l'étude (vide sans liaison). */
-async function libellesGravite(g: Grc, configuration: unknown) {
+export async function libellesGravite(g: Grc, configuration: unknown) {
   const noms = new Map<string, string>();
   const conf = StudyConfiguration.safeParse(configuration);
   if (!conf.success || !conf.data.severityMapping) return noms;

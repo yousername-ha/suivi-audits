@@ -1,0 +1,777 @@
+/* ========================================================================
+   STYLE « VERRE » : VUE « SCÉNARIOS » EBIOS RM DE LA CARTE DES RISQUES (ADR 0118, lot 3 ; dessin validé par le RSSI)
+   Composant apps/web/src/grc/ScenariosRisques.tsx, rendu seulement sous le style « Verre » (teintes Verre et Nuit
+   technique, modes clair et sombre). Mêmes règles que verre.css (test packages/ui/test/verre-scenarios-css.test.ts) :
+   chaque sélecteur commence par html[data-style='verre'] ; seules les règles @media et @container ; aucun flou ; aucune
+   couleur écrite en dur (jetons --verre-* et --nuit-*, mélanges color-mix de ces jetons) ; textes de 13 px au moins,
+   graisse 500 (texte courant) ou 600 (titres, noms forts), focus clavier visible.
+   - Bandeau : étude choisie, dates d'évaluation et de revue, aide, légende des formes des mesures.
+   - Tableau : une ligne par scénario, lue dans l'ordre EBIOS RM ; bande gauche de la couleur du niveau résiduel (attribut
+     SVG) ; noms sur deux lignes au plus ; barre des mesures, une case par mesure, groupées par état.
+   - Ligne ouverte : chemin d'attaque en huit colonnes reliées par un trait (pointillé orange quand aucune mesure en place
+     ne coupe l'étape), mesures sous leur étape, « Reste à faire » en deux colonnes.
+   - État d'une mesure : pleine (en place), hachurée (en cours), contour (prévue), contour pointillé rond (non renseigné),
+     toujours avec son mot. Couleurs forcées : formes en CanvasText.
+   - Place réduite (conteneur de moins de 64 rem) : lignes en cartes à étiquettes visibles, chemin en deux colonnes sans
+     trait.
+   Chargée après verre-pestel.css, avant la teinte Nuit et la typographie sobre (apps/web/src/main.tsx).
+   ======================================================================== */
+
+html[data-style='verre'] .ris-scen {
+  --scen-accent: var(--verre-sarcelle);
+  --scen-alerte: var(--verre-orange);
+  --scen-evenement: var(--verre-rouge);
+  --scen-trait: color-mix(in srgb, var(--verre-sarcelle) 50%, transparent);
+  --scen-ouverte: color-mix(in srgb, var(--verre-sarcelle) 6%, transparent);
+  --scen-colonnes: minmax(0, 1.05fr) minmax(0, 1fr) minmax(0, 0.95fr) minmax(0, 1.35fr) minmax(9.5rem, 0.9fr)
+    minmax(10rem, 1fr) minmax(8.5rem, 0.95fr) 1rem;
+  container: ris-scen / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+  color: var(--verre-texte);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+html[data-style='verre'][data-teinte='nuit'] .ris-scen {
+  --scen-accent: var(--nuit-menthe);
+  --scen-trait: color-mix(in srgb, var(--nuit-menthe) 50%, transparent);
+  --scen-ouverte: color-mix(in srgb, var(--nuit-menthe) 6%, transparent);
+}
+
+/* ---------------------------------------------------------------- Textes communs */
+html[data-style='verre'] .ris-scen :is(p, ul) {
+  margin: 0;
+}
+html[data-style='verre'] .ris-scen__sous {
+  color: var(--verre-secondaire);
+  font-size: var(--verre-texte-min);
+  font-weight: 500;
+  line-height: 1.3;
+}
+html[data-style='verre'] .ris-scen__vide {
+  color: var(--verre-discret);
+  font-size: var(--verre-texte-min);
+  font-weight: 500;
+  line-height: 1.3;
+}
+html[data-style='verre'] .ris-scen__note {
+  color: var(--verre-secondaire);
+  font-size: var(--verre-texte-min);
+  font-weight: 500;
+}
+html[data-style='verre'] .ris-scen__coupe {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+html[data-style='verre'] .ris-scen__coupe--fort {
+  color: var(--verre-texte-fort);
+  font-weight: 600;
+}
+html[data-style='verre'] .ris-scen__une-ligne {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html[data-style='verre'] .ris-scen__code {
+  flex: none;
+  color: var(--verre-secondaire);
+  font-size: var(--verre-texte-min);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+html[data-style='verre'][data-teinte='nuit'] .ris-scen__code {
+  font-family: var(--nuit-mono);
+}
+html[data-style='verre'] .ris-scen__alerte {
+  margin-top: 0.25rem;
+  color: var(--scen-alerte);
+  font-size: var(--verre-texte-min);
+  font-weight: 600;
+}
+html[data-style='verre'] .ris-scen__alerte-texte {
+  color: var(--scen-alerte);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* ---------------------------------------------------------------- Bandeau : étude, dates, aide, légende */
+html[data-style='verre'] .ris-scen__bandeau {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem 1.5rem;
+}
+html[data-style='verre'] .ris-scen__etude {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.875rem;
+  min-width: 0;
+}
+html[data-style='verre'] .ris-scen__etude-nom {
+  color: var(--verre-texte-fort);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+html[data-style='verre'] .ris-scen__choix {
+  display: flex;
+  align-items: center;
+  flex: 0 1 36rem;
+  gap: 0.5rem;
+  min-width: min(100%, 18rem);
+}
+html[data-style='verre'] .ris-scen__choix .mantine-Select-label {
+  margin: 0;
+  padding: 0;
+  color: var(--verre-secondaire);
+  font-size: var(--verre-texte-min);
+  font-weight: 600;
+}
+html[data-style='verre'] .ris-scen__choix .mantine-Select-wrapper {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+html[data-style='verre'] .ris-scen__dates {
+  color: var(--verre-secondaire);
+  font-size: var(--verre-texte-min);
+  font-weight: 500;
+}
+html[data-style='verre'] .ris-scen__aide {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 1px solid var(--verre-gelule-bord);
+  border-radius: 50%;
+  background: var(--verre-gelule-fond);
+  color: var(--verre-texte);
+  font: inherit;
+  font-size: var(--verre-texte-min);
+  font-weight: 600;
+  cursor: pointer;
+}
+html[data-style='verre'] .ris-scen__aide:focus-visible {
+  outline: 2px solid var(--verre-focus);
+  outline-offset: 2px;
+}
+html[data-style='verre'] .ris-scen__aide-texte {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+html[data-style='verre'] .ris-scen__aide-texte p {
+  margin: 0;
+}
+html[data-style='verre'] .ris-scen__legende {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 1rem;
+  margin-left: auto;
+  padding: 0;
+  list-style: none;
+  color: var(--verre-secondaire);
+  font-size: var(--verre-texte-min);
+  font-weight: 500;
+}
+html[data-style='verre'] .ris-scen__legende li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4375rem;
+}
+html[data-style='verre'] .ris-scen__legende-titre {
+  color: var(--verre-texte);
+  font-weight: 600;
+}
+
+/* ---------------------------------------------------------------- Formes d'état d'une mesure (forme ET mot) */
+html[data-style='verre'] .ris-scen__forme {
+  display: inline-block;
+  flex: none;
+  box-sizing: border-box;
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 0.09375rem solid var(--scen-accent);
+  border-radius: 0.1875rem;
+}
+html[data-style='verre'] .ris-scen__forme--en-place {
+  background: var(--scen-accent);
+}
+html[data-style='verre'] .ris-scen__forme--en-cours {
+  background: repeating-linear-gradient(135deg, var(--scen-accent) 0 0.125rem, transparent 0.125rem 0.28125rem);
+}
+html[data-style='verre'] .ris-scen__forme--prevue {
+  background: transparent;
+}
+html[data-style='verre'] .ris-scen__forme--inconnu {
+  border-style: dashed;
+  border-color: var(--verre-discret);
+  border-radius: 50%;
+  background: transparent;
+}
+
+/* ---------------------------------------------------------------- Tableau */
+html[data-style='verre'] .ris-scen__table {
+  overflow: hidden;
+  border: 1px solid var(--verre-bord);
+  border-radius: var(--verre-rayon);
+  background: var(--verre-surface), var(--verre-surface-opaque);
+  box-shadow: var(--verre-reflet), var(--verre-ombre-douce);
+}
+html[data-style='verre'] .ris-scen__entete {
+  display: grid;
+  grid-template-columns: var(--scen-colonnes);
+  column-gap: 0.75rem;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0.375rem 1rem 0.375rem 1.25rem;
+  border-bottom: 1px solid var(--verre-bord);
+  color: var(--verre-secondaire);
+  font-size: var(--verre-texte-min);
+  font-weight: 600;
+}
+html[data-style='verre'] .ris-scen__tri {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--verre-texte);
+}
+html[data-style='verre'] .ris-scen__tri-picto {
+  width: 0.875rem;
+  height: 0.875rem;
+  color: var(--scen-accent);
+}
+html[data-style='verre'] .ris-scen__lignes {
+  padding: 0;
+  list-style: none;
+}
+html[data-style='verre'] .ris-scen__ligne {
+  position: relative;
+}
+html[data-style='verre'] .ris-scen__ligne + .ris-scen__ligne {
+  border-top: 1px solid var(--verre-ligne-trait);
+}
+html[data-style='verre'] .ris-scen__ligne[data-ouverte] {
+  background: var(--scen-ouverte);
+}
+html[data-style='verre'] .ris-scen__bande {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  display: block;
+  width: 0.25rem;
+  height: 100%;
+}
+html[data-style='verre'] .ris-scen__bande-vide {
+  fill: var(--verre-bord-fort);
+}
+html[data-style='verre'] .ris-scen__resume {
+  display: grid;
+  grid-template-columns: var(--scen-colonnes);
+  column-gap: 0.75rem;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 3.5rem;
+  margin: 0;
+  padding: 0.5rem 1rem 0.5rem 1.25rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+html[data-style='verre'] .ris-scen__resume:hover {
+  background: var(--verre-ligne-survol);
+}
+html[data-style='verre'] .ris-scen__resume:focus-visible {
+  outline: 2px solid var(--verre-focus);
+  outline-offset: -2px;
+}
+html[data-style='verre'] .ris-scen__cellule {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+/* Étiquette de chaque cellule : lue par les lecteurs d'écran, visible seulement en place réduite. */
+html[data-style='verre'] .ris-scen__etiquette {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+html[data-style='verre'] .ris-scen__cote {
+  display: flex;
+  align-items: baseline;
+  gap: 0.375rem;
+  min-width: 0;
+  line-height: 1.35;
+}
+html[data-style='verre'] .ris-scen__niveau {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.5rem;
+  line-height: 1.35;
+}
+html[data-style='verre'] .ris-scen__niveau-base {
+  color: var(--verre-secondaire);
+  font-size: var(--verre-texte-min);
+}
+html[data-style='verre'] .ris-scen__niveau-valeur {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4375rem;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--verre-texte-fort);
+  font-weight: 600;
+  white-space: nowrap;
+}
+html[data-style='verre'] .ris-scen__pastille {
+  flex: none;
+  width: 0.625rem;
+  height: 0.625rem;
+}
+html[data-style='verre'] .ris-scen__compte {
+  white-space: nowrap;
+}
+html[data-style='verre'] .ris-scen__barre {
+  display: flex;
+  width: 100%;
+  max-width: 10rem;
+  height: 0.5rem;
+  margin-top: 0.375rem;
+}
+html[data-style='verre'] .ris-scen__barre-groupe {
+  display: contents;
+}
+html[data-style='verre'] .ris-scen__case {
+  flex: 1 1 0;
+  box-sizing: border-box;
+  min-width: 0.1875rem;
+  border-block: 1px solid var(--scen-accent);
+}
+html[data-style='verre'] .ris-scen__case.ris-scen__forme--inconnu {
+  border-color: var(--verre-discret);
+}
+html[data-style='verre'] .ris-scen__barre-groupe > .ris-scen__case:first-child {
+  border-left: 1px solid var(--scen-accent);
+  border-radius: 0.125rem 0 0 0.125rem;
+}
+html[data-style='verre'] .ris-scen__barre-groupe > .ris-scen__case:last-child {
+  border-right: 1px solid var(--scen-accent);
+  border-radius: 0 0.125rem 0.125rem 0;
+}
+html[data-style='verre'] .ris-scen__barre-groupe > .ris-scen__case:only-child {
+  border-radius: 0.125rem;
+}
+html[data-style='verre'] .ris-scen__barre-groupe--inconnu > .ris-scen__case:is(:first-child, :last-child) {
+  border-color: var(--verre-discret);
+}
+html[data-style='verre'] .ris-scen__barre-groupe + .ris-scen__barre-groupe > .ris-scen__case:first-child {
+  margin-left: 0.1875rem;
+}
+html[data-style='verre'] .ris-scen__chevron {
+  width: 1rem;
+  height: 1rem;
+  color: var(--verre-secondaire);
+}
+html[data-style='verre'] .ris-scen__resume[aria-expanded='true'] .ris-scen__chevron {
+  transform: rotate(180deg);
+}
+html[data-style='verre'] .ris-scen__pied {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  min-height: 3rem;
+  padding: 0.5rem 1rem 0.5rem 1.25rem;
+  border-top: 1px solid var(--verre-bord);
+  color: var(--verre-secondaire);
+  font-size: var(--verre-texte-min);
+}
+html[data-style='verre'] .ris-scen__aucun {
+  padding: 1rem 1.25rem;
+  color: var(--verre-secondaire);
+}
+
+/* ---------------------------------------------------------------- Ligne ouverte : chemin d'attaque */
+html[data-style='verre'] .ris-scen__detail {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 0.5rem 1rem 1rem 1.25rem;
+}
+html[data-style='verre'] .ris-scen__chemin {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 0.85fr) minmax(0, 1fr) minmax(0, 1.05fr) minmax(0, 0.9fr);
+  column-gap: 1rem;
+  row-gap: 0.625rem;
+}
+html[data-style='verre'] .ris-scen__groupe {
+  grid-row: 1;
+  color: var(--verre-texte);
+  font-size: var(--verre-texte-min);
+  font-weight: 600;
+}
+html[data-style='verre'] .ris-scen__groupe--prevention {
+  grid-column: 1 / span 4;
+}
+html[data-style='verre'] .ris-scen__groupe--visee {
+  grid-column: 5 / span 2;
+}
+html[data-style='verre'] .ris-scen__groupe--limite {
+  grid-column: 7 / span 2;
+}
+html[data-style='verre'] :is(.ris-scen__colonne, .ris-scen__libre) {
+  position: relative;
+  display: flex;
+  grid-row: 2;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+html[data-style='verre'] .ris-scen__libre {
+  grid-column: 1 / span 4;
+}
+/* Trait vers la colonne suivante, à hauteur des nœuds, au-dessus d'aucun texte. */
+html[data-style='verre'] :is(.ris-scen__colonne, .ris-scen__libre)::before {
+  position: absolute;
+  top: 0.6875rem;
+  right: -0.875rem;
+  left: 1.75rem;
+  border-top: 0.125rem solid var(--scen-trait);
+  content: '';
+}
+html[data-style='verre'] :is(.ris-scen__colonne, .ris-scen__libre)[data-trait='pointille']::before {
+  border-top-style: dashed;
+  border-top-color: var(--scen-alerte);
+}
+html[data-style='verre'] .ris-scen__colonne[data-trait='aucun']::before {
+  display: none;
+}
+html[data-style='verre'] .ris-scen__noeud {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-bottom: 0.375rem;
+  border: 0.09375rem solid var(--scen-accent);
+  border-radius: 50%;
+  background: var(--verre-surface-opaque);
+  color: var(--verre-texte);
+  font-size: var(--verre-texte-min);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+html[data-style='verre'][data-teinte='nuit'] .ris-scen__noeud {
+  font-family: var(--nuit-mono);
+}
+html[data-style='verre'] .ris-scen__noeud--alerte {
+  border-color: var(--scen-alerte);
+}
+html[data-style='verre'] .ris-scen__noeud--evenement {
+  border-color: var(--scen-evenement);
+  color: var(--scen-evenement);
+}
+html[data-style='verre'] .ris-scen__noeud--discret {
+  border-color: var(--verre-bord-fort);
+}
+html[data-style='verre'] .ris-scen__picto {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+html[data-style='verre'] .ris-scen__col-titre {
+  color: var(--verre-secondaire);
+  font-size: var(--verre-texte-min);
+  font-weight: 500;
+}
+html[data-style='verre'] .ris-scen__col-texte {
+  color: var(--verre-texte);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+html[data-style='verre'] .ris-scen__col-texte--fort {
+  color: var(--verre-texte-fort);
+  font-weight: 600;
+}
+html[data-style='verre'] .ris-scen__col-texte--long {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+html[data-style='verre'] :is(.ris-scen__liste, .ris-scen__mesures) {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+html[data-style='verre'] .ris-scen__mesures {
+  margin-top: 0.375rem;
+}
+html[data-style='verre'] .ris-scen__evenement {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+html[data-style='verre'] .ris-scen__mesure {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+html[data-style='verre'] .ris-scen__mesure .ris-scen__forme {
+  margin-top: 0.1875rem;
+}
+html[data-style='verre'] .ris-scen__mesure-texte {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+html[data-style='verre'] .ris-scen__mesure-nom {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  color: var(--verre-texte);
+  font-size: var(--verre-texte-min);
+  font-weight: 500;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+html[data-style='verre'] .ris-scen__mesure-etat {
+  color: var(--verre-secondaire);
+  font-size: var(--verre-texte-min);
+  font-weight: 500;
+  line-height: 1.3;
+}
+html[data-style='verre'] .ris-scen__libre-texte {
+  max-width: 44rem;
+  color: var(--verre-texte);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+html[data-style='verre'] .ris-scen__invite {
+  max-width: 44rem;
+  margin-top: 0.25rem;
+  color: var(--scen-alerte);
+  font-size: var(--verre-texte-min);
+  font-weight: 600;
+}
+html[data-style='verre'] .ris-scen__structurer {
+  align-self: flex-start;
+  margin-top: 0.375rem;
+}
+
+/* ---------------------------------------------------------------- Reste à faire et pied de la ligne ouverte */
+html[data-style='verre'] .ris-scen__reste {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr);
+  gap: 0.5rem 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--verre-ligne-trait);
+}
+html[data-style='verre'] .ris-scen__reste-titre {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+html[data-style='verre'] .ris-scen__reste-nom {
+  color: var(--verre-texte);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+html[data-style='verre'] .ris-scen__reste-liste {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.375rem 2.5rem;
+  padding: 0;
+  list-style: none;
+}
+html[data-style='verre'] .ris-scen__reste-ligne {
+  display: grid;
+  grid-template-columns: 1rem minmax(0, max-content) 1fr;
+  align-items: center;
+  gap: 0.125rem 0.5rem;
+  min-width: 0;
+}
+html[data-style='verre'] .ris-scen__reste-mesure {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Porteur et échéance sous le nom, en entier : la date ne doit jamais être coupée. */
+html[data-style='verre'] .ris-scen__reste-suivi {
+  grid-column: 2 / -1;
+  min-width: 0;
+  color: var(--verre-secondaire);
+  font-size: var(--verre-texte-min);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+html[data-style='verre'] .ris-scen__pied-detail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+/* ---------------------------------------------------------------- États vides */
+html[data-style='verre'] .ris-scen__etat-vide {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 2rem 1.5rem;
+  border: 1px dashed var(--verre-bord-fort);
+  border-radius: var(--verre-rayon);
+  text-align: center;
+}
+html[data-style='verre'] .ris-scen__etat-titre {
+  color: var(--verre-texte-fort);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+/* ---------------------------------------------------------------- Teinte Nuit technique : titres en Barlow */
+html[data-style='verre'][data-teinte='nuit'] :is(.ris-scen__etude-nom, .ris-scen__reste-nom, .ris-scen__etat-titre) {
+  font-family: var(--nuit-titres);
+}
+
+/* ---------------------------------------------------------------- Place réduite : lignes en cartes, chemin sans trait */
+@container ris-scen (max-width: 64rem) {
+  html[data-style='verre'] .ris-scen__entete {
+    display: none;
+  }
+  html[data-style='verre'] .ris-scen__resume {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 1rem;
+    row-gap: 0.625rem;
+    align-items: start;
+  }
+  html[data-style='verre'] .ris-scen__resume > .ris-scen__chevron {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  html[data-style='verre'] .ris-scen__etiquette {
+    position: static;
+    overflow: visible;
+    width: auto;
+    height: auto;
+    margin: 0;
+    clip-path: none;
+    color: var(--verre-secondaire);
+    font-size: var(--verre-texte-min);
+    font-weight: 600;
+    white-space: normal;
+  }
+  html[data-style='verre'] .ris-scen__chemin {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  html[data-style='verre'] :is(.ris-scen__groupe, .ris-scen__libre) {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+  html[data-style='verre'] .ris-scen__colonne {
+    grid-row: auto;
+  }
+  html[data-style='verre'] .ris-scen__groupe--prevention {
+    order: 0;
+  }
+  html[data-style='verre'] :is(.ris-scen__colonne--prevention, .ris-scen__libre) {
+    order: 1;
+  }
+  html[data-style='verre'] .ris-scen__groupe--visee {
+    order: 2;
+  }
+  html[data-style='verre'] .ris-scen__colonne--visee {
+    order: 3;
+  }
+  html[data-style='verre'] .ris-scen__groupe--limite {
+    order: 4;
+  }
+  html[data-style='verre'] .ris-scen__colonne--limite {
+    order: 5;
+  }
+  html[data-style='verre'] :is(.ris-scen__colonne, .ris-scen__libre)::before {
+    display: none;
+  }
+  html[data-style='verre'] .ris-scen__reste {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  html[data-style='verre'] .ris-scen__reste-liste {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------------------------------------------------------------- Replis : transparence réduite, contraste, impression */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  html[data-style='verre'] .ris-scen__table {
+    background: var(--verre-surface-opaque);
+  }
+  html[data-style='verre'] .ris-scen__ligne[data-ouverte] {
+    background: var(--verre-surface-opaque);
+  }
+}
+@media (prefers-contrast: more) {
+  html[data-style='verre'] .ris-scen {
+    --scen-trait: var(--verre-texte);
+  }
+  html[data-style='verre'] :is(.ris-scen__sous, .ris-scen__vide, .ris-scen__col-titre, .ris-scen__mesure-etat) {
+    color: var(--verre-texte);
+  }
+}
+@media (forced-colors: active) {
+  html[data-style='verre'] :is(.ris-scen__forme, .ris-scen__case) {
+    border-color: CanvasText;
+    forced-color-adjust: none;
+  }
+  html[data-style='verre'] .ris-scen__forme--en-place {
+    background: CanvasText;
+  }
+  html[data-style='verre'] .ris-scen__forme--en-cours {
+    background: repeating-linear-gradient(135deg, CanvasText 0 0.125rem, Canvas 0.125rem 0.28125rem);
+  }
+}
+@media print {
+  html[data-style='verre'] .ris-scen__table {
+    box-shadow: none;
+  }
+}

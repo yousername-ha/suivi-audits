@@ -45,6 +45,7 @@ export * from './suivi-plans.js';
 export * from './tableau-de-bord.js';
 export * from './liens.js';
 export * from './risques.js';
+export * from './scenarios-carte.js';
 export * from './config-grc.js';
 export * from './fournisseurs.js';
 export * from './raci-fournisseurs.js';

@@ -30,7 +30,8 @@ describe('style « Verre »', () => {
     const main = lire('../src/main.tsx');
     const feuilles = [...main.matchAll(/^import '(@suivi\/ui\/[^']+\.css)';/gm)].map((m) => m[1]);
     // Seuls ses compléments par famille (verre-*.css, mêmes règles) la suivent (famille Documents, puis rôles et
-    // responsabilités, puis SWOT par processus, 28/11/2026, puis PESTEL des enjeux externes, 29/11/2026), puis l'essai
+    // responsabilités, puis SWOT par processus, 28/11/2026, puis PESTEL des enjeux externes, 29/11/2026, puis vue
+    // « Scénarios » EBIOS RM de la carte des risques, 05/12/2026), puis l'essai
     // du style « Nuit technique » (02/12/2026), pour l'emporter sur les autres essais, puis la typographie sobre des deux
     // modes et le mode clair sobre (02/12/2026), en dernier pour alléger les graisses des deux habillages.
     const rang = feuilles.indexOf('@suivi/ui/verre.css');
@@ -39,6 +40,7 @@ describe('style « Verre »', () => {
       '@suivi/ui/verre-roles.css',
       '@suivi/ui/verre-swot.css',
       '@suivi/ui/verre-pestel.css',
+      '@suivi/ui/verre-scenarios.css',
       '@suivi/ui/verre-nuit.css',
       '@suivi/ui/verre-sobre.css',
       '@suivi/ui/verre-clair.css',

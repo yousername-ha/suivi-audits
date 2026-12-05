@@ -18,6 +18,7 @@ import { couvertureEtDda, etudeEbios, rattacherStandards, type BilanNormes } fro
 import { modulesAnnexes, type BilanAnnexes } from './demo-annexes.js';
 import { modulesComplements, type BilanComplements } from './demo-complements.js';
 import { modulesVulnerabilites, type BilanVulnerabilites } from './demo-vulnerabilites.js';
+import { etudeScenariosEbios, type BilanScenariosEbios } from './demo-scenarios-ebios.js';
 
 export const ORGANISATION_TEST = 'Établissement de santé fictif (démonstration)';
 type Json = Record<string, unknown>;
@@ -463,6 +464,8 @@ export interface BilanChargement {
   complements: BilanComplements | null;
   /** Module Vulnérabilités : instance Tenable fictive inactive et deux synchronisations fictives (aucun appel sortant). */
   vulnerabilites: BilanVulnerabilites | null;
+  /** Étude EBIOS RM de la vue « Scénarios » de la carte des risques (ADR 0118, lot 3). */
+  scenariosEbios: BilanScenariosEbios | null;
 }
 
 /** Charge le jeu de test par l'API publique, au nom d'un compte administrateur existant (session temporaire). */
@@ -542,6 +545,7 @@ export async function chargerJeuDeTest(
       annexes: null,
       complements: null,
       vulnerabilites: null,
+      scenariosEbios: null,
     };
     const commun = '00000000-0000-4000-8000-000000000001';
     // 1) État de l'outil de suivi : refusé s'il contient déjà des données de pilotage.
@@ -905,6 +909,8 @@ export async function chargerJeuDeTest(
       ...couv,
       ...ebios,
     };
+    // 7 bis) Vue « Scénarios » de la carte des risques : seconde étude, datée, au mode opératoire structuré (ADR 0118).
+    bilan.scenariosEbios = await etudeScenariosEbios(ctx, svc, u.id);
     // 8) Modules annexes : incidents, cellule de crise.
     bilan.annexes = await modulesAnnexes({ appel, exiger });
     // 9) Compléments : plans, organisation de l'audit, clausier, périmètres enfants, cartographie, RETEX, continuité…

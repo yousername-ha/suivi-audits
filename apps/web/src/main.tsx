@@ -44,6 +44,8 @@ import '@suivi/ui/verre-roles.css';
 import '@suivi/ui/verre-swot.css';
 // Complément « Verre » du PESTEL des enjeux externes (vue compacte à la hauteur de l'écran), 29/11/2026.
 import '@suivi/ui/verre-pestel.css';
+// Complément « Verre » de la vue « Scénarios » EBIOS RM de la carte des risques (ADR 0118, lot 3), 05/12/2026.
+import '@suivi/ui/verre-scenarios.css';
 // Essai du style « Nuit technique » (décision du RSSI du 02/12/2026) : chaque règle est limitée à
 // html[data-style='verre'][data-teinte='nuit'] (bouton de l'en-tête, teinte-verre.ts). Chargé en dernier.
 import '@suivi/ui/verre-nuit.css';

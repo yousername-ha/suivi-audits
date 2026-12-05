@@ -1,7 +1,8 @@
 /* Cartographie des risques. Dessin validé par le RSSI le 27/11/2026 : niveau affiché (brut ou résiduel) en bascule visible,
    représentation (matrice par méthode ou carte des liens) en pictogrammes ; en matrice, à côté de la grille, la
    répartition du brut au résiduel, les risques non placés et la légende de l'échelle de la méthode. Toute échelle vient
-   de la méthode publiée (décision 2) ; dans le style « Verre », la matrice est la représentation par défaut. */
+   de la méthode publiée (décision 2) ; dans le style « Verre », la matrice est la représentation par défaut. Troisième
+   représentation, en style « Verre » seulement : « Scénarios » EBIOS RM (ADR 0118, lot 3, ScenariosRisques.tsx). */
 import { Alert, Anchor, Button, Card, Group, Select, Stack, Text, TextInput } from '@mantine/core';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
@@ -18,6 +19,7 @@ import { MatriceRisques } from './MatriceRisques';
 import { useCan, useMe } from '../session';
 import { BarreRepartition, LegendeEchelle, Pastille } from './EchelleRisques';
 import { repartitionBrutResiduel, risquesNonPlaces } from './gestion-risques';
+import { IconeScenarios, ScenariosRisques } from './ScenariosRisques';
 export interface Projection {
   items: (GrcObject & {
     method: RiskMethod | null;
@@ -65,10 +67,13 @@ export function RiskMap({ smsi, onOpen }: { smsi: string; onOpen: (o: GrcObject)
     [compareAt, setCompareAt] = useState(''),
     [strategy, setStrategy] = useState<string | null>(null),
     [grouping, setGrouping] = useState('method'),
-    [mode, setMode] = useState(verre ? 'matrix' : 'graph'),
+    [choixMode, setMode] = useState(verre ? 'matrix' : 'graph'),
     [selected, setSelected] = useState<Selection>(null),
     [vp, setVp] = useState<Viewport>({ x: 20, y: 20, k: 0.8 }),
     [error, setError] = useState<unknown>(null);
+  // La vue « Scénarios » n'existe qu'en style « Verre » ; hors de ce style, la matrice la remplace.
+  const mode = !verre && choixMode === 'scenarios' ? 'matrix' : choixMode;
+  const scenarios = mode === 'scenarios';
   const filters = new URLSearchParams({
     basis,
     domain,
@@ -84,6 +89,7 @@ export function RiskMap({ smsi, onOpen }: { smsi: string; onOpen: (o: GrcObject)
   const data = useQuery({
     queryKey: ['grc', smsi, 'risk-map', filters.toString()],
     queryFn: () => get<Projection>(`/api/grc/${smsi}/risk-map?${filters}`),
+    enabled: !scenarios,
   });
   const methods = useQuery({
     queryKey: ['grc', smsi, 'methods'],
@@ -237,6 +243,7 @@ export function RiskMap({ smsi, onOpen }: { smsi: string; onOpen: (o: GrcObject)
         vues={[
           { value: 'matrix', label: 'Matrices et niveaux par méthode', icone: <IconeMatrice /> },
           { value: 'graph', label: 'Cartographie des liens', icone: <IconeLiens /> },
+          ...(verre ? [{ value: 'scenarios', label: 'Scénarios EBIOS RM', icone: <IconeScenarios /> }] : []),
         ]}
         nomVues="Représentation"
         vue={mode}
@@ -317,41 +324,52 @@ export function RiskMap({ smsi, onOpen }: { smsi: string; onOpen: (o: GrcObject)
           ),
         }}
       >
-        <div className="ris-bascule" role="group" aria-label="Afficher le niveau">
-          <span className="ris-bascule__titre" aria-hidden="true">
-            Afficher le niveau
-          </span>
-          {(
-            [
-              ['gross', 'Brut'],
-              ['residual', 'Résiduel'],
-            ] as const
-          ).map(([b, libelle]) => (
-            <Button
-              key={b}
-              size="sm"
-              variant={basis === b ? 'filled' : 'subtle'}
-              aria-pressed={basis === b}
-              onClick={() => setBasis(b)}
-            >
-              {libelle}
-            </Button>
-          ))}
-        </div>
+        {/* Vue « Scénarios » : chaque ligne montre déjà le brut et le résiduel ; la bascule n'y a pas de sens. */}
+        {!scenarios && (
+          <div className="ris-bascule" role="group" aria-label="Afficher le niveau">
+            <span className="ris-bascule__titre" aria-hidden="true">
+              Afficher le niveau
+            </span>
+            {(
+              [
+                ['gross', 'Brut'],
+                ['residual', 'Résiduel'],
+              ] as const
+            ).map(([b, libelle]) => (
+              <Button
+                key={b}
+                size="sm"
+                variant={basis === b ? 'filled' : 'subtle'}
+                aria-pressed={basis === b}
+                onClick={() => setBasis(b)}
+              >
+                {libelle}
+              </Button>
+            ))}
+          </div>
+        )}
       </BoiteOutils>
       <ErrorAlert error={error ?? data.error ?? methods.error} />
-      {data.data?.graphTruncated && (
+      {scenarios && (
+        <ScenariosRisques
+          smsi={smsi}
+          onOpen={onOpen}
+          recherche={search}
+          filtresIgnores={[methodId, domain, scope, relatedRef, entity, strategy, at, compareAt].some(Boolean)}
+        />
+      )}
+      {!scenarios && data.data?.graphTruncated && (
         <Alert>
           Les liens affichés sont limités à 1 000 nœuds, 2 500 relations et six niveaux. Consultez les fiches pour
           poursuivre l’exploration.
         </Alert>
       )}
-      {at && (
+      {!scenarios && at && (
         <Text size="sm">
           Fiches et appréciations à la date choisie ; les relations représentent les liens actuels du registre.
         </Text>
       )}
-      {data.data?.truncated && (
+      {!scenarios && data.data?.truncated && (
         <Alert>
           {data.data.items.length} risques affichés sur {data.data.total}. Affinez les filtres pour explorer le
           registre.
@@ -388,7 +406,7 @@ export function RiskMap({ smsi, onOpen }: { smsi: string; onOpen: (o: GrcObject)
           ))}
         </Group>
       )}
-      {mode === 'graph' ? (
+      {scenarios ? null : mode === 'graph' ? (
         <>
           <Group>
             <Button variant="light" onClick={() => setVp(fitViewport(sceneData.scene, 1000, 600))}>

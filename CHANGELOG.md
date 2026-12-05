@@ -17,6 +17,27 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ### Ajouté
 
+- **Vue « Scénarios EBIOS RM » de la carte des risques** (lot 3, dessin validé par le RSSI,
+  [ADR 0118](docs/adr/0118-scenarios-ebios-dans-la-carte-des-risques.md)) : dans le style « Verre » seulement, la carte
+  des risques reçoit une troisième représentation. Une ligne par scénario opérationnel de l'étude, lue dans l'ordre EBIOS
+  RM : source et objectif, partie prenante, bien support, événement redouté et valeur métier, cotation brute en mots avec
+  « G4 · V3 » en petit, niveaux brut et résiduel du risque lié, « N en place sur M » avec une barre des mesures ; tri par
+  niveau résiduel décroissant, noms sur deux lignes au plus avec le nom complet au survol, « Afficher la suite » au-delà
+  de 12 lignes. Bandeau : étude (sélecteur s'il y en a plusieurs ; par défaut la plus récemment évaluée), dates
+  d'évaluation et de prochaine revue, aide, légende. Une seule ligne ouverte à la fois : étapes Connaître, Rentrer,
+  Trouver, Exploiter avec les mesures de prévention sous l'étape qu'elles coupent (trait en pointillés et « Aucune mesure
+  en place » quand aucune ne l'est), bien support, événement redouté, mesures de protection et impact ; état de chaque
+  mesure par la forme et le mot (pleine « En place », hachurée « En cours », contour « Prévue », rond pointillé « État non
+  renseigné ») ; bloc « Reste à faire » avec porteur et échéance, reprise de l'action liée ouverte « d'après l'action »
+  quand la mesure n'en a pas. Un scénario sans étapes montre sa séquence en texte libre et invite à la structurer ; un
+  scénario stratégique encore sans scénario opérationnel apparaît « mode opératoire à décrire », un scénario sans risque
+  « non apprécié ». La recherche de la carte filtre les lignes ; les autres filtres, propres aux risques, ne s'y
+  appliquent pas (une note le dit). Lecture en une requête, `GET /api/grc/:smsi/risk-studies/:id/scenarios` (droit de lire
+  le pilotage, porte de lecture : une fiche illisible est absente, une mesure illisible n'est ni montrée ni comptée, une
+  action d'un plan restreint illisible ne donne pas son échéance). Feuille `packages/ui/src/verre-scenarios.css` (teintes
+  Verre et Nuit technique, clair et sombre, replis opaques, couleurs forcées, impression). Le jeu de démonstration reçoit
+  une étude fictive de sept scénarios opérationnels. Aucune migration ; autres styles inchangés.
+  (session « Projet audit_suivi Coeur »)
 - **SWOT d'un processus construit depuis les fiches** (décisions du RSSI du 29/11/2026, ADR 0116, proposée) : la page
   « SWOT par processus », style « Verre », liste dans chaque quadrant les fiches du registre rattachées au processus, chacune
   avec le pictogramme de sa source et un lien qui ouvre la fiche : forces (indicateurs atteints, objectifs dont tous les
