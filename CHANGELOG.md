@@ -59,6 +59,12 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ### Corrigé
 
+- **Vulnérabilités, bandeau d’alerte critique de la vue d’ensemble** : il disait « exploitée » pour des alertes critiques dues à une
+  machine en fin de support, alors que la tuile « Exploitées et présentes » comptait 0. Le bandeau donne le nombre
+  d'alertes critiques en cours, le nombre de failles exploitées et présentes (même source que la tuile) et le motif réel de
+  la plus récente (exploitation avérée, machine en fin de support, machine interne vulnérable). Tous les styles.
+  (session « Projet audit_suivi Coeur »)
+
 - **Tâches d'une action** ([ADR 0111](docs/adr/0111-taches-d-une-action-et-avancement.md)) : la désignation d'une tâche (personne,
   groupe ou fonction) était recontrôlée à chaque enregistrement, car la comparaison avec la valeur enregistrée dépendait de
   l'ordre des clés, que PostgreSQL ne conserve pas. Une tâche confiée à un groupe vidé depuis ou à une fonction archivée

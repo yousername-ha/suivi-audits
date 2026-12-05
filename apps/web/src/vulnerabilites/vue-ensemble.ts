@@ -3,6 +3,7 @@
    par un point, lignes du journal, état des capteurs. Le serveur reste seul juge des droits ; aucun nom de machine, de
    domaine, d'adresse ni de périmètre n'arrive ici. */
 import {
+  type AlerteVulnerabiliteDto,
   type CibleVueDto,
   type EntreeJournalVueDto,
   type EtatSurfaceExterneDto,
@@ -37,6 +38,30 @@ export const LIENS_TUILES = {
   correctifs: '/vulnerabilites/failles?vue=correctifs',
   tout: '/vulnerabilites/failles',
 } as const;
+
+/* ------------------------------------------------------------------ Bandeau d'alerte critique */
+/** Tête du bandeau d'alerte critique (critique du 05/12/2026, constat F1) : il parle d'alertes, dont il donne le nombre et
+    la règle (faille en P1 présente chez nous : exploitation avérée, ou montée en P1 sur une machine en fin de support).
+    « Exploitée » est réservé à l'exploitation avérée, et le nombre est celui de la tuile « Exploitées et présentes » (même
+    calcul du serveur), jamais le nombre d'alertes. */
+export function texteBandeauAlerte(total: number, exploiteesPresentes: number): string {
+  const tete =
+    total > 1
+      ? `${total} alertes critiques en cours (failles en P1 présentes chez nous)`
+      : 'Une alerte critique en cours (faille en P1 présente chez nous)';
+  return exploiteesPresentes > 0 ? `${tete} · exploitées et présentes : ${exploiteesPresentes}.` : `${tete}.`;
+}
+
+/** Motif d'une alerte critique, d'après ses faits : exploitation avérée (mêmes sources que la tuile « Exploitées et
+    présentes »), sinon le fait qui l'a fait monter en P1. */
+export function motifAlerteCritique(a: Pick<AlerteVulnerabiliteDto, 'exploitation' | 'priorite'>): string {
+  if (a.exploitation.length) return 'exploitation avérée';
+  const faits = a.priorite.faits.map((f) => f.fait);
+  if (faits.includes('fin_de_support')) return 'P1 par une machine en fin de support, sans exploitation avérée';
+  if (faits.includes('machine_interne_vulnerable'))
+    return 'P1 par une machine interne vulnérable, sans exploitation avérée';
+  return 'P1, sans exploitation avérée';
+}
 
 /** Teinte (classe) d'un niveau d'alerte et d'une priorité : le texte porte toujours le sens, la teinte le double. */
 export const TEINTE_NIVEAU: Record<NiveauAlerteGlobal, 'vert' | 'bleu' | 'orange' | 'rouge'> = {
