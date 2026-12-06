@@ -16,7 +16,7 @@ import {
   filtresDepuisAdresse,
   RappelAlertesCritiquesVue,
 } from '../src/vulnerabilites/Alertes';
-import { FenetreAlerteCritiqueVue } from '../src/vulnerabilites/FenetreAlerteCritique';
+import { FenetreAlerteCritiqueVue, motifCourt } from '../src/vulnerabilites/FenetreAlerteCritique';
 import {
   lienFicheAlerte,
   resumePresence,
@@ -121,6 +121,62 @@ describe('fenêtre d’alerte critique', () => {
     expect(t).toContain('ExploitationAvérée');
     expect(t).toContain('catalogue KEV · alerte du CERT-FR');
     expect(t).toContain('Reçue');
+  });
+
+  it('exploitation selon les faits de l’alerte : « Avérée » avec ses sources, sinon « Non avérée » et le motif de la P1', () => {
+    // Exploitation avérée : sources nommées, aucun « Non avérée ».
+    const averee = texte(fenetre());
+    expect(averee).toContain('ExploitationAvérée');
+    expect(averee).toContain('catalogue KEV · alerte du CERT-FR');
+    expect(averee).not.toContain('Non avérée');
+    expect(averee).not.toContain('sans exploitation avérée');
+    // P1 par une machine en fin de support, sans source d'exploitation : jamais « Avérée ».
+    const fds = fenetre({
+      alertes: [
+        alerte({
+          exploitation: [],
+          priorite: {
+            niveau: 'P1',
+            faits: [
+              { fait: 'presence', presence: 'detectee' },
+              { fait: 'gravite', gravite: 'critique' },
+              { fait: 'fin_de_support' },
+            ],
+          },
+        }),
+      ],
+    });
+    const tFds = texte(fds);
+    expect(tFds).toContain('ExploitationNon avérée');
+    expect(tFds).toContain('P1 par une machine en fin de support');
+    expect(tFds).not.toContain('sans exploitation avérée');
+    expect(tFds).not.toContain('ExploitationAvérée');
+    expect(tFds).not.toContain('catalogue KEV');
+    expect(fds).toMatch(/<h2[^>]*>Faille P1 présente chez nous<\/h2>/i);
+    // P1 par une machine interne vulnérable, sans source d'exploitation : même règle, autre motif.
+    const interne = texte(
+      fenetre({
+        alertes: [
+          alerte({
+            exploitation: [],
+            priorite: {
+              niveau: 'P1',
+              faits: [{ fait: 'presence', presence: 'detectee' }, { fait: 'machine_interne_vulnerable' }],
+            },
+          }),
+        ],
+      }),
+    );
+    expect(interne).toContain('ExploitationNon avérée');
+    expect(interne).toContain('P1 par une machine interne vulnérable');
+    expect(interne).not.toContain('sans exploitation avérée');
+    expect(interne).not.toContain('ExploitationAvérée');
+    expect(interne).not.toContain('Faille exploitée présente chez nous');
+    // La présence reste celle des faits (présences avérées de l'alerte), indépendante de l'exploitation.
+    expect(interne).toContain('Machines touchées14');
+    // L'aide décrit les deux cas.
+    const aide = HELP_ARTICLES.find((x) => x.id === 'vulnerabilites-alertes')!.steps.join(' ');
+    expect(aide).toContain('« Non avérée » avec le motif de la priorité P1');
   });
 
   it('nombres hors des droits : signalés sans nombre ; exposition seule : actifs exposés', () => {
@@ -342,5 +398,15 @@ describe('aide et menu', () => {
     expect(t).not.toContain('seuil à confirmer');
     const pages = FAMILLES.flatMap((f) => f.destinations).find((d) => d.id === 'vulnerabilites')!.rubriques;
     expect(pages.map((p) => p.to)).toContain('/vulnerabilites/alertes');
+  });
+});
+
+describe('fenêtre d’alerte critique : motif court sous « Non avérée » (décision du RSSI du 06/12/2026)', () => {
+  it('ne répète pas « sans exploitation avérée » et nomme la priorité quand aucun fait ne l’explique', () => {
+    const sans = (faits: { fait: string }[]) =>
+      ({ exploitation: [], priorite: { niveau: 'P1', faits } }) as unknown as AlerteVulnerabiliteDto;
+    expect(motifCourt(sans([{ fait: 'fin_de_support' }]))).toBe('P1 par une machine en fin de support');
+    expect(motifCourt(sans([{ fait: 'machine_interne_vulnerable' }]))).toBe('P1 par une machine interne vulnérable');
+    expect(motifCourt(sans([]))).toBe('Priorité P1');
   });
 });

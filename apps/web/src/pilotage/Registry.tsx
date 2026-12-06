@@ -516,7 +516,9 @@ export function BusinessRegistry({
           ))}
         </Group>
       )}
-      {!rows.length && !native.isPending && (
+      {/* Lecture en échec : l'alerte d'erreur reste seule, sans invitation à créer une fiche peut-être déjà existante
+          (finition du 06/12/2026, tous styles). */}
+      {!rows.length && !native.isPending && !(native.error ?? historical.error) && (
         <Card withBorder>
           <Text>
             Aucune fiche pour le moment. Ajoutez votre premier élément ou recherchez dans les données existantes.

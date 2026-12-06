@@ -1,5 +1,8 @@
 /* Module Vulnérabilités (ADR 0100, point 21 et lot V6) : fenêtre d'alerte critique, sur toutes les pages, pour les personnes
-   qui lisent le module, tant qu'une alerte critique (faille exploitée présente chez nous, P1) n'est pas prise en compte.
+   qui lisent le module, tant qu'une alerte critique (faille présente chez nous en P1, exploitée ou non) n'est pas prise en
+   compte. Ce qu'elle dit suit les faits de l'alerte : « Exploitation : Avérée » seulement si une source l'atteste, sinon
+   « Non avérée » et le motif de la montée en P1 (fin de support, machine interne vulnérable), comme le bandeau de la vue
+   d'ensemble (correction du 06/12/2026).
    Grande fenêtre rouge centrée d'après la maquette 07 (bandes diagonales animées, onde du pictogramme ; animations coupées
    par le mouvement réduit), sous la CSP stricte : aucun style en ligne, classes de packages/ui/src/neon-surface.css.
    Accessibilité : role="alertdialog", nom et description accessibles, focus piégé puis rendu à l'élément qui l'avait ;
@@ -41,6 +44,14 @@ import {
 } from './alertes';
 import { PictosSources } from './PictoSource';
 import { pictosExploitation } from './pictos-sources';
+import { motifAlerteCritique } from './vue-ensemble';
+
+/** Motif court de la montée en P1, sous « Non avérée » (décision du RSSI du 06/12/2026 : sans répéter « sans exploitation
+    avérée »). */
+export function motifCourt(a: Pick<AlerteVulnerabiliteDto, 'exploitation' | 'priorite'>): string {
+  const motif = motifAlerteCritique(a).replace(/, sans exploitation avérée$/, '');
+  return motif === 'P1' ? 'Priorité P1' : motif;
+}
 
 /** Fait principal de la présence, en nombre que la personne lit. */
 function presence(a: AlerteVulnerabiliteDto): { libelle: string; valeur: string; detail: string } {
@@ -140,12 +151,20 @@ export function FenetreAlerteCritiqueVue({
           </div>
           <div>
             <dt>Exploitation</dt>
-            <dd>
-              <strong>Avérée</strong>
-              <small>
-                <PictosSources sources={pictosExploitation(a.exploitation)} decoratif /> {libelleExploitation(a)}
-              </small>
-            </dd>
+            {/* « Avérée » seulement avec au moins une source ; sinon le motif réel de la P1 (motifCourt). */}
+            {a.exploitation.length ? (
+              <dd>
+                <strong>Avérée</strong>
+                <small>
+                  <PictosSources sources={pictosExploitation(a.exploitation)} decoratif /> {libelleExploitation(a)}
+                </small>
+              </dd>
+            ) : (
+              <dd>
+                <strong>Non avérée</strong>
+                <small>{motifCourt(a)}</small>
+              </dd>
+            )}
           </div>
           <div>
             <dt>Reçue</dt>
