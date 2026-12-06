@@ -173,3 +173,113 @@ describe('références des risques sur une case graduée', () => {
     }
   });
 });
+
+/* Finition du 06/12/2026 (polish) : commandes indisponibles des fiches lisibles, cibles de 24 px des champs numériques et
+   du bouton d'aide, casse de phrase des surtitres de la carte des risques et de la frise du plan d'actions. */
+describe('finition du 06/12/2026 : fiches et fenêtres', () => {
+  const FENETRE = ':is(.mantine-Modal-content, .mantine-Drawer-content:not(.nav-tiroir))';
+
+  it('jeton de cible : 24 px au moins, défini par verre.css et repris par les zones cliquables de la feuille', () => {
+    expect(lire('verre.css')).toMatch(/--verre-cible-min: max\(24px, 1\.5rem\);/);
+    expect(css).not.toMatch(/min-height:\s*1\.5rem/);
+    expect(
+      liste.filter((r) => valeur(r.corps, 'min-height') === 'var(--verre-cible-min)').length,
+    ).toBeGreaterThanOrEqual(3);
+  });
+
+  it('commande indisponible d’une fiche : pleine opacité, texte secondaire à 4,5:1 sur les fonds mesurés', () => {
+    expect(
+      valeur(
+        corps(`${PORTEE} ${FENETRE} .mantine-Button-root.commande-neon:is(:disabled, [data-disabled])`),
+        'opacity',
+      ),
+    ).toBe('1');
+    // Couleur : --fiche-secondaire = --verre-secondaire-2 (neon-fiches-sobres.css, verre.css, verre-nuit.css).
+    const secondaire = (f: string, n: number) =>
+      [...lire(f).matchAll(/--verre-secondaire-2:\s*(#[0-9a-f]{6});/g)].map((m) => m[1]!)[n]!;
+    const cas: [string, string, string[]][] = [
+      ['Verre sombre', secondaire('verre.css', 0), ['#1d1f25', '#23252b']],
+      ['Verre clair', secondaire('verre.css', 1), ['#f8f9fc', '#ffffff']],
+      ['Nuit sombre', secondaire('verre-nuit.css', 0), ['#0a1d2b', '#0f2231']],
+      ['Nuit clair', secondaire('verre-nuit.css', 1), ['#f2f8f8', '#f4f8f8', '#ffffff']],
+    ];
+    for (const [nom, couleur, fonds] of cas)
+      for (const fond of fonds) expect(contrast(couleur, fond), `${nom} sur ${fond}`).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('champs numériques : « moins » et « plus » côte à côte, 24 px de large sur toute la hauteur du champ', () => {
+    const zone = corps(
+      `${PORTEE} .mantine-NumberInput-wrapper[data-with-right-section]:has(.mantine-NumberInput-controls)`,
+    );
+    expect(valeur(zone, '--input-right-section-size')).toBe('calc(2 * var(--verre-cible-min))');
+    const boutons = corps(`${PORTEE} .mantine-NumberInput-controls`);
+    expect(valeur(boutons, 'flex-direction')).toBe('row-reverse');
+    expect(valeur(boutons, 'max-width')).toBe('none');
+    const bouton = corps(`${PORTEE} .mantine-NumberInput-control`);
+    expect(valeur(bouton, 'flex')).toBe('1 1 50%');
+    expect(valeur(bouton, 'align-self')).toBe('stretch');
+  });
+
+  it('bouton d’aide d’un champ de fiche : 24 px, centré sur le même pictogramme', () => {
+    const bloc = corps(
+      `${PORTEE} :is(.mantine-Modal-body, .mantine-Drawer-body) .mantine-InputWrapper-root > .champ-aide-bouton`,
+    );
+    expect(valeur(bloc, 'width')).toBe('var(--verre-cible-min)');
+    expect(valeur(bloc, 'height')).toBe('var(--verre-cible-min)');
+    expect(valeur(bloc, 'inset-block-start')).toBe('calc((1.125rem - var(--verre-cible-min)) / 2)');
+    expect(valeur(bloc, 'inset-inline-end')).toBe('calc((1.125rem - var(--verre-cible-min)) / 2)');
+  });
+});
+
+describe('finition du 06/12/2026 : casse de phrase', () => {
+  /** Spécificité (identifiants, classes et attributs, éléments) d'un sélecteur simple de la feuille, :is() au plus fort. */
+  const specificite = (s: string): [number, number, number] => {
+    let x = s;
+    let plus: [number, number, number] = [0, 0, 0];
+    for (const m of s.matchAll(/:is\(([^()]*(?:\([^()]*\)[^()]*)*)\)/g)) {
+      const fort = selecteurs(m[1]!)
+        .map(specificite)
+        .sort((a, b) => b[1] - a[1] || b[2] - a[2])[0]!;
+      plus = [plus[0] + fort[0], plus[1] + fort[1], plus[2] + fort[2]];
+      x = x.replace(m[0], ' ');
+    }
+    const classes = (x.match(/\.[\w-]+|\[[^\]]+\]|:(?!is\b)[\w-]+/g) ?? []).length;
+    const elements = (x.match(/(^|[\s>+~])[a-z][\w-]*/g) ?? []).length;
+    return [plus[0], plus[1] + classes, plus[2] + elements];
+  };
+  const sobre = regles(lire('verre-sobre.css'));
+
+  for (const classe of ['.ris-carte__surtitre', '.pa-coin'])
+    it(`${classe} : ni capitales ni espacement, et la règle passe après les surtitres « peu espacés »`, () => {
+      const r = liste.find((x) => x.prelude.includes(classe) && valeur(x.corps, 'text-transform'));
+      expect(r && valeur(r.corps, 'text-transform'), classe).toBe('none');
+      expect(r && valeur(r.corps, 'letter-spacing'), classe).toBe('normal');
+      const mienne = selecteurs(r!.prelude)
+        .filter((s) => s.includes(classe))
+        .map(specificite);
+      const autres = sobre.filter((x) => x.prelude.includes(classe) && valeur(x.corps, 'letter-spacing'));
+      expect(autres.length, classe).toBeGreaterThan(0);
+      expect(specificite(autres[0]!.prelude.replace(/\s+/g, ' '))[1], classe).toBeGreaterThan(3);
+      for (const autre of autres)
+        for (const s of mienne) {
+          const a = specificite(autre.prelude.replace(/\s+/g, ' '));
+          // Feuille chargée après verre-sobre.css : une spécificité égale suffit.
+          expect(s[1] > a[1] || (s[1] === a[1] && s[2] >= a[2]), `${classe} : ${s} contre ${a}`).toBe(true);
+        }
+    });
+
+  it('en-tête d’angle des matrices : un axe par ligne', () => {
+    expect(valeur(corps(`${PORTEE} .matrice-risques .matrice-axe`), 'display')).toBe('block');
+  });
+});
+
+describe('finition du 06/12/2026 : focus de la recherche du menu', () => {
+  it('anneau de 2 px à la couleur de focus du menu, comme les entrées du menu (verre.css)', () => {
+    const bloc = corps(`${PORTEE} .nav-neon .nav-recherche__champ:has(input:focus-visible)`);
+    expect(valeur(bloc, 'outline')).toBe('2px solid var(--menu-focus)');
+    expect(valeur(bloc, 'outline-offset')).toBe('1px');
+    expect(lire('verre.css')).toMatch(
+      /\.nav-neon \.mantine-NavLink-root:focus-visible \{\s*outline: 2px solid var\(--menu-focus\);\s*outline-offset: 1px;/,
+    );
+  });
+});

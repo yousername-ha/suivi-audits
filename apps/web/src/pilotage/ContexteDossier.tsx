@@ -87,6 +87,8 @@ export interface ProprietesDossier {
   /** Fiches de contexte du périmètre affiché, telles que chargées par le registre. */
   fiches: GrcObject[];
   chargement: boolean;
+  /** Lecture des fiches en échec (l'alerte du registre le dit) : ni « pas encore décrit », ni « Décrire le contexte ». */
+  erreur?: boolean;
   /** Droit de modification du registre : sans lui, ni « Modifier », ni « Compléter », ni « Ajouter ». */
   writable: boolean;
   smsi: string;
@@ -178,6 +180,7 @@ function Rubriques({
 export function ContexteDossier({
   fiches,
   chargement,
+  erreur = false,
   writable,
   smsi,
   responsable,
@@ -192,6 +195,8 @@ export function ContexteDossier({
   const fiche = ficheAffichee(fiches, choisie);
   const commandes = commandesDossier(writable, fiches.length);
 
+  // Sans fiche lue à cause d'une erreur, l'invitation à décrire le contexte tromperait (et mènerait à une fiche en double).
+  if (!fiche && erreur && !chargement) return null;
   if (!fiche)
     return chargement ? (
       <Card withBorder className="contexte-dossier">

@@ -517,6 +517,7 @@ export function BusinessRegistry({
         <ContexteDossier
           fiches={toutes}
           chargement={native.isPending || historical.isLoading}
+          erreur={!!(native.error ?? historical.error)}
           writable={writable}
           smsi={smsi}
           responsable={(o) =>

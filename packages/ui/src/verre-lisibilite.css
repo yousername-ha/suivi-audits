@@ -1,5 +1,5 @@
 /* Lisibilité et sobriété du style « Verre » (critique Impeccable du 05/12/2026, lot décidé par le RSSI : fiabilité des
-   chiffres, ton sobre « comme la vue Scénarios », accessibilité). Chaque règle est limitée à
+   chiffres, ton sobre « comme la vue Scénarios », accessibilité ; finition des parcours clés le 06/12/2026). Chaque règle est limitée à
    html[data-style='verre'][data-mantine-color-scheme] (variantes claires : [data-mantine-color-scheme='light'], puis teinte
    Nuit : [data-teinte='nuit']) : les styles « Sauge » et « Clair bleuté » ne changent pas. Chargée après toutes les autres
    feuilles (apps/web/src/main.tsx). Jetons de la charte ; les seules couleurs écrites ici sont celles de la rampe graduée
@@ -181,7 +181,7 @@ html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv-traiter__lien {
   align-items: baseline;
   gap: var(--mantine-spacing-xs);
   min-width: 0;
-  min-height: 1.5rem;
+  min-height: var(--verre-cible-min);
   color: var(--verre-texte-fort);
   font-size: var(--verre-texte-min);
   font-weight: 500;
@@ -258,7 +258,7 @@ html[data-style='verre'][data-mantine-color-scheme] .pc-liste-prio__niveau ul > 
 }
 html[data-style='verre'][data-mantine-color-scheme] .pc-liste-prio__nom {
   overflow: hidden;
-  min-height: 1.5rem;
+  min-height: var(--verre-cible-min);
   font-size: var(--verre-texte-min);
   font-weight: 600;
   text-align: start;
@@ -272,5 +272,68 @@ html[data-style='verre'][data-mantine-color-scheme] :is(.pc-liste-prio__detail, 
 }
 html[data-style='verre'][data-mantine-color-scheme] .pc-liste-prio__reste {
   justify-self: start;
-  min-height: 1.5rem;
+  min-height: var(--verre-cible-min);
+}
+
+/* ---------------------------------------------------------------- Finition du 06/12/2026 : fiches et fenêtres */
+/* Commande indisponible d'une fiche (« Ajouter » d'une tâche vide, « Ajouter le commentaire ») : écrite dans la teinte
+   secondaire de la fiche, lisible à 4,5:1. L'indisponibilité reste dite par le cadre éteint, le fond doux, le curseur et
+   l'attribut disabled ; la demi-transparence commune (neon-fiches-pages.css) la laissait à 2,2:1 en Nuit clair. */
+html[data-style='verre'][data-mantine-color-scheme]
+  :is(.mantine-Modal-content, .mantine-Drawer-content:not(.nav-tiroir))
+  .mantine-Button-root.commande-neon:is(:disabled, [data-disabled]) {
+  opacity: 1;
+}
+/* Boutons « moins » et « plus » des champs numériques : côte à côte sur toute la hauteur du champ, 24 px de large chacun
+   (deux demi-hauteurs de 17 px auparavant) ; « moins » à gauche, « plus » à droite. Le clavier (flèches) est inchangé. */
+html[data-style='verre'][data-mantine-color-scheme]
+  .mantine-NumberInput-wrapper[data-with-right-section]:has(.mantine-NumberInput-controls) {
+  --input-right-section-size: calc(2 * var(--verre-cible-min));
+}
+html[data-style='verre'][data-mantine-color-scheme] .mantine-NumberInput-controls {
+  flex-direction: row-reverse;
+  max-width: none;
+}
+html[data-style='verre'][data-mantine-color-scheme] .mantine-NumberInput-control {
+  flex: 1 1 50%;
+  align-self: stretch;
+  height: auto;
+  border-radius: 0;
+}
+html[data-style='verre'][data-mantine-color-scheme] .mantine-NumberInput-control[data-direction='up'] {
+  border-start-end-radius: var(--control-radius);
+  border-end-end-radius: var(--control-radius);
+}
+/* Bouton d'aide d'un champ de fiche : zone de 24 px centrée sur le même pictogramme (18 px auparavant). */
+html[data-style='verre'][data-mantine-color-scheme]
+  :is(.mantine-Modal-body, .mantine-Drawer-body)
+  .mantine-InputWrapper-root
+  > .champ-aide-bouton {
+  inset-block-start: calc((1.125rem - var(--verre-cible-min)) / 2);
+  inset-inline-end: calc((1.125rem - var(--verre-cible-min)) / 2);
+  width: var(--verre-cible-min);
+  height: var(--verre-cible-min);
+}
+
+/* ---------------------------------------------------------------- Finition du 06/12/2026 : casse de phrase */
+/* Surtitres de la carte des risques (« Matrice 4 × 4 », « Répartition », « Légende ») et coin de la frise du plan
+   d'actions : casse de phrase sans espacement, comme la vue « Scénarios » voisine et les Vulnérabilités (F19). Sélecteurs
+   assez précis pour passer après les surtitres « peu espacés » de verre-sobre.css. */
+html[data-style='verre'][data-mantine-color-scheme] .app-main .ris-carte .ris-carte__tete .ris-carte__surtitre,
+html[data-style='verre'][data-mantine-color-scheme] .app-main .ris-carte .ris-panneau .ris-carte__surtitre,
+html[data-style='verre'][data-mantine-color-scheme] .app-main .pa-grille .pa-axe .pa-coin {
+  letter-spacing: normal;
+  text-transform: none;
+}
+/* En-tête d'angle des matrices : les deux axes sur deux lignes, sans point suspendu en fin de ligne (MatriceRisques.tsx). */
+html[data-style='verre'][data-mantine-color-scheme] .matrice-risques .matrice-axe {
+  display: block;
+}
+
+/* ---------------------------------------------------------------- Finition du 06/12/2026 : focus de la recherche du menu */
+/* Champ « Rechercher une page du menu » : au focus, le même anneau de 2 px que les entrées du menu (verre.css), en plus
+   du bord teinté d'un pixel, seul repère jusqu'ici. */
+html[data-style='verre'][data-mantine-color-scheme] .nav-neon .nav-recherche__champ:has(input:focus-visible) {
+  outline: 2px solid var(--menu-focus);
+  outline-offset: 1px;
 }

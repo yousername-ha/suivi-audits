@@ -231,6 +231,17 @@ describe('rendu du dossier', () => {
     expect(dossier({ fiches: [], chargement: true })).toContain('Chargement du contexte…');
   });
 
+  it('lecture en échec : ni « pas encore décrit », ni « Décrire le contexte » (finition du 06/12/2026)', () => {
+    // L'alerte d'erreur du registre dit le problème ; l'invitation à décrire mènerait à une fiche en double.
+    const h = dossier({ fiches: [], erreur: true });
+    expect(h).not.toContain('pas encore décrit');
+    expect(h).not.toContain('Décrire le contexte');
+    expect(h).not.toContain('contexte-dossier');
+    // Pendant un nouvel essai, le chargement reste annoncé ; une fiche déjà lue reste affichée.
+    expect(dossier({ fiches: [], erreur: true, chargement: true })).toContain('Chargement du contexte…');
+    expect(dossier({ fiches: [fiche('f1', 'Fiche fictive', COMPLET)], erreur: true })).toContain('Fiche fictive');
+  });
+
   it('plusieurs fiches : une gélule par fiche, la première affichée, ajout accessible', () => {
     const h = dossier({ fiches: [quatre, fiche('f2', 'Seconde fiche fictive', COMPLET)] });
     expect(h).toContain('role="group" aria-label="Fiches de contexte du périmètre"');

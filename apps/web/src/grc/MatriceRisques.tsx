@@ -66,8 +66,20 @@ export function MatriceRisques({
           <Table.Thead>
             <Table.Tr>
               <Table.Th scope="col">
-                {dimension.label}
-                {` ↓ · ${echelle} →`}
+                {rampe ? (
+                  // Style « Verre » : un axe par ligne (verre-lisibilite.css), le point séparateur réservé aux lecteurs
+                  // d'écran pour ne pas rester suspendu en fin de ligne.
+                  <>
+                    <span className="matrice-axe">{dimension.label} ↓</span>
+                    <span className="sr-only"> · </span>
+                    <span className="matrice-axe">{echelle} →</span>
+                  </>
+                ) : (
+                  <>
+                    {dimension.label}
+                    {` ↓ · ${echelle} →`}
+                  </>
+                )}
               </Table.Th>
               {likelihoods.map((l) => (
                 <Table.Th key={l.id} scope="col">

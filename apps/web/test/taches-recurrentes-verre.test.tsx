@@ -119,6 +119,24 @@ describe('tuiles', () => {
     expect(h).toContain('Calculé sur les fiches chargées');
     expect(html(<TuilesRecurrences tuiles={t} />)).not.toContain('Calculé sur les fiches chargées');
   });
+
+  it('fiches pas encore chargées ou illisibles : « — » sans précision ni teinte, jamais un zéro (finition du 06/12/2026)', () => {
+    // Aucune fiche chargée : le calcul donnerait des zéros, que les tuiles ne doivent pas montrer.
+    const t = tuilesRecurrences(syntheseSeries([]), syntheseOccurrences([], [], policy, MAINTENANT, 2026));
+    for (const etat of ['chargement', 'erreur'] as const) {
+      const h = decode(html(<TuilesRecurrences tuiles={t} partiel indisponible={etat} />));
+      const valeurs = [...h.matchAll(/<span class="taches-tuile__valeur">([^<]*)<\/span>/g)].map((m) => m[1]);
+      expect(valeurs, etat).toHaveLength(t.length);
+      for (const v of valeurs) expect(v, etat).toBe('—');
+      expect(h, etat).not.toContain('data-sens=');
+      expect(h, etat).toContain(`data-indisponible="${etat}"`);
+      for (const x of t) expect(h, etat).toContain(x.titre);
+      expect(h, etat).not.toContain('Calculé sur les fiches chargées');
+      expect(h.includes('aria-busy="true"'), etat).toBe(etat === 'chargement');
+    }
+    // Fiches lues : les valeurs calculées et leur teinte reviennent.
+    expect(decode(html(<TuilesRecurrences tuiles={t} />))).toContain('data-sens=');
+  });
 });
 
 describe('total et résultats de la Timeline', () => {

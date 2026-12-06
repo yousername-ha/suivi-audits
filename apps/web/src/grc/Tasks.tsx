@@ -275,6 +275,11 @@ export function Tasks({
   const [debutFrise] = useFiltreUrl('tdebut', '');
   const maintenant = Date.now();
   // Plan d'actions : toutes les actions chargées et filtrées, closes comprises (tuile « Terminées »).
+  // Style « Verre » : tant que les fiches ne sont pas chargées, ou si leur lecture échoue, ni les tuiles ni la frise du plan
+  // d'actions ne comptent les fiches absentes (« — » et l'alerte d'erreur plutôt que des zéros ou « aucune action »).
+  const fichesIndisponibles = all.data ? null : all.isError ? ('erreur' as const) : ('chargement' as const);
+  // Source de la vue affichée : fiches chargées (liste, Kanban, Timeline) ou fenêtre du mois (calendrier, planning).
+  const sourceVueLue = view === 'list' || view === 'kanban' || view === 'timeline' ? !!all.data : !!list.data;
   const tuiles = !tuilesVerre
     ? []
     : !occurrences
@@ -357,6 +362,7 @@ export function Tasks({
           tuiles={tuiles}
           partiel={all.hasNextPage || (occurrences && series.hasNextPage)}
           label={occurrences ? 'Synthèse des tâches récurrentes' : 'Synthèse du plan d’actions'}
+          indisponible={fichesIndisponibles}
         />
       ) : (
         <div className="taches-entete">
@@ -565,7 +571,10 @@ export function Tasks({
           {items.filter((o) => !o.data.dueAt).map(card)}
         </>
       )}
-      {view === 'timeline' && verre && !occurrences && (
+      {view === 'timeline' && verre && !occurrences && fichesIndisponibles === 'chargement' && (
+        <Text role="status">Chargement des actions…</Text>
+      )}
+      {view === 'timeline' && verre && !occurrences && !fichesIndisponibles && (
         <PlanActionsVerre
           items={itemsFrise}
           policy={policy}
@@ -677,7 +686,10 @@ export function Tasks({
           ))}
         </>
       )}
-      {!itemsFrise.length && view !== 'dashboard' && <Alert>Aucune action dans cette période et ces filtres.</Alert>}
+      {/* « Aucune action » seulement quand la source de la vue est lue : ni pendant le chargement, ni sur une erreur. */}
+      {!itemsFrise.length && view !== 'dashboard' && sourceVueLue && (
+        <Alert>Aucune action dans cette période et ces filtres.</Alert>
+      )}
     </Stack>
   );
 }

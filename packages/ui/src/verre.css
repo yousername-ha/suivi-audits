@@ -13,6 +13,8 @@
 /* ---------------------------------------------------------------- Jetons : mode sombre (valeurs des maquettes) */
 html[data-style='verre'] {
   --verre-texte-min: max(13px, 0.8125rem);
+  /* Plus petite zone cliquable du style (WCAG 2.5.8) : 24 px, ou davantage si la taille de base du texte augmente. */
+  --verre-cible-min: max(24px, 1.5rem);
   --verre-rayon: 1.75rem;
   --verre-rayon-menu: 2.125rem;
   --verre-rayon-ligne: 1.125rem;

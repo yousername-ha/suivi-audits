@@ -1,10 +1,12 @@
 /* Matrice des risques (§ « cases pleines ») : rendu serveur, sans navigateur. Données fictives. */
 import { MantineProvider } from '@mantine/core';
-import { createElement } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { createElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import type { RiskMethod } from '@suivi/shared';
+import type { MeOut, RiskMethod } from '@suivi/shared';
 import { MatriceRisques } from '../src/grc/MatriceRisques';
+import { ME_KEY, SessionProvider } from '../src/session';
 
 const niveaux = [
   { id: 'faible', label: 'Faible', color: '#4dbb69', acceptability: 'acceptable' },
@@ -120,6 +122,54 @@ describe('matrice des risques', () => {
       expect(clair, n.label).toBeTruthy();
       const texte = clair![1] === 'matrice-texte-clair' ? '#ffffff' : '#173f34';
       expect(ratio(texte, n.color), `${n.label} ${texte}`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+});
+
+/* Finition du 06/12/2026 : en-tête d'angle des matrices. En « Verre », un axe par ligne (plus de « · » suspendu en fin de
+   ligne), le séparateur restant pour les lecteurs d'écran ; les autres styles gardent leur en-tête d'une seule pièce. */
+describe('matrice des risques : en-tête d’angle', () => {
+  const enSession = (style: 'verre' | 'sage', enfant: ReactNode) => {
+    const qc = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, retry: false } } });
+    qc.setQueryData(ME_KEY, {
+      stage: 'ok',
+      permissions: ['pilotage:lire'],
+      preferences: null,
+      appearance: { theme: 'sombre', densite: 'normale', style, fenetres: 'sobres' },
+    } as unknown as MeOut);
+    return renderToStaticMarkup(
+      createElement(
+        QueryClientProvider,
+        { client: qc },
+        createElement(
+          MantineProvider,
+          { forceColorScheme: 'dark' },
+          createElement(SessionProvider, { fallback: 'Session absente', children: enfant }),
+        ),
+      ),
+    );
+  };
+  const matrice = createElement(MatriceRisques, {
+    methode,
+    publicationId: 'pub-1',
+    items: [],
+    basis: 'residual',
+    onOpen: () => {},
+  });
+
+  it('Verre : « Gravité ↓ » et « Vraisemblance → » sur deux lignes, séparateur réservé aux lecteurs d’écran', () => {
+    const h = enSession('verre', matrice);
+    expect(h).toContain(
+      '<span class="matrice-axe">Gravité ↓</span><span class="sr-only"> · </span><span class="matrice-axe">Vraisemblance →</span>',
+    );
+    expect(h).not.toContain('Gravité ↓ · ');
+  });
+
+  it('autres styles : en-tête inchangé, d’une seule pièce, avec « Probabilité »', () => {
+    for (const h of [enSession('sage', matrice), rendu([])]) {
+      // Deux nœuds de texte voisins (libellé de l'échelle, puis la suite) : React les sépare par un commentaire.
+      expect(h).toMatch(/<th[^>]*scope="col"[^>]*>Gravité(<!-- -->)? ↓ · Probabilité →<\/th>/);
+      expect(h).not.toContain('matrice-axe');
     }
   });
 });

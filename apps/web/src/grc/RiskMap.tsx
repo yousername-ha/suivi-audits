@@ -613,6 +613,15 @@ export function RiskMap({ smsi, onOpen }: { smsi: string; onOpen: (o: GrcObject)
           );
         })
       )}
+      {/* Matrices sans aucun risque apprécié (périmètre neuf, filtres trop étroits) : le dire plutôt qu'une zone vide.
+          Phrases déjà employées par le registre et la dalle « Niveau de risque » (finition du 06/12/2026). */}
+      {!scenarios && mode !== 'graph' && data.data && !data.data.items.some((i) => i.method) && (
+        <Text role="status">
+          {search || [methodId, domain, scope, relatedRef, entity, strategy, at, compareAt].some(Boolean)
+            ? 'Aucun risque ne correspond.'
+            : 'Aucun risque apprécié selon une méthode à matrice.'}
+        </Text>
+      )}
     </Stack>
   );
 }

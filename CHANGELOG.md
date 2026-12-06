@@ -139,6 +139,22 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ### Modifié
 
+- **Style « Verre » : finition des parcours clés** (passe « polish » du 06/12/2026, refonte « Verre » décidée par le RSSI) :
+  fiches et fenêtres de création, une commande indisponible (« Ajouter » d'une tâche vide, « Ajouter le commentaire ») reste
+  écrite en teinte secondaire lisible à 4,5:1 au lieu d'être à demi transparente ; les boutons « moins » et « plus » des
+  champs numériques passent côte à côte, 24 px de large sur toute la hauteur du champ ; le bouton d'aide d'un champ offre
+  une zone de 24 px. Champ « Rechercher une page du menu » : anneau de focus de 2 px comme les entrées du menu. Carte des
+  risques : surtitres « Matrice 4 × 4 », « Répartition » et « Légende » en casse de phrase, en-tête d'angle des matrices
+  sur deux lignes sans point suspendu ; frise du plan d'actions : « Action · origine · responsable » en casse de phrase.
+  Plan d'actions et tâches récurrentes : tant que les fiches ne sont pas lues, ou si leur lecture échoue, les tuiles
+  montrent « — » (plus de zéros) et ni la frise ni la liste n'annoncent « aucune action » (cette dernière règle vaut pour
+  tous les styles). Périmètre et contexte, tous styles : quand la lecture des fiches échoue, l'alerte d'erreur reste seule,
+  sans « Le contexte de ce périmètre n'est pas encore décrit » ni « Décrire le contexte », qui menait à une fiche en
+  double. Carte des risques, tous styles : la vue des matrices sans risque apprécié dit « Aucun risque apprécié selon une
+  méthode à matrice. » (« Aucun risque ne correspond. » avec une recherche ou un filtre) au lieu de rester vide. Jeton
+  `--verre-cible-min` (24 px) dans `verre.css`, règles dans `verre-lisibilite.css`. Styles « Sauge » et « Clair bleuté »
+  inchangés à l'écran hors états vides, d'erreur et de chargement. Aucune migration. (session « Projet audit_suivi Coeur »)
+
 - **Style « Verre » : lisibilité et sobriété** (critique de la refonte du 05/12/2026, lot décidé par le RSSI : fiabilité des
   chiffres, ton sobre comme la vue « Scénarios », accessibilité). Accueil : la carte décorative « ISO 27001 / HDS » laisse
   sa place à une dalle « À traiter » (alertes critiques de vulnérabilités, actions, constats et tâches récurrentes en
