@@ -246,11 +246,13 @@ export interface ChiffrePied {
   teinte: Teinte;
 }
 
+/** Rangée du bas d'une dalle. Un décompte nul porte data-nul : il s'écrit en couleur neutre (verre-lisibilite.css), la
+    couleur restant réservée à un état qui demande une action. */
 export function Pied({ chiffres }: { chiffres: readonly ChiffrePied[] }) {
   return (
     <dl className={`tdbv-pied tdbv-pied--${Math.min(4, chiffres.length)}`}>
       {chiffres.map((c) => (
-        <div key={c.libelle}>
+        <div key={c.libelle} data-nul={c.valeur === 0 ? '' : undefined}>
           <dt>{c.libelle}</dt>
           <dd className={`chiffres tdbv-t-${c.teinte}`}>{c.valeur}</dd>
         </div>
@@ -1071,7 +1073,7 @@ export function PlanActionVerre({ p, s }: { p: RenduDalle; s: Synthese }) {
               ['Prioritaires', c.prioritaires, 'tdbv-t-or'],
             ] as const
           ).map(([libelle, valeur, classe]) => (
-            <div key={libelle}>
+            <div key={libelle} data-nul={valeur === 0 ? '' : undefined}>
               <dt>{libelle}</dt>
               <dd className={`chiffres ${classe}`}>{valeur ?? '—'}</dd>
             </div>

@@ -521,3 +521,125 @@ describe('finition du 06/12/2026 : casse de phrase sur toute la plateforme', () 
       ).toEqual([]);
   });
 });
+
+/* Lots 1 et 2 du 06/12/2026 (critique Impeccable, décisions du RSSI) : contour des champs à 3:1, focus visible dans les
+   fenêtres, textes de connexion lisibles, puces et libellés à 13 px, titres du parcours en casse de phrase, zéros neutres,
+   orange réservé au retard. */
+describe('lot 1 du 06/12/2026 : accessibilité', () => {
+  const NUIT = "[data-teinte='nuit']";
+  /** Couleur rgba() posée sur un fond opaque. */
+  const composer = (rgba: string, fond: string) => {
+    const m = /^rgba\((\d+), (\d+), (\d+), ([\d.]+)\)$/.exec(rgba)!;
+    const a = Number(m[4]);
+    const f = [1, 3, 5].map((i) => parseInt(fond.slice(i, i + 2), 16));
+    return `#${[1, 2, 3]
+      .map((i, k) =>
+        Math.round(Number(m[i]) * a + f[k]! * (1 - a))
+          .toString(16)
+          .padStart(2, '0'),
+      )
+      .join('')}`;
+  };
+  /** Fonds mesurés autour des champs (captures du 06/12/2026 : fenêtres, dont le haut teinté des fenêtres, pages,
+      connexion). */
+  const FONDS: [string, string, string[]][] = [
+    ['Verre sombre', PORTEE, ['#121316', '#1d1f25', '#2a2f43', '#2f3446', '#303238', '#3e3b55', '#131f21', '#12182b']],
+    ['Verre clair', CLAIR, ['#ffffff', '#fdfdff', '#f2f3f6', '#e8edf3', '#e7ecf2']],
+    ['Nuit sombre', `${PORTEE}${NUIT}`, ['#050f19', '#071a24', '#0a1d2b', '#0f2836', '#112e3e', '#122f3f']],
+    ['Nuit clair', `${CLAIR}${NUIT}`, ['#ffffff', '#fbfefe', '#f7fbfb', '#f1f6f6', '#edf7f8', '#eaf5f6']],
+  ];
+
+  for (const [nom, portee, fonds] of FONDS)
+    it(`${nom} : bord des champs à 3:1 au moins sur les fonds mesurés`, () => {
+      const bord = valeur(corps(portee), '--verre-champ-bord');
+      expect(bord, nom).toMatch(/^rgba\(/);
+      for (const fond of fonds)
+        expect(contrast(composer(bord, fond), fond), `${nom} sur ${fond}`).toBeGreaterThanOrEqual(3);
+    });
+
+  it('le jeton habille les champs, la recherche des listes, la case à cocher et le mot de passe de connexion', () => {
+    expect(valeur(corps(`${PORTEE} .mantine-Input-input`), '--verre-creux-bord')).toBe('var(--verre-champ-bord)');
+    expect(valeur(corps(`${PORTEE} .liste-recherche:not(:focus-within, [data-rempli='true'])`), 'border-color')).toBe(
+      'var(--verre-champ-bord)',
+    );
+    expect(valeur(corps(`${PORTEE} .mantine-Checkbox-input:not(:checked, [data-indeterminate])`), 'border-color')).toBe(
+      'var(--verre-champ-bord)',
+    );
+    expect(valeur(corps(`${PORTEE} .auth-connexion .auth-champ--secret`), '--suivi-nav-survol')).toBe(
+      'var(--verre-champ-bord)',
+    );
+    // Le jeton des creux décoratifs (rails, segments) reste celui de verre.css.
+    expect(css).not.toMatch(/(^|[;{\s])--verre-creux-bord:\s*rgba/);
+  });
+
+  it('texte indicatif de connexion : teinte secondaire pleine, 4,5:1 au moins sur le champ', () => {
+    const bloc = corps(`${PORTEE} .auth-connexion .auth-champ::placeholder`);
+    expect(valeur(bloc, 'color')).toBe('var(--verre-secondaire-2)');
+    expect(valeur(bloc, 'opacity')).toBe('1');
+    const secondaire = (f: string, n: number) =>
+      [...lire(f).matchAll(/--verre-secondaire-2:\s*(#[0-9a-f]{6});/g)].map((m) => m[1]!)[n]!;
+    // Fond du champ mesuré à l'écran de connexion (sombre : #0c111f ; clair : blanc).
+    for (const [nom, couleur, fond] of [
+      ['Verre sombre', secondaire('verre.css', 0), '#0c111f'],
+      ['Verre clair', secondaire('verre.css', 1), '#ffffff'],
+      ['Nuit sombre', secondaire('verre-nuit.css', 0), '#0c111f'],
+      ['Nuit clair', secondaire('verre-nuit.css', 1), '#ffffff'],
+    ] as const)
+      expect(contrast(couleur, fond), nom).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('focus des champs des fenêtres : bord et anneau, par une règle plus précise que les champs creux des fenêtres', () => {
+    // Règle des champs creux des fenêtres (verre.css), qui masquait le focus : même chaîne, sans la portée du mode.
+    const creux =
+      ':is(.mantine-Modal-content, .mantine-Drawer-content:not(.nav-tiroir)) :is(.mantine-Modal-body, .mantine-Drawer-body) .mantine-Input-input:not([data-tone]):not(:where([data-tone]) .mantine-Input-input)';
+    expect(lire('verre.css').replace(/\s+/g, ' ')).toContain(`html[data-style='verre'] ${creux} {`);
+    // La règle de focus reprend ce sélecteur, plus [data-mantine-color-scheme] et :is(:focus, :focus-within) : plus
+    // précise que lui et que le halo de la teinte Nuit (verre-nuit.css), quel que soit l'ordre des feuilles.
+    const bloc = corps(`${PORTEE} ${creux}:is(:focus, :focus-within)`);
+    expect(valeur(bloc, 'border-color')).toBe('var(--verre-focus)');
+    expect(bloc.replace(/\s+/g, ' ')).toMatch(
+      /box-shadow: var\(--verre-creux-ombre\), 0 0 0 3px color-mix\(in srgb, var\(--verre-focus\) 45%, transparent\);/,
+    );
+    expect(lire('verre-nuit.css')).toContain(
+      "html[data-style='verre'][data-teinte='nuit'] :is(.mantine-Input-input:focus, .mantine-Input-input:focus-within)",
+    );
+  });
+
+  it('puces « À faire » et « En cours » et cinq libellés encore sous 13 px : au plancher', () => {
+    expect(valeur(corps(`${PORTEE} :is(.tache-etat, .tache-resultat)`), 'font-size')).toBe('var(--verre-texte-min)');
+    const r = liste.find((x) => x.prelude.includes('.parc-mur__nom') && valeur(x.corps, 'font-size'));
+    expect(r && valeur(r.corps, 'font-size')).toBe('var(--verre-texte-min)');
+    for (const libelle of [
+      '.perimetres-graphe-compact .perimetre-sur-titre',
+      '.perimetres-graphe-compact .graphe-fournisseur-type',
+      '.bb-crumb',
+      '.bb-coverage-heading strong',
+      '.parc-mur__nom',
+    ])
+      expect(r!.prelude.replace(/\s+/g, ' '), libelle).toContain(libelle);
+  });
+
+  it('capitales calculées hors « Verre » (.texte-capitales de styles.css), casse de phrase en « Verre »', () => {
+    expect(lire('styles.css')).toMatch(/\n\.texte-capitales \{\s*text-transform: uppercase;\s*\}/);
+    const bloc = corps(`${PORTEE} .texte-capitales`);
+    expect(valeur(bloc, 'text-transform')).toBe('none');
+    expect(valeur(bloc, 'letter-spacing')).toBe('normal');
+  });
+});
+
+describe('lot 2 du 06/12/2026 : couleurs', () => {
+  it('décompte nul des dalles : couleur neutre', () => {
+    expect(valeur(corps(`${PORTEE} .tdb .tdbv-pied > [data-nul] > dd`), 'color')).toBe('var(--verre-secondaire)');
+  });
+
+  it('orange réservé au retard : origine de la frise atténuée, teinte « à faire » neutre et sans halo', () => {
+    expect(valeur(corps(`${PORTEE} .pa-origine:not(.pa-origine--vide)`), 'color')).toBe('var(--verre-secondaire)');
+    const ton = corps(`${PORTEE} :is(.taches-studio, .validation-rapide) [data-ton='amber']`);
+    expect(valeur(ton, '--ton')).toBe('var(--verre-discret)');
+    expect(valeur(ton, '--ton-doux')).toBe('var(--verre-survol)');
+    expect(valeur(ton, '--ton-texte')).toBe('var(--verre-texte)');
+    expect(valeur(corps(`${PORTEE} .tache-etat[data-pouls]::after`), 'content')).toBe('none');
+    // Retard (contour et mention) et autres teintes : aucune règle de la feuille ne les touche.
+    expect(css).not.toMatch(/data-ton='(red|blue|teal)'/);
+  });
+});

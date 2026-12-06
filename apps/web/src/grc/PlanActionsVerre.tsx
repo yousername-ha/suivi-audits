@@ -2,7 +2,7 @@
    logique, épuré, propre ») : une ligne par action, triée par échéance ; à gauche le point d'état (couleur de la politique
    métier), l'intitulé, l'origine et le responsable ; à droite une barre fine du début à l'échéance (partie écoulée pleine,
    reste en filet, anneau au début, rond à l'échéance, ↑ pour une priorité haute ou urgente). Retard : rond plein rose et
-   pointillé jusqu'au trait violet d'aujourd'hui. Sans échéance : pas de barre, en fin de liste. Actions terminées
+   pointillé jusqu'au trait vertical d'aujourd'hui. Sans échéance : pas de barre, en fin de liste. Actions terminées
    repliées. Pied « Total » : échéances par période et retards.
    Origine : l'action ne porte pas la source qui l'a fait naître (constat, risque, revue, audit, vulnérabilité) ; seules
    les relations de sa fiche la disent, servies une fiche à la fois. La ligne montre donc le registre de l'action (ou
@@ -273,7 +273,7 @@ export function PlanActionsVerre({
             <TexteMasque>Période affichée : </TexteMasque>
             {libelleFenetre(f, unite)}
           </span>
-          <span className="frise-barre__suite"> · triée par échéance · trait violet : aujourd’hui</span>
+          <span className="frise-barre__suite"> · triée par échéance · trait vertical : aujourd’hui</span>
         </span>
         <Segmente
           label="Échelle de la Timeline"

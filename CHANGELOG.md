@@ -139,6 +139,17 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ### Modifié
 
+- **Style « Verre » : accessibilité et couleurs** (critique Impeccable, lots 1 et 2 décidés par le RSSI le 06/12/2026) :
+  dans les fenêtres de création et les fiches, le focus clavier d'un champ se voit (bord de focus et anneau ; rien ne
+  changeait auparavant). Contour des champs, de la recherche des listes, des cases à cocher et du mot de passe de
+  connexion à 3:1 au moins sur leur fond (jeton `--verre-champ-bord`, Verre et Nuit, clair et sombre) ; texte indicatif de
+  la connexion à 4,5:1. Puces « À faire » et « En cours » des listes et cinq libellés (graphe des périmètres,
+  bibliothèque, mur du parc) à 13 px. Titres des branches du parcours ISO écrits en casse de phrase, affichés en
+  capitales hors « Verre » par la classe commune `.texte-capitales`. Tableau de bord : un décompte nul s'écrit en couleur
+  neutre. L'orange est réservé au retard : origine des actions de la frise en texte atténué, puce et liseré « À faire »
+  neutres, sans halo. Légende des frises : « trait vertical : aujourd'hui » (le trait est sarcelle en Nuit). Règles dans
+  `verre-lisibilite.css` ; styles « Sauge » et « Clair bleuté » identiques au pixel. Aucune migration. (session « Projet
+  audit_suivi Coeur »)
 - **Style « Verre » : finition des parcours clés** (passe « polish » du 06/12/2026, refonte « Verre » décidée par le RSSI) :
   fiches et fenêtres de création, une commande indisponible (« Ajouter » d'une tâche vide, « Ajouter le commentaire ») reste
   écrite en teinte secondaire lisible à 4,5:1 au lieu d'être à demi transparente ; les boutons « moins » et « plus » des

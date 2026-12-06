@@ -344,7 +344,7 @@ export function RegleTemps({
   hauteur: number;
   aujourdhui: number;
   /** Style « Verre » : libellés centrés, période courante en gélule, trait d'aujourd'hui sur toute la hauteur, sans
-      étiquette (la barre d'outils dit « trait violet : aujourd'hui »). */
+      étiquette (la barre d'outils dit « trait vertical : aujourd'hui »). */
   verre?: boolean;
 }) {
   const xa = x(aujourdhui);

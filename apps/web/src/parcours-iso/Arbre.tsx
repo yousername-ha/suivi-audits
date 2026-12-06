@@ -161,7 +161,7 @@ export function Arbre({
                   textAnchor="middle"
                   aria-hidden="true"
                 >
-                  <tspan className="parcours-titre-branche__nom" x={t.x}>
+                  <tspan className="parcours-titre-branche__nom texte-capitales" x={t.x}>
                     {t.nom}
                   </tspan>
                   {t.lignes.map((l, i) => (

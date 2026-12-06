@@ -368,7 +368,7 @@ export function FriseOccurrences({
           suite={
             [
               choisie === 'auto' ? ' · adapté au rythme affiché' : '',
-              verre ? ' · trait violet : aujourd’hui' : '',
+              verre ? ' · trait vertical : aujourd’hui' : '',
             ].join('') || undefined
           }
           souple

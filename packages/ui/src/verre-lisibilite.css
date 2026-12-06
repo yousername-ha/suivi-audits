@@ -434,3 +434,100 @@ html[data-style='verre'][data-mantine-color-scheme] .nav-neon .nav-recherche__ch
   outline: 2px solid var(--menu-focus);
   outline-offset: 1px;
 }
+
+/* ---------------------------------------------------------------- Lot 1 du 06/12/2026 : accessibilité */
+/* Contour des champs (WCAG 1.4.11) : 3:1 au moins face au fond qui les entoure, 1,2 à 1,4:1 auparavant. Jeton propre aux
+   champs, distinct du bord des creux décoratifs (--verre-creux-bord, qui habille aussi rails, segments et boutons ronds) :
+   blanc translucide en sombre, encre translucide en clair, teinte d'origine en Nuit. */
+html[data-style='verre'][data-mantine-color-scheme] {
+  --verre-champ-bord: rgba(255, 255, 255, 0.5);
+}
+html[data-style='verre'][data-mantine-color-scheme='light'] {
+  --verre-champ-bord: rgba(30, 34, 70, 0.6);
+}
+html[data-style='verre'][data-mantine-color-scheme][data-teinte='nuit'] {
+  --verre-champ-bord: rgba(160, 236, 228, 0.5);
+}
+html[data-style='verre'][data-mantine-color-scheme='light'][data-teinte='nuit'] {
+  --verre-champ-bord: rgba(8, 47, 60, 0.6);
+}
+/* Les règles des champs (verre.css, fenêtres comprises) tracent leur bord avec --verre-creux-bord : le jeton est redéfini
+   sur le champ seul, si bien que les bords de focus et d'erreur, posés par ailleurs, gardent la main. */
+html[data-style='verre'][data-mantine-color-scheme] .mantine-Input-input {
+  --verre-creux-bord: var(--verre-champ-bord);
+}
+/* Barre de recherche des listes : le champ est la gélule (le bord du champ interne est retiré par verre.css). */
+html[data-style='verre'][data-mantine-color-scheme] .liste-recherche:not(:focus-within, [data-rempli='true']) {
+  border-color: var(--verre-champ-bord);
+}
+/* Case à cocher non cochée (« Afficher les actions closes ») : 1,0 à 1,6:1 auparavant. */
+html[data-style='verre'][data-mantine-color-scheme] .mantine-Checkbox-input:not(:checked, [data-indeterminate]) {
+  border-color: var(--verre-champ-bord);
+}
+/* Connexion : champ du mot de passe (bord commun --suivi-nav-survol de styles.css, 2,2:1 en sombre et 1,4:1 en clair),
+   redéfini sur le champ seul ; survol et focus inchangés. */
+html[data-style='verre'][data-mantine-color-scheme] .auth-connexion .auth-champ--secret {
+  --suivi-nav-survol: var(--verre-champ-bord);
+}
+/* Texte indicatif des champs de connexion (« Votre mot de passe ») : teinte secondaire pleine, 4,5:1 au moins (2,9:1 en
+   Nuit clair à demi-opacité). */
+html[data-style='verre'][data-mantine-color-scheme] .auth-connexion .auth-champ::placeholder {
+  color: var(--verre-secondaire-2);
+  opacity: 1;
+}
+/* Focus des champs des fenêtres (création et fiche) : la règle des champs creux des fenêtres (verre.css) l'emportait sur
+   celle du focus et sur le halo de la teinte Nuit : rien ne changeait à l'écran. Bord de focus et anneau, plus spécifiques
+   que les deux. */
+html[data-style='verre'][data-mantine-color-scheme]
+  :is(.mantine-Modal-content, .mantine-Drawer-content:not(.nav-tiroir))
+  :is(.mantine-Modal-body, .mantine-Drawer-body)
+  .mantine-Input-input:not([data-tone]):not(:where([data-tone]) .mantine-Input-input):is(:focus, :focus-within) {
+  border-color: var(--verre-focus);
+  box-shadow:
+    var(--verre-creux-ombre),
+    0 0 0 3px color-mix(in srgb, var(--verre-focus) 45%, transparent);
+}
+/* Puces d'état et de résultat des listes (« À faire », « En cours », 11 px) : 13 px au moins. */
+html[data-style='verre'][data-mantine-color-scheme] :is(.tache-etat, .tache-resultat) {
+  font-size: var(--verre-texte-min);
+}
+/* Libellés encore sous 13 px : surtitres et types du graphe des périmètres, fil et en-tête de couverture de la
+   bibliothèque, noms du mur du parc. */
+html[data-style='verre'][data-mantine-color-scheme]
+  :is(
+    .perimetres-graphe-compact .perimetre-sur-titre,
+    .perimetres-graphe-compact .graphe-fournisseur-type,
+    .bb-crumb,
+    .bb-coverage-heading strong,
+    .parc-mur__nom
+  ) {
+  font-size: var(--verre-texte-min);
+}
+/* Titres des branches du parcours ISO (« Cadrer », « Évaluer & améliorer »…), écrits en casse de phrase et affichés en
+   capitales par la classe commune .texte-capitales (styles.css) dans les autres styles : casse de phrase sans espacement
+   des lettres. */
+html[data-style='verre'][data-mantine-color-scheme] .texte-capitales {
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+/* ---------------------------------------------------------------- Lot 2 du 06/12/2026 : couleurs */
+/* Zéros en couleur neutre : la couleur d'un chiffre du bas des dalles est réservée à un état qui demande une action
+   (attribut data-nul posé par tdb-verre.tsx sur un décompte nul). */
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv-pied > [data-nul] > dd {
+  color: var(--verre-secondaire);
+}
+/* Orange réservé au retard. Frise du plan d'actions : origine de l'action en texte atténué. */
+html[data-style='verre'][data-mantine-color-scheme] .pa-origine:not(.pa-origine--vide) {
+  color: var(--verre-secondaire);
+}
+/* Liste, Kanban et calendrier des actions : la teinte « à faire » (orange) devient neutre, sans halo ; « en cours »,
+   « terminée », « bloquée » et le retard (contour et mention) gardent la leur. */
+html[data-style='verre'][data-mantine-color-scheme] :is(.taches-studio, .validation-rapide) [data-ton='amber'] {
+  --ton: var(--verre-discret);
+  --ton-doux: var(--verre-survol);
+  --ton-texte: var(--verre-texte);
+}
+html[data-style='verre'][data-mantine-color-scheme] .tache-etat[data-pouls]::after {
+  content: none;
+}

@@ -89,13 +89,13 @@ export const TITRES_BRANCHES: Record<
   BrancheParcours,
   { x: number; y: number; nom: string; lignes: readonly string[] }
 > = {
-  cadrer: { x: 205, y: 424, nom: 'CADRER', lignes: ['Poser les fondations', 'de votre démarche'] },
-  maitriser: { x: 430, y: 364, nom: 'MAÎTRISER', lignes: ['Piloter et traiter', 'vos risques'] },
-  evaluer: { x: 678, y: 431, nom: 'ÉVALUER & AMÉLIORER', lignes: ['Mesurer la performance', 'et progresser'] },
+  cadrer: { x: 205, y: 424, nom: 'Cadrer', lignes: ['Poser les fondations', 'de votre démarche'] },
+  maitriser: { x: 430, y: 364, nom: 'Maîtriser', lignes: ['Piloter et traiter', 'vos risques'] },
+  evaluer: { x: 678, y: 431, nom: 'Évaluer & améliorer', lignes: ['Mesurer la performance', 'et progresser'] },
   hds: {
     x: 922,
     y: 488,
-    nom: 'COMPLÉMENTS HDS',
+    nom: 'Compléments HDS',
     lignes: ['Spécificités relatives', 'à l’hébergement des', 'données de santé'],
   },
 };

@@ -776,6 +776,12 @@ h3,
 .texte-appuye:not(#_) {
   font-weight: 700;
 }
+/* Texte écrit en casse de phrase dans le code et affiché en capitales (titres des branches du parcours ISO, texte SVG) :
+   rendu identique à des capitales écrites en dur dans les styles « Sauge » et « Clair bleuté » ; le style « Verre » le
+   laisse en casse de phrase (verre-lisibilite.css). */
+.texte-capitales {
+  text-transform: uppercase;
+}
 ::selection {
   background: var(--mantine-color-suivi-1);
   color: var(--suivi-encre);
