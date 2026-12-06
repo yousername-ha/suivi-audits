@@ -157,12 +157,13 @@ describe('matrice des risques : en-tête d’angle', () => {
     onOpen: () => {},
   });
 
-  it('Verre : « Gravité ↓ » et « Vraisemblance → » sur deux lignes, séparateur réservé aux lecteurs d’écran', () => {
+  // Flèche ↑ en Verre (décision du RSSI du 06/12/2026) : même sens que la grille du tableau de bord.
+  it('Verre : « Gravité ↑ » et « Vraisemblance → » sur deux lignes, séparateur réservé aux lecteurs d’écran', () => {
     const h = enSession('verre', matrice);
     expect(h).toContain(
-      '<span class="matrice-axe">Gravité ↓</span><span class="sr-only"> · </span><span class="matrice-axe">Vraisemblance →</span>',
+      '<span class="matrice-axe">Gravité ↑</span><span class="sr-only"> · </span><span class="matrice-axe">Vraisemblance →</span>',
     );
-    expect(h).not.toContain('Gravité ↓ · ');
+    expect(h).not.toContain('Gravité ↑ · ');
   });
 
   it('autres styles : en-tête inchangé, d’une seule pièce, avec « Probabilité »', () => {

@@ -68,9 +68,10 @@ export function MatriceRisques({
               <Table.Th scope="col">
                 {rampe ? (
                   // Style « Verre » : un axe par ligne (verre-lisibilite.css), le point séparateur réservé aux lecteurs
-                  // d'écran pour ne pas rester suspendu en fin de ligne.
+                  // d'écran pour ne pas rester suspendu en fin de ligne. La gravité croît vers le haut (lignes triées
+                  // par gravité décroissante) : flèche ↑, comme la grille du tableau de bord.
                   <>
-                    <span className="matrice-axe">{dimension.label} ↓</span>
+                    <span className="matrice-axe">{dimension.label} ↑</span>
                     <span className="sr-only"> · </span>
                     <span className="matrice-axe">{echelle} →</span>
                   </>
