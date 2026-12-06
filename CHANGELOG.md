@@ -474,6 +474,27 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ### Modifié
 
+- **Incidents : création, échéances, priorité et suppression** (critique du 06/12/2026, constats F1, F3, F8, F9 et F39,
+  décisions du RSSI du 06/12/2026) : « Nouvel incident » ouvre une fenêtre (intitulé obligatoire, « Détecté le » prérempli
+  à l'heure de Paris, « Signalé par ») et n'écrit rien avant « Enregistrer l'incident » ; « Annuler », la croix et Échap
+  ferment sans rien écrire, la fiche s'ouvre après l'enregistrement. En tête de la fiche, un résumé en lecture (priorité,
+  statut, responsable, détection) et un bandeau des échéances réglementaires datées : notification CNIL sous 72 heures
+  (incident de sécurité touchant des données personnelles), alerte précoce NIS 2 sous 24 heures et notification sous
+  72 heures (déclarations NIS 2 non écartées), signalement santé sans délai ; chacune avec sa date et son heure limites,
+  « reste … », « dépassée de … » dans la couleur du retard des actions, ou « faite le … ». Les délais partent de la
+  qualification horodatée, comme le bloc « Déclarations » ([ADR 0105](docs/adr/0105-declaration-reglementaire-des-incidents.md),
+  décision 2). Sur le registre, la ligne d'un incident ouvert signale une échéance dépassée, due sans délai ou à moins de
+  24 heures. P1 et P2 d'un incident non clos en pastille pleine de la couleur d'action, libellé conservé ; P3 à P5 neutres.
+  « Supprimer » quitte la tête de fiche pour « Autres actions », libellé « Supprimer l'incident », avec une confirmation qui
+  dit ce qui est retiré, que l'action est irréversible et que le journal d'audit ne garde que la trace de la suppression.
+  Aucun champ de la fiche retiré, aucune modification de l'API. (session « Projet audit_suivi Coeur »)
+- **Contacts de crise en lecture d'abord** (critique du 06/12/2026, constat F11) : le tableau des contacts saisis se lit
+  (nom et marque « clé », rôle et organisation, téléphones en liens d'appel, courriel, disponibilité) et ne déborde plus à
+  1440 ni à 1920 pixels de large ; « Modifier » ouvre la saisie complète dans une fenêtre (Enregistrer, Annuler, Échap),
+  « Ajouter un contact » ouvre la même fenêtre vide et n'écrit rien avant « Enregistrer », « Supprimer le contact » passe
+  dans la fenêtre. En tête de page, « N contacts clés sans téléphone » avec leurs noms (comptes de la plateforme compris),
+  en couleur d'alerte seulement s'il y en a. Sans droit de modification, ni « Modifier » ni « Ajouter ». Les largeurs
+  `contact-champ-*` de la charte, devenues sans usage, sont retirées. (session « Projet audit_suivi Coeur »)
 - **Dépendances, avis de sécurité du 03/12/2026** : `react-router` 8.5.3 (deux avis graves, déni de service et pollution de
   prototype), ESLint 10.15.0 et `typescript-eslint` 8.74.0, qui passent `minimatch` en 11.0.9 (avis modéré). L'exception
   de l'audit sur `minimatch` est retirée. Exception temporaire pour `cross-spawn` (injection sous Windows, tiré par ESLint

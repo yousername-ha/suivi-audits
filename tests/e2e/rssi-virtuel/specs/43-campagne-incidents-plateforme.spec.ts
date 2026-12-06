@@ -403,13 +403,16 @@ test('CAMP-C5-06 corrigé : un incident saisi sous un périmètre restreint n’
       'incident du périmètre du contributeur',
     ).toContain(temoin);
 
-    // Saisie par l'écran, le périmètre restreint étant affiché : « Nouvel incident » crée une fiche vide et l'ouvre en
-    // page du registre (ADR 0091).
+    // Saisie par l'écran, le périmètre restreint étant affiché : « Nouvel incident » ouvre la fenêtre de création (critique
+    // du 06/12/2026, F1) ; « Enregistrer l'incident » crée la fiche et l'ouvre en page du registre (ADR 0091).
     await page.goto(`/pilotage/incidents-registre?perimetre=${smsi}`);
     await expect(page.getByRole('combobox', { name: 'Périmètre affiché' })).toHaveValue(PERIMETRE_CAMPAGNE);
+    await page.getByRole('button', { name: 'Nouvel incident', exact: true }).click();
+    const fenetre = page.getByRole('dialog', { name: 'Nouvel incident' });
+    await fenetre.getByRole('textbox', { name: 'Intitulé', exact: true }).fill(`${titre} (brouillon)`);
     const [cree] = await Promise.all([
       page.waitForResponse((r) => r.request().method() === 'POST' && r.url().endsWith('/api/incidents')),
-      page.getByRole('button', { name: 'Nouvel incident', exact: true }).click(),
+      fenetre.getByRole('button', { name: 'Enregistrer l’incident', exact: true }).click(),
     ]);
     expect(cree.ok(), `création de l’incident par l’écran : ${cree.status()} ${await cree.text()}`).toBe(true);
     id = ((await cree.json()) as { id: string }).id;
@@ -423,6 +426,7 @@ test('CAMP-C5-06 corrigé : un incident saisi sous un périmètre restreint n’
 
     const vue = await okJson<{ incidents: Incident[] }>(await cctx.request.get('/api/incidents'), 'incidents lus');
     expect(vue.incidents.map((i) => i.title)).not.toContain(titre);
+    expect(vue.incidents.map((i) => i.title)).not.toContain(`${titre} (brouillon)`);
   } finally {
     await supprimerIncident(ctx.request, csrf, id);
     await supprimerIncident(ctx.request, csrf, idTemoin);
