@@ -1,5 +1,11 @@
 # Reprendre Suivi des audits
 
+> **02/12/2026 — proposition graphique Vulnérabilités** : [verre bleu nuit, captures et résumé technique](docs/refonte-neon/propositions/vulnerabilites-verre-2026-12-02/README.md).
+> Maquette autonome fondée sur les composants et DTO de la 7.8.0 (`fc603e21`), en clair et sombre. Verre, reflets cyan,
+> priorités superposées, radar et données existantes conservés dans le cadrage. Six rendus vérifiés sur trois largeurs,
+> interactions locales seulement. **Visuel à valider avant intégration** ; aucun fichier applicatif, API ou calcul modifié.
+>
+
 > **22/11/2026 — version 7.6.0 (session Coeur)** : préparée le soir du 22/11 à la demande du RSSI (« tout dans main ce
 > soir »). Contenu : fiches sobres et refonte Neon compacte (PR 363 et 358, **validées par le RSSI le 22/11/2026** :
 > habillage, captures de référence et tests modifiés), aspect graphique du module Vulnérabilités (PR 366), ACR et AES de

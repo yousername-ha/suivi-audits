@@ -2,6 +2,9 @@
 
 ## Jeu court à lire d'abord (18/10/2026)
 
+0. [Proposition Vulnérabilités en verre du 02/12/2026](refonte-neon/propositions/vulnerabilites-verre-2026-12-02/README.md) :
+   maquette de validation, clair/sombre, sources et contrôles ; aucun changement du produit avant validation du visuel.
+
 0. [Fiches sobres et harmonisation — intégration du 22/11/2026](refonte-neon/integration-fiches-sobres-2026-11-22/README.md) :
    comparaison avec la livraison Codex `0ac9992d`, habillage sobre et aides contextuelles, fiches élargies puis
    découpées, recette sur pile réelle (134 fenêtres balayées), captures natives et points à valider par le RSSI.
