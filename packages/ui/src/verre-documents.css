@@ -2,8 +2,8 @@
    STYLE « VERRE » : FAMILLE DOCUMENTS (dessins DocDocuments, DocImports et DocExports validés par le RSSI le 28/11/2026)
    Complément de verre.css, chargé juste après elle (apps/web/src/main.tsx). Mêmes règles : chaque sélecteur commence par
    html[data-style='verre'] (test packages/ui/test/verre-documents-css.test.ts), flou uniquement par les variables du
-   verre (coupées par le repli opaque), teintes tirées des jetons --verre-* (redéfinis par le mode clair et le fond bleu
-   nuit). Lisibilité : 13 px au moins (--verre-texte-min), graisse 500 à 700, texte secondaire --verre-secondaire(-2).
+   verre (coupées par le repli opaque), teintes tirées des jetons --verre-* (redéfinis par le mode
+   clair). Lisibilité : 13 px au moins (--verre-texte-min), graisse 500 à 700, texte secondaire --verre-secondaire(-2).
    - En-tête comme les autres familles : surtitre jaune de la famille, grand titre, description, puis les onglets.
    - Documents et liens : onglets en rail, quatre tuiles, liste en lignes de verre (badge du type de fichier, puces de
      classification), document choisi à droite, zone de dépôt en pointillé. Onglet Liens (dessin DocLiens) : mêmes

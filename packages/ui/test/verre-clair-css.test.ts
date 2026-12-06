@@ -2,9 +2,10 @@
    La feuille verre-clair.css ne touche jamais le mode sombre ni les autres styles : chaque règle est limitée à
    html[data-style='verre'][data-mantine-color-scheme='light']. Elle ne porte que des couleurs et des aplats : la typographie
    (graisses de 500 à 700, 13 px au moins) vaut pour les deux modes et se trouve dans verre-sobre.css
-   (verre-sobre-css.test.ts). Jetons clairs de verre.css et verre-nuit.css contrastés (AA) et sans reflet ni lueur. Sur le
-   modèle de verre-css.test.ts et verre-nuit-css.test.ts. */
-import { readFileSync } from 'node:fs';
+   (verre-sobre-css.test.ts). Jetons clairs de verre.css contrastés (AA) et sans reflet ni lueur. Sur le modèle de
+   verre-css.test.ts. La teinte « Nuit technique » et sa feuille verre-nuit.css sont retirées (décision du RSSI du
+   06/12/2026) : les tests qui la vérifiaient vérifient désormais son absence. */
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { contrast } from '../src/tokens.ts';
 
@@ -12,7 +13,6 @@ const lire = (f: string) =>
   readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 const css = lire('verre-clair.css');
 const PORTEE = "html[data-style='verre'][data-mantine-color-scheme='light']";
-const NUIT = `${PORTEE}[data-teinte='nuit']`;
 
 interface Regle {
   prelude: string;
@@ -87,11 +87,11 @@ describe('verre-clair.css : limitée au mode clair du style « Verre »', () => 
     expect(css).not.toContain('!important');
   });
 
-  it('les règles propres à l’essai « Nuit technique » portent sa teinte après la portée du mode clair', () => {
-    const nuit = liste.flatMap((r) => selecteurs(r.prelude)).filter((s) => s.includes("[data-teinte='nuit']"));
-    // Trait de l'onglet actif, marque et code de processus (les onglets de l'essai sont dans verre-sobre.css, 02/12/2026).
-    expect(nuit.length).toBeGreaterThanOrEqual(3);
-    for (const s of nuit) expect(s.startsWith(NUIT), s).toBe(true);
+  it('plus aucune règle propre à la teinte « Nuit technique » (retirée le 06/12/2026)', () => {
+    // Trait de l'onglet actif, marque et code de processus de l'essai : règles retirées avec la teinte.
+    const nuit = liste.flatMap((r) => selecteurs(r.prelude)).filter((s) => s.includes('data-teinte'));
+    expect(nuit).toEqual([]);
+    expect(css).not.toMatch(/--nuit-|#0f766e|#115e59/);
   });
 
   it('exportée par la charte', () => {
@@ -136,16 +136,10 @@ describe('verre-clair.css : couleurs et aplats seulement, la typographie est com
 
 describe('jetons clairs : texte foncé non noir, secondaire AA, ni reflet ni lueur', () => {
   const verre = regles(lire('verre.css')).find((r) => r.prelude === PORTEE)?.corps ?? '';
-  const nuit =
-    regles(lire('verre-nuit.css')).find((r) =>
-      r.prelude.startsWith("html[data-style='verre'][data-teinte='nuit'][data-mantine-color-scheme='light'],"),
-    )?.corps ?? '';
+  const nuitRetiree = () => expect(existsSync(new URL('../src/verre-nuit.css', import.meta.url))).toBe(false);
   const fondPage = (bloc: string) => jeton(bloc, 'verre-fond-page');
 
-  it.each([
-    ['Verre', () => verre],
-    ['Nuit technique', () => nuit],
-  ])('%s : textes contrastés sur le blanc et sur le fond de page', (_nom, bloc) => {
+  it.each([['Verre', () => verre]])('%s : textes contrastés sur le blanc et sur le fond de page', (_nom, bloc) => {
     const b = bloc();
     const fond = fondPage(b);
     expect(fond).toMatch(/^#[0-9a-f]{6}$/);
@@ -162,10 +156,7 @@ describe('jetons clairs : texte foncé non noir, secondaire AA, ni reflet ni lue
     }
   });
 
-  it.each([
-    ['Verre', () => verre],
-    ['Nuit technique', () => nuit],
-  ])('%s : aucun reflet, ombres courtes, bouton principal sans lueur', (_nom, bloc) => {
+  it.each([['Verre', () => verre]])('%s : aucun reflet, ombres courtes, bouton principal sans lueur', (_nom, bloc) => {
     const b = bloc();
     expect(b).toMatch(/--verre-reflet:\s*0 0 transparent;/);
     expect(b).toMatch(/--verre-creux-ombre:\s*0 0 transparent;/);
@@ -180,8 +171,24 @@ describe('jetons clairs : texte foncé non noir, secondaire AA, ni reflet ni lue
     }
   });
 
-  it('Nuit technique : verre clair sans liseré lumineux ni lueur dans la surface', () => {
-    const surface = /--verre-surface:\s*([^;]+);/.exec(nuit)?.[1] ?? '';
+  // Anciens cas « Nuit technique » des deux tests ci-dessus : la teinte est retirée, Verre violet est le seul jeu de jetons
+  // clairs (aucune autre règle claire ne redéfinit le texte ni le fond de page).
+  it('Nuit technique retirée : textes et fond de page clairs ne viennent que de Verre violet', () => {
+    nuitRetiree();
+    const autres = regles(lire('verre.css')).filter(
+      (r) => r.prelude !== PORTEE && /--verre-(texte|fond-page):/.test(r.corps) && r.prelude.includes("='light'"),
+    );
+    expect(autres.map((r) => r.prelude)).toEqual([]);
+    expect(css).not.toMatch(/--verre-(texte|texte-fort|secondaire|secondaire-2|discret|fond-page):/);
+  });
+  it('Nuit technique retirée : reflets et ombres clairs ne viennent que de Verre violet', () => {
+    nuitRetiree();
+    expect(css).not.toMatch(/--verre-(reflet|creux-ombre|ombre|ombre-douce|primaire-ombre):/);
+  });
+
+  it('Verre clair : verre sans liseré lumineux ni lueur dans la surface', () => {
+    nuitRetiree();
+    const surface = /--verre-surface:\s*([^;]+);/.exec(verre)?.[1] ?? '';
     expect(surface).toMatch(/^linear-gradient\(/);
     expect(surface).not.toContain('nuit-lisere');
     expect(surface).not.toContain('radial-gradient');

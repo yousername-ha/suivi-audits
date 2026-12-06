@@ -1,9 +1,11 @@
 /* Lisibilité et sobriété du style « Verre » (critique Impeccable du 05/12/2026) : la feuille verre-lisibilite.css ne touche
    que le style « Verre » (chaque sélecteur commence par html[data-style='verre'][data-mantine-color-scheme]) ; les couleurs
    de la dalle « Niveau de risque » sont celles de la rampe graduée (rampe-niveaux.ts, constat F3), avec le texte choisi pour
-   chaque case ; aucune taille de texte en dessous de 13 px (constat F20) ; nombres des puces de filtre lisibles en Nuit
-   clair (constat F43) ; zones des incidents par mois (constat F44). Sur le modèle de verre-clair-css.test.ts. */
-import { readFileSync } from 'node:fs';
+   chaque case ; aucune taille de texte en dessous de 13 px (constat F20) ; zones des incidents par mois (constat F44). Sur
+   le modèle de verre-clair-css.test.ts. La teinte « Nuit technique » est retirée (décision du RSSI du 06/12/2026) : les
+   tests qui la vérifiaient (constat F43, bords des champs, textes secondaires, halo de focus) vérifient désormais son
+   absence. */
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { BLANC_RAMPE, couleurRampe, ENCRE_RAMPE } from '../src/rampe-niveaux.ts';
 import { contrast } from '../src/tokens.ts';
@@ -70,8 +72,11 @@ describe('verre-lisibilite.css : limitée au style « Verre »', () => {
     expect(liste.length).toBeGreaterThan(20);
     for (const r of liste) {
       expect(r.prelude.startsWith('@'), r.prelude).toBe(false);
-      // Portée commune, éventuellement restreinte au mode clair (puis à la teinte Nuit).
-      for (const s of selecteurs(r.prelude)) expect(s.startsWith(PORTEE) || s.startsWith(CLAIR), s).toBe(true);
+      // Portée commune, éventuellement restreinte au mode clair ; plus aucune teinte (Nuit technique retirée).
+      for (const s of selecteurs(r.prelude)) {
+        expect(s.startsWith(PORTEE) || s.startsWith(CLAIR), s).toBe(true);
+        expect(s, s).not.toContain('data-teinte');
+      }
     }
     expect(css).not.toMatch(/:root\b/);
     expect(css).not.toContain('!important');
@@ -151,12 +156,11 @@ describe('sobriété et accessibilité', () => {
     expect(r!.prelude).toContain(".app-main[data-module='vulnerabilites']");
   });
 
-  it('Nuit clair : nombres des puces de filtre à 4,5:1 au moins sur leurs fonds mesurés (constat F43)', () => {
-    const bloc = corps(`${CLAIR}[data-teinte='nuit'] .liste-puce__nombre`);
-    const couleur = valeur(bloc, 'color');
-    expect(valeur(bloc, 'opacity')).toBe('1');
-    for (const fond of ['#d4eae9', '#e2f0f0', '#e2f0ef', '#ffffff'])
-      expect(contrast(couleur, fond), fond).toBeGreaterThanOrEqual(4.5);
+  it('Nuit clair retirée : plus de règle des nombres des puces de filtre propre à la teinte (constat F43)', () => {
+    expect(corps(`${CLAIR}[data-teinte='nuit'] .liste-puce__nombre`)).toBe('');
+    for (const r of liste.filter((x) => x.prelude.includes('.liste-puce__nombre')))
+      expect(r.prelude).not.toContain('data-teinte');
+    expect(css).not.toMatch(/#115e59/);
   });
 
   it('incidents : une zone couvre autant de colonnes que de mois consécutifs (constat F44)', () => {
@@ -194,17 +198,18 @@ describe('finition du 06/12/2026 : fiches et fenêtres', () => {
         'opacity',
       ),
     ).toBe('1');
-    // Couleur : --fiche-secondaire = --verre-secondaire-2 (neon-fiches-sobres.css, verre.css, verre-nuit.css).
+    // Couleur : --fiche-secondaire = --verre-secondaire-2 (neon-fiches-sobres.css, verre.css ; la teinte Nuit et sa
+    // feuille verre-nuit.css sont retirées le 06/12/2026).
     const secondaire = (f: string, n: number) =>
       [...lire(f).matchAll(/--verre-secondaire-2:\s*(#[0-9a-f]{6});/g)].map((m) => m[1]!)[n]!;
     const cas: [string, string, string[]][] = [
       ['Verre sombre', secondaire('verre.css', 0), ['#1d1f25', '#23252b']],
       ['Verre clair', secondaire('verre.css', 1), ['#f8f9fc', '#ffffff']],
-      ['Nuit sombre', secondaire('verre-nuit.css', 0), ['#0a1d2b', '#0f2231']],
-      ['Nuit clair', secondaire('verre-nuit.css', 1), ['#f2f8f8', '#f4f8f8', '#ffffff']],
     ];
     for (const [nom, couleur, fonds] of cas)
       for (const fond of fonds) expect(contrast(couleur, fond), `${nom} sur ${fond}`).toBeGreaterThanOrEqual(4.5);
+    // Anciens cas « Nuit sombre » et « Nuit clair » : teinte retirée, verre-nuit.css n'existe plus.
+    expect(existsSync(new URL('../src/verre-nuit.css', import.meta.url))).toBe(false);
   });
 
   it('champs numériques : « moins » et « plus » côte à côte, 24 px de large sur toute la hauteur du champ', () => {
@@ -545,8 +550,6 @@ describe('lot 1 du 06/12/2026 : accessibilité', () => {
   const FONDS: [string, string, string[]][] = [
     ['Verre sombre', PORTEE, ['#121316', '#1d1f25', '#2a2f43', '#2f3446', '#303238', '#3e3b55', '#131f21', '#12182b']],
     ['Verre clair', CLAIR, ['#ffffff', '#fdfdff', '#f2f3f6', '#e8edf3', '#e7ecf2']],
-    ['Nuit sombre', `${PORTEE}${NUIT}`, ['#050f19', '#071a24', '#0a1d2b', '#0f2836', '#112e3e', '#122f3f']],
-    ['Nuit clair', `${CLAIR}${NUIT}`, ['#ffffff', '#fbfefe', '#f7fbfb', '#f1f6f6', '#edf7f8', '#eaf5f6']],
   ];
 
   for (const [nom, portee, fonds] of FONDS)
@@ -555,6 +558,16 @@ describe('lot 1 du 06/12/2026 : accessibilité', () => {
       expect(bord, nom).toMatch(/^rgba\(/);
       for (const fond of fonds)
         expect(contrast(composer(bord, fond), fond), `${nom} sur ${fond}`).toBeGreaterThanOrEqual(3);
+    });
+  // Anciens cas « Nuit sombre » et « Nuit clair » : teinte retirée le 06/12/2026, plus de jeton de bord qui lui soit
+  // propre ; les champs prennent celui de Verre violet.
+  for (const [nom, portee] of [
+    ['Nuit sombre', `${PORTEE}${NUIT}`],
+    ['Nuit clair', `${CLAIR}${NUIT}`],
+  ] as const)
+    it(`${nom} retirée : plus de bord des champs propre à la teinte`, () => {
+      expect(corps(portee), nom).toBe('');
+      expect(liste.filter((r) => r.prelude.includes(NUIT) && r.corps.includes('--verre-champ-bord'))).toEqual([]);
     });
 
   it('le jeton habille les champs, la recherche des listes, la case à cocher et le mot de passe de connexion', () => {
@@ -582,10 +595,10 @@ describe('lot 1 du 06/12/2026 : accessibilité', () => {
     for (const [nom, couleur, fond] of [
       ['Verre sombre', secondaire('verre.css', 0), '#0c111f'],
       ['Verre clair', secondaire('verre.css', 1), '#ffffff'],
-      ['Nuit sombre', secondaire('verre-nuit.css', 0), '#0c111f'],
-      ['Nuit clair', secondaire('verre-nuit.css', 1), '#ffffff'],
     ] as const)
       expect(contrast(couleur, fond), nom).toBeGreaterThanOrEqual(4.5);
+    // Anciens cas « Nuit sombre » et « Nuit clair » : teinte retirée, verre-nuit.css n'existe plus.
+    expect(existsSync(new URL('../src/verre-nuit.css', import.meta.url))).toBe(false);
   });
 
   it('focus des champs des fenêtres : bord et anneau, par une règle plus précise que les champs creux des fenêtres', () => {
@@ -594,14 +607,15 @@ describe('lot 1 du 06/12/2026 : accessibilité', () => {
       ':is(.mantine-Modal-content, .mantine-Drawer-content:not(.nav-tiroir)) :is(.mantine-Modal-body, .mantine-Drawer-body) .mantine-Input-input:not([data-tone]):not(:where([data-tone]) .mantine-Input-input)';
     expect(lire('verre.css').replace(/\s+/g, ' ')).toContain(`html[data-style='verre'] ${creux} {`);
     // La règle de focus reprend ce sélecteur, plus [data-mantine-color-scheme] et :is(:focus, :focus-within) : plus
-    // précise que lui et que le halo de la teinte Nuit (verre-nuit.css), quel que soit l'ordre des feuilles.
+    // précise que lui, quel que soit l'ordre des feuilles. Le halo de la teinte Nuit (verre-nuit.css) est retiré.
     const bloc = corps(`${PORTEE} ${creux}:is(:focus, :focus-within)`);
     expect(valeur(bloc, 'border-color')).toBe('var(--verre-focus)');
     expect(bloc.replace(/\s+/g, ' ')).toMatch(
       /box-shadow: var\(--verre-creux-ombre\), 0 0 0 3px color-mix\(in srgb, var\(--verre-focus\) 45%, transparent\);/,
     );
-    expect(lire('verre-nuit.css')).toContain(
-      "html[data-style='verre'][data-teinte='nuit'] :is(.mantine-Input-input:focus, .mantine-Input-input:focus-within)",
+    expect(existsSync(new URL('../src/verre-nuit.css', import.meta.url))).toBe(false);
+    expect(css).not.toContain(
+      "[data-teinte='nuit'] :is(.mantine-Input-input:focus, .mantine-Input-input:focus-within)",
     );
   });
 
@@ -690,5 +704,7 @@ describe('report des lots 1 à 4 du 06/12/2026', () => {
     const debut = css.indexOf('.texte-echeance-incident--retard');
     expect(debut).toBeGreaterThan(0);
     expect(css.slice(debut)).not.toContain("data-teinte='nuit'");
+    // Teinte retirée le 06/12/2026 : plus aucune règle de la feuille ne la lit, avant comme après ce report.
+    expect(css).not.toContain('data-teinte');
   });
 });

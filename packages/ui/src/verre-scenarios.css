@@ -1,10 +1,10 @@
 /* ========================================================================
    STYLE « VERRE » : VUE « SCÉNARIOS » EBIOS RM DE LA CARTE DES RISQUES (ADR 0118, lot 3 ; dessin validé par le RSSI)
-   Composant apps/web/src/grc/ScenariosRisques.tsx, rendu seulement sous le style « Verre » (teintes Verre et Nuit
-   technique, modes clair et sombre). Mêmes règles que verre.css (test packages/ui/test/verre-scenarios-css.test.ts) :
-   chaque sélecteur commence par html[data-style='verre'] ; seules les règles @media et @container ; aucun flou ; aucune
-   couleur écrite en dur (jetons --verre-* et --nuit-*, mélanges color-mix de ces jetons) ; textes de 13 px au moins,
-   graisse 500 (texte courant) ou 600 (titres, noms forts), focus clavier visible.
+   Composant apps/web/src/grc/ScenariosRisques.tsx, rendu seulement sous le style « Verre » (modes clair et sombre).
+   Mêmes règles que verre.css (test packages/ui/test/verre-scenarios-css.test.ts) : chaque sélecteur commence par
+   html[data-style='verre'] ; seules les règles @media et @container ; aucun flou ; aucune couleur écrite en dur (jetons
+   --verre-*, mélanges color-mix de ces jetons) ; textes de 13 px au moins, graisse 500 (texte courant) ou 600 (titres,
+   noms forts), focus clavier visible.
    - Bandeau : étude choisie, dates d'évaluation et de revue, aide, légende des formes des mesures.
    - Tableau : une ligne par scénario, lue dans l'ordre EBIOS RM ; bande gauche de la couleur du niveau résiduel (attribut
      SVG) ; noms sur deux lignes au plus ; barre des mesures, une case par mesure, groupées par état.
@@ -14,7 +14,7 @@
      toujours avec son mot. Couleurs forcées : formes en CanvasText.
    - Place réduite (conteneur de moins de 64 rem) : lignes en cartes à étiquettes visibles, chemin en deux colonnes sans
      trait.
-   Chargée après verre-pestel.css, avant la teinte Nuit et la typographie sobre (apps/web/src/main.tsx).
+   Chargée après verre-pestel.css, avant la typographie sobre (apps/web/src/main.tsx).
    ======================================================================== */
 
 html[data-style='verre'] .ris-scen {
@@ -33,11 +33,6 @@ html[data-style='verre'] .ris-scen {
   color: var(--verre-texte);
   font-size: 0.875rem;
   font-weight: 500;
-}
-html[data-style='verre'][data-teinte='nuit'] .ris-scen {
-  --scen-accent: var(--nuit-menthe);
-  --scen-trait: color-mix(in srgb, var(--nuit-menthe) 50%, transparent);
-  --scen-ouverte: color-mix(in srgb, var(--nuit-menthe) 6%, transparent);
 }
 
 /* ---------------------------------------------------------------- Textes communs */
@@ -85,9 +80,6 @@ html[data-style='verre'] .ris-scen__code {
   font-size: var(--verre-texte-min);
   font-variant-numeric: tabular-nums;
   font-weight: 500;
-}
-html[data-style='verre'][data-teinte='nuit'] .ris-scen__code {
-  font-family: var(--nuit-mono);
 }
 html[data-style='verre'] .ris-scen__alerte {
   margin-top: 0.25rem;
@@ -492,9 +484,6 @@ html[data-style='verre'] .ris-scen__noeud {
   font-variant-numeric: tabular-nums;
   font-weight: 600;
 }
-html[data-style='verre'][data-teinte='nuit'] .ris-scen__noeud {
-  font-family: var(--nuit-mono);
-}
 html[data-style='verre'] .ris-scen__noeud--alerte {
   border-color: var(--scen-alerte);
 }
@@ -669,11 +658,6 @@ html[data-style='verre'] .ris-scen__etat-titre {
   color: var(--verre-texte-fort);
   font-size: 0.9375rem;
   font-weight: 600;
-}
-
-/* ---------------------------------------------------------------- Teinte Nuit technique : titres en Barlow */
-html[data-style='verre'][data-teinte='nuit'] :is(.ris-scen__etude-nom, .ris-scen__reste-nom, .ris-scen__etat-titre) {
-  font-family: var(--nuit-titres);
 }
 
 /* ---------------------------------------------------------------- Place réduite : lignes en cartes, chemin sans trait */

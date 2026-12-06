@@ -1,9 +1,9 @@
 /* Lisibilité et sobriété du style « Verre » (critique Impeccable du 05/12/2026, lot décidé par le RSSI : fiabilité des
-   chiffres, ton sobre « comme la vue Scénarios », accessibilité ; finition des parcours clés le 06/12/2026). Chaque règle est limitée à
-   html[data-style='verre'][data-mantine-color-scheme] (variantes claires : [data-mantine-color-scheme='light'], puis teinte
-   Nuit : [data-teinte='nuit']) : les styles « Sauge » et « Clair bleuté » ne changent pas. Chargée après toutes les autres
-   feuilles (apps/web/src/main.tsx). Jetons de la charte ; les seules couleurs écrites ici sont celles de la rampe graduée
-   des niveaux, calculées par rampe-niveaux.ts et vérifiées par test/verre-lisibilite-css.test.ts. */
+   chiffres, ton sobre « comme la vue Scénarios », accessibilité ; finition des parcours clés le 06/12/2026). Chaque règle
+   est limitée à html[data-style='verre'][data-mantine-color-scheme] (variantes claires : [data-mantine-color-scheme='light'])
+   : les styles « Sauge » et « Clair bleuté » ne changent pas. Chargée après toutes les autres feuilles
+   (apps/web/src/main.tsx). Jetons de la charte ; les seules couleurs écrites ici sont celles de la rampe graduée des
+   niveaux, calculées par rampe-niveaux.ts et vérifiées par test/verre-lisibilite-css.test.ts. */
 
 /* ---------------------------------------------------------------- F3 : rampe graduée des niveaux de risque */
 /* Dalle « Niveau de risque » du tableau de bord : quatre crans de clarté croissante en sombre (décroissante en clair),
@@ -116,12 +116,6 @@ html[data-style='verre'][data-mantine-color-scheme] .neon-hors {
   color: var(--verre-secondaire-2);
   font-size: var(--verre-texte-min);
   font-weight: 500;
-}
-
-/* ---------------------------------------------------------------- F43 : nombres des puces de filtre, Nuit clair */
-html[data-style='verre'][data-mantine-color-scheme='light'][data-teinte='nuit'] .liste-puce__nombre {
-  color: #115e59;
-  opacity: 1;
 }
 
 /* ---------------------------------------------------------------- F44 : zones des incidents par mois */
@@ -278,7 +272,7 @@ html[data-style='verre'][data-mantine-color-scheme] .pc-liste-prio__reste {
 /* ---------------------------------------------------------------- Finition du 06/12/2026 : fiches et fenêtres */
 /* Commande indisponible d'une fiche (« Ajouter » d'une tâche vide, « Ajouter le commentaire ») : écrite dans la teinte
    secondaire de la fiche, lisible à 4,5:1. L'indisponibilité reste dite par le cadre éteint, le fond doux, le curseur et
-   l'attribut disabled ; la demi-transparence commune (neon-fiches-pages.css) la laissait à 2,2:1 en Nuit clair. */
+   l'attribut disabled ; la demi-transparence commune (neon-fiches-pages.css) la laissait sous 4,5:1. */
 html[data-style='verre'][data-mantine-color-scheme]
   :is(.mantine-Modal-content, .mantine-Drawer-content:not(.nav-tiroir))
   .mantine-Button-root.commande-neon:is(:disabled, [data-disabled]) {
@@ -438,18 +432,12 @@ html[data-style='verre'][data-mantine-color-scheme] .nav-neon .nav-recherche__ch
 /* ---------------------------------------------------------------- Lot 1 du 06/12/2026 : accessibilité */
 /* Contour des champs (WCAG 1.4.11) : 3:1 au moins face au fond qui les entoure, 1,2 à 1,4:1 auparavant. Jeton propre aux
    champs, distinct du bord des creux décoratifs (--verre-creux-bord, qui habille aussi rails, segments et boutons ronds) :
-   blanc translucide en sombre, encre translucide en clair, teinte d'origine en Nuit. */
+   blanc translucide en sombre, encre translucide en clair. */
 html[data-style='verre'][data-mantine-color-scheme] {
   --verre-champ-bord: rgba(255, 255, 255, 0.5);
 }
 html[data-style='verre'][data-mantine-color-scheme='light'] {
   --verre-champ-bord: rgba(30, 34, 70, 0.6);
-}
-html[data-style='verre'][data-mantine-color-scheme][data-teinte='nuit'] {
-  --verre-champ-bord: rgba(160, 236, 228, 0.5);
-}
-html[data-style='verre'][data-mantine-color-scheme='light'][data-teinte='nuit'] {
-  --verre-champ-bord: rgba(8, 47, 60, 0.6);
 }
 /* Les règles des champs (verre.css, fenêtres comprises) tracent leur bord avec --verre-creux-bord : le jeton est redéfini
    sur le champ seul, si bien que les bords de focus et d'erreur, posés par ailleurs, gardent la main. */
@@ -469,15 +457,14 @@ html[data-style='verre'][data-mantine-color-scheme] .mantine-Checkbox-input:not(
 html[data-style='verre'][data-mantine-color-scheme] .auth-connexion .auth-champ--secret {
   --suivi-nav-survol: var(--verre-champ-bord);
 }
-/* Texte indicatif des champs de connexion (« Votre mot de passe ») : teinte secondaire pleine, 4,5:1 au moins (2,9:1 en
-   Nuit clair à demi-opacité). */
+/* Texte indicatif des champs de connexion (« Votre mot de passe ») : teinte secondaire pleine, 4,5:1 au moins (sous ce seuil
+   à demi-opacité). */
 html[data-style='verre'][data-mantine-color-scheme] .auth-connexion .auth-champ::placeholder {
   color: var(--verre-secondaire-2);
   opacity: 1;
 }
 /* Focus des champs des fenêtres (création et fiche) : la règle des champs creux des fenêtres (verre.css) l'emportait sur
-   celle du focus et sur le halo de la teinte Nuit : rien ne changeait à l'écran. Bord de focus et anneau, plus spécifiques
-   que les deux. */
+   celle du focus : rien ne changeait à l'écran. Bord de focus et anneau, plus spécifiques qu'elle. */
 html[data-style='verre'][data-mantine-color-scheme]
   :is(.mantine-Modal-content, .mantine-Drawer-content:not(.nav-tiroir))
   :is(.mantine-Modal-body, .mantine-Drawer-body)

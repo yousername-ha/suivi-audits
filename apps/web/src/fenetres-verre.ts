@@ -1,10 +1,10 @@
 /* Essai des fenêtres et icônes « verre 2 » de la refonte Verre (décision du RSSI du 29/11/2026, branche refonte-verre) :
-   un bouton de l'en-tête, à côté de la goutte du fond bleu nuit (fond-verre.ts), bascule entre le rendu actuel et le
-   nouveau rendu sur toute la plateforme, pour comparer : fenêtres en bleu nuit profond à halos, blocs et champs teintés de
-   bleu, icônes du menu et des en-têtes de fiche en tuiles de verre dépoli. Le choix est une commodité d'affichage propre
-   au navigateur (stockage local), pas un réglage de l'instance ; il ne vaut qu'avec le style « Verre » en mode sombre
-   (packages/ui/src/verre.css, attribut data-fenetres-verre de <html>). L'attribut data-fenetres est déjà pris par le
-   style des fenêtres de l'instance (fenetres.ts, Plateforme > Apparence) : l'essai en porte un autre. */
+   un bouton de l'en-tête, après celui du thème, bascule entre le rendu actuel et le nouveau rendu sur toute la plateforme,
+   pour comparer : fenêtres en bleu nuit profond à halos, blocs et champs teintés de bleu, icônes du menu et des en-têtes
+   de fiche en tuiles de verre dépoli. Le choix est une commodité d'affichage propre au navigateur (stockage local), pas
+   un réglage de l'instance ; il ne vaut qu'avec le style « Verre » en mode sombre (packages/ui/src/verre.css, attribut
+   data-fenetres-verre de <html>). L'attribut data-fenetres est déjà pris par le style des fenêtres de l'instance
+   (fenetres.ts, Plateforme > Apparence) : l'essai en porte un autre. */
 import { useCallback, useEffect, useState } from 'react';
 
 export type FenetresVerre = 'actuel' | 'verre2';

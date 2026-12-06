@@ -1,9 +1,10 @@
 /* Finitions du style « Verre » (décision du RSSI du 02/12/2026 : « une plateforme claire, épurée et professionnelle, de la
    qualité plutôt que de la quantité ») : mini-menu des fiches, tableau des comptes, barre de filtres sur une ligne, aide
-   « ? » dans l'en-tête, connexion en mode clair, pied des fenêtres, onglets à deux niveaux en Nuit technique claire,
-   espacement sous la barre de sous-pages. Chaque règle est limitée au style « Verre » : les styles « Sauge » et « Clair
+   « ? » dans l'en-tête, connexion en mode clair, pied des fenêtres, espacement sous la barre de sous-pages. La teinte
+   « Nuit technique » (pied et onglets à deux niveaux qui lui étaient propres) est retirée le 06/12/2026 : les tests qui
+   la vérifiaient vérifient désormais son absence. Chaque règle est limitée au style « Verre » : les styles « Sauge » et « Clair
    bleuté » ne changent pas. */
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { contrast } from '../src/tokens.ts';
 
@@ -12,7 +13,6 @@ const lire = (f: string) =>
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/\s+/g, ' ');
 const verre = lire('verre.css');
-const nuit = lire('verre-nuit.css');
 const clair = lire('verre-clair.css');
 const finitions = verre.slice(verre.indexOf('.fiche-mini-menu > button {') - 30);
 
@@ -123,10 +123,13 @@ describe('fenêtres : rien sous le pied collant', () => {
     expect(regle?.[1]).toMatch(/clip-path: inset\(0 0 var\(--suivi-padding-dialogue\) 0\);/);
   });
 
-  it('Nuit technique sombre : pied posé sur la surface opaque', () => {
-    expect(nuit).toMatch(
-      /background: linear-gradient\(180deg, rgba\(10, 30, 42, 0\.9\), rgba\(6, 19, 28, 0\.94\)\), var\(--verre-surface-opaque\);/,
+  it('Nuit technique sombre retirée : le pied reste posé sur la surface opaque de Verre violet', () => {
+    expect(verre).toMatch(
+      /:is\(\.fenetre-actions, \.mantine-Stack-root > \.mantine-Group-root:last-child:has\(> \.mantine-Button-root\)\) \{ margin-block-end: 0\.5rem;[^}]*background: var\(--verre-surface\), var\(--verre-surface-opaque\);/,
     );
+    // Plus de pied bleu pétrole propre à la teinte Nuit.
+    expect(verre).not.toContain('rgba(10, 30, 42, 0.9)');
+    expect(verre).not.toContain("data-teinte='nuit'");
   });
 });
 
@@ -134,19 +137,22 @@ describe('menu épuré : deux niveaux d’onglets et rythme régulier', () => {
   const portee =
     "html[data-style='verre'][data-teinte='nuit'][data-menu-verre='epure'][data-mantine-color-scheme='light'] .app-main .onglets-rubriques";
 
-  it('Nuit technique claire : rangée des rubriques en segment discret, sans second soulignement', () => {
-    const rail = corps(nuit, portee);
-    expect(rail).toMatch(/border: 1px solid var\(--verre-creux-bord\);/);
-    expect(rail).toMatch(/border-radius: var\(--nuit-rayon-commande\);/);
-    expect(rail).toMatch(/background: var\(--verre-rail-fond\);/);
-    const actif = corps(nuit, `${portee} a[aria-current='page']`);
-    expect(actif).toMatch(/background: var\(--verre-relief-fond\);/);
-    expect(actif).toMatch(/border-color: var\(--verre-relief-bord\);/);
-    expect(corps(nuit, `${portee} a[aria-current='page']::after`)).toMatch(/display: none;/);
-    // Mode sombre et menu complet : la rangée garde son soulignement (aucune autre règle n'y touche).
-    expect(
-      nuit.match(/\[data-menu-verre='epure'\]\[data-mantine-color-scheme='light'\] \.app-main \.onglets-rubriques/g),
-    ).toHaveLength(5);
+  it('Nuit technique claire retirée : la rangée des rubriques garde le rendu de Verre violet, sans segment propre', () => {
+    expect(existsSync(new URL('../src/verre-nuit.css', import.meta.url))).toBe(false);
+    // Plus aucune règle de segment ni de soulignement propre à une teinte, en clair comme en sombre.
+    for (const [nom, feuille] of [
+      ['verre.css', verre],
+      ['verre-clair.css', clair],
+      ['verre-sobre.css', lire('verre-sobre.css')],
+    ] as const) {
+      expect(feuille, nom).not.toContain(portee);
+      expect(feuille, nom).not.toContain('nuit-rayon-commande');
+      expect(feuille.match(/\[data-teinte='nuit'\][^{]*\.onglets-rubriques/g), nom).toBeNull();
+    }
+    // La rangée des rubriques reste habillée par la règle commune de Verre violet (soulignement de l'onglet actif).
+    expect(verre).toContain(
+      "html[data-style='verre'] :is(.app-main .onglets-rubriques, .mantine-Tabs-list:not([data-orientation='vertical']), .retex-onglets, .as-tabs) {",
+    );
   });
 
   it('barre de sous-pages : plus de double espacement (16 + 24 px) dans les pages en colonne espacée', () => {

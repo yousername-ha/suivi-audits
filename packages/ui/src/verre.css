@@ -140,35 +140,6 @@ html[data-style='verre'][data-mantine-color-scheme='dark'] {
   --fiche-bord: var(--verre-bord);
 }
 
-/* ---------------------------------------------------------------- Essai : fond bleu nuit (mode sombre)
-   Demande du RSSI du 27/11/2026 (branche refonte-verre) : bouton de l'en-tête (apps/web/src/fond-verre.ts) pour comparer
-   le fond actuel et un fond bleu nuit sur toute la plateforme ; halos bleus, verre teinté de bleu, creux bleu profond. */
-html[data-style='verre'][data-fond='bleu']:not([data-mantine-color-scheme='light']) {
-  --verre-fond-page: #0b1222;
-  --verre-halos:
-    radial-gradient(38% 46% at 8% 6%, rgba(37, 99, 235, 0.3), transparent 70%),
-    radial-gradient(34% 44% at 92% 12%, rgba(56, 189, 248, 0.16), transparent 70%),
-    radial-gradient(40% 50% at 60% 108%, rgba(29, 78, 216, 0.22), transparent 70%);
-  --verre-bord: rgba(147, 197, 253, 0.16);
-  --verre-surface: linear-gradient(
-    150deg,
-    rgba(96, 140, 230, 0.16),
-    rgba(40, 70, 140, 0.1) 45%,
-    rgba(60, 100, 190, 0.12)
-  );
-  --verre-surface-flottante:
-    linear-gradient(150deg, rgba(96, 140, 230, 0.16), rgba(40, 70, 140, 0.1) 45%, rgba(60, 100, 190, 0.12)),
-    rgba(14, 22, 42, 0.92);
-  --verre-surface-opaque: #121c33;
-  --verre-creux-fond: rgba(5, 12, 30, 0.4);
-  --verre-rail-fond: rgba(5, 12, 30, 0.45);
-  --verre-entete: rgba(11, 18, 34, 0.55);
-}
-html[data-style='verre'][data-fond='bleu'] .fond-bascule[aria-pressed='true'] {
-  border-color: rgba(147, 197, 253, 0.55);
-  color: #bfdbfe;
-}
-
 /* ---------------------------------------------------------------- Jetons : mode clair (verre blanc, texte foncé)
    Mode clair sobre (demande du RSSI du 02/12/2026 : « la clarté avant tout ») : fond à peine teinté, halos discrets, verre
    blanc presque opaque à bord fin foncé, ombres douces sans halo, aucun reflet ; texte foncé non noir, texte secondaire
@@ -2761,7 +2732,7 @@ html[data-style='verre'][data-mantine-color-scheme='light'] .surligne {
    en verre liquide ; niveaux en gélules teintées selon l'acceptabilité du niveau (la pastille garde la couleur publiée
    par la méthode) ; cartes d'études à cinq ateliers reliés ; matrice à cases translucides teintées de la couleur du
    niveau, cases au-dessus du seuil cerclées de rose en pointillé, références en bulles. Teintes : jetons du verre
-   (redéfinis par le fond bleu nuit et le mode clair), jamais de fond codé en dur.
+   (redéfinis par le mode clair), jamais de fond codé en dur.
    ======================================================================== */
 html[data-style='verre'] .app-main[data-famille='risques']:has(> .page > .page-header) {
   display: flex;
@@ -3209,7 +3180,7 @@ html[data-style='verre'] .ris-carte .matrice-cellule:has(.matrice-choix[aria-pre
      matrice RACI dans un panneau.
    - Fenêtre d'un indicateur (FicheIndicateurVerre.tsx) : verre teinté sarcelle → violet, série et graphique, saisie
      d'une mesure dans un panneau violet.
-   Teintes : jetons du verre (redéfinis par le fond bleu nuit et le mode clair), mélangées par color-mix.
+   Teintes : jetons du verre (redéfinis par le mode clair), mélangées par color-mix.
    ======================================================================== */
 html[data-style='verre'] .fournisseurs-studio[data-presentation='verre'] .fs-stat > strong {
   font-weight: 500;
@@ -5361,7 +5332,7 @@ html[data-style='verre'] .carte-etiquette-nom {
 
 /* ========================================================================
    ESSAI : FENÊTRES ET ICÔNES EN VERRE (« verre 2 », décision du RSSI du 29/11/2026, branche refonte-verre)
-   Bouton de l'en-tête (apps/web/src/fenetres-verre.ts), à côté de la goutte du fond bleu nuit : attribut
+   Bouton de l'en-tête (apps/web/src/fenetres-verre.ts), après celui du thème : attribut
    data-fenetres-verre='verre2' de <html> (data-fenetres est déjà pris par le style des fenêtres de l'instance). Mode
    sombre seulement ; essai désactivé, aucune règle ci-dessous ne s'applique. Dessins FicheRole, FicheIncident,
    FicheFaille et IconesVerre (gabarit f_verre2.py) :
@@ -5735,7 +5706,7 @@ html[data-style='verre'][data-fenetres-verre='verre2']:not([data-mantine-color-s
    remplace la variante B du même jour, dont le menu complet s'ouvrait par-dessus la page au survol, et la variante A du
    30/11/2026, qui gardait la largeur du menu)
    Bouton de l'en-tête (apps/web/src/menu-epure.ts) : attribut data-menu-verre='epure' de <html>. Style « Verre », en mode
-   sombre comme en mode clair, avec ou sans l'essai « Nuit technique » (verre-nuit.css en reprend les couleurs) ; ordinateur
+   sombre comme en mode clair ; ordinateur
    (64em et plus) seulement : la tablette garde son rail d'icônes, le téléphone son tiroir. Essai désactivé, aucune règle
    ci-dessous ne s'applique et la barre de sous-pages n'est pas rendue.
    - Rail fin de 76 px (4,75 rem), toujours visible, le même au survol et au focus : rien ne s'ouvre par-dessus la page. La
@@ -5759,7 +5730,7 @@ html[data-style='verre'][data-menu-verre='epure'] .menu-bascule[aria-pressed='tr
   border-color: rgba(148, 170, 255, 0.55);
   color: #c7d2fe;
 }
-/* Mode clair : même accent, foncé, lisible sur l'en-tête clair (spécificité basse : la teinte nuit garde la main). */
+/* Mode clair : même accent, foncé, lisible sur l'en-tête clair (spécificité basse, gardée telle quelle). */
 html[data-style='verre'][data-menu-verre='epure']:where([data-mantine-color-scheme='light'])
   .menu-bascule[aria-pressed='true'] {
   border-color: rgba(79, 70, 229, 0.45);
@@ -5768,7 +5739,7 @@ html[data-style='verre'][data-menu-verre='epure']:where([data-mantine-color-sche
 
 /* Jetons de l'essai : largeur du rail, marge du menu dans sa colonne (celle du style « Verre »), largeur du champ de
    recherche élargi, ombre de ce champ et de ses pages trouvées (sur la surface opaque de la charte, lisibles par-dessus la
-   page), point d'alerte. La teinte nuit les redéfinit (verre-nuit.css). */
+   page), point d'alerte. */
 html[data-style='verre'][data-menu-verre='epure'] {
   --menu-epure-rail: 4.75rem;
   --menu-epure-marge: 0.875rem;
@@ -6087,7 +6058,7 @@ html[data-style='verre'][data-menu-verre='epure']:where([data-mantine-color-sche
 
 /* ========================================================================
    FINITIONS (décision du RSSI du 02/12/2026 : « une plateforme claire, épurée et professionnelle ») : style « Verre »
-   seulement, avec ou sans l'essai « Nuit technique », menu épuré actif ou non ; aucune règle ne vaut hors de ce style.
+   seulement, menu épuré actif ou non ; aucune règle ne vaut hors de ce style.
    ======================================================================== */
 
 /* Mini-menu des fiches longues : intitulé entier quand il tient (FichesSansDefilement.tsx, titreCourt(…, entier)) ; coupé

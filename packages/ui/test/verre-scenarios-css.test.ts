@@ -98,16 +98,17 @@ describe('verre-scenarios.css : limitée au style « Verre »', () => {
     expect(css).not.toMatch(/backdrop-filter|filter:\s*blur/);
     expect([...css.matchAll(/#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(/g)].map((m) => m[0])).toEqual([]);
     const melanges = [...plat.matchAll(/color-mix\(in srgb, ([^,]+?) [\d.]+%, ([^)]+?)\)/g)];
-    expect(melanges.length).toBeGreaterThan(3);
+    // Deux mélanges en Verre violet (trait et ligne ouverte) ; les deux de la teinte Nuit technique sont retirés.
+    expect(melanges).toHaveLength(2);
     for (const m of melanges) {
-      expect(m[1], m[0]).toMatch(/^var\(--(verre|nuit|scen)-[\w-]+\)$/);
-      expect(m[2], m[0]).toMatch(/^(transparent|var\(--(verre|nuit|scen)-[\w-]+\))$/);
+      expect(m[1], m[0]).toMatch(/^var\(--(verre|scen)-[\w-]+\)$/);
+      expect(m[2], m[0]).toMatch(/^(transparent|var\(--(verre|scen)-[\w-]+\))$/);
     }
-    // Les jetons de la vue viennent de la charte, en Verre puis en Nuit technique.
+    // Les jetons de la vue viennent de la charte, en Verre violet seul : la teinte Nuit technique (accent menthe,
+    // chasse fixe, titres en Barlow) est retirée le 06/12/2026.
     expect(plat).toContain('--scen-accent: var(--verre-sarcelle);');
-    expect(plat).toContain(
-      "html[data-style='verre'][data-teinte='nuit'] .ris-scen { --scen-accent: var(--nuit-menthe);",
-    );
+    expect(plat).not.toContain("[data-teinte='nuit']");
+    expect(plat).not.toMatch(/--nuit-/);
   });
 
   it('lisibilité : aucune taille de texte sous 13 px (0,8125 rem), graisse 500 à 700', () => {

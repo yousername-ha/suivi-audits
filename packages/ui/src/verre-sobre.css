@@ -1,12 +1,11 @@
 /* ========================================================================
    STYLE « VERRE » : TYPOGRAPHIE SOBRE, MODES CLAIR ET SOMBRE (demandes du RSSI du 02/12/2026, branche refonte-verre)
    « Le plus important c'est la clarté : pas de côté agressif à coup de texte gras inutile » ; « de la qualité plutôt que de
-   la quantité ». Graisses, espacement des lettres, capitales et tailles du style « Verre », pour ses deux habillages
-   (Verre actuel, essai « Nuit technique ») et ses deux modes ; les couleurs et surfaces propres au mode clair restent dans
-   verre-clair.css. Chaque règle est limitée à html[data-style='verre'][data-mantine-color-scheme] (test
-   packages/ui/test/verre-sobre-css.test.ts) : les styles « Sauge » et « Clair bleuté » ne changent pas. Même spécificité que
-   les règles du mode clair qu'elle reprend ; chargée après toutes les feuilles du verre (apps/web/src/main.tsx), elle
-   l'emporte à spécificité égale.
+   la quantité ». Graisses, espacement des lettres, capitales et tailles du style « Verre », pour ses deux modes ; les
+   couleurs et surfaces propres au mode clair restent dans verre-clair.css. Chaque règle est limitée à
+   html[data-style='verre'][data-mantine-color-scheme] (test packages/ui/test/verre-sobre-css.test.ts) : les styles
+   « Sauge » et « Clair bleuté » ne changent pas. Même spécificité que les règles du mode clair qu'elle reprend ; chargée
+   après toutes les feuilles du verre (apps/web/src/main.tsx), elle l'emporte à spécificité égale.
    Échelle des graisses (13 px au moins, graisse de 500 à 700) :
    - 500 : texte courant, libellés de champs, commandes, onglets, puces, compteurs, lignes secondaires ;
    - 600 : titres de page, de dalle et de section, en-têtes de colonnes, surtitres, nom de chaque ligne, élément actif
@@ -1019,31 +1018,6 @@ html[data-style='verre'][data-mantine-color-scheme] .auth-connexion :is(.auth-ve
 html[data-style='verre'][data-mantine-color-scheme]
   :is(.swot-sector-title small, .swot-axis, .swot-hub-core small, .swot-hero-eyebrow, .swot-hero-symbol small) {
   letter-spacing: 0.06em;
-}
-
-/* ---------------------------------------------------------------- Essai « Nuit technique »
-   Onglets : police du texte en 500 (Barlow Semi Condensed n'existe qu'en 600 et 700), onglet actif en 600. Les titres
-   gardent Barlow Semi Condensed, en 600. */
-html[data-style='verre'][data-mantine-color-scheme][data-teinte='nuit']
-  :is(
-    .app-main .onglets-rubriques a,
-    .mantine-Tabs-list:not([data-orientation='vertical']) > .mantine-Tabs-tab,
-    .retex-onglet,
-    .as-tabs > button
-  ) {
-  font-family: var(--mantine-font-family);
-  font-size: var(--mantine-font-size-sm);
-  font-weight: 500;
-  letter-spacing: normal;
-}
-html[data-style='verre'][data-mantine-color-scheme][data-teinte='nuit']
-  :is(
-    .app-main .onglets-rubriques a[aria-current='page'],
-    .mantine-Tabs-list:not([data-orientation='vertical']) > .mantine-Tabs-tab[data-active],
-    .retex-onglet[aria-current='page'],
-    .as-tabs > button[aria-selected='true']
-  ) {
-  font-weight: 600;
 }
 
 /* ---------------------------------------------------------------- Graisses posées par classe dans les composants

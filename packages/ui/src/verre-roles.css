@@ -2,7 +2,7 @@
    STYLE « VERRE » : RÔLES ET RESPONSABILITÉS (décisions du RSSI du 28/11/2026)
    Complément de verre.css, chargé après elle et après verre-documents.css (apps/web/src/main.tsx). Mêmes règles : chaque
    sélecteur commence par html[data-style='verre'] (test packages/ui/test/verre-roles-css.test.ts), flou uniquement par
-   les variables du verre, teintes tirées des jetons --verre-* (redéfinis par le mode clair et le fond bleu nuit).
+   les variables du verre, teintes tirées des jetons --verre-* (redéfinis par le mode clair).
    Lisibilité : 13 px au moins (--verre-texte-min), graisse 500 à 700, texte secondaire --verre-secondaire(-2).
    - Fenêtre d'un rôle (dessin FicheRole, FicheRoleVerre.tsx) : pastille violette, puces vertes de désignation, onglets à
      droite ; bloc « Le rôle » en champs creux sur deux colonnes, bloc « Matrice RACI » (lettres du rôle en puces) ; pied

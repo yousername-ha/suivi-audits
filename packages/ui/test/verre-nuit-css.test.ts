@@ -1,14 +1,22 @@
-/* Essai du style « Nuit technique » (décision du RSSI du 02/12/2026, branche refonte-verre) : la feuille verre-nuit.css ne
-   touche jamais l'interface tant que l'essai n'est pas choisi. Chaque règle est limitée à
-   html[data-style='verre'][data-teinte='nuit'] ; seules les @font-face des polices hébergées (Barlow Semi Condensed,
-   JetBrains Mono) sont hors de cette portée. Aucun violet ne reste dans la feuille, aucun texte sous 13 px ; replis
-   opaques comme verre.css. Sur le modèle de verre-css.test.ts. */
-import { existsSync, readFileSync } from 'node:fs';
+/* Teinte « Nuit technique » retirée (décision du RSSI du 06/12/2026 : seule la teinte « Verre violet » est gardée, en
+   clair et en sombre). La feuille verre-nuit.css, sa police Barlow Semi Condensed (et les graisses 600 et 700 de JetBrains Mono), ses jetons
+   --nuit-* et toutes les règles [data-teinte='nuit'] des autres feuilles sont retirés. Ces tests, qui vérifiaient
+   l'essai, vérifient désormais son absence dans le CSS livré (charte et interface) et que Verre violet garde ses jetons. */
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-const brut = readFileSync(new URL('../src/verre-nuit.css', import.meta.url), 'utf8');
-const css = brut.replace(/\/\*[\s\S]*?\*\//g, '');
-const PORTEE = "html[data-style='verre'][data-teinte='nuit']";
+const UI = new URL('../src/', import.meta.url);
+const WEB = new URL('../../../apps/web/src/', import.meta.url);
+const sansCommentaires = (t: string) => t.replace(/\/\*[\s\S]*?\*\//g, '');
+/** Feuilles livrées (charte et interface), sans commentaires. */
+const feuilles = [UI, WEB].flatMap((d) =>
+  readdirSync(d)
+    .filter((f) => f.endsWith('.css'))
+    .map((f) => ({ nom: f, css: sansCommentaires(readFileSync(new URL(f, d), 'utf8')) })),
+);
+const lire = (f: string) => sansCommentaires(readFileSync(new URL(f, UI), 'utf8'));
+// Police propre à la teinte Nuit. JetBrains Mono, qu'elle servait aussi, reste pour le code (lot typographie, G7).
+const POLICES = /Barlow/i;
 
 interface Regle {
   prelude: string;
@@ -20,10 +28,7 @@ function regles(texte: string): Regle[] {
   let i = 0;
   while (i < texte.length) {
     const ouvre = texte.indexOf('{', i);
-    if (ouvre < 0) {
-      expect(texte.slice(i).trim(), 'texte hors règle').toBe('');
-      break;
-    }
+    if (ouvre < 0) break;
     let profondeur = 0,
       j = ouvre;
     for (; j < texte.length; j++) {
@@ -35,187 +40,107 @@ function regles(texte: string): Regle[] {
   }
   return out;
 }
-/** Sélecteurs d'une liste, séparés aux virgules de premier niveau (hors parenthèses de :is(), :not(), :has()). */
-function selecteurs(prelude: string): string[] {
-  const out: string[] = [];
-  let profondeur = 0,
-    debut = 0;
-  for (let k = 0; k < prelude.length; k++) {
-    if (prelude[k] === '(') profondeur++;
-    else if (prelude[k] === ')') profondeur--;
-    else if (prelude[k] === ',' && profondeur === 0) {
-      out.push(prelude.slice(debut, k).trim());
-      debut = k + 1;
-    }
-  }
-  out.push(prelude.slice(debut).trim());
-  return out.map((s) => s.replace(/\s+/g, ' '));
-}
-/** Toutes les règles de style, y compris celles des blocs @media et @supports, avec leur condition. */
-function toutes(texte: string, condition = ''): (Regle & { condition: string })[] {
-  return regles(texte).flatMap((r) =>
-    r.prelude.startsWith('@font-face')
-      ? []
-      : r.prelude.startsWith('@')
-        ? toutes(r.corps, r.prelude)
-        : [{ ...r, condition }],
+/** Toutes les règles de style, y compris celles des blocs @media, @supports et @container. */
+const toutes = (texte: string): Regle[] =>
+  regles(texte).flatMap((r) =>
+    r.prelude.startsWith('@font-face') ? [] : r.prelude.startsWith('@') ? toutes(r.corps) : [r],
   );
-}
-const blocs = (requete: string) =>
-  regles(css)
-    .filter((r) => r.prelude.startsWith(requete))
-    .map((r) => r.corps)
-    .join('\n');
 
-describe('verre-nuit.css : limitée à l’essai « Nuit technique » du style « Verre »', () => {
-  const liste = toutes(css);
-
-  it('la feuille contient des règles (lecture réussie)', () => {
-    expect(liste.length).toBeGreaterThan(40);
+describe('verre-nuit.css retirée : plus aucune règle de la teinte « Nuit technique »', () => {
+  it('la feuille verre-nuit.css n’existe plus, les autres feuilles du verre sont lues', () => {
+    expect(existsSync(new URL('verre-nuit.css', UI))).toBe(false);
+    expect(feuilles.length).toBeGreaterThan(40);
+    expect(feuilles.map((f) => f.nom)).toContain('verre.css');
   });
 
-  it("chaque sélecteur commence par html[data-style='verre'][data-teinte='nuit']", () => {
-    const hors = liste.flatMap((r) =>
-      selecteurs(r.prelude)
-        .filter((s) => !s.startsWith(PORTEE))
-        .map((s) => `${r.condition ? r.condition + ' → ' : ''}${s}`),
-    );
-    expect(hors).toEqual([]);
-  });
-
-  it('seules @font-face, @media et @supports sont permises (ni @keyframes, ni @import)', () => {
-    const conditions = regles(css)
-      .filter((r) => r.prelude.startsWith('@'))
-      .map((r) => r.prelude.split(/[\s(]/)[0]);
-    for (const c of conditions) expect(['@font-face', '@media', '@supports'], c).toContain(c);
-    expect(css).not.toMatch(/@(import|keyframes|layer|property)\b/);
-    expect(css).not.toMatch(/:root\b/);
-  });
-
-  it('les @font-face ne déclarent que les deux polices de l’essai, hébergées, en swap, avec leur licence', () => {
-    const faces = regles(css).filter((r) => r.prelude === '@font-face');
-    expect(faces).toHaveLength(10);
-    const familles = new Set(faces.map((f) => /font-family:\s*'([^']+)'/.exec(f.corps)?.[1]));
-    expect([...familles]).toEqual(['Barlow Semi Condensed', 'JetBrains Mono']);
-    for (const f of faces) {
-      expect(f.corps).toMatch(/font-display:\s*swap;/);
-      expect(f.corps).toMatch(/unicode-range:/);
-      const url = /src:\s*url\('\.\/fonts\/([^']+\.woff2)'\) format\('woff2'\);/.exec(f.corps)?.[1];
-      expect(url, f.corps).toBeDefined();
-      expect(existsSync(new URL(`../src/fonts/${url}`, import.meta.url)), url).toBe(true);
+  it("aucun sélecteur [data-teinte='nuit'] (ni aucun attribut data-teinte sur <html>) dans le CSS livré", () => {
+    for (const { nom, css } of feuilles) {
+      expect(css, nom).not.toMatch(/data-teinte=['"]?nuit/);
+      expect(css, nom).not.toMatch(/html(\[[^\]]*\])*\[data-teinte/);
     }
-    // Graisses : 600 et 700 pour les titres, 500 à 700 pour la chasse fixe ; aucune police fine.
-    const graisses = faces.map((f) => /font-weight:\s*(\d+);/.exec(f.corps)?.[1]);
-    expect(new Set(graisses)).toEqual(new Set(['500', '600', '700']));
-    for (const licence of ['LICENSE-barlow-semi-condensed', 'LICENSE-jetbrains-mono'])
-      expect(readFileSync(new URL(`../src/fonts/${licence}`, import.meta.url), 'utf8')).toContain(
-        'SIL Open Font License, Version 1.1',
-      );
-    // Aucun chargement externe.
-    expect(css).not.toMatch(/url\((['"])?(https?:)?\/\//);
+  });
+
+  it('aucune @font-face des polices de l’essai, aucune feuille ne cite verre-nuit.css', () => {
+    for (const { nom, css } of feuilles) {
+      for (const f of regles(css).filter((r) => r.prelude === '@font-face')) expect(f.corps, nom).not.toMatch(POLICES);
+      expect(css, nom).not.toContain('verre-nuit');
+    }
+  });
+
+  it('polices de l’essai et leurs licences retirées ; chaque police restante est servie par une feuille', () => {
+    const fichiers = readdirSync(new URL('fonts/', UI));
+    expect(fichiers.filter((f) => /barlow/i.test(f))).toEqual([]);
+    // JetBrains Mono : seule la graisse 500 reste, pour le code (lot typographie) ; 600 et 700 servaient à Nuit.
+    expect(fichiers.filter((f) => /jetbrains/i.test(f)).sort()).toEqual([
+      'LICENSE-jetbrains-mono',
+      'jetbrains-mono-latin-500-normal.woff2',
+      'jetbrains-mono-latin-ext-500-normal.woff2',
+    ]);
+    const tout = feuilles.map((f) => f.css).join('\n');
+    for (const f of fichiers.filter((x) => x.endsWith('.woff2') && !/jetbrains/i.test(x)))
+      expect(tout, f).toContain(`./fonts/${f}`);
   });
 });
 
-describe('verre-nuit.css : aucun violet, accent sarcelle', () => {
-  it('aucune valeur violette ou indigo dans la feuille', () => {
-    const violets = [
-      /124,\s*58,\s*237/,
-      /196,\s*181,\s*253/,
-      /79,\s*70,\s*229/,
-      /76,\s*29,\s*149/,
-      /221,\s*214,\s*254/,
-      /139,\s*92,\s*246/,
-      /99,\s*102,\s*241/,
-      /148,\s*170,\s*255/,
-      /#(c4b5fd|7c3aed|4f46e5|8b5cf6|a78bfa|6d28d9|5b21b6|ddd6fe|ede9fe|a855f7|d946ef|c7d2fe|6366f1|818cf8|7930c5|984bd0|a461ff)\b/i,
-    ];
-    for (const v of violets) expect(css, String(v)).not.toMatch(v);
+describe('Verre violet seul : aucun jeton ni aucune police de la teinte Nuit', () => {
+  it('aucun jeton --nuit-* défini ni lu', () => {
+    for (const { nom, css } of feuilles) expect(css, nom).not.toMatch(/--nuit-[a-z]/);
   });
 
-  it('le violet du verre, la palette principale et la teinte violet de Mantine sont redéfinis', () => {
-    const sombre = regles(css).find((r) => r.prelude.startsWith(`${PORTEE}:not([data-mantine-color-scheme='light']),`));
-    const clair = regles(css).find((r) => r.prelude.startsWith(`${PORTEE}[data-mantine-color-scheme='light'],`));
-    expect(sombre?.corps).toMatch(/--verre-violet:\s*#5eead4;/);
-    expect(sombre?.corps).toMatch(/--verre-focus:\s*#5eead4;/);
-    expect(sombre?.corps).toMatch(/--verre-fond-page:\s*#050d16;/);
-    expect(clair?.corps).toMatch(/--verre-violet:\s*#0f766e;/);
-    expect(clair?.corps).toMatch(/--verre-primaire:\s*linear-gradient\(180deg, #0f766e, #115e59\);/);
-    // Teinte « violet » des catégories (cartes, seuils, parc, sources, tableau de bord) : cyan dans les deux modes.
-    for (const mode of [sombre, clair])
-      for (const v of [
-        'carte-violet-accent',
-        'carte-violet-doux',
-        'carte-violet-trait',
-        'tdb-violet-texte',
-        'tdbv-f-violet',
-      ])
-        expect(mode?.corps, v).toMatch(new RegExp(`--${v}:\\s*(#[0-9a-f]{6}|var\\(--nuit-cyan\\));`));
-    const commun = regles(css).find((r) => r.prelude === PORTEE)?.corps ?? '';
-    for (let n = 0; n <= 9; n++) {
-      expect(commun).toMatch(new RegExp(`--mantine-color-suivi-${n}:\\s*#[0-9a-f]{6};`));
-      expect(commun).toMatch(new RegExp(`--mantine-color-violet-${n}:\\s*#[0-9a-f]{6};`));
-    }
-    expect(commun).toMatch(/--verre-rayon:\s*1rem;/);
-    expect(commun).toMatch(/--nuit-rayon-commande:\s*0\.625rem;/);
+  it('le violet du verre reste celui de Verre violet, en sombre et en clair', () => {
+    const verre = regles(lire('verre.css'));
+    const sombre = verre.find((r) => r.prelude === "html[data-style='verre']")?.corps ?? '';
+    const clair = verre.find((r) => r.prelude === "html[data-style='verre'][data-mantine-color-scheme='light']")?.corps;
+    expect(sombre).toMatch(/--verre-violet:\s*#c4b5fd;/);
+    expect(sombre).toMatch(/--verre-focus:\s*#c4b5fd;/);
+    expect(sombre).toMatch(/--verre-fond-page:\s*#121316;/);
+    expect(clair).toMatch(/--verre-violet:\s*#5b21b6;/);
+    expect(clair).toMatch(/--verre-focus:\s*#6d28d9;/);
+    expect(clair).toMatch(/--verre-fond-page:\s*#eef0f6;/);
   });
 
-  it('les jetons valent aussi dans les fenêtres (l’emportent sur l’essai verre2)', () => {
-    for (const mode of [":not([data-mantine-color-scheme='light'])", "[data-mantine-color-scheme='light']"]) {
-      const r = regles(css).find((x) => x.prelude.startsWith(`${PORTEE}${mode},`));
-      expect(selecteurs(r?.prelude ?? '')).toEqual([
-        `${PORTEE}${mode}`,
-        `${PORTEE}${mode} :is(.mantine-Modal-content, .mantine-Drawer-content:not(.nav-tiroir))`,
-      ]);
-    }
+  it('aucune règle ne redéfinit le violet du verre ni la palette selon une teinte (fenêtres comprises)', () => {
+    for (const { nom, css } of feuilles)
+      for (const r of toutes(css).filter((x) => /--verre-violet:|--mantine-color-suivi-\d:/.test(x.corps)))
+        expect(r.prelude, nom).not.toMatch(/data-teinte|data-fond/);
   });
 });
 
-describe('verre-nuit.css : lisibilité et replis', () => {
-  it('aucune taille de texte sous 13 px', () => {
-    const tailles = [...css.matchAll(/font-size:\s*([^;]+);/g)].map((m) => m[1]!.trim());
-    expect(tailles.length).toBeGreaterThan(0);
-    for (const t of tailles) {
-      const rem = /^(\d*\.?\d+)rem$/.exec(t);
-      const px = /^(\d*\.?\d+)px$/.exec(t);
-      if (rem) expect(Number(rem[1]) * 16, t).toBeGreaterThanOrEqual(13);
-      else if (px) expect(Number(px[1]), t).toBeGreaterThanOrEqual(13);
-      else expect(t).toMatch(/^var\(--verre-texte-min\)$/);
-    }
+describe('Verre violet seul : plus de reste de l’essai', () => {
+  it('aucune famille de police Barlow demandée', () => {
+    for (const { nom, css } of feuilles)
+      for (const m of css.matchAll(/font-family:\s*([^;]+);/g)) expect(m[1], nom).not.toMatch(POLICES);
   });
 
-  it('graisses de 500 à 700', () => {
-    for (const m of css.matchAll(/font-weight:\s*(\d+);/g)) {
-      expect(Number(m[1])).toBeGreaterThanOrEqual(500);
-      expect(Number(m[1])).toBeLessThanOrEqual(700);
-    }
+  it('aucun coin propre à l’essai (--nuit-rayon-commande) ni liseré lumineux (--nuit-lisere)', () => {
+    for (const { nom, css } of feuilles) expect(css, nom).not.toMatch(/nuit-(rayon|lisere)/);
   });
 
-  it('transparence réduite et contraste renforcé : surfaces opaques, sans flou ni halos', () => {
-    const repli = blocs('@media (prefers-reduced-transparency: reduce), (prefers-contrast: more)');
-    for (const d of [
-      '--verre-surface: var(--verre-surface-opaque);',
-      '--verre-surface-flottante: var(--verre-surface-opaque);',
-      '--verre-flou: none;',
-      '--verre-flou-leger: none;',
-      '--verre-halos: none;',
-    ])
-      expect(repli).toContain(d);
+  it('transparence réduite et contraste renforcé : seules les règles de Verre violet subsistent', () => {
+    for (const { nom, css } of feuilles)
+      for (const r of regles(css).filter((x) =>
+        x.prelude.startsWith('@media (prefers-reduced-transparency: reduce), (prefers-contrast: more)'),
+      ))
+        expect(r.corps, nom).not.toContain('data-teinte');
   });
 
-  it('navigateur sans backdrop-filter : surfaces opaques', () => {
-    const repli = blocs('@supports not');
-    expect(repli).toContain('--verre-surface: var(--verre-surface-opaque);');
-    expect(repli).toContain('--verre-surface-flottante: var(--verre-surface-opaque);');
+  it('navigateur sans backdrop-filter : aucun repli propre à la teinte Nuit', () => {
+    for (const { nom, css } of feuilles)
+      for (const r of regles(css).filter((x) => x.prelude.startsWith('@supports not')))
+        expect(r.corps, nom).not.toContain('data-teinte');
   });
 
-  it('contraste renforcé : bords et textes secondaires à la couleur du texte', () => {
-    const repli = blocs('@media (prefers-contrast: more)');
-    expect(repli).toContain('--verre-bord: currentColor;');
-    expect(repli).toContain('--verre-secondaire: var(--verre-texte);');
+  it('contraste renforcé : aucun bloc propre à la teinte Nuit', () => {
+    for (const { nom, css } of feuilles)
+      for (const r of regles(css).filter((x) => x.prelude.startsWith('@media (prefers-contrast: more)')))
+        expect(r.corps, nom).not.toContain('data-teinte');
   });
 
-  it('exportée par la charte', () => {
+  it('plus exportée par la charte ni chargée par l’interface', () => {
     const pkg = readFileSync(new URL('../package.json', import.meta.url), 'utf8');
-    expect(pkg).toContain('"./verre-nuit.css": "./src/verre-nuit.css"');
+    expect(pkg).not.toContain('verre-nuit.css');
+    const main = readFileSync(new URL('main.tsx', WEB), 'utf8');
+    expect(main).not.toContain('verre-nuit.css');
+    expect(main).toContain("import '@suivi/ui/verre.css';");
   });
 });

@@ -51,13 +51,16 @@ describe('essai des fenêtres et icônes en verre (refonte Verre)', () => {
     expect(html.dataset.fenetresVerre).toBeUndefined();
     expect(html.dataset.fenetres).toBe('barre');
   });
-  it('bouton rond de l’en-tête, à côté de la goutte, réservé au style « Verre » en mode sombre', () => {
+  it('bouton rond de l’en-tête, après celui du thème, réservé au style « Verre » en mode sombre', () => {
     const layout = readFileSync(new URL('../src/components/Layout.tsx', import.meta.url), 'utf8');
     expect(layout).toContain('const [fenetres, basculerFenetres] = useFenetresVerre();');
-    expect(layout).toMatch(/\{essaiFond && \(\s*<Tooltip[\s\S]*?className="theme-bascule fenetres-bascule"/);
+    // Condition propre à l'essai (la goutte du fond bleu nuit, qui la partageait, est retirée le 06/12/2026).
+    expect(layout).toContain("const essaiFenetres = me.appearance.style === 'verre' && schema === 'dark';");
+    expect(layout).toMatch(/\{essaiFenetres && \(\s*<Tooltip[\s\S]*?className="theme-bascule fenetres-bascule"/);
     expect(layout).toContain('aria-label="Fenêtres et icônes en verre (essai)"');
     expect(layout).toContain("aria-pressed={fenetres === 'verre2'}");
-    // Après la goutte du fond bleu nuit.
-    expect(layout.indexOf('fenetres-bascule')).toBeGreaterThan(layout.indexOf('fond-bascule'));
+    // Après le bouton du thème ; plus de goutte du fond bleu nuit avant lui.
+    expect(layout.indexOf('fenetres-bascule')).toBeGreaterThan(layout.indexOf('className="theme-bascule"'));
+    expect(layout).not.toContain('fond-bascule');
   });
 });

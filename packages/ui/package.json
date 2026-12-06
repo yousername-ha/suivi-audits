@@ -53,7 +53,6 @@
     "./verre-swot.css": "./src/verre-swot.css",
     "./verre-pestel.css": "./src/verre-pestel.css",
     "./verre-scenarios.css": "./src/verre-scenarios.css",
-    "./verre-nuit.css": "./src/verre-nuit.css",
     "./verre-sobre.css": "./src/verre-sobre.css",
     "./verre-clair.css": "./src/verre-clair.css",
     "./verre-lisibilite.css": "./src/verre-lisibilite.css"

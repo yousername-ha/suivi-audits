@@ -46,9 +46,6 @@ import '@suivi/ui/verre-swot.css';
 import '@suivi/ui/verre-pestel.css';
 // Complément « Verre » de la vue « Scénarios » EBIOS RM de la carte des risques (ADR 0118, lot 3), 05/12/2026.
 import '@suivi/ui/verre-scenarios.css';
-// Essai du style « Nuit technique » (décision du RSSI du 02/12/2026) : chaque règle est limitée à
-// html[data-style='verre'][data-teinte='nuit'] (bouton de l'en-tête, teinte-verre.ts). Chargé en dernier.
-import '@suivi/ui/verre-nuit.css';
 // Typographie sobre du style « Verre », modes clair et sombre (demandes du RSSI du 02/12/2026) : chaque règle est limitée
 // à html[data-style='verre'][data-mantine-color-scheme] ; graisses de 500 à 700, 13 px au moins, capitales peu espacées.
 import '@suivi/ui/verre-sobre.css';
@@ -108,7 +105,7 @@ import { RealtimeProvider } from './realtime';
 import { canAdminArea, SessionProvider, useCan, useMe } from './session';
 import { theme } from '@suivi/ui/theme';
 import { surveillerRefus } from '@suivi/ui';
-import { appliquerTeinte, lireTeinte } from './teinte-verre';
+import { oublierEssaisRetires } from './essais-verre-retires';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -221,9 +218,9 @@ const loading = (
 // Après un enregistrement refusé, le focus rejoint le premier champ invalide ou le message d'erreur (focus-erreur.ts).
 surveillerRefus();
 
-// Teinte « Nuit technique » mémorisée par le navigateur, posée sur <html> avant le premier rendu (critique du 05/12/2026,
-// constat F10) : la page de connexion et les écrans hors de Layout l'ont aussi. Layout la tient ensuite à jour.
-appliquerTeinte(document.documentElement, lireTeinte());
+// Teinte « Nuit technique » et fond « bleu nuit » retirés (décision du RSSI du 06/12/2026) : un navigateur qui avait gardé
+// l'un de ces choix l'oublie avant le premier rendu et retombe sur Verre violet (essais-verre-retires.ts).
+oublierEssaisRetires();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

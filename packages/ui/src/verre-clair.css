@@ -3,10 +3,10 @@
    « Le plus important c'est la clarté : pas de côté agressif à coup de texte gras inutile. » Couleurs et surfaces propres
    au mode clair : surtitres et en-têtes en teinte secondaire, astérisque et pastille lisibles, dalle phare du tableau de
    bord en verre blanc, sans reflet ni lueur. La typographie (graisses, tailles, capitales), commune aux deux modes, est dans
-   verre-sobre.css. Complète les jetons clairs de verre.css et de verre-nuit.css ; vaut pour les deux habillages (Verre
-   actuel, essai « Nuit technique »). Chaque règle est limitée à html[data-style='verre'][data-mantine-color-scheme='light']
-   (test packages/ui/test/verre-clair-css.test.ts) : le mode sombre et les styles « Sauge » et « Clair bleuté » ne changent
-   pas. Chargée après toutes les feuilles du verre (apps/web/src/main.tsx) : à spécificité égale, elle l'emporte.
+   verre-sobre.css. Complète les jetons clairs de verre.css. Chaque règle est limitée à
+   html[data-style='verre'][data-mantine-color-scheme='light'] (test packages/ui/test/verre-clair-css.test.ts) : le mode
+   sombre et les styles « Sauge » et « Clair bleuté » ne changent pas. Chargée après toutes les feuilles du verre
+   (apps/web/src/main.tsx) : à spécificité égale, elle l'emporte.
    ======================================================================== */
 
 /* ---------------------------------------------------------------- Surtitres et en-têtes de colonnes : teinte secondaire */
@@ -91,28 +91,10 @@ html[data-style='verre'][data-mantine-color-scheme='light'] .rv .rv__champ input
 html[data-style='verre'][data-mantine-color-scheme='light'] .rv .rv__champ input::placeholder {
   color: var(--verre-discret);
 }
-/* Essai « Nuit technique » en clair : trait de l'onglet actif sans lueur. */
-html[data-style='verre'][data-mantine-color-scheme='light'][data-teinte='nuit']
-  :is(
-    .app-main .onglets-rubriques a[aria-current='page'],
-    .mantine-Tabs-list:not([data-orientation='vertical']) > .mantine-Tabs-tab[data-active],
-    .retex-onglet[aria-current='page'],
-    .as-tabs > button[aria-selected='true']
-  )::after {
-  box-shadow: none;
-}
 
 /* ---------------------------------------------------------------- Contrastes en clair : sélection pâle, marque lisible */
 html[data-style='verre'][data-mantine-color-scheme='light'] .swotc-processus[aria-current='true'] {
   background: color-mix(in srgb, var(--verre-violet) 8%, transparent);
-}
-/* Marque de l'essai « Nuit technique » : sarcelle plein, sans lueur (texte blanc à 5,4:1). */
-html[data-style='verre'][data-mantine-color-scheme='light'][data-teinte='nuit']
-  .nav-neon
-  .nav-marque
-  .brand-mark:not(.brand-mark--logo) {
-  background: #0f766e;
-  box-shadow: none;
 }
 
 /* Bouton principal des revues de direction (verre-bouton) : violet plein comme les autres, sans lueur ni ombre de texte. */
@@ -127,11 +109,6 @@ html[data-style='verre'][data-mantine-color-scheme='light']
   box-shadow: var(--verre-primaire-ombre);
   color: #ffffff;
   text-shadow: none;
-}
-html[data-style='verre'][data-mantine-color-scheme='light'][data-teinte='nuit']
-  .swotc-processus[aria-current='true']
-  .swotc-processus-code {
-  color: #115e59;
 }
 
 /* ---------------------------------------------------------------- Fenêtres : pied sans second cadre */

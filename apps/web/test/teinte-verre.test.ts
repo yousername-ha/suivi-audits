@@ -1,79 +1,99 @@
-import { readFileSync } from 'node:fs';
+/* Teinte « Nuit technique » retirée (décision du RSSI du 06/12/2026 : seule la teinte « Verre violet » est gardée, en
+   clair et en sombre). Le module teinte-verre.ts n'existe plus ; ces tests, qui vérifiaient l'essai, vérifient désormais
+   son absence : plus de bouton dans l'en-tête, plus d'attribut data-teinte posé sur <html>, ancienne clé
+   suivi.verre.teinte effacée au démarrage et ignorée (essais-verre-retires.ts). */
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { appliquerTeinte, ecrireTeinte, lireTeinte, teinteSuivante } from '../src/teinte-verre';
+import { CLES_ESSAIS_RETIRES, oublierEssaisRetires } from '../src/essais-verre-retires';
 
-const memoire = () => {
-  const m = new Map<string, string>();
+const memoire = (depart: Record<string, string> = {}) => {
+  const m = new Map<string, string>(Object.entries(depart));
   return {
-    getItem: (k: string) => m.get(k) ?? null,
-    setItem: (k: string, v: string) => void m.set(k, v),
+    removeItem: (k: string) => void m.delete(k),
     brut: (k: string) => m.get(k),
+    cles: () => [...m.keys()].sort(),
   };
 };
-
-describe('essai du style Nuit technique (refonte Verre)', () => {
-  it('lit « actuelle » par défaut, « nuit » une fois choisie, sous la clé suivi.verre.teinte', () => {
-    const s = memoire();
-    expect(lireTeinte(s)).toBe('actuelle');
-    ecrireTeinte('nuit', s);
-    expect(s.brut('suivi.verre.teinte')).toBe('nuit');
-    expect(lireTeinte(s)).toBe('nuit');
-    ecrireTeinte('actuelle', s);
-    expect(lireTeinte(s)).toBe('actuelle');
+/** <html> réduit à ses attributs : removeAttribute agit sur le dataset, comme dans le navigateur. */
+const racine = (dataset: Record<string, string>) => {
+  const d = { ...dataset } as DOMStringMap;
+  const enCamel = (nom: string) => nom.replace(/^data-/, '').replace(/-([a-z])/g, (_, c: string) => c.toUpperCase());
+  return { dataset: d, removeAttribute: (nom: string) => void delete d[enCamel(nom)] };
+};
+const SRC = fileURLToPath(new URL('../src/', import.meta.url));
+/** Tous les fichiers TypeScript de l'interface (sans les fichiers générés). */
+function sources(dossier = SRC): string[] {
+  return readdirSync(dossier).flatMap((nom) => {
+    const chemin = join(dossier, nom);
+    if (statSync(chemin).isDirectory()) return nom === 'generated' ? [] : sources(chemin);
+    return /\.tsx?$/.test(nom) ? [chemin] : [];
   });
-  it('une valeur inconnue vaut le style actuel', () => {
-    for (const v of ['bleu', 'Nuit', '', 'true', 'verre2']) {
-      expect(lireTeinte({ getItem: () => v }), v).toBe('actuelle');
+}
+
+describe('teinte « Nuit technique » retirée (refonte Verre)', () => {
+  it('la clé suivi.verre.teinte est effacée au démarrage, les autres essais gardent la leur', () => {
+    const s = memoire({ 'suivi.verre.teinte': 'nuit', 'suivi.verre.fenetres': 'verre2', 'suivi.verre.menu': 'epure' });
+    oublierEssaisRetires(racine({}), s);
+    expect(s.brut('suivi.verre.teinte')).toBeUndefined();
+    expect(s.cles()).toEqual(['suivi.verre.fenetres', 'suivi.verre.menu']);
+    expect(CLES_ESSAIS_RETIRES).toContain('suivi.verre.teinte');
+  });
+  it('quelle que soit la valeur gardée, la clé est effacée et aucune teinte n’est posée', () => {
+    for (const v of ['nuit', 'actuelle', 'Nuit', '', 'true', 'verre2']) {
+      const s = memoire({ 'suivi.verre.teinte': v });
+      const html = racine({ style: 'verre' });
+      oublierEssaisRetires(html, s);
+      expect(s.brut('suivi.verre.teinte'), v).toBeUndefined();
+      expect(html.dataset.teinte, v).toBeUndefined();
     }
   });
-  it('reste sur le style actuel si le stockage est bloqué', () => {
+  it('stockage bloqué : aucune erreur, l’attribut data-teinte est quand même retiré', () => {
     const bloque = {
-      getItem: () => {
-        throw new Error('bloqué');
-      },
-      setItem: () => {
+      removeItem: () => {
         throw new Error('bloqué');
       },
     };
-    expect(lireTeinte(bloque)).toBe('actuelle');
-    expect(() => ecrireTeinte('nuit', bloque)).not.toThrow();
-  });
-  it('bascule entre les deux styles', () => {
-    expect(teinteSuivante('actuelle')).toBe('nuit');
-    expect(teinteSuivante('nuit')).toBe('actuelle');
-  });
-  it('pose et retire l’attribut data-teinte de <html>, sans toucher aux autres essais', () => {
-    const html = {
-      dataset: { fond: 'bleu', fenetresVerre: 'verre2', menuVerre: 'epure', style: 'verre' } as DOMStringMap,
-    } as HTMLElement;
-    appliquerTeinte(html, 'nuit');
-    expect(html.dataset.teinte).toBe('nuit');
-    appliquerTeinte(html, 'actuelle');
+    const html = racine({ teinte: 'nuit', style: 'verre' });
+    expect(() => oublierEssaisRetires(html, bloque)).not.toThrow();
     expect(html.dataset.teinte).toBeUndefined();
-    expect(html.dataset).toEqual({ fond: 'bleu', fenetresVerre: 'verre2', menuVerre: 'epure', style: 'verre' });
+    expect(() => oublierEssaisRetires(undefined, undefined)).not.toThrow();
   });
-  it('bouton rond de l’en-tête, à côté de la goutte et du bouton des fenêtres, en mode sombre comme en mode clair', () => {
+  it('le module teinte-verre.ts n’existe plus et plus rien ne lit, n’écrit ni ne pose la teinte', () => {
+    expect(existsSync(new URL('../src/teinte-verre.ts', import.meta.url))).toBe(false);
+    for (const f of sources()) {
+      const texte = readFileSync(f, 'utf8');
+      expect(texte, f).not.toMatch(/teinte-verre|useTeinteVerre|appliquerTeinte|lireTeinte|ecrireTeinte/);
+      expect(texte, f).not.toMatch(/dataset\.teinte\b/);
+      // Seul le module de nettoyage nomme encore l'ancienne clé, pour l'effacer.
+      if (!f.endsWith('essais-verre-retires.ts')) expect(texte, f).not.toContain('suivi.verre.teinte');
+    }
+  });
+  it('retire data-teinte de <html> sans toucher aux autres essais ni au style', () => {
+    const html = racine({ teinte: 'nuit', fenetresVerre: 'verre2', menuVerre: 'epure', style: 'verre' });
+    oublierEssaisRetires(html, memoire());
+    expect(html.dataset.teinte).toBeUndefined();
+    expect(html.dataset).toEqual({ fenetresVerre: 'verre2', menuVerre: 'epure', style: 'verre' });
+  });
+  it('plus de bouton « Style Nuit technique » dans l’en-tête, en mode sombre comme en mode clair', () => {
     const layout = readFileSync(new URL('../src/components/Layout.tsx', import.meta.url), 'utf8');
-    expect(layout).toContain('const [teinte, basculerTeinte] = useTeinteVerre();');
-    // Style « Verre » seulement, sans condition de mode : le bouton reste en mode clair.
-    expect(layout).toContain("const essaiTeinte = me.appearance.style === 'verre';");
-    expect(layout).toMatch(/\{essaiTeinte && \(\s*<Tooltip[\s\S]*?className="theme-bascule teinte-bascule"/);
-    expect(layout).toContain('aria-label="Style Nuit technique (essai)"');
-    expect(layout).toContain("aria-pressed={teinte === 'nuit'}");
-    expect(layout).toContain("'Style Nuit technique (essai) · revenir au style actuel'");
-    expect(layout).toContain("'Essayer le style Nuit technique'");
-    const bouton = layout.indexOf('teinte-bascule');
-    expect(bouton).toBeGreaterThan(layout.indexOf('fond-bascule'));
-    expect(bouton).toBeLessThan(layout.indexOf('fenetres-bascule'));
-    // Le bouton n'est pas dans un bloc « essaiFond && » (mode sombre seulement).
-    expect(layout.lastIndexOf('{essaiTeinte && (', bouton)).toBeGreaterThan(
-      layout.lastIndexOf('{essaiFond && (', bouton),
-    );
+    expect(layout).not.toContain('useTeinteVerre');
+    expect(layout).not.toMatch(/essaiTeinte|basculerTeinte/);
+    expect(layout).not.toContain('teinte-bascule');
+    expect(layout).not.toContain('Nuit technique');
+    expect(layout).not.toMatch(/aria-pressed=\{teinte/);
+    // Les essais non décidés gardent leur bouton : fenêtres (sombre) et menu épuré (sombre et clair).
+    expect(layout).toContain('className="theme-bascule fenetres-bascule"');
+    expect(layout).toContain('className="theme-bascule menu-bascule"');
   });
-  it('posée sur <html> au démarrage, avant le premier rendu : la page de connexion l’a aussi (constat F10)', () => {
+  it('au démarrage, avant le premier rendu, les essais retirés sont oubliés : la page de connexion est en Verre violet', () => {
     const main = readFileSync(new URL('../src/main.tsx', import.meta.url), 'utf8');
-    const pose = main.indexOf('appliquerTeinte(document.documentElement, lireTeinte());');
-    expect(pose).toBeGreaterThan(-1);
-    expect(pose).toBeLessThan(main.indexOf('createRoot('));
+    expect(main).not.toContain('appliquerTeinte');
+    expect(main).not.toContain("from './teinte-verre'");
+    expect(main).toContain("import { oublierEssaisRetires } from './essais-verre-retires';");
+    const oubli = main.indexOf('oublierEssaisRetires();');
+    expect(oubli).toBeGreaterThan(-1);
+    expect(oubli).toBeLessThan(main.indexOf('createRoot('));
   });
 });

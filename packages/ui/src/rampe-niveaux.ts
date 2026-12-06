@@ -2,9 +2,9 @@
    voisins d'une matrice, d'une dalle ou d'une pastille se distinguent par leur clarté, pas seulement par leur teinte.
    La teinte de chaque niveau reste celle de la méthode (champ `color`, donnée de l'organisation) ; seule sa luminance est
    imposée par le rang du niveau dans l'échelle : contraste d'au moins 1,5:1 entre deux niveaux voisins (jusqu'à six
-   niveaux) et d'au moins 3:1 entre le niveau le plus élevé et le fond, en mode sombre comme en mode clair, fond « Verre »
-   ou bleu nuit. En sombre, le niveau monte du foncé vers le clair ; en clair, du clair vers le foncé. Le texte posé sur
-   une case est blanc ou encre selon le meilleur contraste (4,5:1 au moins). Fonctions pures (aucun style en ligne : la
+   niveaux) et d'au moins 3:1 entre le niveau le plus élevé et le fond, en mode sombre comme en mode clair. En sombre, le
+   niveau monte du foncé vers le clair ; en clair, du clair vers le foncé. Le texte posé sur une case est blanc ou encre
+   selon le meilleur contraste (4,5:1 au moins). Fonctions pures (aucun style en ligne : la
    couleur passe par un attribut SVG ou une classe, ADR 0006). */
 
 import { contrast, luminance } from './tokens.ts';

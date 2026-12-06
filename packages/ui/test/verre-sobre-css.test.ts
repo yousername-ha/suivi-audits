@@ -3,7 +3,8 @@
    autres styles : chaque règle est limitée à html[data-style='verre'][data-mantine-color-scheme] (les deux modes). Elle
    ne porte que de la typographie et la mise en page qui l'accompagne (ni couleur, ni fond, ni ombre) : graisses de 500 à
    700 (700 pour les seuls grands chiffres), 13 px au moins, capitales peu espacées. Les assertions de graisse viennent de
-   verre-clair-css.test.ts (mode clair sobre, 02/12/2026), étendues au mode sombre. */
+   verre-clair-css.test.ts (mode clair sobre, 02/12/2026), étendues au mode sombre. La teinte « Nuit technique » est
+   retirée (décision du RSSI du 06/12/2026) : le test qui vérifiait ses règles vérifie désormais leur absence. */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
@@ -101,10 +102,7 @@ describe('verre-sobre.css : style « Verre » seulement, dans ses deux modes', (
   it("chaque sélecteur commence par html[data-style='verre'][data-mantine-color-scheme], sans choisir de mode", () => {
     const hors = liste.flatMap((r) =>
       selecteurs(r.prelude).filter(
-        (s) =>
-          !/^html\[data-style='verre'\]\[data-mantine-color-scheme\](\[data-teinte='nuit'\]|\[data-onglets='barre'\])?( |$)/.test(
-            s,
-          ),
+        (s) => !/^html\[data-style='verre'\]\[data-mantine-color-scheme\](\[data-onglets='barre'\])?( |$)/.test(s),
       ),
     );
     expect(hors).toEqual([]);
@@ -124,11 +122,12 @@ describe('verre-sobre.css : style « Verre » seulement, dans ses deux modes', (
       );
   });
 
-  it('les règles propres à l’essai « Nuit technique » portent sa teinte après la portée', () => {
-    const nuit = liste.flatMap((r) => selecteurs(r.prelude)).filter((s) => s.includes("[data-teinte='nuit']"));
-    // Onglets : police du texte en 500, onglet actif en 600 (deux règles, sélecteurs regroupés par :is()).
-    expect(nuit.length).toBeGreaterThanOrEqual(2);
-    for (const s of nuit) expect(s.startsWith(NUIT), s).toBe(true);
+  it('plus aucune règle propre à la teinte « Nuit technique » (retirée le 06/12/2026)', () => {
+    // Onglets de l'essai (police du texte en 500, onglet actif en 600) : règles retirées avec la teinte.
+    const nuit = liste.flatMap((r) => selecteurs(r.prelude)).filter((s) => s.includes('data-teinte'));
+    expect(nuit).toEqual([]);
+    expect(css).not.toContain(NUIT);
+    expect(css).not.toMatch(/Barlow|--nuit-/);
   });
 
   it('exportée par la charte', () => {

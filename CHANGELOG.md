@@ -14,6 +14,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 - Scénarios EBIOS RM ([ADR 0118](docs/adr/0118-scenarios-ebios-dans-la-carte-des-risques.md)) : champs facultatifs des
   fiches, sans migration ni reprise de données ; les fiches existantes restent valides. Aucune action.
   (session « Projet audit_suivi Coeur »)
+- Refonte Verre : la teinte « Nuit technique » et le fond « bleu nuit », à l'essai, sont retirés ; un navigateur qui les
+  avait choisis revient seul à Verre violet. Aucune action. (session « Projet audit_suivi Coeur »)
 
 ### Ajouté
 
@@ -589,6 +591,19 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
   entiers, au-dessus du panneau et de la page, et s'ouvrent vers le haut quand la place manque en bas de l'écran.
   Instabilité du test de bout en bout des délais et exceptions. Défaut retenu par le RSSI le 03/12/2026.
   (session « Projet audit_suivi Coeur »)
+
+### Retiré
+
+- **Refonte Verre : teinte « Nuit technique » et fond « bleu nuit »** (décision du RSSI du 06/12/2026 : seule la teinte
+  « Verre violet » est gardée, en mode clair comme en mode sombre). Les deux boutons d'essai de l'en-tête (étincelle « Style
+  Nuit technique » et goutte « Essayer le fond bleu nuit ») disparaissent, avec leurs modules (`teinte-verre.ts`,
+  `fond-verre.ts`), la feuille `verre-nuit.css` et son export par la charte, la police propre à la teinte (Barlow Semi
+  Condensed et sa licence) et les graisses 600 et 700 de JetBrains Mono (la graisse 500 reste pour le code) et toutes les règles `[data-teinte='nuit']` et `[data-fond='bleu']` des
+  autres feuilles du verre. Un navigateur qui avait gardé l'un de ces choix l'oublie au démarrage (clés locales
+  `suivi.verre.teinte` et `suivi.verre.fond` effacées avant le premier rendu, sans script en ligne) et revient à Verre
+  violet. Rendu de Verre violet, des styles « Sauge » et « Clair bleuté » inchangé (captures comparées au pixel) ; les
+  essais non décidés « Fenêtres et icônes en verre » et « Menu épuré » restent. Les tests qui vérifiaient les deux essais
+  vérifient désormais leur absence. (session « Projet audit_suivi Coeur »)
 
 ## [7.8.0] — 2026-11-26
 

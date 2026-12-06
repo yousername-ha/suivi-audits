@@ -4,7 +4,7 @@
    l'ordinateur : rail fin de 76 px toujours visible, rien ne s'ouvre par-dessus la page au survol ni au focus, et les
    destinations de la famille de la page en onglets sous l'en-tête (SousPages.tsx). */
 import type { Action, Module } from '@suivi/shared';
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   adresseDeFamille,
@@ -58,18 +58,18 @@ describe('essai du menu épuré (refonte Verre)', () => {
     expect(menuSuivant('complet')).toBe('epure');
     expect(menuSuivant('epure')).toBe('complet');
   });
-  it('pose et retire l’attribut data-menu-verre de <html>, sans toucher data-fenetres-verre ni data-fond', () => {
-    const html = { dataset: { fenetresVerre: 'verre2', fond: 'bleu' } as DOMStringMap } as HTMLElement;
+  it('pose et retire l’attribut data-menu-verre de <html>, sans toucher data-fenetres-verre ni data-style', () => {
+    const html = { dataset: { fenetresVerre: 'verre2', style: 'verre' } as DOMStringMap } as HTMLElement;
     appliquerMenu(html, 'epure');
     expect(html.dataset.menuVerre).toBe('epure');
     expect(html.dataset.fenetresVerre).toBe('verre2');
-    expect(html.dataset.fond).toBe('bleu');
+    expect(html.dataset.style).toBe('verre');
     appliquerMenu(html, 'complet');
     expect(html.dataset.menuVerre).toBeUndefined();
     expect(html.dataset.fenetresVerre).toBe('verre2');
-    expect(html.dataset.fond).toBe('bleu');
+    expect(html.dataset.style).toBe('verre');
   });
-  it('bouton rond de l’en-tête, après la goutte et le bouton des fenêtres, réservé au style « Verre », sombre ou clair', () => {
+  it('bouton rond de l’en-tête, après le bouton des fenêtres, réservé au style « Verre », sombre ou clair', () => {
     const layout = readFileSync(new URL('../src/components/Layout.tsx', import.meta.url), 'utf8');
     expect(layout).toContain('const [menu, basculerMenu] = useMenuEpure();');
     // Variante B : l'essai vaut en mode clair aussi (le mode sombre seul restait la condition de la variante A).
@@ -80,11 +80,16 @@ describe('essai du menu épuré (refonte Verre)', () => {
     expect(layout).toContain("'Menu épuré (essai) · revenir au menu complet'");
     expect(layout).toContain("'Essayer le menu épuré'");
     expect(layout.indexOf('menu-bascule')).toBeGreaterThan(layout.indexOf('fenetres-bascule'));
-    expect(layout.indexOf('fenetres-bascule')).toBeGreaterThan(layout.indexOf('fond-bascule'));
-    // Le dernier bloc conditionnel qui précède le bouton du menu est celui de l'essai du menu, pas « essaiFond » (sombre).
+    expect(layout.indexOf('fenetres-bascule')).toBeGreaterThan(layout.indexOf('className="theme-bascule"'));
+    // Goutte du fond bleu nuit et bouton de la teinte Nuit technique retirés le 06/12/2026.
+    expect(layout).not.toMatch(/fond-bascule|teinte-bascule/);
+    // Le dernier bloc conditionnel qui précède le bouton du menu est celui de l'essai du menu, pas « essaiFenetres »
+    // (sombre).
     const bouton = layout.indexOf('menu-bascule');
     expect(layout.lastIndexOf('{essaiMenu && (', bouton)).toBeGreaterThan(layout.indexOf('fenetres-bascule'));
-    expect(layout.lastIndexOf('{essaiFond && (', bouton)).toBeLessThan(layout.lastIndexOf('{essaiMenu && (', bouton));
+    expect(layout.lastIndexOf('{essaiFenetres && (', bouton)).toBeLessThan(
+      layout.lastIndexOf('{essaiMenu && (', bouton),
+    );
     // Le repli des familles en quittant le menu suit la même condition, sur ordinateur seulement.
     expect(layout).toContain("const menuEpureActif = menu === 'epure' && essaiMenu && !!ordinateur;");
   });
@@ -244,7 +249,6 @@ describe('menu épuré dans la coquille : rail fixe, info-bulles, aucune ouvertu
 /* Section de verre.css : chaque règle exige l'attribut de l'essai ; celles de la mise en page exigent l'ordinateur ; aucune
    autre règle de la feuille ne lit l'attribut. */
 const brut = readFileSync(new URL('../../../packages/ui/src/verre.css', import.meta.url), 'utf8');
-const nuit = readFileSync(new URL('../../../packages/ui/src/verre-nuit.css', import.meta.url), 'utf8');
 const TITRE = 'ESSAI : MENU ÉPURÉ';
 const debut = brut.lastIndexOf('/* ====', brut.indexOf(TITRE));
 const suivant = brut.indexOf('/* ====', brut.indexOf('==== */', brut.indexOf(TITRE)) + 1);
@@ -360,59 +364,31 @@ describe('verre.css, essai du menu épuré : sans effet tant que l’essai est d
     expect(sansCommentaires(brut.slice(fin))).not.toContain('data-menu-verre');
   });
 
-  it('teinte « Nuit technique » : verre-nuit.css ne fait que redéfinir les jetons de l’essai, en sombre et en clair', () => {
-    const regNuit = regles(sansCommentaires(nuit).replace(/@font-face\s*\{[^}]*\}/g, '')).filter((r) =>
-      r.prelude.includes('data-menu-verre'),
-    );
-    // Finitions du 02/12/2026 : en mode clair, la rangée des rubriques de la page (second niveau) passe en segment
-    // discret, sur ordinateur ; avec leur pendant sombre (ci-dessous), ce sont les seules règles de la teinte, hors jetons,
-    // qui lisent l'attribut de l'essai.
-    const CLAIR_NUIT =
-      "html[data-style='verre'][data-teinte='nuit'][data-menu-verre='epure'][data-mantine-color-scheme='light']";
-    const secondNiveau = regNuit.filter((r) => r.prelude.startsWith(`${CLAIR_NUIT} .app-main .onglets-rubriques`));
-    expect(secondNiveau.map((r) => r.prelude.slice(CLAIR_NUIT.length))).toEqual([
-      ' .app-main .onglets-rubriques',
-      ' .app-main .onglets-rubriques a',
-      ' .app-main .onglets-rubriques a:hover',
-      " .app-main .onglets-rubriques a[aria-current='page']",
-      " .app-main .onglets-rubriques a[aria-current='page']::after",
-    ]);
-    for (const r of secondNiveau) expect(r.condition, r.prelude).toBe(ORDINATEUR);
-    // Décision du RSSI du 03/12/2026 : même segment en mode sombre, avec les jetons sombres de la teinte (mêmes règles,
-    // même ordre, même condition) ; plus de soulignement de la rubrique active.
-    const SOMBRE_NUIT =
-      "html[data-style='verre'][data-teinte='nuit'][data-menu-verre='epure']:not([data-mantine-color-scheme='light'])";
-    const secondNiveauSombre = regNuit.filter((r) =>
-      r.prelude.startsWith(`${SOMBRE_NUIT} .app-main .onglets-rubriques`),
-    );
-    expect(secondNiveauSombre.map((r) => r.prelude.slice(SOMBRE_NUIT.length))).toEqual([
-      ' .app-main .onglets-rubriques',
-      ' .app-main .onglets-rubriques a',
-      ' .app-main .onglets-rubriques a:hover',
-      " .app-main .onglets-rubriques a[aria-current='page']",
-      " .app-main .onglets-rubriques a[aria-current='page']::after",
-    ]);
-    for (const r of secondNiveauSombre) expect(r.condition, r.prelude).toBe(ORDINATEUR);
-    secondNiveauSombre.forEach((r, i) => expect(r.corps.trim(), r.prelude).toBe(secondNiveau[i]?.corps.trim()));
-    const [railSombre, , survolSombre, activeSombre, traitSombre] = secondNiveauSombre;
-    expect(declaration(railSombre, 'border')).toBe('1px solid var(--verre-creux-bord)');
-    expect(declaration(railSombre, 'background')).toBe('var(--verre-rail-fond)');
-    expect(declaration(survolSombre, 'background')).toBe('var(--verre-survol)');
-    expect(declaration(activeSombre, 'border-color')).toBe('var(--verre-relief-bord)');
-    expect(declaration(activeSombre, 'background')).toBe('var(--verre-relief-fond)');
-    expect(declaration(activeSombre, 'box-shadow')).toBe('var(--verre-relief-ombre)');
-    expect(declaration(traitSombre, 'display')).toBe('none');
-    // Premier niveau (barre de sous-pages) : toujours souligné, aucune règle de la teinte ne le touche.
-    expect(regNuit.filter((r) => r.prelude.includes('sous-pages'))).toEqual([]);
-    const jetonsNuit = regNuit.filter((r) => !secondNiveau.includes(r) && !secondNiveauSombre.includes(r));
-    expect(jetonsNuit.map((r) => r.prelude)).toEqual([
-      "html[data-style='verre'][data-teinte='nuit'][data-menu-verre='epure']:not([data-mantine-color-scheme='light'])",
-      CLAIR_NUIT,
-    ]);
-    for (const r of jetonsNuit)
-      for (const j of ['--menu-epure-ombre', '--menu-epure-point', '--menu-epure-point-anneau'])
-        expect(declaration(r, j), `${r.prelude} ${j}`).toBeTruthy();
-    for (const r of jetonsNuit) expect(r.corps.replace(/--menu-epure-[a-z-]+:[^;]+;/g, '').trim(), r.prelude).toBe('');
+  it('teinte « Nuit technique » retirée (06/12/2026) : aucune feuille ne redéfinit l’essai selon une teinte', () => {
+    expect(existsSync(new URL('../../../packages/ui/src/verre-nuit.css', import.meta.url))).toBe(false);
+    const dossier = new URL('../../../packages/ui/src/', import.meta.url);
+    // Feuilles qui lisent l'attribut de l'essai ou ses jetons (les autres n'en parlent pas du tout).
+    const toutes = readdirSync(dossier)
+      .filter((f) => f.endsWith('.css'))
+      .filter((f) => /data-menu-verre|--menu-epure-/.test(sansCommentaires(readFileSync(new URL(f, dossier), 'utf8'))))
+      .flatMap((f) =>
+        regles(sansCommentaires(readFileSync(new URL(f, dossier), 'utf8')).replace(/@font-face\s*\{[^}]*\}/g, '')).map(
+          (r) => ({ ...r, feuille: f }),
+        ),
+      );
+    const duMenu = toutes.filter((r) => r.prelude.includes('data-menu-verre'));
+    expect(duMenu.length).toBeGreaterThan(10);
+    // Aucune règle de l'essai ne dépend plus d'une teinte : ni [data-teinte], ni jeton --nuit-*.
+    for (const r of duMenu) {
+      expect(r.prelude, r.feuille).not.toContain('data-teinte');
+      expect(r.corps, r.prelude).not.toMatch(/--nuit-/);
+    }
+    // Les jetons de l'essai (ombre, point d'alerte) ne sont définis que par verre.css, pour le seul Verre violet.
+    for (const j of ['--menu-epure-ombre', '--menu-epure-point', '--menu-epure-point-anneau']) {
+      const definis = toutes.filter((r) => declaration(r, j));
+      expect(definis.length, j).toBeGreaterThan(0);
+      for (const r of definis) expect(r.feuille, `${r.prelude} ${j}`).toBe('verre.css');
+    }
   });
 });
 

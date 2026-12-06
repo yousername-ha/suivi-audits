@@ -15,7 +15,8 @@ import { contrast } from '../src/tokens.ts';
 
 /** Palette des méthodes de départ (config-grc.ts : faible, moyen, élevé) et un quatrième niveau foncé. */
 const METHODE = ['#718975', '#9A8B64', '#A36F65', '#7E4A45'];
-/** Fonds mesurés sous les matrices et les dalles : Verre et bleu nuit, sombres puis clairs. */
+/** Fonds mesurés sous les matrices et les dalles, sombres puis clairs : Verre violet, et ceux des anciens essais (fond bleu
+    nuit, teinte Nuit technique, retirés le 06/12/2026), gardés comme marge. */
 const FONDS: Record<ModeRampe, string[]> = {
   sombre: ['#0b1622', '#101826', '#14192a', '#23252b'],
   clair: ['#eef4f4', '#f2f3f8', '#dfe8ea', '#ffffff'],
