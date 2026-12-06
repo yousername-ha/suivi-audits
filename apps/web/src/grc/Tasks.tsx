@@ -209,6 +209,12 @@ export function Tasks({
     definirListeCourante(idsAffiches ? idsAffiches.split(',') : []);
     return () => definirListeCourante([]);
   }, [idsAffiches]);
+  // Source de la vue affichée : fiches chargées (liste, Kanban, Timeline) ou fenêtre du mois (calendrier, planning, tableau
+  // de bord). Tant qu'elle n'est pas lue, ou si sa lecture échoue, ni la synthèse ni l'alerte « Aucune action… » ne
+  // comptent les fiches absentes : « — » et l'alerte d'erreur plutôt que des zéros (finition du 06/12/2026, tous styles).
+  const sourceVue = view === 'list' || view === 'kanban' || view === 'timeline' ? all : list;
+  const sourceVueLue = !!sourceVue.data;
+  const syntheseIndisponible = sourceVueLue ? null : sourceVue.isError ? ('erreur' as const) : ('chargement' as const);
   // Synthèse des fiches chargées et filtrées (les totaux du serveur sont dans le tableau de bord).
   const recurrentes = items.filter(estOccurrence);
   const metriques = occurrences
@@ -311,11 +317,17 @@ export function Tasks({
           className="taches-metriques"
           role="group"
           aria-label={occurrences ? 'Synthèse des occurrences affichées' : 'Synthèse des actions affichées'}
+          aria-busy={syntheseIndisponible === 'chargement' || undefined}
         >
           {metriques.map((m) => (
-            <div className="taches-metrique" data-ton={m.ton} key={m.label}>
+            <div
+              className="taches-metrique"
+              data-ton={m.ton}
+              data-indisponible={syntheseIndisponible ?? undefined}
+              key={m.label}
+            >
               <span className="taches-metrique__libelle">{m.label}</span>
-              <span className="taches-metrique__valeur">{m.valeur}</span>
+              <span className="taches-metrique__valeur">{syntheseIndisponible ? '—' : m.valeur}</span>
               <span className="taches-metrique__note">{m.note}</span>
             </div>
           ))}
@@ -638,7 +650,10 @@ export function Tasks({
           ))}
         </>
       )}
-      {!itemsFrise.length && view !== 'dashboard' && <Alert>Aucune action dans cette période et ces filtres.</Alert>}
+      {/* « Aucune action » seulement quand la source de la vue est lue : ni pendant le chargement, ni sur une erreur. */}
+      {!itemsFrise.length && view !== 'dashboard' && sourceVueLue && (
+        <Alert>Aucune action dans cette période et ces filtres.</Alert>
+      )}
     </Stack>
   );
 }
