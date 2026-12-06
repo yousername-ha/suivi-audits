@@ -154,6 +154,14 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
   méthode à matrice. » (« Aucun risque ne correspond. » avec une recherche ou un filtre) au lieu de rester vide. Jeton
   `--verre-cible-min` (24 px) dans `verre.css`, règles dans `verre-lisibilite.css`. Styles « Sauge » et « Clair bleuté »
   inchangés à l'écran hors états vides, d'erreur et de chargement. Aucune migration. (session « Projet audit_suivi Coeur »)
+- **Style « Verre » : casse de phrase sur toute la plateforme** (décision du RSSI du 06/12/2026) : les sourcils de page
+  (« Organisation », « Pilotage », « Risques », « Documents ») et les surtitres, libellés et coins encore en capitales
+  espacées (libellés de « Le contexte en bref », SWOT et PESTEL, objectifs et indicateurs, revues de direction, déclaration
+  d'applicabilité, bibliothèque, frises des tâches, retours d'expérience, documents et imports, veille réglementaire,
+  étiquettes des Vulnérabilités restées en capitales, cloche des rappels, assistant) passent en casse de phrase, sans
+  espacement des lettres. Les sigles et références (P1, CVE, PR2, SC-01…), le menu latéral et les bascules de style ne
+  changent pas. Règle dans `verre-lisibilite.css`, limitée à `html[data-style='verre']` ; styles « Sauge » et « Clair
+  bleuté » inchangés. Aucune migration. (session « Projet audit_suivi Coeur »)
 
 - **Style « Verre » : lisibilité et sobriété** (critique de la refonte du 05/12/2026, lot décidé par le RSSI : fiabilité des
   chiffres, ton sobre comme la vue « Scénarios », accessibilité). Accueil : la carte décorative « ISO 27001 / HDS » laisse

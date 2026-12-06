@@ -283,3 +283,241 @@ describe('finition du 06/12/2026 : focus de la recherche du menu', () => {
     );
   });
 });
+
+/* Finition du 06/12/2026 (décision du RSSI du 06/12/2026) : les sourcils de page et les surtitres encore en capitales
+   espacées passent en casse de phrase, en « Verre » seulement. Chaque élément visé reçoit text-transform: none et
+   letter-spacing: normal, par une règle au moins aussi spécifique que toutes celles qui posent les capitales ou
+   l'espacement sur le même élément dans les feuilles chargées avant elle (ordre de apps/web/src/main.tsx). */
+describe('finition du 06/12/2026 : casse de phrase sur toute la plateforme', () => {
+  type Spec = [number, number, number];
+  const compare = (a: Spec, b: Spec) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
+  /** Spécificité d'un sélecteur complexe : :is(), :not() et :has() comptent leur argument le plus fort, :where() rien. */
+  const spec = (s: string): Spec => {
+    let x = s;
+    const plus: Spec = [0, 0, 0];
+    for (const m of s.matchAll(/:(is|not|has|where)\(([^()]*(?:\([^()]*(?:\([^()]*\)[^()]*)*\)[^()]*)*)\)/g)) {
+      if (m[1] !== 'where') {
+        const fort = selecteurs(m[2]!.replace(/^\s*>\s*/, ''))
+          .map(spec)
+          .sort((a, b) => compare(b, a))[0]!;
+        plus[0] += fort[0];
+        plus[1] += fort[1];
+        plus[2] += fort[2];
+      }
+      x = x.replace(m[0], ' ');
+    }
+    x = x.replace(/::[\w-]+/g, () => {
+      plus[2]++;
+      return ' ';
+    });
+    plus[0] += (x.match(/#[\w-]+/g) ?? []).length;
+    plus[1] += (x.match(/\.[\w-]+|\[[^\]]+\]|:[\w-]+/g) ?? []).length;
+    plus[2] += (x.match(/(^|[\s>+~])[a-z][\w-]*/g) ?? []).length;
+    return plus;
+  };
+  /** Règles (imbriquées comprises, @media ouvertes) des feuilles chargées avant verre-lisibilite.css. */
+  const avant = (() => {
+    const main = readFileSync(new URL('../../../apps/web/src/main.tsx', import.meta.url), 'utf8');
+    const importes = [...main.matchAll(/^import '(\.\/app\.css|@suivi\/ui\/([\w-]+\.css))';$/gm)];
+    const appCss = readFileSync(new URL('../../../apps/web/src/app.css', import.meta.url), 'utf8').replace(
+      /\/\*[\s\S]*?\*\//g,
+      '',
+    );
+    // Feuilles de la charte avec leurs @import (styles.css importe neon-assistant.css et polices-essai.css).
+    const charte = (f: string) =>
+      lire(f).replace(/@import '\.\/([\w-]+\.css)';/g, (_, importee: string) => lire(importee));
+    const feuilles = importes.map((m) => (m[1] === './app.css' ? appCss : charte(m[2]!)));
+    const noms = importes.map((m) => m[2] ?? 'app.css');
+    expect(noms.at(-1)).toBe('verre-lisibilite.css');
+    expect(noms).toEqual(
+      expect.arrayContaining(['styles.css', 'app.css', 'verre.css', 'verre-sobre.css', 'verre-clair.css']),
+    );
+    const out: { feuille: string; selecteur: string; corps: string }[] = [];
+    const parcourir = (texte: string, feuille: string, parent: string) => {
+      let i = 0;
+      while (i < texte.length) {
+        const ouvre = texte.indexOf('{', i);
+        if (ouvre < 0) break;
+        let profondeur = 0,
+          j = ouvre;
+        for (; j < texte.length; j++) {
+          if (texte[j] === '{') profondeur++;
+          else if (texte[j] === '}' && --profondeur === 0) break;
+        }
+        const brut = texte.slice(i, ouvre);
+        const prelude = brut.slice(brut.lastIndexOf(';') + 1).trim();
+        const bloc = texte.slice(ouvre + 1, j);
+        if (prelude.startsWith('@')) parcourir(bloc, feuille, parent);
+        else {
+          const propres = bloc.replace(/[^;{}]*\{[^{}]*\}/g, '');
+          for (const s of selecteurs(prelude)) {
+            const selecteur = parent ? `${parent} ${s}` : s;
+            out.push({ feuille, selecteur, corps: propres });
+            if (bloc.includes('{')) parcourir(bloc, feuille, selecteur);
+          }
+        }
+        i = j + 1;
+      }
+    };
+    feuilles.slice(0, -1).forEach((t, k) => parcourir(t, noms[k]!, ''));
+    return out;
+  })();
+  /** Règles antérieures qui posent capitales ou espacement sur un sélecteur dont `classe` est le dernier élément nommé. */
+  const concurrentes = (classe: string) =>
+    avant.filter(
+      (r) =>
+        /(^|;|\s)(letter-spacing|text-transform):/.test(r.corps) &&
+        new RegExp(`${classe.replace(/[.[\]]/g, '\\$&')}(?![\\w-])`).test(r.selecteur),
+    );
+
+  it('sourcils de page : casse de phrase, et la règle passe après verre.css, verre-documents.css et verre-sobre.css', () => {
+    const r = liste.find((x) => x.prelude.includes('::before') && x.prelude.includes('data-famille'));
+    expect(r && valeur(r.corps, 'text-transform')).toBe('none');
+    expect(r && valeur(r.corps, 'letter-spacing')).toBe('normal');
+    const miens = selecteurs(r!.prelude);
+    expect(miens).toHaveLength(1);
+    const mienne = spec(miens[0]!);
+    for (const famille of ['organisation', 'pilotage', 'risques', 'documents'])
+      expect(miens[0]).toContain(`'${famille}'`);
+    const autres = avant.filter(
+      (x) =>
+        x.selecteur.includes('data-famille') &&
+        x.selecteur.endsWith('::before') &&
+        /text-transform|letter-spacing/.test(x.corps),
+    );
+    // verre.css (organisation et pilotage, risques), verre-documents.css, verre-sobre.css.
+    expect(new Set(autres.map((x) => x.feuille))).toEqual(
+      new Set(['verre.css', 'verre-documents.css', 'verre-sobre.css']),
+    );
+    for (const autre of autres)
+      expect(compare(mienne, spec(autre.selecteur)), autre.selecteur).toBeGreaterThanOrEqual(0);
+  });
+
+  /** Surtitres, libellés et coins traités (inventaire du 06/12/2026, élément visé tel qu'écrit dans la règle). */
+  const VISES = [
+    '.pc-etiquette',
+    '.page-eyebrow',
+    '.tdb-phare-titre',
+    '.tdb-catalogue-groupe h3',
+    '.audit-carte > h2',
+    '.contexte-bref__libelle',
+    '.contexte-repere',
+    '.perimetres-graphe-compact .perimetre-sur-titre',
+    '.perimetres-graphe-compact .graphe-fournisseur-type',
+    '.processus-studio .pr-kicker',
+    '.processus-studio .pr-detail-identity dt',
+    '.rolev-bloc__titre',
+    '.swotc-titre',
+    '.swotc-titre > span',
+    '.swotc-surtitre',
+    '.swot-hero-eyebrow',
+    '.swot-axis',
+    '.swot-sector-title small',
+    '.swot-hub-core small',
+    '.pestel-studio .pestel-eyebrow',
+    '.pestel-context-hub small',
+    '.objectifs-repere',
+    '.indv-bloc__titre',
+    '.revue-bandeau__sur',
+    '.revue-pastille',
+    '.revue-temps__sur',
+    '.retex-bandeau__chiffres dt',
+    '.ebios-colonne',
+    '.ris-carte .matrice-risques th',
+    '.bb-crumb',
+    '.bb-coverage-heading strong',
+    '.dda-eyebrow',
+    '.dda-section-title',
+    '.dda-table th',
+    '.dda-modal-libelle > small',
+    '.vu-surtitre',
+    '.vr-source',
+    '.vr-statut',
+    '.vr-champs dt',
+    '.vr-verre__surtitre',
+    '.vr-verre__bloc h3',
+    '.timeline-occurrences__coin',
+    '.taches-studio .grc-timeline__entete',
+    '.retex-bandeau__sur',
+    '.retex-bulle__sur',
+    '.retex-surtitre',
+    '.retex-espace .mantine-InputWrapper-label',
+    '.retex-espace .mantine-Combobox-groupLabel',
+    '.retex-espace .data-table thead th',
+    '.retex-contribution__legende',
+    '.docv-detail__bloc h3',
+    '.impv-cle',
+    '.impv-etape__libelle',
+    '.va-nature',
+    '.va-etiquette',
+    '.vf-faits dt',
+    '.veille-etat__titre',
+    '.ac-kicker',
+    '.ac-faits dt',
+    '.sc-pile__titre',
+    '.sc-colonne',
+    '.parc-etiquette',
+    '.parc-mur__nom',
+    '.rv__etiquette',
+    '.rv__titre-groupe',
+    '.rp-surtitre',
+    '.cloche-rappels__compte',
+    '.maj-libelle',
+    '.as-card-kicker',
+    '.as-dock .rr-kicker',
+  ];
+  const regle = liste.find(
+    (x) =>
+      selecteurs(x.prelude).length === 1 &&
+      x.prelude.includes('.cloche-rappels__compte') &&
+      valeur(x.corps, 'text-transform'),
+  );
+  const membres = (() => {
+    const s = regle ? selecteurs(regle.prelude)[0]! : '';
+    const debut = s.indexOf(':is(');
+    return debut < 0 ? [] : selecteurs(s.slice(debut + 4, -1));
+  })();
+
+  it('une seule règle limitée au style « Verre » : ni capitales ni espacement', () => {
+    expect(selecteurs(regle!.prelude)[0]!.startsWith(`${PORTEE} :is(`)).toBe(true);
+    expect(valeur(regle!.corps, 'text-transform')).toBe('none');
+    expect(valeur(regle!.corps, 'letter-spacing')).toBe('normal');
+  });
+
+  for (const vise of VISES)
+    it(`${vise} : casse de phrase, règle au moins aussi spécifique que celles qui l’espacent`, () => {
+      expect(membres, vise).toContain(vise);
+      const mienne = spec(selecteurs(regle!.prelude)[0]!);
+      const classe = vise.match(/\.[\w-]+/g)!.at(-1)!;
+      const autres = concurrentes(classe);
+      // Feuille chargée après toutes les autres : une spécificité égale suffit.
+      for (const autre of autres)
+        expect(
+          compare(mienne, spec(autre.selecteur)),
+          `${vise} contre ${autre.feuille} ${autre.selecteur}`,
+        ).toBeGreaterThanOrEqual(0);
+    });
+
+  it('chaque élément visé portait des capitales ou un espacement avant cette règle', () => {
+    for (const vise of VISES) {
+      const classe = vise.match(/\.[\w-]+/g)!.at(-1)!;
+      expect(concurrentes(classe).length, vise).toBeGreaterThan(0);
+    }
+  });
+
+  it('exclus : menu latéral, bascules de style, références, codes CVSS, jeton, bandeau écrit en capitales', () => {
+    for (const exclu of [
+      '.nav-caption',
+      'bascule',
+      '.matrice-ref',
+      '.ff-impact',
+      '.token-input',
+      '.na-surtitre',
+      '.na-hero-titre',
+    ])
+      expect(
+        liste.filter((r) => r.prelude.includes(exclu) && valeur(r.corps, 'text-transform')),
+        exclu,
+      ).toEqual([]);
+  });
+});

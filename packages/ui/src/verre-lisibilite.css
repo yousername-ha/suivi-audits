@@ -325,6 +325,103 @@ html[data-style='verre'][data-mantine-color-scheme] .app-main .pa-grille .pa-axe
   letter-spacing: normal;
   text-transform: none;
 }
+/* Sourcils de page (« Organisation », « Pilotage », « Risques », « Documents » au-dessus du titre, attribut
+   data-famille-libelle de Layout.tsx) : casse de phrase sans espacement. Même sélecteur que les surtitres « peu espacés »
+   de verre-sobre.css, chargée avant : la règle passe après lui et après verre.css et verre-documents.css. */
+html[data-style='verre'][data-mantine-color-scheme]
+  :is(
+    .app-main:is([data-famille='organisation'], [data-famille='pilotage']):has(> .page > .page-header),
+    .app-main[data-famille='risques']:has(> .page > .page-header),
+    .app-main[data-famille='documents']:has(> .page > .page-header)
+  )::before {
+  letter-spacing: normal;
+  text-transform: none;
+}
+/* Surtitres des cartes et des panneaux, libellés de « Le contexte en bref », coins des frises et étiquettes encore en
+   capitales espacées, sur toute la plateforme : casse de phrase sans espacement (le texte est écrit en casse de phrase
+   dans le code). La liste porte le sélecteur des Vulnérabilités et de la veille réglementaire le plus précis de
+   verre-sobre.css (.app-main:is(…) .poste__tete .pc-etiquette) : :is() prend la spécificité de son élément le plus fort,
+   la règle passe donc après chaque surtitre « peu espacé » de verre-sobre.css et après les feuilles de la charte.
+   Restent en capitales : sigles et références (écrits ainsi), libellés du menu latéral, références des risques
+   (.matrice-ref), métriques CVSS (.ff-impact b, écrites en minuscules), bandeau du tableau de bord Neon (.na-surtitre,
+   .na-hero-titre, écrits en capitales). */
+html[data-style='verre'][data-mantine-color-scheme]
+  :is(
+    .app-main:is([data-module='vulnerabilites'], [data-module='veille-reglementaire']) .poste__tete .pc-etiquette,
+    .pc-etiquette,
+    .page-eyebrow,
+    .tdb-phare-titre,
+    .tdb-catalogue-groupe h3,
+    .audit-carte > h2,
+    .contexte-bref__libelle,
+    .contexte-repere,
+    .perimetres-graphe-compact .perimetre-sur-titre,
+    .perimetres-graphe-compact .graphe-fournisseur-type,
+    .processus-studio .pr-kicker,
+    .processus-studio .pr-detail-identity dt,
+    .rolev-bloc__titre,
+    .swotc-titre,
+    .swotc-titre > span,
+    .swotc-surtitre,
+    .swot-hero-eyebrow,
+    .swot-axis,
+    .swot-sector-title small,
+    .swot-hub-core small,
+    .pestel-studio .pestel-eyebrow,
+    .pestel-context-hub small,
+    .objectifs-repere,
+    .indv-bloc__titre,
+    .revue-bandeau__sur,
+    .revue-pastille,
+    .revue-temps__sur,
+    .retex-bandeau__chiffres dt,
+    .ebios-colonne,
+    .ris-carte .matrice-risques th,
+    .bb-crumb,
+    .bb-coverage-heading strong,
+    .dda-eyebrow,
+    .dda-section-title,
+    .dda-table th,
+    .dda-modal-libelle > small,
+    .vu-surtitre,
+    .vr-source,
+    .vr-statut,
+    .vr-champs dt,
+    .vr-verre__surtitre,
+    .vr-verre__bloc h3,
+    .timeline-occurrences__coin,
+    .taches-studio .grc-timeline__entete,
+    .retex-bandeau__sur,
+    .retex-bulle__sur,
+    .retex-surtitre,
+    .retex-espace .mantine-InputWrapper-label,
+    .retex-espace .mantine-Combobox-groupLabel,
+    .retex-espace .data-table thead th,
+    .retex-contribution__legende,
+    .docv-detail__bloc h3,
+    .impv-cle,
+    .impv-etape__libelle,
+    .va-nature,
+    .va-etiquette,
+    .vf-faits dt,
+    .veille-etat__titre,
+    .ac-kicker,
+    .ac-faits dt,
+    .sc-pile__titre,
+    .sc-colonne,
+    .parc-etiquette,
+    .parc-mur__nom,
+    .rv__etiquette,
+    .rv__titre-groupe,
+    .rp-surtitre,
+    .cloche-rappels__compte,
+    .maj-libelle,
+    .as-card-kicker,
+    .as-dock .rr-kicker
+  ) {
+  letter-spacing: normal;
+  text-transform: none;
+}
 /* En-tête d'angle des matrices : les deux axes sur deux lignes, sans point suspendu en fin de ligne (MatriceRisques.tsx). */
 html[data-style='verre'][data-mantine-color-scheme] .matrice-risques .matrice-axe {
   display: block;
