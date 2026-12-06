@@ -478,6 +478,19 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ### Corrigé
 
+- **Vulnérabilités, fenêtre d'alerte critique** : la ligne « Exploitation » disait « Avérée » pour toute alerte, même
+  montée en P1 par une machine en fin de support ou par une machine interne vulnérable, sans aucune source d'exploitation.
+  Elle suit désormais les faits de l'alerte, comme le bandeau de la vue d'ensemble : « Avérée » et ses sources si une
+  source l'atteste, sinon « Non avérée » et le motif de la P1. Titre et présence inchangés (déjà conformes aux faits).
+  Aide mise à jour. Tous les styles. (session « Projet audit_suivi Coeur »)
+- **États de chargement, d'erreur et de liste vide** (décision du RSSI du 06/12/2026, tous styles) : plan d'actions et tâches
+  récurrentes, la synthèse affiche « — » au lieu de zéros tant que les fiches de la vue ne sont pas lues ou si leur
+  lecture échoue (occupée pendant le chargement), et « Aucune action dans cette période et ces filtres » n'apparaît
+  qu'une fois les fiches lues ; registres du Pilotage, dont Périmètre et contexte, une lecture en échec laisse l'alerte
+  d'erreur seule, sans l'invitation « Aucune fiche pour le moment » qui menait à une fiche en double ; carte des risques,
+  la vue « Matrices et niveaux par méthode » sans risque apprécié dit « Aucun risque apprécié selon une méthode à
+  matrice. » (« Aucun risque ne correspond. » avec une recherche ou un filtre) au lieu de rester vide. Aucune migration.
+  (session « Projet audit_suivi Coeur »)
 - **Vulnérabilités, bandeau d’alerte critique de la vue d’ensemble** : il disait « exploitée » pour des alertes critiques dues à une
   machine en fin de support, alors que la tuile « Exploitées et présentes » comptait 0. Le bandeau donne le nombre
   d'alertes critiques en cours, le nombre de failles exploitées et présentes (même source que la tuile) et le motif réel de

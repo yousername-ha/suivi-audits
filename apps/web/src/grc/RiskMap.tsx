@@ -53,6 +53,24 @@ const STRATEGIES = [
   { value: 'treated', label: 'Traité' },
 ];
 const jourFr = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('fr-FR');
+
+/** Vue « Matrices et niveaux par méthode » sans aucun risque apprécié (périmètre neuf, filtres trop étroits) : la page le dit
+    plutôt que de rester vide ; rien tant que la projection n'est pas lue (finition du 06/12/2026, tous styles). */
+export function AnnonceMatricesVides({
+  projection,
+  filtresActifs,
+}: {
+  projection: Projection | undefined;
+  filtresActifs: boolean;
+}) {
+  if (!projection || projection.items.some((i) => i.method)) return null;
+  return (
+    <Text role="status">
+      {filtresActifs ? 'Aucun risque ne correspond.' : 'Aucun risque apprécié selon une méthode à matrice.'}
+    </Text>
+  );
+}
+
 export function RiskMap({ smsi, onOpen }: { smsi: string; onOpen: (o: GrcObject) => void }) {
   const can = useCan(),
     verre = useMe().appearance.style === 'verre',
@@ -613,14 +631,11 @@ export function RiskMap({ smsi, onOpen }: { smsi: string; onOpen: (o: GrcObject)
           );
         })
       )}
-      {/* Matrices sans aucun risque apprécié (périmètre neuf, filtres trop étroits) : le dire plutôt qu'une zone vide.
-          Phrases déjà employées par le registre et la dalle « Niveau de risque » (finition du 06/12/2026). */}
-      {!scenarios && mode !== 'graph' && data.data && !data.data.items.some((i) => i.method) && (
-        <Text role="status">
-          {search || [methodId, domain, scope, relatedRef, entity, strategy, at, compareAt].some(Boolean)
-            ? 'Aucun risque ne correspond.'
-            : 'Aucun risque apprécié selon une méthode à matrice.'}
-        </Text>
+      {!scenarios && mode !== 'graph' && (
+        <AnnonceMatricesVides
+          projection={data.data}
+          filtresActifs={[search, methodId, domain, scope, relatedRef, entity, strategy, at, compareAt].some(Boolean)}
+        />
       )}
     </Stack>
   );
