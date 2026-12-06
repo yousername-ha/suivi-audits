@@ -531,3 +531,51 @@ html[data-style='verre'][data-mantine-color-scheme] :is(.taches-studio, .validat
 html[data-style='verre'][data-mantine-color-scheme] .tache-etat[data-pouls]::after {
   content: none;
 }
+
+/* ---------------------------------------------------------------- Report des lots 1 à 4 du 06/12/2026 (critique) */
+/* Incidents : une échéance réglementaire dépassée et le signalement santé en attente (bandeau de la fiche, mention du
+   registre) prennent l'orange du retard, réservé au retard ; rouges dans les autres styles (app.css). */
+html[data-style='verre'][data-mantine-color-scheme] .texte-echeance-incident--retard {
+  color: var(--verre-orange);
+}
+/* P1 et P2 d'un incident non clos : pastille pleine de la couleur d'action, sur une ligne (« P1 Critique » passait à la
+   ligne dans la colonne « Priorité » du registre). */
+html[data-style='verre'][data-mantine-color-scheme] .priorite-incident-haute,
+html[data-style='verre'][data-mantine-color-scheme] .priorite-incident-haute .mantine-Badge-label {
+  white-space: nowrap;
+}
+/* « Supprimer l'incident » (menu « Autres actions ») : rouge de la teinte, 4,5:1 sur le menu en clair (3,3:1 avec le rouge
+   du thème). */
+html[data-style='verre'][data-mantine-color-scheme] .incident-autres-actions .mantine-Menu-item {
+  color: var(--verre-rouge);
+}
+/* Contacts de crise : l'alerte « N contacts clés sans téléphone » prend la couleur d'alerte rouge des autres alertes du
+   style au lieu de l'orange, réservé au retard ; à zéro, elle reste neutre (gris, rôle « status »). Les variables de
+   l'alerte sont posées par Mantine sur l'élément même : fond, bord et couleur du titre sont redéfinis directement. */
+html[data-style='verre'][data-mantine-color-scheme] .alerte-contacts-cles[role='alert'] {
+  border-color: color-mix(in srgb, var(--verre-rouge) 45%, transparent);
+  background-color: color-mix(in srgb, var(--mantine-color-red-light) 45%, transparent);
+  color: var(--mantine-color-red-light-color);
+}
+html[data-style='verre'][data-mantine-color-scheme='light'] .alerte-contacts-cles[role='alert'] {
+  background-color: var(--mantine-color-red-light);
+}
+/* Téléphones et courriel des contacts : cible de 24 px de haut (deux numéros empilés se touchaient à 18 px). */
+html[data-style='verre'][data-mantine-color-scheme]
+  .contacts-crise-lecture
+  :is(.contacts-crise-telephones, .contacts-crise-courriel)
+  a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--verre-cible-min);
+}
+/* Bibliothèque : la phrase de passage vers la DdA, la note de couverture voisine (11 px) et leur titre « Couverture dans
+   le périmètre affiché » (12 px), à 13 px au moins. */
+html[data-style='verre'][data-mantine-color-scheme] .bb-page .bb-scope > p,
+html[data-style='verre'][data-mantine-color-scheme] .bb-page .bb-scope .bb-scope-title strong {
+  font-size: var(--verre-texte-min);
+}
+/* Veille réglementaire : pas de panneau vide à droite tant que la liste n'est pas lue (chargement ou échec). */
+html[data-style='verre'][data-mantine-color-scheme] .vr-verre__droite:empty {
+  display: none;
+}

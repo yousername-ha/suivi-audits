@@ -83,7 +83,13 @@ export function AlerteContactsCles({ noms }: { noms: readonly string[] }) {
   const n = noms.length;
   const titre = `${n} contact${n > 1 ? 's' : ''} clé${n > 1 ? 's' : ''} sans téléphone`;
   return (
-    <Alert color={n > 0 ? 'orange' : 'gray'} variant="light" title={titre} role={n > 0 ? 'alert' : 'status'}>
+    <Alert
+      className="alerte-contacts-cles"
+      color={n > 0 ? 'orange' : 'gray'}
+      variant="light"
+      title={titre}
+      role={n > 0 ? 'alert' : 'status'}
+    >
       {n > 0
         ? `${noms.join(', ')}. Ajoutez au moins un numéro : un contact clé doit pouvoir être appelé pendant une crise.`
         : 'Chaque contact clé a au moins un téléphone.'}

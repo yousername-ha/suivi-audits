@@ -308,7 +308,7 @@ function FicheIncident({
                 Autres actions
               </Button>
             </Menu.Target>
-            <Menu.Dropdown>
+            <Menu.Dropdown className="incident-autres-actions">
               <Menu.Item color="red" onClick={() => setSuppression(true)}>
                 Supprimer l’incident
               </Menu.Item>

@@ -178,6 +178,18 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
   mise en œuvre déclarée (Total, Partiel, Insuffisant), sans test ni validation, avec un lien vers la Bibliothèque. Lien
   proposé seulement avec le droit de lire l'écran visé. Aucune donnée ni aucun calcul ne change.
   (session « Projet audit_suivi Coeur »)
+- **Style « Verre » : habillage des incidents, des contacts de crise et des états de lecture** (report des lots 1 à 4 de
+  la critique du 06/12/2026 dans la refonte « Verre », teinte actuelle, clair et sombre) : une échéance réglementaire
+  dépassée et le signalement santé en attente (bandeau de la fiche, mention du registre) prennent l'orange du retard ;
+  la pastille P1 ou P2 garde la couleur d'action et tient sur une ligne ; « Supprimer l'incident » du menu « Autres
+  actions » passe au rouge de la teinte (4,5:1 en clair) ; l'alerte « N contacts clés sans téléphone » prend le rouge
+  des autres alertes au lieu de l'orange, neutre à zéro ; les téléphones et le courriel des contacts offrent une cible
+  de 24 px de haut. Bibliothèque : phrase de passage vers la DdA, note et titre de la couverture à 13 px au moins.
+  Veille réglementaire : plus de panneau vide à droite tant que la liste n'est pas lue, plus de « dernière collecte :
+  jamais » avant la lecture de la synthèse ; Documents et liens et Veille en « Verre » : une seule alerte de lecture
+  avec « Réessayer » et l'indicateur de chargement, comme les autres styles. Règles dans `verre-lisibilite.css` ; styles
+  « Sauge » et « Clair bleuté » inchangés hors changement fonctionnel des lots. Aucune migration. (session « Projet
+  audit_suivi Coeur »)
 - **Style « Verre » : accessibilité et couleurs** (critique Impeccable, lots 1 et 2 décidés par le RSSI le 06/12/2026) :
   dans les fenêtres de création et les fiches, le focus clavier d'un champ se voit (bord de focus et anneau ; rien ne
   changeait auparavant). Contour des champs, de la recherche des listes, des cases à cocher et du mot de passe de

@@ -643,3 +643,52 @@ describe('lot 2 du 06/12/2026 : couleurs', () => {
     expect(css).not.toMatch(/data-ton='(red|blue|teal)'/);
   });
 });
+
+/* Report des lots 1 à 4 du 06/12/2026 (incidents, contacts de crise, états de lecture, phrases de passage) : habillage
+   « Verre » des éléments nouveaux. L'orange reste réservé au retard, la priorité haute garde la couleur d'action. */
+describe('report des lots 1 à 4 du 06/12/2026', () => {
+  it('échéance dépassée et signalement santé en attente : orange du retard, lisible en sombre et en clair', () => {
+    expect(valeur(corps(`${PORTEE} .texte-echeance-incident--retard`), 'color')).toBe('var(--verre-orange)');
+    const orange = [...lire('verre.css').matchAll(/--verre-orange:\s*(#[0-9a-f]{6});/g)].map((m) => m[1]!);
+    expect(orange).toHaveLength(2);
+    // Fonds mesurés de la fiche et du registre (sombre, puis clair).
+    for (const fond of ['#1d2227', '#23252b']) expect(contrast(orange[0]!, fond), fond).toBeGreaterThanOrEqual(4.5);
+    for (const fond of ['#f4f8fa', '#ffffff']) expect(contrast(orange[1]!, fond), fond).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('priorité P1 ou P2 sur une ligne, sans couleur de retard ni d’erreur', () => {
+    const r = liste.find((x) => x.prelude.includes('.priorite-incident-haute'));
+    expect(r && valeur(r.corps, 'white-space')).toBe('nowrap');
+    for (const x of liste.filter((y) => y.prelude.includes('priorite-incident')))
+      expect(x.corps).not.toMatch(/orange|rouge|red/);
+  });
+
+  it('alerte des contacts clés : rouge des alertes, jamais orange ; neutre à zéro (rôle « status », non visé)', () => {
+    const regles = liste.filter((x) => x.prelude.includes('.alerte-contacts-cles'));
+    expect(regles.length).toBeGreaterThanOrEqual(2);
+    for (const x of regles) {
+      for (const s of selecteurs(x.prelude)) expect(s).toContain(".alerte-contacts-cles[role='alert']");
+      expect(x.corps).not.toMatch(/orange/);
+    }
+  });
+
+  it('« Supprimer l’incident » : rouge de la teinte, à 4,5:1 sur le menu clair', () => {
+    expect(valeur(corps(`${PORTEE} .incident-autres-actions .mantine-Menu-item`), 'color')).toBe('var(--verre-rouge)');
+    const rouge = [...lire('verre.css').matchAll(/--verre-rouge:\s*(#[0-9a-f]{6});/g)].map((m) => m[1]!);
+    expect(contrast(rouge[1]!, '#ffffff')).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('liens des contacts : 24 px de haut ; textes de la Bibliothèque au plancher ; panneau vide de la veille masqué', () => {
+    const liens = liste.find((x) => x.prelude.includes('.contacts-crise-lecture'));
+    expect(liens && valeur(liens.corps, 'min-height')).toBe('var(--verre-cible-min)');
+    const bib = liste.find((x) => x.prelude.includes('.bb-scope'));
+    expect(bib && valeur(bib.corps, 'font-size')).toBe('var(--verre-texte-min)');
+    expect(valeur(corps(`${PORTEE} .vr-verre__droite:empty`), 'display')).toBe('none');
+  });
+
+  it('aucune règle de la teinte Nuit dans ce report', () => {
+    const debut = css.indexOf('.texte-echeance-incident--retard');
+    expect(debut).toBeGreaterThan(0);
+    expect(css.slice(debut)).not.toContain("data-teinte='nuit'");
+  });
+});
