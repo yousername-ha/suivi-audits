@@ -3,7 +3,8 @@ import { notifications } from '@mantine/notifications';
    main courante horodatée, temps écoulé et échéances, check-list du scénario, contacts de crise et scénarios.
    Données lues et écrites dans l'état historique (clé `crisis`), sous verrou. L'export Excel de la main courante et
    l'import des scénarios depuis Excel ne sont pas repris. Les comptes de la plateforme désignés contacts de crise
-   (ADR 0107) sont montrés en lecture seule, ils se modifient dans Plateforme > Utilisateurs et dans Mon compte. */
+   (ADR 0107) sont montrés en lecture seule, ils se modifient dans Plateforme > Utilisateurs et dans Mon compte. Les contacts
+   saisis se lisent d'abord et se modifient dans une fenêtre (critique du 06/12/2026, F11). */
 import {
   Anchor,
   Button,
@@ -32,6 +33,7 @@ import {
   formaterDureeCrise,
   resteEcheance,
   type CelluleCrise,
+  type ContactCrise,
   type ContactCriseCompte,
   type EtatCrise,
   type ScenarioCrise,
@@ -42,6 +44,12 @@ import { ficheCliquable } from '../fiche-cliquable';
 import { ChampChoix, ChampTexte, ChampZone, useModule } from '../historique/champs';
 import { Chiffres } from '../historique/graphiques';
 import { useCan } from '../session';
+import {
+  AlerteContactsCles,
+  FenetreContactCrise,
+  TableauContactsCrise,
+  contactsClesSansTelephone,
+} from './ContactsCriseLecture';
 
 interface Donnees {
   version: number;
@@ -552,34 +560,24 @@ function DetailCellule({
 }
 
 /* ------------------------------------------------------------------------------------------------- contacts */
-/** Champ, intitulé, largeur minimale de la colonne et zone de texte sur plusieurs lignes (décisions du RSSI du 18/11/2026 :
-    le texte saisi reste lisible et le tableau tient dans un écran de 1920 px ; les textes longs passent à la ligne au lieu
-    de faire défiler le tableau, téléphones et courriel restent sur une ligne). */
-const CHAMPS_CONTACT = [
-  ['name', 'Nom', 'contact-champ-zone', true],
-  ['org', 'Organisation', 'contact-champ-zone', true],
-  ['role', 'Rôle', 'contact-champ-zone', true],
-  ['phone', 'Téléphone', 'contact-champ-telephone', false],
-  ['phone2', 'Téléphone 2', 'contact-champ-telephone', false],
-  ['email', 'Courriel', 'contact-champ-courriel', false],
-  ['avail', 'Disponibilité', 'contact-champ-zone', true],
-  ['notes', 'Notes', 'contact-champ-zone', true],
-] as const;
-
+/** Contacts de crise en lecture d'abord (critique du 06/12/2026, F11) : tableau en lecture, saisie dans une fenêtre
+    (ContactsCriseLecture.tsx), alerte des contacts clés sans téléphone en tête. */
 export function ContactsCrise({ smsi }: { smsi?: string }) {
   const can = useCan(),
     modifiable = can('incidents', 'modifier'),
     { d, agir, erreur } = useCrise(smsi),
-    corps = smsi ? { smsi } : {};
+    corps = smsi ? { smsi } : {},
+    [cible, setCible] = useState<ContactCrise | 'nouveau' | null>(null);
   return (
     <Stack>
       <ErrorAlert error={erreur} />
+      {d && <AlerteContactsCles noms={contactsClesSansTelephone(d.etat.contacts, d.contactsComptes ?? [])} />}
       {d && <ComptesPlateformeCrise comptes={d.contactsComptes ?? []} lienAdmin={can('administration', 'lire')} />}
       <Group justify="space-between" align="flex-end">
         <div>
           <Text fw={600}>Contacts de crise</Text>
           <Text size="sm" c="dimmed">
-            Fournisseurs importants, astreintes, autorités et interlocuteurs internes. Les contacts cochés « clé »
+            Fournisseurs importants, astreintes, autorités et interlocuteurs internes. Les contacts marqués « clé »
             apparaissent en premier dans la cellule de crise.
           </Text>
         </div>
@@ -588,71 +586,20 @@ export function ContactsCrise({ smsi }: { smsi?: string }) {
             <Button variant="default" onClick={() => void agir('POST', '/api/crise/contacts/fournisseurs', corps)}>
               Ajouter les fournisseurs critiques et hébergeurs
             </Button>
-            <Button onClick={() => void agir('POST', '/api/crise/contacts', corps)}>Ajouter un contact</Button>
+            <Button onClick={() => setCible('nouveau')}>Ajouter un contact</Button>
           </Group>
         )}
       </Group>
-      {d && (
-        <DataTable label="Contacts de crise">
-          <Table>
-            <Table.Thead>
-              <Table.Tr>
-                <Table.Th>Clé</Table.Th>
-                {CHAMPS_CONTACT.map(([, l]) => (
-                  <Table.Th key={l}>{l}</Table.Th>
-                ))}
-                {modifiable && <Table.Th />}
-              </Table.Tr>
-            </Table.Thead>
-            <Table.Tbody>
-              {d.etat.contacts.map((x, k) => (
-                <Table.Tr key={`${x.createdAt}-${x.rang}`}>
-                  <Table.Td>
-                    <Checkbox
-                      aria-label={`Contact clé ${k + 1}`}
-                      checked={x.key}
-                      disabled={!modifiable}
-                      onChange={(e) =>
-                        void agir('PATCH', `/api/crise/contacts/${x.rang}`, { key: e.currentTarget.checked })
-                      }
-                    />
-                  </Table.Td>
-                  {CHAMPS_CONTACT.map(([f, l, largeur, zone]) => {
-                    const Champ = zone ? ChampZone : ChampTexte;
-                    return (
-                      <Table.Td key={f}>
-                        <Champ
-                          ariaLabel={`${l} du contact ${k + 1}`}
-                          className={largeur}
-                          value={x[f]}
-                          disabled={!modifiable}
-                          {...(zone ? { lignes: 1 } : {})}
-                          onCommit={(v) => void agir('PATCH', `/api/crise/contacts/${x.rang}`, { [f]: v })}
-                        />
-                      </Table.Td>
-                    );
-                  })}
-                  {modifiable && can('incidents', 'supprimer') && (
-                    <Table.Td>
-                      <ConfirmButton
-                        message="Supprimer ce contact ?"
-                        variant="subtle"
-                        onConfirm={() => agir('DELETE', `/api/crise/contacts/${x.rang}`)}
-                      >
-                        Supprimer
-                      </ConfirmButton>
-                    </Table.Td>
-                  )}
-                </Table.Tr>
-              ))}
-              {!d.etat.contacts.length && (
-                <Table.Tr>
-                  <Table.Td colSpan={10}>Aucun contact.</Table.Td>
-                </Table.Tr>
-              )}
-            </Table.Tbody>
-          </Table>
-        </DataTable>
+      {d && <TableauContactsCrise contacts={d.etat.contacts} modifiable={modifiable} onModifier={setCible} />}
+      {modifiable && (
+        <FenetreContactCrise
+          cible={cible}
+          agir={agir}
+          erreur={erreur}
+          supprimable={can('incidents', 'supprimer')}
+          corpsCreation={corps}
+          onFermer={() => setCible(null)}
+        />
       )}
     </Stack>
   );

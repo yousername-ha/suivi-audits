@@ -3,12 +3,15 @@ import { BarreFiltres } from '../components/BarreFiltres';
    (ADR 0091) : « Fiche », « Qualification guidée » (questionnaire oui / non / je ne sais pas, qualification proposée,
    obligations) et « Chronologie et RETEX ». Priorité ITIL impact × urgence, action du registre des écarts. Bloc
    « Déclarations » de l'onglet Fiche : déclarations réglementaires santé et NIS 2 (ADR 0105).
-   Données lues et écrites dans l'état historique (clé `incidents`), sous verrou. */
+   Données lues et écrites dans l'état historique (clé `incidents`), sous verrou. Critique du 06/12/2026 : création par une
+   fenêtre (F1), résumé en lecture et échéances réglementaires en tête de fiche (F39, F3), priorité P1 et P2 marquée (F8),
+   suppression rangée dans « Autres actions » (F9). */
 import {
   Anchor,
   Button,
   Checkbox,
   Group,
+  Menu,
   Select,
   SegmentedControl,
   Stack,
@@ -32,13 +35,15 @@ import {
   type FiltreIncidents,
   type Incident,
 } from '@suivi/shared';
-import { APropos, ConfirmButton, DataTable, StatusChip } from '@suivi/ui';
+import { APropos, ConfirmDialog, DataTable, StatusChip } from '@suivi/ui';
 import { ErrorAlert } from '../components/common';
 import { ficheCliquable } from '../fiche-cliquable';
 import { ChampChoix, ChampTexte, ChampZone, useModule } from '../historique/champs';
 import { Chiffres } from '../historique/graphiques';
 import { useCan } from '../session';
+import { FenetreCreationIncident } from './CreationIncident';
 import { BlocDeclarations } from './Declarations';
+import { MentionEcheances, PastillePriorite, ResumeIncidentCharge } from './EnTeteIncident';
 import type { Agir, Donnees } from './donnees';
 import { FILTRES_RETEX, etatRetexIncident, type CleEtatRetex } from './etat-retex';
 import { ETAT_QUALIFICATION } from './qualification';
@@ -62,7 +67,8 @@ export function RegistreIncidents({ smsi }: { smsi?: string }) {
       smsi ? `/api/incidents?smsi=${smsi}` : '/api/incidents',
     ),
     [filtre, setFiltre] = useState<FiltreIncidents>('open'),
-    [filtreRetex, setFiltreRetex] = useState<'tous' | CleEtatRetex>('tous');
+    [filtreRetex, setFiltreRetex] = useState<'tous' | CleEtatRetex>('tous'),
+    [creation, setCreation] = useState(false);
   const ouverte = d?.incidents.find((i) => i.id === params.get('incident')) ?? null;
   const ouvrir = (id: string | null) => setParams(id ? { incident: id } : {});
   const liste = (d ? filtrerIncidents(d.incidents, filtre) : []).filter(
@@ -96,17 +102,21 @@ export function RegistreIncidents({ smsi }: { smsi?: string }) {
             bord et le rapport de pilotage du périmètre.
           </APropos>
         </div>
-        {modifiable && (
-          <Button
-            onClick={async () => {
-              const i = await agir<Incident>('POST', '/api/incidents', smsi ? { smsi } : {});
-              if (i) ouvrir(i.id);
-            }}
-          >
-            Nouvel incident
-          </Button>
-        )}
+        {modifiable && <Button onClick={() => setCreation(true)}>Nouvel incident</Button>}
       </Group>
+      {modifiable && (
+        <FenetreCreationIncident
+          ouverte={creation}
+          smsi={smsi}
+          agir={agir}
+          erreur={erreur}
+          onFermer={() => setCreation(false)}
+          onCree={(id) => {
+            setCreation(false);
+            ouvrir(id);
+          }}
+        />
+      )}
       {s && (
         <Chiffres
           items={[
@@ -173,9 +183,12 @@ export function RegistreIncidents({ smsi }: { smsi?: string }) {
                       {i.cat}
                     </Text>
                   </Table.Td>
-                  <Table.Td>{prioriteIncident(i.impact, i.urgency) || '–'}</Table.Td>
+                  <Table.Td>
+                    <PastillePriorite i={i} />
+                  </Table.Td>
                   <Table.Td>
                     <StatusChip etat={incidentOuvert(i) ? 'attention' : 'succes'}>{i.status}</StatusChip>
+                    {d && <MentionEcheances i={i} categorieEntite={d.categorieEntite} />}
                   </Table.Td>
                   <Table.Td>
                     <StatusChip etat={retex.ton}>{retex.libelle}</StatusChip>
@@ -202,6 +215,16 @@ export function RegistreIncidents({ smsi }: { smsi?: string }) {
 }
 
 /* ------------------------------------------------------------------------------------------ fiche à onglets */
+/** Confirmation de la suppression (F9) : ce qui part, ce qui reste. Le journal d'audit garde l'action « incident.deleted »,
+    l'identifiant, l'auteur et l'heure (registre historique, `modifier`), sans le contenu de la fiche ; le serveur refuse la
+    suppression d'un incident qui porte une déclaration envoyée ou écartée (ADR 0105). */
+export const messageSuppression = (i: Pick<Incident, 'id' | 'title'>) =>
+  `Supprimer ${i.id}${i.title ? ` « ${i.title} »` : ''} ? La fiche est retirée du registre avec sa qualification, ses ` +
+  'obligations, sa chronologie et son RETEX, ainsi que ses déclarations réglementaires encore en préparation. ' +
+  'Action irréversible : aucune annulation n’est possible. Le journal d’audit ne garde que la trace de la suppression ' +
+  '(identifiant de l’incident, auteur, date et heure), pas le contenu de la fiche. La suppression est refusée si ' +
+  'l’incident porte une déclaration envoyée ou écartée « non requise ».';
+
 function FicheIncident({
   i,
   d,
@@ -221,6 +244,8 @@ function FicheIncident({
   const allerA = (o: string | null) =>
     setParams(o && o !== 'fiche' ? { incident: i.id, onglet: o } : { incident: i.id }, { replace: true });
   const retex = etatRetexIncident(i);
+  const [suppression, setSuppression] = useState(false);
+  const supprimable = modifiable && can('incidents', 'supprimer');
   return (
     <Stack>
       <div>
@@ -235,26 +260,37 @@ function FicheIncident({
           </Title>
           <Group gap="xs" mt="xs">
             <Qualification k={i.kind} />
-            <StatusChip etat={incidentOuvert(i) ? 'attention' : 'succes'}>{i.status}</StatusChip>
             <StatusChip etat={retex.ton}>{`RETEX : ${retex.libelle.toLowerCase()}`}</StatusChip>
-            <Text size="sm" c="dimmed">
-              Créé le {dateFr(i.detectedAt)}
-            </Text>
           </Group>
         </div>
-        {modifiable && can('incidents', 'supprimer') && (
-          <ConfirmButton
-            message={`Supprimer ${i.id} ?`}
-            onConfirm={async () => {
-              await agir('DELETE', `/api/incidents/${encodeURIComponent(i.id)}`);
-              retour();
-            }}
-            variant="light"
-          >
-            Supprimer
-          </ConfirmButton>
+        {supprimable && (
+          <Menu position="bottom-end" withinPortal>
+            <Menu.Target>
+              <Button variant="default" aria-label={`Autres actions pour l’incident ${i.id}`}>
+                Autres actions
+              </Button>
+            </Menu.Target>
+            <Menu.Dropdown>
+              <Menu.Item color="red" onClick={() => setSuppression(true)}>
+                Supprimer l’incident
+              </Menu.Item>
+            </Menu.Dropdown>
+          </Menu>
         )}
       </Group>
+      {supprimable && (
+        <ConfirmDialog
+          opened={suppression}
+          title="Supprimer l’incident"
+          message={messageSuppression(i)}
+          confirmLabel="Supprimer définitivement"
+          onClose={() => setSuppression(false)}
+          onConfirm={async () => {
+            if ((await agir('DELETE', `/api/incidents/${encodeURIComponent(i.id)}`)) !== undefined) retour();
+          }}
+        />
+      )}
+      <ResumeIncidentCharge i={i} categorieEntite={d.categorieEntite} />
       <Tabs value={onglet} onChange={allerA} keepMounted={false}>
         <Tabs.List>
           <Tabs.Tab value="fiche">Fiche</Tabs.Tab>

@@ -4740,3 +4740,113 @@ tr[data-importe='oui'] {
   font-size: var(--mantine-font-size-sm);
   font-weight: 600;
 }
+
+/* Fiche d'un incident (critique du 06/12/2026) : résumé en lecture au-dessus des champs (F39) et échéances réglementaires
+   datées (F3). Le dépassement prend la couleur du retard des actions (.taches-action__date--retard) ; un délai encore ouvert
+   reste dans la couleur du texte. Textes de la taille « sm » du thème au moins, en graisse 500 à 700 (jetons seulement). */
+.resume-incident {
+  display: grid;
+  gap: var(--mantine-spacing-sm);
+  padding: var(--mantine-spacing-sm) var(--mantine-spacing-md);
+  border: var(--suivi-trait-l) solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+}
+.resume-incident__grille {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mantine-spacing-xs) var(--mantine-spacing-xl);
+  margin: 0;
+}
+.resume-incident__grille dd {
+  margin: 0;
+}
+.texte-resume-intitule {
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 500;
+}
+.texte-resume-valeur {
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+}
+.texte-priorite-incident {
+  font-weight: 600;
+}
+.priorite-incident-haute {
+  white-space: nowrap;
+}
+.echeances-incident {
+  display: grid;
+  gap: var(--mantine-spacing-xs);
+  padding-block-start: var(--mantine-spacing-sm);
+  border-block-start: var(--suivi-trait-l) solid var(--mantine-color-default-border);
+}
+.texte-echeances-titre {
+  margin: 0;
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 700;
+}
+.echeances-incident__liste {
+  display: grid;
+  gap: var(--mantine-spacing-2xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.echeances-incident__ligne {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--mantine-spacing-md);
+  font-size: var(--mantine-font-size-sm);
+}
+.texte-echeance-nom {
+  font-weight: 600;
+}
+.texte-echeance-limite {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+.texte-echeance-incident,
+.texte-mention-echeance {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.texte-mention-echeance {
+  display: block;
+  margin-block-start: var(--mantine-spacing-2xs);
+  font-size: var(--mantine-font-size-sm);
+}
+.texte-echeance-incident--retard {
+  color: var(--mantine-color-red-light-color);
+  font-weight: 700;
+}
+[data-mantine-color-scheme='dark'] .texte-echeance-incident--retard {
+  color: var(--mantine-color-red-4);
+}
+.texte-echeances-depart {
+  margin: 0;
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 500;
+}
+
+/* Contacts de crise en lecture d'abord (critique du 06/12/2026, F11) : le tableau tient dans la largeur à 1440 et 1920 px ;
+   les textes passent à la ligne, une adresse après « @ », les téléphones restent sur une ligne. */
+.contacts-crise-lecture td {
+  overflow-wrap: anywhere;
+}
+.contacts-crise-lecture .contacts-crise-telephones {
+  white-space: nowrap;
+}
+.contacts-crise-lecture .contacts-crise-courriel {
+  overflow-wrap: normal;
+}
+.texte-contact-nom {
+  font-weight: 600;
+}
+.texte-contact-secondaire {
+  display: block;
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 500;
+}
