@@ -40,6 +40,7 @@ import {
 import { ConfirmDialog, DataTable, StatusChip } from '@suivi/ui';
 import { TitreAide } from '../components/Explication';
 import { ErrorAlert } from '../components/common';
+import { ChargementLecture } from '../components/lecture';
 import { ficheCliquable } from '../fiche-cliquable';
 import { ChampChoix, ChampTexte, ChampZone, useModule } from '../historique/champs';
 import { Chiffres } from '../historique/graphiques';
@@ -230,9 +231,18 @@ export function RegistreIncidents({ smsi }: { smsi?: string }) {
                 </Table.Tr>
               );
             })}
-            {!liste.length && (
+            {/* « Aucun élément » seulement une fois le registre lu ; pendant la lecture, l'indicateur ; après un échec,
+                l'alerte seule (finition du 06/12/2026, tous styles). */}
+            {!liste.length && d && (
               <Table.Tr>
                 <Table.Td colSpan={8}>Aucun élément.</Table.Td>
+              </Table.Tr>
+            )}
+            {!d && !erreur && (
+              <Table.Tr>
+                <Table.Td colSpan={8}>
+                  <ChargementLecture libelle="Chargement des incidents…" />
+                </Table.Td>
               </Table.Tr>
             )}
           </Table.Tbody>

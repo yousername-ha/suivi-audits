@@ -127,6 +127,8 @@ export interface BibliothequeStudioProps {
   recherche?: string;
   /** Barre de recherche du catalogue, placée en tête du catalogue. */
   barre?: ReactNode;
+  /** Phrase de passage vers la déclaration d'applicabilité (autre échelle), sous l'explication de la couverture. */
+  passage?: ReactNode;
 }
 
 export function BibliothequeStudio({
@@ -144,6 +146,7 @@ export function BibliothequeStudio({
   outils,
   recherche = '',
   barre,
+  passage,
 }: BibliothequeStudioProps) {
   const affiches = filtrerReferentiels(catalogue ?? [], recherche);
   return (
@@ -171,7 +174,10 @@ export function BibliothequeStudio({
           <div className="bb-catalogue-title">
             <Icone nom="library" />
             <h2>Catalogue de l’organisation</h2>
-            <span>{catalogue ? `${catalogue.length} référentiel(s) dans la bibliothèque` : 'Chargement…'}</span>
+            {/* Rien après un échec : l'alerte de la page le dit (finition du 06/12/2026). */}
+            <span>
+              {catalogue ? `${catalogue.length} référentiel(s) dans la bibliothèque` : chargement ? 'Chargement…' : ''}
+            </span>
           </div>
           {barre}
         </header>
@@ -185,6 +191,7 @@ export function BibliothequeStudio({
               Les états ci-dessous concernent uniquement ce périmètre. Ils aident à piloter ; ils ne constituent ni un
               taux de conformité ni une preuve de conformité.
             </p>
+            {passage}
           </div>
         )}
         <ListeDefilante className="bb-scroll" label="Référentiels et états de couverture">
@@ -194,7 +201,6 @@ export function BibliothequeStudio({
                 Chargement de la bibliothèque…
               </p>
             )}
-            {!chargement && !catalogue && <p className="bb-catalogue-only">La bibliothèque n’a pas pu être chargée.</p>}
             {catalogue && !affiches.length && (
               <p className="bb-catalogue-only">
                 {catalogue.length
@@ -339,11 +345,7 @@ export function BibliothequeStudio({
           {outils}
         </ListeDefilante>
         <footer className="bb-footer">
-          <span>
-            {catalogue
-              ? `${affiches.length} référentiel(s) affiché(s) sur ${catalogue.length}`
-              : 'Chargement non confirmé'}
-          </span>
+          <span>{catalogue ? `${affiches.length} référentiel(s) affiché(s) sur ${catalogue.length}` : ''}</span>
           <span>États d’évaluation · Aucun score de certification</span>
         </footer>
       </section>

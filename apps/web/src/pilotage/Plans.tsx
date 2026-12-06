@@ -82,18 +82,33 @@ const PLAN_DE: Record<string, { titre: string; description: string }> = {
   },
 };
 
-/** `smsi` : périmètre affiché ; les plans et leurs actions relèvent d'un périmètre (BUG-062). */
-export function PlansSmsi({ vue, smsi }: { vue: VuePlans; smsi?: string }) {
+/** Lecture des plans du périmètre, partagée avec l'écran qui signale son erreur ailleurs (même cache). */
+export function requetePlans(smsi?: string) {
+  return {
+    queryKey: ['plans', smsi ?? ''],
+    queryFn: () => get<Donnees>(smsi ? `/api/plans?smsi=${smsi}` : '/api/plans'),
+  };
+}
+
+/** `smsi` : périmètre affiché ; les plans et leurs actions relèvent d'un périmètre (BUG-062).
+    `lectureSignaleeAilleurs` : l'échec de la lecture des plans est affiché par l'alerte unique de l'écran (registre des
+    exercices, finition du 06/12/2026) ; ici, seules les erreurs des actions restent affichées. */
+export function PlansSmsi({
+  vue,
+  smsi,
+  lectureSignaleeAilleurs = false,
+}: {
+  vue: VuePlans;
+  smsi?: string;
+  lectureSignaleeAilleurs?: boolean;
+}) {
   const can = useCan(),
     modifier = can('pilotage', 'modifier'),
     qc = useQueryClient(),
     [annee, setAnnee] = useState(new Date().getFullYear()),
     [fiche, setFiche] = useState<string | null>(null),
     [erreur, setErreur] = useState<unknown>(null);
-  const q = useQuery({
-    queryKey: ['plans', smsi ?? ''],
-    queryFn: () => get<Donnees>(smsi ? `/api/plans?smsi=${smsi}` : '/api/plans'),
-  });
+  const q = useQuery(requetePlans(smsi));
   const donnees = q.data;
   const rafraichir = async () => {
     await qc.invalidateQueries({ queryKey: ['plans'] });
@@ -136,7 +151,7 @@ export function PlansSmsi({ vue, smsi }: { vue: VuePlans; smsi?: string }) {
   );
   return (
     <Stack>
-      <ErrorAlert error={q.error ?? erreur} />
+      <ErrorAlert error={(lectureSignaleeAilleurs ? null : q.error) ?? erreur} />
       <Group justify="space-between" align="flex-end">
         <div>
           {vue === 'audit' || vue === 'exo' ? (

@@ -54,6 +54,7 @@ import { AideDePage } from '../components/Explication';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
 import { api, errorMessage, get } from '../api';
+import { AlerteLecture, ChargementLecture, lectureDe } from '../components/lecture';
 import { ChampFrequence } from '../components/ChampFrequence';
 import { fmtDate } from '../components/common';
 import { CLE_FLUX_EXTERNES } from '../components/FluxExternes';
@@ -693,7 +694,6 @@ export function VeilleReglementairePage() {
   );
   const fonctionnement = (
     <>
-      <ErrorAlert error={etat.error} />
       {etat.data && (
         <>
           <ActivationVeilleReglementaire
@@ -730,6 +730,20 @@ export function VeilleReglementairePage() {
       )}
     </>
   );
+  /* Une seule alerte pour les lectures de la page, publications en tête, avec « Réessayer » ; l'erreur d'une activation
+     reste affichée à part (finition du 06/12/2026, tous styles). */
+  const alerteLecture = (
+    <AlerteLecture
+      lectures={[
+        lectureDe('Les publications de la veille réglementaire n’ont pas pu être lues.', publications),
+        lectureDe('La synthèse de la veille réglementaire n’a pas pu être lue.', synthese),
+        lectureDe('L’état des sources n’a pas pu être lu.', etat),
+      ]}
+    />
+  );
+  const chargementPublications = publications.isPending && !publications.error && (
+    <ChargementLecture libelle="Chargement des publications…" />
+  );
   if (verre) {
     const elements = publications.data?.elements ?? [];
     const montree = elements.find((p) => p.id === choisie) ?? elements[0];
@@ -737,14 +751,17 @@ export function VeilleReglementairePage() {
     return (
       <Page>
         <p className="vr-verre__surtitre">
-          Conformité · dernière collecte{' '}
-          {s?.derniereCollecteLe ? (
-            <>
-              le <span className="horodatage">{fmtDate(s.derniereCollecteLe)}</span>
-            </>
-          ) : (
-            ': jamais'
-          )}
+          Conformité
+          {/* « jamais » seulement une fois la synthèse lue (finition du 06/12/2026). */}
+          {s &&
+            (s.derniereCollecteLe ? (
+              <>
+                {' '}
+                · dernière collecte le <span className="horodatage">{fmtDate(s.derniereCollecteLe)}</span>
+              </>
+            ) : (
+              ' · dernière collecte : jamais'
+            ))}
           {!!s?.sourcesEnErreur && ` · ${s.sourcesEnErreur} source${s.sourcesEnErreur > 1 ? 's' : ''} en erreur`}
         </p>
         <PageHeader
@@ -758,7 +775,8 @@ export function VeilleReglementairePage() {
         />
         <AideDePage libelle="À propos de la veille réglementaire">{description}</AideDePage>
         <Stack>
-          <ErrorAlert error={synthese.error || erreur} />
+          {alerteLecture}
+          <ErrorAlert error={erreur} />
           {s && <TuilesVeilleVerre s={s} statut={filtres.statut} onStatut={(statut) => filtrer({ statut })} />}
           <div className="vr-verre">
             <section className="vr-verre__liste" aria-labelledby="vr-verre-liste">
@@ -789,7 +807,7 @@ export function VeilleReglementairePage() {
                   </Button>
                 </BarreFiltres>
               </form>
-              <ErrorAlert error={publications.error} />
+              {chargementPublications}
               {publications.data && (
                 <ListeTextesVerre publications={elements} choisie={montree?.id ?? null} onChoisir={setChoisie} />
               )}
@@ -804,9 +822,12 @@ export function VeilleReglementairePage() {
                   onQualifier={(p, st) => void qualifier(p, st)}
                 />
               ) : (
-                <Text size="sm" c="dimmed">
-                  Choisissez une publication dans la liste pour la lire et la qualifier.
-                </Text>
+                // Rien à choisir tant que la liste n'est pas lue (chargement ou échec signalé par l'alerte unique).
+                publications.data && (
+                  <Text size="sm" c="dimmed">
+                    Choisissez une publication dans la liste pour la lire et la qualifier.
+                  </Text>
+                )
               )}
             </section>
           </div>
@@ -822,7 +843,8 @@ export function VeilleReglementairePage() {
       </p>
       <PageHeader title="Veille réglementaire" description={description} actions={collecteBouton} />
       <Stack>
-        <ErrorAlert error={synthese.error || erreur} />
+        {alerteLecture}
+        <ErrorAlert error={erreur} />
         {synthese.data && <SyntheseReglementaire s={synthese.data} />}
         <Title order={2} size="h4">
           Publications
@@ -868,7 +890,7 @@ export function VeilleReglementairePage() {
             </Button>
           </BarreFiltres>
         </form>
-        <ErrorAlert error={publications.error} />
+        {chargementPublications}
         {publications.data && (
           <ListePublications
             publications={publications.data.elements}

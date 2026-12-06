@@ -27,8 +27,10 @@ import {
 import { DataTable, StatusChip, type Etat } from '@suivi/ui';
 import { TitreAide } from '../components/Explication';
 import { ErrorAlert } from '../components/common';
+import { AlerteLecture, ChargementLecture, lectureDe } from '../components/lecture';
 import { ficheCliquable } from '../fiche-cliquable';
 import { ChampChoix, ChampTexte, ChampZone, useModule } from '../historique/champs';
+import { PassageVersBibliotheque } from '../pilotage/passage-echelles';
 import { useCan } from '../session';
 import { IconeDda } from './DdaIcone';
 import { DdaSynthese } from './DdaSynthese';
@@ -61,7 +63,7 @@ function LienDocument({ url, libelle = 'Ouvrir le document' }: { url: string; li
 export function DeclarationApplicabilite({ reference, smsi }: { reference: ReferenceDda; smsi?: string }) {
   const can = useCan(),
     modifiable = can('audit', 'modifier'),
-    { d, agir, erreur } = useModule<Donnees>(
+    { q, d, agir, erreur } = useModule<Donnees>(
       `dda-${reference}:${smsi ?? ''}`,
       `/api/dda?reference=${reference}${smsi ? `&smsi=${smsi}` : ''}`,
     ),
@@ -78,14 +80,19 @@ export function DeclarationApplicabilite({ reference, smsi }: { reference: Refer
   const nom = LIBELLES_REFERENTIEL_DDA[reference];
   return (
     <div className="dda-module">
-      <ErrorAlert error={erreur} />
+      {/* Lecture : une alerte formulée pour la personne, avec « Réessayer » ; les erreurs des modifications restent
+          affichées telles quelles (finition du 06/12/2026, tous styles). */}
+      <AlerteLecture lectures={[lectureDe('La déclaration d’applicabilité n’a pas pu être lue.', q)]} />
+      <ErrorAlert error={q.error ? null : erreur} />
       <header className="dda-heading">
         <span className="dda-eyebrow">Conformité et audits / ISO 27001 · HDS</span>
         <TitreAide titre={<h2>Conformité — {nom} (DdA)</h2>}>
           Déclaration d’applicabilité (ISO 27001 et HDS) et référentiels complémentaires importés. Le niveau de mise en
           œuvre de la DdA alimente la couverture présumée des autres référentiels.
         </TitreAide>
+        <PassageVersBibliotheque lien={can('conformite', 'lire')} />
       </header>
+      {!d && !q.error && <ChargementLecture libelle="Chargement de la déclaration d’applicabilité…" />}
       {d && st && (
         <>
           <DdaSynthese st={st} reference={nom} incoherentes={incoherentes} />

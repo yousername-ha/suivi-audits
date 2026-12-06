@@ -16,6 +16,7 @@ import {
 import { StatusChip } from '@suivi/ui';
 import { Link } from 'react-router';
 import { ErrorAlert } from '../components/common';
+import { AlerteLecture, ChargementLecture, lectureDe } from '../components/lecture';
 import { useCan } from '../session';
 import { CycleAudit } from './CycleAudit';
 import { useActionAudit, useAudit, type DonneesAudit, type ExigenceAudit } from './commun';
@@ -36,7 +37,13 @@ export function Pronostic() {
     [niveaux, setNiveaux] = useState('prio'),
     [fiche, setFiche] = useState<string | null>(null),
     [cycle, setCycle] = useState(false);
-  if (!d) return <ErrorAlert error={q.error} />;
+  // Pendant la lecture, un indicateur ; après un échec, une alerte avec « Réessayer » (finition du 06/12/2026, tous styles).
+  if (!d)
+    return q.error ? (
+      <AlerteLecture lectures={[lectureDe('La carte du prochain audit n’a pas pu être lue.', q)]} />
+    ) : (
+      <ChargementLecture libelle="Chargement de la carte du prochain audit…" />
+    );
   if (!d.items.length)
     return (
       <Alert>

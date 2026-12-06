@@ -47,19 +47,26 @@ interface Dernier {
   };
 }
 
-/** Carte « Kit d'intégration IA » de la page Bibliothèque. */
-export function KitIa() {
+/** Lecture du dernier kit importé, partagée avec l'alerte unique de la page Bibliothèque (même cache). */
+export function requeteKitIa() {
+  return { queryKey: ['library', 'ia-kit'], queryFn: () => get<Dernier>('/api/library/ia-kit') };
+}
+
+/** Carte « Kit d'intégration IA » de la page Bibliothèque. `lectureSignaleeAilleurs` : l'échec de la lecture du kit est
+    affiché par l'alerte unique de la page (finition du 06/12/2026, tous styles) ; « Aucun kit importé » n'est dit qu'une
+    fois le kit lu. */
+export function KitIa({ lectureSignaleeAilleurs = false }: { lectureSignaleeAilleurs?: boolean }) {
   const can = useCan(),
     modifier = can('conformite', 'modifier'),
     [ouvert, setOuvert] = useState(false),
     [veille, setVeille] = useState(false);
-  const dernier = useQuery({ queryKey: ['library', 'ia-kit'], queryFn: () => get<Dernier>('/api/library/ia-kit') });
+  const dernier = useQuery(requeteKitIa());
   const d = dernier.data;
   return (
     <Stack gap="xs" data-testid="kit-ia">
       <Text className="texte-titre">Kit d’intégration IA</Text>
-      <ErrorAlert error={dernier.error} />
-      {d?.importe ? (
+      <ErrorAlert error={lectureSignaleeAilleurs ? null : dernier.error} />
+      {!d ? null : d.importe ? (
         <Text size="sm">
           Kit {d.version} importé par {d.importePar} le{' '}
           {d.importeLe ? new Date(d.importeLe).toLocaleDateString('fr-FR') : ''}. Ses contrôles forment le référentiel «

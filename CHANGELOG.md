@@ -139,6 +139,45 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ### Modifié
 
+- **Incidents : création, échéances, priorité et suppression** (critique du 06/12/2026, constats F1, F3, F8, F9 et F39,
+  décisions du RSSI du 06/12/2026) : « Nouvel incident » ouvre une fenêtre (intitulé obligatoire, « Détecté le » prérempli
+  à l'heure de Paris, « Signalé par ») et n'écrit rien avant « Enregistrer l'incident » ; « Annuler », la croix et Échap
+  ferment sans rien écrire, la fiche s'ouvre après l'enregistrement. En tête de la fiche, un résumé en lecture (priorité,
+  statut, responsable, détection) et un bandeau des échéances réglementaires datées : notification CNIL sous 72 heures
+  (incident de sécurité touchant des données personnelles), alerte précoce NIS 2 sous 24 heures et notification sous
+  72 heures (déclarations NIS 2 non écartées), signalement santé sans délai ; chacune avec sa date et son heure limites,
+  « reste … », « dépassée de … » dans la couleur du retard des actions, ou « faite le … ». Les délais partent de la
+  qualification horodatée, comme le bloc « Déclarations » ([ADR 0105](docs/adr/0105-declaration-reglementaire-des-incidents.md),
+  décision 2). Sur le registre, la ligne d'un incident ouvert signale une échéance dépassée, due sans délai ou à moins de
+  24 heures. P1 et P2 d'un incident non clos en pastille pleine de la couleur d'action, libellé conservé ; P3 à P5 neutres.
+  « Supprimer » quitte la tête de fiche pour « Autres actions », libellé « Supprimer l'incident », avec une confirmation qui
+  dit ce qui est retiré, que l'action est irréversible et que le journal d'audit ne garde que la trace de la suppression.
+  Aucun champ de la fiche retiré, aucune modification de l'API. (session « Projet audit_suivi Coeur »)
+- **Contacts de crise en lecture d'abord** (critique du 06/12/2026, constat F11) : le tableau des contacts saisis se lit
+  (nom et marque « clé », rôle et organisation, téléphones en liens d'appel, courriel, disponibilité) et ne déborde plus à
+  1440 ni à 1920 pixels de large ; « Modifier » ouvre la saisie complète dans une fenêtre (Enregistrer, Annuler, Échap),
+  « Ajouter un contact » ouvre la même fenêtre vide et n'écrit rien avant « Enregistrer », « Supprimer le contact » passe
+  dans la fenêtre. En tête de page, « N contacts clés sans téléphone » avec leurs noms (comptes de la plateforme compris),
+  en couleur d'alerte seulement s'il y en a. Sans droit de modification, ni « Modifier » ni « Ajouter ». Les largeurs
+  `contact-champ-*` de la charte, devenues sans usage, sont retirées. (session « Projet audit_suivi Coeur »)
+- **États de lecture des écrans** (décision du RSSI du 06/12/2026, constats F2, F30 et F31, tous styles) : pendant la
+  lecture, un indicateur « Chargement des… » au lieu d'un écran vide ou d'un compteur à zéro ; après un échec, une seule
+  alerte par écran, formulée pour la personne (« Les constats n'ont pas pu être lus. »), le détail technique en second et
+  un bouton « Réessayer » qui relance les lectures en échec. Ni compteur (« 0 constats », « 0 fiches ») ni liste vide tant
+  que la liste n'est pas lue. Registres du Pilotage (Amélioration continue avec ses indicateurs, Plan de contrôle,
+  Exercices et RETEX avec le plan d'exercices, et les autres registres), Bibliothèque de référentiels (plus de
+  « Chargement… » à côté du titre après un échec ; le kit d'intégration IA rejoint l'alerte de la page et ne dit plus
+  « Aucun kit importé » sans l'avoir lu), déclaration d'applicabilité, Carte du prochain audit, Veille
+  réglementaire (une alerte au lieu de trois), Documents et liens, et registre des incidents (« Aucun élément. » une fois
+  le registre lu). Affichage inchangé une fois les données lues, zéro compris. Aucune migration.
+  (session « Projet audit_suivi Coeur »)
+- **Bibliothèque de référentiels et déclaration d'applicabilité, phrase de passage entre les deux échelles** (décision du
+  RSSI du 06/12/2026, constat F14, tous styles) : les deux échelles restent. La couverture de la Bibliothèque précise
+  qu'elle évalue l'exigence (applicabilité, mise en œuvre, test d'efficacité, validation métier) et qu'une exigence sans
+  évaluation reprend la décision de la DdA de même identifiant, avec un lien vers la DdA ; la DdA précise qu'elle porte la
+  mise en œuvre déclarée (Total, Partiel, Insuffisant), sans test ni validation, avec un lien vers la Bibliothèque. Lien
+  proposé seulement avec le droit de lire l'écran visé. Aucune donnée ni aucun calcul ne change.
+  (session « Projet audit_suivi Coeur »)
 - **Style « Verre » : accessibilité et couleurs** (critique Impeccable, lots 1 et 2 décidés par le RSSI le 06/12/2026) :
   dans les fenêtres de création et les fiches, le focus clavier d'un champ se voit (bord de focus et anneau ; rien ne
   changeait auparavant). Contour des champs, de la recherche des listes, des cases à cocher et du mot de passe de
@@ -474,27 +513,6 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ### Modifié
 
-- **Incidents : création, échéances, priorité et suppression** (critique du 06/12/2026, constats F1, F3, F8, F9 et F39,
-  décisions du RSSI du 06/12/2026) : « Nouvel incident » ouvre une fenêtre (intitulé obligatoire, « Détecté le » prérempli
-  à l'heure de Paris, « Signalé par ») et n'écrit rien avant « Enregistrer l'incident » ; « Annuler », la croix et Échap
-  ferment sans rien écrire, la fiche s'ouvre après l'enregistrement. En tête de la fiche, un résumé en lecture (priorité,
-  statut, responsable, détection) et un bandeau des échéances réglementaires datées : notification CNIL sous 72 heures
-  (incident de sécurité touchant des données personnelles), alerte précoce NIS 2 sous 24 heures et notification sous
-  72 heures (déclarations NIS 2 non écartées), signalement santé sans délai ; chacune avec sa date et son heure limites,
-  « reste … », « dépassée de … » dans la couleur du retard des actions, ou « faite le … ». Les délais partent de la
-  qualification horodatée, comme le bloc « Déclarations » ([ADR 0105](docs/adr/0105-declaration-reglementaire-des-incidents.md),
-  décision 2). Sur le registre, la ligne d'un incident ouvert signale une échéance dépassée, due sans délai ou à moins de
-  24 heures. P1 et P2 d'un incident non clos en pastille pleine de la couleur d'action, libellé conservé ; P3 à P5 neutres.
-  « Supprimer » quitte la tête de fiche pour « Autres actions », libellé « Supprimer l'incident », avec une confirmation qui
-  dit ce qui est retiré, que l'action est irréversible et que le journal d'audit ne garde que la trace de la suppression.
-  Aucun champ de la fiche retiré, aucune modification de l'API. (session « Projet audit_suivi Coeur »)
-- **Contacts de crise en lecture d'abord** (critique du 06/12/2026, constat F11) : le tableau des contacts saisis se lit
-  (nom et marque « clé », rôle et organisation, téléphones en liens d'appel, courriel, disponibilité) et ne déborde plus à
-  1440 ni à 1920 pixels de large ; « Modifier » ouvre la saisie complète dans une fenêtre (Enregistrer, Annuler, Échap),
-  « Ajouter un contact » ouvre la même fenêtre vide et n'écrit rien avant « Enregistrer », « Supprimer le contact » passe
-  dans la fenêtre. En tête de page, « N contacts clés sans téléphone » avec leurs noms (comptes de la plateforme compris),
-  en couleur d'alerte seulement s'il y en a. Sans droit de modification, ni « Modifier » ni « Ajouter ». Les largeurs
-  `contact-champ-*` de la charte, devenues sans usage, sont retirées. (session « Projet audit_suivi Coeur »)
 - **Dépendances, avis de sécurité du 03/12/2026** : `react-router` 8.5.3 (deux avis graves, déni de service et pollution de
   prototype), ESLint 10.15.0 et `typescript-eslint` 8.74.0, qui passent `minimatch` en 11.0.9 (avis modéré). L'exception
   de l'audit sur `minimatch` est retirée. Exception temporaire pour `cross-spawn` (injection sous Windows, tiré par ESLint

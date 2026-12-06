@@ -28,6 +28,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useParams, useNavigate, useSearchParams } from 'react-router';
 import { api, get } from '../api';
 import { ErrorAlert } from '../components/common';
+import { lectureDe } from '../components/lecture';
 import { ObjectifsPerimetre } from '../pilotage/ObjectifsPerimetre';
 import { useCan, useMe, useStyleVerre } from '../session';
 import { Icone } from '../pilotage/swot-icones';
@@ -64,7 +65,7 @@ import { Pestel, SynthesePartiesBandeau } from '../pilotage/Pestel';
 import { DispositionContexte } from '../pilotage/ContexteEnBref';
 import { PreparationRevue } from '../pilotage/PreparationRevue';
 import { SeriesProposees } from '../pilotage/SeriesProposees';
-import { PlansSmsi } from '../pilotage/Plans';
+import { PlansSmsi, requetePlans } from '../pilotage/Plans';
 import { CelluleCriseVue, ContactsCrise, ScenariosCrise } from '../incidents/Crise';
 import { RegistreIncidents } from '../incidents/Incidents';
 import { DeclarationApplicabilite } from '../dda/Dda';
@@ -322,6 +323,21 @@ export function PilotagePage() {
         Nouvelle analyse
       </Button>
     );
+  /* Une seule alerte de lecture par écran (finition du 06/12/2026, tous styles) : les indicateurs d'amélioration et le plan
+     d'exercices, lus au-dessus du registre, n'affichent pas leur propre erreur ; elle rejoint l'alerte du registre, dont le
+     bouton « Réessayer » relance aussi ces lectures (même requête, même cache). */
+  const affiche = allowed && !!smsi && !!policy.data && !!config;
+  const indicateurs = useQuery({
+    ...requeteIndicateursAmelioration(smsi ?? ''),
+    enabled: affiche && section === 'amelioration',
+  });
+  const plansExercices = useQuery({ ...requetePlans(smsi), enabled: affiche && section === 'exercices' });
+  const lecturesAnnexes =
+    section === 'amelioration'
+      ? [lectureDe('Les indicateurs d’amélioration n’ont pas pu être lus.', indicateurs)]
+      : section === 'exercices'
+        ? [lectureDe('Le plan d’exercices n’a pas pu être lu.', plansExercices)]
+        : [];
   return (
     <Page>
       <PageHeader
@@ -370,7 +386,7 @@ export function PilotagePage() {
                 {section === 'indicateurs' && <ObjectifsProcessus smsi={smsi} vue="compacte" />}
                 {section === 'boites' && <ObjectifsProcessus smsi={smsi} vue="boites" />}
                 {section === 'audits' && can('pilotage', 'lire') && <PlansSmsi vue="audit" smsi={smsi} />}
-                {section === 'exercices' && <PlansSmsi vue="exo" smsi={smsi} />}
+                {section === 'exercices' && <PlansSmsi vue="exo" smsi={smsi} lectureSignaleeAilleurs />}
                 {!['processus', 'objectifs', 'indicateurs', 'boites'].includes(section) && (
                   <DispositionContexte actif={section === 'contexte'} smsi={smsi}>
                     <BusinessRegistry
@@ -382,6 +398,7 @@ export function PilotagePage() {
                       onCreate={create}
                       onDecision={decide}
                       onSchedule={setSchedule}
+                      lecturesAnnexes={lecturesAnnexes}
                     />
                   </DispositionContexte>
                 )}
@@ -603,10 +620,9 @@ function TableauPilotage() {
     </>
   );
 }
-function ImprovementIndicators({ smsi }: { smsi: string }) {
-  // Style « Verre » (décision du RSSI du 02/12/2026) : la note sur les délais devient l'aide « ? » de la tuile du délai.
-  const verre = useStyleVerre();
-  const q = useQuery({
+/** Lecture des indicateurs d'amélioration, partagée par le bloc d'indicateurs et l'alerte du registre (même cache). */
+function requeteIndicateursAmelioration(smsi: string) {
+  return {
     queryKey: ['grc', smsi, 'improvement-indicators'],
     queryFn: () =>
       get<{
@@ -620,10 +636,16 @@ function ImprovementIndicators({ smsi }: { smsi: string }) {
         repeatedCauses: { cause: string; count: number }[];
         note: string;
       }>(`/api/grc/${smsi}/pilotage/improvement-indicators`),
-  });
+  };
+}
+/** Indicateurs d'amélioration. Leur erreur de lecture est affichée par l'alerte unique du registre des constats, placé
+    dessous (finition du 06/12/2026) : rien ici tant qu'ils ne sont pas lus. */
+function ImprovementIndicators({ smsi }: { smsi: string }) {
+  // Style « Verre » (décision du RSSI du 02/12/2026) : la note sur les délais devient l'aide « ? » de la tuile du délai.
+  const verre = useStyleVerre();
+  const q = useQuery(requeteIndicateursAmelioration(smsi));
   return (
     <Stack>
-      <ErrorAlert error={q.error} />
       {q.data && (
         <>
           <div className="grc-dashboard-grid">

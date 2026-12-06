@@ -19,6 +19,7 @@ import { useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
 import { download, get } from '../api';
 import { ErrorAlert } from '../components/common';
+import { AlerteLecture, ChargementLecture, lectureDe, type Lecture } from '../components/lecture';
 import { ficheCliquable } from '../fiche-cliquable';
 import { BoiteOutils, Surligne, type CriterePuces } from '../components/BarreOutils';
 import { compterPuces, correspond, textesFiche } from '../components/recherche-liste';
@@ -92,6 +93,7 @@ export function BusinessRegistry({
   onCreate,
   onDecision,
   onSchedule,
+  lecturesAnnexes = [],
 }: {
   smsi: string;
   kind: GrcKind;
@@ -102,6 +104,9 @@ export function BusinessRegistry({
   onCreate: (k: GrcKind, init?: Record<string, unknown>) => void;
   onDecision: (o: GrcObject, operation: PilotageRecord['operation']) => void;
   onSchedule?: (o: GrcObject) => void;
+  /** Autres lectures de l'écran (indicateurs d'amélioration, plan d'exercices) : leurs échecs rejoignent l'alerte unique du
+      registre, après celui des fiches (finition du 06/12/2026, tous styles). */
+  lecturesAnnexes?: Lecture[];
 }) {
   const can = useCan(),
     emplacement = useLocation(),
@@ -180,6 +185,21 @@ export function BusinessRegistry({
     enabled: !!history,
   });
   const owners = useResponsables(smsi);
+  /* États de lecture (finition du 06/12/2026, tous styles) : tant que les fiches (et les données existantes attendues) ne
+     sont pas lues, ni compteur ni liste vide ; un indicateur pendant la lecture, une seule alerte après un échec. */
+  const fichesLues = !!native.data && (!historiqueLisible || !!historical.data);
+  const erreurFiches = native.error ?? historical.error;
+  const constats = kind === 'nonconformity';
+  // La recherche par intitulé dans les pages non chargées (refonte Verre) rejoint la lecture des fiches : même alerte.
+  const lectureFiches: Lecture = {
+    message: constats ? 'Les constats n’ont pas pu être lus.' : 'Les fiches du registre n’ont pas pu être lues.',
+    error: erreurFiches ?? nativeCherche.error ?? historicalCherche.error,
+    enCours: native.isFetching || historical.isFetching || nativeCherche.isFetching || historicalCherche.isFetching,
+    relire: () => {
+      for (const q of [native, historical, nativeCherche, historicalCherche]) if (q.error) void q.refetch();
+    },
+  };
+  const lectures = [lectureFiches, ...lecturesAnnexes];
   const toutes = [
     ...(native.data?.pages.flatMap((p) => p.items) ?? []),
     ...(historical.data?.pages.flatMap((p) => p.items) ?? []),
@@ -302,7 +322,8 @@ export function BusinessRegistry({
     },
   ];
   const nomListe = kind === 'nonconformity' ? 'constats' : 'fiches';
-  const titreListe = `${total} ${total > 1 ? nomListe : nomListe.slice(0, -1)}`;
+  // Pas de compteur tant que les fiches ne sont pas lues (« 0 constat » serait faux) : l'indicateur de chargement le remplace.
+  const titreListe = fichesLues ? `${total} ${total > 1 ? nomListe : nomListe.slice(0, -1)}` : undefined;
   /* Parties intéressées (refonte Neon, lot 5) : panorama Studio par défaut ; le registre détaillé ci-dessous (filtres
      d'URL, commandes, décisions et réalisations) s'ouvre à la demande, ou d'emblée quand une recherche ou un filtre
      d'URL est actif. Il est replié par la feuille de styles (neon-parties.css), sans être démonté. */
@@ -513,7 +534,7 @@ export function BusinessRegistry({
   if (kind === 'context')
     return (
       <Stack>
-        <ErrorAlert error={native.error ?? historical.error ?? owners.error} />
+        <AlerteLecture lectures={[...lectures, lectureDe('Les responsables n’ont pas pu être lus.', owners)]} />
         <ContexteDossier
           fiches={toutes}
           chargement={native.isPending || historical.isLoading}
@@ -542,7 +563,9 @@ export function BusinessRegistry({
     >
       {kind === 'stakeholder' && (
         <div className="pi-registry-vue">
-          {!registreParties && <ErrorAlert error={native.error ?? historical.error ?? owners.error} />}
+          {!registreParties && (
+            <AlerteLecture lectures={[...lectures, lectureDe('Les responsables n’ont pas pu être lus.', owners)]} />
+          )}
           <PartiesInteresseesStudio
             objects={toutes}
             scopeName={nomPerimetre || 'Périmètre sélectionné'}
@@ -625,7 +648,10 @@ export function BusinessRegistry({
           )
         }
       />
-      <ErrorAlert error={native.error ?? historical.error ?? nativeCherche.error ?? historicalCherche.error} />
+      <AlerteLecture lectures={lectures} />
+      {!fichesLues && !erreurFiches && (
+        <ChargementLecture libelle={constats ? 'Chargement des constats…' : 'Chargement des fiches…'} />
+      )}
       {kind === 'nonconformity' && (
         <Group gap="xs" role="group" aria-label="Légende des classifications d’écart">
           <Text size="xs">Classification :</Text>
@@ -636,9 +662,9 @@ export function BusinessRegistry({
           ))}
         </Group>
       )}
-      {/* Lecture en échec : l'alerte d'erreur reste seule, sans invitation à créer une fiche peut-être déjà existante
-          (finition du 06/12/2026, tous styles). */}
-      {!rows.length && !native.isPending && !(native.error ?? historical.error) && (
+      {/* Lecture en échec : l'alerte d'erreur reste seule, sans invitation à créer une fiche peut-être déjà existante ;
+          pendant la lecture, l'indicateur seul (finition du 06/12/2026, tous styles). */}
+      {!rows.length && fichesLues && !erreurFiches && (
         <Card withBorder>
           <Text>
             {terme || filtresActifs
@@ -647,94 +673,102 @@ export function BusinessRegistry({
           </Text>
         </Card>
       )}
-      <Box visibleFrom="sm">
-        <DataTable label="Fiches du registre">
-          <Table highlightOnHover>
-            <Table.Thead>
-              <Table.Tr>
-                <Table.Th>Intitulé</Table.Th>
-                <Table.Th>État</Table.Th>
-                <Table.Th>Responsable</Table.Th>
-                <Table.Th>Échéance</Table.Th>
-                <Table.Th>Actions</Table.Th>
-              </Table.Tr>
-            </Table.Thead>
-            <Table.Tbody>
+      {/* Ni tableau vide ni liste mobile vide tant que les fiches ne sont pas lues. */}
+      {(fichesLues || rows.length > 0) && (
+        <>
+          <Box visibleFrom="sm">
+            <DataTable label="Fiches du registre">
+              <Table highlightOnHover>
+                <Table.Thead>
+                  <Table.Tr>
+                    <Table.Th>Intitulé</Table.Th>
+                    <Table.Th>État</Table.Th>
+                    <Table.Th>Responsable</Table.Th>
+                    <Table.Th>Échéance</Table.Th>
+                    <Table.Th>Actions</Table.Th>
+                  </Table.Tr>
+                </Table.Thead>
+                <Table.Tbody>
+                  {rows.map((o) => (
+                    <Table.Tr key={o.id} {...ficheCliquable(() => onOpen(o), `Afficher ${o.name}`)}>
+                      <Table.Td>
+                        <Text className="texte-titre">
+                          <Surligne texte={o.name} recherche={terme} />
+                        </Text>
+                        <Text size="xs" c="dimmed" lineClamp={1}>
+                          <Surligne texte={String(o.data.description ?? '').slice(0, 120)} recherche={terme} />
+                        </Text>
+                        {o.id.startsWith('legacy:') && (
+                          <Badge size="xs" variant="light">
+                            Existant
+                          </Badge>
+                        )}
+                        {o.smsiId !== smsi && !o.id.startsWith('legacy:') && (
+                          <Badge size="xs" variant="light" color="encre">
+                            Registre partagé avec ce périmètre
+                          </Badge>
+                        )}
+                        {kind === 'nonconformity' && <EtiquettesEcart o={o} taille="xs" />}
+                        {Array.isArray(o.data.auditedFrameworks) &&
+                          (o.data.auditedFrameworks as unknown[]).length > 0 && (
+                            <Badge size="xs" variant="light" color="encre">
+                              {(o.data.auditedFrameworks as unknown[]).length > 1 ? 'Audit combiné : ' : 'Audit : '}
+                              {(o.data.auditedFrameworks as string[]).join(' + ')}
+                            </Badge>
+                          )}
+                      </Table.Td>
+                      <Table.Td>
+                        {state(o)}
+                        {kind === 'control' && o.data.result !== undefined && (
+                          <Text size="sm">Dernier résultat : {stateLabel(o.data.result)}</Text>
+                        )}
+                      </Table.Td>
+                      <Table.Td>{owner(o)}</Table.Td>
+                      <Table.Td>
+                        {date(o.data.dueAt ?? o.data.reviewAt ?? o.data.validUntil ?? o.data.plannedAt)}
+                      </Table.Td>
+                      <Table.Td>{actions(o)}</Table.Td>
+                    </Table.Tr>
+                  ))}
+                </Table.Tbody>
+              </Table>
+            </DataTable>
+          </Box>
+          <Stack hiddenFrom="sm">
+            <ListeDefilante className="fiches-mobiles" label="Fiches du registre, vue mobile">
               {rows.map((o) => (
-                <Table.Tr key={o.id} {...ficheCliquable(() => onOpen(o), `Afficher ${o.name}`)}>
-                  <Table.Td>
+                <Card key={o.id} withBorder {...ficheCliquable(() => onOpen(o), `Afficher ${o.name}`)}>
+                  <Stack gap="xs">
                     <Text className="texte-titre">
                       <Surligne texte={o.name} recherche={terme} />
                     </Text>
-                    <Text size="xs" c="dimmed" lineClamp={1}>
+                    <Text size="sm">
                       <Surligne texte={String(o.data.description ?? '').slice(0, 120)} recherche={terme} />
                     </Text>
-                    {o.id.startsWith('legacy:') && (
-                      <Badge size="xs" variant="light">
-                        Existant
-                      </Badge>
-                    )}
+                    {o.id.startsWith('legacy:') && <Badge variant="light">Existant</Badge>}
                     {o.smsiId !== smsi && !o.id.startsWith('legacy:') && (
-                      <Badge size="xs" variant="light" color="encre">
+                      <Badge variant="light" color="encre">
                         Registre partagé avec ce périmètre
                       </Badge>
                     )}
-                    {kind === 'nonconformity' && <EtiquettesEcart o={o} taille="xs" />}
-                    {Array.isArray(o.data.auditedFrameworks) && (o.data.auditedFrameworks as unknown[]).length > 0 && (
-                      <Badge size="xs" variant="light" color="encre">
-                        {(o.data.auditedFrameworks as unknown[]).length > 1 ? 'Audit combiné : ' : 'Audit : '}
-                        {(o.data.auditedFrameworks as string[]).join(' + ')}
-                      </Badge>
-                    )}
-                  </Table.Td>
-                  <Table.Td>
-                    {state(o)}
+                    {kind === 'nonconformity' && <EtiquettesEcart o={o} />}
+                    <Text size="sm">
+                      {state(o)} · {owner(o)}
+                    </Text>
                     {kind === 'control' && o.data.result !== undefined && (
                       <Text size="sm">Dernier résultat : {stateLabel(o.data.result)}</Text>
                     )}
-                  </Table.Td>
-                  <Table.Td>{owner(o)}</Table.Td>
-                  <Table.Td>{date(o.data.dueAt ?? o.data.reviewAt ?? o.data.validUntil ?? o.data.plannedAt)}</Table.Td>
-                  <Table.Td>{actions(o)}</Table.Td>
-                </Table.Tr>
+                    <Text size="sm">
+                      Échéance : {date(o.data.dueAt ?? o.data.reviewAt ?? o.data.validUntil ?? o.data.plannedAt)}
+                    </Text>
+                    {actions(o)}
+                  </Stack>
+                </Card>
               ))}
-            </Table.Tbody>
-          </Table>
-        </DataTable>
-      </Box>
-      <Stack hiddenFrom="sm">
-        <ListeDefilante className="fiches-mobiles" label="Fiches du registre, vue mobile">
-          {rows.map((o) => (
-            <Card key={o.id} withBorder {...ficheCliquable(() => onOpen(o), `Afficher ${o.name}`)}>
-              <Stack gap="xs">
-                <Text className="texte-titre">
-                  <Surligne texte={o.name} recherche={terme} />
-                </Text>
-                <Text size="sm">
-                  <Surligne texte={String(o.data.description ?? '').slice(0, 120)} recherche={terme} />
-                </Text>
-                {o.id.startsWith('legacy:') && <Badge variant="light">Existant</Badge>}
-                {o.smsiId !== smsi && !o.id.startsWith('legacy:') && (
-                  <Badge variant="light" color="encre">
-                    Registre partagé avec ce périmètre
-                  </Badge>
-                )}
-                {kind === 'nonconformity' && <EtiquettesEcart o={o} />}
-                <Text size="sm">
-                  {state(o)} · {owner(o)}
-                </Text>
-                {kind === 'control' && o.data.result !== undefined && (
-                  <Text size="sm">Dernier résultat : {stateLabel(o.data.result)}</Text>
-                )}
-                <Text size="sm">
-                  Échéance : {date(o.data.dueAt ?? o.data.reviewAt ?? o.data.validUntil ?? o.data.plannedAt)}
-                </Text>
-                {actions(o)}
-              </Stack>
-            </Card>
-          ))}
-        </ListeDefilante>
-      </Stack>
+            </ListeDefilante>
+          </Stack>
+        </>
+      )}
       <Group>
         {native.hasNextPage && (
           <Button variant="light" loading={native.isFetchingNextPage} onClick={() => void native.fetchNextPage()}>

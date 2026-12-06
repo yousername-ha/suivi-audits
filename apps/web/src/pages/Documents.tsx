@@ -56,6 +56,7 @@ import {
 } from '../components/BarreOutils';
 import { compterPuces } from '../components/recherche-liste';
 import { ConfirmButton, ErrorAlert, fmtDate, fmtSize, PresenceBar } from '../components/common';
+import { AlerteLecture, ChargementLecture, lectureDe } from '../components/lecture';
 import { useColonnes, type Colonne } from '../components/Colonnes';
 import { usePresence } from '../realtime';
 import { useCan, useMe } from '../session';
@@ -529,7 +530,9 @@ function DocumentsPageVerre() {
                     </ActionIcon>
                   </Group>
                 </BoiteOutils>
-                <ErrorAlert error={list.error} />
+                {/* Lecture : indicateur, puis une alerte avec « Réessayer » (finition du 06/12/2026, tous styles). */}
+                <AlerteLecture lectures={[lectureDe('Les documents n’ont pas pu être lus.', list)]} />
+                {list.isPending && !list.error && <ChargementLecture libelle="Chargement des documents…" />}
                 {list.data && (
                   <ListeDocumentsVerre
                     documents={affiches}
@@ -554,7 +557,8 @@ function DocumentsPageVerre() {
                     libelleFiche={canWrite || canDelete ? 'Modifier la fiche' : 'Ouvrir la fiche'}
                   />
                 ) : (
-                  !detail.error && (
+                  !detail.error &&
+                  list.data && (
                     <Text size="sm" c="dimmed">
                       Choisissez un document dans la liste pour l’afficher ici.
                     </Text>
@@ -703,7 +707,8 @@ function DocumentList({
           />
         )}
       </BoiteOutils>
-      <ErrorAlert error={list.error} />
+      {/* Lecture : indicateur, puis une alerte avec « Réessayer » (finition du 06/12/2026, tous styles). */}
+      <AlerteLecture lectures={[lectureDe('Les documents n’ont pas pu être lus.', list)]} />
       <DataTable label="Documents">
         <Table highlightOnHover>
           <Table.Thead>
@@ -779,6 +784,13 @@ function DocumentList({
                 </Table.Td>
               </Table.Tr>
             ))}
+            {list.isPending && (
+              <Table.Tr>
+                <Table.Td colSpan={7}>
+                  <ChargementLecture libelle="Chargement des documents…" />
+                </Table.Td>
+              </Table.Tr>
+            )}
             {list.data && !list.data.length && (
               <Table.Tr>
                 <Table.Td colSpan={7}>
@@ -1313,7 +1325,7 @@ function LinkList({ canWrite }: { canWrite: boolean }) {
           allowDeselect={false}
         />
       </BoiteOutils>
-      <ErrorAlert error={list.error} />
+      <AlerteLecture lectures={[lectureDe('Les liens n’ont pas pu être lus.', list)]} />
       <Card withBorder p={0}>
         <div className="table-wrap" role="region" aria-label="Liens du document" tabIndex={0}>
           <Table highlightOnHover>
@@ -1368,6 +1380,13 @@ function LinkList({ canWrite }: { canWrite: boolean }) {
                   </Table.Td>
                 </Table.Tr>
               ))}
+              {list.isPending && (
+                <Table.Tr>
+                  <Table.Td>
+                    <ChargementLecture libelle="Chargement des liens…" />
+                  </Table.Td>
+                </Table.Tr>
+              )}
               {list.data && !list.data.length && (
                 <Table.Tr>
                   <Table.Td>
@@ -1475,7 +1494,8 @@ function LiensPageVerre({
               />
             </Group>
           </BoiteOutils>
-          <ErrorAlert error={list.error} />
+          <AlerteLecture lectures={[lectureDe('Les liens n’ont pas pu être lus.', list)]} />
+          {list.isPending && !list.error && <ChargementLecture libelle="Chargement des liens…" />}
           {list.data && <ListeLiensVerre liens={affiches} choisi={lien?.id} recherche={q} onChoisir={onChoisir} />}
         </section>
         <section className="docv-panneau" aria-label="Lien choisi">
