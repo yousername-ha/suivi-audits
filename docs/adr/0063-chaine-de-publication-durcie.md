@@ -138,3 +138,7 @@ Troisième exception (décision du RSSI du 03/12/2026) : **GHSA-ghv9-86vm-4v8m**
   par `minimumReleaseAge` le 05/12/2026 après 23:10 UTC : il rejoint la même exception, retirée avec elle le 05/12/2026 au
   soir par la montée en 7.1.1 ou plus.
 
+Troisième exception **retirée le 05/12/2026** au soir : le fichier de verrouillage passe `cross-spawn` en 7.1.1 (la 7.1.2, publiée
+le 29/11/2026, n'est pas encore admise par `minimumReleaseAge`). `pnpm audit` ne signale plus GHSA-ghv9-86vm-4v8m,
+GHSA-m6qr-m48x-3xhh ni GHSA-w3gc-668g-rf8f ; la liste `ignoreGhsas` est vide.
+

@@ -17,14 +17,5 @@ blockExoticSubdeps: true
 # Exceptions de l'audit des dépendances (ADR 0063, addendum du 31/10/2026), sur décision du RSSI : une par avis, justifiée
 # dans l'ADR et à retirer dès qu'un correctif est adoptable.
 auditConfig:
-  ignoreGhsas:
-    # cross-spawn < 7.1.0 (injection de commande sous Windows, critique), tiré par ESLint seul, outil de développement absent
-    # des images. La 7.1.0 (28/11/2026) est refusée par minimumReleaseAge jusqu'au 05/12/2026 au soir (décision du RSSI du
-    # 03/12/2026) : exception retirée le 05/12/2026 par la montée en 7.1.x.
-    - GHSA-ghv9-86vm-4v8m
-    # Même paquet, même correctif, même échéance (décision du RSSI du 04/12/2026) : injection d'arguments sous Windows
-    # (gravité élevée), retirée avec la précédente le 05/12/2026.
-    - GHSA-m6qr-m48x-3xhh
-    # Même paquet (décision du RSSI du 05/12/2026) : troisième avis, gravité élevée, corrigé en 7.1.1 seulement (28/11/2026
-    # à 23:09 UTC, admise par minimumReleaseAge le 05/12/2026 après 23:10 UTC) : retiré avec les précédents ce soir-là.
-    - GHSA-w3gc-668g-rf8f
+  # Aucune exception en cours (dernière retirée le 05/12/2026 : cross-spawn 7.1.1).
+  ignoreGhsas: []
