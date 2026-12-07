@@ -267,7 +267,7 @@ services:
   # Les deux s'exécutent sans privilège (utilisateur clamav, uid 100), système de fichiers en lecture seule.
   clamav:
     <<: *hardening
-    image: clamav/clamav:1.5@sha256:bda39705e291105049c3936e2803ac90b955172af8030f94f05dce1252df6c6d
+    image: clamav/clamav:1.5@sha256:cc5dfc094ba3afcec914ce00a860e9263d24ac6625131fc69c943cdd2bae5f56
     profiles: ['antivirus']
     user: '100:101'
     entrypoint: ['/init-unprivileged']
@@ -290,7 +290,7 @@ services:
 
   freshclam:
     <<: *hardening
-    image: clamav/clamav:1.5@sha256:bda39705e291105049c3936e2803ac90b955172af8030f94f05dce1252df6c6d
+    image: clamav/clamav:1.5@sha256:cc5dfc094ba3afcec914ce00a860e9263d24ac6625131fc69c943cdd2bae5f56
     profiles: ['antivirus']
     user: '100:101'
     entrypoint: ['/init-unprivileged']
