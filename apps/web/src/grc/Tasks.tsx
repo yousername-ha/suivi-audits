@@ -71,6 +71,20 @@ function IconeVue({ vue }: { vue: Vue }) {
   );
 }
 
+/** Carte du Kanban : priorité en français (valeurs de la fiche de l'action) ; valeur inconnue montrée telle quelle. */
+const PRIORITES_CARTE: Record<string, string> = {
+  low: 'Priorité faible',
+  normal: 'Priorité normale',
+  high: 'Priorité haute',
+  urgent: 'Priorité urgente',
+};
+export const libellePriorite = (p: unknown) => PRIORITES_CARTE[String(p)] ?? String(p ?? '');
+/** Carte du Kanban : échéance à la minute (« 14/01/2027 à 09:00 »), sans les secondes. */
+export const echeanceCarte = (iso: string) => {
+  const d = new Date(iso);
+  return `${d.toLocaleDateString('fr-FR')} à ${d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`;
+};
+
 export function Tasks({
   smsi,
   policy,
@@ -312,9 +326,9 @@ export function Tasks({
         </Button>
         <Group gap="xs">
           <EtatTache objet={o} policy={policy} />
-          <Text size="sm">{String(o.data.priority)}</Text>
+          <Text size="sm">{libellePriorite(o.data.priority)}</Text>
         </Group>
-        <Text size="sm">{o.data.dueAt ? new Date(String(o.data.dueAt)).toLocaleString('fr-FR') : 'Sans échéance'}</Text>
+        <Text size="sm">{o.data.dueAt ? echeanceCarte(String(o.data.dueAt)) : 'Sans échéance'}</Text>
         {enRetard(o, policy) && (
           <Badge variant="light" color="red">
             ! En retard

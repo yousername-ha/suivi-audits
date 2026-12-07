@@ -428,3 +428,19 @@ describe('retouches du RSSI du 07/12/2026', () => {
     expect(valeur(regle.corps, 'white-space')).toBe('nowrap');
   });
 });
+
+describe('Kanban des actions : titre des cartes entier', () => {
+  it('titre de carte sur trois lignes au plus, sans gélule ni voile qui rogne les coins', () => {
+    const bouton = styles.find((r) => r.prelude === `${PORTEE} .grc-kanban .tache-carte .mantine-Button-root:not(#_)`)!;
+    expect(valeur(bouton.corps, 'block-size')).toBe('auto');
+    expect(valeur(bouton.corps, 'background')).toBe('none');
+    expect(valeur(bouton.corps, 'border-radius')).toBe('0.375rem');
+    const libelle = styles.find(
+      (r) => r.prelude === `${PORTEE} .grc-kanban .tache-carte .mantine-Button-label:not(#_)`,
+    )!;
+    expect(valeur(libelle.corps, 'font-size')).toBe('var(--verre-titre-carte)');
+    expect(valeur(libelle.corps, 'line-clamp')).toBe('3');
+    const voile = styles.find((r) => r.prelude.endsWith('.tache-carte .mantine-Button-root:not(#_)::before'))!;
+    expect(valeur(voile.corps, 'content')).toBe('none');
+  });
+});

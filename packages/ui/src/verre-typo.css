@@ -854,3 +854,51 @@ html[data-style='verre'][data-mantine-color-scheme] :is(.pa-nom, .tdb .tdbv-trai
   -webkit-line-clamp: 2;
   line-clamp: 2;
 }
+
+/* ---------------------------------------------------------------- Kanban des actions : titre des cartes entier
+   Le titre d'une carte était une gélule d'une ligne coupée au milieu d'un mot (« Mettre en place la copie… ») : en Verre,
+   c'est le titre de la carte (16 px, 600), aligné à gauche, sur trois lignes au plus, sans fond ni bord ; la carte
+   entière reste cliquable et le bouton garde son anneau de focus. */
+html[data-style='verre'][data-mantine-color-scheme] .grc-kanban .tache-carte .mantine-Button-root:not(#_) {
+  block-size: auto;
+  min-block-size: var(--verre-cible-min);
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--verre-texte);
+  border-radius: 0.375rem;
+  justify-content: flex-start;
+  text-align: start;
+}
+/* Rayon de gélule et voile de la commande : ils rognaient les coins d'un titre sur plusieurs lignes. */
+html[data-style='verre'][data-mantine-color-scheme] .grc-kanban .tache-carte .mantine-Button-root:not(#_)::before {
+  content: none;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .grc-kanban
+  .tache-carte
+  .mantine-Button-root:not(#_)
+  :is(.mantine-Button-inner, .mantine-Button-label) {
+  justify-content: flex-start;
+  block-size: auto;
+  overflow: hidden;
+  white-space: normal;
+}
+html[data-style='verre'][data-mantine-color-scheme] .grc-kanban .tache-carte .mantine-Button-label:not(#_) {
+  display: -webkit-box;
+  font-size: var(--verre-titre-carte);
+  font-weight: var(--verre-titre-carte-graisse);
+  line-height: var(--verre-titre-carte-interligne);
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  /* Les jambages (p, g) de la dernière ligne ne sont pas rognés par le découpage. */
+  padding-block-end: 0.125rem;
+}
+html[data-style='verre'][data-mantine-color-scheme] .grc-kanban .tache-carte .mantine-Button-root:not(#_):hover {
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
