@@ -1,0 +1,856 @@
+/* ========================================================================
+   STYLE « VERRE » : TYPOGRAPHIE ET MENUS (lot décidé par le RSSI le 06/12/2026, audit typographique du style « Verre »)
+   Une seule échelle, en jetons, pour toutes les pages du style « Verre » (teinte actuelle, modes clair et sombre) :
+   - police : Plex Sans partout ; chasse fixe réservée au code et aux commandes (police déclarée, servie avec l'application) ;
+   - titre de page 28 px, 700, interlignage 1,25, -0,02 em ; section 20 px, 600, 1,3, -0,01 em ; sous-section, titre de
+     carte et titre de fenêtre 16 px, 600, 1,35 ;
+   - corps, cellules et champs 14 px, 500, 1,5 ; libellés, aides, pastilles, légendes et petits boutons 13 px (plancher
+     absolu), 500 (600 pour les pastilles), 1,4 ; menu 14 px (600 pour la famille active), intitulés de groupe 13 px, 600 ;
+   - chiffres clés 20, 28 ou 40 px, 700, chiffres tabulaires ; textes des graphiques à 13 px au moins à l'affichage ;
+   - graisses 500, 600 et 700 seulement ; casse de phrase, aucune capitale forcée, aucun espacement des lettres (0 ; titres
+     resserrés de 0,01 ou 0,02 em).
+   Chaque sélecteur commence par html[data-style='verre'][data-mantine-color-scheme] : les styles « Sauge » et « Clair
+   bleuté » ne changent pas (test packages/ui/test/verre-typo-css.test.ts). Chargée après toutes les autres feuilles
+   (apps/web/src/main.tsx). Les règles d'échelle portent :not(#_) (poids d'un identifiant, comme les classes texte-* de
+   styles.css) : elles l'emportent sur les tailles, graisses et espacements particuliers des feuilles du verre et des
+   feuilles communes, sans !important ; un style posé par le DOM (prop Mantine) garde la main.
+   ======================================================================== */
+
+/* Police de la chasse fixe : JetBrains Mono (SIL OFL, fichiers et licence dans fonts/), servie avec l'application ; rien
+   n'est chargé de l'extérieur (CSP). Téléchargée seulement si un code ou une commande est affiché. */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('./fonts/jetbrains-mono-latin-ext-500-normal.woff2') format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F,
+    U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('./fonts/jetbrains-mono-latin-500-normal.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC,
+    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ---------------------------------------------------------------- Jetons de l'échelle */
+html[data-style='verre'][data-mantine-color-scheme] {
+  --verre-police:
+    'Plex Sans', 'Plex Sans repli', -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue',
+    'Noto Sans', 'Liberation Sans', Arial, sans-serif;
+  --verre-police-code: 'JetBrains Mono', 'Liberation Mono', 'DejaVu Sans Mono', Consolas, monospace;
+  --verre-titre-page: 1.75rem;
+  --verre-titre-page-graisse: 700;
+  --verre-titre-page-interligne: 1.25;
+  --verre-titre-page-espacement: -0.02em;
+  --verre-titre-section: 1.25rem;
+  --verre-titre-section-graisse: 600;
+  --verre-titre-section-interligne: 1.3;
+  --verre-titre-section-espacement: -0.01em;
+  --verre-titre-carte: 1rem;
+  --verre-titre-carte-graisse: 600;
+  --verre-titre-carte-interligne: 1.35;
+  --verre-texte-corps: 0.875rem;
+  --verre-texte-corps-graisse: 500;
+  --verre-texte-corps-interligne: 1.5;
+  --verre-texte-libelle: var(--verre-texte-min);
+  --verre-texte-libelle-graisse: 500;
+  --verre-texte-libelle-interligne: 1.4;
+  --verre-pastille-graisse: 600;
+  --verre-menu-taille: 0.875rem;
+  --verre-menu-graisse: 500;
+  --verre-menu-graisse-active: 600;
+  --verre-menu-groupe: var(--verre-texte-min);
+  --verre-chiffre-s: 1.25rem;
+  --verre-chiffre-m: 1.75rem;
+  --verre-chiffre-l: 2.5rem;
+  --verre-chiffre-graisse: 700;
+  /* Corps de Mantine et chasse fixe : Plex Sans (identifiants, dates, adresses, journaux) ; le code reprend
+     --verre-police-code ci-dessous. */
+  --mantine-line-height: var(--verre-texte-corps-interligne);
+  --mantine-font-family-monospace: var(--verre-police);
+}
+
+/* ---------------------------------------------------------------- F1 : casse de phrase, aucun espacement des lettres
+   Toute capitale forcée et tout espacement des lettres des feuilles communes et du verre sont retirés (pseudo-éléments
+   compris) ; seuls les titres sont resserrés plus bas. */
+html[data-style='verre'][data-mantine-color-scheme] :not(#_),
+html[data-style='verre'][data-mantine-color-scheme] :not(#_)::before,
+html[data-style='verre'][data-mantine-color-scheme] :not(#_)::after {
+  font-variant-caps: normal;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* ---------------------------------------------------------------- G7 : Plex Sans, chasse fixe réservée au code
+   La variable de la chasse fixe vaut Plex Sans (jetons ci-dessus) : identifiants CVE, horodatages, dates, adresses, sigles,
+   journaux et sessions passent en Plex Sans, chiffres tabulaires. Le code et les commandes gardent une chasse fixe. */
+html[data-style='verre'][data-mantine-color-scheme]
+  :is(
+    .mono,
+    .pc-mono,
+    .parc-mono,
+    .veille-code,
+    .ps__sigle,
+    .horodatage,
+    time,
+    .va-id,
+    .va-cve,
+    .rv__total,
+    .rv__option--cve .rv__option-titre,
+    .rv__inconnue strong,
+    .pc-journal ol,
+    .pc-etiquette-point__detail,
+    .parc-tuile__nom,
+    .ff-s-code,
+    .flux-ports,
+    .lienv-adresse,
+    .lienv-creux__adresse,
+    .mantine-Table-td,
+    .chiffres
+  ):not(#_) {
+  font-family: var(--verre-police);
+  font-variant-numeric: tabular-nums;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  :is(
+    code,
+    kbd:not(.nav-recherche__touche),
+    pre,
+    samp,
+    .mantine-Code-root,
+    .cmd code,
+    .bb-code,
+    .token-input input,
+    .secret,
+    .produit-cpe,
+    .sc-texte--code,
+    .mantine-List-root.mono
+  ):not(#_) {
+  font-family: var(--verre-police-code);
+  font-weight: 500;
+}
+
+/* ---------------------------------------------------------------- G5 : un seul titre de page, surtitre de famille partout */
+html[data-style='verre'][data-mantine-color-scheme] .app-main h1:not(#_) {
+  color: var(--verre-texte-fort);
+  font-family: var(--verre-police);
+  font-size: var(--verre-titre-page);
+  font-weight: var(--verre-titre-page-graisse);
+  line-height: var(--verre-titre-page-interligne);
+  letter-spacing: var(--verre-titre-page-espacement);
+}
+/* Surtitre : le nom de la famille du menu, au-dessus du titre, pour toutes les familles (il n'existait que pour
+   Organisation, Pilotage, Risques et Documents). Même mise en page que ces quatre familles : colonne espacée, surtitre,
+   en-tête de la page, puis onglets des rubriques (verre.css). */
+html[data-style='verre'][data-mantine-color-scheme] .app-main[data-famille]:has(> .page > .page-header) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-lg);
+}
+html[data-style='verre'][data-mantine-color-scheme] .app-main[data-famille] > .page:has(> .page-header) {
+  display: contents;
+}
+html[data-style='verre'][data-mantine-color-scheme] .app-main[data-famille] > .page > .page-header {
+  order: -20;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main[data-famille]:has(> .page > .page-header)
+  > .entete-module {
+  order: -10;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main[data-famille]:has(> .page > .page-header)
+  > :not(.entete-module, .page) {
+  order: -40;
+}
+html[data-style='verre'][data-mantine-color-scheme] .app-main[data-famille]:has(> .page > .page-header)::before {
+  order: -30;
+  margin-bottom: calc(var(--mantine-spacing-lg) * -1 + 0.2rem);
+  content: attr(data-famille-libelle);
+  font-size: var(--verre-texte-libelle);
+  font-weight: 600;
+  line-height: var(--verre-texte-libelle-interligne);
+}
+html[data-style='verre'][data-mantine-color-scheme] .app-main[data-famille='organisation']::before {
+  color: var(--verre-vert);
+}
+html[data-style='verre'][data-mantine-color-scheme] .app-main[data-famille='pilotage']::before {
+  color: var(--verre-bleu);
+}
+html[data-style='verre'][data-mantine-color-scheme] .app-main[data-famille='risques']::before {
+  color: var(--verre-ambre);
+}
+html[data-style='verre'][data-mantine-color-scheme] .app-main[data-famille='conformite']::before {
+  color: var(--verre-sarcelle);
+}
+html[data-style='verre'][data-mantine-color-scheme] .app-main[data-famille='actions']::before {
+  color: var(--verre-orange);
+}
+html[data-style='verre'][data-mantine-color-scheme] .app-main[data-famille='resilience']::before {
+  color: var(--verre-rose);
+}
+html[data-style='verre'][data-mantine-color-scheme] .app-main[data-famille='documents']::before {
+  color: var(--verre-jaune);
+}
+
+/* ---------------------------------------------------------------- G6 : sections, cartes, fenêtres
+   Section (h2 et équivalents) : 20 px ; sous-section (h3 à h6), titre de carte ou de dalle et titre de fenêtre : 16 px. */
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main
+  :is(h2, .liste-outils__titre, .retex-bandeau__nom, .contexte-dossier__nom):not(#_) {
+  font-family: var(--verre-police);
+  font-size: var(--verre-titre-section);
+  font-weight: var(--verre-titre-section-graisse);
+  line-height: var(--verre-titre-section-interligne);
+  letter-spacing: var(--verre-titre-section-espacement);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main
+  :is(
+    h3,
+    h4,
+    h5,
+    h6,
+    p.texte-titre,
+    .mantine-Card-root > h2,
+    .carte-admin h2,
+    .tdb-dalle-titre,
+    .ris-tuile__titre,
+    .ris-carte__titre,
+    .expv-carte__titre,
+    .contexte-bref__titre,
+    .pr-lane-header h2,
+    .pc-section-titre h2,
+    .pc-etiquette,
+    .veille-etat__titre,
+    .bb-catalogue-title h2,
+    .swotc-titre,
+    .graph-carte > h2,
+    .ecarts-carte > h2,
+    .frise-barre__titre,
+    .pr-card-open > strong,
+    .pc-cible__bouton
+  ):not(#_),
+html[data-style='verre'][data-mantine-color-scheme]
+  :is(.mantine-Modal-content, .mantine-Drawer-content)
+  :is(h2, h3, h4, h5, h6, .mantine-Modal-title, .mantine-Drawer-title):not(#_) {
+  font-family: var(--verre-police);
+  font-size: var(--verre-titre-carte);
+  font-weight: var(--verre-titre-carte-graisse);
+  line-height: var(--verre-titre-carte-interligne);
+  letter-spacing: 0;
+}
+/* Petits intitulés posés en h3 (blocs d'une fiche fournisseur, capteurs) : libellés, pas des titres. */
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main
+  :is(h3.fsv-etiquette, .pc-capteurs h3.pc-etiquette):not(#_) {
+  font-size: var(--verre-texte-libelle);
+  line-height: var(--verre-texte-libelle-interligne);
+}
+/* DdA : le titre de la page (h1) suffit ; « Conformité — … (DdA) » et son fil d'Ariane restent lus par les lecteurs
+   d'écran, sans second titre affiché. L'aide « ? » reste à sa place. */
+html[data-style='verre'][data-mantine-color-scheme]
+  :is(.dda-heading > .dda-eyebrow, .dda-heading > .titre-explique > h2, .dda-heading > h2):not(#_) {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- Corps, libellés, pastilles et champs (F4)
+   Corps et cellules : 14 px, 500, 1,5 ; libellés, aides, légendes et en-têtes de colonnes : 13 px, 500, 1,4 ; pastilles :
+   13 px, 600 ; champs (pages et fenêtres) : 14 px, 500. */
+html[data-style='verre'][data-mantine-color-scheme] body {
+  font-family: var(--verre-police);
+  line-height: var(--verre-texte-corps-interligne);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  :is(.app-main, .mantine-Modal-body, .mantine-Drawer-body)
+  .mantine-Table-td:not(#_) {
+  font-size: var(--verre-texte-corps);
+  line-height: var(--verre-texte-corps-interligne);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  :is(
+    .mantine-InputWrapper-label,
+    .mantine-InputWrapper-description,
+    .mantine-InputWrapper-error,
+    .mantine-Switch-description,
+    .mantine-Checkbox-description,
+    .mantine-Radio-description,
+    .mantine-Stepper-stepDescription,
+    .mantine-Fieldset-legend,
+    legend
+  ):not(#_) {
+  font-size: var(--verre-texte-libelle);
+  font-weight: var(--verre-texte-libelle-graisse);
+  line-height: var(--verre-texte-libelle-interligne);
+}
+html[data-style='verre'][data-mantine-color-scheme] :is(.mantine-Badge-root, .mantine-Pill-root):not(#_) {
+  font-size: var(--verre-texte-libelle);
+  font-weight: var(--verre-pastille-graisse);
+  line-height: var(--verre-texte-libelle-interligne);
+}
+html[data-style='verre'][data-mantine-color-scheme] :is(.mantine-Badge-label, .mantine-Pill-label):not(#_) {
+  font-size: inherit;
+  line-height: inherit;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  :is(
+    .mantine-Input-input,
+    .mantine-PillsInput-input,
+    .mantine-PillsInputField-field,
+    .mantine-MultiSelect-inputField,
+    .mantine-TagsInput-inputField,
+    .mantine-PasswordInput-innerInput,
+    .mantine-NativeSelect-input,
+    input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color']),
+    textarea,
+    select
+  ):not(#_) {
+  font-size: var(--verre-texte-corps);
+  font-weight: var(--verre-texte-corps-graisse);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  :is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color']), textarea):not(
+    #_
+  )::placeholder {
+  font-size: var(--verre-texte-corps);
+  font-weight: var(--verre-texte-corps-graisse);
+}
+
+/* ---------------------------------------------------------------- G4 : plancher de 13 px du texte de page
+   Bibliothèque des référentiels, graphe des Périmètres, parc des machines, synthèse : les tailles de 8 à 12 px des
+   feuilles communes passent à 13 px. Un « small » vaut 13 ou 14 px (texte du corps), même dans un chiffre clé (« / 8 »). */
+html[data-style='verre'][data-mantine-color-scheme] small:not(#_) {
+  font-size: max(var(--verre-texte-min), min(0.8333em, var(--verre-texte-corps)));
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  :is(
+    .bb-crumb,
+    .bb-primary,
+    .bb-catalogue-title > span,
+    .bb-search input,
+    .bb-scope-title strong,
+    .bb-scope p,
+    .bb-criteria,
+    .bb-catalogue-only,
+    .bb-record-name > p,
+    .bb-version,
+    .bb-fige,
+    .bb-catalogue-stats small,
+    .bb-small,
+    .bb-coverage-heading,
+    .bb-coverage-heading strong,
+    .bb-state dt,
+    .bb-links,
+    .bb-warning,
+    .bb-import-tools,
+    .bb-footer,
+    .bb-code,
+    .perimetres-synthese-titre small,
+    .perimetres-graphe-compact .graphe-total dt,
+    .perimetres-graphe-compact .graphe-total dd,
+    .perimetres-graphe-titre small,
+    .perimetres-graphe-commandes .mantine-Button-root,
+    .perimetres-graphe-compact .perimetre-sur-titre,
+    .perimetre-resume dt,
+    .perimetre-resume b > small,
+    .perimetre-resume small,
+    .perimetre-lien,
+    .perimetre-sous-total summary,
+    .perimetre-sous-total summary span,
+    .perimetre-sous-total .graphe-compteurs,
+    .perimetre-vigilance,
+    .perimetre-pied-gauche,
+    .perimetre-pied-droite,
+    .perimetre-pied-droite button,
+    .perimetres-graphe-compact .perimetre-actions .mantine-Button-root,
+    .perimetres-graphe-compact .perimetre-detail-colonne h3,
+    .perimetres-graphe-compact .perimetre-indicateurs .perimetre-indicateur dt,
+    .perimetres-graphe-compact .perimetre-indicateurs .perimetre-indicateur dd,
+    .perimetres-graphe-compact .perimetre-indicateurs .perimetre-lien,
+    .perimetre-chiffre small,
+    .perimetres-graphe-compact .perimetre-couverture strong,
+    .perimetres-graphe-compact .perimetre-couverture p,
+    .perimetres-graphe-compact .perimetre-couverture small,
+    .perimetres-graphe-compact .perimetre-couverture .perimetre-lien,
+    .perimetres-graphe-compact .graphe-fournisseur-type,
+    .perimetres-graphe-compact .graphe-fournisseur a,
+    .perimetres-graphe-compact dt,
+    .perimetres-graphe-compact dd,
+    .perimetres-graphe-legende,
+    .perimetres-graphe-zoom .mantine-Button-root,
+    .perimetres-graphe-aide,
+    .perimetre-detail-panneau .perimetre-couverture p,
+    .perimetre-detail-panneau .perimetre-couverture small,
+    .graphe-carte a,
+    .parc-etiquette,
+    .parc__note,
+    .parc-zone__compte,
+    .parc-legende,
+    .parc-mention,
+    .perim-carte__gravites,
+    .perim-carte__marques,
+    .parc-tuile__expo,
+    .chiffre-cle > .mantine-Text-root:not(.chiffre-cle__valeur)
+  ):not(#_) {
+  font-size: var(--verre-texte-min);
+}
+/* Commandes, puces de filtre et aides à 13,5 px des feuilles du verre (0,84375 rem) : 13 px ; texte courant d'une fiche ou
+   d'une liste à 14 px ; nombres dans les cases d'une matrice, d'une étape ou après un chiffre (« / 0 ») : 14 px. */
+html[data-style='verre'][data-mantine-color-scheme]
+  :is(
+    .liste-puce,
+    .liste-plus,
+    .liste-puces__effacer,
+    .docv-gelule,
+    .impv-gelule,
+    .expv-bouton,
+    .docv-rond,
+    .fsv-commande,
+    .fsv-score,
+    .impv-modele,
+    .docv-depot,
+    .docv-detail__description,
+    .expv-mode,
+    .expv-carte__description
+  ):not(#_) {
+  font-size: var(--verre-texte-libelle);
+  line-height: var(--verre-texte-libelle-interligne);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  :is(
+    .fsv-texte,
+    .fsv-ligne-puce,
+    .fsv-controles > li,
+    .impv-refus > li,
+    .fsv-nom,
+    .pi-hub-caption strong,
+    .tdbv-case,
+    .docv-tuile__sur,
+    .ris-etapes__rond
+  ):not(#_) {
+  font-size: var(--verre-texte-corps);
+}
+html[data-style='verre'][data-mantine-color-scheme] .parc-plus > b:not(#_) {
+  font-size: var(--verre-titre-carte);
+  font-weight: var(--verre-titre-carte-graisse);
+}
+/* Petits boutons (« Tout replier », « Afficher », « Exigences ») : 13 px, interlignage des libellés. */
+html[data-style='verre'][data-mantine-color-scheme]
+  :is(.bb-small, .perimetre-pied-droite button, .perimetres-graphe-commandes .mantine-Button-root):not(#_) {
+  line-height: var(--verre-texte-libelle-interligne);
+}
+
+/* ---------------------------------------------------------------- F2 : interlignages ; bouton sur deux lignes */
+html[data-style='verre'][data-mantine-color-scheme] .app-main :is(p, li, dd, td, .lecture):not(#_) {
+  line-height: var(--verre-texte-corps-interligne);
+}
+/* Boutons au libellé long qui passent à la ligne : « Configurer un nouveau téléphone » (formulaire de Mon compte) et
+   préréglages de la carte (« Parties intéressées », F10, coupé de 6 px) ; leurs lignes ne se touchent plus, la hauteur
+   suit le texte sans descendre sous celle du bouton. Les autres boutons gardent leur ligne unique. */
+html[data-style='verre'][data-mantine-color-scheme]
+  :is(.formulaire > .mantine-Button-root, .carte-prereglages > .mantine-Button-root):not(#_) {
+  block-size: auto;
+  min-block-size: var(--button-height, 2.25rem);
+  padding-block: 0.375rem;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  :is(.formulaire > .mantine-Button-root, .carte-prereglages > .mantine-Button-root)
+  .mantine-Button-label:not(#_) {
+  overflow: visible;
+  white-space: normal;
+  line-height: var(--verre-texte-libelle-interligne);
+  overflow-wrap: break-word;
+}
+
+/* ---------------------------------------------------------------- F3 : chiffres clés à 20, 28 ou 40 px, 700, tabulaires */
+html[data-style='verre'][data-mantine-color-scheme]
+  :is(
+    .chiffre-cle__valeur,
+    .tdbv-gros,
+    .tdbv-anneau-valeur--grand,
+    .ris-tuile__nombre,
+    .vr-verre__nombre,
+    .dda-coverage strong,
+    .dda-vigilance-valeur strong,
+    .pc-niveau__gros b,
+    .swot-sector-letter
+  ):not(#_) {
+  font-size: var(--verre-chiffre-l);
+  font-weight: var(--verre-chiffre-graisse);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  :is(
+    .taches-tuile__valeur,
+    .objectifs-kpi-nombre strong,
+    .ris-compteurs > li b,
+    .docv-tuile__nombre,
+    .fs-stat strong,
+    .pc-tuile b,
+    .tdbv-anneau-valeur,
+    .tdb dd.chiffres,
+    .fsv-score__chiffre,
+    .contexte-bref__chiffre,
+    .pestel-context-hub strong,
+    .pr-resume > span > b,
+    .maj-version strong,
+    .ris-etude__chiffres b,
+    .mantine-Card-root > p.texte-appuye:not(:first-child),
+    .app-main .mantine-Card-root > p.texte-appuye:first-child:has(+ p.mantine-Text-root:last-child),
+    .app-main[data-famille='organisation']
+      .mantine-Card-root
+      > p.mantine-Text-root:first-child:has(+ p.mantine-Text-root:last-child):not(:has(+ p.texte-appuye))
+  ):not(#_) {
+  font-size: var(--verre-chiffre-m);
+  font-weight: var(--verre-chiffre-graisse);
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  :is(
+    .perimetre-resume-valeur > b,
+    .retex-bandeau__chiffres dd,
+    .tdb .tdbv-mini dd,
+    .bb-catalogue-stats strong,
+    .bb-state dd,
+    .swot-hub-core strong,
+    .swot-sector-count b,
+    .perim-carte__chiffre,
+    .tdbv-traiter__n,
+    .ris-tuile__sur,
+    .pestelc-alerte
+  ):not(#_) {
+  font-size: var(--verre-chiffre-s);
+  font-weight: var(--verre-chiffre-graisse);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------------------------------------------- F5 : cartes « libellé puis chiffre »
+   Fournisseurs du périmètre : la règle des cartes « chiffre puis libellé » (verre.css) donnait au libellé la taille et la
+   graisse 300 d'un chiffre. Le libellé reste un libellé, le chiffre un chiffre clé. */
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main
+  .mantine-Card-root
+  > p.mantine-Text-root:first-child:has(+ p.texte-appuye:last-child):not(#_) {
+  color: var(--verre-secondaire);
+  font-size: var(--verre-texte-libelle);
+  font-weight: var(--verre-texte-libelle-graisse);
+  line-height: var(--verre-texte-libelle-interligne);
+}
+
+/* ---------------------------------------------------------------- G3 : textes des graphiques, 13 px au moins à l'affichage
+   Un texte de SVG suit l'échelle du dessin (largeur affichée / largeur du viewBox). Sa taille, en unités du dessin, est
+   donc le plancher divisé par l'échelle : par paliers de la largeur du graphique pour l'histogramme (requêtes de
+   conteneur), par l'échelle la plus petite permise par la feuille pour les anneaux et les pastilles. */
+/* Histogramme (viewBox de 420 de large) : noms des barres sortis du dessin (texte de la page, sous les barres, à la ligne
+   si besoin) ; graduations et totaux à la taille du palier. Le dessin laisse déborder les graduations à gauche. */
+html[data-style='verre'][data-mantine-color-scheme] .graph-histogramme {
+  container: graph-histogramme / inline-size;
+}
+html[data-style='verre'][data-mantine-color-scheme] .graph-histogramme svg {
+  overflow: visible;
+}
+html[data-style='verre'][data-mantine-color-scheme] .graph-histogramme .graph-axe--categorie {
+  display: none;
+}
+html[data-style='verre'][data-mantine-color-scheme] .graph-histogramme .graph-categories {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 0.25rem;
+  /* Marges du dessin (44 et 8 sur 420) et bande des noms (24 sur 420) : en pourcentage de la largeur du graphique. */
+  margin: calc(-24 / 420 * 100%) 0 0;
+  padding: 0 calc(8 / 420 * 100%) 0 calc(44 / 420 * 100%);
+  list-style: none;
+  color: var(--verre-secondaire);
+  font-size: var(--verre-texte-libelle);
+  font-weight: var(--verre-texte-libelle-graisse);
+  line-height: var(--verre-texte-libelle-interligne);
+  text-align: center;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+html[data-style='verre'][data-mantine-color-scheme] .graph-histogramme svg :is(.graph-axe, .graph-total) {
+  font-family: var(--verre-police);
+  font-size: calc(var(--verre-texte-min) * 420 / 240);
+  font-variant-numeric: tabular-nums;
+}
+@container graph-histogramme (min-width: 17em) {
+  html[data-style='verre'][data-mantine-color-scheme] .graph-histogramme svg :is(.graph-axe, .graph-total) {
+    font-size: calc(var(--verre-texte-min) * 420 / 272);
+  }
+}
+@container graph-histogramme (min-width: 19em) {
+  html[data-style='verre'][data-mantine-color-scheme] .graph-histogramme svg :is(.graph-axe, .graph-total) {
+    font-size: calc(var(--verre-texte-min) * 420 / 304);
+  }
+}
+@container graph-histogramme (min-width: 21em) {
+  html[data-style='verre'][data-mantine-color-scheme] .graph-histogramme svg :is(.graph-axe, .graph-total) {
+    font-size: calc(var(--verre-texte-min) * 420 / 336);
+  }
+}
+@container graph-histogramme (min-width: 23.5em) {
+  html[data-style='verre'][data-mantine-color-scheme] .graph-histogramme svg :is(.graph-axe, .graph-total) {
+    font-size: calc(var(--verre-texte-min) * 420 / 376);
+  }
+}
+@container graph-histogramme (min-width: 26em) {
+  html[data-style='verre'][data-mantine-color-scheme] .graph-histogramme svg :is(.graph-axe, .graph-total) {
+    font-size: calc(var(--verre-texte-min) * 420 / 416);
+  }
+}
+@container graph-histogramme (min-width: 29em) {
+  html[data-style='verre'][data-mantine-color-scheme] .graph-histogramme svg :is(.graph-axe, .graph-total) {
+    font-size: calc(var(--verre-texte-min) * 420 / 464);
+  }
+}
+@container graph-histogramme (min-width: 32em) {
+  html[data-style='verre'][data-mantine-color-scheme] .graph-histogramme svg :is(.graph-axe, .graph-total) {
+    font-size: calc(var(--verre-texte-min) * 420 / 512);
+  }
+}
+@container graph-histogramme (min-width: 36em) {
+  html[data-style='verre'][data-mantine-color-scheme] .graph-histogramme svg :is(.graph-axe, .graph-total) {
+    font-size: calc(var(--verre-texte-min) * 420 / 576);
+  }
+}
+@container graph-histogramme (min-width: 40em) {
+  html[data-style='verre'][data-mantine-color-scheme] .graph-histogramme svg :is(.graph-axe, .graph-total) {
+    font-size: calc(var(--verre-texte-min) * 420 / 640);
+  }
+}
+@container graph-histogramme (min-width: 45em) {
+  html[data-style='verre'][data-mantine-color-scheme] .graph-histogramme svg :is(.graph-axe, .graph-total) {
+    font-size: calc(var(--verre-texte-min) * 420 / 720);
+  }
+}
+@container graph-histogramme (min-width: 50em) {
+  html[data-style='verre'][data-mantine-color-scheme] .graph-histogramme svg :is(.graph-axe, .graph-total) {
+    font-size: calc(var(--verre-texte-min) * 420 / 800);
+  }
+}
+/* Anneau de la synthèse (viewBox de 100, 7,5 rem au moins, soit une échelle de 1,2 au moins) : mot sous le chiffre. */
+html[data-style='verre'][data-mantine-color-scheme] .graph-anneau .graph-sous-centre {
+  font-size: calc(var(--verre-texte-min) / 1.2);
+}
+/* Mini-anneaux des objectifs (4 rem pour un viewBox de 160, échelle 0,4) : la fraction à 13 px ; le mot « atteints »,
+   illisible à cette échelle, est retiré du dessin (la fraction et la carte le disent). */
+html[data-style='verre'][data-mantine-color-scheme] .objectifs-avancement .neon-ring-centre {
+  font-size: calc(var(--verre-texte-min) / 0.4);
+}
+html[data-style='verre'][data-mantine-color-scheme] .objectifs-avancement .neon-axe {
+  display: none;
+}
+/* Anneau de la DdA (viewBox de 140) : affiché à 8,5 rem (136 px, au lieu de 6,75 à 7,25 rem) pour que « Niveau Total »
+   tienne dans l'anneau à 13 px ; un peu remonté. */
+html[data-style='verre'][data-mantine-color-scheme] .dda-donut {
+  inline-size: 8.5rem;
+  max-inline-size: none;
+}
+html[data-style='verre'][data-mantine-color-scheme] .dda-donut .dda-ring-label {
+  font-size: calc(var(--verre-texte-min) * 140 / 136);
+  translate: 0 -0.125rem;
+}
+/* Pastilles des sources (viewBox de 44 × 24) : dessin agrandi (3,5 rem, échelle 1,27) et sigle de 10,5 unités, soit
+   13,4 px pour tous les sigles. */
+html[data-style='verre'][data-mantine-color-scheme] .ps__pastille {
+  inline-size: 3.5rem;
+  block-size: calc(3.5rem * 24 / 44);
+}
+html[data-style='verre'][data-mantine-color-scheme] .ps__pastille .ps__sigle {
+  font-size: calc(var(--verre-texte-min) * 44 / 56);
+  font-weight: 600;
+}
+
+/* ---------------------------------------------------------------- G8 : menu latéral à 14 px, libellés sur une ligne
+   Familles et destinations à 14 px (500 ; 600 pour l'entrée active), intitulés de groupe à 13 px en 600. Le menu complet
+   gagne 1,5 rem (16,5 rem au lieu de 15 rem) et le retrait des destinations, leur marge et la pastille d'alerte sont
+   resserrés : avec la seule pastille d'alerte (F8), chaque libellé tient sur une ligne, même en 600 et suivi de sa
+   pastille (« Objectifs et indicateurs ») ; un libellé plus long que prévu finit par des points de suspension au lieu de
+   passer à la ligne. Le rail du menu épuré garde sa largeur (sa colonne ne lit pas --suivi-nav-l). */
+html[data-style='verre'][data-mantine-color-scheme] {
+  --suivi-nav-l: 16.5rem;
+}
+html[data-style='verre'][data-mantine-color-scheme] .nav-neon .mantine-NavLink-label:not(#_) {
+  font-size: var(--verre-menu-taille);
+  font-weight: var(--verre-menu-graisse);
+  line-height: var(--verre-texte-libelle-interligne);
+}
+html[data-style='verre'][data-mantine-color-scheme] .nav-neon :is(.mantine-NavLink-label, .nav-libelle):not(#_) {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .nav-neon
+  .mantine-NavLink-root:is([data-active], [data-expanded], [aria-current='page'])
+  > .mantine-NavLink-body
+  > .mantine-NavLink-label:not(#_) {
+  font-weight: var(--verre-menu-graisse-active);
+}
+html[data-style='verre'][data-mantine-color-scheme] .nav-neon .mantine-NavLink-body:not(#_) {
+  min-inline-size: 0;
+}
+html[data-style='verre'][data-mantine-color-scheme] .nav-neon .mantine-NavLink-children:not(#_) {
+  margin-inline-start: 0.625rem;
+  padding-inline-start: 0.625rem;
+}
+html[data-style='verre'][data-mantine-color-scheme] .nav-neon .nav-destination:not(#_) {
+  padding-inline: 0.625rem;
+}
+html[data-style='verre'][data-mantine-color-scheme] .nav-neon .nav-libelle-alerte:not(#_) {
+  flex-wrap: nowrap;
+  gap: 0.375rem;
+}
+html[data-style='verre'][data-mantine-color-scheme] .nav-neon .nav-pastille:not(#_) {
+  padding-inline: 0.375rem;
+}
+html[data-style='verre'][data-mantine-color-scheme] .nav-neon .nav-caption:not(#_) {
+  font-size: var(--verre-menu-groupe);
+  font-weight: var(--verre-menu-graisse-active);
+  line-height: var(--verre-texte-libelle-interligne);
+}
+/* Pages trouvées par la recherche du menu complet : en superposition (G1), sur la surface opaque, avec une ombre. */
+html[data-style='verre'][data-mantine-color-scheme] .nav-neon :is(.nav-recherche__resultats, .nav-recherche__vide) {
+  background: var(--verre-surface-opaque);
+  box-shadow: var(--verre-ombre-douce);
+}
+
+/* ---------------------------------------------------------------- F8 : seule la pastille d'alerte dans le menu
+   Le nombre de destinations d'une famille (gris, à côté de la pastille) n'est plus affiché : la famille dépliée les
+   montre. Toutes les alertes du menu ont la même pastille rouge (5,9:1 avec le texte blanc), y compris celles qui
+   étaient blanches sur violet (Risques), et le même point rouge sur l'icône du rail. */
+html[data-style='verre'][data-mantine-color-scheme] .nav-neon .nav-compte:not(#_) {
+  display: none;
+}
+html[data-style='verre'][data-mantine-color-scheme] .shell-nav .nav-pastille:not(#_) {
+  --badge-bg: #c92a2a;
+  --badge-color: #fff;
+  --badge-bd: 0;
+  border-color: transparent;
+  background: #c92a2a;
+  color: #fff;
+}
+@media (min-width: 64em) {
+  html[data-style='verre'][data-mantine-color-scheme][data-menu-verre='epure']
+    .shell-nav-inner.nav-neon
+    .mantine-NavLink-root:not(.nav-destination):has(.nav-pastille)
+    > .mantine-NavLink-section:not(#_)::after {
+    background: #ef4444;
+    box-shadow:
+      0 0 0 0.125rem var(--menu-epure-point-anneau),
+      0 0 0.5rem rgba(239, 68, 68, 0.8);
+  }
+}
+
+/* ---------------------------------------------------------------- F13 : un seul style d'onglets avec le rail
+   Avec le menu épuré, la barre des sous-pages est soulignée : les rubriques voisines de la page le sont aussi (même
+   soulignement de 2 px pour la rubrique active, sans fond ni gélule), un cran plus petites (13 px) et sans filet, pour
+   que les deux niveaux restent distincts. */
+@media (min-width: 64em) {
+  html[data-style='verre'][data-mantine-color-scheme][data-menu-verre='epure'] .app-main .onglets-rubriques:not(#_) {
+    gap: 0.25rem 1.25rem;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  html[data-style='verre'][data-mantine-color-scheme][data-menu-verre='epure'] .app-main .onglets-rubriques a:not(#_) {
+    padding-inline: 0;
+    border: 0;
+    border-block-end: 2px solid transparent;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--verre-secondaire);
+    font-size: var(--verre-texte-libelle);
+    font-weight: var(--verre-texte-libelle-graisse);
+  }
+  html[data-style='verre'][data-mantine-color-scheme][data-menu-verre='epure']
+    .app-main
+    .onglets-rubriques
+    a:hover:not(#_) {
+    border-block-end-color: var(--verre-bord-fort);
+    color: var(--verre-texte-fort);
+  }
+  html[data-style='verre'][data-mantine-color-scheme][data-menu-verre='epure']
+    .app-main
+    .onglets-rubriques
+    a[aria-current='page']:not(#_) {
+    border-block-end-color: var(--verre-focus);
+    color: var(--verre-texte-fort);
+    font-weight: var(--verre-pastille-graisse);
+  }
+}
+
+/* ---------------------------------------------------------------- F6 : onglets du module Vulnérabilités
+   Les rubriques à pictogramme (famille Risques) mêlaient pictogrammes seuls et pictogrammes avec un libellé court : en
+   Verre, chaque rubrique montre son pictogramme et son nom (décision du RSSI du 07/12/2026 : les noms se lisent d'un
+   coup d'œil), sur une ou deux rangées. Le libellé masqué hors de la rubrique active redevient visible. */
+html[data-style='verre'][data-mantine-color-scheme]
+  .onglets-rubriques--icones
+  .onglet-rubrique
+  .onglet-rubrique__libelle.sr-only:not(#_) {
+  position: static;
+  inline-size: auto;
+  block-size: auto;
+  overflow: visible;
+  clip: auto;
+  clip-path: none;
+}
+
+/* Identifiants CVE d'un seul tenant (liste des failles) : la ligne se coupe après la virgule, pas au tiret. */
+html[data-style='verre'][data-mantine-color-scheme] .cve-id {
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- F9 : murs du parc des machines (Machines)
+   Le nom du mur (« Frontière front · back »), écrit à la verticale entre deux zones, n'est plus dessiné à la verticale :
+   les hachures restent, le nom est lu par les lecteurs d'écran ; quand le parc est étroit (zones empilées, mur
+   horizontal), le nom s'affiche à l'horizontale, à 13 px, en casse de phrase. */
+html[data-style='verre'][data-mantine-color-scheme] .parc-mur__nom:not(#_) {
+  font-size: var(--verre-texte-libelle);
+  font-weight: var(--verre-pastille-graisse);
+}
+@container parc (min-width: 52.01em) {
+  html[data-style='verre'][data-mantine-color-scheme] .parc-mur__nom:not(#_) {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* ---------------------------------------------------------------- F11 : troncatures du plan d'actions et de l'accueil
+   Intitulé d'une action dans la frise et ligne « À traiter » de l'accueil : sur deux lignes au plus avant les points de
+   suspension (une seule ligne coupait la moitié des intitulés). */
+html[data-style='verre'][data-mantine-color-scheme] :is(.pa-nom, .tdb .tdbv-traiter__texte):not(#_) {
+  display: -webkit-box;
+  overflow: hidden;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}

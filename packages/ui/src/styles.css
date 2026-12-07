@@ -2016,6 +2016,10 @@ h3,
   width: 100%;
   height: auto;
 }
+/* Noms des barres en texte de la page : propres au style « Verre » (verre-typo.css), masqués ici. */
+.graph-categories {
+  display: none;
+}
 .graph-grille {
   stroke: var(--suivi-trait);
   stroke-width: 1;

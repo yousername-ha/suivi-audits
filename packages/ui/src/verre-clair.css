@@ -115,7 +115,16 @@ html[data-style='verre'][data-mantine-color-scheme='light']
 html[data-style='verre'][data-mantine-color-scheme='light']
   :is(.mantine-Modal-content, .mantine-Drawer-content)
   :is(.mantine-Modal-body, .mantine-Drawer-body)
-  :is(.fenetre-actions, .mantine-Stack-root > .mantine-Group-root:last-child:has(> .mantine-Button-root)) {
+  :is(
+    .fenetre-actions,
+    .mantine-Stack-root
+      > .mantine-Group-root:last-child:has(> .mantine-Button-root):where(
+        :is(.mantine-Modal-content:not(.retex-modal), .mantine-Drawer-content:not(.nav-tiroir))
+          > :is(.mantine-Modal-body, .mantine-Drawer-body)
+          > .mantine-Stack-root
+          > *
+      )
+  ) {
   border-color: transparent;
 }
 

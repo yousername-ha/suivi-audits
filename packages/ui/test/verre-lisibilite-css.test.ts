@@ -333,7 +333,9 @@ describe('finition du 06/12/2026 : casse de phrase sur toute la plateforme', () 
       lire(f).replace(/@import '\.\/([\w-]+\.css)';/g, (_, importee: string) => lire(importee));
     const feuilles = importes.map((m) => (m[1] === './app.css' ? appCss : charte(m[2]!)));
     const noms = importes.map((m) => m[2] ?? 'app.css');
-    expect(noms.at(-1)).toBe('verre-lisibilite.css');
+    // verre-lisibilite.css, puis la typographie et les menus du 06/12/2026 (verre-typo.css), chargée en dernier.
+    const rangLisibilite = noms.indexOf('verre-lisibilite.css');
+    expect(noms.slice(rangLisibilite)).toEqual(['verre-lisibilite.css', 'verre-typo.css']);
     expect(noms).toEqual(
       expect.arrayContaining(['styles.css', 'app.css', 'verre.css', 'verre-sobre.css', 'verre-clair.css']),
     );
@@ -364,7 +366,7 @@ describe('finition du 06/12/2026 : casse de phrase sur toute la plateforme', () 
         i = j + 1;
       }
     };
-    feuilles.slice(0, -1).forEach((t, k) => parcourir(t, noms[k]!, ''));
+    feuilles.slice(0, rangLisibilite).forEach((t, k) => parcourir(t, noms[k]!, ''));
     return out;
   })();
   /** Règles antérieures qui posent capitales ou espacement sur un sélecteur dont `classe` est le dernier élément nommé. */

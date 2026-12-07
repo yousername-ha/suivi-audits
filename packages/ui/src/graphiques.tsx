@@ -159,13 +159,20 @@ export function Histogramme({
               <text x={x + largeur / 2} y={y - 6} textAnchor="middle" className="graph-total">
                 {format(totaux[i]!)}
               </text>
-              <text x={x + largeur / 2} y={H - 7} textAnchor="middle" className="graph-axe">
+              <text x={x + largeur / 2} y={H - 7} textAnchor="middle" className="graph-axe graph-axe--categorie">
                 {c.libelle}
               </text>
             </g>
           );
         })}
       </svg>
+      {/* Noms des barres en texte de la page, sous le dessin : affichés par le style « Verre » seulement (13 px quelle que
+          soit l'échelle du dessin, retour à la ligne possible ; verre-typo.css), masqués ailleurs (styles.css). */}
+      <ul className="graph-categories" aria-hidden="true">
+        {categories.map((c) => (
+          <li key={c.libelle}>{c.libelle}</li>
+        ))}
+      </ul>
       <ul className="graph-legende graph-legende-ligne" aria-hidden="true">
         {series.map((s) => (
           <li key={s.cle}>

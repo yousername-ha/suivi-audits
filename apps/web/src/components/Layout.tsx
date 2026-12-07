@@ -68,6 +68,9 @@ const IDENTITE_FAMILLE: Record<FamilleId, IdentiteMenu> = {
 const SCHEME = { auto: 'auto', clair: 'light', sombre: 'dark' } as const;
 const THEME_SUIVANT = { clair: 'sombre', sombre: 'auto', auto: 'clair' } as const;
 const THEME_LIBELLE = { clair: 'clair', sombre: 'sombre', auto: 'automatique' } as const;
+/* Écart (en pixels, mesuré depuis l'entrée) entre une entrée du rail du menu épuré et son info-bulle : la bulle se pose
+   au-delà du bord du rail au lieu de le chevaucher (lot typographie et menus du style « Verre », 06/12/2026). */
+const BULLE_RAIL_ECART = 26;
 
 /** Applique taille d'affichage, densité et thème : préférences de la personne, sinon valeurs de l'organisation. */
 function useAffichage() {
@@ -214,6 +217,7 @@ export function Layout({ children }: { children: ReactNode }) {
       key={label}
       label={label}
       position={rangee && !rail ? 'top' : 'right'}
+      offset={rail ? BULLE_RAIL_ECART : undefined}
       disabled={!tablette && !rangee && !rail}
       events={rangee || rail ? { hover: true, focus: true, touch: false } : undefined}
     >
@@ -231,6 +235,8 @@ export function Layout({ children }: { children: ReactNode }) {
           label={<span className="nav-libelle">{label}</span>}
           leftSection={<IconeMenu identite={identite} />}
           active={active(to)}
+          // Entrée de la page affichée : annoncée aux lecteurs d'écran (sans effet visuel, data-active garde le rendu).
+          aria-current={active(to) ? 'page' : undefined}
           onClick={close}
           data-identite={identite}
         />,
@@ -311,6 +317,7 @@ export function Layout({ children }: { children: ReactNode }) {
                     data-identite={identite}
                     label={<LibelleAlerte libelle={d.label} alerte={alertes[d.id]} />}
                     active={localiser(loc.pathname)?.destination.id === d.id}
+                    aria-current={localiser(loc.pathname)?.destination.id === d.id ? 'page' : undefined}
                     onClick={close}
                     {...tri.deplacable(
                       { famille: famille.id, id: d.id },
@@ -329,6 +336,7 @@ export function Layout({ children }: { children: ReactNode }) {
               label={alerte ? `${famille.label} · ${alerte.detail}` : famille.label}
               position="right"
               events={{ hover: true, focus: true, touch: false }}
+              offset={BULLE_RAIL_ECART}
             >
               {lien}
             </Tooltip>

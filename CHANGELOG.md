@@ -192,6 +192,22 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
   avec « Réessayer » et l'indicateur de chargement, comme les autres styles. Règles dans `verre-lisibilite.css` ; styles
   « Sauge » et « Clair bleuté » inchangés hors changement fonctionnel des lots. Aucune migration. (session « Projet
   audit_suivi Coeur »)
+- **Style « Verre » : typographie et menus** (audit typographique du style « Verre », lot décidé par le RSSI le
+  06/12/2026) : une seule échelle, en jetons (`--verre-titre-page`, `--verre-titre-section`, `--verre-titre-carte`,
+  `--verre-texte-corps`, `--verre-texte-libelle`, `--verre-menu-*`, `--verre-chiffre-s|m|l`) : Plex Sans partout ; titre
+  de page à 28 px en 700 sur toutes les pages, sous le surtitre de sa famille (désormais pour les sept familles, en casse
+  de phrase) ; sections à 20 px, cartes, sous-sections et fenêtres à 16 px ; corps, cellules et champs à 14 px ; libellés,
+  aides, pastilles et légendes à 13 px au moins, y compris les textes des graphiques à l'affichage (synthèse, objectifs,
+  DdA, sources des vulnérabilités) ; chiffres clés à 20, 28 ou 40 px, chiffres tabulaires ; graisses 500 à 700, aucune
+  capitale forcée, aucun espacement des lettres. Chasse fixe réservée au code et aux commandes (JetBrains Mono, servie avec
+  l'application) ; identifiants, dates, adresses et journaux en Plex Sans. Second titre de la DdA masqué (lu par les lecteurs d'écran), son aide « ? » dans l'en-tête de la page. Menu latéral : 14 px, libellés sur une ligne (menu complet élargi à 16,5 rem), seule la pastille
+  d'alerte, toujours rouge ; info-bulles du rail décollées du rail ; rubriques soulignées comme les sous-pages avec le menu
+  épuré ; onglets des Vulnérabilités avec pictogramme et nom pour chaque rubrique, sur deux rangées (décision du RSSI du 07/12/2026). Identifiants CVE de la liste des failles d'un seul tenant (coupure après la virgule, jamais au tiret). Plaque du pied de fenêtre réservée aux
+  vrais pieds (plus sur les groupes de boutons de Plateforme et Système). Intitulés du plan d'actions et de « À traiter »
+  sur deux lignes ; mur du parc des machines sans texte vertical. Tous styles : la liste de la recherche du menu se replie
+  au clic dehors et se vide au changement de page, par-dessus le menu au lieu de le pousser ; `aria-current="page"` sur
+  l'entrée active du menu. Feuille `verre-typo.css`, chargée en dernier ; styles « Sauge » et « Clair bleuté » identiques
+  au pixel hors recherche du menu. Aucune migration. (session « Projet audit_suivi Coeur »)
 - **Style « Verre » : accessibilité et couleurs** (critique Impeccable, lots 1 et 2 décidés par le RSSI le 06/12/2026) :
   dans les fenêtres de création et les fiches, le focus clavier d'un champ se voit (bord de focus et anneau ; rien ne
   changeait auparavant). Contour des champs, de la recherche des listes, des cases à cocher et du mot de passe de

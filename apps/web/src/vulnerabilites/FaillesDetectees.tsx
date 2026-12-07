@@ -67,7 +67,7 @@ import { EtatIntegration } from '../integrations/EtatIntegration';
 import { peutConfigurerIntegration } from '../integrations/etat-integration';
 import { resumeExecution } from '../integrations/integrations';
 import { machinesImportees, resumeBilanImport } from '../integrations/nessus';
-import { useCan } from '../session';
+import { useCan, useStyleVerre } from '../session';
 import {
   ETAT_PRIORITE,
   faitsPriorite,
@@ -202,6 +202,7 @@ export function ConstatsTable({
   constats: ConstatResumeDto[];
   onOuvrir: (id: string) => void;
 }) {
+  const verre = useStyleVerre();
   return (
     <DataTable label="Failles détectées">
       <Table>
@@ -266,7 +267,7 @@ export function ConstatsTable({
               </Table.Td>
               <Table.Td>
                 <Text size="xs" className="veille-code">
-                  {resumeCves(c)}
+                  {verre ? cvesInsecables(resumeCves(c)) : resumeCves(c)}
                 </Text>
                 {c.finSupportLe && (
                   <Text size="xs" c="dimmed">
@@ -300,6 +301,20 @@ export function ConstatsTable({
         </Table.Tbody>
       </Table>
     </DataTable>
+  );
+}
+
+/** Style « Verre » : identifiants CVE en éléments à part, gardés d'un seul tenant (une liste se coupe après la virgule,
+    jamais au tiret d'un identifiant). Texte inchangé ; hors « Verre », la liste reste un texte simple. */
+function cvesInsecables(texte: string) {
+  return texte.split(/(CVE-\d{4}-\d+)/).map((morceau, i) =>
+    i % 2 ? (
+      <span key={i} className="cve-id">
+        {morceau}
+      </span>
+    ) : (
+      morceau
+    ),
   );
 }
 
@@ -337,13 +352,13 @@ export function DeclareesTable({
                     component="button"
                     type="button"
                     size="sm"
-                    className="veille-code"
+                    className="veille-code cve-id"
                     onClick={() => onOuvrir(f.rapprochementId)}
                   >
                     {f.cve}
                   </Anchor>
                 ) : (
-                  <Text size="sm" className="veille-code">
+                  <Text size="sm" className="veille-code cve-id">
                     {f.cve}
                   </Text>
                 )}

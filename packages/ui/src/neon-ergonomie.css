@@ -123,7 +123,9 @@
 }
 
 /* Recherche de pages dans le menu, sous le logo (demande du RSSI du 18/11/2026) : champ aux couleurs du menu, avec sa lueur qui fait le tour ; la liste des pages trouvées s'ouvre dessous. */
+/* Repère des pages trouvées, posées par-dessus le menu (correctif du 06/12/2026 : la liste poussait le menu vers le bas). */
 .nav-recherche {
+  position: relative;
   margin-block: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
 }
 .nav-recherche__cadre {
@@ -214,11 +216,16 @@
 }
 .nav-recherche__resultats,
 .nav-recherche__vide {
+  position: absolute;
+  z-index: 3;
+  inset-block-start: 100%;
+  inset-inline: 0;
   margin: var(--mantine-spacing-2xs) 0 0;
   padding: var(--mantine-spacing-2xs);
   border: 1px solid var(--menu-trait);
   border-radius: var(--menu-rayon);
   background: var(--menu-famille-fond);
+  box-shadow: var(--mantine-shadow-md);
   color: var(--menu-texte);
   font-size: var(--mantine-font-size-sm);
   list-style: none;

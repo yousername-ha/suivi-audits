@@ -25,13 +25,13 @@ import {
   type ReferenceDda,
 } from '@suivi/shared';
 import { DataTable, StatusChip, type Etat } from '@suivi/ui';
-import { TitreAide } from '../components/Explication';
+import { AideDePage, TitreAide } from '../components/Explication';
 import { ErrorAlert } from '../components/common';
 import { AlerteLecture, ChargementLecture, lectureDe } from '../components/lecture';
 import { ficheCliquable } from '../fiche-cliquable';
 import { ChampChoix, ChampTexte, ChampZone, useModule } from '../historique/champs';
 import { PassageVersBibliotheque } from '../pilotage/passage-echelles';
-import { useCan } from '../session';
+import { useCan, useStyleVerre } from '../session';
 import { IconeDda } from './DdaIcone';
 import { DdaSynthese } from './DdaSynthese';
 import { filtresDda, libelleApplicable, tonApplicable, tonNiveau } from './dda-studio';
@@ -78,6 +78,9 @@ export function DeclarationApplicabilite({ reference, smsi }: { reference: Refer
   const ouverte = d?.mesures.find((m) => m.id === fiche) ?? null;
   const iso = reference === 'ISO';
   const nom = LIBELLES_REFERENTIEL_DDA[reference];
+  const verre = useStyleVerre();
+  const aideDda =
+    'Déclaration d’applicabilité (ISO 27001 et HDS) et référentiels complémentaires importés. Le niveau de mise en œuvre de la DdA alimente la couverture présumée des autres référentiels.';
   return (
     <div className="dda-module">
       {/* Lecture : une alerte formulée pour la personne, avec « Réessayer » ; les erreurs des modifications restent
@@ -86,10 +89,16 @@ export function DeclarationApplicabilite({ reference, smsi }: { reference: Refer
       <ErrorAlert error={q.error ? null : erreur} />
       <header className="dda-heading">
         <span className="dda-eyebrow">Conformité et audits / ISO 27001 · HDS</span>
-        <TitreAide titre={<h2>Conformité — {nom} (DdA)</h2>}>
-          Déclaration d’applicabilité (ISO 27001 et HDS) et référentiels complémentaires importés. Le niveau de mise en
-          œuvre de la DdA alimente la couverture présumée des autres référentiels.
-        </TitreAide>
+        {/* Style « Verre » : le titre de la page suffit (second titre lu par les lecteurs d'écran seulement) ; l'aide
+            rejoint l'en-tête de la page au lieu de rester seule sur une ligne (lot typographie du 06/12/2026). */}
+        {verre ? (
+          <>
+            <h2>Conformité — {nom} (DdA)</h2>
+            <AideDePage>{aideDda}</AideDePage>
+          </>
+        ) : (
+          <TitreAide titre={<h2>Conformité — {nom} (DdA)</h2>}>{aideDda}</TitreAide>
+        )}
         <PassageVersBibliotheque lien={can('conformite', 'lire')} />
       </header>
       {!d && !q.error && <ChargementLecture libelle="Chargement de la déclaration d’applicabilité…" />}

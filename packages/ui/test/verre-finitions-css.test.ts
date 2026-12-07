@@ -125,7 +125,7 @@ describe('fenêtres : rien sous le pied collant', () => {
 
   it('Nuit technique sombre retirée : le pied reste posé sur la surface opaque de Verre violet', () => {
     expect(verre).toMatch(
-      /:is\(\.fenetre-actions, \.mantine-Stack-root > \.mantine-Group-root:last-child:has\(> \.mantine-Button-root\)\) \{ margin-block-end: 0\.5rem;[^}]*background: var\(--verre-surface\), var\(--verre-surface-opaque\);/,
+      /:is\( ?\.fenetre-actions, \.mantine-Stack-root > \.mantine-Group-root:last-child:has\(> \.mantine-Button-root\)[^{]*\{ margin-block-end: 0\.5rem;[^}]*background: var\(--verre-surface\), var\(--verre-surface-opaque\);/,
     );
     // Plus de pied bleu pétrole propre à la teinte Nuit.
     expect(verre).not.toContain('rgba(10, 30, 42, 0.9)');

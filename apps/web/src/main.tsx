@@ -56,6 +56,10 @@ import '@suivi/ui/verre-clair.css';
 // phrase des Vulnérabilités, dalles « À traiter » et « Vulnérabilités » ; chaque règle est limitée à
 // html[data-style='verre'][data-mantine-color-scheme]. Chargé en dernier.
 import '@suivi/ui/verre-lisibilite.css';
+// Typographie et menus du style « Verre » (lot du 06/12/2026) : une seule échelle en jetons (titres de page 28 px, sections
+// 20 px, cartes 16 px, corps 14 px, 13 px au moins), Plex Sans partout, chasse fixe réservée au code, menu à 14 px ;
+// chaque règle est limitée à html[data-style='verre'][data-mantine-color-scheme]. Chargé après toutes les autres feuilles.
+import '@suivi/ui/verre-typo.css';
 import { FichesSansDefilement } from './components/FichesSansDefilement';
 import { Center, Loader, MantineProvider } from '@mantine/core';
 import { Notifications } from '@mantine/notifications';

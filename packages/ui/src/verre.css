@@ -360,11 +360,22 @@ html[data-style='verre'] :is(.mantine-Modal-body, .mantine-Drawer-body) .fenetre
 /* Pied collant des fenêtres (Fermer, Enregistrer) : plaque de verre aux coins arrondis au lieu de la bande opaque
    héritée de Neon (remarque du RSSI du 27/11/2026) ; l'ombre opaque de Neon sous le pied est retirée. Dégradé du verre
    posé sur la surface opaque : le flou seul laissait lire, superposé aux boutons, le titre de section qui défile
-   dessous (02/12/2026). */
+   dessous (02/12/2026). Plaque réservée aux vrais pieds (06/12/2026) : la rangée déclarée .fenetre-actions, ou le
+   dernier groupe de boutons posé directement sous le corps (la chaîne collante de neon-fenetres.css) ; les groupes de
+   boutons des panneaux (Sauvegardes, Sécurité, Intégrations) ne la reçoivent plus. :where() garde la spécificité. */
 html[data-style='verre']
   :is(.mantine-Modal-content, .mantine-Drawer-content)
   :is(.mantine-Modal-body, .mantine-Drawer-body)
-  :is(.fenetre-actions, .mantine-Stack-root > .mantine-Group-root:last-child:has(> .mantine-Button-root)) {
+  :is(
+    .fenetre-actions,
+    .mantine-Stack-root
+      > .mantine-Group-root:last-child:has(> .mantine-Button-root):where(
+        :is(.mantine-Modal-content:not(.retex-modal), .mantine-Drawer-content:not(.nav-tiroir))
+          > :is(.mantine-Modal-body, .mantine-Drawer-body)
+          > .mantine-Stack-root
+          > *
+      )
+  ) {
   margin-block-end: 0.5rem;
   padding-inline: 0.75rem;
   border: 1px solid var(--verre-bord);
@@ -5520,7 +5531,16 @@ html[data-style='verre'][data-fenetres-verre='verre2']:not([data-mantine-color-s
 html[data-style='verre'][data-fenetres-verre='verre2']:not([data-mantine-color-scheme='light'])
   :is(.mantine-Modal-content, .mantine-Drawer-content)
   :is(.mantine-Modal-body, .mantine-Drawer-body)
-  :is(.fenetre-actions, .mantine-Stack-root > .mantine-Group-root:last-child:has(> .mantine-Button-root)) {
+  :is(
+    .fenetre-actions,
+    .mantine-Stack-root
+      > .mantine-Group-root:last-child:has(> .mantine-Button-root):where(
+        :is(.mantine-Modal-content:not(.retex-modal), .mantine-Drawer-content:not(.nav-tiroir))
+          > :is(.mantine-Modal-body, .mantine-Drawer-body)
+          > .mantine-Stack-root
+          > *
+      )
+  ) {
   border: 1px solid rgba(148, 170, 255, 0.22);
   background: linear-gradient(150deg, rgba(130, 150, 255, 0.14), rgba(40, 60, 140, 0.06)), rgba(10, 16, 38, 0.94);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);

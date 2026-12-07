@@ -1,7 +1,10 @@
 /* Champ « Rechercher une page du menu », sous le logo (demande du RSSI du 18/11/2026). Ctrl K (ou Cmd K) y place le
-   curseur ; les flèches parcourent les pages trouvées, Entrée ouvre la page, Échap efface la saisie. */
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { trouverPages, type PageMenu } from './recherche-menu';
+   curseur ; les flèches parcourent les pages trouvées, Entrée ouvre la page, Échap efface la saisie. La liste se replie
+   quand le champ perd le curseur (clic dehors, Tab) et la saisie s'efface au changement de page (correctif du 06/12/2026) ;
+   elle se pose par-dessus le menu au lieu de le pousser (neon-ergonomie.css). */
+import { useEffect, useId, useMemo, useReducer, useRef } from 'react';
+import { useLocation } from 'react-router';
+import { etatRecherche, listeOuverte, RECHERCHE_VIDE, trouverPages, type PageMenu } from './recherche-menu';
 
 function IconeLoupe() {
   return (
@@ -13,12 +16,16 @@ function IconeLoupe() {
 }
 
 export function RechercheMenu({ pages, onAller }: { pages: readonly PageMenu[]; onAller: (to: string) => void }) {
-  const [saisie, setSaisie] = useState('');
-  const [actif, setActif] = useState(0);
+  const [etat, envoyer] = useReducer(etatRecherche, RECHERCHE_VIDE);
+  const { saisie, actif } = etat;
   const champ = useRef<HTMLInputElement>(null);
   const id = useId();
   const resultats = useMemo(() => trouverPages(pages, saisie), [pages, saisie]);
-  const ouvert = saisie.trim() !== '';
+  const ouvert = listeOuverte(etat);
+  const { pathname } = useLocation();
+
+  // Nouvelle page (lien du menu, retour du navigateur, lien de la page…) : la recherche précédente est oubliée.
+  useEffect(() => envoyer({ type: 'page' }), [pathname]);
 
   useEffect(() => {
     const raccourci = (e: KeyboardEvent) => {
@@ -33,8 +40,7 @@ export function RechercheMenu({ pages, onAller }: { pages: readonly PageMenu[]; 
   }, []);
 
   const aller = (p: PageMenu) => {
-    setSaisie('');
-    setActif(0);
+    envoyer({ type: 'effacer' });
     champ.current?.blur();
     onAller(p.to);
   };
@@ -57,23 +63,22 @@ export function RechercheMenu({ pages, onAller }: { pages: readonly PageMenu[]; 
             spellCheck={false}
             placeholder="Rechercher…"
             value={saisie}
-            onChange={(e) => {
-              setSaisie(e.currentTarget.value);
-              setActif(0);
-            }}
+            onChange={(e) => envoyer({ type: 'saisie', valeur: e.currentTarget.value })}
+            onFocus={() => envoyer({ type: 'focus' })}
+            // Clic hors du champ et de la liste (le clic sur une page trouvée garde le curseur), Tab : la liste se replie.
+            onBlur={() => envoyer({ type: 'perte' })}
             onKeyDown={(e) => {
-              if (e.key === 'ArrowDown' && resultats.length) {
+              if (e.key === 'ArrowDown' && ouvert && resultats.length) {
                 e.preventDefault();
-                setActif((i) => (i + 1) % resultats.length);
-              } else if (e.key === 'ArrowUp' && resultats.length) {
+                envoyer({ type: 'surligner', index: (actif + 1) % resultats.length });
+              } else if (e.key === 'ArrowUp' && ouvert && resultats.length) {
                 e.preventDefault();
-                setActif((i) => (i - 1 + resultats.length) % resultats.length);
-              } else if (e.key === 'Enter' && resultats[actif]) {
+                envoyer({ type: 'surligner', index: (actif - 1 + resultats.length) % resultats.length });
+              } else if (e.key === 'Enter' && ouvert && resultats[actif]) {
                 e.preventDefault();
                 aller(resultats[actif]);
               } else if (e.key === 'Escape') {
-                setSaisie('');
-                setActif(0);
+                envoyer({ type: 'effacer' });
               }
             }}
           />
@@ -94,7 +99,7 @@ export function RechercheMenu({ pages, onAller }: { pages: readonly PageMenu[]; 
                 // Le clic ne retire pas le curseur du champ avant d'ouvrir la page.
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => aller(p)}
-                onMouseEnter={() => setActif(i)}
+                onMouseEnter={() => envoyer({ type: 'surligner', index: i })}
               >
                 <span>{p.label}</span>
                 <small>{p.groupe}</small>

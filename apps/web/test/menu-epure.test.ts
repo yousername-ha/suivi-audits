@@ -244,6 +244,15 @@ describe('menu épuré dans la coquille : rail fixe, info-bulles, aucune ouvertu
     expect(layout).toContain('disabled={!tablette && !rangee && !rail}');
     expect(layout).toContain('events={rangee || rail ? { hover: true, focus: true, touch: false } : undefined}');
   });
+
+  it('info-bulles du rail posées au-delà de son bord, pas sur le rail (lot typographie et menus du 06/12/2026)', () => {
+    expect(layout).toMatch(/const BULLE_RAIL_ECART = (\d+);/);
+    expect(Number(/const BULLE_RAIL_ECART = (\d+);/.exec(layout)![1])).toBeGreaterThanOrEqual(20);
+    expect(layout).toMatch(
+      /if \(!rail\) return lien;[\s\S]*?<Tooltip[\s\S]*?position="right"\s*events=\{\{ hover: true, focus: true, touch: false \}\}\s*offset=\{BULLE_RAIL_ECART\}/,
+    );
+    expect(layout).toContain('offset={rail ? BULLE_RAIL_ECART : undefined}');
+  });
 });
 
 /* Section de verre.css : chaque règle exige l'attribut de l'essai ; celles de la mise en page exigent l'ordinateur ; aucune
