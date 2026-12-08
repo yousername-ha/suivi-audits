@@ -127,9 +127,33 @@ describe('jeu de données de test', () => {
       continuite: { plans: 2, exercices: 1 },
       controles: 2,
       preuves: 1,
-      series: 1,
+      series: 5,
       traitements: 1,
     });
+    // Tâches récurrentes (demande du RSSI du 08/12/2026) : séries commencées dans le passé, occurrences générées par
+    // l'automate, résultats OK, KO et NA enregistrés par la route publique ; des occurrences passées restent en attente.
+    expect(bilan.recurrences).toMatchObject({ resultats: 17 });
+    expect(bilan.recurrences!.occurrences).toBeGreaterThanOrEqual(19);
+    const series = (await a.get(`/api/grc/${DEFAULT_SMSI}/objects?kind=task_series`)).json().items as {
+      id: string;
+      name: string;
+    }[];
+    const occurrences = (
+      await Promise.all(
+        series.map(
+          async (x) =>
+            (await a.get(`/api/grc/${DEFAULT_SMSI}/series/${x.id}/occurrences`)).json() as {
+              data: { dueAt: string };
+              validation: { etat: string; result: string | null };
+            }[],
+        ),
+      )
+    ).flat();
+    const resultats = occurrences.map((o) => o.validation.result).filter(Boolean);
+    expect(new Set(resultats)).toEqual(new Set(['ok', 'ko', 'na']));
+    const passee = (o: (typeof occurrences)[number]) => Date.parse(o.data.dueAt) < Date.now();
+    expect(occurrences.filter((o) => passee(o) && o.validation.etat === 'ouverte').length).toBeGreaterThan(0);
+    expect(occurrences.filter((o) => !passee(o) && o.validation.etat === 'validee')).toEqual([]);
     // Vue « Scénarios » de la carte des risques (ADR 0118, lot 3) : seconde étude datée, mode opératoire structuré.
     expect(bilan.scenariosEbios).toMatchObject({ scenariosOperationnels: 7, mesures: 23, risques: 6, fonctions: 4 });
     const scen = (
@@ -195,7 +219,7 @@ describe('jeu de données de test', () => {
       ['continuity_exercise', 1],
       ['control', 2],
       ['evidence', 1],
-      ['task_series', 2],
+      ['task_series', 6],
     ] as const)
       expect((await a.get(`/api/grc/${DEFAULT_SMSI}/objects?kind=${kind}`)).json().total, kind).toBe(n);
     const r03 = (await a.get(`/api/grc/${DEFAULT_SMSI}/objects?kind=risk`))

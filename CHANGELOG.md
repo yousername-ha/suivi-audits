@@ -19,6 +19,14 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ### Ajouté
 
+- **Jeu de démonstration : tâches récurrentes renseignées** (demande du RSSI du 08/12/2026 : la page restait vide).
+  Les séries de la démonstration commencent dans le passé : vérification mensuelle des certificats des fournisseurs,
+  contrôle hebdomadaire des sauvegardes, contrôle mensuel des journaux d'administration, test semestriel de restauration,
+  revue annuelle de la politique de sécurité (à venir). Au chargement, l'automate génère les occurrences échues, puis
+  17 résultats (OK, KO et NA commentés) sont enregistrés par la route publique de validation ; deux séries restent en
+  retard. La revue trimestrielle des accès, rattachée au processus PR4, garde son début futur. Données fictives. Test
+  `jeu-de-test` adapté avec l'accord du RSSI (nombre de séries, résultats). Aucune migration. (session « Projet
+  audit_suivi Coeur »)
 - **Vue « Scénarios EBIOS RM » de la carte des risques** (lot 3, dessin validé par le RSSI,
   [ADR 0118](docs/adr/0118-scenarios-ebios-dans-la-carte-des-risques.md)) : dans le style « Verre » seulement, la carte
   des risques reçoit une troisième représentation. Une ligne par scénario opérationnel de l'étude, lue dans l'ordre EBIOS

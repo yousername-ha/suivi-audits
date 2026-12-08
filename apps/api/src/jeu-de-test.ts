@@ -16,7 +16,7 @@ import { sql } from 'kysely';
 import type { Services } from './services.js';
 import { couvertureEtDda, etudeEbios, rattacherStandards, type BilanNormes } from './demo-normes.js';
 import { modulesAnnexes, type BilanAnnexes } from './demo-annexes.js';
-import { modulesComplements, type BilanComplements } from './demo-complements.js';
+import { modulesComplements, resultatsRecurrences, type BilanComplements } from './demo-complements.js';
 import { modulesVulnerabilites, type BilanVulnerabilites } from './demo-vulnerabilites.js';
 import { etudeScenariosEbios, type BilanScenariosEbios } from './demo-scenarios-ebios.js';
 
@@ -462,6 +462,8 @@ export interface BilanChargement {
   normes: BilanNormes | null;
   annexes: BilanAnnexes | null;
   complements: BilanComplements | null;
+  /** Tâches récurrentes : occurrences générées par l’automate et résultats enregistrés. */
+  recurrences: { occurrences: number; resultats: number } | null;
   /** Module Vulnérabilités : instance Tenable fictive inactive et deux synchronisations fictives (aucun appel sortant). */
   vulnerabilites: BilanVulnerabilites | null;
   /** Étude EBIOS RM de la vue « Scénarios » de la carte des risques (ADR 0118, lot 3). */
@@ -544,6 +546,7 @@ export async function chargerJeuDeTest(
       normes: null,
       annexes: null,
       complements: null,
+      recurrences: null,
       vulnerabilites: null,
       scenariosEbios: null,
     };
@@ -915,6 +918,10 @@ export async function chargerJeuDeTest(
     bilan.annexes = await modulesAnnexes({ appel, exiger });
     // 9) Compléments : plans, organisation de l'audit, clausier, périmètres enfants, cartographie, RETEX, continuité…
     bilan.complements = await modulesComplements({ appel, exiger, commun, decaler });
+    // 9 bis) Tâches récurrentes : l'automate génère les occurrences échues et proches (comme son passage périodique), puis
+    // les résultats des occurrences passées sont enregistrés par la route publique de validation.
+    await svc.grc.tasks.tick();
+    bilan.recurrences = await resultatsRecurrences({ appel, exiger, commun });
     // 10) Vulnérabilités : instance Tenable fictive, inactive et sans clé, et deux synchronisations fictives rangées par le
     // chemin d'écriture de l'exécutant ; sautée si le module Vulnérabilités ou Intégrations est désactivé.
     bilan.vulnerabilites = await modulesVulnerabilites({ appel, exiger, commun }, svc, compte);
