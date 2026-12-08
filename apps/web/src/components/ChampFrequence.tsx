@@ -30,6 +30,8 @@ export function ChampFrequence({
 }) {
   return (
     <NativeSelect
+      // Repère de la charte : largeur du libellé le plus long dans un tableau (veille réglementaire, style « Verre », F13).
+      className="champ-frequence"
       size={size}
       label={label}
       aria-label={label ? undefined : ariaLabel}

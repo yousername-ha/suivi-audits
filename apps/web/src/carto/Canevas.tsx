@@ -128,6 +128,9 @@ export function Canevas(p: CanevasProps) {
   const pinch = useRef<{ d: number; vp: Viewport } | null>(null);
   const [size, setSize] = useState({ w: 800, h: 500 });
   const [panning, setPanning] = useState(false);
+  // Style « Verre » (critique du 08/12/2026, F10) : l'aperçu recouvrait des objets ; il est replié par défaut et s'ouvre
+  // par un bouton de la colonne de zoom. Autres styles : toujours affiché, comme avant.
+  const [apercu, setApercu] = useState(!p.lisibilite);
   const [lasso, setLasso] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
   const appui = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { vp, setVp } = p;
@@ -488,8 +491,32 @@ export function Canevas(p: CanevasProps) {
             ⤢
           </ActionIcon>
         </Tooltip>
+        {p.lisibilite && (
+          <Tooltip label={apercu ? 'Masquer l’aperçu' : 'Afficher l’aperçu'} position="left">
+            <ActionIcon
+              variant="default"
+              aria-label="Aperçu de la carte"
+              aria-pressed={apercu}
+              onClick={() => setApercu((v) => !v)}
+            >
+              <svg className="carte-apercu-icone" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                <rect
+                  x="1.5"
+                  y="2.5"
+                  width="13"
+                  height="11"
+                  rx="2"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.4"
+                />
+                <rect x="7.5" y="8" width="5" height="3.5" rx="0.8" fill="currentColor" />
+              </svg>
+            </ActionIcon>
+          </Tooltip>
+        )}
       </div>
-      <Apercu scene={p.scene} vp={vp} size={size} setVp={setVp} />
+      {apercu && <Apercu scene={p.scene} vp={vp} size={size} setVp={setVp} />}
     </div>
   );
 }

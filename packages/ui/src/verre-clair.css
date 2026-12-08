@@ -9,15 +9,9 @@
    (apps/web/src/main.tsx) : à spécificité égale, elle l'emporte.
    ======================================================================== */
 
-/* ---------------------------------------------------------------- Surtitres et en-têtes de colonnes : teinte secondaire */
-html[data-style='verre'][data-mantine-color-scheme='light']
-  :is(
-    .app-main:is([data-famille='organisation'], [data-famille='pilotage']):has(> .page > .page-header),
-    .app-main[data-famille='risques']:has(> .page > .page-header),
-    .app-main[data-famille='documents']:has(> .page > .page-header)
-  )::before {
-  color: var(--verre-secondaire-2);
-}
+/* ---------------------------------------------------------------- Surtitres et en-têtes de colonnes : teinte secondaire
+   Le surtitre de famille au-dessus du titre de page n'est plus neutralisé ici (critique « Verre » du 08/12/2026, F14) : il
+   prend la teinte de sa famille en clair comme en sombre (verre-typo.css), sept teintes 800 à 6:1 au moins sur le fond. */
 html[data-style='verre'][data-mantine-color-scheme='light']
   :is(
     .nav-neon .nav-caption,

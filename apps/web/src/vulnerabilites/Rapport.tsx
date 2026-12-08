@@ -210,8 +210,7 @@ export function RapportPage() {
           </BarreFiltres>
           <Text size="xs" c="dimmed">
             Le rapport ne contient aucun nom de machine, de domaine ni d’adresse. Le détail des machines n’est pas
-            proposé. Toute personne qui lit le module peut le produire, pour ce qu’elle lit (règle à confirmer par le
-            RSSI).
+            proposé. Toute personne qui lit le module peut le produire, pour ce qu’elle lit.
           </Text>
           <ErrorAlert error={rapport.error ?? perimetres.error} />
           {r && (

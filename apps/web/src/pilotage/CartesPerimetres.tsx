@@ -11,6 +11,7 @@ import { Link } from 'react-router';
 import { NeonAnneau } from '@suivi/ui';
 import { TitreAide } from '../components/Explication';
 import { useStyleVerre } from '../session';
+import { formuleOuverts, ouvertsAccordes } from './resume-perimetre';
 import { libelleTypePerimetre, type CartePerimetre, type Couverture, type CouvertureReferentiel } from '@suivi/shared';
 import {
   cadrer,
@@ -19,6 +20,7 @@ import {
   disposer,
   HAUTEUR_FOURNISSEUR,
   LARGEUR_CARTE,
+  LARGEUR_CARTE_VERRE,
   LARGEUR_CARTE_DEPLIEE,
   LARGEUR_FOURNISSEUR,
   LARGEUR_VERTICALE,
@@ -314,6 +316,7 @@ function CouvertureCarte({
 
 /** Résumé visible même replié : couverture, actions et écarts ouverts ; les valeurs absentes ne deviennent jamais des zéros. */
 function ResumeCarte({ carte }: { carte: CartePerimetre }) {
+  const verre = useStyleVerre();
   const { couverture, actions, ecarts } = carte.compteurs;
   const pourcentage = pourcentageCouverture(couverture);
   const absent = (libelle: string) => (
@@ -323,11 +326,18 @@ function ResumeCarte({ carte }: { carte: CartePerimetre }) {
   );
   const point = (enRetard: number) =>
     enRetard > 0 && <span className="perimetre-point-retard" role="img" aria-label={`${n(enRetard)} en retard`} />;
-  const compteur = (section: string, libelle: string, c: { ouverts: number; enRetard: number }) => (
-    <LienCompteur to={vers(section, carte.id)} libelle={`${libelle} : ${retard(c)}`}>
-      <b>{n(c.ouverts)}</b> <small>ouverte(s) · {n(c.enRetard)} en retard</small>
-    </LienCompteur>
-  );
+  const compteur = (section: string, libelle: string, c: { ouverts: number; enRetard: number }, feminin: boolean) =>
+    verre ? (
+      // Chiffre sur sa ligne, puis un libellé court par ligne : les mots ne sont jamais coupés.
+      <LienCompteur to={vers(section, carte.id)} libelle={`${libelle} : ${formuleOuverts(c, feminin)}`}>
+        <b>{n(c.ouverts)}</b> <small>{ouvertsAccordes(c.ouverts, feminin)}</small>{' '}
+        <small>{n(c.enRetard)} en retard</small>
+      </LienCompteur>
+    ) : (
+      <LienCompteur to={vers(section, carte.id)} libelle={`${libelle} : ${retard(c)}`}>
+        <b>{n(c.ouverts)}</b> <small>ouverte(s) · {n(c.enRetard)} en retard</small>
+      </LienCompteur>
+    );
   return (
     <dl className="perimetre-resume">
       <div className="perimetre-resume-couverture" data-indisponible={!couverture || undefined}>
@@ -353,11 +363,11 @@ function ResumeCarte({ carte }: { carte: CartePerimetre }) {
       </div>
       <div data-alerte={(actions?.enRetard ?? 0) > 0 || undefined}>
         <dt>Actions {actions && point(actions.enRetard)}</dt>
-        <dd>{actions ? compteur('actions', 'Actions', actions) : absent('Actions')}</dd>
+        <dd>{actions ? compteur('actions', 'Actions', actions, true) : absent('Actions')}</dd>
       </div>
       <div data-alerte={(ecarts?.enRetard ?? 0) > 0 || undefined}>
         <dt>Écarts {ecarts && point(ecarts.enRetard)}</dt>
-        <dd>{ecarts ? compteur('amelioration', 'Écarts', ecarts) : absent('Écarts')}</dd>
+        <dd>{ecarts ? compteur('amelioration', 'Écarts', ecarts, false) : absent('Écarts')}</dd>
       </div>
     </dl>
   );
@@ -626,7 +636,9 @@ export function CartesPerimetres({
   };
 
   const vertical = largeurZone > 0 && largeurZone < LARGEUR_VERTICALE;
-  const largeurCarte = vertical ? Math.max(200, Math.min(LARGEUR_CARTE, largeurZone - 80)) : LARGEUR_CARTE;
+  // Style « Verre » : carte repliée un peu plus large (libellés à 13 px dans les trois cases du résumé, F9).
+  const largeurRepliee = verre ? LARGEUR_CARTE_VERRE : LARGEUR_CARTE;
+  const largeurCarte = vertical ? Math.max(200, Math.min(largeurRepliee, largeurZone - 80)) : largeurRepliee;
   const largeurDepliee = vertical
     ? Math.max(200, Math.min(LARGEUR_CARTE_DEPLIEE, largeurZone - 80))
     : LARGEUR_CARTE_DEPLIEE;

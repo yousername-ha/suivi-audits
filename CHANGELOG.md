@@ -180,6 +180,27 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
   mise en œuvre déclarée (Total, Partiel, Insuffisant), sans test ni validation, avec un lien vers la Bibliothèque. Lien
   proposé seulement avec le droit de lire l'écran visé. Aucune donnée ni aucun calcul ne change.
   (session « Projet audit_suivi Coeur »)
+- **Style « Verre » : fractures visibles** (critique Impeccable du 08/12/2026, priorité P1 décidée par le RSSI, clair
+  et sombre) : calendrier des plans en table fixe, colonne « Plan » de 9 rem et douze mois égaux qui tiennent dans le
+  cadre à 1440 pixels (novembre et décembre n'en sortent plus), pastilles sur deux lignes au plus avec césure française
+  et « … », intitulé entier en info-bulle ; graphe des périmètres : cases du résumé sans mot coupé (chiffre, puis
+  « ouvertes » ou « ouverts » accordé, puis « N en retard »), carte repliée de 312 px ; cartographie : nom d'un objet
+  sur une à trois lignes coupées entre les mots dans la hauteur libre de sa case (couloirs, cadres, notes et périmètre
+  gardent leur titre d'une ligne), aperçu replié par défaut et ouvert par un bouton de la colonne de zoom, panneau de
+  gauche limité à la hauteur de la carte (plus de 500 px de vide sous la carte) ; listes à hauteur limitée : bas du
+  cadre estompé tant que la liste continue ; registre des incidents : référence, qualification et RETEX sur une ligne ;
+  veille réglementaire : sélecteur de fréquence à la largeur de son plus long libellé, état de la source sur une ligne ;
+  surtitre de famille coloré pour les sept familles en clair comme en sombre (6:1 au moins en clair, 10:1 en sombre, sur
+  le fond de page). Règles dans `verre-typo.css`. Tous styles : une liste qui ne dépasse son cadre que de moins de
+  120 pixels n'est plus limitée en hauteur (la dernière ligne n'est plus cachée) ; la fiche d'un registre affiche le
+  statut des éléments en français dans une étiquette d'état (« À faire », « En cours », « Ouvert », « Clos »…, libellés
+  de la politique métier du périmètre pour les actions) au lieu des valeurs `todo`, `progress`, `open` ; la carte
+  « Référentiels activés » de la synthèse lit aussi les référentiels rattachés depuis la Bibliothèque, appliqués et
+  actifs (ADR 0082 : nom de la copie du périmètre, édition rattachée, nombre d'exigences de la copie) : elle restait
+  vide alors que des référentiels étaient rattachés ; sans ligne, elle dit « Aucun référentiel activé. » avec un lien
+  vers la Bibliothèque de référentiels. Test d'API `tableau-de-bord-referentiels`. Test `carte-libelles` adapté (accord
+  du RSSI) : un nom trop long s'écrit sur trois lignes au plus, coupées entre les mots. Aucune migration. (session
+  « Projet audit_suivi Coeur »)
 - **Style « Verre » : habillage des incidents, des contacts de crise et des états de lecture** (report des lots 1 à 4 de
   la critique du 06/12/2026 dans la refonte « Verre », teinte actuelle, clair et sombre) : une échéance réglementaire
   dépassée et le signalement santé en attente (bandeau de la fiche, mention du registre) prennent l'orange du retard ;
@@ -208,6 +229,21 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
   au clic dehors et se vide au changement de page, par-dessus le menu au lieu de le pousser ; `aria-current="page"` sur
   l'entrée active du menu. Feuille `verre-typo.css`, chargée en dernier ; styles « Sauge » et « Clair bleuté » identiques
   au pixel hors recherche du menu. Aucune migration. (session « Projet audit_suivi Coeur »)
+- **Style « Verre » : raccords des fractures visibles** (critique Impeccable de la refonte « Verre », priorité P1 décidée
+  par le RSSI le 08/12/2026, constats F1 à F5 et F25) : tous styles, le rappel « N alertes critiques en cours » de
+  l'en-tête du module Vulnérabilités dit « failles en P1 présentes chez nous », comme la fenêtre d'alerte, la fiche et la
+  vue d'ensemble (même phrase, une seule fonction), au lieu de « faille exploitée présente chez nous » qui contredisait
+  « Exploitation : non avérée » ; la description de l'onglet « Alertes » et son aide disent la même règle (faille en P1
+  présente : exploitation avérée, ou montée en P1). Tous styles, plus de notes de chantier à l'écran : « (à confirmer par
+  le RSSI) » retiré des Tendances (durée de conservation), du Rapport, des Seuils de priorité, des Délais et exceptions et
+  des articles d'aide correspondants ; la carte « Plan d'action (états) » de l'accueil dit « Les actions en retard sont
+  comptées parmi les ouvertes ». En « Verre », clair et sombre : tuiles « Version installée » et « Version disponible »
+  des mises à jour sur la surface du verre, texte lisible (1,04:1 en clair auparavant) ; module Vulnérabilités sans bleu
+  nuit (dalles, variation sur sept jours, parc et zones de rôle sur les surfaces et bords du verre, sans coins lumineux,
+  liens d'action en gélules) ; tableaux à colonne figée d'une seule surface opaque par ligne, cellule figée comprise, survol
+  violet léger ; zébrure et survol des tableaux Mantine (Journal d'audit) aux jetons du verre en sombre. Règles en
+  fin de `verre-lisibilite.css`, surtout des variables redéfinies ; styles « Sauge » et « Clair bleuté » inchangés hors
+  textes. Aucune migration. (session « Projet audit_suivi Coeur »)
 - **Style « Verre » : accessibilité et couleurs** (critique Impeccable, lots 1 et 2 décidés par le RSSI le 06/12/2026) :
   dans les fenêtres de création et les fiches, le focus clavier d'un champ se voit (bord de focus et anneau ; rien ne
   changeait auparavant). Contour des champs, de la recherche des listes, des cases à cocher et du mot de passe de

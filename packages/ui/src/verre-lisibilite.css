@@ -566,3 +566,110 @@ html[data-style='verre'][data-mantine-color-scheme] .bb-page .bb-scope .bb-scope
 html[data-style='verre'][data-mantine-color-scheme] .vr-verre__droite:empty {
   display: none;
 }
+
+/* ========================================================================
+   RACCORDS DES FRACTURES VISIBLES (critique Impeccable de la refonte « Verre », priorité P1 du RSSI, 08/12/2026)
+   Surfaces héritées des autres styles qui survivaient sous « Verre », en clair et en sombre. Variables redéfinies plutôt
+   que règles des autres feuilles reprises : « Sauge » et « Clair bleuté » ne sont pas touchés, et les règles d'app.css
+   (téléphone, couleurs forcées) continuent de s'appliquer. Jetons du verre seulement ; sous-section tenue par
+   verre-raccords-css.test.ts.
+   ======================================================================== */
+/* F2 : tuiles « Version installée / Version disponible » des mises à jour (app.css). Le fond marine du menu restait sous
+   un texte devenu foncé en clair (1,04:1) : les variables du menu qu'elles lisent prennent la surface opaque, le texte,
+   le texte secondaire et le violet du verre, dans les deux modes. */
+html[data-style='verre'][data-mantine-color-scheme] .maj-versions {
+  --menu-fond: var(--verre-surface-opaque);
+  --menu-fond-haut: var(--verre-surface-opaque);
+  --menu-survol: var(--verre-surface-opaque);
+  --menu-texte: var(--verre-texte);
+  --menu-secondaire: var(--verre-secondaire-2);
+  --neon-cyan: var(--verre-violet);
+}
+html[data-style='verre'][data-mantine-color-scheme] .maj-version:not(.maj-version--cible, .maj-version--note) {
+  border-color: var(--verre-bord-fort);
+}
+
+/* F3 : îlot du module Vulnérabilités (neon-vulnerabilites.css, neon-commandement.css, neon-parc.css,
+   neon-tendances.css). Variables de l'îlot redéfinies sur la zone principale du module, où elles sont posées : dalles,
+   panneaux, cases, parc, zones de rôle et variation sur sept jours prennent le verre ; l'accent bleu nuit devient le
+   violet du verre. */
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main:is([data-module='vulnerabilites'], [data-module='veille-reglementaire']) {
+  --vu-encre: var(--verre-texte);
+  --vu-doux: var(--verre-secondaire-2);
+  --vu-ligne: var(--verre-bord-fort);
+  --vu-panneau: var(--verre-ligne-fond);
+  --vu-fond: var(--verre-ligne-fond);
+  --vu-accent: var(--verre-violet);
+  --vu-violet: var(--verre-violet);
+  --vu-ombre: transparent;
+  --carte-canevas: var(--verre-ligne-fond);
+  --carte-boite: var(--verre-surface-opaque);
+  --carte-texte: var(--verre-texte);
+  --carte-secondaire: var(--verre-secondaire-2);
+}
+/* Grandes dalles et tableaux : forme et surface d'une carte du verre, sans biseau ni coins lumineux. */
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main:is([data-module='vulnerabilites'], [data-module='veille-reglementaire'])
+  :is(.poste, .data-table):not(#_) {
+  border: 1px solid var(--verre-bord);
+  border-radius: var(--verre-rayon);
+  background: var(--verre-surface);
+  box-shadow: var(--verre-reflet), var(--verre-ombre-douce);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main:is([data-module='vulnerabilites'], [data-module='veille-reglementaire'])
+  .poste:not(#_)::before,
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main:is([data-module='vulnerabilites'], [data-module='veille-reglementaire'])
+  .poste:not(#_)::after {
+  content: none;
+}
+/* Liens d'action : gélules du verre (bouton « default ») au lieu des rectangles à bord sombre de la maintenance. */
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main:is([data-module='vulnerabilites'], [data-module='veille-reglementaire'])
+  :is(
+    :is(a.mantine-Anchor-root, p a:not([class])):not(td a, .pc-tuile, .pc-tuile *),
+    .pc-bandeau__lien.pc-bandeau__lien,
+    .vr-pied .va-lien
+  ):not(#_) {
+  border: 1px solid var(--verre-gelule-bord);
+  border-radius: 999px;
+  background: var(--verre-gelule-fond);
+  box-shadow: var(--verre-gelule-reflet);
+  color: var(--verre-texte-fort);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main:is([data-module='vulnerabilites'], [data-module='veille-reglementaire'])
+  :is(
+    :is(a.mantine-Anchor-root, p a:not([class])):not(td a, .pc-tuile, .pc-tuile *),
+    .pc-bandeau__lien.pc-bandeau__lien,
+    .vr-pied .va-lien
+  ):is(:hover, :focus-visible):not(#_) {
+  background: var(--mantine-color-default-hover);
+  text-decoration: none;
+}
+
+/* F4 : tableaux à colonne figée. La première cellule, seule floutée, se détachait de sa ligne. Les règles des lignes de
+   verre.css lisent ces deux jetons : redéfinis sur le tableau, chaque cellule est opaque, de la même surface au repos et
+   au survol (violet léger), et la cellule figée masque toujours ce qui défile dessous, sans flou propre. */
+html[data-style='verre'][data-mantine-color-scheme] .data-table {
+  --verre-ligne-fond: color-mix(in srgb, var(--verre-texte-fort) 4.5%, var(--verre-surface-opaque));
+  --verre-ligne-survol: color-mix(in srgb, var(--verre-violet) 12%, var(--verre-surface-opaque));
+}
+html[data-style='verre'][data-mantine-color-scheme='light'] .data-table {
+  --verre-ligne-fond: color-mix(in srgb, var(--verre-relief-fond) 85%, var(--verre-surface-opaque));
+  --verre-ligne-survol: color-mix(in srgb, var(--verre-violet) 6%, var(--verre-relief-fond));
+}
+html[data-style='verre'][data-mantine-color-scheme] .data-table tbody td:first-child:not(#_) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* F5 : tableaux Mantine en sombre (Journal d'audit) : zébrure, survol et filets bleu marine de la palette sombre de
+   Mantine remplacés par les jetons de ligne du verre. Le mode clair garde ses gris neutres. */
+html[data-style='verre'][data-mantine-color-scheme]:not([data-mantine-color-scheme='light']) .mantine-Table-table {
+  --table-striped-color: var(--verre-ligne-fond);
+  --table-hover-color: color-mix(in srgb, var(--verre-violet) 12%, transparent);
+  --table-border-color: var(--verre-ligne-trait);
+}

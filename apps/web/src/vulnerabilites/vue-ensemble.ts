@@ -41,15 +41,21 @@ export const LIENS_TUILES = {
 } as const;
 
 /* ------------------------------------------------------------------ Bandeau d'alerte critique */
+/** Nombre d'alertes critiques en cours et leur règle (faille en P1 présente chez nous), sans ponctuation finale : tête du
+    bandeau de la vue d'ensemble et rappel de l'en-tête du module, pour que les deux disent la même chose que la fenêtre
+    d'alerte et la fiche (critique Impeccable de la refonte « Verre », constat F1). */
+export function texteAlertesCritiquesEnCours(total: number): string {
+  return total > 1
+    ? `${total} alertes critiques en cours (failles en P1 présentes chez nous)`
+    : 'Une alerte critique en cours (faille en P1 présente chez nous)';
+}
+
 /** Tête du bandeau d'alerte critique (critique du 05/12/2026, constat F1) : il parle d'alertes, dont il donne le nombre et
     la règle (faille en P1 présente chez nous : exploitation avérée, ou montée en P1 sur une machine en fin de support).
     « Exploitée » est réservé à l'exploitation avérée, et le nombre est celui de la tuile « Exploitées et présentes » (même
     calcul du serveur), jamais le nombre d'alertes. */
 export function texteBandeauAlerte(total: number, exploiteesPresentes: number): string {
-  const tete =
-    total > 1
-      ? `${total} alertes critiques en cours (failles en P1 présentes chez nous)`
-      : 'Une alerte critique en cours (faille en P1 présente chez nous)';
+  const tete = texteAlertesCritiquesEnCours(total);
   return exploiteesPresentes > 0 ? `${tete} · exploitées et présentes : ${exploiteesPresentes}.` : `${tete}.`;
 }
 

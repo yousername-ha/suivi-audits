@@ -197,13 +197,13 @@ export function RegistreIncidents({ smsi }: { smsi?: string }) {
               const retex = etatRetexIncident(i);
               return (
                 <Table.Tr key={i.id} {...ficheCliquable(() => ouvrir(i.id), `Afficher l’incident ${i.id}`)}>
-                  <Table.Td>
+                  <Table.Td className="incident-ref">
                     <Anchor className="texte-fort" component="button" type="button" onClick={() => ouvrir(i.id)}>
                       {i.id}
                     </Anchor>
                   </Table.Td>
                   <Table.Td>{dateFr(i.detectedAt)}</Table.Td>
-                  <Table.Td>
+                  <Table.Td className="incident-pastille">
                     <Qualification k={i.kind} />
                   </Table.Td>
                   <Table.Td>
@@ -219,7 +219,7 @@ export function RegistreIncidents({ smsi }: { smsi?: string }) {
                     <StatusChip etat={incidentOuvert(i) ? 'attention' : 'succes'}>{i.status}</StatusChip>
                     {d && <MentionEcheances i={i} categorieEntite={d.categorieEntite} />}
                   </Table.Td>
-                  <Table.Td>
+                  <Table.Td className="incident-pastille">
                     <StatusChip etat={retex.ton}>{retex.libelle}</StatusChip>
                     {retex.enAttente > 0 && (
                       <Text size="xs" c="dimmed">

@@ -17,7 +17,7 @@ import {
   TextInput,
 } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import {
@@ -26,6 +26,7 @@ import {
   ROLE_LABELS,
   STATUT_PLAN_REGISTRE_LABELS,
   STATUTS_PLAN_REGISTRE,
+  type BusinessPolicy,
   type GrcObject,
   type RegistreDto,
   type ResponsableRef,
@@ -42,6 +43,7 @@ import { libelleDesignation, SelecteurResponsableTypé, useProposables } from '.
 import { AccesSujets } from './AccesSujets';
 import { Droits } from './Droits';
 import { ElementsFiltres } from './ElementsFiltres';
+import { statutElement } from './statut-element';
 
 interface Perimetre {
   id: string;
@@ -387,6 +389,15 @@ function Elements({ r }: { r: RegistreDto }) {
       ),
   });
   const items = liste.data?.items ?? [];
+  // Politique métier du périmètre de chaque action (même clé que le Pilotage) : libellés de ses statuts.
+  const perimetresActions = [...new Set(items.filter((o) => o.kind === 'action').map((o) => o.smsiId))];
+  const politiques = useQueries({
+    queries: perimetresActions.map((smsi) => ({
+      queryKey: ['grc', smsi, 'policy'],
+      queryFn: () => get<{ definition: BusinessPolicy }>(`/api/grc/${smsi}/policy`),
+    })),
+  });
+  const politiqueDe = (smsi: string) => politiques[perimetresActions.indexOf(smsi)]?.data?.definition ?? null;
   const ordonnable =
     r.kind === 'plan_actions' && r.peut.gerer && !r.archived && !recherche && liste.data?.total === items.length;
   const deplacer = async (index: number, delta: -1 | 1) => {
@@ -429,7 +440,12 @@ function Elements({ r }: { r: RegistreDto }) {
                   <Surligne texte={o.name} recherche={recherche} />
                 </Table.Td>
                 <Table.Td>{ELEMENT_LABELS[o.kind] ?? o.kind}</Table.Td>
-                <Table.Td>{typeof o.data.status === 'string' ? o.data.status : '—'}</Table.Td>
+                <Table.Td>
+                  {(() => {
+                    const statut = statutElement(o, politiqueDe(o.smsiId));
+                    return statut ? <StatusChip etat={statut.etat}>{statut.libelle}</StatusChip> : '—';
+                  })()}
+                </Table.Td>
                 <Table.Td>{fmtDate(o.updatedAt)}</Table.Td>
                 {ordonnable && (
                   <Table.Td>

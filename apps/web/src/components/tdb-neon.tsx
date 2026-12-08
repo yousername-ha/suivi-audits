@@ -437,7 +437,7 @@ export function dallesNeon(
         carte(
           p,
           'Plan d’action (états)',
-          'Un retard est un attribut, pas un statut supplémentaire',
+          'Les actions en retard sont comptées parmi les ouvertes',
           <>
             <Barres
               valeurs={[

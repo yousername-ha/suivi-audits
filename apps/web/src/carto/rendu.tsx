@@ -24,7 +24,9 @@ import { ICONES_CARTE } from './icones';
    de la case ; s'il ne tient pas du tout (case trop petite), il est masqué. Les autres libellés (sous-titres, codes,
    pastilles) sont masqués sous leur seuil de 13 px. Le nom complet s'affiche au survol ou au focus clavier quand le nom
    écrit est coupé ou masqué (Etiquette.tsx, attribut data-nom-coupe). Au-delà du seuil, rendu normal. Sans contexte
-   (exports, autres styles), tout est dessiné comme avant. */
+   (exports, autres styles), tout est dessiné comme avant. Critique « Verre » du 08/12/2026 (F10) : le nom agrandi d'un
+   objet de la plateforme (processus, partie intéressée, enjeu, fournisseur…) occupe jusqu'à trois lignes, coupées entre les
+   mots, dans la hauteur libre de sa case ; couloirs, cadres, notes et périmètre gardent leur titre sur une ligne. */
 /** Taille minimale d'un libellé à l'écran, en pixels CSS. */
 export const LIBELLE_MIN_ECRAN = 13;
 /** Largeur d'un texte en graisse 600 à la taille fs (unités du dessin). */
@@ -101,6 +103,62 @@ export function nomAgrandi(
   const ligne = couperLigne(nom, c.x1 - c.x0, fs, z.mesurer);
   if (!ligne) return null;
   return { ...ligne, x: c.milieu ? (c.x0 + c.x1) / 2 : c.x0, y: cy + 0.35 * fs, fs };
+}
+/** Place du nom agrandi sur plusieurs lignes : de x0 à x1, entre haut et bas (unités du dessin). */
+export interface CibleNomLignes {
+  x0: number;
+  x1: number;
+  haut: number;
+  bas: number;
+}
+/** Nombre maximal de lignes du nom agrandi d'un objet (critique « Verre » du 08/12/2026, F10). */
+export const NOM_LIGNES_MAX = 3;
+/** Nom agrandi (13 px à l'écran) sur une à trois lignes, coupé entre les mots, dans la hauteur libre de la case (critique
+    « Verre » du 08/12/2026, F10 : les noms étaient coupés à une douzaine de lettres alors que le bas de la case restait
+    vide). La dernière ligne finit par « … » si le nom ne tient pas ; un mot plus large que la case est coupé par « … » et
+    termine le nom. Le bloc est centré verticalement entre haut et bas ; null si aucune ligne ne tient. */
+export function nomAgrandiLignes(
+  nom: string,
+  z: Lisibilite,
+  c: CibleNomLignes,
+  maxLignes = NOM_LIGNES_MAX,
+): { lignes: string[]; coupe: boolean; x: number; y: number; fs: number; interligne: number } | null {
+  const fs = LIBELLE_MIN_ECRAN / z.k;
+  const interligne = fs * 1.2;
+  const largeur = c.x1 - c.x0;
+  const place = Math.min(maxLignes, Math.floor((c.bas - c.haut - fs) / interligne) + 1);
+  const mots = String(nom ?? '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .split(' ')
+    .filter(Boolean);
+  if (place < 1 || !mots.length) return null;
+  const lignes: string[] = [];
+  let i = 0,
+    coupe = false;
+  while (i < mots.length && lignes.length < place) {
+    if (lignes.length === place - 1) {
+      // Dernière ligne permise : tout le reste, coupé par « … » s'il ne tient pas.
+      const l = couperLigne(mots.slice(i).join(' '), largeur, fs, z.mesurer);
+      if (l) lignes.push(l.texte);
+      coupe = !l || l.coupe;
+      break;
+    }
+    let ligne = mots[i]!;
+    if (z.mesurer(ligne, fs) > largeur) {
+      const l = couperLigne(ligne, largeur, fs, z.mesurer);
+      if (l) lignes.push(l.texte);
+      coupe = true;
+      break;
+    }
+    i++;
+    while (i < mots.length && z.mesurer(`${ligne} ${mots[i]}`, fs) <= largeur) ligne += ` ${mots[i++]}`;
+    lignes.push(ligne);
+  }
+  if (!lignes.length) return null;
+  const hauteur = fs + (lignes.length - 1) * interligne;
+  const haut = c.haut + Math.max(0, (c.bas - c.haut - hauteur) / 2);
+  return { lignes, coupe, x: c.x0, y: haut + fs / 2 + 0.35 * fs, fs, interligne };
 }
 /** Le texte écrit (lignes coupées par wrap) ne reprend pas tout le nom. */
 const estCoupe = (lignes: string[], nom: unknown) =>
@@ -327,11 +385,33 @@ function corps(
   const { x, y, w, h } = n;
   /* Nom de la case : au-dessus de son seuil, le texte normal (marqué coupé si wrap l'a raccourci) ; en dessous, le nom
      agrandi sur une ligne, ou rien si la case est trop petite (marqué coupé : l'étiquette donne le nom). */
-  const nom = (texte: string, fs0: number, cible: CibleNom, cls: string, lignes?: string[]): ReactNode => {
+  const nom = (
+    texte: string,
+    fs0: number,
+    cible: CibleNom,
+    cls: string,
+    lignes?: string[],
+    /** Hauteur libre de la case pour un nom sur plusieurs lignes (objets de la plateforme, F10). */
+    bloc?: { haut: number; bas: number },
+  ): ReactNode => {
     if (!z) return null;
     if (libelleLisible(fs0, z.k)) {
       if (lignes && estCoupe(lignes, texte)) m.coupe = true;
       return null;
+    }
+    const multi = bloc && nomAgrandiLignes(texte, z, { x0: cible.x0, x1: cible.x1, ...bloc });
+    if (bloc && multi && multi.lignes.length > 1) {
+      if (multi.coupe) m.coupe = true;
+      // Une ligne par tspan ; l'espace de fin garde les mots séparés dans le texte lu (il ne se voit pas en bout de ligne).
+      return (
+        <text key="agrandi" x={multi.x} y={multi.y} fontSize={multi.fs} fontWeight={600} className={cls}>
+          {multi.lignes.map((l, i) => (
+            <tspan key={i} x={multi.x} dy={i ? multi.interligne : 0}>
+              {i < multi.lignes.length - 1 ? `${l} ` : l}
+            </tspan>
+          ))}
+        </text>
+      );
     }
     const r = nomAgrandi(texte, z, n, cible);
     if (!r || r.coupe) m.coupe = true;
@@ -533,7 +613,17 @@ function corps(
     const tl = wrap(c.name, cont ? w - 80 : w - 28, 14, cont ? 1 : 3, true);
     // Nom agrandi à droite de l'icône ; dans un cadre, avant ses pastilles (en haut à droite).
     const pastilles = cont ? chips.reduce((t, [l, k]) => t + chipW(l, k) + 6, 0) : 0;
-    out.push(nom(c.name, 14, { x0: x + 62, x1: x + w - 14 - pastilles - 8, cy: y + 33 }, 'c-texte', tl));
+    out.push(
+      nom(
+        c.name,
+        14,
+        { x0: x + 62, x1: x + w - 14 - pastilles - 8, cy: y + 33 },
+        'c-texte',
+        tl,
+        // Case haute : le nom descend sous l'icône jusqu'aux pastilles ; dans un cadre, une ligne (ses enfants dessous).
+        cont ? undefined : { haut: y + 8, bas: y + h - (chips.length ? 32 : 8) },
+      ),
+    );
     if (cont) {
       out.push(<Texte key="nom" x={x + 62} y={y + 50} lines={tl} fs={14} cls="c-texte" bold />);
       ty = y + 50 + 16;
@@ -582,7 +672,13 @@ function corps(
     const room = h - (ty - y) - (chips.length && h >= 74 ? 26 : 6);
     const tl = wrap(c.name, tw, 12.5, Math.max(1, Math.min(2, Math.floor(room / 16))), true);
     out.push(<Texte key="nom" x={tx} y={ty} lines={tl} fs={12.5} cls="c-texte" bold interligne={15} />);
-    out.push(nom(c.name, 12.5, { x0: ix + 42, x1: x + w - 8, cy: iy + 17 }, 'c-texte', tl));
+    out.push(
+      nom(c.name, 12.5, { x0: ix + 42, x1: x + w - 8, cy: iy + 17 }, 'c-texte', tl, {
+        // Toute la hauteur de la case, au-dessus de la rangée de pastilles s'il y en a.
+        haut: y + 4,
+        bas: y + h - (chips.length && h >= 74 ? 28 : 4),
+      }),
+    );
     ty += tl.length * 15;
     const left = y + h - (chips.length && h >= 74 ? 26 : 6) - ty;
     if (sub && left >= 10)

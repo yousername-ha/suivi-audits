@@ -7,6 +7,9 @@ import { arbre, type CartePerimetre, type NoeudArbre } from '@suivi/shared';
 
 /** Carte repliée (référence PC 260 px ; 264 pour garder l'écart minimal attendu entre deux cartes voisines). */
 export const LARGEUR_CARTE = 264;
+/** Carte repliée du style « Verre » : ses trois cases de résumé gardent leurs libellés à 13 px sans couper un mot
+    (critique du 08/12/2026, F9). */
+export const LARGEUR_CARTE_VERRE = 312;
 /** Carte dépliée en largeur (référence PC 620 px). */
 export const LARGEUR_CARTE_DEPLIEE = 620;
 /** Estimation avant la première mesure ; chaque carte est ensuite mesurée (contenu, police, dépliage). */

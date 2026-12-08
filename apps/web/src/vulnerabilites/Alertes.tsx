@@ -1,6 +1,6 @@
 import { BarreFiltres } from '../components/BarreFiltres';
 /* Module Vulnérabilités (ADR 0100, lots V6 et V6b) : onglet « Alertes ». Alertes décidées par la plateforme, par règle :
-   critique (P1, faille exploitée présente chez nous), simple (P2 exploitable sur un actif exposé directement sur Internet).
+   critique (faille en P1 présente chez nous), simple (P2 exploitable sur un actif exposé directement sur Internet).
    Liste (niveau, faille, priorité et ses faits, présence en nombres que la personne lit, état : ouverte, prise en compte ou
    close, par qui et quand), filtre par état et par niveau (repris de l'adresse, `?niveau=` et `?etat=`, lien du résumé des
    notifications), fiche d'une alerte (ouverte par son titre ou par le lien d'une notification, `?alerte=`), prise en compte
@@ -49,6 +49,7 @@ import { PrioriteFaits } from './FaillesDetectees';
 import { PictosSources } from './PictoSource';
 import { pictosExploitation } from './pictos-sources';
 import { nombrePages } from './veille';
+import { texteAlertesCritiquesEnCours } from './vue-ensemble';
 import { NOMS_PAGINATION } from './pagination';
 
 /** Liste des alertes (sans état) : rendu testable hors navigateur. */
@@ -279,7 +280,7 @@ export function AlertesPage() {
     <Page>
       <EnteteVulnerabilites
         title="Alertes"
-        description="Alertes décidées par la plateforme, par règle, jamais par l’assistant : critique quand une faille exploitée est présente chez nous (priorité P1 : détectée par Tenable, déclarée par un produit surveillé ou exposée sur Internet) ; simple quand une faille en P2 est exploitable (code d’exploitation ou preuve de concept connus) et exposée directement sur Internet (actif vu par AlgoLightHouse). Une alerte par faille ; elle se met à jour sans se rejouer et se clôt d’elle-même quand la faille n’est plus présente, est traitée ou passe sous le seuil. Seul le RSSI peut prendre en compte une alerte. Les nombres ne comptent que ce que vous pouvez lire."
+        description="Alertes décidées par la plateforme, par règle, jamais par l’assistant : critique quand une faille en P1 est présente chez nous (exploitation avérée, ou montée en P1 sur une machine en fin de support ou par une machine interne vulnérable ; faille détectée par Tenable, déclarée par un produit surveillé ou exposée sur Internet) ; simple quand une faille en P2 est exploitable (code d’exploitation ou preuve de concept connus) et exposée directement sur Internet (actif vu par AlgoLightHouse). Une alerte par faille ; elle se met à jour sans se rejouer et se clôt d’elle-même quand la faille n’est plus présente, est traitée ou passe sous le seuil. Seul le RSSI peut prendre en compte une alerte. Les nombres ne comptent que ce que vous pouvez lire."
       />
       <Stack>
         <ErrorAlert error={liste.error} />
@@ -354,10 +355,7 @@ export function RappelAlertesCritiquesVue({ enCours }: { enCours: number }) {
   if (enCours < 1) return null;
   return (
     <div className="ac-rappel" role="status">
-      <span>
-        {enCours === 1 ? 'Une alerte critique en cours' : `${enCours} alertes critiques en cours`} : faille exploitée
-        présente chez nous.
-      </span>
+      <span>{texteAlertesCritiquesEnCours(enCours)}.</span>
       <Anchor component={Link} to="/vulnerabilites/alertes" size="sm">
         Voir les alertes
       </Anchor>

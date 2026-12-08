@@ -170,7 +170,7 @@ export function TendancesVue({ v }: { v: TendancesDto }) {
           <>
             Historique depuis le <span className="horodatage">{fmtJour(v.depuis)}</span> : la plateforme prend un
             instantané de la situation chaque jour, à partir de l’installation de cette fonction ; aucun passé n’est
-            reconstruit. Instantanés gardés {v.retentionAns} ans (à confirmer par le RSSI).
+            reconstruit. Instantanés gardés {v.retentionAns} ans.
           </>
         ) : (
           <>

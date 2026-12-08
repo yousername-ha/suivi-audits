@@ -351,7 +351,7 @@ export function SourcesReglementaires({
                     </Text>
                   )}
                 </Table.Td>
-                <Table.Td>
+                <Table.Td className="veille-etat-source">
                   <StatusChip etat={e.etat}>{e.libelle}</StatusChip>
                   {s.erreur && (
                     <Text size="xs" c="red" className="veille-texte">

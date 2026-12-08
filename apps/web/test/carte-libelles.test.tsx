@@ -19,6 +19,7 @@ import {
   libelleLisible,
   mesureur,
   nomAgrandi,
+  NOM_LIGNES_MAX,
   type EtatNoeud,
 } from '../src/carto/rendu';
 
@@ -104,16 +105,26 @@ describe('sous le seuil : nom court agrandi sur une ligne, autres libellés masq
     expect(h).toContain('class="c-coche"');
   });
 
-  it('nom trop long : coupé par « … », jamais plus large que la case, marqué coupé (étiquette au survol)', () => {
+  it('nom trop long : sur trois lignes au plus, coupé entre les mots, « … » en fin s’il ne tient pas, jamais plus large que la case, marqué coupé (étiquette au survol)', () => {
     const h = noeud(DEFAUT_1440, { ...processus, name: LONG });
-    const [ligne] = textes(h) as [string];
-    expect(ligne.endsWith('…')).toBe(true);
-    expect(LONG.startsWith(ligne.slice(0, -1))).toBe(true);
-    expect(ligne.length).toBeGreaterThan(4);
+    // Un seul texte, une ligne par tspan (critique « Verre » du 08/12/2026, F10).
+    expect(textes(h)).toHaveLength(1);
+    const lignes = [...h.matchAll(/<tspan[^>]*>([\s\S]*?)<\/tspan>/g)].map((m) => m[1]!.trim());
+    expect(lignes.length).toBeGreaterThanOrEqual(1);
+    expect(lignes.length).toBeLessThanOrEqual(NOM_LIGNES_MAX);
     const x = Number(/<text x="([^"]+)"/.exec(h)?.[1]);
     expect(x).toBe(100 + 12 + 42);
-    expect(x + estimerLargeur(ligne, 13 / DEFAUT_1440)).toBeLessThanOrEqual(carte.x + carte.w - 8);
-    expect(h).toContain('data-nom-coupe=""');
+    for (const l of lignes) expect(x + estimerLargeur(l, 13 / DEFAUT_1440)).toBeLessThanOrEqual(carte.x + carte.w - 8);
+    // Coupé entre les mots : chaque ligne sauf la dernière est faite de mots entiers du nom, dans l'ordre.
+    const ecrit = lignes.join(' ');
+    const complet = ecrit === LONG;
+    if (!complet) {
+      expect(ecrit.endsWith('…')).toBe(true);
+      expect(LONG.startsWith(ecrit.slice(0, -1).trimEnd())).toBe(true);
+      expect(h).toContain('data-nom-coupe=""');
+    }
+    for (const l of lignes.slice(0, -1)) expect(LONG.split(' ')).toEqual(expect.arrayContaining(l.split(' ')));
+    expect(ecrit.replace(/…$/, '').length).toBeGreaterThan(12);
   });
 
   it('cases du jeu fictif à 1440 : processus 200 × 96 et partie intéressée 212 × 66 gardent 7 lettres au moins, même à l’estimation prudente', () => {

@@ -1,5 +1,6 @@
-import { Card, Stack, Text, Table } from '@mantine/core';
+import { Anchor, Card, Stack, Text, Table } from '@mantine/core';
 import { useQuery } from '@tanstack/react-query';
+import { Link } from 'react-router';
 import { Anneau, type PartGraphique } from '@suivi/ui';
 import { get } from '../api';
 import { ErrorAlert } from '../components/common';
@@ -53,6 +54,23 @@ function parts(
     centre: String(total),
     sous: title.toLowerCase(),
   };
+}
+
+/** Carte « Référentiels activés » sans ligne : un message et le chemin de la Bibliothèque, jamais un tableau vide (critique
+    « Verre » du 08/12/2026, F18, tous styles). La carte n'est envoyée qu'à qui peut lire la conformité. */
+export function ReferentielsVides() {
+  return (
+    <Stack gap="2xs">
+      <Text>Aucun référentiel activé.</Text>
+      <Text size="sm" c="dimmed">
+        Les référentiels se rattachent au périmètre depuis la{' '}
+        <Anchor component={Link} to="/pilotage/bibliotheque">
+          Bibliothèque de référentiels
+        </Anchor>
+        .
+      </Text>
+    </Stack>
+  );
 }
 
 export function Overview({ smsi }: { smsi: string }) {
@@ -120,31 +138,39 @@ export function Overview({ smsi }: { smsi: string }) {
         <Card withBorder>
           <Stack>
             <Text className="texte-titre">Référentiels activés</Text>
-            <Table.ScrollContainer
-              minWidth={600}
-              scrollAreaProps={{
-                viewportProps: { tabIndex: 0, role: 'region', 'aria-label': 'Tableau, défilement horizontal possible' },
-              }}
-            >
-              <Table>
-                <Table.Thead>
-                  <Table.Tr>
-                    <Table.Th>Référentiel</Table.Th>
-                    <Table.Th>Version</Table.Th>
-                    <Table.Th>Exigences</Table.Th>
-                  </Table.Tr>
-                </Table.Thead>
-                <Table.Tbody>
-                  {sections.frameworks.map((f) => (
-                    <Table.Tr key={f.id}>
-                      <Table.Td>{f.name}</Table.Td>
-                      <Table.Td>{f.version}</Table.Td>
-                      <Table.Td>{f.requirements}</Table.Td>
+            {sections.frameworks.length === 0 ? (
+              <ReferentielsVides />
+            ) : (
+              <Table.ScrollContainer
+                minWidth={600}
+                scrollAreaProps={{
+                  viewportProps: {
+                    tabIndex: 0,
+                    role: 'region',
+                    'aria-label': 'Tableau, défilement horizontal possible',
+                  },
+                }}
+              >
+                <Table>
+                  <Table.Thead>
+                    <Table.Tr>
+                      <Table.Th>Référentiel</Table.Th>
+                      <Table.Th>Version</Table.Th>
+                      <Table.Th>Exigences</Table.Th>
                     </Table.Tr>
-                  ))}
-                </Table.Tbody>
-              </Table>
-            </Table.ScrollContainer>
+                  </Table.Thead>
+                  <Table.Tbody>
+                    {sections.frameworks.map((f) => (
+                      <Table.Tr key={f.id}>
+                        <Table.Td>{f.name}</Table.Td>
+                        <Table.Td>{f.version}</Table.Td>
+                        <Table.Td>{f.requirements}</Table.Td>
+                      </Table.Tr>
+                    ))}
+                  </Table.Tbody>
+                </Table>
+              </Table.ScrollContainer>
+            )}
           </Stack>
         </Card>
       )}

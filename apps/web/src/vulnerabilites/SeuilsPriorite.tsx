@@ -206,8 +206,7 @@ function ReglageDelais({ reglage, administrer }: { reglage: ReglagePrioriteOut; 
         Délai cible pour corriger une faille suivie, selon sa priorité courante. Il court depuis la première présence
         connue chez nous (première détection de Tenable, ou date du rapprochement d’une faille déclarée), ou depuis la
         fin d’une exception. L’échéance est calculée par la plateforme ; une faille close, sous exception ou que la
-        source ne rapporte plus n’est jamais en dépassement. Un jour vaut 24 heures. Valeurs par défaut, à confirmer par
-        le RSSI : {DEFAUTS}.
+        source ne rapporte plus n’est jamais en dépassement. Un jour vaut 24 heures. Valeurs par défaut : {DEFAUTS}.
       </Text>
       <DataTable label="Délais de correction par priorité">
         <Table>

@@ -214,9 +214,8 @@ export function DelaisExceptionsPage() {
             </Title>
             <Text size="sm" c="dimmed">
               {EXCEPTION_RESERVEE} Elle exige une justification, une mesure compensatoire et une échéance de douze mois
-              au plus (à confirmer par le RSSI), et se décide dans la fiche de la faille. À l’échéance passée,
-              l’exception expire d’elle-même : la faille revient à traiter et son délai de correction repart. Rappel
-              quatorze jours avant l’échéance.
+              au plus, et se décide dans la fiche de la faille. À l’échéance passée, l’exception expire d’elle-même : la
+              faille revient à traiter et son délai de correction repart. Rappel quatorze jours avant l’échéance.
               {!v.peutDeciderException && ' Vous ne tenez pas le rôle RSSI : vous pouvez seulement les lire.'}
             </Text>
             <Group gap="xs" role="status" aria-label="Exceptions par statut">

@@ -902,3 +902,128 @@ html[data-style='verre'][data-mantine-color-scheme] .grc-kanban .tache-carte .ma
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
+
+/* ======================================================================== FRACTURES VISIBLES (critique « Verre » du
+   08/12/2026, P1 décidée par le RSSI) : mise en page du style « Verre » seulement, modes clair et sombre. Les corrections
+   de texte (F6, F18) valent pour tous les styles et sont dans les composants. */
+
+/* ---------------------------------------------------------------- F8 : calendrier des plans
+   La frise représente le temps : colonne « Plan » de largeur fixe, douze mois égaux qui tiennent dans le cadre à 1440 px.
+   Une pastille dit son intitulé sur deux lignes au plus, coupé par « … » (intitulé entier en info-bulle et dans le texte
+   lu du bouton). */
+html[data-style='verre'][data-mantine-color-scheme] .plan-calendrier:not(#_) {
+  table-layout: fixed;
+  inline-size: 100%;
+}
+html[data-style='verre'][data-mantine-color-scheme] .plan-calendrier :is(th, td):first-child:not(#_) {
+  inline-size: 9rem;
+}
+html[data-style='verre'][data-mantine-color-scheme] .plan-calendrier :is(th, td):not(:first-child):not(#_) {
+  padding-inline: 0.125rem;
+}
+html[data-style='verre'][data-mantine-color-scheme] .plan-calendrier .plan-cellule:not(#_) {
+  min-inline-size: 0;
+}
+html[data-style='verre'][data-mantine-color-scheme] .plan-calendrier .plan-pastille:not(#_) {
+  inline-size: 100%;
+  max-inline-size: 100%;
+  block-size: auto;
+  padding: 0.125rem 0.25rem;
+  border-radius: var(--mantine-radius-md);
+  line-height: var(--verre-texte-libelle-interligne);
+  white-space: normal;
+  text-align: start;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .plan-calendrier
+  .plan-pastille
+  :is(.mantine-Button-inner, .mantine-Button-label):not(#_) {
+  display: block;
+  block-size: auto;
+  overflow: hidden;
+  white-space: normal;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .plan-calendrier
+  :is(span.plan-pastille, .plan-pastille .mantine-Button-label):not(#_) {
+  display: -webkit-box;
+  overflow: hidden;
+  line-height: var(--verre-texte-libelle-interligne);
+  /* Pas de rognage du texte (Mantine rogne la première et la dernière ligne d'un bouton) : la deuxième ligne, dernière
+     affichée, garderait sinon ses jambages coupés. */
+  text-box: normal;
+  /* Mot plus long que la colonne : césure française (« Sensibi-lisation »), à défaut coupe en bout de ligne. */
+  hyphens: auto;
+  overflow-wrap: break-word;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+/* ---------------------------------------------------------------- F9 : cases du résumé des cartes de périmètre
+   Aucun mot coupé : chiffre sur sa ligne, puis un libellé court par ligne (CartesPerimetres.tsx) ; carte repliée de
+   312 px (disposition-perimetres.ts) pour que « Couverture » et « indisponible » tiennent à 13 px. */
+html[data-style='verre'][data-mantine-color-scheme] .perimetre-resume :is(dt, small):not(#_) {
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
+}
+
+/* ---------------------------------------------------------------- F10 : cartographie
+   Le panneau de gauche ne dépasse plus la carte (environ 500 px de vide sous la carte à 1440 px) : il prend sa hauteur et
+   défile dans son cadre. L'aperçu, replié par défaut (Canevas.tsx), est plus petit une fois ouvert. */
+@media (min-width: 56.25em) {
+  html[data-style='verre'][data-mantine-color-scheme] .carte-grille > .carte-panneau:not(#_) {
+    max-block-size: var(--carte-hauteur);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-gutter: stable;
+  }
+  html[data-style='verre'][data-mantine-color-scheme] .carte-plein-ecran .carte-grille > .carte-panneau:not(#_) {
+    max-block-size: var(--carte-hauteur-plein-ecran);
+  }
+}
+html[data-style='verre'][data-mantine-color-scheme] .carte-zone .carte-mini:not(#_) {
+  inline-size: 8.5rem;
+  block-size: 5.75rem;
+}
+html[data-style='verre'][data-mantine-color-scheme] .carte-apercu-icone:not(#_) {
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+
+/* ---------------------------------------------------------------- F11 : listes à hauteur limitée
+   Une liste qui dépasse de peu n'est plus limitée (liste-defilante.tsx, tous styles) ; sinon, tant qu'une partie reste
+   sous le bord (attribut data-suite), le bas du cadre s'estompe : la dernière ligne visible n'est plus coupée sans indice. */
+html[data-style='verre'][data-mantine-color-scheme] [data-liste-fiches][data-suite]:has([data-fiche-ouvrable]):not(#_) {
+  -webkit-mask-image: linear-gradient(to bottom, black calc(100% - 3rem), transparent);
+  mask-image: linear-gradient(to bottom, black calc(100% - 3rem), transparent);
+}
+
+/* ---------------------------------------------------------------- F12 : registre des incidents
+   Référence et pastilles sur une ligne ; la colonne « Intitulé » absorbe la place. */
+html[data-style='verre'][data-mantine-color-scheme]
+  :is(.incident-ref, .incident-pastille, .incident-pastille .mantine-Badge-label):not(#_) {
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- F13 : sources de la veille réglementaire
+   Le sélecteur de fréquence a la largeur de son libellé le plus long (largeur propre d'une liste native) ; l'état de la
+   source tient sur une ligne. */
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main[data-module='veille-reglementaire']
+  .champ-frequence:not(#_) {
+  inline-size: max-content;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main[data-module='veille-reglementaire']
+  .champ-frequence
+  select:not(#_) {
+  inline-size: auto;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main[data-module='veille-reglementaire']
+  :is(.veille-etat-source .mantine-Badge-root, .veille-etat-source .mantine-Badge-label):not(#_) {
+  white-space: nowrap;
+}

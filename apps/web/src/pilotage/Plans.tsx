@@ -231,7 +231,8 @@ function Calendrier({ d, annee, onOuvrir }: { d: Donnees; annee: number; onOuvri
         ))}
       </Group>
       <DataTable label={`Calendrier des plans ${annee}`}>
-        <Table>
+        {/* plan-calendrier : douze mois égaux et pastilles sur deux lignes en style « Verre » (verre-typo.css, F8). */}
+        <Table className="plan-calendrier">
           <Table.Thead>
             <Table.Tr>
               <Table.Th>Plan</Table.Th>

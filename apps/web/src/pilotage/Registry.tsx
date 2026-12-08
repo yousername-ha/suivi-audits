@@ -32,36 +32,8 @@ import { idObjetDeRef, lienContexte } from '../retour';
 import { SwotMatrice } from './SwotMatrice';
 import { ContexteDossier } from './ContexteDossier';
 import type { VueFiche } from './RecordEditor';
-const STATES: Record<string, string> = {
-  draft: 'À préparer',
-  review: 'À valider',
-  validated: 'Validé',
-  rejected: 'À corriger',
-  open: 'Ouvert',
-  progress: 'En cours',
-  effectiveness: 'À vérifier',
-  closed: 'Clos',
-  scheduled: 'Planifié',
-  active: 'En cours',
-  paused: 'Suspendu',
-  planned: 'Planifié',
-  done: 'Réalisé',
-  pass: 'Réussi',
-  partial: 'Partiellement réussi',
-  fail: 'Non réussi',
-  accepted: 'Accepté',
-  completed: 'Réalisé',
-  effective: 'Efficace',
-  ineffective: 'Non efficace',
-  identified: 'Identifiée',
-  evaluated: 'Évaluée',
-  pursued: 'Poursuivie',
-  realised: 'Réalisée',
-  dropped: 'Écartée',
-};
-function stateLabel(value: unknown) {
-  return STATES[String(value)] ?? String(value ?? '—');
-}
+import { libelleEtatFiche } from './etats-fiches';
+const stateLabel = libelleEtatFiche;
 type Page = { items: GrcObject[]; total: number; nextOffset: number | null };
 /** Rouge : majeure ; orange foncé : mineure ; violet : point sensible. Le libellé est toujours écrit : la couleur ne porte
     jamais seule l'information. */
