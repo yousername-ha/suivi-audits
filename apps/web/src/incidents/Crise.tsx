@@ -39,6 +39,7 @@ import {
   type ScenarioCrise,
 } from '@suivi/shared';
 import { ConfirmButton, DataTable, StatusChip } from '@suivi/ui';
+import { BoiteOutils } from '../components/BarreOutils';
 import { ErrorAlert } from '../components/common';
 import { ficheCliquable } from '../fiche-cliquable';
 import { ChampChoix, ChampTexte, ChampZone, useModule } from '../historique/champs';
@@ -573,23 +574,27 @@ export function ContactsCrise({ smsi }: { smsi?: string }) {
       <ErrorAlert error={erreur} />
       {d && <AlerteContactsCles noms={contactsClesSansTelephone(d.etat.contacts, d.contactsComptes ?? [])} />}
       {d && <ComptesPlateformeCrise comptes={d.contactsComptes ?? []} lienAdmin={can('administration', 'lire')} />}
-      <Group justify="space-between" align="flex-end">
-        <div>
-          <Text className="texte-titre">Contacts de crise</Text>
-          <Text size="sm" c="dimmed">
-            Fournisseurs importants, astreintes, autorités et interlocuteurs internes. Les contacts marqués « clé »
-            apparaissent en premier dans la cellule de crise.
-          </Text>
-        </div>
-        {modifiable && (
-          <Group>
-            <Button variant="default" onClick={() => void agir('POST', '/api/crise/contacts/fournisseurs', corps)}>
-              Ajouter les fournisseurs critiques et hébergeurs
-            </Button>
-            <Button onClick={() => setCible('nouveau')}>Ajouter un contact</Button>
-          </Group>
-        )}
-      </Group>
+      <div>
+        <Text className="texte-titre">Contacts de crise</Text>
+        <Text size="sm" c="dimmed">
+          Fournisseurs importants, astreintes, autorités et interlocuteurs internes. Les contacts marqués « clé »
+          apparaissent en premier dans la cellule de crise.
+        </Text>
+      </div>
+      {/* Ajouts au bout de la barre de la liste (décision du RSSI du 08/12/2026, « Au bout de la barre »). */}
+      {modifiable && (
+        <BoiteOutils
+          label="Outils des contacts de crise"
+          ajout={
+            <>
+              <Button variant="default" onClick={() => void agir('POST', '/api/crise/contacts/fournisseurs', corps)}>
+                Ajouter les fournisseurs critiques et hébergeurs
+              </Button>
+              <Button onClick={() => setCible('nouveau')}>Ajouter un contact</Button>
+            </>
+          }
+        />
+      )}
       {d && <TableauContactsCrise contacts={d.etat.contacts} modifiable={modifiable} onModifier={setCible} />}
       {modifiable && (
         <FenetreContactCrise
@@ -680,24 +685,28 @@ export function ScenariosCrise({ smsi }: { smsi?: string }) {
   return (
     <Stack>
       <ErrorAlert error={erreur} />
-      <Group justify="space-between" align="flex-end">
-        <div>
-          <Text className="texte-titre">Scénarios et check-lists</Text>
-          <Text size="sm" c="dimmed">
-            Un scénario regroupe les actions à mener par phase (alerte, mobilisation, gestion, sortie de crise).
-          </Text>
-        </div>
-        {modifiable && (
-          <Button
-            onClick={async () => {
-              const r = await agir<{ id: string }>('POST', '/api/crise/scenarios', smsi ? { smsi } : {});
-              if (r) setSel(r.id);
-            }}
-          >
-            Ajouter un scénario
-          </Button>
-        )}
-      </Group>
+      <div>
+        <Text className="texte-titre">Scénarios et check-lists</Text>
+        <Text size="sm" c="dimmed">
+          Un scénario regroupe les actions à mener par phase (alerte, mobilisation, gestion, sortie de crise).
+        </Text>
+      </div>
+      {/* Ajout au bout de la barre de la liste (décision du RSSI du 08/12/2026, « Au bout de la barre »). */}
+      {modifiable && (
+        <BoiteOutils
+          label="Outils des scénarios de crise"
+          ajout={
+            <Button
+              onClick={async () => {
+                const r = await agir<{ id: string }>('POST', '/api/crise/scenarios', smsi ? { smsi } : {});
+                if (r) setSel(r.id);
+              }}
+            >
+              Ajouter un scénario
+            </Button>
+          }
+        />
+      )}
       {d && !scenarios.length && <Text size="sm">Aucun scénario pour le moment : ajoutez-en un.</Text>}
       {sc && (
         <Group align="flex-start" grow>

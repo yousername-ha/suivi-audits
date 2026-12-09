@@ -165,6 +165,8 @@ function libelleLu(n: { lisibles: number; horsLecture: boolean }, feminin: boole
   return `${n.lisibles} ${n.lisibles > 1 ? `${lu}s` : lu}${n.horsLecture ? ' (et d’autres)' : ''}`;
 }
 
+/** Chiffres clés, liens vers les listes filtrées : libellé, chiffre, précision (décision du RSSI du 08/12/2026) ; la tuile
+    double garde ses deux liens (P1, P2). */
 export function Tuiles({ tuiles }: { tuiles: VueEnsembleDto['tuiles'] }) {
   // Style « Verre » (constat F19) : nombres sans zéro de tête, sans index de tuile.
   const verre = useStyleVerre();
@@ -177,16 +179,14 @@ export function Tuiles({ tuiles }: { tuiles: VueEnsembleDto['tuiles'] }) {
         className={`pc-tuile pc-teinte--rouge${tuiles.exploiteesPresentes > 0 ? ' vu-case--active' : ''}`}
       >
         <TeteCase icone="exploitees" rang={rang(1)} />
-        <span className="pc-etiquette">
-          Exploitées et présentes
-          {tuiles.exploiteesPresentes > 0 && (
-            <small>
-              dont {tuiles.exploiteesSansCorrectif} sans correctif connu, {tuiles.exploiteesCorrectifNonRenseigne}{' '}
-              correctif non renseigné
-            </small>
-          )}
-        </span>
+        <span className="pc-etiquette">Exploitées et présentes</span>
         <b>{nombre(tuiles.exploiteesPresentes)}</b>
+        {tuiles.exploiteesPresentes > 0 && (
+          <small className="pc-tuile__detail">
+            dont {tuiles.exploiteesSansCorrectif} sans correctif connu, {tuiles.exploiteesCorrectifNonRenseigne}{' '}
+            correctif non renseigné
+          </small>
+        )}
         {tuiles.exploiteesPresentes > 0 && <Ondes />}
       </Link>
       <div
@@ -205,37 +205,31 @@ export function Tuiles({ tuiles }: { tuiles: VueEnsembleDto['tuiles'] }) {
       </div>
       <Link to={LIENS_TUILES.aConfirmer} className="pc-tuile pc-teinte--violet">
         <TeteCase icone="aConfirmer" rang={rang(3)} />
-        <span className="pc-etiquette">
-          Produits à confirmer
-          <small>
-            {tuiles.aConfirmer.failles} faille{tuiles.aConfirmer.failles > 1 ? 's' : ''}, {tuiles.aConfirmer.produits}{' '}
-            produit{tuiles.aConfirmer.produits > 1 ? 's' : ''}
-          </small>
-        </span>
+        <span className="pc-etiquette">Produits à confirmer</span>
         <b>{nombre(tuiles.aConfirmer.failles)}</b>
+        <small className="pc-tuile__detail">
+          {tuiles.aConfirmer.failles} faille{tuiles.aConfirmer.failles > 1 ? 's' : ''}, {tuiles.aConfirmer.produits}{' '}
+          produit{tuiles.aConfirmer.produits > 1 ? 's' : ''}
+        </small>
       </Link>
       <Link
         to={LIENS_TUILES.depassement}
         className={`pc-tuile pc-teinte--rouge${tuiles.enDepassement > 0 ? ' vu-case--active' : ''}`}
       >
         <TeteCase icone="depassement" rang={rang(4)} />
-        <span className="pc-etiquette">
-          En dépassement
-          <small>délai de correction dépassé</small>
-        </span>
+        <span className="pc-etiquette">En dépassement</span>
         <b>{nombre(tuiles.enDepassement)}</b>
+        <small className="pc-tuile__detail">délai de correction dépassé</small>
         {tuiles.enDepassement > 0 && <Ondes />}
       </Link>
       <Link to={LIENS_TUILES.finSupport} className="pc-tuile pc-teinte--orange">
         <TeteCase icone="finSupport" rang={rang(5)} />
-        <span className="pc-etiquette">
-          Fin de support
-          <small>
-            contrôles de Tenable · machines : {libelleLu(tuiles.finDeSupport.machines, true)} · services exposés :{' '}
-            {libelleLu(tuiles.finDeSupport.services, false)}
-          </small>
-        </span>
+        <span className="pc-etiquette">Fin de support</span>
         <b>{nombre(tuiles.finDeSupport.constats)}</b>
+        <small className="pc-tuile__detail">
+          contrôles de Tenable · machines : {libelleLu(tuiles.finDeSupport.machines, true)} · services exposés :{' '}
+          {libelleLu(tuiles.finDeSupport.services, false)}
+        </small>
       </Link>
       <Link to={LIENS_TUILES.corrigees} className="pc-tuile pc-teinte--vert">
         <TeteCase icone="corrigees" rang={rang(6)} />

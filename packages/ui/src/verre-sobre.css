@@ -163,14 +163,22 @@ html[data-style='verre'][data-mantine-color-scheme]
   font-weight: 500;
 }
 /* neon-fournisseurs.css */
-html[data-style='verre'][data-mantine-color-scheme] .fs-stat > small,
 html[data-style='verre'][data-mantine-color-scheme] .fs-chip,
 html[data-style='verre'][data-mantine-color-scheme] .fs-select .mantine-Input-input {
   font-weight: 500;
 }
-/* neon-fournisseurs.css */
-html[data-style='verre'][data-mantine-color-scheme] .fs-stat > strong {
+/* neon-fournisseurs.css : indicateurs en tuiles chiffrées communes (titre 600 comme toute tuile, chiffre de l'échelle F3
+   de verre-typo.css, précision en 500). */
+html[data-style='verre'][data-mantine-color-scheme] .fs-stat .ris-tuile__titre,
+html[data-style='verre'][data-mantine-color-scheme] .fs-stat .ris-tuile__nombre {
   font-weight: 600;
+}
+html[data-style='verre'][data-mantine-color-scheme] .fs-stat .ris-tuile__detail {
+  font-weight: 500;
+}
+/* neon-commandement.css : précision des tuiles du poste de commandement, sous le chiffre. */
+html[data-style='verre'][data-mantine-color-scheme] .pc-tuile > .pc-tuile__detail {
+  font-weight: 500;
 }
 /* neon-objectifs.css */
 html[data-style='verre'][data-mantine-color-scheme] .objectifs-module .objectifs-filtres-rapides .mantine-Button-root,
@@ -325,6 +333,10 @@ html[data-style='verre'][data-mantine-color-scheme]
   small,
 html[data-style='verre'][data-mantine-color-scheme]
   .app-main:is([data-module='vulnerabilites'], [data-module='veille-reglementaire'])
+  .pc-tuile
+  > .pc-tuile__detail,
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main:is([data-module='vulnerabilites'], [data-module='veille-reglementaire'])
   .pc-niveau__explication {
   font-weight: 500;
 }
@@ -443,10 +455,6 @@ html[data-style='verre'][data-mantine-color-scheme]
   ) {
   font-weight: 600;
 }
-/* Libellé d'une tuile au-dessus de son grand chiffre : libellé, pas titre. */
-html[data-style='verre'][data-mantine-color-scheme] :is(.taches-tuile__titre, .docv-tuile__titre) {
-  font-weight: 500;
-}
 
 /* ---------------------------------------------------------------- Grands chiffres : 700 au plus */
 html[data-style='verre'][data-mantine-color-scheme]
@@ -457,8 +465,7 @@ html[data-style='verre'][data-mantine-color-scheme]
   font-weight: 700;
 }
 /* Grands chiffres « fins » (300) : 500, la règle du dépôt (500 à 700) vaut aussi pour eux. */
-html[data-style='verre'][data-mantine-color-scheme]
-  :is(.contexte-bref__tuile .contexte-bref__chiffre, .ris-tuile__valeur .ris-tuile__nombre) {
+html[data-style='verre'][data-mantine-color-scheme] .ris-tuile__valeur .ris-tuile__nombre {
   font-weight: 500;
 }
 /* Nombres du bandeau des processus (300 dans verre.css, 650 dans neon-ergonomie.css) : 500 comme les autres grands chiffres
@@ -524,12 +531,8 @@ html[data-style='verre'][data-mantine-color-scheme]
     .tdb .tdbv-radar-libelle,
     .tdb .tdbv-bulle,
     .tdbv-choix a,
-    .app-main[data-famille='organisation']
-      .mantine-Card-root
-      > p.mantine-Text-root:first-child
-      + p.mantine-Text-root:last-child,
+    .carte-chiffre__libelle,
     .app-main[data-famille='organisation'] .pr-resume > span,
-    .contexte-bref__detail,
     .contexte-dossier__meta,
     .liste-recherche__compte,
     .ris-tuile__detail,
@@ -552,7 +555,6 @@ html[data-style='verre'][data-mantine-color-scheme]
     .indv-definition dd,
     .indv-alerte,
     .indv-dernieres strong,
-    .vr-verre__libelle,
     .vr-verre__texte-titre,
     .timeline-studio:is([data-mode='occurrences'], [data-mode='plan']) .frise-barre__periode,
     .timeline-studio:is([data-mode='occurrences'], [data-mode='plan']) .frise-legende,
@@ -565,7 +567,6 @@ html[data-style='verre'][data-mantine-color-scheme]
     .pa-sous,
     .pa-total__recap,
     .pa-total__retard,
-    .docv-tuile__sur,
     .docv-ligne__infos,
     .docv-ligne__reste,
     .docv-ligne__date,
@@ -878,8 +879,6 @@ html[data-style='verre'][data-mantine-color-scheme]
     .objectifs-donnee > strong,
     .objectifs-valeur,
     .ff-vecteur__brut > small,
-    .fs-stat > span,
-    .fs-stat > small,
     .fs-workspace > .fs-caption,
     .fs-workspace > .titre-explique > .fs-caption,
     .parties-studio :is(.pi-card-category, .pi-card-code, .pi-card-type, .pi-review, .pi-treatment, .pi-hub-label),

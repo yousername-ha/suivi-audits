@@ -38,6 +38,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
 import { api, get } from '../api';
+import { BoiteOutils } from '../components/BarreOutils';
 import { useCan } from '../session';
 import { libelleMachine } from './failles';
 import {
@@ -190,12 +191,14 @@ function ListeGroupes({ onOuvrir, onNouveau }: { onOuvrir: (id: string) => void;
   });
   return (
     <Stack>
-      <Group justify="space-between">
-        <Text size="sm" c="dimmed">
-          Une machine peut être dans plusieurs groupes. Vous ne voyez et ne comptez que les machines que vous lisez.
-        </Text>
-        <Button onClick={onNouveau}>Nouveau groupe</Button>
-      </Group>
+      <Text size="sm" c="dimmed">
+        Une machine peut être dans plusieurs groupes. Vous ne voyez et ne comptez que les machines que vous lisez.
+      </Text>
+      {/* Ajout au bout de la barre de la liste (décision du RSSI du 08/12/2026, « Au bout de la barre »). */}
+      <BoiteOutils
+        label="Outils des groupes de machines"
+        ajout={<Button onClick={onNouveau}>Créer un groupe de machines</Button>}
+      />
       <ErrorAlert error={groupes.error} />
       {groupes.data && !groupes.data.length && <Text size="sm">Aucun groupe de machines.</Text>}
       {!!groupes.data?.length && (

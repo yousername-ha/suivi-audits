@@ -254,7 +254,7 @@ test('CAMP-C4-02 corrigé : une action de plan saisie sous un sous-périmètre n
   try {
     const sous = await sousPerimetre(rq, csrf);
     await page.goto(`/pilotage/plans-sensibilisation?perimetre=${sous}`);
-    await page.getByRole('button', { name: 'Ajouter', exact: true }).click();
+    await page.getByRole('button', { name: 'Planifier une action de sensibilisation', exact: true }).click();
     const fiche = page.getByRole('dialog');
     await fiche.getByRole('textbox', { name: 'Intitulé de l’action', exact: true }).fill(titre);
     await fiche.getByRole('textbox', { name: 'Date prévue', exact: true }).fill('2027-03-15');
@@ -268,7 +268,9 @@ test('CAMP-C4-02 corrigé : une action de plan saisie sous un sous-périmètre n
     const lecture = page.waitForResponse((r) => new URL(r.url()).pathname === '/api/plans' && r.ok());
     await page.goto(`/pilotage/plans-sensibilisation?perimetre=${PERIMETRE_COMMUN}`);
     await lecture;
-    await expect(page.getByRole('button', { name: 'Ajouter', exact: true })).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Planifier une action de sensibilisation', exact: true }),
+    ).toBeVisible();
     await expect(ligne).toHaveCount(0);
   } finally {
     const plans = (await (await rq.get('/api/plans')).json()) as { plans: { id: string; title: string }[] };

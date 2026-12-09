@@ -34,24 +34,25 @@ test('Incidents et cellule de crise : qualification guidée, fiche, cellule, mai
     await ecrireEtat(ctx.request, csrf, s);
 
     // Nouvel incident (critique du 06/12/2026, F1) : fenêtre de création, rien n'est écrit avant « Enregistrer l'incident » ;
+    // le bouton s'appelle « Ajouter un incident », la fenêtre garde son titre (décision du RSSI du 09/12/2026).
     // Échap ferme sans rien écrire. Après l'enregistrement, la fiche s'ouvre dans le registre (onglet « Fiche »).
     let creations = 0;
     page.on('request', (r) => {
       if (r.method() === 'POST' && new URL(r.url()).pathname === '/api/incidents') creations++;
     });
     await page.goto('/pilotage/incidents-registre');
-    await page.getByRole('button', { name: 'Nouvel incident' }).click();
+    await page.getByRole('button', { name: 'Ajouter un incident' }).click();
     const creation = page.getByRole('dialog', { name: 'Nouvel incident' });
     await expect(creation.getByRole('textbox', { name: 'Détecté le' })).toHaveValue(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/);
     await creation.getByRole('textbox', { name: 'Intitulé' }).fill('Brouillon abandonné fictif');
     await page.keyboard.press('Escape');
     await expect(creation).toHaveCount(0);
-    await page.getByRole('button', { name: 'Nouvel incident' }).click();
+    await page.getByRole('button', { name: 'Ajouter un incident' }).click();
     await expect(creation.getByRole('textbox', { name: 'Intitulé' })).toHaveValue('');
     await creation.getByRole('button', { name: 'Annuler' }).click();
     await expect(creation).toHaveCount(0);
     expect(creations).toBe(0);
-    await page.getByRole('button', { name: 'Nouvel incident' }).click();
+    await page.getByRole('button', { name: 'Ajouter un incident' }).click();
     await creation.getByRole('textbox', { name: 'Intitulé' }).fill('Courriel suspect fictif');
     await creation.getByRole('button', { name: 'Enregistrer l’incident' }).click();
     await expect(page.getByRole('tab', { name: 'Fiche', exact: true })).toHaveAttribute('aria-selected', 'true');

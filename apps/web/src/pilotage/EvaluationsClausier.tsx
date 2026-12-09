@@ -1,4 +1,5 @@
 import { BarreFiltres } from '../components/BarreFiltres';
+import { BoiteOutils } from '../components/BarreOutils';
 /* Évaluations de sécurité des fournisseurs par le clausier (reprise de la page « Évaluations sécurité » de l'outil de
    suivi). Évaluation facultative, en plus des évaluations natives de l'organisation : grille du Clausier Conformité
    Numérique 2026 du Club RSSI Santé (licence CC BY-NC-SA 4.0, usage non commercial). La note A à E est indicative
@@ -60,29 +61,16 @@ export function EvaluationsClausier() {
         <DetailEvaluation key={courante.id} d={d} e={courante} modifiable={modifiable} onRetour={() => setSel(null)} />
       ) : (
         <>
-          <Group justify="space-between" align="flex-end">
-            <div>
-              <Text className="texte-titre">Évaluations sécurité des fournisseurs — par le clausier</Text>
-              <Text size="sm" c="dimmed">
-                Évaluation facultative, en plus des évaluations natives de l’organisation : grille issue du{' '}
-                {d?.clausier.source ?? 'Clausier Conformité Numérique 2026 du Club RSSI Santé'}. Les chapitres propres à
-                un cas (RGPD, wi-fi, mobiles, dispositifs médicaux, hébergement, administration, développement, IA)
-                s’ajoutent selon les cas cochés. La note A à E est indicative (part des points conformes) et ne
-                correspond pas à la notation officielle du Club RSSI Santé.
-              </Text>
-            </div>
-            {modifiable && (
-              <Button
-                disabled={!d?.fournisseurs.length}
-                onClick={async () => {
-                  const e = await agir<Resume>('POST', '/api/evaluations-clausier', {});
-                  if (e) setSel(e.id);
-                }}
-              >
-                Nouvelle évaluation
-              </Button>
-            )}
-          </Group>
+          <div>
+            <Text className="texte-titre">Évaluations sécurité des fournisseurs — par le clausier</Text>
+            <Text size="sm" c="dimmed">
+              Évaluation facultative, en plus des évaluations natives de l’organisation : grille issue du{' '}
+              {d?.clausier.source ?? 'Clausier Conformité Numérique 2026 du Club RSSI Santé'}. Les chapitres propres à
+              un cas (RGPD, wi-fi, mobiles, dispositifs médicaux, hébergement, administration, développement, IA)
+              s’ajoutent selon les cas cochés. La note A à E est indicative (part des points conformes) et ne correspond
+              pas à la notation officielle du Club RSSI Santé.
+            </Text>
+          </div>
           <Alert color="gray" title="Licence du clausier">
             Contenu sous licence Creative Commons Attribution - Pas d’Utilisation Commerciale - Partage dans les Mêmes
             Conditions 4.0 (CC BY-NC-SA 4.0) : usage non commercial, mention de la source, adaptations partagées dans
@@ -96,6 +84,23 @@ export function EvaluationsClausier() {
             </Anchor>
             .
           </Alert>
+          {/* Ajout au bout de la barre de la liste (décision du RSSI du 08/12/2026, « Au bout de la barre »). */}
+          {d && modifiable && (
+            <BoiteOutils
+              label="Outils des évaluations par le clausier"
+              ajout={
+                <Button
+                  disabled={!d.fournisseurs.length}
+                  onClick={async () => {
+                    const e = await agir<Resume>('POST', '/api/evaluations-clausier', {});
+                    if (e) setSel(e.id);
+                  }}
+                >
+                  Ajouter une évaluation
+                </Button>
+              }
+            />
+          )}
           {d && (
             <DataTable label="Évaluations par le clausier">
               <Table>

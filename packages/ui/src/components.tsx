@@ -4,9 +4,19 @@ import { Alert, Badge, Button, Card, Group, Modal, Stack, Text, Title } from '@m
 import { useState, type ReactNode } from 'react';
 import { ListeDefilante } from './liste-defilante.tsx';
 
-/** Page : pleine largeur (par défaut) ou largeur de formulaire. */
-export function Page({ children, variant = 'pleine' }: { children: ReactNode; variant?: 'pleine' | 'formulaire' }) {
-  return <div className={variant === 'formulaire' ? 'page page--formulaire' : 'page'}>{children}</div>;
+/** Page : pleine largeur (par défaut) ou largeur de formulaire. `className` ajoute une classe à la page elle-même (la
+    cartographie y porte sa boîte plein écran, l'en-tête restant enfant direct de la page). */
+export function Page({
+  children,
+  variant = 'pleine',
+  className,
+}: {
+  children: ReactNode;
+  variant?: 'pleine' | 'formulaire';
+  className?: string;
+}) {
+  const classes = ['page', variant === 'formulaire' ? 'page--formulaire' : '', className ?? ''].filter(Boolean);
+  return <div className={classes.join(' ')}>{children}</div>;
 }
 
 /** En-tête de page : titre, description, actions et éléments annexes (présence…). */

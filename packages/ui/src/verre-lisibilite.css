@@ -95,6 +95,7 @@ html[data-style='verre'][data-mantine-color-scheme]
   :is(
     .pc-tuile .pc-etiquette,
     .pc-tuile .pc-etiquette small,
+    .pc-tuile .pc-tuile__detail,
     .pc-journal li,
     .pc-journal li span,
     .pc-journal .horodatage,

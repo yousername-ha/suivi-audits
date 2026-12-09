@@ -127,6 +127,11 @@
   margin: 0 0 var(--mantine-spacing-xs);
   font-size: var(--mantine-font-size-md);
 }
+/* Titre du document : un h2 depuis le 08/12/2026 (un seul h1 par page, celui de l'en-tête), au dessin de l'ancien h1. */
+.rapport-doc .rp-entete > h2 {
+  margin: 0;
+  font-size: var(--mantine-h2-font-size);
+}
 .rp-entete {
   display: grid;
   gap: var(--mantine-spacing-xs);
@@ -213,6 +218,7 @@
   .shell:has(.rapport-doc) > :not(.shell-body),
   .shell:has(.rapport-doc) .shell-nav,
   .shell:has(.rapport-doc) .shell-main > :not(.page),
+  .shell:has(.rapport-doc) .shell-main > .page > :not(.rapport-doc),
   .rapport-ecran,
   body:has(.rapport-doc) .alerte-critique,
   body:has(.rapport-doc) .mantine-Notifications-root {
@@ -222,6 +228,15 @@
   html:has(.rapport-doc),
   body:has(.rapport-doc) {
     page: rapport;
+  }
+  /* En-tête de l'écran enfant direct de la page (08/12/2026) : ni surtitre de famille ni colonne du style « Verre » à
+     l'impression, le document seul. */
+  .shell:has(.rapport-doc) .shell-main::before {
+    content: none !important;
+  }
+  .shell:has(.rapport-doc) .shell-main,
+  .shell:has(.rapport-doc) .shell-main > .page {
+    display: block !important;
   }
   .shell:has(.rapport-doc),
   .shell:has(.rapport-doc) .shell-body,

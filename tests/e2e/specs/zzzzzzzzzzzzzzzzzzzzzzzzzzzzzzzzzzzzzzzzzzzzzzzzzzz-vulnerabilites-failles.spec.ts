@@ -136,7 +136,7 @@ test('Vulnérabilités : failles détectées par faille et par machine, écran d
     await expect(page.getByText('Aucun mot : le masque est strict.')).toBeVisible();
     await page.getByRole('textbox', { name: 'Mot', exact: true }).fill('dpi');
     await expect(page.getByText(/aucun effet aujourd’hui/)).toBeVisible();
-    await page.getByRole('button', { name: 'Ajouter', exact: true }).click();
+    await page.getByRole('button', { name: 'Ajouter le mot', exact: true }).click();
     await expect(page.getByText('dpi', { exact: true })).toBeVisible();
     // L'animation d'arrivée de l'en-tête fausse le contraste mesuré : même attente que zzzzz-accessibilite.
     await page.waitForTimeout(400);

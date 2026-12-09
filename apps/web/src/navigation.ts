@@ -328,3 +328,39 @@ export function localiser(chemin: string) {
     }
   return undefined;
 }
+
+/** Famille nommée en surtitre d'une page : une famille du menu, ou l'un des deux groupes de pages hors familles. */
+export interface FamilleEntete {
+  id: FamilleId | 'espace' | 'compte';
+  label: string;
+}
+/** Groupes des pages hors familles du menu : les mêmes libellés que la recherche du menu (Layout.tsx). */
+export const ESPACE_DE_TRAVAIL: FamilleEntete = { id: 'espace', label: 'Espace de travail' };
+export const COMPTE_ET_ADMINISTRATION: FamilleEntete = { id: 'compte', label: 'Compte et administration' };
+const RESILIENCE: FamilleEntete = { id: 'resilience', label: FAMILLES.find((f) => f.id === 'resilience')!.label };
+
+/** Surtitre des pages hors menu (décision du RSSI du 08/12/2026, « Surtitre partout ») : adresse (exacte, ou suivie de
+    sous-adresses) et famille nommée au-dessus du titre. Table d'en-tête seulement : elle n'ajoute aucune entrée au menu,
+    ne déplie ni ne met en surbrillance aucune famille et n'ouvre aucun accès. */
+export const FAMILLES_HORS_MENU: readonly (readonly [adresse: string, famille: FamilleEntete])[] = [
+  ['/', ESPACE_DE_TRAVAIL],
+  ['/assistant', ESPACE_DE_TRAVAIL],
+  ['/retex', RESILIENCE],
+  ['/account', COMPTE_ET_ADMINISTRATION],
+  ['/admin', COMPTE_ET_ADMINISTRATION],
+  ['/parametres', COMPTE_ET_ADMINISTRATION],
+  ['/plateforme', COMPTE_ET_ADMINISTRATION],
+  ['/systeme', COMPTE_ET_ADMINISTRATION],
+  ['/aide', COMPTE_ET_ADMINISTRATION],
+  ['/installation/flux-externes', COMPTE_ET_ADMINISTRATION],
+  ['/pilotage/rappels', COMPTE_ET_ADMINISTRATION],
+  ['/pilotage/configuration', COMPTE_ET_ADMINISTRATION],
+];
+
+/** Famille affichée en surtitre de la page : celle du menu, sinon celle de la table des pages hors menu (indéfinie pour
+    une adresse inconnue). */
+export function familleEntete(chemin: string): FamilleEntete | undefined {
+  const lieu = localiser(chemin);
+  if (lieu) return { id: lieu.famille.id, label: lieu.famille.label };
+  return FAMILLES_HORS_MENU.find(([a]) => chemin === a || (a !== '/' && chemin.startsWith(a + '/')))?.[1];
+}

@@ -110,17 +110,12 @@ export function RegistreIncidents({ smsi }: { smsi?: string }) {
   return (
     <Stack>
       <ErrorAlert error={erreur} />
-      <Group justify="space-between" align="flex-end">
-        <div>
-          <TitreAide titre={<Text className="texte-titre">Registre des incidents</Text>}>
-            Incidents, événements et demandes. Ouvrez la fiche d’un incident pour le qualifier (qualification guidée),
-            suivre ses obligations et conduire son retour d’expérience (chronologie et RETEX). La priorité suit la
-            matrice ITIL impact × urgence. Les chiffres alimentent la revue de direction (entrée d 2), le tableau de
-            bord et le rapport de pilotage du périmètre.
-          </TitreAide>
-        </div>
-        {modifiable && <Button onClick={() => setCreation(true)}>Nouvel incident</Button>}
-      </Group>
+      <TitreAide titre={<Text className="texte-titre">Registre des incidents</Text>}>
+        Incidents, événements et demandes. Ouvrez la fiche d’un incident pour le qualifier (qualification guidée),
+        suivre ses obligations et conduire son retour d’expérience (chronologie et RETEX). La priorité suit la matrice
+        ITIL impact × urgence. Les chiffres alimentent la revue de direction (entrée d 2), le tableau de bord et le
+        rapport de pilotage du périmètre.
+      </TitreAide>
       {modifiable && (
         <FenetreCreationIncident
           ouverte={creation}
@@ -144,8 +139,10 @@ export function RegistreIncidents({ smsi }: { smsi?: string }) {
           ]}
         />
       )}
+      {/* Ajout au bout de la barre, après la recherche (décision du RSSI du 08/12/2026, « Au bout de la barre »). */}
       <BarreFiltres
         label="Incidents"
+        ajout={modifiable && <Button onClick={() => setCreation(true)}>Ajouter un incident</Button>}
         total={d?.incidents.length ?? 0}
         affiches={liste.length}
         puces={[

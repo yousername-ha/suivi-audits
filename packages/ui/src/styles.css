@@ -1201,8 +1201,15 @@ h3,
   letter-spacing: -0.05em;
   margin-bottom: 0.35rem;
 }
-.chiffre-cle > .mantine-Text-root:last-child {
+.chiffre-cle > .chiffre-cle__libelle {
   font-size: 0.73rem;
+}
+/* Synthèse du Pilotage : libellé puis chiffre (décision du RSSI du 08/12/2026) ; l'écart passe sous le libellé. */
+.chiffre-cle[data-ordre='libelle-chiffre'] > .chiffre-cle__libelle {
+  margin-bottom: var(--mantine-spacing-2xs);
+}
+.chiffre-cle[data-ordre='libelle-chiffre'] .chiffre-cle__valeur {
+  margin-bottom: 0;
 }
 .chiffre-cle--erreur {
   border-color: var(--mantine-color-red-4);
@@ -2838,7 +2845,7 @@ html[data-style='clair'][data-mantine-color-scheme='light'] {
 }
 .tdb-grille-chiffre {
   display: flex;
-  flex-direction: column-reverse;
+  flex-direction: column;
   justify-content: flex-end;
   gap: var(--mantine-spacing-2xs);
   padding-left: var(--mantine-spacing-sm);
@@ -3194,23 +3201,22 @@ html[data-style='clair'][data-mantine-color-scheme='light'] {
 .contexte-bref__tuile:hover {
   border-color: var(--suivi-famille-organisation);
 }
-.contexte-bref__chiffre {
-  min-width: 2ch;
-  font-size: calc(var(--mantine-font-size-xl) * 1.4);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-}
-.contexte-bref__texte {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-.contexte-bref__libelle {
+/* Tuile chiffrée commune (TuileChiffre) : libellé, chiffre, précision (décision du RSSI du 08/12/2026). */
+.contexte-bref__tuile .ris-tuile__titre {
   font-size: var(--mantine-font-size-sm);
   font-weight: 700;
 }
-.contexte-bref__detail {
+.contexte-bref__tuile .ris-tuile__valeur {
+  margin-block-start: var(--mantine-spacing-2xs);
+}
+.contexte-bref__tuile .ris-tuile__nombre {
+  font-size: calc(var(--mantine-font-size-xl) * 1.4);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: normal;
+}
+.contexte-bref__tuile .ris-tuile__detail {
+  margin-block-start: var(--mantine-spacing-2xs);
   color: var(--mantine-color-dimmed);
   font-size: var(--mantine-font-size-sm);
   font-weight: 500;
@@ -3455,6 +3461,24 @@ html[data-style='clair'][data-mantine-color-scheme='light'] {
 .liste-outils__titre:empty {
   flex: 1 1 0;
 }
+/* Case d'ajout (décision du RSSI du 08/12/2026, « Au bout de la barre ») : dernier élément de la ligne, toujours à droite,
+   y compris quand elle passe à la ligne faute de place ; ses boutons passent à la ligne entre eux, alignés à droite. Les
+   commandes annexes d'une barre (nombre de résultats, filtre à segments, export) ont leur propre case, avant l'ajout. */
+.barre-outils__ajout {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+  margin-inline-start: auto;
+}
+.barre-outils__annexes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+  min-inline-size: 0;
+}
 .liste-recherche {
   display: flex;
   flex: 0 1 var(--suivi-champ-l);
@@ -3657,26 +3681,47 @@ html[data-style='clair'][data-mantine-color-scheme='light'] {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
   gap: var(--mantine-spacing-sm);
 }
-.ris-tuile {
+/* Tuile chiffrée commune (TuileChiffre de la charte, décision du RSSI du 08/12/2026, « Libellé, chiffre, précision ») :
+   libellé, chiffre (« / total »), précision ; illustration à droite ; lien ou bouton de filtre. Présentation sobre de la
+   tuile pleine : celle du registre des risques. Son cadre est à spécificité nulle (:where) : un écran qui a le sien dans
+   les styles autres que « Verre » le garde (fournisseurs, contexte en bref). L'aspect « Verre » est dans verre.css. */
+:where(.ris-tuile) {
   display: flex;
   align-items: center;
   gap: var(--mantine-spacing-sm);
   min-width: 0;
+  margin: 0;
   padding: var(--mantine-spacing-sm) var(--mantine-spacing-md);
   border: var(--suivi-trait-l) solid var(--mantine-color-default-border);
   border-radius: var(--mantine-radius-lg);
   background: var(--mantine-color-body);
 }
+/* Tuile lien ou bouton : le texte de la tuile, sans soulignement ni habillage de bouton ; la tuile occupe sa case. */
+.ris-tuile--action {
+  inline-size: 100%;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+.ris-tuile__case {
+  display: flex;
+  min-width: 0;
+}
 .ris-tuile__corps {
+  display: block;
   flex: 1 1 auto;
   min-width: 0;
 }
 .ris-tuile__titre {
+  display: block;
   margin: 0;
   font-size: var(--mantine-font-size-sm);
   font-weight: 700;
 }
 .ris-tuile__valeur {
+  display: block;
   margin: var(--mantine-spacing-xs) 0 0;
   line-height: 1;
 }
@@ -3724,6 +3769,60 @@ html[data-style='clair'][data-mantine-color-scheme='light'] {
 .ris-tuile[data-ton='seuil'] .ris-tuile__nombre,
 .ris-tuile[data-ton='seuil'] .ris-tuile__icone {
   color: var(--mantine-color-red-text);
+}
+.ris-tuile[data-ton='avance'] .ris-tuile__nombre,
+.ris-tuile[data-ton='avance'] .ris-tuile__icone {
+  color: var(--mantine-color-blue-text);
+}
+.ris-tuile[data-ton='succes'] .ris-tuile__nombre,
+.ris-tuile[data-ton='succes'] .ris-tuile__icone {
+  color: var(--mantine-color-green-text);
+}
+/* Rangée compacte (RangeeChiffres) : plusieurs chiffres dans une carte, libellé au-dessus de chaque valeur. */
+.rangee-chiffres {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: var(--mantine-spacing-sm);
+  margin: 0;
+}
+.rangee-chiffres__chiffre {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-2xs);
+  min-width: 0;
+}
+.rangee-chiffres__libelle {
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+}
+.rangee-chiffres__valeur {
+  margin: 0;
+  font-size: var(--mantine-font-size-xl);
+  font-weight: 700;
+  line-height: 1.1;
+}
+.rangee-chiffres__sur {
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-md);
+  font-weight: 600;
+}
+.rangee-chiffres__detail {
+  margin: 0;
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-sm);
+}
+.rangee-chiffres__chiffre[data-ton='alerte'] .rangee-chiffres__valeur {
+  color: var(--mantine-color-orange-text);
+}
+.rangee-chiffres__chiffre:is([data-ton='danger'], [data-ton='seuil']) .rangee-chiffres__valeur {
+  color: var(--mantine-color-red-text);
+}
+.rangee-chiffres__chiffre[data-ton='avance'] .rangee-chiffres__valeur {
+  color: var(--mantine-color-blue-text);
+}
+.rangee-chiffres__chiffre[data-ton='succes'] .rangee-chiffres__valeur {
+  color: var(--mantine-color-green-text);
 }
 .ris-tuile__repartition {
   display: flex;

@@ -115,7 +115,7 @@ for (const [mode, scheme] of [
       await page.getByRole('button', { name: 'Produire le rapport', exact: true }).click();
       const doc = page.getByRole('article', { name: 'Rapport de pilotage des vulnérabilités' });
       await expect(
-        doc.getByRole('heading', { name: 'Rapport de pilotage des vulnérabilités', level: 1 }),
+        doc.getByRole('heading', { name: 'Rapport de pilotage des vulnérabilités', level: 2 }),
       ).toBeVisible();
       await expect(doc.getByText(/^Document produit par la plateforme le/)).toBeVisible();
       await expect(doc.getByText('Aucune faille présente en P1.')).toBeVisible();

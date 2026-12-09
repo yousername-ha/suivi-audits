@@ -337,7 +337,7 @@ test('droits : groupe, rôle personnalisé, refus puis accord', async ({ browser
 
   // 1. Création d'un groupe portant le rôle Lecteur, avec la lectrice comme membre (interface).
   await a.page.goto('/admin/groups');
-  await a.page.getByRole('button', { name: 'Nouveau groupe' }).click();
+  await a.page.getByRole('button', { name: 'Créer un groupe' }).click();
   const dlg = a.page.getByRole('dialog');
   await dlg.getByRole('textbox', { name: 'Nom', exact: true }).fill('Équipe de lecture');
   await dlg.getByRole('combobox', { name: 'Rôles portés par le groupe' }).click();

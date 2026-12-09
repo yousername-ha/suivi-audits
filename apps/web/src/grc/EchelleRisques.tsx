@@ -134,35 +134,3 @@ export function LegendeEchelle({ methode, compacte }: { methode: RiskMethod; com
     </div>
   );
 }
-
-/** Tuile chiffrée en tête d'écran (verre liquide dans le style « Verre »). */
-export function TuileChiffre({
-  titre,
-  valeur,
-  sur,
-  detail,
-  ton,
-  illustration,
-}: {
-  titre: string;
-  valeur: ReactNode;
-  /** Total auquel la valeur se rapporte (« / 24 »). */
-  sur?: number;
-  detail?: ReactNode;
-  ton?: 'alerte' | 'danger' | 'seuil' | 'avance' | 'succes';
-  illustration?: ReactNode;
-}) {
-  return (
-    <section className="ris-tuile" data-ton={ton}>
-      <div className="ris-tuile__corps">
-        <h2 className="ris-tuile__titre">{titre}</h2>
-        <p className="ris-tuile__valeur chiffres">
-          <span className="ris-tuile__nombre">{valeur}</span>
-          {sur !== undefined && <span className="ris-tuile__sur"> / {sur}</span>}
-        </p>
-        {detail && <p className="ris-tuile__detail">{detail}</p>}
-      </div>
-      {illustration}
-    </section>
-  );
-}

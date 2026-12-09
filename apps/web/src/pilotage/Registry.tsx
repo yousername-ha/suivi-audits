@@ -2,7 +2,7 @@ import { Badge, Box, Button, Card, Group, Menu, Modal, Stack, Table, Text, Title
 import { DataTable, ListeDefilante } from '@suivi/ui';
 import {
   ECART_CLASSIFICATION_LABELS,
-  GRC_LABELS,
+  GRC_LIBELLES_AJOUT,
   GRC_MODULES,
   classificationEcart,
   LIBELLES_NATURE_CONSTAT,
@@ -608,17 +608,7 @@ export function BusinessRegistry({
           setSearch('');
           reinitialiserFiltres();
         }}
-        ajout={
-          writable && (
-            <Button onClick={() => onCreate(kind)}>
-              {kind === 'nonconformity'
-                ? 'Ajouter un constat'
-                : kind === 'journey'
-                  ? 'Démarrer mon parcours'
-                  : 'Ajouter ' + GRC_LABELS[kind].toLowerCase()}
-            </Button>
-          )
-        }
+        ajout={writable && <Button onClick={() => onCreate(kind)}>{GRC_LIBELLES_AJOUT[kind]}</Button>}
       />
       <AlerteLecture lectures={lectures} />
       {!fichesLues && !erreurFiches && (

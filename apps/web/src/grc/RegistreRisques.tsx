@@ -7,7 +7,7 @@
    traitement, revue échue avec son retard, légende de l'échelle de la méthode sous la liste. */
 import { Table, Text } from '@mantine/core';
 import { ETATS_ACCEPTATION, jourParis, type EcartMatrice, type EtatAcceptation, type GrcObject } from '@suivi/shared';
-import { DataTable, StatusChip, type Etat } from '@suivi/ui';
+import { DataTable, StatusChip, TuileChiffre, type Etat } from '@suivi/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
 import { get } from '../api';
@@ -18,7 +18,7 @@ import { useResponsables } from '../components/selecteurs';
 import { ficheCliquable } from '../fiche-cliquable';
 import { useCan } from '../session';
 import { CommandesRisque } from './CommandesRisque';
-import { BarreRepartition, LegendeEchelle, NiveauRisque, TuileChiffre, useMethodePerimetre } from './EchelleRisques';
+import { BarreRepartition, LegendeEchelle, NiveauRisque, useMethodePerimetre } from './EchelleRisques';
 import { joursEcoules, niveauParLibelle, syntheseRegistre, type LigneRegistre } from './gestion-risques';
 import { PlanTraitementRisque } from './PlanTraitementRisque';
 

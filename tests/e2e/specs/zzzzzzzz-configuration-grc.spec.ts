@@ -107,7 +107,7 @@ test('Atelier 2 : étude liée à la matrice du catalogue, pertinence proposée 
 
     // Atelier 2 : les niveaux se choisissent sur les échelles de la matrice ; la pertinence est proposée.
     await page.getByRole('tab', { name: /^2\./ }).click();
-    await page.getByRole('button', { name: 'Ajouter : Couple source de risque / objectif visé' }).click();
+    await page.getByRole('button', { name: 'Ajouter un couple source de risque / objectif visé' }).click();
     d = page.getByRole('dialog');
     await d.getByRole('textbox', { name: 'Intitulé', exact: true }).fill('Couple fictif');
     await choisir(page, 'Ressources', '++');

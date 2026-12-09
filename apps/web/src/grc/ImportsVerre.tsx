@@ -6,6 +6,7 @@
    simulation sont affichés (domaines, exigences, doublon, avertissement) : ni fiches créées, mises à jour ou rejetées,
    ni détail par feuille, que l'API ne fournit pas. */
 import { FileButton, Select, Textarea } from '@mantine/core';
+import { RangeeChiffres } from '@suivi/ui';
 import type { ReactNode } from 'react';
 import { fmtSize } from '../components/common';
 import { errorMessage } from '../api';
@@ -138,16 +139,14 @@ export function ImportsVerre(p: ImportsVerreProps) {
                       {s.definition.identifier && <span className="impv-sec"> · {s.definition.identifier}</span>}
                     </p>
                   )}
-                  <ul className="impv-chiffres" aria-label="Contenu simulé">
-                    <li>
-                      <span className="impv-sec">Domaines</span>
-                      <strong>{s.domains}</strong>
-                    </li>
-                    <li data-ton="ok">
-                      <span className="impv-sec">Exigences</span>
-                      <strong>{s.requirements}</strong>
-                    </li>
-                  </ul>
+                  {/* Contenu simulé : rangée compacte de la charte (libellé au-dessus de chaque chiffre). */}
+                  <RangeeChiffres
+                    className="impv-chiffres"
+                    chiffres={[
+                      { libelle: 'Domaines', valeur: s.domains },
+                      { libelle: 'Exigences', valeur: s.requirements, ton: 'succes' },
+                    ]}
+                  />
                   {s.warning && <p className="impv-avertissement">{s.warning}</p>}
                 </>
               )}

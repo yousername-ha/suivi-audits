@@ -22,6 +22,7 @@ import {
   ECHELLE_VRAISEMBLANCE,
   etapesModeOperatoire,
   GRC_LABELS,
+  GRC_LIBELLES_AJOUT,
   libelleOptionTraitement,
   type GrcKind,
   type GrcObject,
@@ -452,7 +453,7 @@ export function EtudesEbios({
                     <Group>
                       {a.kinds.map((k) => (
                         <Button key={k} size="xs" variant="light" onClick={() => onCreate(k, { studyRef: etudeRef })}>
-                          {`Ajouter : ${GRC_LABELS[k]}`}
+                          {GRC_LIBELLES_AJOUT[k]}
                         </Button>
                       ))}
                       {a.id === 'a2' && (

@@ -72,15 +72,16 @@ describe('en-tête et tuiles', () => {
   it('tuiles : une par statut, ordre du dessin, nombre et libellé, la tuile du filtre actif enfoncée', () => {
     const h = html(<TuilesVeilleVerre s={synthese} statut="a-suivre" onStatut={rien} />);
     expect(h).toContain('aria-label="Synthèse de la veille réglementaire, filtre par statut"');
+    // Décision du RSSI du 09/12/2026 (tuile chiffrée commune, F16) : le libellé précède désormais le nombre.
     expect(
-      [...h.matchAll(/data-statut="([^"]+)" aria-pressed="(true|false)">.*?>(\d+)<.*?>([^<]+)</g)].map((m) =>
+      [...h.matchAll(/data-statut="([^"]+)" aria-pressed="(true|false)">.*?>([^<]+)<.*?>(\d+)</g)].map((m) =>
         m.slice(1),
       ),
     ).toEqual([
-      ['a-qualifier', 'false', '7', 'À qualifier'],
-      ['a-suivre', 'true', '12', 'À suivre'],
-      ['sans-objet', 'false', '31', 'Sans objet'],
-      ['impactant', 'false', '2', 'Impactant'],
+      ['a-qualifier', 'false', 'À qualifier', '7'],
+      ['a-suivre', 'true', 'À suivre', '12'],
+      ['sans-objet', 'false', 'Sans objet', '31'],
+      ['impactant', 'false', 'Impactant', '2'],
     ]);
   });
 

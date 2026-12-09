@@ -1,7 +1,9 @@
 /* Adaptateur des recherches déjà contrôlées : il conserve les champs et leurs callbacks, et les compose dans la barre
    commune de recherche et de filtres (refonte Verre, 27/11/2026) : le champ de recherche en gélule, la commande qui
    lance la recherche à côté, les autres critères dans « Plus de filtres ». Le formulaire reste propriétaire des champs,
-   y compris ceux du panneau. */
+   y compris ceux du panneau. Les commandes annexes (filtre à segments, nombre de résultats, lien, export, repli) restent
+   visibles après la recherche, dans leur propre case ; la case d'ajout, au bout de la ligne, ne reçoit que le bouton
+   d'ajout de la liste (`ajout`, décision du RSSI du 08/12/2026, « Au bout de la barre »). */
 import {
   Anchor,
   Button,
@@ -114,6 +116,7 @@ export function BarreFiltres({
   label,
   children,
   actions,
+  ajout,
   vues,
   vue,
   onVue,
@@ -125,7 +128,10 @@ export function BarreFiltres({
 }: {
   label: string;
   children: ReactNode;
+  /** Commandes annexes de la liste (repli, export…), après la recherche et avant l'ajout. */
   actions?: ReactNode;
+  /** Bouton(s) d'ajout de la liste, au bout de la ligne, à droite. */
+  ajout?: ReactNode;
   vues?: readonly VueBoite[];
   vue?: string;
   onVue?: (v: string) => void;
@@ -212,15 +218,7 @@ export function BarreFiltres({
           ? { actifs: compterFiltres(filtres), contenu: <div className="barre-filtres-champs">{filtres}</div> }
           : undefined
       }
-      ajout={
-        segments.length || annexes.length || actions ? (
-          <>
-            {segments}
-            {annexes}
-            {actions}
-          </>
-        ) : undefined
-      }
+      ajout={ajout || undefined}
     >
       {commandes.map((commande, i) =>
         cloneElement(commande, {
@@ -237,6 +235,13 @@ export function BarreFiltres({
             </>
           ),
         }),
+      )}
+      {(segments.length > 0 || annexes.length > 0 || !!actions) && (
+        <div className="barre-outils__annexes">
+          {segments}
+          {annexes}
+          {actions}
+        </div>
       )}
     </BoiteOutils>
   );

@@ -136,19 +136,24 @@ export function Organisation({ vue }: { vue: VueOrganisation }) {
           </Alert>
         ))}
       {/* Boîte d'outils commune (7.3.0) : le déroulé a sa recherche de créneaux (libellé inchangé) ; les ajouts se placent
-          au bout de la ligne, sur les trois vues. */}
-      {vue === 'deroule' ? (
+          au bout de la ligne, sur les trois vues, dans la même barre (décision du RSSI du 08/12/2026, « Au bout de la
+          barre »). */}
+      {(vue === 'deroule' || ajouts) && (
         <BoiteOutils
-          label="Outils du déroulé"
-          recherche={{ label: 'Rechercher dans le déroulé', value: recherche, onChange: setRecherche }}
+          label={
+            vue === 'deroule'
+              ? 'Outils du déroulé'
+              : vue === 'planning'
+                ? 'Outils du planning'
+                : 'Outils des participants'
+          }
+          recherche={
+            vue === 'deroule'
+              ? { label: 'Rechercher dans le déroulé', value: recherche, onChange: setRecherche }
+              : undefined
+          }
           ajout={ajouts}
         />
-      ) : (
-        ajouts && (
-          <Group justify="flex-end" className="barre-outils__ajout">
-            {ajouts}
-          </Group>
-        )
       )}
       {vue === 'deroule' && (
         <Deroule

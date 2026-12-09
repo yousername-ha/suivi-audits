@@ -149,6 +149,44 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ### Modifié
 
+- **En-tête commun à toutes les pages** (décision du RSSI du 08/12/2026, « Surtitre partout ») : chaque page a le même
+  en-tête, surtitre de famille, titre principal (un seul h1), puis à droite le contexte, l'aide « ? » et l'action de la
+  page. Les pages hors menu reçoivent un surtitre sans changer le menu : « Espace de travail » (accueil, assistant),
+  « Compte et administration » (Mon compte, Administration, Paramètres et configuration GRC, Plateforme, Configuration
+  système, Guide d'utilisation, flux vers l'extérieur, Mes rappels, configuration du pilotage), « Résilience » (Mes
+  contributions RETEX), en teinte secondaire neutre pour les deux premiers, en clair comme en sombre. Le rapport de
+  pilotage des vulnérabilités et la cartographie posent leur en-tête directement dans la page (surtitre au-dessus, onglets
+  sous le titre ; plein écran de la carte et impression du rapport inchangés) ; le titre du document du rapport devient
+  un h2 au même dessin. Veille réglementaire en style « Verre » : la dernière collecte passe sous le titre, un seul
+  surtitre. Administration, Mon compte, flux vers l'extérieur, Documents (autres styles) et Mes contributions RETEX
+  prennent l'en-tête commun ; l'accueil n'affiche plus le sourcil « Vue d'ensemble » en style « Verre ». Les autres styles
+  gardent leur apparence, hors structure des titres. (session « Projet audit_suivi Coeur »)
+- **Au bout de la barre : boutons d'ajout des listes** (décision du RSSI du 08/12/2026, tous styles) : le bouton d'ajout
+  d'une liste est le dernier élément de la ligne de sa barre d'outils, après la recherche, et reste à droite quand il passe
+  à la ligne ; en style « Verre », la recherche cède d'abord de sa largeur pour le garder sur la ligne. La barre de
+  filtres range à part les commandes annexes (nombre de résultats, filtre à segments, export, repli) ; la case d'ajout ne
+  porte que l'ajout. Déplacés au bout d'une barre : « Ajouter un incident », les ajouts des objectifs et indicateurs, des
+  contacts et scénarios de crise, des évaluations par le clausier, des comptes et groupes (« Créer un compte », « Créer un
+  groupe »), des groupes de machines (« Créer un groupe de machines »), de l'organisation d'audit, du planning annuel
+  des plans et du registre historique. Libellés verbe et objet : table partagée par type de fiche (« Ajouter une analyse
+  SWOT », « Ajouter une fiche d'audit », « Ajouter une fiche d'exercice »…) à la place des libellés générés (« Ajouter
+  audit », « Ajouter : Valeur métier ») ; plans : « Planifier un audit », « Planifier un exercice », « Planifier une
+  formation », « Planifier une action de sensibilisation » au lieu de « Ajouter » ; « Ajouter une évaluation », « Ajouter
+  le mot ». Harmonisation (décision du RSSI du 09/12/2026) : « Ajouter un incident », « Ajouter un processus » (sans le
+  « + ») et « Ajouter une analyse SWOT » remplacent « Nouvel incident », « + Nouveau processus » et « Nouvelle analyse
+  SWOT » ; les fenêtres gardent leur titre (« Nouvel incident », « Nouveau processus »). Une barre sans recherche ni titre,
+  réduite à « Plus de filtres » et à ses ajouts (objectifs et indicateurs, planning annuel des plans, critères des
+  fournisseurs), place ses ajouts après « Plus de filtres ». (session « Projet audit_suivi Coeur »)
+- **Tuile chiffrée commune : libellé, chiffre, précision** (décision du RSSI du 08/12/2026) : la charte fournit
+  `TuileChiffre` (tuile pleine, lien ou bouton de filtre à `aria-pressed`, titre h2 ou h3, teinte d'état facultative :
+  alerte, danger, seuil, avance, succès ; icône à droite) et `RangeeChiffres` (rangée compacte, libellé au-dessus de chaque
+  valeur). Partout, on lit le libellé, puis le chiffre (« / total »), puis la précision, dans l'ordre du balisage et quel
+  que soit le style : Risques, Documents et Liens, tâches récurrentes et plan d'actions, Fournisseurs, Veille
+  réglementaire, contexte en bref, tuiles des Vulnérabilités (la tuile P1/P2 garde ses deux liens), synthèse du Pilotage
+  (l'écran mural garde son ordre, autre lot), cartes de chiffres des incidents, de la crise, des évaluations, des plans
+  annuels, des parties intéressées et des fournisseurs du périmètre, simulation d'un import. Style « Verre » : une seule
+  tuile (verre liquide, chiffre à 28 px), le correctif CSS « libellé puis chiffre » des cartes et les règles propres aux
+  anciennes tuiles sont retirés ; les autres styles gardent leur présentation (session « Projet audit_suivi Coeur »).
 - **Incidents : création, échéances, priorité et suppression** (critique du 06/12/2026, constats F1, F3, F8, F9 et F39,
   décisions du RSSI du 06/12/2026) : « Nouvel incident » ouvre une fenêtre (intitulé obligatoire, « Détecté le » prérempli
   à l'heure de Paris, « Signalé par ») et n'écrit rien avant « Enregistrer l'incident » ; « Annuler », la croix et Échap

@@ -113,7 +113,7 @@ test('Pilotage G/H : contrôle, preuve versionnée, constat et action corrective
     expect(doc.status(), await doc.text()).toBe(201);
     const docRef = 'document:' + (await doc.json()).id + ':1';
     await page.goto('/pilotage/preuves');
-    await page.getByRole('button', { name: 'Ajouter preuve', exact: true }).click();
+    await page.getByRole('button', { name: 'Ajouter une preuve', exact: true }).click();
     const proofDialog = page.getByRole('dialog');
     await proofDialog.getByLabel('Intitulé', { exact: true }).fill('Preuve qualité de recette');
     await choose(page, 'Versions des documents à examiner', docTitle + ' · preuve v1');
@@ -133,7 +133,7 @@ test('Pilotage G/H : contrôle, preuve versionnée, constat et action corrective
     await proofDialog.getByRole('button', { name: 'Fermer l’historique', exact: true }).click();
 
     await page.goto('/pilotage/controles');
-    await page.getByRole('button', { name: 'Ajouter contrôle', exact: true }).click();
+    await page.getByRole('button', { name: 'Ajouter un contrôle', exact: true }).click();
     const dialog = page.getByRole('dialog');
     await dialog.getByLabel('Intitulé', { exact: true }).fill('Contrôle qualité de recette');
     await dialog.getByLabel('Objectif du contrôle', { exact: true }).fill('Vérifier la qualité de la pièce');
@@ -417,7 +417,7 @@ test('Pilotage E : plan de continuité sur téléphone et rapport imprimable san
     await scope(page, 'QA-Pilotage-Continuite-');
     const dialog = page.getByRole('dialog');
     await page.goto('/pilotage/continuite');
-    await page.getByRole('button', { name: 'Ajouter plan de continuité ou de reprise', exact: true }).click();
+    await page.getByRole('button', { name: 'Ajouter un plan de continuité ou de reprise', exact: true }).click();
     await dialog.getByLabel('Intitulé', { exact: true }).fill('PRA activité de recette');
     await choose(page, 'Type de plan', 'PRA — reprise informatique');
     await dialog

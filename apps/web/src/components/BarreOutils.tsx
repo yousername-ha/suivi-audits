@@ -439,8 +439,11 @@ export function BoiteOutils({
   champRecherche?: ReactElement<TextInputProps & { ref?: Ref<HTMLInputElement> }>;
   /** Champs de « Plus de filtres » (dates, texte libre, longues listes). */
   filtres?: { actifs: number; onReinitialiser?: () => void; contenu: ReactNode };
+  /** Bouton(s) d'ajout de la liste, toujours au bout de la ligne, à droite, après la recherche et les outils (décision du
+      RSSI du 08/12/2026, « Au bout de la barre ») ; libellé verbe et objet (« Ajouter une action »). Rien d'autre :
+      compteurs, filtres à segments et commandes annexes passent par `children`. */
   ajout?: ReactNode;
-  /** Outils supplémentaires, placés après la recherche. */
+  /** Outils supplémentaires et commandes annexes, placés après la recherche, avant l'ajout. */
   children?: ReactNode;
   /** Titre et compteur de la liste, à gauche de la recherche. */
   titre?: ReactNode;
@@ -505,8 +508,19 @@ export function BoiteOutils({
     } else viderChamp(champ.current);
   };
   const champVisible = visible && (recherche || champRecherche);
+  const rangeeFiltres = visible && (enPuces.length > 0 || actifsHorsPuces.length > 0 || plus);
+  // Une barre sans vues, titre, recherche ni outils, mais avec ses filtres (« Plus de filtres »), range son ajout après
+  // eux, au bout de la barre, au lieu de lui ouvrir une ligne à lui seul, placée avant les filtres (décision du RSSI du
+  // 09/12/2026, page Objectifs et indicateurs ; même règle « Au bout de la barre » que les autres listes).
+  const ajoutApresFiltres =
+    !!ajout && rangeeFiltres && !vues?.length && !titre && !champVisible && Children.toArray(children).length === 0;
   // Rangée du haut seulement si elle a un contenu (une barre réduite à « Plus de filtres » n'a pas de ligne vide).
-  const ligne = !!vues?.length || !!titre || !!champVisible || Children.toArray(children).length > 0 || !!ajout;
+  const ligne =
+    !!vues?.length ||
+    !!titre ||
+    !!champVisible ||
+    Children.toArray(children).length > 0 ||
+    (!!ajout && !ajoutApresFiltres);
   return (
     <div className="liste-outils" role="toolbar" aria-label={label}>
       {ligne && (
@@ -584,10 +598,10 @@ export function BoiteOutils({
             </div>
           )}
           {children}
-          {ajout && <div className="barre-outils__ajout">{ajout}</div>}
+          {ajout && !ajoutApresFiltres && <div className="barre-outils__ajout">{ajout}</div>}
         </div>
       )}
-      {visible && (enPuces.length > 0 || actifsHorsPuces.length > 0 || plus) && (
+      {rangeeFiltres && (
         <div className="liste-puces" role="group" aria-label="Filtres">
           {enPuces.length > 0 && (
             <Puce
@@ -667,6 +681,7 @@ export function BoiteOutils({
           )}
         </div>
       )}
+      {ajoutApresFiltres && <div className="barre-outils__ajout">{ajout}</div>}
     </div>
   );
 }

@@ -92,7 +92,7 @@
 
 /* Action principale : bleu du menu, texte bleu nuit ; ajout secondaire : contour. */
 .app-main
-  :is(.barre-outils__ajout, .fs-toolbar-end, .pr-toolbar-end, .barre-registre)
+  :is(.barre-outils__ajout, .barre-outils__annexes, .fs-toolbar-end, .pr-toolbar-end, .barre-registre)
   :is(.mantine-Button-root:not([data-variant]), .mantine-Button-root[data-variant='filled'], .fs-ajouter):not(
     :disabled,
     [data-disabled]
@@ -109,7 +109,7 @@
   gap: var(--mantine-spacing-xs);
 }
 /* Verre « maintenance » (choix du RSSI du 20/11/2026) : liseré intérieur et ombre portée des boutons d'ajout. */
-.barre-outils__ajout .mantine-Button-root {
+:is(.barre-outils__ajout, .barre-outils__annexes) .mantine-Button-root {
   box-shadow:
     inset 3px 0 0 color-mix(in srgb, var(--menu-fond-haut) 35%, transparent),
     0 1em 2em -1.2em color-mix(in srgb, var(--menu-fond-haut) 45%, transparent);

@@ -78,7 +78,9 @@ export function DocumentRapport({ r }: { r: RapportVulnerabilitesDto }) {
     <article className="rapport-doc" aria-label="Rapport de pilotage des vulnérabilités">
       <header className="rp-entete">
         <p className="rp-surtitre">{r.etablissement}</p>
-        <h1>Rapport de pilotage des vulnérabilités</h1>
+        {/* Titre du document, en h2 sous le titre de la page (un seul h1 par page, décision du RSSI du 08/12/2026) ; son
+            dessin reste celui du titre du document, à l'écran comme à l'impression (neon-tendances.css, .rp-entete > h2). */}
+        <h2>Rapport de pilotage des vulnérabilités</h2>
         <dl className="rp-identite">
           <div>
             <dt>Période</dt>
@@ -149,11 +151,13 @@ export function RapportPage() {
   const r = rapport.data;
   return (
     <Page>
+      {/* En-tête enfant direct de la page (surtitre de famille, onglets sous le titre, décision du RSSI du 08/12/2026) ; il
+          n'est pas imprimé (neon-tendances.css), pas plus que les commandes de l'écran. */}
+      <EnteteVulnerabilites
+        title="Rapport de pilotage"
+        description="Rapport mensuel (ou d’une période libre) pour la direction et l’audit : niveau d’alerte et son évolution, failles critiques, délais de correction, dépassements, exceptions, tendances, alertes critiques et état des sources. Le navigateur l’enregistre en PDF par « Imprimer » ; ses tableaux s’exportent en CSV. Chaque production est tracée au journal."
+      />
       <div className="rapport-ecran">
-        <EnteteVulnerabilites
-          title="Rapport de pilotage"
-          description="Rapport mensuel (ou d’une période libre) pour la direction et l’audit : niveau d’alerte et son évolution, failles critiques, délais de correction, dépassements, exceptions, tendances, alertes critiques et état des sources. Le navigateur l’enregistre en PDF par « Imprimer » ; ses tableaux s’exportent en CSV. Chaque production est tracée au journal."
-        />
         <Stack>
           <SegmentedControl
             aria-label="Choix de la période"

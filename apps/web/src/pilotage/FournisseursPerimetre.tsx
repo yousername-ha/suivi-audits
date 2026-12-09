@@ -34,21 +34,29 @@ export function FournisseursPerimetre({ smsi }: { smsi: string }) {
       <ErrorAlert error={q.error} />
       {s && (
         <Group>
-          <Card withBorder>
-            <Text size="sm">Rattachés</Text>
-            <Text className="texte-appuye">{s.attached}</Text>
+          <Card withBorder className="carte-chiffre">
+            <Text size="sm" className="carte-chiffre__libelle">
+              Rattachés
+            </Text>
+            <Text className="texte-appuye carte-chiffre__valeur">{s.attached}</Text>
           </Card>
-          <Card withBorder>
-            <Text size="sm">Évalués</Text>
-            <Text className="texte-appuye">{s.evaluated}</Text>
+          <Card withBorder className="carte-chiffre">
+            <Text size="sm" className="carte-chiffre__libelle">
+              Évalués
+            </Text>
+            <Text className="texte-appuye carte-chiffre__valeur">{s.evaluated}</Text>
           </Card>
-          <Card withBorder>
-            <Text size="sm">Non évalués</Text>
-            <Text className="texte-appuye">{s.notEvaluated}</Text>
+          <Card withBorder className="carte-chiffre">
+            <Text size="sm" className="carte-chiffre__libelle">
+              Non évalués
+            </Text>
+            <Text className="texte-appuye carte-chiffre__valeur">{s.notEvaluated}</Text>
           </Card>
-          <Card withBorder>
-            <Text size="sm">À réévaluer</Text>
-            <Text className="texte-appuye">{s.toReview}</Text>
+          <Card withBorder className="carte-chiffre">
+            <Text size="sm" className="carte-chiffre__libelle">
+              À réévaluer
+            </Text>
+            <Text className="texte-appuye carte-chiffre__valeur">{s.toReview}</Text>
           </Card>
         </Group>
       )}

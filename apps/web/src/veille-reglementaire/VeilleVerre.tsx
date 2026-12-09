@@ -17,6 +17,7 @@ import {
   type StatutQualifie,
   type SyntheseVeilleReglementaireDto,
 } from '@suivi/shared';
+import { TuileChiffre } from '@suivi/ui';
 import { fmtDate } from '../components/common';
 import { PictoReglementaire } from './VeilleReglementaire';
 import {
@@ -29,8 +30,8 @@ import {
 
 const jour = (iso: string) => new Date(iso).toLocaleDateString('fr-FR');
 
-/** Tuiles du dessin : à qualifier (ambre), à suivre, sans objet (lavande), impactant (rose). Chacune filtre la liste ;
-    un second appui retire le filtre. */
+/** Tuiles du dessin : à qualifier (ambre), à suivre, sans objet (lavande), impactant (rose). Tuiles chiffrées communes
+    (libellé puis chiffre) ; chacune filtre la liste, un second appui retire le filtre. */
 export const TUILES_VEILLE: readonly { statut: StatutPublication; cle: keyof SyntheseVeilleReglementaireDto }[] = [
   { statut: 'a-qualifier', cle: 'aQualifier' },
   { statut: 'a-suivre', cle: 'aSuivre' },
@@ -50,17 +51,14 @@ export function TuilesVeilleVerre({
   return (
     <div className="vr-verre__tuiles" role="group" aria-label="Synthèse de la veille réglementaire, filtre par statut">
       {TUILES_VEILLE.map(({ statut: st, cle }) => (
-        <button
+        <TuileChiffre
           key={st}
-          type="button"
           className="vr-verre__tuile"
           data-statut={st}
-          aria-pressed={statut === st}
-          onClick={() => onStatut(statut === st ? '' : st)}
-        >
-          <strong className="vr-verre__nombre">{String(s[cle])}</strong>
-          <span className="vr-verre__libelle">{libelleStatut(st)}</span>
-        </button>
+          bouton={{ onClick: () => onStatut(statut === st ? '' : st), presse: statut === st }}
+          titre={libelleStatut(st)}
+          valeur={String(s[cle])}
+        />
       ))}
     </div>
   );

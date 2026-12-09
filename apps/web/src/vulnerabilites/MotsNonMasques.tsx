@@ -188,7 +188,7 @@ function Reglage({ reglage }: { reglage: ReglageMasqueOut }) {
           disabled={!nouveau || erreur !== null}
           onClick={() => void enregistrer([...mots, nouveau], `« ${nouveau} » est ajouté à la liste.`)}
         >
-          Ajouter
+          Ajouter le mot
         </Button>
       </Group>
       <ErrorAlert error={effet.error} />

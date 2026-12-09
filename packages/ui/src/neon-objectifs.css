@@ -311,7 +311,14 @@
   background: var(--objectifs-attention);
 }
 .objectifs-outils-droite {
+  flex: 1 1 auto;
   flex-wrap: wrap;
+}
+/* La barre prend la place laissée par la légende : ses ajouts vont au bout, après « Plus de filtres » (décision du RSSI
+   du 09/12/2026, « Au bout de la barre »). */
+.objectifs-outils-droite > .liste-outils {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 .objectifs-legende-etats {
   flex-wrap: wrap;

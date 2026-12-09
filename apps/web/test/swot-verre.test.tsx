@@ -384,7 +384,8 @@ describe('SWOT par processus : rendu selon le style', () => {
     expect(h).toContain('swot-analysis-strip');
     expect(texte(h)).toContain('Choisir un processus');
     expect(texte(h)).toContain('Analyse affichée');
-    expect(texte(h)).toContain('Nouvelle analyse');
+    // Décision du RSSI du 09/12/2026 : le bouton d'ajout s'appelle « Ajouter une analyse SWOT » dans tous les styles.
+    expect(texte(h)).toContain('Ajouter une analyse SWOT');
     expect(texte(h)).toContain('Analyse SWOT · SW1');
     expect(h).not.toContain('swotc');
     expect(h).toContain('<ul>');
@@ -402,6 +403,11 @@ describe('SWOT par processus : rendu selon le style', () => {
     expect(bloc).toContain("can(GRC_MODULES.swot, 'modifier')");
     expect(bloc).toContain('<Button variant="filled"');
     expect(bloc).toContain("onClick={() => create('swot')}");
+    // Décision du RSSI du 09/12/2026 : libellé harmonisé avec les autres ajouts, dans l'en-tête comme dans la matrice.
+    expect(bloc).toContain('Ajouter une analyse SWOT');
+    const matrice = lire('../src/pilotage/SwotMatrice.tsx');
+    expect(matrice).toContain('Ajouter une analyse SWOT');
+    for (const source of [page, matrice]) expect(source).not.toContain('Nouvelle analyse SWOT');
     // Sans sélecteur ni bouton, l'en-tête reste sans groupe d'actions (autres pages inchangées).
     expect(page).toContain('(selecteurPerimetre || nouvelleAnalyse) && (');
   });

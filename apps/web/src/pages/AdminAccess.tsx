@@ -41,6 +41,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { api, ApiError, download, errorMessage, get } from '../api';
 import { ConfirmButton, ErrorAlert, fmtDate, SecretModal } from '../components/common';
+import { BoiteOutils } from '../components/BarreOutils';
 import { useColonnes, type Colonne } from '../components/Colonnes';
 import { ContactCriseCompteEditeur } from '../components/ContactCriseCompte';
 import { FacteursCompte } from '../components/FacteursCompte';
@@ -116,11 +117,13 @@ export function UsersPanel() {
 
   return (
     <Stack>
-      <Group justify="space-between">
-        <Group>
-          {admin && <Button onClick={() => setForm({ user: null })}>Nouveau compte</Button>}
-          {selecteur}
-        </Group>
+      {/* Commandes annexes (colonnes, revue des accès) après le titre ; création du compte au bout de la barre (décision
+          du RSSI du 08/12/2026, « Au bout de la barre »). */}
+      <BoiteOutils
+        label="Outils des comptes"
+        ajout={admin && <Button onClick={() => setForm({ user: null })}>Créer un compte</Button>}
+      >
+        {selecteur}
         {can('administration', 'exporter') && (
           <Group gap="xs">
             <Text size="sm" c="dimmed">
@@ -134,7 +137,7 @@ export function UsersPanel() {
             </Button>
           </Group>
         )}
-      </Group>
+      </BoiteOutils>
       <ErrorAlert error={q.error} />
       <DataTable label="Comptes">
         {/* Classe sans effet hors du style « Verre » (verre.css : nom du compte sur une ligne). */}
@@ -713,10 +716,12 @@ export function GroupsPanel() {
   const admin = can('administration', 'administrer');
   return (
     <Stack>
+      {/* Création au bout de la barre de la liste (décision du RSSI du 08/12/2026, « Au bout de la barre »). */}
       {admin && (
-        <Group>
-          <Button onClick={() => setEdit({ group: null })}>Nouveau groupe</Button>
-        </Group>
+        <BoiteOutils
+          label="Outils des groupes"
+          ajout={<Button onClick={() => setEdit({ group: null })}>Créer un groupe</Button>}
+        />
       )}
       <ErrorAlert error={q.error} />
       <Card withBorder p={0}>

@@ -161,8 +161,9 @@ export function PlansSmsi({
           )}
         </div>
         {(vue === 'calendrier' || vue === 'planning') && choixAnnee}
+        {/* Libellé verbe et objet selon le plan : « Planifier un audit »… (décision du RSSI du 08/12/2026). */}
         {vue !== 'calendrier' && vue !== 'planning' && modifier && (
-          <Button onClick={() => void ajouter(vue)}>Ajouter</Button>
+          <Button onClick={() => void ajouter(vue)}>{PLANS[vue].ajout}</Button>
         )}
       </Group>
       {donnees && vue === 'calendrier' && <Calendrier d={donnees} annee={annee} onOuvrir={setFiche} />}
@@ -220,12 +221,12 @@ function Calendrier({ d, annee, onOuvrir }: { d: Donnees; annee: number; onOuvri
             'à venir',
           ],
         ].map(([n, l]) => (
-          <Card key={String(l)} withBorder padding="xs">
-            <Text className="texte-appuye" size="lg">
-              {n}
-            </Text>
-            <Text size="xs" c="dimmed">
+          <Card key={String(l)} withBorder padding="xs" className="carte-chiffre">
+            <Text size="xs" c="dimmed" className="carte-chiffre__libelle">
               {l}
+            </Text>
+            <Text className="texte-appuye carte-chiffre__valeur" size="lg">
+              {n}
             </Text>
           </Card>
         ))}
@@ -360,28 +361,28 @@ function Liste({
   return (
     <Stack>
       <Group>
-        <Card withBorder padding="xs">
-          <Text className="texte-appuye" size="lg">
-            {s.realises}/{s.total}
-          </Text>
-          <Text size="xs" c="dimmed">
+        <Card withBorder padding="xs" className="carte-chiffre">
+          <Text size="xs" c="dimmed" className="carte-chiffre__libelle">
             réalisé(s) en {annee}
           </Text>
-        </Card>
-        <Card withBorder padding="xs">
-          <Text className="texte-appuye" size="lg">
-            {s.enRetard}
+          <Text className="texte-appuye carte-chiffre__valeur" size="lg">
+            {s.realises}/{s.total}
           </Text>
-          <Text size="xs" c="dimmed">
+        </Card>
+        <Card withBorder padding="xs" className="carte-chiffre">
+          <Text size="xs" c="dimmed" className="carte-chiffre__libelle">
             en retard
           </Text>
-        </Card>
-        <Card withBorder padding="xs">
-          <Text className="texte-appuye" size="lg">
-            {liste.length}
+          <Text className="texte-appuye carte-chiffre__valeur" size="lg">
+            {s.enRetard}
           </Text>
-          <Text size="xs" c="dimmed">
+        </Card>
+        <Card withBorder padding="xs" className="carte-chiffre">
+          <Text size="xs" c="dimmed" className="carte-chiffre__libelle">
             au total
+          </Text>
+          <Text className="texte-appuye carte-chiffre__valeur" size="lg">
+            {liste.length}
           </Text>
         </Card>
       </Group>
@@ -526,8 +527,19 @@ function Planning({
   };
   return (
     <Stack>
-      <Group justify="space-between">
-        <BarreFiltres label="Affichage et filtres">
+      <Group justify="space-between" className="plan-planning-outils">
+        {/* Un ajout par plan affiché, au bout de la barre (décision du RSSI du 08/12/2026, « Au bout de la barre »). */}
+        <BarreFiltres
+          label="Affichage et filtres"
+          ajout={
+            modifiable &&
+            TYPES_ACTION_PLAN.filter((t) => filtre === 'all' || filtre === t).map((t) => (
+              <Button key={t} variant="default" onClick={() => void onAjouter(t)}>
+                {PLANS[t].ajout}
+              </Button>
+            ))
+          }
+        >
           <Select
             label="Plan affiché"
             allowDeselect={false}
@@ -680,15 +692,6 @@ function Planning({
           })}
         </svg>
       </div>
-      {modifiable && (
-        <Group>
-          {TYPES_ACTION_PLAN.filter((t) => filtre === 'all' || filtre === t).map((t) => (
-            <Button key={t} variant="default" onClick={() => void onAjouter(t)}>
-              Ajouter : {PLANS[t].libelle.toLowerCase()}
-            </Button>
-          ))}
-        </Group>
-      )}
     </Stack>
   );
 }

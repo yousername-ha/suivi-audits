@@ -28,7 +28,14 @@ import { Link, useLocation, useNavigate } from 'react-router';
 import { errorMessage } from '../api';
 import { AssistantGlobal } from '../assistant/AssistantGlobal';
 import { ALIAS_ADMINISTRATION, cartesVisibles } from '../administration-droits';
-import { famillesVisibles, localiser, type FamilleId } from '../navigation';
+import {
+  COMPTE_ET_ADMINISTRATION,
+  ESPACE_DE_TRAVAIL,
+  familleEntete,
+  famillesVisibles,
+  localiser,
+  type FamilleId,
+} from '../navigation';
 import { logout as endSession } from '../logout';
 import { BandeauCrise } from '../incidents/BandeauCrise';
 import { alerteDeFamille, LibelleAlerte, useAlertesMenu } from '../pilotage/alertes-menu';
@@ -179,11 +186,11 @@ export function Layout({ children }: { children: ReactNode }) {
   const idsFamilles = familles.map((f) => f.famille.id);
   // Pages proposées par la recherche du menu : les mêmes destinations que le menu, avec les droits de la personne.
   const pagesMenu: PageMenu[] = [
-    ...accueil.map(([to, label]) => ({ to, label, groupe: 'Espace de travail' })),
+    ...accueil.map(([to, label]) => ({ to, label, groupe: ESPACE_DE_TRAVAIL.label })),
     ...familles.flatMap(({ famille, destinations }) =>
       destinations.map((d) => ({ to: d.to, label: d.label, groupe: famille.label })),
     ),
-    ...[...administration, ...outils].map(([to, label]) => ({ to, label, groupe: 'Compte et administration' })),
+    ...[...administration, ...outils].map(([to, label]) => ({ to, label, groupe: COMPTE_ET_ADMINISTRATION.label })),
   ];
   // Une seule famille dépliée à la fois : ouvrir une famille referme la précédente. La page affichée déplie la sienne.
   const familleDeLaPage = localiser(loc.pathname)?.famille.id;
@@ -384,6 +391,9 @@ export function Layout({ children }: { children: ReactNode }) {
   );
 
   const destination = familleDeLaPage ? localiser(loc.pathname)?.destination.id : undefined;
+  // Surtitre de la page (décision du RSSI du 08/12/2026, « Surtitre partout ») : la famille du menu, ou, hors menu, celle
+  // de la table des pages hors menu (accueil, compte, administration, RETEX…). Le menu, lui, ne suit que `familleDeLaPage`.
+  const surtitre = familleEntete(loc.pathname);
   const moduleMaintenance =
     destination === 'vulnerabilites' || destination === 'veille-reglementaire' ? destination : undefined;
   return (
@@ -502,12 +512,13 @@ export function Layout({ children }: { children: ReactNode }) {
         <aside className="shell-nav">{navigation}</aside>
         {/* Vulnérabilités et veille réglementaire : style de la page de maintenance, limité à ces deux modules
             (neon-vulnerabilites.css). */}
-        {/* Famille du menu de la page (refonte « Verre », lot 2) : surtitre de l'en-tête et habillage par famille. */}
+        {/* Famille de la page (refonte « Verre », lot 2 ; pages hors menu depuis le 08/12/2026) : surtitre de l'en-tête et
+            habillage par famille. */}
         <main
           className="shell-main app-main"
           data-module={moduleMaintenance}
-          data-famille={familleDeLaPage}
-          data-famille-libelle={localiser(loc.pathname)?.famille.label}
+          data-famille={surtitre?.id}
+          data-famille-libelle={surtitre?.label}
         >
           {/* Menu épuré (rail fixe) : destinations de la famille de la page en onglets, sous l'en-tête. */}
           {rail && <SousPages familles={familles} alertes={alertes} />}

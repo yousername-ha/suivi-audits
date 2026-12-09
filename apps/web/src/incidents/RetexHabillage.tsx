@@ -11,7 +11,9 @@ export function EspaceRetex({ children }: { children: ReactNode }) {
   return <div className="retex-espace">{children}</div>;
 }
 
-/** En-tête de page : surtitre lumineux, titre, sous-titre, actions et lien de retour. */
+/** En-tête de l'onglet RETEX d'une fiche d'incident : surtitre lumineux, titre de section (h2, sous le titre de la
+    page), sous-titre, actions et lien de retour. La page « Mes contributions RETEX » prend l'en-tête commun des pages
+    (PageHeader, 08/12/2026). */
 export function EnteteRetex({
   surtitre,
   titre,

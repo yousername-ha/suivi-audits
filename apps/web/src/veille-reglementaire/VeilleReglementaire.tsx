@@ -750,22 +750,25 @@ export function VeilleReglementairePage() {
     const s = synthese.data;
     return (
       <Page>
-        <p className="vr-verre__surtitre">
-          Conformité
-          {/* « jamais » seulement une fois la synthèse lue (finition du 06/12/2026). */}
-          {s &&
-            (s.derniereCollecteLe ? (
-              <>
-                {' '}
-                · dernière collecte le <span className="horodatage">{fmtDate(s.derniereCollecteLe)}</span>
-              </>
-            ) : (
-              ' · dernière collecte : jamais'
-            ))}
-          {!!s?.sourcesEnErreur && ` · ${s.sourcesEnErreur} source${s.sourcesEnErreur > 1 ? 's' : ''} en erreur`}
-        </p>
+        {/* Un seul surtitre, celui de la famille (« Conformité et audits », posé par la coquille) ; la dernière collecte
+            passe sous le titre (décision du RSSI du 08/12/2026, « Surtitre partout »). « jamais » seulement une fois la
+            synthèse lue (finition du 06/12/2026). */}
         <PageHeader
           title="Veille réglementaire"
+          description={
+            s && (
+              <>
+                {s.derniereCollecteLe ? (
+                  <>
+                    Dernière collecte le <span className="horodatage">{fmtDate(s.derniereCollecteLe)}</span>
+                  </>
+                ) : (
+                  'Dernière collecte : jamais'
+                )}
+                {!!s.sourcesEnErreur && ` · ${s.sourcesEnErreur} source${s.sourcesEnErreur > 1 ? 's' : ''} en erreur`}
+              </>
+            )
+          }
           actions={
             <>
               <RailSources source={filtres.source} onSource={(source) => filtrer({ source })} />

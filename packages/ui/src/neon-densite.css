@@ -254,9 +254,14 @@ html:is([data-onglets='barre'], [data-onglets='pastilles'])
   padding: var(--suivi-carte-padding);
   gap: var(--mantine-spacing-2xs) var(--mantine-spacing-sm);
 }
-.app-main :is(.fs-stat, .pr-stat, .pi-stat) > strong {
+.app-main :is(.pr-stat, .pi-stat) > strong,
+.app-main .fs-stat .ris-tuile__nombre {
   font-size: var(--suivi-chiffre);
   font-weight: 600;
+}
+/* Indicateurs des fournisseurs : tuile chiffrée commune, même rythme entre libellé, chiffre et précision. */
+.app-main .fs-stat > .ris-tuile__corps {
+  gap: var(--mantine-spacing-2xs);
 }
 .app-main .fs-stat .fs-icon {
   inline-size: 1.75rem;

@@ -3,7 +3,7 @@ import { BarreFiltres } from '../components/BarreFiltres';
    Chaque onglet n'apparaît qu'avec la permission correspondante (le serveur contrôle chaque appel). */
 import { Alert, Badge, Button, Card, Group, Stack, Table, Tabs, Text, TextInput, Title } from '@mantine/core';
 import type { SystemeOut } from '@suivi/shared';
-import { StatusChip, type Etat } from '@suivi/ui';
+import { PageHeader, StatusChip, type Etat } from '@suivi/ui';
 import { notifications } from '@mantine/notifications';
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -46,10 +46,7 @@ export function AdminPage() {
   usePresence(`admin/${tab}`);
   return (
     <Stack className="page">
-      <Group justify="space-between">
-        <Title order={1}>Administration</Title>
-        <PresenceBar resource="admin" />
-      </Group>
+      <PageHeader title="Administration" actions={<PresenceBar resource="admin" />} />
       <Tabs value={tab} onChange={(v) => nav(`/admin/${v}`)} keepMounted={false}>
         <Tabs.List>
           {tabs.map(([k, l]) => (

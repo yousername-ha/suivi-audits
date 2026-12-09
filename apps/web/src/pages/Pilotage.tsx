@@ -311,8 +311,9 @@ export function PilotagePage() {
       onChange={chooseScope}
     />
   );
-  // SWOT, style « Verre » (décision du RSSI du 28/11/2026) : « Nouvelle analyse » quitte la vue compacte pour l'en-tête de
-  // la page, en bouton principal violet ; mêmes droits que le registre (module des analyses). Autres styles inchangés.
+  // SWOT, style « Verre » (décision du RSSI du 28/11/2026) : le bouton d'ajout d'une analyse quitte la vue compacte pour
+  // l'en-tête de la page, en bouton principal violet ; mêmes droits que le registre (module des analyses). Autres styles
+  // inchangés. Libellé « Ajouter une analyse SWOT » (décision du RSSI du 09/12/2026).
   const nouvelleAnalyse = verre &&
     section === 'swot' &&
     allowed &&
@@ -320,7 +321,7 @@ export function PilotagePage() {
     !!policy.data &&
     can(GRC_MODULES.swot, 'modifier') && (
       <Button variant="filled" leftSection={<Icone nom="plus" />} onClick={() => create('swot')}>
-        Nouvelle analyse
+        Ajouter une analyse SWOT
       </Button>
     );
   /* Une seule alerte de lecture par écran (finition du 06/12/2026, tous styles) : les indicateurs d'amélioration et le plan

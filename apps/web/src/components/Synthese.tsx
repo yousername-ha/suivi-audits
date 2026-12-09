@@ -44,15 +44,34 @@ function Carte({
   );
 }
 
-function Chiffre({ valeur, libelle, etat }: { valeur: number; libelle: string; etat?: 'erreur' | 'attention' }) {
+/** Chiffre d'une carte. Synthèse du Pilotage : libellé puis chiffre (décision du RSSI du 08/12/2026, `libelleEnTete`) ;
+    l'écran mural (/mur, autre lot) garde pour l'instant le chiffre puis le libellé. */
+function Chiffre({
+  valeur,
+  libelle,
+  etat,
+  libelleEnTete = false,
+}: {
+  valeur: number;
+  libelle: string;
+  etat?: 'erreur' | 'attention';
+  libelleEnTete?: boolean;
+}) {
+  const texte = (
+    <Text size="sm" c="dimmed" className="chiffre-cle__libelle">
+      {libelle}
+    </Text>
+  );
   return (
-    <div className={`chiffre-cle${etat ? ` chiffre-cle--${etat}` : ''}`}>
+    <div
+      className={`chiffre-cle${etat ? ` chiffre-cle--${etat}` : ''}`}
+      data-ordre={libelleEnTete ? 'libelle-chiffre' : undefined}
+    >
+      {libelleEnTete && texte}
       <Text className="chiffre-cle__valeur chiffres" c={etat === 'erreur' ? 'red' : etat ? 'orange' : undefined}>
         {valeur}
       </Text>
-      <Text size="sm" c="dimmed">
-        {libelle}
-      </Text>
+      {!libelleEnTete && texte}
     </div>
   );
 }
@@ -273,19 +292,28 @@ function Plans({ s }: { s: Synthese }) {
   );
 }
 
-/** Actions et tâches récurrentes des registres (tous les périmètres lisibles, chaque élément compté une fois). */
-function Actions({ s }: { s: Synthese }) {
+/** Actions et tâches récurrentes des registres (tous les périmètres lisibles, chaque élément compté une fois).
+    `libelleEnTete` : libellé puis chiffre (synthèse du Pilotage) ; l'écran mural garde son ordre (autre lot). */
+function Actions({ s, libelleEnTete = false }: { s: Synthese; libelleEnTete?: boolean }) {
   const a = s.actions,
     r = s.recurrences;
   if (!a && !r) return null;
   return (
     <Carte titre="Actions et tâches récurrentes" className="ecarts-carte">
       <div className="chiffres-grille">
-        {a && <Chiffre valeur={a.ouvertes} libelle="actions ouvertes" />}
-        {a && <Chiffre valeur={a.enRetard} libelle="actions en retard" etat={a.enRetard ? 'erreur' : undefined} />}
-        {r && <Chiffre valeur={r.series} libelle="séries actives" />}
+        {a && <Chiffre libelleEnTete={libelleEnTete} valeur={a.ouvertes} libelle="actions ouvertes" />}
+        {a && (
+          <Chiffre
+            libelleEnTete={libelleEnTete}
+            valeur={a.enRetard}
+            libelle="actions en retard"
+            etat={a.enRetard ? 'erreur' : undefined}
+          />
+        )}
+        {r && <Chiffre libelleEnTete={libelleEnTete} valeur={r.series} libelle="séries actives" />}
         {r && (
           <Chiffre
+            libelleEnTete={libelleEnTete}
             valeur={r.occurrencesEnRetard}
             libelle="occurrences en retard"
             etat={r.occurrencesEnRetard ? 'erreur' : undefined}
@@ -306,7 +334,7 @@ function Actions({ s }: { s: Synthese }) {
 }
 
 /** Risques et continuité d'activité. */
-function Risques({ s }: { s: Synthese }) {
+function Risques({ s, libelleEnTete = false }: { s: Synthese; libelleEnTete?: boolean }) {
   const r = s.risques,
     c = s.continuite,
     inc = s.incidents;
@@ -314,18 +342,27 @@ function Risques({ s }: { s: Synthese }) {
   return (
     <Carte titre="Risques et continuité" className="ecarts-carte">
       <div className="chiffres-grille">
-        {r && <Chiffre valeur={r.total} libelle="risques" />}
+        {r && <Chiffre libelleEnTete={libelleEnTete} valeur={r.total} libelle="risques" />}
         {r && (
           <Chiffre
+            libelleEnTete={libelleEnTete}
             valeur={r.sansDecision}
             libelle="sans appréciation validée"
             etat={r.sansDecision ? 'attention' : undefined}
           />
         )}
-        {r && <Chiffre valeur={r.revueEchue} libelle="revues échues" etat={r.revueEchue ? 'attention' : undefined} />}
-        {c && <Chiffre valeur={c.plans} libelle="plans de continuité et de reprise" />}
+        {r && (
+          <Chiffre
+            libelleEnTete={libelleEnTete}
+            valeur={r.revueEchue}
+            libelle="revues échues"
+            etat={r.revueEchue ? 'attention' : undefined}
+          />
+        )}
+        {c && <Chiffre libelleEnTete={libelleEnTete} valeur={c.plans} libelle="plans de continuité et de reprise" />}
         {inc && (
           <Chiffre
+            libelleEnTete={libelleEnTete}
             valeur={inc.ouverts}
             libelle="incidents ouverts"
             etat={inc.securiteOuverts ? 'attention' : undefined}
@@ -344,8 +381,8 @@ export function CartesPilotage({ s }: { s: Synthese }) {
       <EcartsOuverts s={s} />
       <Conformite s={s} />
       <Plans s={s} />
-      <Actions s={s} />
-      <Risques s={s} />
+      <Actions s={s} libelleEnTete />
+      <Risques s={s} libelleEnTete />
     </div>
   );
 }

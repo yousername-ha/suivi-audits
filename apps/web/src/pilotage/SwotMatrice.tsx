@@ -665,7 +665,7 @@ export function SwotMatrice({
         {writable && (
           <Group justify="flex-end" className="swot-commandes">
             <Button onClick={onCreate} leftSection={<Icone nom="plus" />}>
-              Nouvelle analyse
+              Ajouter une analyse SWOT
             </Button>
           </Group>
         )}

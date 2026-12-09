@@ -281,10 +281,7 @@ function DocumentsPageClassique() {
     );
   return (
     <Stack className="page">
-      <Group justify="space-between">
-        <Title order={1}>Documents et liens</Title>
-        <PresenceBar resource="documents" />
-      </Group>
+      <PageHeader title="Documents et liens" actions={<PresenceBar resource="documents" />} />
       <div className={id && large ? 'maitre-detail maitre-detail--ouvert' : 'maitre-detail'}>
         <Tabs value={tab} onChange={setTab}>
           <Tabs.List>
@@ -681,18 +678,16 @@ function DocumentList({
           ),
         }}
         ajout={
-          <Group gap="xs">
-            {selecteur}
-            {canWrite && trash === '0' && (
-              <FileButton onChange={(f) => f.length && void upload(f, { category, tags })} multiple>
-                {(props) => (
-                  <Button {...props} loading={uploading}>
-                    Déposer des documents
-                  </Button>
-                )}
-              </FileButton>
-            )}
-          </Group>
+          canWrite &&
+          trash === '0' && (
+            <FileButton onChange={(f) => f.length && void upload(f, { category, tags })} multiple>
+              {(props) => (
+                <Button {...props} loading={uploading}>
+                  Déposer des documents
+                </Button>
+              )}
+            </FileButton>
+          )
         }
       >
         {canDelete && (
@@ -706,6 +701,8 @@ function DocumentList({
             aria-label="Afficher"
           />
         )}
+        {/* Choix des colonnes : commande annexe, avant l'ajout qui reste au bout de la barre (08/12/2026). */}
+        {selecteur}
       </BoiteOutils>
       {/* Lecture : indicateur, puis une alerte avec « Réessayer » (finition du 06/12/2026, tous styles). */}
       <AlerteLecture lectures={[lectureDe('Les documents n’ont pas pu être lus.', list)]} />

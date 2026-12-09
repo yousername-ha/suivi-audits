@@ -6,6 +6,7 @@
    élément sans donnée n'est pas dessiné (pas de description, de catégorie ou de taille inventée). */
 import { FileButton, Text } from '@mantine/core';
 import { CLASSIFICATION_LABELS, type DocumentDetailOut, type DocumentOut } from '@suivi/shared';
+import { TuileChiffre } from '@suivi/ui';
 import { type DragEvent, useState } from 'react';
 import { Surligne } from '../components/BarreOutils';
 import { fmtDate, fmtSize } from '../components/common';
@@ -38,7 +39,8 @@ export function PuceClassification({ c }: { c: DocumentOut['classification'] }) 
   );
 }
 
-/** Quatre tuiles : Documents (types, catégories), Rattachés (sur le total), À revoir (plus d'un an), Confidentiels. */
+/** Quatre tuiles chiffrées communes (libellé, chiffre, précision) : Documents (types, catégories), Rattachés (sur le
+    total), À revoir (plus d'un an), Confidentiels. */
 export function TuilesDocumentsVerre({ t }: { t: TuilesDocuments }) {
   const tuiles = [
     { cle: 'documents', titre: 'Documents', nombre: t.total, sur: null, detail: detailTypes(t) },
@@ -61,14 +63,16 @@ export function TuilesDocumentsVerre({ t }: { t: TuilesDocuments }) {
   return (
     <ul className="docv-tuiles" aria-label="Synthèse du registre documentaire">
       {tuiles.map((x) => (
-        <li key={x.cle} className="docv-tuile" data-tuile={x.cle}>
-          <span className="docv-tuile__titre">{x.titre}</span>
-          <span className="docv-tuile__valeur">
-            <strong className="docv-tuile__nombre">{x.nombre}</strong>
-            {x.sur !== null && <span className="docv-tuile__sur">/ {x.sur}</span>}
-          </span>
-          <span className="docv-tuile__detail">{x.detail}</span>
-        </li>
+        <TuileChiffre
+          key={x.cle}
+          element="li"
+          className="docv-tuile"
+          data-tuile={x.cle}
+          titre={x.titre}
+          valeur={x.nombre}
+          sur={x.sur ?? undefined}
+          detail={x.detail}
+        />
       ))}
     </ul>
   );

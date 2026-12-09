@@ -6,6 +6,7 @@
    contexte-bref.ts. */
 import { Card, Title } from '@mantine/core';
 import { jourParis, type GrcObject, type ProcessusCartes, type VuePestel } from '@suivi/shared';
+import { TuileChiffre } from '@suivi/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useId, type ReactNode } from 'react';
 import { Link } from 'react-router';
@@ -31,15 +32,16 @@ export async function toutesLesPages(url: string) {
   return items;
 }
 
+/** Tuile chiffrée commune, lien vers l'onglet : libellé, chiffre, précision (décision du RSSI du 08/12/2026). */
 function Tuile({ to, chiffre, libelle, detail }: { to: string; chiffre: ReactNode; libelle: string; detail: string }) {
   return (
-    <Link className="contexte-bref__tuile" to={to}>
-      <span className="contexte-bref__chiffre">{chiffre}</span>
-      <span className="contexte-bref__texte">
-        <span className="contexte-bref__libelle">{libelle}</span>
-        <span className="contexte-bref__detail">{detail}</span>
-      </span>
-    </Link>
+    <TuileChiffre
+      className="contexte-bref__tuile"
+      lien={{ vers: to, composant: Link }}
+      titre={libelle}
+      valeur={chiffre}
+      detail={detail}
+    />
   );
 }
 

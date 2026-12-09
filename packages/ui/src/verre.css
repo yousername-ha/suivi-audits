@@ -2360,40 +2360,43 @@ html[data-style='verre'] .app-main:is([data-famille='organisation'], [data-famil
   letter-spacing: -0.02em;
 }
 
-/* Compteurs (Plans annuels) : tuiles de même largeur, grand chiffre fin suivi de son libellé. */
-html[data-style='verre']
-  .app-main[data-famille='organisation']
-  .mantine-Group-root:has(> .mantine-Card-root > p.mantine-Text-root:first-child + p.mantine-Text-root:last-child) {
-  flex-wrap: nowrap;
-}
-html[data-style='verre']
-  .app-main[data-famille='organisation']
-  .mantine-Group-root
-  > .mantine-Card-root:has(> p.mantine-Text-root:first-child + p.mantine-Text-root:last-child) {
+/* Cartes de chiffres (Plans annuels, fournisseurs du périmètre, incidents, crise, évaluations, parties intéressées) :
+   cartes de même largeur ; libellé, chiffre, précision les uns sous les autres (décision du RSSI du 08/12/2026). Tailles
+   et graisses : verre-typo.css (F3, F5). */
+html[data-style='verre'] .mantine-Group-root > .carte-chiffre {
   display: flex;
   flex: 1 1 0;
-  flex-direction: row;
-  align-items: baseline;
-  gap: 0.6rem;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 8rem;
+}
+html[data-style='verre'] .mantine-Group-root > .mantine-Card-root.carte-chiffre {
   padding: 0.9rem 1.2rem;
 }
-html[data-style='verre']
-  .app-main[data-famille='organisation']
-  .mantine-Card-root
-  > p.mantine-Text-root:first-child:has(+ p.mantine-Text-root:last-child) {
+html[data-style='verre'] .carte-chiffre__valeur {
   color: var(--verre-texte-fort);
-  font-size: 2rem;
-  font-weight: 300;
-  line-height: 1;
 }
-html[data-style='verre']
-  .app-main[data-famille='organisation']
-  .mantine-Card-root
-  > p.mantine-Text-root:first-child
-  + p.mantine-Text-root:last-child {
+/* Rangée compacte (RangeeChiffres) : libellé au-dessus de chaque chiffre, teinte d'état du chiffre. */
+html[data-style='verre'] .rangee-chiffres__valeur {
+  color: var(--verre-texte-fort);
+}
+html[data-style='verre'] .rangee-chiffres__sur {
   color: var(--verre-secondaire);
-  font-size: var(--verre-texte-min);
-  font-weight: 600;
+}
+html[data-style='verre'] .rangee-chiffres__chiffre[data-ton='alerte'] .rangee-chiffres__valeur {
+  color: var(--verre-ambre);
+}
+html[data-style='verre'] .rangee-chiffres__chiffre[data-ton='danger'] .rangee-chiffres__valeur {
+  color: var(--verre-rouge);
+}
+html[data-style='verre'] .rangee-chiffres__chiffre[data-ton='seuil'] .rangee-chiffres__valeur {
+  color: var(--verre-orange);
+}
+html[data-style='verre'] .rangee-chiffres__chiffre[data-ton='avance'] .rangee-chiffres__valeur {
+  color: var(--verre-bleu);
+}
+html[data-style='verre'] .rangee-chiffres__chiffre[data-ton='succes'] .rangee-chiffres__valeur {
+  color: var(--verre-vert);
 }
 
 /* Processus : résumé en tuiles, colonnes en panneaux de verre avec pastille de couleur dans l'en-tête. */
@@ -2451,8 +2454,9 @@ html[data-style='verre'] .app-main[data-famille='pilotage'] .revue-temps {
 }
 
 /* Périmètre et contexte : encadré « Le contexte en bref » en panneau de verre (maquette « Organisation · Contexte de
-   l'organisation », décision du RSSI du 27/11/2026) ; tuiles en lignes de verre à grand chiffre fin, rappel de la
-   clause 4 teinté du vert d'Organisation. La disposition (liste puis encadré) vient de styles.css. */
+   l'organisation », décision du RSSI du 27/11/2026) ; tuiles chiffrées communes (libellé, chiffre, précision : aspect de
+   .ris-tuile), rappel de la clause 4 teinté du vert d'Organisation. La disposition (liste puis encadré) vient de
+   styles.css. */
 html[data-style='verre'] .contexte-bref {
   padding: 1.25rem;
 }
@@ -2460,33 +2464,6 @@ html[data-style='verre'] .contexte-bref .contexte-bref__titre {
   color: var(--verre-texte-fort);
   font-size: 1rem;
   font-weight: 700;
-}
-html[data-style='verre'] .contexte-bref__tuile {
-  padding: 0.9rem 1.1rem;
-  border: 1px solid var(--verre-bord);
-  border-radius: var(--verre-rayon-ligne);
-  background: var(--verre-ligne-fond);
-  color: var(--verre-texte);
-  box-shadow: var(--verre-reflet);
-}
-html[data-style='verre'] .contexte-bref__tuile:hover {
-  border-color: var(--verre-bord-fort);
-  background: var(--verre-ligne-survol);
-}
-html[data-style='verre'] .contexte-bref__chiffre {
-  color: var(--verre-texte-fort);
-  font-size: 2rem;
-  font-weight: 300;
-}
-html[data-style='verre'] .contexte-bref__libelle {
-  color: var(--verre-texte-fort);
-  font-size: var(--verre-texte-min);
-  font-weight: 700;
-}
-html[data-style='verre'] .contexte-bref__detail {
-  color: var(--verre-secondaire);
-  font-size: var(--verre-texte-min);
-  font-weight: 600;
 }
 html[data-style='verre'] .contexte-bref__rappel {
   padding: 0.9rem 1rem;
@@ -2798,22 +2775,22 @@ html[data-style='verre'] .ris-registre__liste {
   padding: 0.875rem 1.125rem;
 }
 
-/* Tuiles du registre : titre, grand chiffre lumineux, ligne secondaire ; pictogramme dans un rond teinté. */
+/* Tuile chiffrée commune (TuileChiffre, décision du RSSI du 08/12/2026) : libellé, chiffre lumineux (« / total »),
+   précision ; pictogramme dans un rond teinté. Mêmes tuiles pour les Risques, les Documents et Liens, les Tâches
+   récurrentes et le plan d'actions, les Fournisseurs, la Veille réglementaire et le contexte en bref. La teinte du chiffre
+   est --tuile-teinte : celle d'un état (data-ton), ou une teinte décorative posée par l'écran (Documents, Veille). */
 html[data-style='verre'] .ris-tuile {
+  --tuile-teinte: var(--verre-texte-fort);
   padding: 0.875rem 1.125rem;
+  color: var(--verre-texte);
 }
 html[data-style='verre'] .ris-tuile__titre {
   color: var(--verre-texte-menu);
   font-size: 0.875rem;
 }
 html[data-style='verre'] .ris-tuile__nombre {
-  color: var(--verre-texte-fort);
-  font-size: 2.625rem;
-  font-weight: 300;
-  letter-spacing: -0.03em;
-}
-html[data-style='verre'] .ris-tuile[data-ton] .ris-tuile__nombre {
-  font-weight: 700;
+  color: var(--tuile-teinte);
+  letter-spacing: -0.02em;
 }
 html[data-style='verre'] .ris-tuile__sur {
   color: var(--verre-secondaire);
@@ -2829,28 +2806,48 @@ html[data-style='verre'] .ris-tuile__icone {
   color: var(--verre-secondaire);
 }
 html[data-style='verre'] .ris-tuile[data-ton='alerte'] {
-  background:
-    linear-gradient(150deg, color-mix(in srgb, var(--verre-ambre) 14%, transparent), transparent 60%),
-    var(--verre-surface);
-}
-html[data-style='verre'] .ris-tuile[data-ton='alerte'] :is(.ris-tuile__nombre, .ris-tuile__sur, .ris-tuile__icone) {
-  color: var(--verre-ambre);
+  --tuile-teinte: var(--verre-ambre);
 }
 html[data-style='verre'] .ris-tuile[data-ton='danger'] {
-  background:
-    linear-gradient(150deg, color-mix(in srgb, var(--verre-rouge) 14%, transparent), transparent 60%),
-    var(--verre-surface);
-}
-html[data-style='verre'] .ris-tuile[data-ton='danger'] :is(.ris-tuile__nombre, .ris-tuile__sur, .ris-tuile__icone) {
-  color: var(--verre-rouge);
+  --tuile-teinte: var(--verre-rouge);
 }
 html[data-style='verre'] .ris-tuile[data-ton='seuil'] {
+  --tuile-teinte: var(--verre-orange);
+}
+html[data-style='verre'] .ris-tuile[data-ton='avance'] {
+  --tuile-teinte: var(--verre-bleu);
+}
+html[data-style='verre'] .ris-tuile[data-ton='succes'] {
+  --tuile-teinte: var(--verre-vert);
+}
+html[data-style='verre'] .ris-tuile[data-ton] {
   background:
-    linear-gradient(150deg, color-mix(in srgb, var(--verre-orange) 14%, transparent), transparent 60%),
+    linear-gradient(150deg, color-mix(in srgb, var(--tuile-teinte) 14%, transparent), transparent 60%),
     var(--verre-surface);
 }
-html[data-style='verre'] .ris-tuile[data-ton='seuil'] :is(.ris-tuile__nombre, .ris-tuile__sur, .ris-tuile__icone) {
-  color: var(--verre-orange);
+html[data-style='verre'] .ris-tuile[data-ton] :is(.ris-tuile__sur, .ris-tuile__icone) {
+  color: var(--tuile-teinte);
+}
+/* Tuile lien ou bouton de filtre : survol teinté, filtre actif cerné de sa teinte. */
+html[data-style='verre'] .ris-tuile--action:hover {
+  border-color: var(--verre-bord-fort);
+  background:
+    linear-gradient(150deg, color-mix(in srgb, var(--tuile-teinte) 10%, transparent), transparent 70%),
+    var(--verre-surface);
+}
+html[data-style='verre'] .ris-tuile--action.ris-tuile--action[aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--tuile-teinte) 75%, transparent);
+  background:
+    linear-gradient(150deg, color-mix(in srgb, var(--tuile-teinte) 20%, transparent), transparent 75%),
+    var(--verre-surface);
+  box-shadow:
+    var(--verre-reflet),
+    0 0 0 1px color-mix(in srgb, var(--tuile-teinte) 45%, transparent),
+    var(--verre-ombre-douce);
+}
+html[data-style='verre'] .ris-tuile--action:focus-visible {
+  outline: 2px solid var(--verre-violet);
+  outline-offset: 2px;
 }
 html[data-style='verre'] .ris-barre__fond {
   fill: var(--verre-creux-fond);
@@ -3193,9 +3190,9 @@ html[data-style='verre'] .ris-carte .matrice-cellule:has(.matrice-choix[aria-pre
      d'une mesure dans un panneau violet.
    Teintes : jetons du verre (redéfinis par le mode clair), mélangées par color-mix.
    ======================================================================== */
-html[data-style='verre'] .fournisseurs-studio[data-presentation='verre'] .fs-stat > strong {
-  font-weight: 500;
-  letter-spacing: -0.02em;
+/* Indicateurs : tuiles chiffrées communes (aspect « Verre » de .ris-tuile) ; ni filet d'accent ni dégradé propres. */
+html[data-style='verre'] .fs-stat::before {
+  display: none;
 }
 
 /* Pastilles aux initiales : six teintes décoratives, texte de la teinte sur un fond de la même teinte. */
@@ -4073,44 +4070,8 @@ html[data-style='verre'] .taches-tuiles {
   padding: 0;
   list-style: none;
 }
-html[data-style='verre'] .taches-tuile {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  min-width: 0;
-  padding: 0.625rem 1.125rem 0.75rem;
-  border: 1px solid var(--verre-bord);
-  border-radius: 1.375rem;
-  background: var(--verre-surface);
-  box-shadow: var(--verre-reflet), var(--verre-ombre-douce);
-  -webkit-backdrop-filter: var(--verre-flou-leger);
-  backdrop-filter: var(--verre-flou-leger);
-}
-html[data-style='verre'] .taches-tuile__titre {
-  color: var(--verre-texte);
-  font-size: 0.875rem;
-  font-weight: 700;
-}
-html[data-style='verre'] .taches-tuile__valeur {
-  color: var(--verre-texte-fort);
-  font-size: 1.875rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.05;
-}
-html[data-style='verre'] .taches-tuile[data-sens='orange'] .taches-tuile__valeur {
-  color: var(--verre-orange);
-}
-html[data-style='verre'] .taches-tuile[data-sens='rouge'] .taches-tuile__valeur {
-  color: var(--verre-rouge);
-}
-html[data-style='verre'] .taches-tuile[data-sens='vert'] .taches-tuile__valeur {
-  color: var(--verre-vert);
-}
-html[data-style='verre'] .taches-tuile__detail {
-  color: var(--verre-secondaire-2);
-  font-size: var(--verre-texte-min);
-  font-weight: 500;
+/* Tuiles : tuiles chiffrées communes (aspect de .ris-tuile) ; la précision passe à la ligne plutôt que de déborder. */
+html[data-style='verre'] .taches-tuile .ris-tuile__detail {
   overflow-wrap: anywhere;
 }
 html[data-style='verre'] .taches-tuiles__partiel {
@@ -4607,64 +4568,21 @@ html[data-style='verre'] .vr-verre__tuiles {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.875rem;
 }
-html[data-style='verre'] .vr-verre__tuile {
-  --vr-teinte: var(--verre-texte-fort);
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  min-width: 0;
-  padding: 0.75rem 1.125rem;
-  border: 1px solid var(--verre-bord);
-  border-radius: 1.5rem;
-  background: var(--verre-surface);
-  box-shadow: var(--verre-reflet), var(--verre-ombre-douce);
-  -webkit-backdrop-filter: var(--verre-flou-leger);
-  backdrop-filter: var(--verre-flou-leger);
-  color: var(--verre-texte);
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-}
+/* Tuiles : tuiles chiffrées communes, boutons de filtre (aspect de .ris-tuile--action) ; teinte du statut (chiffre,
+   survol, filtre actif) et filet des statuts à traiter. */
 html[data-style='verre'] .vr-verre__tuile[data-statut='a-qualifier'] {
-  --vr-teinte: var(--verre-ambre);
+  --tuile-teinte: var(--verre-ambre);
   border-color: color-mix(in srgb, var(--verre-ambre) 45%, transparent);
 }
 html[data-style='verre'] .vr-verre__tuile[data-statut='a-suivre'] {
-  --vr-teinte: var(--verre-sarcelle);
+  --tuile-teinte: var(--verre-sarcelle);
 }
 html[data-style='verre'] .vr-verre__tuile[data-statut='sans-objet'] {
-  --vr-teinte: var(--verre-violet);
+  --tuile-teinte: var(--verre-violet);
 }
 html[data-style='verre'] .vr-verre__tuile[data-statut='impactant'] {
-  --vr-teinte: var(--verre-rouge);
+  --tuile-teinte: var(--verre-rouge);
   border-color: color-mix(in srgb, var(--verre-rouge) 45%, transparent);
-}
-html[data-style='verre'] .vr-verre__tuile:hover {
-  background:
-    linear-gradient(150deg, color-mix(in srgb, var(--vr-teinte) 10%, transparent), transparent 70%),
-    var(--verre-surface);
-}
-html[data-style='verre'] .vr-verre__tuile[aria-pressed='true'] {
-  border-color: color-mix(in srgb, var(--vr-teinte) 75%, transparent);
-  background:
-    linear-gradient(150deg, color-mix(in srgb, var(--vr-teinte) 20%, transparent), transparent 75%),
-    var(--verre-surface);
-  box-shadow:
-    var(--verre-reflet),
-    0 0 0 1px color-mix(in srgb, var(--vr-teinte) 45%, transparent),
-    var(--verre-ombre-douce);
-}
-html[data-style='verre'] .vr-verre__nombre {
-  color: var(--vr-teinte);
-  font-size: 2.375rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-}
-html[data-style='verre'] .vr-verre__libelle {
-  color: var(--verre-texte);
-  font-size: 0.875rem;
-  font-weight: 600;
 }
 
 /* Deux panneaux : liste à gauche, publication choisie à droite. */
@@ -6126,6 +6044,13 @@ html[data-style='verre'] .liste-outils > .liste-outils__ligne {
 html[data-style='verre'] .liste-outils > .liste-puces {
   flex: 0 1 auto;
 }
+/* Ajout au bout de la ligne (décision du RSSI du 08/12/2026, « Au bout de la barre ») : sur une ligne qui porte un ajout,
+   la recherche cède d'abord de sa largeur, jusqu'à la largeur moyenne d'un champ, avant que l'ajout ne passe à la ligne ;
+   elle reprend sa largeur utile dès que la place le permet. L'ajout passé à la ligne reste à droite (styles.css). */
+html[data-style='verre'] .liste-outils__ligne:has(> .barre-outils__ajout) > .liste-recherche {
+  flex: 1 1 var(--suivi-champ-m);
+  max-inline-size: var(--suivi-champ-l);
+}
 
 /* Aide « ? » de page : dans l'en-tête, après le titre et les actions (Explication.tsx, AideDePage), comme dans le module
    Vulnérabilités ; le titre garde la place à gauche. */
@@ -6148,6 +6073,11 @@ html[data-style='verre'] .titre-explique > .a-propos[data-aide] {
 /* Objectifs et indicateurs : l'aide partie dans l'en-tête, les commandes restent à droite. */
 html[data-style='verre'] .objectifs-commandes:not(:has(> .a-propos)) {
   justify-content: flex-end;
+}
+/* Les ajouts sont passés au bout de la barre des indicateurs (08/12/2026) : la rangée, vidée par l'aide partie dans
+   l'en-tête, ne laisse pas d'espace. */
+html[data-style='verre'] .objectifs-commandes:empty {
+  display: none;
 }
 
 /* Fenêtres : rien ne reste visible sous le pied collant (Fermer, Enregistrer). Collé, le pied s'arrête au retrait bas du

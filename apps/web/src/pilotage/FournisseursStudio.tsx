@@ -8,7 +8,7 @@
 import { ActionIcon, Button, Table, Tooltip } from '@mantine/core';
 import { useState, type MouseEvent, type ReactNode } from 'react';
 import { jourParis } from '@suivi/shared';
-import { DataTable, retenirFocusFiche } from '@suivi/ui';
+import { DataTable, retenirFocusFiche, TuileChiffre } from '@suivi/ui';
 import { AideDePage, TitreAide } from '../components/Explication';
 import { BoiteOutils, Surligne, type CriterePuces } from '../components/BarreOutils';
 import { ficheCliquable } from '../fiche-cliquable';
@@ -233,12 +233,18 @@ export function FournisseursStudio(p: FournisseursStudioProps) {
       onChange: (v) => p.onType(v ?? 'all'),
     },
   ];
-  const pourcentage = (s: { oui: number; saas: number; pct: number }) =>
-    !p.disponible || !s.saas ? '—' : p.verre ? `${s.oui} / ${s.saas}` : `${s.pct} %`;
+  // Style « Verre » : « oui / services SaaS » (chiffre et total de la tuile commune) ; ailleurs, le pourcentage.
+  const pourcentage = (s: { oui: number; saas: number; pct: number }): { valeur: string; sur?: string } =>
+    !p.disponible || !s.saas
+      ? { valeur: '—' }
+      : p.verre
+        ? { valeur: String(s.oui), sur: String(s.saas) }
+        : { valeur: `${s.pct} %` };
   const indicateurs = [
     {
       libelle: 'Répertoire',
       valeur: p.disponible ? String(p.tous.length) : '—',
+      sur: undefined,
       detail: 'fournisseurs dans l’organisation',
       icone: 'box',
       ton: 'cyan',
@@ -246,20 +252,21 @@ export function FournisseursStudio(p: FournisseursStudioProps) {
     {
       libelle: 'Services SaaS',
       valeur: p.disponible ? String(p.mfa.saas) : '—',
+      sur: undefined,
       detail: 'services déclarés',
       icone: 'cloud',
       ton: 'bleu',
     },
     {
       libelle: 'SaaS avec MFA',
-      valeur: pourcentage(p.mfa),
+      ...pourcentage(p.mfa),
       detail: p.verre ? `${p.mfa.saas - p.mfa.oui} sans MFA confirmée` : `${p.mfa.oui} / ${p.mfa.saas} services SaaS`,
       icone: 'shield',
       ton: 'vert',
     },
     {
       libelle: 'SaaS avec SSO',
-      valeur: pourcentage(p.sso),
+      ...pourcentage(p.sso),
       detail: p.verre ? `${p.sso.saas - p.sso.oui} sans SSO confirmé` : `${p.sso.oui} / ${p.sso.saas} services SaaS`,
       icone: 'key',
       ton: 'bleu',
@@ -279,12 +286,17 @@ export function FournisseursStudio(p: FournisseursStudioProps) {
       </AideDePage>
       <div className="fs-summary" role="group" aria-label="Indicateurs des services SaaS">
         {indicateurs.map((s) => (
-          <div className="fs-stat" data-tone={s.ton} key={s.libelle}>
-            <small>{s.libelle}</small>
-            <strong>{s.valeur}</strong>
-            <span>{p.disponible ? s.detail : p.chargement ? 'Chargement…' : 'Données indisponibles'}</span>
-            <Icone nom={s.icone} />
-          </div>
+          <TuileChiffre
+            key={s.libelle}
+            element="div"
+            className="fs-stat"
+            data-tone={s.ton}
+            titre={s.libelle}
+            valeur={s.valeur}
+            sur={s.sur}
+            detail={p.disponible ? s.detail : p.chargement ? 'Chargement…' : 'Données indisponibles'}
+            illustration={<Icone nom={s.icone} />}
+          />
         ))}
       </div>
       <div className="fs-workspace">

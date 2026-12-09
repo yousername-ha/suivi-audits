@@ -16,6 +16,7 @@ import {
   Title,
 } from '@mantine/core';
 import { TAILLE_LABELS, TAILLES, type FacteursOut, type Preferences } from '@suivi/shared';
+import { PageHeader } from '@suivi/ui';
 import { notifications } from '@mantine/notifications';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import qrcode from 'qrcode-generator';
@@ -43,10 +44,14 @@ export function AccountPage() {
   usePresence('account');
   return (
     <Stack className="page">
-      <Title order={1}>Mon compte</Title>
-      <Text c="dimmed">
-        {me.user?.displayName} ({me.user?.username})
-      </Text>
+      <PageHeader
+        title="Mon compte"
+        description={
+          <>
+            {me.user?.displayName} ({me.user?.username})
+          </>
+        }
+      />
       <AffichageCard />
       <ContactCriseCompteCarte />
       <NotificationsCard />

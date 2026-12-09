@@ -11,7 +11,7 @@ import {
   type InvitationVue,
   type PropositionRetex,
 } from '@suivi/shared';
-import { ConfirmButton, DataTable } from '@suivi/ui';
+import { ConfirmButton, DataTable, Page, PageHeader } from '@suivi/ui';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { api, get } from '../api';
@@ -25,7 +25,7 @@ import {
   type SaisieRetex,
 } from './FormulaireEvenementRetex';
 import { StatutPropositionChip, TypeRetex } from './Retex';
-import { EnteteRetex, EspaceRetex, EtatRetex, SectionRetex } from './RetexHabillage';
+import { EspaceRetex, EtatRetex, SectionRetex } from './RetexHabillage';
 
 export const CLE_INVITATIONS_RETEX = ['retex-invitations'] as const;
 interface Contribution {
@@ -55,55 +55,58 @@ export function MesContributionsRetexPage() {
   const liste = invitations.data ?? [];
   const actives = liste.filter((x) => x.statut === 'ouverte');
   return (
-    <EspaceRetex>
-      <EnteteRetex
-        surtitre="Retour d’expérience · Contribution"
-        titre="Mes contributions RETEX"
-        sousTitre="Le pilote d’un retour d’expérience vous demande d’ajouter ce que votre pôle a vécu pendant un incident. Vous ne voyez que vos propres éléments ; le pilote les valide avant de les intégrer à la chronologie."
+    // En-tête commun des pages (décision du RSSI du 08/12/2026, « Surtitre partout ») : surtitre de la famille Résilience
+    // posé par la coquille, titre principal (h1) et description ; l'espace RETEX garde son habillage sous l'en-tête.
+    <Page>
+      <PageHeader
+        title="Mes contributions RETEX"
+        description="Le pilote d’un retour d’expérience vous demande d’ajouter ce que votre pôle a vécu pendant un incident. Vous ne voyez que vos propres éléments ; le pilote les valide avant de les intégrer à la chronologie."
       />
-      <ErrorAlert error={invitations.error} />
-      {!liste.length && !invitations.isLoading && (
-        <SectionRetex titre="Aucune demande" aide="Aucune demande de contribution pour le moment." />
-      )}
-      <div className="retex-contribution">
-        {liste.length > 0 && (
-          <nav className="retex-contribution__liste" aria-label="Demandes de contribution">
-            <span className="retex-contribution__legende">Demandes ({liste.length})</span>
-            {[...actives, ...liste.filter((x) => x.statut !== 'ouverte')].map((x) => (
-              <Anchor
-                key={x.incidentId}
-                component={Link}
-                to={`/retex/${encodeURIComponent(x.incidentId)}`}
-                className="retex-demande"
-                data-active={x.incidentId === incident ? 'oui' : 'non'}
-                underline="never"
-              >
-                <span className="retex-demande__id">{x.incidentId}</span>
-                <span className="retex-demande__titre">{x.titre || '(sans titre)'}</span>
-                <span className="retex-demande__etat">
-                  {x.statut === 'cloturee'
-                    ? x.diffusee
-                      ? 'Chronologie disponible'
-                      : 'Collecte close'
-                    : x.termineLe
-                      ? 'Contribution terminée'
-                      : `${x.propositions} élément(s) proposé(s)`}
-                </span>
-              </Anchor>
-            ))}
-          </nav>
+      <EspaceRetex>
+        <ErrorAlert error={invitations.error} />
+        {!liste.length && !invitations.isLoading && (
+          <SectionRetex titre="Aucune demande" aide="Aucune demande de contribution pour le moment." />
         )}
-        <div className="retex-contribution__detail">
-          {incident ? (
-            <Contribution id={incident} />
-          ) : (
-            liste.length > 0 && (
-              <SectionRetex titre="Choisissez une demande" aide="Sélectionnez un RETEX dans la liste." />
-            )
+        <div className="retex-contribution">
+          {liste.length > 0 && (
+            <nav className="retex-contribution__liste" aria-label="Demandes de contribution">
+              <span className="retex-contribution__legende">Demandes ({liste.length})</span>
+              {[...actives, ...liste.filter((x) => x.statut !== 'ouverte')].map((x) => (
+                <Anchor
+                  key={x.incidentId}
+                  component={Link}
+                  to={`/retex/${encodeURIComponent(x.incidentId)}`}
+                  className="retex-demande"
+                  data-active={x.incidentId === incident ? 'oui' : 'non'}
+                  underline="never"
+                >
+                  <span className="retex-demande__id">{x.incidentId}</span>
+                  <span className="retex-demande__titre">{x.titre || '(sans titre)'}</span>
+                  <span className="retex-demande__etat">
+                    {x.statut === 'cloturee'
+                      ? x.diffusee
+                        ? 'Chronologie disponible'
+                        : 'Collecte close'
+                      : x.termineLe
+                        ? 'Contribution terminée'
+                        : `${x.propositions} élément(s) proposé(s)`}
+                  </span>
+                </Anchor>
+              ))}
+            </nav>
           )}
+          <div className="retex-contribution__detail">
+            {incident ? (
+              <Contribution id={incident} />
+            ) : (
+              liste.length > 0 && (
+                <SectionRetex titre="Choisissez une demande" aide="Sélectionnez un RETEX dans la liste." />
+              )
+            )}
+          </div>
         </div>
-      </div>
-    </EspaceRetex>
+      </EspaceRetex>
+    </Page>
   );
 }
 

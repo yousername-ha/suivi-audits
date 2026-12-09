@@ -7,6 +7,7 @@
    rien n'est promis de plus que ce que fait le navigateur. */
 import { CopyButton, Text, VisuallyHidden } from '@mantine/core';
 import type { LinkOut } from '@suivi/shared';
+import { TuileChiffre } from '@suivi/ui';
 import type { ReactNode } from 'react';
 import { Surligne } from '../components/BarreOutils';
 import { jourDocument, refsLigne } from './documents-verre';
@@ -42,7 +43,8 @@ export function IconeLien({ url }: { url: string }) {
   );
 }
 
-/** Quatre tuiles : Liens (genres présents), Rattachés (sur le total), Partages réseau, Sites web. */
+/** Quatre tuiles chiffrées communes (libellé, chiffre, précision) : Liens (genres présents), Rattachés (sur le total),
+    Partages réseau, Sites web. */
 export function TuilesLiensVerre({ t }: { t: TuilesLiens }) {
   const tuiles = [
     { cle: 'liens', titre: 'Liens', nombre: t.total, sur: null, detail: detailGenres(t) },
@@ -59,14 +61,16 @@ export function TuilesLiensVerre({ t }: { t: TuilesLiens }) {
   return (
     <ul className="docv-tuiles" aria-label="Synthèse des liens">
       {tuiles.map((x) => (
-        <li key={x.cle} className="docv-tuile" data-tuile={x.cle}>
-          <span className="docv-tuile__titre">{x.titre}</span>
-          <span className="docv-tuile__valeur">
-            <strong className="docv-tuile__nombre">{x.nombre}</strong>
-            {x.sur !== null && <span className="docv-tuile__sur">/ {x.sur}</span>}
-          </span>
-          <span className="docv-tuile__detail">{x.detail}</span>
-        </li>
+        <TuileChiffre
+          key={x.cle}
+          element="li"
+          className="docv-tuile"
+          data-tuile={x.cle}
+          titre={x.titre}
+          valeur={x.nombre}
+          sur={x.sur ?? undefined}
+          detail={x.detail}
+        />
       ))}
     </ul>
   );

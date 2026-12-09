@@ -16,7 +16,7 @@ test('Plans : action de formation créée, calendrier, planning décalé au clav
     // Plan de formation : ajout, saisie, enregistrement.
     await page.goto('/pilotage/plans-formation');
     await expect(page.getByText('Plan de formation', { exact: true }).first()).toBeVisible();
-    await page.getByRole('button', { name: 'Ajouter', exact: true }).click();
+    await page.getByRole('button', { name: 'Planifier une formation', exact: true }).click();
     const fiche = page.getByRole('dialog');
     await expect(fiche.getByText(/^PL-FOR-\d{3}/).first()).toBeVisible();
     await fiche.getByRole('textbox', { name: 'Intitulé de l’action' }).fill(titre);
@@ -58,7 +58,7 @@ test('Plans : action de formation créée, calendrier, planning décalé au clav
 
     // Exercice : fiche, puis action créée dans le registre des écarts.
     await page.goto('/pilotage/exercices');
-    await page.getByRole('button', { name: 'Ajouter', exact: true }).click();
+    await page.getByRole('button', { name: 'Planifier un exercice', exact: true }).click();
     const exo = page.getByRole('dialog');
     await exo.getByRole('textbox', { name: 'Intitulé de l’action' }).fill(`Exercice fictif ${suffixe}`);
     await exo.getByRole('textbox', { name: 'Retour d’expérience (RETEX)' }).fill('Retour fictif de recette');

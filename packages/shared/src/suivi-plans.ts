@@ -23,6 +23,8 @@ export interface DefinitionPlan {
   genres: readonly string[];
   /** Libellé du champ « type » selon le plan. */
   libelleGenre: string;
+  /** Bouton d'ajout d'une action au plan : verbe et objet (décision du RSSI du 08/12/2026, « Au bout de la barre »). */
+  ajout: string;
 }
 export const PLANS: Record<TypePlan, DefinitionPlan> = {
   formation: {
@@ -32,6 +34,7 @@ export const PLANS: Record<TypePlan, DefinitionPlan> = {
     reference: 'ISO 27001 § 7.2 ; Annexe A 6.3 ; ReCyF 4.5',
     genres: ['Présentiel', 'Distanciel', 'E-learning'],
     libelleGenre: 'Modalité',
+    ajout: 'Planifier une formation',
   },
   sensi: {
     libelle: 'Sensibilisation',
@@ -40,6 +43,7 @@ export const PLANS: Record<TypePlan, DefinitionPlan> = {
     reference: 'ISO 27001 § 7.3 ; Annexe A 6.3 ; ReCyF 4.2',
     genres: ['Module e-learning', 'Campagne d’hameçonnage simulé', 'Communication', 'Atelier'],
     libelleGenre: 'Type de campagne',
+    ajout: 'Planifier une action de sensibilisation',
   },
   audit: {
     libelle: 'Audit interne',
@@ -48,6 +52,7 @@ export const PLANS: Record<TypePlan, DefinitionPlan> = {
     reference: 'ISO 27001 § 9.2 ; HDS EXI 16',
     genres: ['Audit SMSI', 'Audit HDS', 'Audit des traces d’accès', 'Audit technique'],
     libelleGenre: "Type d'audit",
+    ajout: 'Planifier un audit',
   },
   exo: {
     libelle: 'Exercice',
@@ -62,6 +67,7 @@ export const PLANS: Record<TypePlan, DefinitionPlan> = {
       'Exercice de crise grandeur nature',
     ],
     libelleGenre: "Type d'exercice",
+    ajout: 'Planifier un exercice',
   },
 };
 

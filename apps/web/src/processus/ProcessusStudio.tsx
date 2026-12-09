@@ -231,7 +231,7 @@ export function ProcessusStudio({
                   onCreate();
                 }}
               >
-                <span aria-hidden="true">+&nbsp;</span>Nouveau processus
+                Ajouter un processus
               </Button>
             )
           }

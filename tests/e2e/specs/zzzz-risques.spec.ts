@@ -61,12 +61,12 @@ test('Risques : étude EBIOS RM, atelier validé, risque issu du scénario et ac
     await page.getByRole('button', { name: 'Ouvrir l’étude' }).click();
 
     // Atelier 1 : valeur métier, puis événement redouté relié (référence typée) et gradué.
-    await page.getByRole('button', { name: 'Ajouter : Valeur métier' }).click();
+    await page.getByRole('button', { name: 'Ajouter une valeur métier' }).click();
     d = page.getByRole('dialog');
     await d.getByRole('textbox', { name: 'Intitulé', exact: true }).fill('Prise en charge fictive');
     await d.getByRole('button', { name: 'Enregistrer', exact: true }).click();
     await expect(d).toHaveCount(0);
-    await page.getByRole('button', { name: 'Ajouter : Événement redouté' }).click();
+    await page.getByRole('button', { name: 'Ajouter un événement redouté' }).click();
     d = page.getByRole('dialog');
     await d.getByRole('textbox', { name: 'Intitulé', exact: true }).fill('Interruption du service');
     await choisir(page, 'Valeur métier', 'Prise en charge fictive');

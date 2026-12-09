@@ -92,27 +92,38 @@
 .fs-stat[data-tone='bleu'] {
   --tone: var(--fs-blue);
 }
-.fs-stat > small {
+/* Tuile chiffrée commune (TuileChiffre) : libellé, chiffre, précision dans le corps ; icône à droite. */
+.fs-stat > .ris-tuile__corps {
+  display: grid;
+  gap: 0.375rem;
+}
+.fs-stat .ris-tuile__titre {
   font-size: 0.75rem;
   font-weight: 550;
   color: var(--fs-muted);
 }
-.fs-stat > strong {
-  grid-column: 1;
+.fs-stat .ris-tuile__valeur {
+  margin: 0;
+  line-height: 1.2;
+}
+.fs-stat .ris-tuile__nombre {
   font-size: 1.875rem;
   line-height: 1.2;
   font-weight: 650;
+  letter-spacing: normal;
   color: var(--fs-ink);
   font-variant-numeric: tabular-nums;
 }
-.fs-stat > span {
-  grid-column: 1;
+.fs-stat .ris-tuile__detail {
+  display: block;
+  margin: 0;
   font-size: 0.75rem;
+  font-weight: 400;
   color: var(--fs-muted);
 }
 .fs-stat .fs-icon {
   grid-column: 2;
-  grid-row: 1 / 4;
+  grid-row: 1;
   align-self: center;
   width: 2.25rem;
   height: 2.25rem;
@@ -509,7 +520,7 @@
   .fs-stat {
     padding: 0.8125rem;
   }
-  .fs-stat > strong {
+  .fs-stat .ris-tuile__nombre {
     font-size: 1.6875rem;
   }
   .fs-stat .fs-icon {
@@ -527,8 +538,8 @@
   .fs-stat .fs-icon {
     display: none;
   }
-  .fs-stat > small,
-  .fs-stat > span {
+  .fs-stat .ris-tuile__titre,
+  .fs-stat .ris-tuile__detail {
     font-size: 0.6875rem;
   }
 }

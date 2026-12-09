@@ -137,6 +137,11 @@
   flex-direction: column;
   gap: var(--mantine-spacing-sm);
 }
+/* La page porte elle-même la boîte de la carte (en-tête enfant direct de la page, 08/12/2026) : l'espacement de la carte
+   l'emporte sur celui des pages (neon-densite.css, .app-main .page). */
+.app-main .page.carte-page {
+  gap: var(--mantine-spacing-sm);
+}
 .carte-plein-ecran {
   position: fixed;
   inset: 0;
@@ -1298,6 +1303,12 @@
 }
 .plan-barre-na {
   fill: var(--carte-gris-accent);
+}
+/* Barre du planning annuel : elle prend la largeur disponible, ses ajouts vont au bout, après « Plus de filtres » ; la
+   légende passe dessous (décision du RSSI du 09/12/2026, « Au bout de la barre »). */
+.plan-planning-outils > .liste-outils {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 .plan-legende {
   margin: 0;

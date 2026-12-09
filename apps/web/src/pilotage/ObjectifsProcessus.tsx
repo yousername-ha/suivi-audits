@@ -375,19 +375,6 @@ export function ObjectifsProcessus({ smsi, vue = 'processus' }: { smsi: string; 
           Processus, objectifs de sécurité et indicateurs associés. Les indicateurs marqués « calculé » sont alimentés
           par les autres modules ; aucune valeur n’est estimée.
         </Explication>
-        {modifiable && (
-          <Group>
-            <Button variant="default" onClick={() => ajouter('processes')}>
-              Ajouter un processus
-            </Button>
-            <Button variant="default" onClick={() => ajouter('objectives')}>
-              Ajouter un objectif
-            </Button>
-            <Button onClick={() => ajouter('indicators')} disabled={!rObjectifs.length}>
-              Ajouter un indicateur
-            </Button>
-          </Group>
-        )}
       </Group>
       <ErrorAlert error={erreur ?? q.error} />
       {synthese && (
@@ -483,10 +470,31 @@ export function ObjectifsProcessus({ smsi, vue = 'processus' }: { smsi: string; 
                 ))}
               </Group>
               <Group gap="xs" className="objectifs-outils-droite">
+                <Group gap="2xs" role="group" aria-label="Légende des états" className="objectifs-legende-etats">
+                  {(Object.keys(LIBELLES_ETAT) as EtatIndicateur[]).map((k) => (
+                    <EtatObjectifs key={k} etat={k} />
+                  ))}
+                </Group>
                 {/* Boîte d'outils commune (7.3.0) : l'état se choisit aussi dans les filtres avancés ; les vues restent
-                    des onglets (panneaux associés) et les filtres rapides restent visibles. */}
+                    des onglets (panneaux associés) et les filtres rapides restent visibles. Les ajouts sont au bout de
+                    la barre, après la légende (décision du RSSI du 08/12/2026, « Au bout de la barre »). */}
                 <BoiteOutils
                   label="Outils des indicateurs"
+                  ajout={
+                    modifiable && (
+                      <>
+                        <Button variant="default" onClick={() => ajouter('processes')}>
+                          Ajouter un processus
+                        </Button>
+                        <Button variant="default" onClick={() => ajouter('objectives')}>
+                          Ajouter un objectif
+                        </Button>
+                        <Button onClick={() => ajouter('indicators')} disabled={!rObjectifs.length}>
+                          Ajouter un indicateur
+                        </Button>
+                      </>
+                    )
+                  }
                   filtres={{
                     actifs: etat === 'all' ? 0 : 1,
                     onReinitialiser: () => setEtat('all'),
@@ -503,11 +511,6 @@ export function ObjectifsProcessus({ smsi, vue = 'processus' }: { smsi: string; 
                     ),
                   }}
                 />
-                <Group gap="2xs" role="group" aria-label="Légende des états" className="objectifs-legende-etats">
-                  {(Object.keys(LIBELLES_ETAT) as EtatIndicateur[]).map((k) => (
-                    <EtatObjectifs key={k} etat={k} />
-                  ))}
-                </Group>
               </Group>
             </div>
             <Tabs.Panel value="boites">

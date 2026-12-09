@@ -327,7 +327,10 @@ describe('création d’un incident par une fenêtre', () => {
     // Seul « Enregistrer l'incident » appelle l'API.
     expect(creation.match(/enregistrerIncident\(agir/g)?.length).toBe(1);
     const registre = source('Incidents.tsx');
-    expect(registre).toContain('<Button onClick={() => setCreation(true)}>Nouvel incident</Button>');
+    // Décision du RSSI du 09/12/2026 : le bouton dit ce qu'il fait (« Ajouter un incident ») ; la fenêtre garde son titre.
+    expect(registre).toContain('<Button onClick={() => setCreation(true)}>Ajouter un incident</Button>');
+    expect(registre).not.toContain('>Nouvel incident</Button>');
+    expect(creation).toContain('title="Nouvel incident"');
     expect(registre).not.toContain("agir<Incident>('POST', '/api/incidents'");
     expect(registre).toMatch(/\{modifiable && \(\s*<FenetreCreationIncident/);
   });
@@ -358,7 +361,9 @@ describe('suppression rangée dans « Autres actions »', () => {
 describe('aide', () => {
   it('décrit la fenêtre de création et le bandeau des échéances', () => {
     const t = HELP_ARTICLES.find((a) => a.id === 'declarations-incidents')!.steps.join(' ');
+    // Décision du RSSI du 09/12/2026 : l'aide nomme le bouton « Ajouter un incident » et la fenêtre « Nouvel incident ».
     for (const mot of [
+      'Ajouter un incident',
       'Nouvel incident',
       'Enregistrer l’incident',
       'Échéances réglementaires',

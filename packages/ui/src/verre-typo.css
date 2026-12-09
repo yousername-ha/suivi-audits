@@ -199,6 +199,39 @@ html[data-style='verre'][data-mantine-color-scheme] .app-main[data-famille='resi
 html[data-style='verre'][data-mantine-color-scheme] .app-main[data-famille='documents']::before {
   color: var(--verre-jaune);
 }
+/* Surtitre partout (décision du RSSI du 08/12/2026) : les pages hors menu reçoivent une famille d'en-tête (navigation.ts,
+   FAMILLES_HORS_MENU). « Espace de travail » (accueil, assistant) et « Compte et administration » (compte,
+   administration, paramètres, plateforme, système, aide…) n'ont pas de teinte de famille : teinte secondaire neutre, en
+   clair comme en sombre. RETEX prend la famille Résilience et sa teinte. */
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main:is([data-famille='espace'], [data-famille='compte'])::before {
+  color: var(--verre-secondaire-2);
+}
+/* Accueil : le surtitre de famille remplace le sourcil « Vue d'ensemble » (gardé dans les autres styles). Le tableau de
+   bord de l'accueil et la cartographie gardent leur rythme serré (petit espacement), le surtitre restant collé au titre ;
+   la préparation de revue (.tdb aussi, famille Pilotage) garde la colonne espacée des pages. */
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main[data-famille]:has(> .page > .page-header)
+  > .page
+  > .page-eyebrow {
+  display: none;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main[data-famille='espace']:has(> .page > .page-header):has(.tdb),
+html[data-style='verre'][data-mantine-color-scheme] .app-main[data-famille]:has(> .page.carte-page > .page-header) {
+  gap: var(--mantine-spacing-sm);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main[data-famille='espace']:has(> .page > .page-header):has(.tdb)::before,
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main[data-famille]:has(> .page.carte-page > .page-header)::before {
+  margin-bottom: calc(var(--mantine-spacing-sm) * -1 + 0.2rem);
+}
+/* Cartographie en plein écran : la page (.carte-page) reste la boîte fixe qui couvre l'écran ; ailleurs elle se fond dans
+   la colonne de la zone principale comme toute page à en-tête. */
+html[data-style='verre'][data-mantine-color-scheme] .app-main[data-famille] > .page.carte-plein-ecran:not(#_) {
+  display: flex;
+}
 
 /* ---------------------------------------------------------------- G6 : sections, cartes, fenêtres
    Section (h2 et équivalents) : 20 px ; sous-section (h3 à h6), titre de carte ou de dalle et titre de fenêtre : 16 px. */
@@ -253,6 +286,14 @@ html[data-style='verre'][data-mantine-color-scheme]
   :is(h3.fsv-etiquette, .pc-capteurs h3.pc-etiquette):not(#_) {
   font-size: var(--verre-texte-libelle);
   line-height: var(--verre-texte-libelle-interligne);
+}
+/* Rapport de pilotage des vulnérabilités : le titre du document est un h2 depuis le 08/12/2026 (un seul h1 par page,
+   celui de l'en-tête) ; il garde le dessin qu'il avait en h1, celui du document à imprimer. */
+html[data-style='verre'][data-mantine-color-scheme] .app-main .rapport-doc .rp-entete > h2:not(#_) {
+  font-size: var(--verre-titre-page);
+  font-weight: var(--verre-titre-page-graisse);
+  line-height: var(--verre-titre-page-interligne);
+  letter-spacing: var(--verre-titre-page-espacement);
 }
 /* DdA : le titre de la page (h1) suffit ; « Conformité — … (DdA) » et son fil d'Ariane restent lus par les lecteurs
    d'écran, sans second titre affiché. L'aide « ? » reste à sa place. */
@@ -439,7 +480,6 @@ html[data-style='verre'][data-mantine-color-scheme]
     .fsv-nom,
     .pi-hub-caption strong,
     .tdbv-case,
-    .docv-tuile__sur,
     .ris-etapes__rond
   ):not(#_) {
   font-size: var(--verre-texte-corps);
@@ -482,8 +522,6 @@ html[data-style='verre'][data-mantine-color-scheme]
     .chiffre-cle__valeur,
     .tdbv-gros,
     .tdbv-anneau-valeur--grand,
-    .ris-tuile__nombre,
-    .vr-verre__nombre,
     .dda-coverage strong,
     .dda-vigilance-valeur strong,
     .pc-niveau__gros b,
@@ -494,27 +532,24 @@ html[data-style='verre'][data-mantine-color-scheme]
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
 }
+/* Tuile chiffrée commune (TuileChiffre, forme pleine), rangée compacte (RangeeChiffres) et cartes de chiffres : 28 px
+   (décision du RSSI du 08/12/2026, « Libellé, chiffre, précision »). */
 html[data-style='verre'][data-mantine-color-scheme]
   :is(
-    .taches-tuile__valeur,
+    .ris-tuile__nombre,
+    .rangee-chiffres__valeur,
+    .carte-chiffre__valeur,
     .objectifs-kpi-nombre strong,
     .ris-compteurs > li b,
-    .docv-tuile__nombre,
-    .fs-stat strong,
     .pc-tuile b,
     .tdbv-anneau-valeur,
     .tdb dd.chiffres,
     .fsv-score__chiffre,
-    .contexte-bref__chiffre,
     .pestel-context-hub strong,
     .pr-resume > span > b,
     .maj-version strong,
     .ris-etude__chiffres b,
-    .mantine-Card-root > p.texte-appuye:not(:first-child),
-    .app-main .mantine-Card-root > p.texte-appuye:first-child:has(+ p.mantine-Text-root:last-child),
-    .app-main[data-famille='organisation']
-      .mantine-Card-root
-      > p.mantine-Text-root:first-child:has(+ p.mantine-Text-root:last-child):not(:has(+ p.texte-appuye))
+    .mantine-Card-root > p.texte-appuye:not(:first-child)
   ):not(#_) {
   font-size: var(--verre-chiffre-m);
   font-weight: var(--verre-chiffre-graisse);
@@ -533,6 +568,7 @@ html[data-style='verre'][data-mantine-color-scheme]
     .perim-carte__chiffre,
     .tdbv-traiter__n,
     .ris-tuile__sur,
+    .rangee-chiffres__sur,
     .pestelc-alerte
   ):not(#_) {
   font-size: var(--verre-chiffre-s);
@@ -541,13 +577,12 @@ html[data-style='verre'][data-mantine-color-scheme]
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------------------------------------------------------------- F5 : cartes « libellé puis chiffre »
-   Fournisseurs du périmètre : la règle des cartes « chiffre puis libellé » (verre.css) donnait au libellé la taille et la
-   graisse 300 d'un chiffre. Le libellé reste un libellé, le chiffre un chiffre clé. */
+/* ---------------------------------------------------------------- F5 : libellé, chiffre, précision
+   Le libellé précède le chiffre dans le balisage de toutes les tuiles et cartes chiffrées (décision du RSSI du
+   08/12/2026) : plus aucun correctif ne dépend de l'ordre des paragraphes d'une carte. Les libellés et précisions sont des
+   libellés (13 px, 500), le chiffre un chiffre clé (échelle F3). */
 html[data-style='verre'][data-mantine-color-scheme]
-  .app-main
-  .mantine-Card-root
-  > p.mantine-Text-root:first-child:has(+ p.texte-appuye:last-child):not(#_) {
+  :is(.carte-chiffre__libelle, .carte-chiffre__detail, .rangee-chiffres__libelle, .rangee-chiffres__detail):not(#_) {
   color: var(--verre-secondaire);
   font-size: var(--verre-texte-libelle);
   font-weight: var(--verre-texte-libelle-graisse);

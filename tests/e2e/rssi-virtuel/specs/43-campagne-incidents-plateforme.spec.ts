@@ -403,11 +403,11 @@ test('CAMP-C5-06 corrigé : un incident saisi sous un périmètre restreint n’
       'incident du périmètre du contributeur',
     ).toContain(temoin);
 
-    // Saisie par l'écran, le périmètre restreint étant affiché : « Nouvel incident » ouvre la fenêtre de création (critique
+    // Saisie par l'écran, le périmètre restreint étant affiché : « Ajouter un incident » ouvre la fenêtre de création (critique
     // du 06/12/2026, F1) ; « Enregistrer l'incident » crée la fiche et l'ouvre en page du registre (ADR 0091).
     await page.goto(`/pilotage/incidents-registre?perimetre=${smsi}`);
     await expect(page.getByRole('combobox', { name: 'Périmètre affiché' })).toHaveValue(PERIMETRE_CAMPAGNE);
-    await page.getByRole('button', { name: 'Nouvel incident', exact: true }).click();
+    await page.getByRole('button', { name: 'Ajouter un incident', exact: true }).click();
     const fenetre = page.getByRole('dialog', { name: 'Nouvel incident' });
     await fenetre.getByRole('textbox', { name: 'Intitulé', exact: true }).fill(`${titre} (brouillon)`);
     const [cree] = await Promise.all([

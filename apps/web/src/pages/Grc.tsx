@@ -1,6 +1,6 @@
 import { BarreFiltres } from '../components/BarreFiltres';
 import { Button, Card, Group, Select, Stack, Text, TextInput } from '@mantine/core';
-import { GRC_KINDS, GRC_LABELS, GRC_MODULES, type GrcKind, type GrcObject } from '@suivi/shared';
+import { GRC_KINDS, GRC_LABELS, GRC_LIBELLES_AJOUT, GRC_MODULES, type GrcKind, type GrcObject } from '@suivi/shared';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { get } from '../api';
@@ -43,22 +43,24 @@ export function Registry({
   return (
     <Stack>
       {!fixedKind && (
-        <Group>
-          <Select
-            allowDeselect={false}
-            label="Type de fiche"
-            value={kind}
-            onChange={(v) => v && setKind(v as GrcKind)}
-            data={(choices ?? GRC_KINDS)
-              .filter((k) => !['framework', 'requirement'].includes(k) && can(GRC_MODULES[k], 'lire'))
-              .map((k) => ({ value: k, label: GRC_LABELS[k] }))}
-          />
-          {can(GRC_MODULES[k], 'modifier') && (
-            <Button onClick={() => onCreate?.(k)}>Créer {GRC_LABELS[k].toLowerCase()}</Button>
-          )}
-        </Group>
+        <Select
+          allowDeselect={false}
+          label="Type de fiche"
+          value={kind}
+          onChange={(v) => v && setKind(v as GrcKind)}
+          data={(choices ?? GRC_KINDS)
+            .filter((k) => !['framework', 'requirement'].includes(k) && can(GRC_MODULES[k], 'lire'))
+            .map((k) => ({ value: k, label: GRC_LABELS[k] }))}
+        />
       )}
-      <BarreFiltres label="Rechercher dans le registre">
+      {/* L'ajout du type choisi va au bout de la barre (décision du RSSI du 08/12/2026, « Au bout de la barre »). */}
+      <BarreFiltres
+        label="Rechercher dans le registre"
+        ajout={
+          !fixedKind &&
+          can(GRC_MODULES[k], 'modifier') && <Button onClick={() => onCreate?.(k)}>{GRC_LIBELLES_AJOUT[k]}</Button>
+        }
+      >
         <TextInput
           label="Rechercher dans le registre"
           value={search}

@@ -73,8 +73,14 @@ describe('style « Verre »', () => {
 
   it('lots 2 et 3, Organisation et Pilotage : famille de la page posée par la coquille, en-tête et compteurs habillés en style « Verre »', () => {
     const layout = lire('../src/components/Layout.tsx');
-    expect(layout).toContain('data-famille={familleDeLaPage}');
-    expect(layout).toContain('data-famille-libelle={localiser(loc.pathname)?.famille.label}');
+    // Décision du RSSI du 09/12/2026 (surtitre sur toutes les pages, F15) : la coquille pose la famille calculée par
+    // `familleEntete`, qui reprend la famille du menu (`localiser`) et, hors menu, celle de la table des pages hors menu.
+    expect(layout).toContain('const surtitre = familleEntete(loc.pathname);');
+    expect(layout).toContain('data-famille={surtitre?.id}');
+    expect(layout).toContain('data-famille-libelle={surtitre?.label}');
+    const navigation = lire('../src/navigation.ts');
+    expect(navigation).toContain('const lieu = localiser(chemin);');
+    expect(navigation).toContain('if (lieu) return { id: lieu.famille.id, label: lieu.famille.label };');
     const verre = lire('../../../packages/ui/src/verre.css');
     // Prettier coupe les longs sélecteurs : comparaison sur le texte aux blancs normalisés.
     const plat = verre.replace(/\s+/g, ' ');
