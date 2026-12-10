@@ -640,6 +640,11 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ### Corrigé
 
+- **Écran mural, style de l'instance** (critique de la refonte Verre, constat F72) : le mur (`/mur`) et sa page
+  d'activation ne passent pas par la coquille qui pose le style de l'instance ; ils restaient dans le style par défaut
+  (police Lexend, graisse 400, axes des graphiques en 10 px, surtitres en capitales). Ils lisent désormais le style dans
+  `/api/me`, comme la page de connexion, y compris sur un écran activé sans session : en style « Verre », police, graisses
+  de 500 à 700, textes de 13 px au moins et casse de phrase. Tous les styles. (session « Projet audit_suivi Coeur »)
 - **Vulnérabilités, fenêtre d'alerte critique** : la ligne « Exploitation » disait « Avérée » pour toute alerte, même
   montée en P1 par une machine en fin de support ou par une machine interne vulnérable, sans aucune source d'exploitation.
   Elle suit désormais les faits de l'alerte, comme le bandeau de la vue d'ensemble : « Avérée » et ses sources si une
