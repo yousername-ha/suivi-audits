@@ -32,6 +32,11 @@ test('Vulnérabilités : onglet « Alertes », aucune fenêtre d’alerte critiq
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
     await expect(page.getByRole('alertdialog')).toHaveCount(0);
+    // Menu (décision du RSSI du 10/12/2026, « Rouge = critique seul ») : aucune alerte critique, donc aucune pastille rouge,
+    // ni sur « Vulnérabilités » ni ailleurs (les autres compteurs sont neutres).
+    const menu = page.getByRole('navigation', { name: 'Navigation principale' });
+    await expect(menu.getByRole('link', { name: /Risques/ }).first()).toBeVisible();
+    await expect(menu.locator('.nav-pastille[data-alerte="rouge"]')).toHaveCount(0);
 
     await page.goto('/vulnerabilites/alertes');
     await expect(page.getByRole('heading', { name: 'Alertes', level: 1 })).toBeVisible();

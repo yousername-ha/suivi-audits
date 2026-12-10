@@ -2258,7 +2258,8 @@ html[data-style='clair'][data-mantine-color-scheme='light'] {
   background: rgb(255 255 255 / 25%);
 }
 
-/* Menu : lignes alignées à gauche, pastilles collées au libellé, rouge quand un indicateur est mauvais. */
+/* Menu : lignes alignées à gauche, pastilles collées au libellé. Rouge réservé aux alertes critiques du module
+   Vulnérabilités ; tout autre compteur est neutre, gris (décision du RSSI du 10/12/2026, « Rouge = critique seul »). */
 .shell-nav .mantine-NavLink-body {
   text-align: start;
 }
@@ -2271,12 +2272,34 @@ html[data-style='clair'][data-mantine-color-scheme='light'] {
 .nav-pastille {
   flex-shrink: 0;
 }
-.shell-nav .nav-pastille[data-alerte='rouge'] {
+.shell-nav .nav-pastille[data-alerte='rouge'],
+.sous-pages .nav-pastille[data-alerte='rouge'] {
   /* #c92a2a (jeton « red.fond ») : 5,9:1 avec le texte blanc, contre 3,8:1 pour le rouge de base de Mantine. */
   --badge-bg: #c92a2a;
   --badge-color: #fff;
   background: #c92a2a;
   color: #fff;
+}
+/* Pastille neutre : gris de la charte, texte foncé sur gris clair en mode clair (gray.9 sur gray.3), clair sur gris foncé
+   en mode sombre (gray.0 sur gray.7) ; contrastes vérifiés par COUPLES_CONTRASTE (tokens.ts). Point du rail du menu épuré
+   (style « Verre ») : gris moyen, gray.6 en clair et gray.4 en sombre. */
+:root {
+  --nav-pastille-neutre-fond: var(--mantine-color-gray-3);
+  --nav-pastille-neutre-texte: var(--mantine-color-gray-9);
+  --nav-pastille-neutre-point: var(--mantine-color-gray-6);
+}
+[data-mantine-color-scheme='dark'] {
+  --nav-pastille-neutre-fond: var(--mantine-color-gray-7);
+  --nav-pastille-neutre-texte: var(--mantine-color-gray-0);
+  --nav-pastille-neutre-point: var(--mantine-color-gray-4);
+}
+.shell-nav .nav-pastille[data-alerte='neutre'],
+.sous-pages .nav-pastille[data-alerte='neutre'] {
+  --badge-bg: var(--nav-pastille-neutre-fond);
+  --badge-color: var(--nav-pastille-neutre-texte);
+  border-color: transparent;
+  background: var(--nav-pastille-neutre-fond);
+  color: var(--nav-pastille-neutre-texte);
 }
 
 /* ========================================================================

@@ -149,6 +149,16 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ### Modifié
 
+- **Alerte critique des vulnérabilités : fenêtre pour le RSSI seul, rouge du menu réservé aux alertes critiques** (décisions
+  du RSSI du 10/12/2026, critique de la refonte « Verre », constats F77 et F21 ; amendement de l'ADR 0100). La fenêtre
+  d'alerte critique ne s'ouvre plus que pour la personne qui tient le rôle RSSI de la plateforme (« Pris en compte »,
+  « Plus tard », « Ouvrir la fiche », inchangés) ; les autres lecteurs du module n'ont plus de fenêtre ni de bouton
+  « Fermer pour cette session ». Ils voient une pastille rouge sur l'entrée « Vulnérabilités » du menu tant qu'une alerte
+  critique est ouverte et non prise en compte (nom accessible « 2 alertes critiques », sans nom de machine ni de
+  périmètre), en plus du bandeau de la vue d'ensemble. Tous les autres compteurs du menu (indicateurs non atteints,
+  échéances dépassées, risques sans décision) passent en gris, dans tous les styles, point du rail du menu épuré compris.
+  L'entrée de la fenêtre n'anime plus que son opacité : les boutons ne bougent plus pendant l'animation. Sans changement
+  d'API ni migration. (session « Projet audit_suivi Coeur »)
 - **En-tête commun à toutes les pages** (décision du RSSI du 08/12/2026, « Surtitre partout ») : chaque page a le même
   en-tête, surtitre de famille, titre principal (un seul h1), puis à droite le contexte, l'aide « ? » et l'action de la
   page. Les pages hors menu reçoivent un surtitre sans changer le menu : « Espace de travail » (accueil, assistant),

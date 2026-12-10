@@ -629,8 +629,10 @@
   .alerte-critique::before {
     animation: ac-bord 1.4s ease-in-out infinite;
   }
+  /* Entrée en fondu seulement (décision du RSSI du 10/12/2026) : la fenêtre et ses boutons sont à leur place dès la
+     première image, un clic pendant l'animation ne tombe pas à côté du bouton visé. */
   .ac-fenetre {
-    animation: ac-entree 0.45s cubic-bezier(0.2, 1.3, 0.4, 1);
+    animation: ac-entree 0.3s ease-out;
   }
   .ac-bande {
     animation: ac-defile 1.2s linear infinite;
@@ -651,7 +653,6 @@
 @keyframes ac-entree {
   from {
     opacity: 0;
-    transform: scale(0.86);
   }
 }
 @keyframes ac-bord {

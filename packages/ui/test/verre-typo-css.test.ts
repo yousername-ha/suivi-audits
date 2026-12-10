@@ -370,11 +370,28 @@ describe('verre-typo.css : menu latéral', () => {
     expect(valeur(groupe.corps, 'font-size')).toBe('var(--verre-menu-groupe)');
   });
 
-  it('seule la pastille d’alerte, toujours rouge ; recherche en superposition opaque', () => {
+  // Décision du RSSI du 10/12/2026 (« Rouge = critique seul », F21) : la pastille n'est plus toujours rouge (auparavant :
+  // `.shell-nav .nav-pastille` rouge #c92a2a) ; rouge pour les alertes critiques, grise pour tout autre compteur.
+  it('seule la pastille d’alerte, rouge pour une alerte critique, grise sinon ; recherche en superposition opaque', () => {
     const compte = styles.find((r) => r.prelude === `${PORTEE} .nav-neon .nav-compte:not(#_)`)!;
     expect(valeur(compte.corps, 'display')).toBe('none');
-    const pastille = styles.find((r) => r.prelude === `${PORTEE} .shell-nav .nav-pastille:not(#_)`)!;
-    expect(valeur(pastille.corps, 'background')).toBe('#c92a2a');
+    const plat = (r: Regle) => r.prelude.replace(/\s+/g, ' ');
+    const pastille = styles.find((r) => plat(r) === `${PORTEE} :is(.shell-nav, .sous-pages) .nav-pastille:not(#_)`)!;
+    expect(valeur(pastille.corps, 'background')).toBe('var(--nav-pastille-neutre-fond)');
+    expect(valeur(pastille.corps, 'color')).toBe('var(--nav-pastille-neutre-texte)');
+    const rouge = styles.find(
+      (r) => plat(r) === `${PORTEE} :is(.shell-nav, .sous-pages) .nav-pastille[data-alerte='rouge']:not(#_)`,
+    )!;
+    expect(valeur(rouge.corps, 'background')).toBe('#c92a2a');
+    expect(valeur(rouge.corps, 'color')).toBe('#fff');
+    // Point du rail : gris par défaut, rouge seulement pour une pastille rouge.
+    const points = liste.filter((r) => r.prelude.endsWith('> .mantine-NavLink-section:not(#_)::after'));
+    expect(points).toHaveLength(2);
+    const pointRouge = points.find((r) => r.prelude.includes(".nav-pastille[data-alerte='rouge']"))!;
+    const pointNeutre = points.find((r) => r !== pointRouge)!;
+    expect(valeur(pointRouge.corps, 'background')).toBe('#ef4444');
+    expect(valeur(pointNeutre.corps, 'background')).toBe('var(--nav-pastille-neutre-point)');
+    expect(pointNeutre.corps).not.toMatch(/ef4444|239, 68, 68/);
     const recherche = styles.find((r) => r.prelude.includes('.nav-recherche__resultats'))!;
     expect(valeur(recherche.corps, 'background')).toBe('var(--verre-surface-opaque)');
   });

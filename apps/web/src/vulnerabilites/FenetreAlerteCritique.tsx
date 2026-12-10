@@ -1,17 +1,24 @@
-/* Module Vulnérabilités (ADR 0100, point 21 et lot V6) : fenêtre d'alerte critique, sur toutes les pages, pour les personnes
-   qui lisent le module, tant qu'une alerte critique (faille présente chez nous en P1, exploitée ou non) n'est pas prise en
-   compte. Ce qu'elle dit suit les faits de l'alerte : « Exploitation : Avérée » seulement si une source l'atteste, sinon
+/* Module Vulnérabilités (ADR 0100, point 21 et lot V6) : fenêtre d'alerte critique, sur toutes les pages, pour la seule
+   personne qui tient le rôle RSSI de la plateforme (décision du RSSI du 10/12/2026, « RSSI seul » ; le serveur en juge par
+   `peutPrendreEnCompte`), tant qu'une alerte critique (faille présente chez nous en P1, exploitée ou non) n'est pas prise en
+   compte. Les autres lecteurs du module n'ont plus de fenêtre : ils gardent le bandeau rouge de la vue d'ensemble, le
+   rappel de l'en-tête du module et la pastille rouge de l'entrée « Vulnérabilités » du menu (alertes-menu.tsx).
+   Ce qu'elle dit suit les faits de l'alerte : « Exploitation : Avérée » seulement si une source l'atteste, sinon
    « Non avérée » et le motif de la montée en P1 (fin de support, machine interne vulnérable), comme le bandeau de la vue
    d'ensemble (correction du 06/12/2026).
    Grande fenêtre rouge centrée d'après la maquette 07 (bandes diagonales animées, onde du pictogramme ; animations coupées
    par le mouvement réduit), sous la CSP stricte : aucun style en ligne, classes de packages/ui/src/neon-surface.css.
+   L'entrée de la fenêtre n'anime que son opacité : les boutons sont à leur place dès la première image, un clic pendant
+   l'animation tombe sur le bouton visé (décision du RSSI du 10/12/2026).
    Accessibilité : role="alertdialog", nom et description accessibles, focus piégé puis rendu à l'élément qui l'avait ;
    Échap ne ferme pas (une décision est attendue). Elle s'affiche au-dessus de la page sans la démonter : une saisie en cours
    garde son état.
-   - Rôle RSSI de la plateforme (lot V6b, décision B du 18/11/2026 ; le serveur en juge) : « Pris en compte » (pour tout le
-     monde, tracé, If-Match), « Plus tard » et « Ouvrir la fiche » (la fenêtre est écartée pour la session, la fiche s'ouvre).
-   - Toute autre personne, même avec le droit de modifier le module : « Fermer pour cette session » (elle réapparaît à la
-     connexion suivante tant que l'alerte n'est pas prise en compte) et « Ouvrir la fiche ».
+   Boutons (lot V6b, décision B du 18/11/2026) : « Pris en compte » (pour tout le monde, tracé, If-Match), « Plus tard » et
+   « Ouvrir la fiche » (la fenêtre est écartée pour la session, la fiche s'ouvre). Toute autre personne, même avec le droit
+   de modifier ou d'administrer le module, ou le rôle Administrateur, ne voit pas la fenêtre (amendement du 10/12/2026 de
+   l'ADR 0100, qui remplace son ancien bouton « Fermer pour cette session »). La route de la fenêtre sert aussi les nombres
+   du tableau de bord, du rappel de l'en-tête et du menu : la liste est écartée ici, côté interface, d'après la réponse du
+   serveur ; la même liste reste lisible de tous les lecteurs dans l'onglet « Alertes ».
    Plusieurs alertes : une seule fenêtre, la plus récente en tête, les autres listées (bornées). Aucun nom de machine, de
    domaine, d'adresse ni de périmètre : des nombres que la personne lit, et un drapeau sans nombre pour le reste. */
 import { Button, FocusTrap, Group, Portal } from '@mantine/core';
@@ -53,6 +60,17 @@ export function motifCourt(a: Pick<AlerteVulnerabiliteDto, 'exploitation' | 'pri
   return motif === 'P1' ? 'Priorité P1' : motif;
 }
 
+/** Alertes que la fenêtre montre : aucune hors du rôle RSSI (décision du RSSI du 10/12/2026, « RSSI seul »), ni sans droit
+    de lire le module ; sinon celles que la personne n'a pas écartées pour la session. Fonction pure, testée. */
+export function alertesDeLaFenetre(
+  donnees: Pick<FenetreAlertesDto, 'alertes' | 'peutPrendreEnCompte'> | undefined,
+  lire: boolean,
+  ecart: ReadonlySet<string>,
+): AlerteVulnerabiliteDto[] {
+  if (!lire || !donnees?.peutPrendreEnCompte) return [];
+  return donnees.alertes.filter((a) => !ecart.has(marqueAlerte(a)));
+}
+
 /** Fait principal de la présence, en nombre que la personne lit. */
 function presence(a: AlerteVulnerabiliteDto): { libelle: string; valeur: string; detail: string } {
   if (a.machines.lisibles || a.machines.horsLecture)
@@ -74,6 +92,7 @@ export interface FenetreAlerteCritiqueVueProps {
   alertes: AlerteVulnerabiliteDto[];
   /** Alertes critiques ouvertes non prises en compte (au-delà de celles listées comprises). */
   total: number;
+  /** Rôle RSSI (réponse du serveur) : sans lui, la fenêtre ne s'affiche pas (décision du RSSI du 10/12/2026). */
   peutPrendreEnCompte: boolean;
   envoi?: boolean;
   erreur?: string | null;
@@ -95,7 +114,7 @@ export function FenetreAlerteCritiqueVue({
 }: FenetreAlerteCritiqueVueProps) {
   const id = useId();
   const a = alertes[0];
-  if (!a) return null;
+  if (!a || !peutPrendreEnCompte) return null;
   const autres = alertes.slice(1);
   const restantes = Math.max(0, total - alertes.length);
   const p = presence(a);
@@ -197,25 +216,15 @@ export function FenetreAlerteCritiqueVue({
         )}
         <div className="ac-pied">
           <p>
-            {peutPrendreEnCompte
-              ? `Cette fenêtre reste affichée tant que l’alerte n’est pas prise en compte. ${PRISE_EN_COMPTE_RESERVEE} La prise en compte vaut pour tout le monde et elle est tracée. « Plus tard » la masque jusqu’à votre prochaine connexion.`
-              : `${PRISE_EN_COMPTE_RESERVEE} Fermée pour cette session, la fenêtre réapparaît à votre prochaine connexion tant que l’alerte n’est pas prise en compte.`}
+            {`Cette fenêtre reste affichée tant que l’alerte n’est pas prise en compte. ${PRISE_EN_COMPTE_RESERVEE} La prise en compte vaut pour tout le monde et elle est tracée. « Plus tard » la masque jusqu’à votre prochaine connexion.`}
           </p>
           <Group gap="xs">
-            {peutPrendreEnCompte ? (
-              <>
-                <Button variant="default" loading={envoi} onClick={() => onPrendreEnCompte(a)}>
-                  Pris en compte
-                </Button>
-                <Button variant="subtle" color="red" onClick={onPlusTard}>
-                  Plus tard
-                </Button>
-              </>
-            ) : (
-              <Button variant="default" onClick={onPlusTard}>
-                Fermer pour cette session
-              </Button>
-            )}
+            <Button variant="default" loading={envoi} onClick={() => onPrendreEnCompte(a)}>
+              Pris en compte
+            </Button>
+            <Button variant="subtle" color="red" onClick={onPlusTard}>
+              Plus tard
+            </Button>
             <Button color="red" onClick={() => onOuvrir(a)} data-autofocus>
               Ouvrir la fiche
             </Button>
@@ -227,8 +236,9 @@ export function FenetreAlerteCritiqueVue({
   );
 }
 
-/** Fenêtre montée une fois pour toutes les pages (Layout) : lit la fenêtre de l'API, garde les mises à l'écart de la
-    session, piège le focus et le rend à la fermeture. */
+/** Fenêtre montée une fois pour toutes les pages (Layout) : lit la fenêtre de l'API, ne s'ouvre que pour le rôle RSSI
+    (alertesDeLaFenetre), garde les mises à l'écart de la session, piège le focus et le rend à la fermeture. La requête
+    (CLE_FENETRE) est partagée avec la pastille du menu : elle reste lue pour tout lecteur du module. */
 export function FenetreAlerteCritique() {
   const me = useMe();
   const can = useCan();
@@ -247,7 +257,7 @@ export function FenetreAlerteCritique() {
   useEffect(() => setEcart(ecartees(utilisateur)), [utilisateur]);
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
-  const visibles = lire ? (q.data?.alertes ?? []).filter((a) => !ecart.has(marqueAlerte(a))) : [];
+  const visibles = alertesDeLaFenetre(q.data, lire, ecart);
   const ouverte = visibles.length > 0;
   // Focus rendu à l'élément qui l'avait avant l'ouverture (crochet de Mantine, comme ses fenêtres).
   useFocusReturn({ opened: ouverte });

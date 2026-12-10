@@ -609,6 +609,11 @@ export const COUPLES_CONTRASTE: { nom: string; texte: string; fond: string; seui
       seuil: 3,
     })),
   ),
+  // Pastilles du menu (décision du RSSI du 10/12/2026, « Rouge = critique seul », styles.css et verre-typo.css) : rouge des
+  // alertes critiques ; gris neutre de tout autre compteur, en clair (gray.9 sur gray.3) et en sombre (gray.0 sur gray.7).
+  { nom: 'Menu : pastille rouge des alertes critiques', texte: '#FFFFFF', fond: '#C92A2A', seuil: 4.5 },
+  { nom: 'Menu : pastille neutre (clair)', texte: GRIS[9], fond: GRIS[3], seuil: 4.5 },
+  { nom: 'Menu : pastille neutre (sombre)', texte: GRIS[0], fond: GRIS[7], seuil: 4.5 },
   ...(['clair', 'sombre'] as const).flatMap((mode) => [
     { nom: `Neon : titre navigation (${mode})`, texte: NEON[mode].titre, fond: NEON[mode].navigation, seuil: 4.5 },
     {

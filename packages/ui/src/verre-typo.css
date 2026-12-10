@@ -771,16 +771,26 @@ html[data-style='verre'][data-mantine-color-scheme] .nav-neon :is(.nav-recherche
 
 /* ---------------------------------------------------------------- F8 : seule la pastille d'alerte dans le menu
    Le nombre de destinations d'une famille (gris, à côté de la pastille) n'est plus affiché : la famille dépliée les
-   montre. Toutes les alertes du menu ont la même pastille rouge (5,9:1 avec le texte blanc), y compris celles qui
-   étaient blanches sur violet (Risques), et le même point rouge sur l'icône du rail. */
+   montre. F21 (décision du RSSI du 10/12/2026, « Rouge = critique seul ») : la pastille rouge (5,9:1 avec le texte
+   blanc) et le point rouge sur l'icône du rail sont réservés aux alertes critiques du module Vulnérabilités ; toute autre
+   pastille est grise (jetons --nav-pastille-neutre-* de styles.css, clair et sombre), son point aussi. Menu et barre des
+   sous-pages. */
 html[data-style='verre'][data-mantine-color-scheme] .nav-neon .nav-compte:not(#_) {
   display: none;
 }
-html[data-style='verre'][data-mantine-color-scheme] .shell-nav .nav-pastille:not(#_) {
-  --badge-bg: #c92a2a;
-  --badge-color: #fff;
+html[data-style='verre'][data-mantine-color-scheme] :is(.shell-nav, .sous-pages) .nav-pastille:not(#_) {
   --badge-bd: 0;
   border-color: transparent;
+  --badge-bg: var(--nav-pastille-neutre-fond);
+  --badge-color: var(--nav-pastille-neutre-texte);
+  background: var(--nav-pastille-neutre-fond);
+  color: var(--nav-pastille-neutre-texte);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  :is(.shell-nav, .sous-pages)
+  .nav-pastille[data-alerte='rouge']:not(#_) {
+  --badge-bg: #c92a2a;
+  --badge-color: #fff;
   background: #c92a2a;
   color: #fff;
 }
@@ -788,6 +798,13 @@ html[data-style='verre'][data-mantine-color-scheme] .shell-nav .nav-pastille:not
   html[data-style='verre'][data-mantine-color-scheme][data-menu-verre='epure']
     .shell-nav-inner.nav-neon
     .mantine-NavLink-root:not(.nav-destination):has(.nav-pastille)
+    > .mantine-NavLink-section:not(#_)::after {
+    background: var(--nav-pastille-neutre-point);
+    box-shadow: 0 0 0 0.125rem var(--menu-epure-point-anneau);
+  }
+  html[data-style='verre'][data-mantine-color-scheme][data-menu-verre='epure']
+    .shell-nav-inner.nav-neon
+    .mantine-NavLink-root:not(.nav-destination):has(.nav-pastille[data-alerte='rouge'])
     > .mantine-NavLink-section:not(#_)::after {
     background: #ef4444;
     box-shadow:

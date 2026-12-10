@@ -20,13 +20,18 @@ test('jeu de test : menu, objectifs, fournisseurs, PESTEL, boîtes, carte des ri
   const page = await ctx.newPage(),
     problems = watchPage(page);
   try {
-    // Menu : pastilles collées aux libellés, rouges quand un indicateur est mauvais ; une seule famille dépliée.
+    // Menu : pastilles collées aux libellés ; une seule famille dépliée. Décision du RSSI du 10/12/2026 (« Rouge = critique
+    // seul ») : indicateurs non atteints et échéances dépassées en pastille neutre, grise (auparavant : rouge) ; le rouge
+    // est réservé aux alertes critiques du module Vulnérabilités.
     await page.goto('/pilotage/synthese');
     const nav = page.getByRole('navigation', { name: 'Navigation principale' });
-    await expect(nav.locator('[data-alerte="rouge"]').first()).toBeVisible();
-    await expect(nav.locator('.nav-pastille[data-alerte="rouge"]').first()).toHaveAccessibleName(
+    await expect(nav.locator('[data-alerte="neutre"]').first()).toBeVisible();
+    await expect(nav.locator('.nav-pastille[data-alerte="neutre"]').first()).toHaveAccessibleName(
       /non atteint|échéance/,
     );
+    // Une pastille rouge éventuelle compte des alertes critiques (famille : avec ses autres compteurs, sans nom).
+    for (const rouge of await nav.locator('.nav-pastille[data-alerte="rouge"]').all())
+      await expect(rouge).toHaveAccessibleName(/\d+ alertes? critiques?/);
     await capture(page, '01-menu-pastilles');
     // Sept familles ; celle de la page affichée est dépliée, ouvrir « Organisation » referme « Pilotage ».
     await expect(nav.locator('.nav-famille')).toHaveCount(7);

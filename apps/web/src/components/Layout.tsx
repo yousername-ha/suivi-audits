@@ -543,7 +543,8 @@ export function Layout({ children }: { children: ReactNode }) {
       </div>
       {/* Hors de l’Outlet : l’instance et ses brouillons survivent aux changements de rubrique. */}
       <AssistantGlobal onPinned={setAssistantPinned} />
-      {/* Fenêtre d'alerte critique (ADR 0100, lot V6) : sur toutes les pages, au-dessus de la page sans la démonter. */}
+      {/* Fenêtre d'alerte critique (ADR 0100, lot V6) : sur toutes les pages, au-dessus de la page sans la démonter, pour le
+          seul rôle RSSI (décision du RSSI du 10/12/2026) ; les autres lecteurs ont la pastille rouge du menu. */}
       <FenetreAlerteCritique />
       <Drawer
         opened={opened}
