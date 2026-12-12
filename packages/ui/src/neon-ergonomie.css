@@ -412,6 +412,11 @@ body:has(.as-launcher) .shell-main {
 .audit-plan-note {
   flex: 1 1 var(--suivi-champ-l);
 }
+/* Note du plan et son bouton « Enregistrer la note » sur une ligne (critique Verre, constat F103, 11/12/2026). */
+.audit-plan-note__champ {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
 
 /* Écran de connexion aux couleurs du menu (demande du RSSI du 19/11/2026) : le violet laisse la place au bleu du menu.
    Panneau blanc, repères en bleu ardoise lisible sur le blanc. Les cartes Identifiant et Mot de passe et le bouton

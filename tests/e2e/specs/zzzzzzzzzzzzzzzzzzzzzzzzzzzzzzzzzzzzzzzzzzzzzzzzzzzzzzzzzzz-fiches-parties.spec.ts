@@ -105,7 +105,7 @@ test('Fiches en parties : risque élargi, découpé, nommé, navigable ; aide d�
 
     // Chaque partie : fenêtre dans l'écran, aucun défilement vertical, aucun champ tronqué ni recouvert, bouton
     // d'enregistrement visible et dans la fenêtre.
-    const enregistrer = fiche.getByRole('button', { name: 'Enregistrer la fiche', exact: true });
+    const enregistrer = fiche.getByRole('button', { name: 'Enregistrer', exact: true });
     for (const [i, nom] of depart.parties.entries()) {
       await menu.getByRole('button').nth(i).click();
       await expect(menu.getByRole('button').nth(i)).toHaveAttribute('aria-current', 'page');

@@ -62,6 +62,29 @@ export const moisAnnee = (d: string | null | undefined) =>
 
 const JOUR = 864e5;
 const versJour = (d: string) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10));
+
+/** Colonne « Prochain contrôle » (critique Verre, constat F105, 11/12/2026) : une échéance dépassée se lit « En retard de
+    2 mois » (ou de N jours sous un mois) au lieu de « 10/2026 · 1 en retard » ; l'échéance reste en info-bulle. Plusieurs
+    contrôles en retard : leur nombre suit. Sans contrôle daté : « Non planifié ». */
+export function prochainControleLisible(
+  c: { prochain: string | null; enRetard: number },
+  aujourdhui: string,
+): { texte: string; retard: string | null; titre: string | null } {
+  const d = c.prochain ?? '';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return { texte: 'Non planifié', retard: null, titre: null };
+  const titre = `Échéance : ${moisAnnee(d)}`;
+  const autres = c.enRetard > 1 ? ` · ${c.enRetard} contrôles en retard` : '';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(aujourdhui) && d < aujourdhui) {
+    const mois =
+      (+aujourdhui.slice(0, 4) - +d.slice(0, 4)) * 12 +
+      (+aujourdhui.slice(5, 7) - +d.slice(5, 7)) -
+      (+aujourdhui.slice(8, 10) < +d.slice(8, 10) ? 1 : 0);
+    const jours = Math.round((versJour(aujourdhui) - versJour(d)) / JOUR);
+    const duree = mois >= 1 ? `${mois} mois` : `${jours} jour${jours > 1 ? 's' : ''}`;
+    return { texte: `En retard de ${duree}`, retard: autres ? autres.slice(3) : null, titre };
+  }
+  return { texte: moisAnnee(d), retard: c.enRetard > 0 ? `${c.enRetard} en retard` : null, titre };
+}
 /** Échéance d'un certificat, avec le même seuil de 90 jours que l'état calculé par le serveur (etatCertificats). */
 export function echeanceCertificat(
   c: Pick<CertificatFournisseur, 'validUntil'>,

@@ -21,7 +21,7 @@ import {
   initiales,
   ligneControle,
   ligneEvaluee,
-  moisAnnee,
+  prochainControleLisible,
   signeAcces,
   teinteInitiales,
 } from './fournisseurs-verre';
@@ -36,10 +36,27 @@ function Puce({ children, ton = 'neutral' }: { children: ReactNode; ton?: TonFou
 
 /** « SSO ✓ · MFA ✕ · HDS — » : signe coloré, valeur dite en toutes lettres aux lecteurs d'écran. */
 export function AccesFournisseur({ champs }: { champs: readonly (readonly [string, string])[] }) {
+  // Critique Verre, constat F37 (11/12/2026) : une valeur inconnue se dit « non renseigné » au lieu de « ? » ; aucune
+  // valeur connue : « Non renseigné » seul.
+  const inconnu = (valeur: string) => signeAcces(valeur).signe === '?';
+  if (champs.length && champs.every(([, v]) => inconnu(v)))
+    return (
+      <span className="fsv-acces fsv-vide">
+        Non renseigné
+        <span className="fs-visually-hidden"> ({champs.map(([nom]) => nom).join(', ')})</span>
+      </span>
+    );
   return (
     <span className="fsv-acces">
       {champs.map(([nom, valeur], i) => {
         const s = signeAcces(valeur);
+        if (inconnu(valeur))
+          return (
+            <Fragment key={nom}>
+              {i > 0 && <span aria-hidden="true"> · </span>}
+              <span className="fsv-acces__champ fsv-vide">{nom} non renseigné</span>
+            </Fragment>
+          );
         return (
           <Fragment key={nom}>
             {i > 0 && <span aria-hidden="true"> · </span>}
@@ -249,6 +266,7 @@ export function ListeFournisseursVerre(p: ListeFournisseursVerreProps) {
         const idDetail = 'fsv-detail-' + rang;
         const evaluation = etatEvaluation(f);
         const c = f.controlSummary;
+        const pc = prochainControleLisible(c, p.aujourdhui);
         return (
           <Fragment key={f.id}>
             <article className="vb-dalle" data-attention={attentionFournisseur(f)}>
@@ -287,8 +305,14 @@ export function ListeFournisseursVerre(p: ListeFournisseursVerreProps) {
               </div>
               <div className="vb-paire">
                 <Puce ton={evaluation.ton}>{evaluation.libelle}</Puce>
-                <small>Contrôle · {moisAnnee(c.prochain)}</small>
-                {c.enRetard > 0 && <small className="fsv-retard">{c.enRetard} en retard</small>}
+                <small
+                  className="fsv-prochain"
+                  data-retard={pc.texte.startsWith('En retard') || undefined}
+                  title={pc.titre ?? undefined}
+                >
+                  {pc.texte}
+                </small>
+                {pc.retard && <small className="fsv-retard">{pc.retard}</small>}
                 <ActionIcon
                   variant="default"
                   className="fsv-chevron"

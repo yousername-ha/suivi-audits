@@ -10,6 +10,7 @@ import {
   type MesureScenario,
   type NiveauScenario,
   type PhaseModeOperatoire,
+  pluriel,
 } from '@suivi/shared';
 
 /** Nombre de lignes montrées d'abord, puis à chaque « Afficher la suite ». */
@@ -197,4 +198,4 @@ export function dateFr(d: string | null | undefined): string {
 export const basculerLigne = (ouverte: string | null, id: string): string | null => (ouverte === id ? null : id);
 
 /** Pluriel simple. */
-export const pluriel = (n: number, un: string, plusieurs: string) => `${n} ${n > 1 ? plusieurs : un}`;
+export { pluriel };

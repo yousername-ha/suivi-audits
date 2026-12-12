@@ -1,7 +1,7 @@
 /* Synthèse : cartes du tableau de bord, communes à l'accueil et à l'écran mural (/mur).
    Grille « grille-cartes » : on ajoute des colonnes sur les grands écrans au lieu d'élargir les cartes. */
 import { Card, Stack, Table, Text, Title } from '@mantine/core';
-import type { Synthese } from '@suivi/shared';
+import { type Synthese, pourcentage, pluriel } from '@suivi/shared';
 import { Anneau, Histogramme, IconeAdministration, Jauge, StatusChip, type TeinteGraphique } from '@suivi/ui';
 import type { ReactNode } from 'react';
 
@@ -209,13 +209,15 @@ function EcartsOuverts({ s }: { s: Synthese }) {
         valeur={e.actionsRealisees}
         max={e.actionsTotal}
         texte={`${e.actionsRealisees}/${e.actionsTotal}`}
-        detail={retard ? `${retard} écart(s) en retard` : 'Aucun écart en retard'}
+        detail={retard ? `${pluriel(retard, 'écart')} en retard` : 'Aucun écart en retard'}
       />
     </Carte>
   );
 }
 
-function Indicateurs({ s }: { s: Synthese }) {
+/** `objectifs` : liste des objectifs du périmètre, posée sous l'anneau dans la Synthèse du Pilotage (une seule carte
+    « Objectifs et indicateurs », critique Verre, constat F52, 11/12/2026). */
+function Indicateurs({ s, objectifs }: { s: Synthese; objectifs?: ReactNode }) {
   const i = s.indicateurs;
   if (!i) return null;
   return (
@@ -230,6 +232,7 @@ function Indicateurs({ s }: { s: Synthese }) {
         centre={`${i.atteints}/${i.total}`}
         sousCentre="atteints"
       />
+      {objectifs}
     </Carte>
   );
 }
@@ -261,7 +264,7 @@ function Conformite({ s }: { s: Synthese }) {
           { cle: 'n', libelle: 'Non renseigné', teinte: 'gris' },
         ]}
         max={100}
-        format={(v) => `${Math.round(v)} %`}
+        format={(v) => pourcentage(v)}
       />
       <Text size="xs" c="dimmed" mt="xs">
         Déclaration interne : ce n’est ni un taux de conformité certifié ni le résultat d’un audit.
@@ -326,7 +329,7 @@ function Actions({ s, libelleEnTete = false }: { s: Synthese; libelleEnTete?: bo
           valeur={a.terminees}
           max={a.total}
           texte={`${a.terminees}/${a.total}`}
-          detail={`${r?.occurrencesOuvertes ?? 0} occurrence(s) ouverte(s)`}
+          detail={pluriel(r?.occurrencesOuvertes ?? 0, 'occurrence ouverte', 'occurrences ouvertes')}
         />
       )}
     </Carte>
@@ -339,9 +342,11 @@ function Risques({ s, libelleEnTete = false }: { s: Synthese; libelleEnTete?: bo
     c = s.continuite,
     inc = s.incidents;
   if (!r && !c && !inc) return null;
+  // Cinq chiffres : grille régulière de cinq colonnes sur grand écran, au lieu de quatre puis un seul (constat F52).
+  const nombre = (r ? 3 : 0) + (c ? 1 : 0) + (inc ? 1 : 0);
   return (
     <Carte titre="Risques et continuité" className="ecarts-carte">
-      <div className="chiffres-grille">
+      <div className={`chiffres-grille${nombre === 5 ? ' chiffres-grille--cinq' : ''}`}>
         {r && <Chiffre libelleEnTete={libelleEnTete} valeur={r.total} libelle="risques" />}
         {r && (
           <Chiffre
@@ -374,10 +379,10 @@ function Risques({ s, libelleEnTete = false }: { s: Synthese; libelleEnTete?: bo
 }
 
 /** Tableau de bord graphique du Pilotage (lot U2) : mêmes agrégats que la synthèse, centrés sur le SMSI. */
-export function CartesPilotage({ s }: { s: Synthese }) {
+export function CartesPilotage({ s, objectifs }: { s: Synthese; objectifs?: ReactNode }) {
   return (
     <div className="grille-cartes synthese-grille">
-      <Indicateurs s={s} />
+      <Indicateurs s={s} objectifs={objectifs} />
       <EcartsOuverts s={s} />
       <Conformite s={s} />
       <Plans s={s} />

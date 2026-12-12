@@ -113,12 +113,14 @@ test('Pilotage : action réelle, cinq vues synchronisées, historique et clôtur
     await page.getByRole('combobox', { name: 'Périmètre affiché', exact: true }).click();
     await page.getByRole('option', { name: smsi.name, exact: true }).click();
     await page.goto('/pilotage/actions');
-    await page.getByRole('button', { name: 'Ajouter une action', exact: true }).click();
+    // Critique Verre, constat F71 (11/12/2026) : un seul bouton « Ajouter » au bout de la barre, puis le choix.
+    await page.getByRole('button', { name: 'Ajouter', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'Ajouter une action', exact: true }).click();
     const dialog = page.getByRole('dialog');
     await dialog.getByLabel('Nom de la fiche', { exact: true }).fill('Action synchronisée de recette');
     await dialog.getByLabel('Description', { exact: true }).fill('Vérification de non-régression et preuve');
     await dialog.getByLabel('Échéance', { exact: true }).fill(new Date().toISOString().slice(0, 10) + 'T09:00');
-    await dialog.getByRole('button', { name: 'Enregistrer la fiche', exact: true }).click();
+    await dialog.getByRole('button', { name: 'Enregistrer', exact: true }).click();
     await expect(dialog).toHaveCount(0);
     for (const name of ['Kanban', 'Calendrier', 'Planning / Gantt', 'Tableau de bord', 'Liste']) {
       // Vue choisie par son pictogramme (barre de recherche et de filtres des listes, refonte Verre, 27/11/2026).
@@ -132,15 +134,16 @@ test('Pilotage : action réelle, cinq vues synchronisées, historique et clôtur
     await page.getByRole('button', { name: 'Action synchronisée de recette', exact: true }).click();
     await dialog.getByRole('combobox', { name: 'État de l’action', exact: true }).click();
     await page.getByRole('option', { name: 'En cours', exact: true }).click();
-    await dialog.getByRole('button', { name: 'Enregistrer la fiche', exact: true }).click();
+    await dialog.getByRole('button', { name: 'Enregistrer', exact: true }).click();
     await expect(dialog).toHaveCount(0);
     await page.getByRole('button', { name: 'Action synchronisée de recette', exact: true }).click();
     await dialog.getByRole('combobox', { name: 'État de l’action', exact: true }).click();
     await page.getByRole('option', { name: 'Terminée', exact: true }).click();
+    // Critique Verre, constat F50 (11/12/2026) : le champ, montré pour un état terminal, est obligatoire (astérisque).
     await dialog
-      .getByLabel('Justification de clôture', { exact: true })
+      .getByRole('textbox', { name: /^Justification de clôture/ })
       .fill('Contrôle de recette terminé et documenté');
-    await dialog.getByRole('button', { name: 'Enregistrer la fiche', exact: true }).click();
+    await dialog.getByRole('button', { name: 'Enregistrer', exact: true }).click();
     await expect(dialog).toHaveCount(0);
     const list = await (await page.request.get(`/api/grc/${smsi.id}/objects?kind=action`)).json();
     expect(list.items[0].data.status).toBe('done');
@@ -179,7 +182,8 @@ test('Pilotage : gabarit Excel réel, simulation, import atomique et doublon ref
     });
     await expect(page.getByLabel('Contenu à simuler', { exact: true })).toHaveValue(/PSSI-EXEMPLE/);
     await page.getByRole('button', { name: 'Simuler l’importation', exact: true }).click();
-    await expect(page.getByText(/1 domaines · 1 exigences/)).toBeVisible();
+    // Critique Verre, constat F36 (11/12/2026) : pluriels accordés.
+    await expect(page.getByText(/1 domaine · 1 exigence/)).toBeVisible();
     await page.getByRole('button', { name: 'Importer le contenu simulé', exact: true }).click();
     const imported = page.waitForResponse(
       (response) =>

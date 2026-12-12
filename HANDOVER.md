@@ -1,5 +1,9 @@
 # Reprendre Suivi des audits
 
+> **12/12/2026, Paris — Verre bleu**. Pour la suite, lire les [repères visuels du bureau](docs/refonte-verre/REPERES-VISUELS.md). Ils décrivent les quatre compositions de référence du tableau de bord, du registre, de la fiche et de la synthèse.
+>
+> Intégration de `refonte-verre` à `90381b0f` dans `codex/verre-bleu` depuis `bbb06fb4`. Recompiler le module partagé avec `tsc -p packages/shared/tsconfig.build.json` avant les tests web. Sous Linux, Vitest UI a validé 729 tests. Sur 1 864 tests web, les trois échecs ont été corrigés et les cinq fichiers concernés ou retouchés ont été rejoués avec succès (71 tests). Chromium sur données fictives a permis de vérifier le contexte, le pilotage, les plans, l’accueil et le graphe des périmètres à trois résolutions. Windows natif et parcours serveur non vérifiés lors de cette synchronisation.
+
 > **12/12/2026, Paris — Verre**. Périmètres sans panneau, cadrage sur deux axes et colonne fournisseurs centrée. Les grandes arborescences défilent dès le seuil de lecture de 80 %. La commande Ajuster permet de voir l’ensemble. Matrices de risque translucides. Vitest (646 UI et 67 web ciblés), Chromium Linux (1366 × 768, 1440 × 900 et 1920 × 1080) avec données fictives. Windows natif non testé.
 
 > **12/12/2026 — Verre**. Palette des risques adoucie, commune aux dalles, matrices et pastilles jusqu’à quatre niveaux. Les seuils restent ceux de chaque méthode.

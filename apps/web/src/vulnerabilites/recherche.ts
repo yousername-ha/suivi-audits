@@ -10,6 +10,7 @@ import {
   type RechercheGlobaleDto,
   ROLE_MACHINE_LIBELLES,
   type ResultatCveDto,
+  pluriel,
 } from '@suivi/shared';
 import { GRAVITE_LIBELLES } from './veille';
 import { sansDoublon, type SourcePicto } from './pictos-sources';
@@ -99,7 +100,6 @@ export interface GroupeOptions {
   options: OptionRecherche[];
 }
 
-const pluriel = (n: number, un: string, plusieurs: string) => `${n} ${n > 1 ? plusieurs : un}`;
 const joindre = (parts: (string | null | undefined | false)[]) => parts.filter(Boolean).join(' · ');
 
 function porteurs(liste: PorteurDto[], total: number, un: string, plusieurs: string, aucun: string): string {
@@ -244,3 +244,6 @@ export function ouvertureSurface(p: URLSearchParams): {
 /** Produits surveillés : `produit` (fiche ouverte). Failles détectées : `constat` (fiche ouverte). */
 export const ouvertureProduit = (p: URLSearchParams) => uuid(p.get('produit'));
 export const ouvertureConstat = (p: URLSearchParams) => uuid(p.get('constat'));
+/** Failles détectées : `declaree` (fiche d'une faille déclarée ouverte, identifiant du rapprochement ; critique Verre,
+    constat F27, 11/12/2026). */
+export const ouvertureDeclaree = (p: URLSearchParams) => uuid(p.get('declaree'));

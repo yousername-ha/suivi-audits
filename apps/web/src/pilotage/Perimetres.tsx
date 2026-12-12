@@ -28,6 +28,7 @@ import {
   descendants,
   type SyntheseCartes,
   type TypePerimetre,
+  pluriel,
 } from '@suivi/shared';
 import { DataTable, StatusChip } from '@suivi/ui';
 import { AideDePage } from '../components/Explication';
@@ -39,6 +40,7 @@ import { Icone } from './swot-icones';
 import { useCan, useMe } from '../session';
 import { ReferentielsDuPerimetre } from './Bibliotheque';
 import { Members } from './Members';
+import { BoutonRaison } from '../components/PiedFenetre';
 
 interface Perimetre {
   id: string;
@@ -240,7 +242,6 @@ export function Perimetres({ affiche, onChoisir }: { affiche: string; onChoisir:
       onChange={(e) => champ('timezone')(e.currentTarget.value)}
     />
   );
-  const nombre = liste.data?.length;
   const avecDescription = lignes.some(({ item }) => item.scope?.trim());
   return (
     <Stack gap={verre && vue === 'graphe' ? 'xs' : 'md'}>
@@ -252,8 +253,8 @@ export function Perimetres({ affiche, onChoisir }: { affiche: string; onChoisir:
       <ErrorAlert error={liste.error} />
       <Group justify={verre ? 'center' : 'space-between'}>
         <Text>
-          {nombre !== undefined
-            ? `${nombre} périmètre${nombre > 1 ? 's' : ''} accessible${nombre > 1 ? 's' : ''}`
+          {liste.data
+            ? pluriel(liste.data.length, 'périmètre accessible', 'périmètres accessibles')
             : 'Chargement des périmètres…'}
           {!admin && ' · Création et modification réservées au rôle de Pilotage.'}
         </Text>
@@ -484,13 +485,17 @@ export function Perimetres({ affiche, onChoisir }: { affiche: string; onChoisir:
               <Button variant="default" onClick={() => setFormulaire(null)}>
                 Annuler
               </Button>
-              <Button
+              <BoutonRaison
                 loading={envoi}
-                disabled={!formulaire.valeurs.name.trim() || !formulaire.valeurs.timezone.trim()}
+                raison={
+                  !formulaire.valeurs.timezone.trim()
+                    ? 'Précisez le fuseau horaire.'
+                    : !formulaire.valeurs.name.trim() && 'Saisissez le nom du périmètre pour l’enregistrer.'
+                }
                 onClick={demanderEnregistrer}
               >
                 {formulaire.edition ? 'Enregistrer' : 'Créer'}
-              </Button>
+              </BoutonRaison>
             </Group>
           </Stack>
         )}

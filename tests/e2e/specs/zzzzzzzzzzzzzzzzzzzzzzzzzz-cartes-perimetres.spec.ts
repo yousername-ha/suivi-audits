@@ -52,7 +52,8 @@ test('Graphe des périmètres : compteurs de la carte et création d’un enfant
     await page.getByText('Graphe', { exact: true }).click();
     const carte = page.getByRole('group', { name: `Périmètre ${parent}` });
     await expect(carte).toBeVisible();
-    await expect(carte.getByText('1 ouverte(s) · 1 en retard').first()).toBeVisible();
+    // critique Verre, constat F36 (11/12/2026) : pluriel accordé ; avant : « 1 ouverte(s) · 1 en retard », « Total avec 1 sous-périmètre(s) ».
+    await expect(carte.getByText('1 ouverte · 1 en retard').first()).toBeVisible();
     // Aucun référentiel activé : la conformité n'est pas mesurable, elle n'est pas affichée comme 0 %.
     await expect(carte.getByText('indisponible')).toBeVisible();
 
@@ -65,8 +66,8 @@ test('Graphe des périmètres : compteurs de la carte et création d’un enfant
     await expect(page.getByRole('group', { name: `Périmètre ${enfant}` })).toBeVisible();
     // La carte parent affiche son total avec le sous-périmètre : l'action du parent n'est comptée qu'une fois.
     const total = carte.getByRole('group', { name: /^Total de .* avec ses sous-périmètres/ });
-    await expect(total).toContainText('Total avec 1 sous-périmètre(s)');
-    await expect(total).toContainText('1 ouverte(s) · 1 en retard');
+    await expect(total).toContainText('Total avec 1 sous-périmètre');
+    await expect(total).toContainText('1 ouverte · 1 en retard');
 
     // Même périmètre dans la liste, rattaché au parent, et dans les sélecteurs de l'API.
     await page.getByText('Liste', { exact: true }).click();

@@ -35,7 +35,8 @@ test('Vulnérabilités : onglet « Alertes », aucune fenêtre d’alerte critiq
     // Menu (décision du RSSI du 10/12/2026, « Rouge = critique seul ») : aucune alerte critique, donc aucune pastille rouge,
     // ni sur « Vulnérabilités » ni ailleurs (les autres compteurs sont neutres).
     const menu = page.getByRole('navigation', { name: 'Navigation principale' });
-    await expect(menu.getByRole('link', { name: /Risques/ }).first()).toBeVisible();
+    // Critique Verre, constat F81 (11/12/2026) : une famille du menu complet est un bouton qui déplie, plus un lien.
+    await expect(menu.getByRole('button', { name: /^Risques/ }).first()).toBeVisible();
     await expect(menu.locator('.nav-pastille[data-alerte="rouge"]')).toHaveCount(0);
 
     await page.goto('/vulnerabilites/alertes');

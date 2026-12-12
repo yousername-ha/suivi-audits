@@ -11,6 +11,7 @@ import {
   ZONE_PARC_LIBELLES,
   type ZoneParc,
   zoneParc,
+  pluriel,
 } from '@suivi/shared';
 import { type FiltresMachines, libelleMachine, parametresMachines } from './failles';
 
@@ -45,8 +46,6 @@ export const LEGENDE_SANS_CORRECTIF =
   'Zero-day : mention écrite à côté du triangle quand une source dit qu’aucun correctif n’existe (CERT Santé) ; un correctif non renseigné n’est pas un correctif absent, la faille reste dite « exploitation avérée »';
 
 export const libellePrioriteMachine = (p: NiveauPriorite | null) => (p ? p : 'Aucune');
-
-const pluriel = (n: number, un: string, plusieurs: string) => `${n} ${n > 1 ? plusieurs : un}`;
 
 /** Failles présentes par gravité, en clair ; seules les gravités non nulles. */
 export function libelleGravites(c: MachineMarqueeDto['compteurs']): string {

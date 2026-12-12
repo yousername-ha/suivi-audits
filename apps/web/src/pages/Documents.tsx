@@ -40,6 +40,7 @@ import {
   type DocumentOut,
   type LinkOut,
   type TagCount,
+  pluriel,
 } from '@suivi/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Page, PageHeader } from '@suivi/ui';
@@ -178,7 +179,10 @@ function useDepotDocuments() {
           },
         });
       }
-      notifications.show({ color: 'teal', message: `${files.length} document(s) déposé(s).` });
+      notifications.show({
+        color: 'teal',
+        message: `${pluriel(files.length, 'document déposé', 'documents déposés')}.`,
+      });
       await qc.invalidateQueries({ queryKey: ['documents'] });
       await qc.invalidateQueries({ queryKey: ['etiquettes'] });
     } catch (e) {

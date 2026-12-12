@@ -221,11 +221,71 @@
   flex: 0 1 auto;
   margin-block-end: 0;
 }
+/* Critique Verre, constat F20 (11/12/2026) : ouvrir la loupe faisait passer les onglets sur trois rangées. La loupe garde
+   sa place carrée dans la rangée ; ouvert, le champ s'étend en surimpression au-dessus des onglets (qui ne bougent plus),
+   et le panneau des résultats prend la largeur du champ. La règle de la loupe fermée (fit-content) pèse (0,4,1) : celle-ci
+   la dépasse par :not(#_). */
+.entete-module > .rv:not(#_) {
+  flex: none;
+  inline-size: var(--suivi-controle-h);
+  block-size: var(--suivi-controle-h);
+}
+.entete-module > .rv > .rv__champ {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 100%;
+}
+.entete-module > .rv:is(:focus-within, :has(.rv__champ input:not(:placeholder-shown))) > .rv__champ {
+  inline-size: min(40em, calc(100vw - var(--mantine-spacing-xl) * 2));
+  box-shadow: var(--suivi-ombre-haute);
+}
+.entete-module > .rv > .rv__panneau {
+  inset-inline-end: auto;
+  inline-size: min(40em, calc(100vw - var(--mantine-spacing-xl) * 2));
+}
 @media (max-width: 48em) {
   .entete-module:has(> .rv) {
     flex-wrap: wrap;
   }
   .entete-module:has(> .rv) > .onglets-rubriques {
     flex-basis: 100%;
+  }
+}
+/* Critique Verre, constat F26 (11/12/2026) : rubriques du module en trois groupes d'onglets nommés (Suivi, Veille et
+   détection, Réglages). Les quatorze onglets ne tiennent pas sur une rangée : chaque groupe a sa ligne, son nom dans une
+   colonne de largeur fixe, pour que les onglets des trois lignes partent du même bord. */
+.onglets-rubriques--groupes {
+  flex-direction: column;
+  align-items: stretch;
+  row-gap: var(--mantine-spacing-2xs);
+}
+.onglets-groupe {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mantine-spacing-2xs);
+  min-inline-size: 0;
+  /* Un onglet qui passe à la ligne s'aligne sous le premier onglet du groupe, pas sous le titre. */
+  padding-inline-start: calc(9.5 * var(--mantine-font-size-sm));
+}
+.onglets-groupe__titre {
+  flex: 0 0 calc(9.5 * var(--mantine-font-size-sm));
+  margin-inline-start: calc(-9.5 * var(--mantine-font-size-sm));
+  padding-inline: var(--mantine-spacing-2xs);
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+/* Téléphone et petite tablette : le titre du groupe prend sa propre ligne, ses onglets suivent dessous (sinon ils se
+   repliaient sous le titre, décalés). */
+@media (max-width: 48em) {
+  .onglets-groupe {
+    padding-inline-start: 0;
+  }
+  .onglets-groupe__titre {
+    flex-basis: 100%;
+    margin-inline-start: 0;
   }
 }

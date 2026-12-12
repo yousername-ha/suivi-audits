@@ -52,6 +52,7 @@ import {
 import { PictosSources } from './PictoSource';
 import { pictosExploitation } from './pictos-sources';
 import { motifAlerteCritique } from './vue-ensemble';
+import { langueSource } from './typographie';
 
 /** Motif court de la montée en P1, sous « Non avérée » (décision du RSSI du 06/12/2026 : sans répéter « sans exploitation
     avérée »). */
@@ -154,7 +155,7 @@ export function FenetreAlerteCritiqueVue({
               {a.exploitation.length ? 'Faille exploitée présente chez nous' : 'Faille P1 présente chez nous'}
             </h2>
             <p className="ac-sous" id={`${id}-description`}>
-              <b lang={a.cve ? 'en' : undefined}>{a.titre}</b> · <span className="veille-code">{libelleFaille(a)}</span>
+              <b lang={langueSource(a.titre)}>{a.titre}</b> · <span className="veille-code">{libelleFaille(a)}</span>
               {a.produit ? ` · produit : ${a.produit}` : ''}
               {total > 1 ? ` · ${total} alertes critiques en attente` : ''}
             </p>

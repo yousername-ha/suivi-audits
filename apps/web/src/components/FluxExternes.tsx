@@ -2,7 +2,8 @@
    Précision du RSSI du 15/11/2026 : activer le module ouvre son flux, sans étape séparée. On n'ouvre donc rien ici : chaque
    ligne renvoie au geste d'activation du module ; on peut seulement fermer un flux ouvert (confirmation, journal d'audit).
    L'API enregistre la décision ; l'exécutant d'exploitation l'applique et rapporte l'état. */
-import { Alert, Anchor, Badge, Button, Card, Group, List, Modal, Stack, Table, Text, Title } from '@mantine/core';
+import { Alert, Anchor, Button, Card, Group, List, Modal, Stack, Table, Text, Title } from '@mantine/core';
+import { StatusChip, type Etat } from '@suivi/ui';
 import {
   FLUX_EXTERNES,
   fluxExterne,
@@ -18,6 +19,7 @@ import { Link } from 'react-router';
 import { api, get } from '../api';
 import {
   etatApplique,
+  libelleDecision,
   libelleSens,
   LIEN_FLUX_EXTERNES,
   pareFeuAOuvrir,
@@ -30,7 +32,8 @@ import { ErrorAlert, fmtDate } from './common';
 import { Destinations } from './ValidationFlux';
 import { LIEN_MANDATAIRE } from '../mandataire';
 
-const COULEURS: Record<Ton, string> = { vert: 'green', gris: 'gray', rouge: 'red', orange: 'orange' };
+/** Sens de chaque ton d'état (puce d'état, critique Verre, constat F40, 11/12/2026). */
+const ETATS_TON: Record<Ton, Etat> = { vert: 'succes', gris: 'neutre', rouge: 'erreur', orange: 'attention' };
 export const CLE_FLUX_EXTERNES = ['admin', 'flux-externes'] as const;
 
 /** Bandeau des pages de module (assistant, courriel, mises à jour, certificat, antivirus) quand leur flux est fermé. */
@@ -162,15 +165,11 @@ export function TableauFlux({
                 <Table.Td data-label="État">
                   <Stack gap="2xs" align="flex-start">
                     <Group gap="xs">
-                      {e && (
-                        <Badge variant="light" color={e.ouvert ? 'green' : 'gray'}>
-                          {`Voulu : ${e.ouvert ? 'ouvert' : 'fermé'}`}
-                        </Badge>
-                      )}
+                      {e && <StatusChip etat={e.ouvert ? 'succes' : 'neutre'}>{libelleDecision(e)}</StatusChip>}
                       {a && (
-                        <Badge variant="light" color={COULEURS[a.ton]}>
-                          {`Appliqué : ${a.libelle.charAt(0).toLowerCase()}${a.libelle.slice(1)}`}
-                        </Badge>
+                        <StatusChip etat={ETATS_TON[a.ton]}>
+                          {`Sur le serveur : ${a.libelle.charAt(0).toLowerCase()}${a.libelle.slice(1)}`}
+                        </StatusChip>
                       )}
                     </Group>
                     {e?.erreur && (

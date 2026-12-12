@@ -13,6 +13,7 @@ import {
   type PartieCpe,
   type ProduitCpeDto,
   type VersionsCpeDto,
+  accord,
 } from '@suivi/shared';
 import type { Etat } from '@suivi/ui';
 import type { FormulaireProduit } from './produits';
@@ -146,7 +147,7 @@ export function etatDictionnaireCpe(e: EtatDictionnaireCpeDto): { libelle: strin
     const nb = (x: number) => x.toLocaleString('fr-FR');
     const mode = e.chargement.mode === 'complet' ? 'Chargement en cours' : 'Nouveautés en cours de lecture';
     return {
-      libelle: `${mode} : ${nb(e.chargement.lues)}${e.chargement.total !== null ? ` / ${nb(e.chargement.total)}` : ''} entrées`,
+      libelle: `${mode} : ${nb(e.chargement.lues)}${e.chargement.total !== null ? ` / ${nb(e.chargement.total)}` : ''} ${accord(e.chargement.total ?? e.chargement.lues, 'entrée')}`,
       etat: 'info',
     };
   }

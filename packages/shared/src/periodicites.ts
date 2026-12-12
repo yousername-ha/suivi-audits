@@ -2,6 +2,7 @@
    du moteur de récurrence, plus une périodicité personnalisée. « Bimensuel » est ambigu en français (deux fois par mois
    ou tous les deux mois) : le préréglage s'appelle explicitement « Tous les deux mois ». Une cadence de deux fois par
    mois ne s'exprime pas avec une seule date par intervalle : elle se crée avec deux séries. */
+import { accord } from './francais.js';
 import { recurrenceSlot } from './recurrence.js';
 import type { Recurrence } from './grc.js';
 
@@ -21,12 +22,22 @@ export const PERIODICITES: readonly Periodicite[] = [
   { id: 'annuel', label: 'Annuel', unit: 'year', interval: 1 },
 ];
 export const PERIODICITE_PERSONNALISEE = 'personnalisee';
+/** Unités au pluriel, sans « (s) » (critique Verre, constat F36) ; accordées à l'intervalle par `libelleUnite`. */
 export const UNITES_LABELS: Record<Recurrence['unit'], string> = {
-  day: 'jour(s)',
-  week: 'semaine(s)',
+  day: 'jours',
+  week: 'semaines',
   month: 'mois',
-  year: 'an(s)',
+  year: 'ans',
 };
+const UNITES_SINGULIER: Record<Recurrence['unit'], string> = {
+  day: 'jour',
+  week: 'semaine',
+  month: 'mois',
+  year: 'an',
+};
+/** Unité accordée à l'intervalle : « 1 jour », « 10 jours », « 2 mois ». */
+export const libelleUnite = (unit: Recurrence['unit'], interval: number): string =>
+  accord(interval, UNITES_SINGULIER[unit], UNITES_LABELS[unit]);
 
 /** Préréglage qui correspond à l'unité et à l'intervalle, sinon « personnalisée ». */
 export function periodiciteDe(r: Pick<Recurrence, 'unit' | 'interval'>): string {

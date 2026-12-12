@@ -1127,6 +1127,11 @@
   block-size: 2.25rem;
   border-radius: 0.6rem;
 }
+/* Outils écrits (pictogramme et libellé, critique Verre, constat F57, 11/12/2026) : largeur de leur contenu. */
+.tdb-outils .tdb-outil.tdb-outil--libelle {
+  inline-size: auto;
+  padding-inline: var(--mantine-spacing-sm);
+}
 .tdb-outils .tdb-recherche {
   inline-size: 15rem;
 }

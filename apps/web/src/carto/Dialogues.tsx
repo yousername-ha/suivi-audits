@@ -1,5 +1,6 @@
 /* Boîtes de dialogue de la cartographie : assistant de génération (CARTO-05), ajout depuis la plateforme (CARTO-09),
    nouvelle relation (CARTO-07), versions (CARTO-11), conflit d'enregistrement (CARTO-07). */
+import { pluriel } from '@suivi/shared';
 import { Button, Checkbox, Group, Modal, Radio, Select, Stack, Text, TextInput, Title } from '@mantine/core';
 import {
   ADD_TYPES,
@@ -381,7 +382,7 @@ export function Versions({
                   value={v.id}
                   disabled={!canEdit && !canDelete}
                   label={v.label || 'Version'}
-                  description={`${dateHeure(v.created_at)} par ${v.created_by} — ${v.nodes} éléments`}
+                  description={`${dateHeure(v.created_at)} par ${v.created_by} — ${pluriel(Number(v.nodes), 'élément')}`}
                 />
               ))}
             </Stack>

@@ -17,6 +17,8 @@ import {
   type SourcesFailleDto,
   type SourceVeille,
   valeursRetenues,
+  pourcentage,
+  pluriel,
 } from '@suivi/shared';
 import { dateCourte } from './veille';
 
@@ -74,7 +76,7 @@ export function marquesSources(
   return out;
 }
 
-const pourcent = (x: number) => `${(x * 100).toLocaleString('fr-FR', { maximumFractionDigits: 2 })} %`;
+const pourcent = (x: number) => pourcentage(x * 100, 2);
 
 /** Valeurs par source, en lignes : fait, source, valeur, et la valeur retenue pour la priorité (la plus sévère, V27). */
 export function lignesValeurs(
@@ -136,7 +138,7 @@ export function resumePublications(liste: readonly Signalement<Exclude<SourceVei
 export function resumeFichesCertSante(f: { lues: number; aLire: number; relectureJours: number }): string {
   const lues = `${f.lues} fiche${f.lues > 1 ? 's' : ''} lue${f.lues > 1 ? 's' : ''}`;
   const reste = f.aLire
-    ? `${f.aLire} à lire (nouvelles, modifiées ou lues il y a plus de ${f.relectureJours} jours)`
+    ? `${f.aLire} à lire (nouvelles, modifiées ou lues il y a plus de ${pluriel(f.relectureJours, 'jour')})`
     : 'aucune à lire';
   return `${lues}, ${reste}.`;
 }

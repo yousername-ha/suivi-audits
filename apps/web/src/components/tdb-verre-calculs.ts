@@ -11,6 +11,7 @@ import {
   type NatureConstat,
   type PlanActions,
   type Synthese,
+  pluriel,
 } from '@suivi/shared';
 import { ADRESSE_REGISTRE_INCIDENTS } from '../incidents/anciennes-adresses';
 
@@ -305,4 +306,4 @@ export function constatsParNature(eo: Synthese['ecartsOuverts']): Record<NatureC
 }
 
 /** Pluriel simple d'un nombre et d'un nom (« 1 risque », « 3 risques »). */
-export const pluriel = (n: number, un: string, plusieurs = `${un}s`) => `${n} ${n > 1 ? plusieurs : un}`;
+export { pluriel };

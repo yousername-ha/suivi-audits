@@ -2,7 +2,7 @@
    l'état d'interface : ils ne modifient aucun objet et n'ont aucun effet sur une revue. */
 import { Anchor, Badge, Button, Group, Stack, Text } from '@mantine/core';
 import { Link } from 'react-router';
-import { GRC_LABELS, type EtapeParcours, type SousActionParcours } from '@suivi/shared';
+import { GRC_LABELS, type EtapeParcours, type SousActionParcours, pluriel } from '@suivi/shared';
 import { ErrorAlert } from '../components/common';
 import { useCan } from '../session';
 import { ApplicabiliteHds, AssociationsSousAction } from './Associations';
@@ -68,7 +68,7 @@ export function TravauxPresents({
           )}
           {t.etat === 'ok' && (t.total ?? 0) > t.elements.length && (
             <Text size="xs" c="dimmed">
-              {t.total! - t.elements.length} autre(s) dans le module.
+              {pluriel(t.total! - t.elements.length, 'autre')} dans le module.
             </Text>
           )}
         </Stack>

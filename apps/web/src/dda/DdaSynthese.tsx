@@ -3,7 +3,7 @@
    classes (neon-dda.css), jamais d'un style en ligne (CSP stricte). Les libellés lus par les parcours existants restent :
    « x % » puis « en mise en œuvre totale », le nombre puis « exclue(s) », « « Total » avec écart ouvert ». */
 import { useId } from 'react';
-import { type StatsDda } from '@suivi/shared';
+import { type StatsDda, pourcentage } from '@suivi/shared';
 import { IconeDda } from './DdaIcone';
 import { arcsAnneau, largeurBarre, niveauxSynthese } from './dda-studio';
 
@@ -41,7 +41,7 @@ export function DdaSynthese({
               className="dda-donut"
               viewBox="0 0 140 140"
               role="img"
-              aria-label={`Répartition des mesures applicables par niveau de mise en œuvre : ${st.app} applicable${st.app > 1 ? 's' : ''} ; ${st.pct} % au niveau Total`}
+              aria-label={`Répartition des mesures applicables par niveau de mise en œuvre : ${st.app} applicable${st.app > 1 ? 's' : ''} ; ${pourcentage(st.pct)} au niveau Total`}
             >
               <circle cx="70" cy="70" r="56" className="dda-ring-track" />
               {arcs
@@ -61,7 +61,7 @@ export function DdaSynthese({
                 ))}
               <text x="70" y="76" textAnchor="middle" className="dda-ring-number">
                 {st.pct}
-                <tspan className="dda-ring-pourcent">%</tspan>
+                <tspan className="dda-ring-pourcent">{'\u202f%'}</tspan>
               </text>
               <text x="70" y="95" textAnchor="middle" className="dda-ring-label">
                 Niveau Total
@@ -80,7 +80,7 @@ export function DdaSynthese({
             </dl>
           </div>
           <p className="dda-graph-pied dda-chiffre">
-            <b>{st.pct} %</b>
+            <b>{pourcentage(st.pct)}</b>
             <span>en mise en œuvre totale</span>
           </p>
         </article>

@@ -48,9 +48,10 @@ import {
   STATUTS_QUALIFIES,
   type StatutQualifie,
   type SyntheseVeilleReglementaireDto,
+  jourFr,
 } from '@suivi/shared';
 import { ConfirmButton, DataTable, ErrorAlert, Page, PageHeader, StatusChip } from '@suivi/ui';
-import { AideDePage } from '../components/Explication';
+import { AideDePage, TitreAide } from '../components/Explication';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
 import { api, errorMessage, get } from '../api';
@@ -59,7 +60,7 @@ import { ChampFrequence } from '../components/ChampFrequence';
 import { fmtDate } from '../components/common';
 import { CLE_FLUX_EXTERNES } from '../components/FluxExternes';
 import { Destinations, useValidationFlux } from '../components/ValidationFlux';
-import { useCan, useMe, usePermission } from '../session';
+import { useCan, useMe, usePermission, useStyleVerre } from '../session';
 import { DetailPublicationVerre, ListeTextesVerre, RailSources, RailStatut, TuilesVeilleVerre } from './VeilleVerre';
 import { TeteCase } from '../vulnerabilites/Instruments';
 import { TRACES_FORMES } from '../vulnerabilites/pictos-sources';
@@ -89,10 +90,13 @@ const FLUX = 'veille-reglementaire' as const;
 /** Pastille d'une source réglementaire (sigle, forme, teinte de la charte ; classes de packages/ui, aucun logo officiel). */
 export function PictoReglementaire({ source }: { source: PublicationReglementaireDto['source'] }) {
   const d = PICTOS_REGLEMENTAIRES[source];
+  // Critique Verre, constat F82 (11/12/2026) : sous le style « Verre », une seule forme de pastille (rectangle arrondi) ;
+  // la source se reconnaît à son sigle et à sa teinte.
+  const forme = useStyleVerre() ? 'rectangle' : d.forme;
   return (
-    <span className={`ps ps--${d.teinte} ps--${d.forme}`} role="img" aria-label={`Source : ${d.nom}`}>
+    <span className={`ps ps--${d.teinte} ps--${forme}`} role="img" aria-label={`Source : ${d.nom}`}>
       <svg className="ps__pastille" viewBox="0 0 44 24" aria-hidden="true" focusable="false">
-        <path className="ps__forme" d={TRACES_FORMES[d.forme]} />
+        <path className="ps__forme" d={TRACES_FORMES[forme]} />
         <text className="ps__sigle" x={22} y={16.2} textAnchor="middle" fontSize={d.sigle.length > 3 ? 10.5 : 12}>
           {d.sigle}
         </text>
@@ -204,7 +208,7 @@ export function ListePublications({
             <dl className="vr-champs">
               <div>
                 <dt>Publié le</dt>
-                <dd className="horodatage">{fmtDate(p.publieLe)}</dd>
+                <dd className="horodatage">{jourFr(p.publieLe)}</dd>
               </div>
               <div>
                 <dt>Domaine</dt>
@@ -388,15 +392,40 @@ export function MotsClesEurLex({
   }));
   const reglable = peutRegler && !!onEnregistrer;
   const filtre = FILTRES_MOTS_CLES[estSourceFiltree(source.source) ? source.source : 'eur-lex'];
+  const verre = useStyleVerre();
+  const titre = (
+    <Title order={2} size="h4">
+      {filtre.titre}
+    </Title>
+  );
+  const explication = (
+    <>
+      {filtre.texte} Le domaine de l’acte est celui du mot trouvé ; si des mots des deux domaines sont trouvés, l’acte
+      va aux données personnelles.
+    </>
+  );
+  const natureListe = source.motsCles?.parDefaut ? 'Liste par défaut.' : 'Liste réglée.';
   return (
     <Stack gap="xs" component="section" aria-label={filtre.titre}>
-      <Title order={2} size="h4">
-        {filtre.titre}
-      </Title>
-      <Text size="sm" className="lecture">
-        {filtre.texte} Le domaine de l’acte est celui du mot trouvé ; si des mots des deux domaines sont trouvés, l’acte
-        va aux données personnelles. {source.motsCles?.parDefaut ? 'Liste par défaut.' : 'Liste réglée.'}
-      </Text>
+      {/* Critique Verre, constat F54 (11/12/2026) : sous le style « Verre », l'explication du filtre passe dans l'aide
+          « ? » à droite du titre ; seule la nature de la liste reste affichée. */}
+      {verre ? (
+        <>
+          <TitreAide titre={titre} libelle={`À propos : ${filtre.titre}`}>
+            {explication}
+          </TitreAide>
+          <Text size="sm" c="dimmed">
+            {natureListe}
+          </Text>
+        </>
+      ) : (
+        <>
+          {titre}
+          <Text size="sm" className="lecture">
+            {explication} {natureListe}
+          </Text>
+        </>
+      )}
       {reglable ? (
         <>
           <Group align="flex-start" grow>
@@ -488,7 +517,7 @@ export function ActivationVeilleReglementaire({
         </Alert>
       )}
       <Text size="sm">Destinations, toutes en lecture :</Text>
-      <Destinations f={f} />
+      <Destinations f={f} portsEnInfobulle />
       {etat.mandataire.actif && (
         <Text size="sm">
           <strong>Par le mandataire de l’établissement :</strong> {PRECISION_MANDATAIRE}

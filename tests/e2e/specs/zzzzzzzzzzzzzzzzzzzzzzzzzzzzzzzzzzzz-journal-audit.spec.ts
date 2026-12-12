@@ -12,8 +12,13 @@ test('Journal d’audit : filtres, export JSON, détails techniques datés', asy
   const page = await ctx.newPage(),
     problems = watchPage(page);
   try {
+    // Critique Verre, constat F86 (12/12/2026) : avant, /admin/audit affichait l'onglet « Journal » de l'écran
+    // Administration ; l'adresse ouvre désormais la carte « Journal d’audit » de la page « Configuration système ».
     await page.goto('/admin/audit');
-    const entrees = page.getByText(/entrée\(s\) affichée\(s\)/);
+    await expect(page).toHaveURL(/\/systeme\/journal$/);
+    await expect(page.getByRole('dialog', { name: 'Journal d’audit' })).toBeVisible();
+    // critique Verre, constat F36 (11/12/2026) : pluriel accordé ; avant : « N entrée(s) affichée(s) ».
+    const entrees = page.getByText(/entrées? affichées?/);
     await expect(entrees).toBeVisible();
     await expect(entrees).not.toHaveText(/^0 entrée/);
 
@@ -38,7 +43,11 @@ test('Journal d’audit : filtres, export JSON, détails techniques datés', asy
     // L'export laisse une trace dans le journal.
     await page.getByLabel('Rechercher', { exact: true }).fill('admin.audit_export');
     await page.getByRole('button', { name: 'Filtrer' }).click();
-    await expect(page.getByRole('region', { name: 'Journal' }).getByText('admin.audit_export').first()).toBeVisible();
+    // Critique Verre, constat F33 (11/12/2026) : l'écran affiche le libellé français ; le code reste en info-bulle.
+    await expect(
+      page.getByRole('region', { name: 'Journal' }).getByText('Administration : journal d’audit exporté').first(),
+    ).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Journal' }).getByTitle('admin.audit_export').first()).toBeVisible();
 
     // Détails techniques : chiffres lus à la demande, date du relevé affichée.
     await page.goto('/admin/system');

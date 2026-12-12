@@ -176,10 +176,17 @@ describe('familles d’en-tête des pages hors menu', () => {
   it('chaque page de la coquille (hors redirections) a un surtitre', () => {
     const main = source('main.tsx');
     const coquille = main.slice(main.indexOf('element: <RequireAuth />'), main.indexOf("path: '*'"));
-    const routes = [...coquille.matchAll(/\{ path: '([^']+)', element: <(\w+)/g)]
+    const toutes = [...coquille.matchAll(/\{ path: '([^']+)', element: <(\w+)/g)];
+    const redirections = toutes.filter(([, , element]) => /^(Navigate|Redirection)/.test(element!)).map(([, c]) => c);
+    const routes = toutes
       .filter(([, , element]) => !/^(Navigate|Redirection)/.test(element!))
       .map(([, chemin]) => chemin!.replace(/\/:\w+\?$/, '').replace(/:\w+/g, 'fictif') || '/');
-    expect(routes.length).toBeGreaterThan(30);
+    // Critique Verre, constat F86 (12/12/2026) : avant, /parametres/:section? et /admin/:tab? étaient des pages et le
+    // seuil portait sur plus de 30 pages ; ce sont désormais des redirections vers les cartes (29 pages). Le relevé des
+    // routes de la coquille garde son seuil de plus de 30, les deux anciennes adresses sont lues comme des redirections.
+    expect(toutes.length).toBeGreaterThan(30);
+    expect(redirections).toEqual(expect.arrayContaining(['/parametres/:section?', '/admin/:tab?']));
+    expect(routes.length).toBeGreaterThan(28);
     for (const chemin of routes) expect(familleEntete(chemin), chemin).toBeDefined();
   });
 

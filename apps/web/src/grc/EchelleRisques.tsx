@@ -72,37 +72,54 @@ export function Pastille({
 }
 
 /** Niveau de risque en gélule : pastille de la couleur de la méthode, libellé ; teinte de la gélule selon
-    l'acceptabilité du niveau. Libellé absent de la méthode : gélule neutre, libellé tel qu'enregistré. */
+    l'acceptabilité du niveau. Libellé absent de la méthode : gélule neutre, libellé tel qu'enregistré. Avec le rang du
+    niveau dans l'échelle (`rang`, `niveaux`), la pastille suit la même rampe graduée que la légende et la matrice : la
+    légende montre exactement les pastilles de la liste (critique Verre, constat F59, 11/12/2026). */
 export function NiveauRisque({
   libelle,
   niveau,
   vide = '—',
+  rang = null,
+  niveaux = 0,
   children,
 }: {
   libelle: string | null;
   niveau: NiveauMethode | null;
   vide?: string;
+  rang?: number | null;
+  niveaux?: number;
   children?: ReactNode;
 }) {
   if (!libelle) return <span className="ris-niveau ris-niveau--vide">{vide}</span>;
   return (
     <span className="ris-niveau" data-acceptabilite={niveau?.acceptability ?? 'inconnue'}>
-      {niveau && <Pastille couleur={niveau.color} />}
+      {niveau && <Pastille couleur={niveau.color} rang={rang} niveaux={niveaux} />}
       <span className="ris-niveau__libelle">{libelle}</span>
       {children}
     </span>
   );
 }
 
-/** Barre de répartition (segments de la couleur de chaque niveau), décorative : les nombres sont écrits à côté. */
+/** Barre de répartition (segments de la couleur de chaque niveau), décorative : les nombres sont écrits à côté. Une part
+    qui porte son rang dans l'échelle (`rang`, avec `niveaux`) prend, dans le style « Verre », la couleur graduée de la
+    rampe, comme sa pastille et sa case de matrice (constat F59). */
 export function BarreRepartition({
   parts,
+  niveaux = 0,
   className = 'ris-barre',
 }: {
-  parts: readonly { id: string; color: string; nombre: number }[];
+  parts: readonly { id: string; color: string; nombre: number; rang?: number }[];
+  niveaux?: number;
   className?: string;
 }) {
-  const segments = segmentsRepartition(parts);
+  const rampe = useRampeVerre();
+  const segments = segmentsRepartition(
+    parts.map((p) =>
+      rampe && p.rang !== undefined && p.rang >= 0 && niveaux > 0 && p.color !== 'transparent'
+        ? { ...p, color: couleurRampe(p.color, p.rang, niveaux, rampe).fond }
+        : p,
+    ),
+  );
   return (
     <svg className={className} viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true" focusable="false">
       <rect className="ris-barre__fond" width="100" height="10" rx="2" />

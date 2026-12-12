@@ -38,6 +38,9 @@ import {
   type NiveauPlan,
   type TacheRecurrente,
   type TypePlan,
+  pourcentage,
+  pluriel,
+  accord,
 } from '@suivi/shared';
 import { ConfirmButton, DataTable, StatusChip, type Etat } from '@suivi/ui';
 import { AideDePage, TitreAide } from '../components/Explication';
@@ -433,7 +436,8 @@ function Calendrier({ d, annee, onOuvrir }: { d: Donnees; annee: number; onOuvri
                       {PLANS[type].plan}
                     </Text>
                     <Text size="xs" c="dimmed">
-                      {s.realises}/{s.total} réalisé(s){s.enRetard ? `, ${s.enRetard} en retard` : ''}
+                      {s.realises}/{s.total} {accord(s.realises, 'réalisé')}
+                      {s.enRetard ? `, ${s.enRetard} en retard` : ''}
                     </Text>
                   </Table.Td>
                   {MOIS.map((m, i) => (
@@ -467,7 +471,7 @@ function Calendrier({ d, annee, onOuvrir }: { d: Donnees; annee: number; onOuvri
                     Tâches récurrentes
                   </Text>
                   <Text size="xs" c="dimmed">
-                    {actives.length} tâche(s) active(s)
+                    {pluriel(actives.length, 'tâche active', 'tâches actives')}
                   </Text>
                 </Table.Td>
                 {MOIS.map((m, i) => (
@@ -501,6 +505,11 @@ function Calendrier({ d, annee, onOuvrir }: { d: Donnees; annee: number; onOuvri
 }
 
 /* ------------------------------------------------------------------------------------------------ liste d'un plan */
+/** Taux saisi en texte libre : un nombre seul s'affiche au format commun (« 85 % », constat F67), un autre texte tel quel. */
+const taux = (v: string) => {
+  const s = v.trim();
+  return /^\d+(?:[.,]\d+)?$/.test(s) ? pourcentage(Number(s.replace(',', '.')), 1) : s;
+};
 const COLONNES: Record<TypePlan, { titre: string; valeur: (p: ActionPlan) => string }[]> = {
   formation: [
     { titre: 'Modalité', valeur: (p) => p.kind },
@@ -509,8 +518,8 @@ const COLONNES: Record<TypePlan, { titre: string; valeur: (p: ActionPlan) => str
   sensi: [
     { titre: 'Campagne', valeur: (p) => p.kind },
     { titre: 'Plateforme', valeur: (p) => p.provider },
-    { titre: 'Participation', valeur: (p) => (p.participation ? `${p.participation} %` : '–') },
-    { titre: 'Réussite', valeur: (p) => (p.success ? `${p.success} %` : '–') },
+    { titre: 'Participation', valeur: (p) => (p.participation ? taux(p.participation) : '–') },
+    { titre: 'Réussite', valeur: (p) => (p.success ? taux(p.success) : '–') },
   ],
   audit: [
     { titre: 'Type', valeur: (p) => p.kind },
@@ -543,7 +552,7 @@ function Liste({
       <Group>
         <Card withBorder padding="xs" className="carte-chiffre">
           <Text size="xs" c="dimmed" className="carte-chiffre__libelle">
-            réalisé(s) en {annee}
+            {accord(s.realises, 'réalisé')} en {annee}
           </Text>
           <Text className="texte-appuye carte-chiffre__valeur" size="lg">
             {s.realises}/{s.total}
@@ -787,7 +796,7 @@ function Planning({
           {lignes.map((g) => {
             const s = planStatistiques(d.plans, g.type, annee, jourJ);
             const y0 = ENTETE + (g.ligneDebut - 1) * HAUTEUR_LIGNE;
-            const titreGroupe = `${PLANS[g.type].plan} — ${s.realises}/${s.total} réalisé(s)${s.enRetard ? `, ${s.enRetard} en retard` : ''}`;
+            const titreGroupe = `${PLANS[g.type].plan} — ${s.realises}/${s.total} ${accord(s.realises, 'réalisé')}${s.enRetard ? `, ${s.enRetard} en retard` : ''}`;
             return (
               <g key={g.type}>
                 <text x={4} y={y0 + 18} className="plan-groupe" clipPath={`url(#${decoupe})`}>
@@ -1094,7 +1103,7 @@ function FicheAction({
             onClick={action_(
               'couverture',
               (r: { marquees: number }) =>
-                `${r.marquees} mesure(s) marquée(s) « auditée en interne ${(action.done || action.start).slice(0, 4)} ».`,
+                `${pluriel(r.marquees, 'mesure marquée', 'mesures marquées')} « auditée en interne ${(action.done || action.start).slice(0, 4)} ».`,
             )}
           >
             Reporter dans la couverture du cycle (audit interne {(action.done || action.start).slice(0, 4)})

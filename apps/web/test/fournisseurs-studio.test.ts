@@ -170,7 +170,8 @@ describe('registre compact', () => {
   it('donne le résultat de l’évaluation et les rattachements en texte, sans score global', () => {
     const html = rendu();
     expect(html).toContain('1 répond · 0 ne répond pas · 0 non évalué');
-    expect(html).toContain('2 rattaché(s)');
+    // critique Verre, constat F36 (11/12/2026) : pluriel accordé ; avant : « 2 rattaché(s) ».
+    expect(html).toContain('2 rattachés');
     expect(html).toContain('SaaS avec MFA');
     // Le nom du fournisseur n'est écrit qu'une fois dans la ligne (recherche par texte des parcours).
     expect(html.split('Éditeur fictif<').length - 1).toBe(1);

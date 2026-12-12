@@ -31,14 +31,15 @@ test('Calendriers : jours fériés générés après aperçu, rejeu sans doublon
     const maj = page.getByRole('dialog', { name: new RegExp(`Mettre à jour « ${nom} »`) });
     await maj.getByLabel('Année').first().fill('2027');
     await maj.getByRole('button', { name: 'Prévisualiser', exact: true }).click();
-    await expect(maj.getByRole('region', { name: 'Aperçu de la mise à jour' })).toContainText('11 jour(s) à ajouter');
+    // critique Verre, constat F36 (11/12/2026) : pluriel accordé ; avant : « 11 jour(s) à ajouter », « 11 jour(s) ajouté(s). », « 0 jour(s) à ajouter ».
+    await expect(maj.getByRole('region', { name: 'Aperçu de la mise à jour' })).toContainText('11 jours à ajouter');
     expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()).violations).toEqual([]);
     await maj.getByRole('button', { name: 'Ajouter ces jours' }).click();
-    await expect(page.getByText('11 jour(s) ajouté(s).')).toBeVisible();
+    await expect(page.getByText('11 jours ajoutés.')).toBeVisible();
 
     // Rejouer le même aperçu : plus rien à ajouter.
     await maj.getByRole('button', { name: 'Prévisualiser', exact: true }).click();
-    await expect(maj.getByRole('region', { name: 'Aperçu de la mise à jour' })).toContainText('0 jour(s) à ajouter');
+    await expect(maj.getByRole('region', { name: 'Aperçu de la mise à jour' })).toContainText('0 jour à ajouter');
     await expect(maj.getByRole('button', { name: 'Ajouter ces jours' })).toBeDisabled();
     await page.getByRole('button', { name: 'Fermer la mise à jour' }).click();
 

@@ -64,9 +64,22 @@ const alerte = (a: Partial<AlerteVulnerabiliteDto> = {}): AlerteVulnerabiliteDto
 
 describe('lot PRIO-1 : alerte critique gardée sous exception', () => {
   it('liste et fiche : marque « Risque accepté » et sa définition ; rien sans exception', () => {
-    const liste = rendre(createElement(AlertesTable, { alertes: [alerte({ risqueAccepte: true })], onOuvrir: rien }));
+    // Critique Verre, constat F91 (11/12/2026) : la colonne « Niveau » n'est montrée que si les niveaux diffèrent ; la liste
+    // mêle donc une alerte simple, et la marque reste dite quand la colonne est masquée (colonne « État »).
+    const liste = rendre(
+      createElement(AlertesTable, {
+        alertes: [
+          alerte({ risqueAccepte: true }),
+          alerte({ id: '00000000-0000-4000-8000-0000000000b2', niveau: 'simple' }),
+        ],
+        onOuvrir: rien,
+      }),
+    );
     expect(liste).toContain('Alerte critique');
     expect(liste).toContain('Risque accepté');
+    expect(
+      rendre(createElement(AlertesTable, { alertes: [alerte({ risqueAccepte: true })], onOuvrir: rien })),
+    ).toContain('Risque accepté');
     const fiche = rendre(
       createElement(FicheAlerte, {
         a: alerte({ risqueAccepte: true }),

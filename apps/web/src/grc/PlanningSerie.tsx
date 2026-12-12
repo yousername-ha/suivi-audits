@@ -22,6 +22,8 @@ import {
   type ApercuCalendrier,
   type CalendrierPlateformeDto,
   type Recurrence,
+  pluriel,
+  accord,
 } from '@suivi/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -95,7 +97,10 @@ export function PlanningSerie({
       setApercu(r);
       setOrigine(source);
       if (appliquer && r.applique) {
-        notifications.show({ color: 'teal', message: `${r.nouveaux.length} jour(s) exclu(s) ajouté(s).` });
+        notifications.show({
+          color: 'teal',
+          message: `${pluriel(r.nouveaux.length, 'jour exclu ajouté', 'jours exclus ajoutés')}.`,
+        });
         onImporte();
       } else if (appliquer) notifications.show({ color: 'gray', message: 'Aucun nouveau jour : calendrier inchangé.' });
     } catch (e) {
@@ -195,7 +200,7 @@ export function PlanningSerie({
                   disabled={!calChoisi}
                   data={(calChoisi?.years ?? []).map((y) => ({
                     value: String(y.year),
-                    label: `${y.year} (${y.days} jours)`,
+                    label: `${y.year} (${pluriel(y.days, 'jour')})`,
                   }))}
                   value={anneeSel}
                   onChange={(v) => {
@@ -289,11 +294,12 @@ function ApercuImport({ apercu }: { apercu: ApercuCalendrier }) {
         </Alert>
       )}
       <Text size="sm">
-        {apercu.nouveaux.length} nouveau(x) jour(s) à ajouter
+        {pluriel(apercu.nouveaux.length, 'nouveau jour', 'nouveaux jours')} à ajouter
         {apercu.nouveaux.length
           ? ` : ${apercu.nouveaux.slice(0, 12).map(dateFr).join(', ')}${apercu.nouveaux.length > 12 ? '…' : ''}`
           : ''}
-        . {apercu.dejaPresents.length} déjà exclu(s). Total après import : {apercu.total}.
+        . {apercu.dejaPresents.length} déjà {accord(apercu.dejaPresents.length, 'exclu')}. Total après import :{' '}
+        {apercu.total}.
       </Text>
       {apercu.ignores.map((e, i) => (
         <Text key={i} size="xs" c="dimmed">

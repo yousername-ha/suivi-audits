@@ -1,7 +1,7 @@
 /* Géométrie calendaire de la Timeline des occurrences (refonte Neon, lot 6) : période adaptée à la périodicité, repères
    calendaires réels (semaines ISO, vraies longueurs des mois, années bissextiles), navigation et classement des fiches.
    Calcul pur : aucune date, aucune échéance ni aucune occurrence n'est créée ou corrigée par cette présentation. */
-import { PERIODICITES, UNITES_LABELS, type GrcObject } from '@suivi/shared';
+import { libelleUnite, PERIODICITES, type GrcObject } from '@suivi/shared';
 
 export const JOUR = 86_400_000;
 export const ECHELLES = { day: 'Journalier', week: 'Hebdomadaire', month: 'Mensuel', year: 'Annuel' } as const;
@@ -39,7 +39,7 @@ export function rythmeSerie(s: GrcObject): string {
   const unite = r.unit as Echelle,
     n = Number.isInteger(r.interval) && Number(r.interval) > 0 ? Number(r.interval) : 1;
   const libelle =
-    PERIODICITES.find((p) => p.unit === unite && p.interval === n)?.label ?? `Tous les ${n} ${UNITES_LABELS[unite]}`;
+    PERIODICITES.find((p) => p.unit === unite && p.interval === n)?.label ?? `Tous les ${n} ${libelleUnite(unite, n)}`;
   return r.active === false ? `${libelle} · En pause` : libelle;
 }
 /** Échelle « Auto » : celle de la série suivie, sinon l'unité la plus fine parmi les séries représentées. */

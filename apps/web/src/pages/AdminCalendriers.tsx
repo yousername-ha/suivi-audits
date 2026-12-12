@@ -25,6 +25,8 @@ import {
   type ApercuMiseAJourCalendrier,
   type CalendrierPlateformeDto,
   type TypeCalendrierPlateforme,
+  pluriel,
+  accord,
 } from '@suivi/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -32,6 +34,7 @@ import { api, errorMessage, get } from '../api';
 import { ConfirmButton, ErrorAlert, fmtDate } from '../components/common';
 import { useCan } from '../session';
 import { ficheCliquable } from '../fiche-cliquable';
+import { BoutonRaison } from '../components/PiedFenetre';
 
 const CLE = ['calendriers-plateforme'];
 const dateFr = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('fr-FR', { timeZone: 'UTC' });
@@ -196,9 +199,9 @@ export function CalendriersPanel() {
               <Button variant="default" onClick={() => setCreation(null)}>
                 Annuler
               </Button>
-              <Button
+              <BoutonRaison
                 loading={envoi}
-                disabled={!creation.name.trim()}
+                raison={!creation.name.trim() && 'Saisissez le nom du calendrier pour le créer.'}
                 onClick={async () => {
                   if (
                     await agir(() => api('POST', '/api/calendriers-plateforme', { body: creation }), 'Calendrier créé.')
@@ -207,7 +210,7 @@ export function CalendriersPanel() {
                 }}
               >
                 Créer
-              </Button>
+              </BoutonRaison>
             </Group>
           </Stack>
         )}
@@ -262,7 +265,9 @@ function MiseAJour({ calendrier, onFait }: { calendrier: CalendrierPlateformeDto
       if (appliquer) {
         notifications.show({
           color: r.applied ? 'green' : 'gray',
-          message: r.applied ? `${r.added.length} jour(s) ajouté(s).` : 'Aucun nouveau jour : calendrier inchangé.',
+          message: r.applied
+            ? `${pluriel(r.added.length, 'jour ajouté', 'jours ajoutés')}.`
+            : 'Aucun nouveau jour : calendrier inchangé.',
         });
         onFait();
       }
@@ -361,14 +366,14 @@ function MiseAJour({ calendrier, onFait }: { calendrier: CalendrierPlateformeDto
             </Alert>
           )}
           <Text size="sm">
-            {apercu.r.added.length} jour(s) à ajouter
+            {pluriel(apercu.r.added.length, 'jour')} à ajouter
             {apercu.r.added.length
               ? ` : ${apercu.r.added
                   .slice(0, 12)
                   .map((j) => `${dateFr(j.date)}${j.label ? ' (' + j.label + ')' : ''}`)
                   .join(', ')}${apercu.r.added.length > 12 ? '…' : ''}`
               : ''}
-            . {apercu.r.alreadyPresent.length} déjà présent(s).
+            . {apercu.r.alreadyPresent.length} déjà {accord(apercu.r.alreadyPresent.length, 'présent')}.
           </Text>
           {apercu.r.ignored.map((e, i) => (
             <Text key={i} size="xs" c="dimmed">
@@ -384,7 +389,10 @@ function MiseAJour({ calendrier, onFait }: { calendrier: CalendrierPlateformeDto
             <Select
               allowDeselect={false}
               label="Année"
-              data={calendrier.years.map((y) => ({ value: String(y.year), label: `${y.year} (${y.days} jours)` }))}
+              data={calendrier.years.map((y) => ({
+                value: String(y.year),
+                label: `${y.year} (${pluriel(y.days, 'jour')})`,
+              }))}
               value={retrait ? String(retrait.year) : null}
               onChange={(v) => setRetrait(v ? { year: Number(v), reason: retrait?.reason ?? '' } : null)}
             />
@@ -445,8 +453,8 @@ function Historique({ calendrier }: { calendrier: CalendrierPlateformeDto }) {
                 <Table.Td>
                   {[
                     e.year ? `Année ${e.year}` : '',
-                    e.daysAdded ? `${e.daysAdded} jour(s) ajouté(s)` : '',
-                    e.daysRemoved ? `${e.daysRemoved} jour(s) retiré(s)` : '',
+                    e.daysAdded ? pluriel(e.daysAdded, 'jour ajouté', 'jours ajoutés') : '',
+                    e.daysRemoved ? pluriel(e.daysRemoved, 'jour retiré', 'jours retirés') : '',
                     e.provenance,
                     e.reason ? `Motif : ${e.reason}` : '',
                   ]

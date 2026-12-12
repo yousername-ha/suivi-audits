@@ -54,7 +54,11 @@ test('Vulnérabilités : failles détectées par faille et par machine, écran d
     await page.getByRole('button', { name: 'Par machine', exact: true }).click();
     await expect(page.getByText('Aucune machine ne correspond')).toBeVisible();
 
-    await page.getByRole('link', { name: 'Machines', exact: true }).first().click();
+    // Critique Verre, constat F96 (11/12/2026) : plus de bouton « Machines » dans l'en-tête ; l'onglet du module y mène.
+    await page
+      .getByRole('navigation', { name: 'Rubriques : Vulnérabilités' })
+      .getByRole('link', { name: 'Machines', exact: true })
+      .click();
     await expect(page.getByRole('heading', { name: 'Machines', level: 1 })).toBeVisible();
     // Lot GRP-MACHINES (décision du RSSI du 23/11/2026) : sans préférence mémorisée, la présentation « Parc » s'ouvre.
     for (const zone of ['Front', 'Back applicatif', 'Base de données', 'Rôle non indiqué'])
@@ -87,6 +91,8 @@ test('Vulnérabilités : failles détectées par faille et par machine, écran d
 
     // Lot PC2 : liste avec la colonne « Priorité et marques » et la légende ; présentation « Parc », réduite puis grand écran.
     await expect(page.locator('th', { hasText: /^Priorité et marques$/ })).toBeVisible();
+    // Critique Verre, constat F31 (11/12/2026) : la légende est repliée par défaut ; elle se déplie par son titre.
+    await page.getByText('Légende des marques', { exact: true }).click();
     await expect(page.getByRole('list', { name: 'Légende des marques' })).toContainText('Zero-day');
     // Lot PRIO-1 : le triangle dit « exploitation avérée » ; « zero-day » est réservé aux failles sans correctif connu.
     await expect(page.getByRole('list', { name: 'Légende des marques' })).toContainText('Exploitation avérée');

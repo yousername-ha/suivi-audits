@@ -6,7 +6,7 @@
    listes quand il en porte : toujours du texte simple, rendu échappé par React, jamais de HTML interprété.
    Sous la CSP stricte (ADR 0006) : classes de packages/ui/src/neon-veille.css, aucun style en ligne. */
 import { Text } from '@mantine/core';
-import type { AvisVeilleDto } from '@suivi/shared';
+import { type AvisVeilleDto, jourFr } from '@suivi/shared';
 import { StatusChip } from '@suivi/ui';
 import { Fragment, useId } from 'react';
 import { fmtDate } from '../components/common';
@@ -129,7 +129,7 @@ function MentionsCertSante({ a }: { a: AvisVeilleDto }) {
 function Publication({ a }: { a: AvisVeilleDto }) {
   return a.publieLe ? (
     <span className="va-date">
-      {a.nature === 'alerte' ? 'Publiée' : 'Publié'} le <span className="horodatage">{fmtDate(a.publieLe)}</span>
+      {a.nature === 'alerte' ? 'Publiée' : 'Publié'} le <span className="horodatage">{jourFr(a.publieLe)}</span>
     </span>
   ) : (
     <span className="va-date">Date de publication non communiquée</span>

@@ -35,6 +35,7 @@ import {
   type TestCourrielDto,
   type SettingsSection,
   type SettingsSectionOut,
+  pluriel,
 } from '@suivi/shared';
 import { ConfirmDialog, FormSection, Page, PageHeader, StatusChip } from '@suivi/ui';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -70,6 +71,9 @@ const DESCRIPTIONS: Record<SettingsSection, string> = {
     'Identité reprise dans les déclarations réglementaires des incidents (santé, NIS 2). Vide au départ : à remplir par l’établissement. La catégorie d’entité NIS 2 se règle dans « Référentiels ».',
 };
 
+/** Ancien écran Paramètres en sections : plus servi par aucune route depuis la critique Verre (constat F86, 12/12/2026),
+    /parametres/<section> ouvre la carte correspondante (anciennes-adresses.tsx). Ses sections restent affichées par les
+    cartes (SectionLoader). */
 export function SettingsPage() {
   const can = useCan();
   const visible = SETTINGS_SECTIONS.filter((s) => s !== 'cycle' || can('audit', 'lire'))
@@ -480,7 +484,7 @@ function CourrielForm({ p }: { p: P }) {
               )}
               {test.steps.map((e, i) => (
                 <Text key={i} size="sm">
-                  {e.ok ? 'OK' : 'Échec'} · {e.step} : {e.detail}
+                  {e.ok ? 'Réussite' : 'Échec'} · {e.step} : {e.detail}
                 </Text>
               ))}
             </Stack>
@@ -575,7 +579,7 @@ function ApercuConservationPanel() {
                     </Text>
                   )}
                 </Table.Td>
-                <Table.Td>{c.days === null ? 'Sans limite' : `${c.days} jours`}</Table.Td>
+                <Table.Td>{c.days === null ? 'Sans limite' : pluriel(c.days, 'jour')}</Table.Td>
                 <Table.Td>{c.candidates === null ? '—' : c.candidates}</Table.Td>
                 <Table.Td>{c.candidates === null ? '—' : c.protectedCount}</Table.Td>
                 <Table.Td>{c.oldest ? new Date(c.oldest).toLocaleDateString('fr-FR') : '—'}</Table.Td>
@@ -1131,7 +1135,7 @@ function ImportExport({ p }: { p: P }) {
       </Text>
       <Group gap="xs">
         {can('import_export', 'lire') && (
-          <Anchor component={Link} to="/admin/import">
+          <Anchor component={Link} to="/plateforme/import">
             Ouvrir l’import des données de l’ancien outil
           </Anchor>
         )}

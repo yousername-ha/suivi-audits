@@ -1,5 +1,5 @@
 import { Checkbox, Fieldset, MultiSelect, NumberInput, Select, Stack, Textarea, TextInput, Text } from '@mantine/core';
-import { PILOTAGE_FIELDS, type GrcKind, type PilotageField } from '@suivi/shared';
+import { jourDuChamp, PILOTAGE_FIELDS, type GrcKind, type PilotageField } from '@suivi/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { get } from '../api';
@@ -296,7 +296,7 @@ export function Fields({
           key={f.key}
           type="date"
           label={f.label}
-          value={String(value ?? '').slice(0, 10)}
+          value={jourDuChamp(value)}
           onChange={(e) => onChange(f.key, e.currentTarget.value)}
           disabled={readonly || (kind === 'indicator' && data.auto === true && ['value', 'measuredAt'].includes(f.key))}
         />

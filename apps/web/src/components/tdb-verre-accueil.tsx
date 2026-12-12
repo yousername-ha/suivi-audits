@@ -222,7 +222,8 @@ export function VulnerabilitesVerre({ p }: { p: RenduDalle }) {
                 <Vers interactif={interactif} vers={ADRESSE_VUE}>
                   <span className="tdbv-traiter__n chiffres">{cible.priorite.niveau}</span>
                   <span className="tdbv-traiter__texte" title={cible.titre}>
-                    Cible prioritaire : {cible.cve ?? cible.titre}
+                    {/* Critique Verre, constat F88 (11/12/2026) : l'identifiant CVE ne se coupe pas au trait d'union. */}
+                    Cible prioritaire : {cible.cve ? <span className="cve-id">{cible.cve}</span> : cible.titre}
                   </span>
                 </Vers>
               </li>

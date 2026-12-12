@@ -10,6 +10,8 @@ import {
   type EvenementRetex,
   type InvitationVue,
   type PropositionRetex,
+  finDuJourParis,
+  pluriel,
 } from '@suivi/shared';
 import { ConfirmButton, DataTable, Page, PageHeader } from '@suivi/ui';
 import { useState } from 'react';
@@ -37,7 +39,10 @@ const dateJour = (d: string) => (d ? d.split('-').reverse().join('/') : '');
 /** Jours restants avant l'échéance (négatif si dépassée), null sans échéance. */
 const joursRestants = (echeance: string) => {
   if (!echeance) return null;
-  const j = new Date(`${echeance}T23:59:59`).getTime() - Date.now();
+  // Fin du jour d'échéance à l'heure de Paris, quel que soit le fuseau du navigateur (revue de code du 11/12/2026).
+  const fin = finDuJourParis(echeance);
+  if (!fin) return null;
+  const j = Date.parse(fin) - Date.now();
   return Math.ceil(j / 86_400_000);
 };
 
@@ -89,7 +94,7 @@ export function MesContributionsRetexPage() {
                         : 'Collecte close'
                       : x.termineLe
                         ? 'Contribution terminée'
-                        : `${x.propositions} élément(s) proposé(s)`}
+                        : pluriel(x.propositions, 'élément proposé', 'éléments proposés')}
                   </span>
                 </Anchor>
               ))}
@@ -334,7 +339,7 @@ export function RetexInvitationNotice() {
       <span>
         <b>Contribution RETEX demandée</b> —{' '}
         {attente.length > 1
-          ? `${attente.length} retours d’expérience attendent vos éléments.`
+          ? `${pluriel(attente.length, 'retour d’expérience attend', 'retours d’expérience attendent')} vos éléments.`
           : `${premiere.piloteNom} attend vos éléments pour le RETEX de l’incident ${premiere.incidentId}${premiere.echeance ? ` avant le ${dateJour(premiere.echeance)}` : ''}.`}
       </span>
       <Anchor
