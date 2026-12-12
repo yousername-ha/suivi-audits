@@ -4,6 +4,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+- En style Verre, le menu global du haut est centré sur l’écran, entre la marque et les commandes de droite.
+
 - En style Verre, le panorama des parties intéressées est épuré : plus de recherche ni de filtres au-dessus, plus de dalle sous le schéma, qui est centré. La zone n’a plus de défilement propre : la page défile seule.
 
 - En style Verre, « Parties intéressées » n’a plus qu’une vue : le panorama. La liste compacte n’y est plus proposée. Le registre détaillé reste accessible par « … ».

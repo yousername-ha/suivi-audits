@@ -15,6 +15,16 @@ html[data-style='verre'][data-mantine-color-scheme] {
   .shell .bandeau-nav .bandeau-marque {
     margin-right: auto;
   }
+  /* Menu global centré sur l'écran : la marque réserve à gauche la largeur des commandes de droite, et l'espace libre
+     se partage de part et d'autre des rubriques. */
+  @media (min-width: 85em) {
+    .shell .bandeau-nav .bandeau-marque {
+      flex: 0 0 16rem;
+    }
+    .shell .bandeau-nav > button:last-of-type {
+      margin-right: auto;
+    }
+  }
   .entete-module:has(.onglets-rubriques) {
     justify-content: center;
   }
