@@ -7006,3 +7006,38 @@ html[data-style='verre'] .pi-registre-volet {
 html[data-style='verre'] .frise-complements {
   border-radius: 50%;
 }
+
+/* Barre d'outils épurée des actions et des tâches récurrentes : commandes en boutons ronds, libellé en info-bulle. */
+html[data-style='verre'] .outil-rond {
+  width: 2.5rem;
+  min-width: 2.5rem;
+  height: 2.5rem;
+  min-height: 2.5rem;
+  border: 1px solid var(--verre-gelule-bord);
+  border-radius: 50%;
+  background: var(--verre-gelule-fond);
+  box-shadow: var(--verre-gelule-reflet);
+  color: var(--verre-texte-fort);
+  font-size: 1.25rem;
+}
+html[data-style='verre'] .outil-rond[data-variant='filled'] {
+  border-color: var(--verre-primaire-bord);
+  background: var(--verre-primaire);
+  box-shadow: var(--verre-primaire-ombre);
+  color: var(--mantine-color-white);
+}
+html[data-style='verre'] .taches-studio .liste-plus {
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border-radius: 50%;
+}
+html[data-style='verre'] .taches-studio .liste-plus > span:not(.liste-puce__nombre) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

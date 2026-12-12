@@ -1,9 +1,11 @@
 import {
+  ActionIcon,
   Alert,
   Anchor,
   Button,
   Card,
   Group,
+  Menu,
   Modal,
   NumberInput,
   Select,
@@ -11,6 +13,7 @@ import {
   Text,
   TextInput,
   Textarea,
+  Tooltip,
 } from '@mantine/core';
 import { APropos, Page, PageHeader } from '@suivi/ui';
 import {
@@ -459,14 +462,30 @@ export function PilotagePage() {
               <>
                 <Tasks
                   outils={
-                    can('ecarts', 'modifier') && (
+                    can('ecarts', 'modifier') &&
+                    (verre ? (
+                      // Style « Verre » : un seul bouton rond « + », qui propose les deux ajouts.
+                      <Menu position="bottom-end" withinPortal={false}>
+                        <Menu.Target>
+                          <Tooltip label="Ajouter" withArrow>
+                            <ActionIcon variant="default" size="lg" className="outil-rond" aria-label="Ajouter">
+                              <span aria-hidden="true">+</span>
+                            </ActionIcon>
+                          </Tooltip>
+                        </Menu.Target>
+                        <Menu.Dropdown>
+                          <Menu.Item onClick={() => create('action')}>Ajouter une action</Menu.Item>
+                          <Menu.Item onClick={() => create('task_series')}>Ajouter une tâche récurrente</Menu.Item>
+                        </Menu.Dropdown>
+                      </Menu>
+                    ) : (
                       <>
                         <Button onClick={() => create('action')}>Ajouter une action</Button>
                         <Button variant="light" onClick={() => create('task_series')}>
                           Ajouter une tâche récurrente
                         </Button>
                       </>
-                    )
+                    ))
                   }
                   key={smsi + section}
                   smsi={smsi}

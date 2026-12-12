@@ -3,7 +3,21 @@
    précédente. La vue par défaut reste celle de la politique métier du périmètre (« Vue des actions par défaut ») ; en style
    « Verre », les deux pages s'ouvrent sur la Timeline, sous quatre tuiles de synthèse (dessins TachesTimeline et
    PlanTimeline validés par le RSSI le 27/11/2026) ; la Timeline du plan d'actions y suit le dessin PlanTimeline. */
-import { Alert, Badge, Button, Card, Checkbox, Group, Select, Stack, Table, Text, TextInput } from '@mantine/core';
+import {
+  ActionIcon,
+  Alert,
+  Badge,
+  Button,
+  Card,
+  Checkbox,
+  Group,
+  Select,
+  Stack,
+  Table,
+  Text,
+  TextInput,
+  Tooltip,
+} from '@mantine/core';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useEffect, useState, type ReactNode } from 'react';
 import { type BusinessPolicy, type GrcObject, jourParis, type RegistreDto, type TaskData } from '@suivi/shared';
@@ -470,11 +484,40 @@ export function Tasks({
             }}
           />
         )}
-        <Checkbox
-          label="Afficher les actions closes"
-          checked={showClosed}
-          onChange={(e) => setShowClosed(e.currentTarget.checked)}
-        />
+        {verre ? (
+          // Style « Verre » : bascule en bouton rond (œil), nommée comme la case à cocher des autres styles.
+          <Tooltip label={showClosed ? 'Masquer les actions closes' : 'Afficher les actions closes'} withArrow>
+            <ActionIcon
+              variant={showClosed ? 'filled' : 'default'}
+              size="lg"
+              className="outil-rond"
+              aria-label="Afficher les actions closes"
+              aria-pressed={showClosed}
+              onClick={() => setShowClosed(!showClosed)}
+            >
+              <svg
+                viewBox="0 0 24 24"
+                width="18"
+                height="18"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            </ActionIcon>
+          </Tooltip>
+        ) : (
+          <Checkbox
+            label="Afficher les actions closes"
+            checked={showClosed}
+            onChange={(e) => setShowClosed(e.currentTarget.checked)}
+          />
+        )}
       </BoiteOutils>
       {/* Jours de fond : bascules au-dessus du calendrier ; dans la Timeline, elles sont dans la légende de la frise. */}
       {view === 'calendar' && <BasculesFond actives={fondActif} onChange={basculerFond} />}

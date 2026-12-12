@@ -370,7 +370,7 @@ export function FriseOccurrences({
           fin={dateFrise(p.fin - JOUR, { dateStyle: 'short' })}
           suite={
             [
-              choisie === 'auto' ? ' · adapté au rythme affiché' : '',
+              choisie === 'auto' && !verre ? ' · adapté au rythme affiché' : '',
               verre ? ' · trait vertical : aujourd’hui' : '',
             ].join('') || undefined
           }
@@ -415,9 +415,35 @@ export function FriseOccurrences({
             <span aria-hidden="true">›</span>
           </ActionIcon>
         </Group>
-        <Button variant="default" size="compact-sm" aria-pressed={tout === '1'} onClick={() => setTout('1')}>
-          Tout afficher
-        </Button>
+        {verre ? (
+          <Tooltip label="Tout afficher" withArrow>
+            <ActionIcon
+              variant="default"
+              className="frise-complements"
+              aria-label="Tout afficher"
+              aria-pressed={tout === '1'}
+              onClick={() => setTout('1')}
+            >
+              <svg
+                viewBox="0 0 24 24"
+                width="16"
+                height="16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+              </svg>
+            </ActionIcon>
+          </Tooltip>
+        ) : (
+          <Button variant="default" size="compact-sm" aria-pressed={tout === '1'} onClick={() => setTout('1')}>
+            Tout afficher
+          </Button>
+        )}
         {verre && (nbComplements > 0 || voirNorme) && (
           <Tooltip label="Autres échéances et séries proposées" withArrow>
             <ActionIcon
