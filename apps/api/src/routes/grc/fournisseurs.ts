@@ -1,5 +1,9 @@
 import { z } from 'zod';
 import {
+  ContactFournisseur,
+  ContactFournisseurBody,
+  ContactFournisseurModification,
+  ContactsFournisseurReponse,
   LOGO_OCTETS_MAX,
   LogoFournisseur,
   LogosFournisseursReponse,
@@ -16,6 +20,8 @@ import type { Session } from '../../auth.js';
 import { route } from '../../http/route.js';
 import { requireIfMatch, setEtag } from '../../http/concurrency.js';
 import { base, scope, supplierParam, criterionParam } from './commun.js';
+
+const contactParam = supplierParam.extend({ contactId: z.uuid() });
 
 export const fournisseursRoutes = [
   route({
@@ -242,6 +248,65 @@ export const fournisseursRoutes = [
     summary: 'Retirer le logo du fournisseur (droit « supprimer », ADR 0068)',
     params: supplierParam,
     handler: async ({ svc, s, params, ip }) => svc.grc.logosFournisseurs.retirer(params.id, (s as Session).user, ip),
+  }),
+  /* Contacts du fournisseur (ADR 0120) : plusieurs contacts typés ; modification et retrait avec If-Match. */
+  route({
+    ...base,
+    access: 'fournisseurs:lire' as const,
+    method: 'GET',
+    url: '/api/suppliers/:id/contacts',
+    summary: 'Contacts du fournisseur (type, nom, prénom, rôle, e-mail, téléphone), dans leur ordre',
+    params: supplierParam,
+    response: ContactsFournisseurReponse,
+    handler: async ({ svc, s, params }) => svc.grc.contactsFournisseurs.liste(params.id, (s as Session).user),
+  }),
+  route({
+    ...base,
+    access: 'fournisseurs:modifier' as const,
+    method: 'POST',
+    url: '/api/suppliers/:id/contacts',
+    summary: 'Ajouter un contact au fournisseur (au moins un nom ou un e-mail ; 50 contacts au plus)',
+    params: supplierParam,
+    body: ContactFournisseurBody,
+    response: ContactFournisseur,
+    status: 201,
+    handler: async ({ svc, s, params, body, reply, ip }) => {
+      const r = await svc.grc.contactsFournisseurs.creer(params.id, body, (s as Session).user, ip);
+      setEtag(reply, r.version);
+      return r;
+    },
+  }),
+  route({
+    ...base,
+    access: 'fournisseurs:modifier' as const,
+    method: 'PATCH',
+    url: '/api/suppliers/:id/contacts/:contactId',
+    summary: 'Modifier un contact du fournisseur (If-Match = version du contact)',
+    params: contactParam,
+    body: ContactFournisseurModification,
+    response: ContactFournisseur,
+    handler: async ({ svc, s, params, body, req, reply, ip }) => {
+      const r = await svc.grc.contactsFournisseurs.modifier(
+        params.id,
+        params.contactId,
+        body,
+        requireIfMatch(req),
+        (s as Session).user,
+        ip,
+      );
+      setEtag(reply, r.version);
+      return r;
+    },
+  }),
+  route({
+    ...base,
+    access: 'fournisseurs:supprimer' as const,
+    method: 'DELETE',
+    url: '/api/suppliers/:id/contacts/:contactId',
+    summary: 'Retirer un contact du fournisseur (droit « supprimer », ADR 0068 ; If-Match = version du contact)',
+    params: contactParam,
+    handler: async ({ svc, s, params, req, ip }) =>
+      svc.grc.contactsFournisseurs.retirer(params.id, params.contactId, requireIfMatch(req), (s as Session).user, ip),
   }),
   route({
     ...base,

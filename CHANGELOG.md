@@ -4,6 +4,14 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+- En style Verre, la fiche d’un fournisseur gagne un onglet « Contacts » : plusieurs interlocuteurs typés (technique, commercial, contractuel, sécurité, facturation, autre), avec nom, rôle, e-mail et téléphone cliquables, ajoutés par un bouton rond « + », modifiables et retirables. Le champ « Contact » de la fiche reste.
+
+- En style Verre, la page des fournisseurs remplace ses liens et sa ligne de résumé par une rangée d’indicateurs (fournisseurs, non évalués, à réévaluer, critiques, SaaS sans MFA confirmée, contrôles en retard), qui filtrent la liste d’un clic, sauf « Contrôles en retard ». L’ajout devient un bouton rond « + » ; un bouton « … » mène aux critères personnalisés, aux évaluations de sécurité et aux fournisseurs par périmètre.
+
+- En style Verre, les cartes des fournisseurs sont entièrement cliquables, centrées et de largeur régulière. Sur une carte « Non évalué », la puce propose l’évaluation par le clausier Conformité Numérique (Club RSSI Santé) ou par les critères personnalisés. Le détail d’une carte s’ouvre sous sa rangée entière : les autres cartes ne sautent plus.
+
+- En style Verre, la fiche d’un fournisseur s’ouvre dans une fenêtre plus compacte ; son logo se change d’un clic sur son carré, marqué d’un petit crayon.
+
 - En style Verre, le planning des tâches récurrentes repose directement sur la page, sans dalle autour.
 
 - En style Verre, la barre d’outils des actions et des tâches récurrentes est épurée : un bouton rond « + » propose les deux ajouts, les actions closes s’affichent par un bouton rond (œil), « Plus de filtres » et « Tout afficher » deviennent des icônes, et la mention « adapté au rythme affiché » disparaît.
@@ -81,6 +89,9 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ### Notes de mise à jour
 
+- Migration automatique additive `110` (table `fournisseurs_contacts`, vide au départ,
+  [ADR 0120](docs/adr/0120-contacts-des-fournisseurs.md)), appliquée au démarrage en quelques secondes ; sans reprise de
+  données ni commande sur le serveur. Aucun flux nouveau vers l'extérieur. Aucune action.
 - Migration automatique additive `109` (table `fournisseurs_logos`, vide au départ,
   [ADR 0119](docs/adr/0119-logo-des-fournisseurs.md)), appliquée au démarrage en quelques secondes ; sans reprise de données
   ni commande sur le serveur. Aucun flux nouveau vers l'extérieur. Aucune action.

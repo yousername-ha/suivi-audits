@@ -248,6 +248,7 @@ describe('migration d’une base v2 existante, sans perte', () => {
       '107_connexion_unique_saml.sql',
       '108_responsabilites_raci.sql',
       '109_fournisseurs_logos.sql',
+      '110_fournisseurs_contacts.sql',
     ]);
     // Rôles v2 repris : admin → Administrateur, rw → Contributeur, ro → Lecteur ; colonne users.role supprimée.
     const mapped = await t.svc.db.q<{ username: string; role_id: string }>(

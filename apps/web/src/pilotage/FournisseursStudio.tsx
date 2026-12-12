@@ -5,7 +5,8 @@
    leur nombre ; l'ajout au bout de la ligne. Style « Verre » (dessin validé par le RSSI le 27/11/2026) : tuiles en
    « oui / services SaaS », liste compacte qui se déplie vers le bas (FournisseursVerre.tsx) au lieu du tableau.
    Les couleurs sont portées par des classes (neon-fournisseurs.css), jamais par un style en ligne (CSP stricte). */
-import { ActionIcon, Button, Table, Tooltip } from '@mantine/core';
+import { ActionIcon, Button, Menu, Table, Tooltip } from '@mantine/core';
+import { Link } from 'react-router';
 import { useState, type MouseEvent, type ReactNode } from 'react';
 import { jourParis } from '@suivi/shared';
 import { DataTable, retenirFocusFiche, TuileChiffre } from '@suivi/ui';
@@ -24,6 +25,56 @@ import {
   type TonFournisseur,
 } from './fournisseurs-types';
 import { ListeFournisseursVerre } from './FournisseursVerre';
+import { indicateursFournisseurs } from './fournisseurs-verre';
+
+/** Rubriques voisines, absentes du menu en style « Verre » (le menu ne montre que la destination « Fournisseurs ») : elles
+    restent atteignables par le bouton « … » de la barre d'outils. */
+export const RUBRIQUES_VOISINES: [string, string][] = [
+  ['/pilotage/criteres-fournisseurs', 'Critères personnalisés'],
+  ['/pilotage/evaluations-clausier', 'Évaluations de sécurité'],
+  ['/pilotage/fournisseurs-perimetre', 'Par périmètre'],
+];
+
+/** Rangée d'indicateurs (style « Verre », demande du RSSI du 12/12/2026) : chiffre et libellé court ; un indicateur qui a
+    un filtre de liste l'applique d'un clic (un second clic le retire), les autres ne sont pas cliquables. */
+function IndicateursVerre({ p }: { p: FournisseursStudioProps }) {
+  return (
+    <div className="fsv-kpis" role="group" aria-label="Indicateurs des fournisseurs">
+      {indicateursFournisseurs(p.tous).map((k) => {
+        const valeur = p.disponible ? String(k.valeur) : '—';
+        const corps = (
+          <>
+            <span className="fsv-kpi__valeur chiffres">{valeur}</span>
+            <span className="fsv-kpi__libelle">{k.libelle}</span>
+          </>
+        );
+        if (!k.filtre)
+          return (
+            <div key={k.cle} className="fsv-kpi" data-ton={k.ton}>
+              {corps}
+            </div>
+          );
+        const presse = p.filtre === k.filtre.filtre && p.type === k.filtre.type;
+        const { filtre, type } = presse || k.cle === 'tous' ? { filtre: 'all', type: 'all' } : k.filtre;
+        return (
+          <button
+            key={k.cle}
+            type="button"
+            className="fsv-kpi fsv-kpi--filtre"
+            data-ton={k.ton}
+            aria-pressed={presse}
+            onClick={() => {
+              p.onFiltre(filtre);
+              p.onType(type);
+            }}
+          >
+            {corps}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 const icones: Record<string, ReactNode> = {
   compact: <path d="M7 6h14M7 12h14M7 18h14M3 6h.01M3 12h.01M3 18h.01" />,
@@ -178,6 +229,8 @@ export interface FournisseursStudioProps {
   onCreer: () => void;
   onFiche: (f: Fournisseur) => void;
   onEvaluer: (f: Fournisseur) => void;
+  /** Évaluation par le clausier Conformité Numérique (style « Verre », puce « Non évalué »). */
+  onClausier?: (f: Fournisseur) => void;
   onHistorique: (f: Fournisseur) => void;
   onPerimetres: (f: Fournisseur) => void;
   cellule: (f: Fournisseur, champ: ChampFournisseur) => ReactNode;
@@ -325,28 +378,58 @@ export function FournisseursStudio(p: FournisseursStudioProps) {
           libelleTout="Tous"
           onToutEffacer={effacer}
           ajout={
-            p.modifier && (
+            p.modifier &&
+            (p.verre ? (
+              // Style « Verre » : bouton rond « + », même fenêtre d'ajout.
+              <Tooltip label="Ajouter un fournisseur" withArrow>
+                <ActionIcon
+                  variant="default"
+                  size="lg"
+                  className="outil-rond fs-ajouter"
+                  aria-label="Ajouter un fournisseur"
+                  onClick={p.onCreer}
+                >
+                  <span aria-hidden="true">+</span>
+                </ActionIcon>
+              </Tooltip>
+            ) : (
               <Button className="fs-ajouter" onClick={p.onCreer}>
                 Ajouter un fournisseur
               </Button>
-            )
+            ))
           }
-        />
+        >
+          {p.verre && (
+            <Menu position="bottom-end" withArrow>
+              <Menu.Target>
+                <Tooltip label="Autres pages des fournisseurs" withArrow>
+                  <ActionIcon
+                    variant="default"
+                    size="lg"
+                    className="outil-rond"
+                    aria-label="Autres pages des fournisseurs"
+                  >
+                    <span aria-hidden="true">⋯</span>
+                  </ActionIcon>
+                </Tooltip>
+              </Menu.Target>
+              <Menu.Dropdown>
+                {RUBRIQUES_VOISINES.map(([vers, libelle]) => (
+                  <Menu.Item key={vers} component={Link} to={vers}>
+                    {libelle}
+                  </Menu.Item>
+                ))}
+              </Menu.Dropdown>
+            </Menu>
+          )}
+        </BoiteOutils>
         {p.verre ? (
-          // Style « Verre » (finitions du 02/12/2026) : les chiffres restent en légende, l'explication passe dans l'aide
-          // « ? » à leur droite.
-          <TitreAide
-            titre={
-              <p className="fs-caption">
-                {etatListe}
-                {p.disponible && ` · ${p.tous.filter((f) => f.mfa !== 'Oui').length} sans MFA confirmée`}
-              </p>
-            }
-            libelle="À propos de la liste des fournisseurs"
-          >
+          // Style « Verre » (demande du RSSI du 12/12/2026) : rangée d'indicateurs à la place de la légende, qui ferait
+          // doublon ; l'aide « ? » reste à sa droite.
+          <TitreAide titre={<IndicateursVerre p={p} />} libelle="À propos de la liste des fournisseurs">
             Évaluations communes à tous les périmètres. Les critères sont définis par l’organisation ; aucun seuil ni
-            score global n’est ajouté.
-            {p.affiches.length > 0 && ' Le nom ouvre la fiche, le chevron affiche les détails.'}
+            score global n’est ajouté. Un indicateur qui correspond à un filtre de la liste l’applique d’un clic.
+            {p.affiches.length > 0 && ' La carte ouvre la fiche, le chevron affiche les détails.'}
           </TitreAide>
         ) : (
           <p className="fs-caption">
@@ -365,6 +448,7 @@ export function FournisseursStudio(p: FournisseursStudioProps) {
               aujourdhui={jourParis()}
               onFiche={p.onFiche}
               onEvaluer={p.onEvaluer}
+              onClausier={p.onClausier}
               onHistorique={p.onHistorique}
               onPerimetres={p.onPerimetres}
               onRaci={p.onRaci ?? p.onFiche}

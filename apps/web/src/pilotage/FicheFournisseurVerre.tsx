@@ -1,7 +1,8 @@
 /* Fiche du fournisseur en style « Verre » (dessin FicheFournisseur validé par le RSSI le 27/11/2026). En-tête : logo du
    fournisseur s'il en a un (ADR 0119), sinon initiales ; nom, puces (criticité, hébergeur HDS déclaré, certificat à
-   traiter) ; commandes du logo selon les droits ; onglets « Fiche », « Contrats et certificats », « Évaluations » et
-   « Machines et responsabilités » (groupes de machines en cartes, matrice RACI « Qui décide quoi »).
+   traiter) ; logo modifiable d'un clic selon les droits ; onglets « Fiche », « Contacts » (ADR 0120), « Contrats »
+   (certificats et contrôles), « Évaluations » et « Machines et RACI » (groupes de machines en cartes, matrice RACI « Qui
+   décide quoi »). Fenêtre compacte (demande du RSSI du 12/12/2026).
    Les champs, l'enregistrement et les droits sont ceux de la fiche existante (Fournisseurs.tsx), passés tels quels ;
    cette vue ne fait que les répartir. Pied : dernière modification de la matrice RACI (seule donnée signée disponible),
    « Fermer » et « Enregistrer la fiche » sur les onglets qui portent des champs de la fiche. */
@@ -15,23 +16,26 @@ import { GroupesDuFournisseurSection } from './GroupesDuFournisseur';
 import { cleMatriceRaci, MatriceRaciFournisseur, urlMatriceRaci } from './MatriceRaci';
 import type { Fournisseur } from './fournisseurs-types';
 import { ligneModificationRaci, pucesFiche } from './fournisseurs-verre';
-import { CommandesLogo, PastilleFournisseur } from './LogoFournisseur';
+import { ContactsFournisseur } from './ContactsFournisseur';
+import { LogoFicheVerre } from './LogoFournisseur';
 
-export type OngletFiche = 'fiche' | 'contrats' | 'evaluations' | 'responsabilites';
+export type OngletFiche = 'fiche' | 'contacts' | 'contrats' | 'evaluations' | 'responsabilites';
+/* Libellés courts (fenêtre compacte, demande du RSSI du 12/12/2026) : les cinq onglets tiennent sur une ligne. */
 const ONGLETS: [OngletFiche, string][] = [
   ['fiche', 'Fiche'],
-  ['contrats', 'Contrats et certificats'],
+  ['contacts', 'Contacts'],
+  ['contrats', 'Contrats'],
   ['evaluations', 'Évaluations'],
-  ['responsabilites', 'Machines et responsabilités'],
+  ['responsabilites', 'Machines et RACI'],
 ];
 const estOnglet = (v: string | null): v is OngletFiche => ONGLETS.some(([o]) => o === v);
 
-/** Titre de la fenêtre : logo du fournisseur s'il en a un (ADR 0119), sinon pastille aux initiales (décoratifs), et nom ;
-    « Fiche de » reste lu par les lecteurs d'écran. */
+/** Titre de la fenêtre : logo du fournisseur s'il en a un (ADR 0119), sinon pastille aux initiales, et nom ; « Fiche de »
+    reste lu par les lecteurs d'écran. Avec le droit de modifier, le carré du logo ouvre le sélecteur de fichier. */
 export function TitreFicheVerre({ nom, id }: { nom: string; id: string }) {
   return (
     <span className="fsv-fiche-titre">
-      <PastilleFournisseur id={id} nom={nom} grand />
+      <LogoFicheVerre fournisseurId={id} nom={nom} />
       <span>
         <VisuallyHidden component="span">Fiche de </VisuallyHidden>
         {nom}
@@ -93,8 +97,6 @@ export function FicheFournisseurVerre({
           ))}
         </p>
       )}
-      {/* Logo (ADR 0119) : commandes absentes sans le droit de modifier ni celui de supprimer. */}
-      <CommandesLogo fournisseurId={fournisseur.id} nom={fournisseur.name} />
       {erreur}
       <Tabs value={onglet} onChange={(v) => estOnglet(v) && setOnglet(v)} keepMounted>
         <Tabs.List aria-label="Rubriques de la fiche">
@@ -108,6 +110,12 @@ export function FicheFournisseurVerre({
             n'est pas prise pour le pied de la fenêtre. */}
         <Tabs.Panel value="fiche" pt="md">
           <div className="fsv-onglet">{identite}</div>
+        </Tabs.Panel>
+        {/* Contacts (ADR 0120) : le champ texte « Contact » de l'onglet « Fiche » reste inchangé. */}
+        <Tabs.Panel value="contacts" pt="md">
+          <div className="fsv-onglet">
+            <ContactsFournisseur fournisseurId={fournisseur.id} nom={fournisseur.name} />
+          </div>
         </Tabs.Panel>
         <Tabs.Panel value="contrats" pt="md">
           <div className="fsv-onglet">

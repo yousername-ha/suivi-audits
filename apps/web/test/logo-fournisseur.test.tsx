@@ -18,7 +18,7 @@ import {
 import { TitreFicheVerre } from '../src/pilotage/FicheFournisseurVerre';
 import { FournisseursStudio, type FournisseursStudioProps } from '../src/pilotage/FournisseursStudio';
 import { ListeFournisseursVerre } from '../src/pilotage/FournisseursVerre';
-import { CLE_LOGOS_FOURNISSEURS, CommandesLogo, PastilleFournisseur } from '../src/pilotage/LogoFournisseur';
+import { CLE_LOGOS_FOURNISSEURS, LogoFicheVerre, PastilleFournisseur } from '../src/pilotage/LogoFournisseur';
 import type { Fournisseur } from '../src/pilotage/fournisseurs-types';
 import { libelleDepotLogo, refusLogo } from '../src/pilotage/fournisseurs-verre';
 
@@ -85,7 +85,7 @@ describe('contrôle avant envoi', () => {
       expect(refusLogo(debut.length, debut)).toBe(LOGO_REFUS_FORMAT);
     expect(LOGO_REFUS_FORMAT).toBe('Logo refusé : seules les images PNG et JPEG sont acceptées.');
   });
-  it('bouton « Déposer un logo », ou « Remplacer le logo » s’il en existe un', () => {
+  it('info-bulle du carré : « Déposer un logo », ou « Remplacer le logo » s’il en existe un', () => {
     expect(libelleDepotLogo(false)).toBe('Déposer un logo');
     expect(libelleDepotLogo(true)).toBe('Remplacer le logo');
   });
@@ -158,33 +158,51 @@ describe('logo près du nom', () => {
   });
 });
 
-describe('commandes du logo dans la fiche', () => {
-  // Feuille de style injectée par MantineProvider retirée : seul le rendu des commandes compte.
-  const commandes = (id = 'SUP-001') =>
-    html(<CommandesLogo fournisseurId={id} nom="Éditeur fictif" />).replace(/<style[^>]*>[\s\S]*?<\/style>/g, '');
-  it('lecture seule : rien de plus qu’aujourd’hui', () => {
-    expect(commandes()).toBe('');
-    expect(commandes('SUP-002')).toBe('');
+describe('logo cliquable en tête de la fiche (demande du RSSI du 12/12/2026)', () => {
+  // Feuille de style injectée par MantineProvider retirée : seul le rendu du logo compte.
+  const logo = (id = 'SUP-001') =>
+    html(<LogoFicheVerre fournisseurId={id} nom="Éditeur fictif" />).replace(/<style[^>]*>[\s\S]*?<\/style>/g, '');
+  it('lecture seule : le carré seul, sans bouton, sans crayon ni retrait', () => {
+    for (const h of [logo(), logo('SUP-002')]) {
+      expect(h).not.toContain('<button');
+      expect(h).not.toContain('fsv-logo-bouton');
+      expect(h).not.toContain('Retirer le logo');
+      expect(h).not.toContain('type="file"');
+    }
+    expect(logo()).toContain('class="fsv-logo fsv-logo--grand"');
+    expect(logo('SUP-002')).toContain('fsv-initiales--grand');
   });
-  it('droit de modifier : « Déposer un logo » sans logo, « Remplacer le logo » sinon ; pas de retrait sans « supprimer »', () => {
+  it('droit de modifier : le carré est le bouton, avec un crayon ; pas de retrait sans « supprimer »', () => {
     permissions.add('fournisseurs:modifier');
-    const sans = commandes('SUP-002');
-    expect(sans).toContain('Déposer un logo');
-    expect(sans).toContain('aria-label="Logo de Éditeur fictif"');
-    expect(sans).toContain('accept="image/png,image/jpeg"');
-    expect(sans).not.toContain('Retirer le logo');
-    const avec = commandes();
-    expect(avec).toContain('Remplacer le logo');
-    expect(avec).not.toContain('Retirer le logo');
+    for (const [id, carre] of [
+      ['SUP-001', 'class="fsv-logo fsv-logo--grand"'],
+      ['SUP-002', 'fsv-initiales--grand'],
+    ] as const) {
+      const h = logo(id);
+      expect(h).toContain('aria-label="Modifier le logo de Éditeur fictif"');
+      expect(h).toMatch(/<button type="button" class="fsv-logo-bouton"/);
+      expect(h).toContain('fsv-logo-bouton__crayon');
+      expect(h).toContain(carre);
+      expect(h).toContain('accept="image/png,image/jpeg"');
+      expect(h).not.toContain('Retirer le logo');
+      // Le carré est dans le bouton : aucun autre bouton texte « Déposer » ou « Remplacer ».
+      expect(h).not.toContain('>Déposer un logo<');
+      expect(h).not.toContain('>Remplacer le logo<');
+    }
   });
-  it('droit de supprimer : « Retirer le logo » seulement quand il y en a un', () => {
+  it('droit de supprimer : petite croix « Retirer le logo » seulement quand il y en a un', () => {
     permissions.add('fournisseurs:modifier');
     permissions.add('fournisseurs:supprimer');
-    expect(commandes()).toContain('Retirer le logo');
-    expect(commandes('SUP-002')).not.toContain('Retirer le logo');
+    expect(logo()).toContain('aria-label="Retirer le logo de Éditeur fictif"');
+    expect(logo('SUP-002')).not.toContain('Retirer le logo');
     permissions.delete('fournisseurs:modifier');
-    const seul = commandes();
-    expect(seul).toContain('Retirer le logo');
-    expect(seul).not.toContain('Remplacer le logo');
+    const seul = logo();
+    expect(seul).toContain('aria-label="Retirer le logo de Éditeur fictif"');
+    expect(seul).not.toContain('Modifier le logo');
+  });
+  it('titre de la fiche : le logo modifiable précède le nom', () => {
+    permissions.add('fournisseurs:modifier');
+    const h = html(<TitreFicheVerre nom="Éditeur fictif" id="SUP-001" />);
+    expect(h.indexOf('Modifier le logo de Éditeur fictif')).toBeLessThan(h.indexOf('Fiche de '));
   });
 });

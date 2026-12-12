@@ -82,6 +82,13 @@ const FILTRES = [
   { value: 'cert', label: 'Certificats à traiter' },
   { value: 'crit', label: 'Critiques' },
 ];
+/* Style « Verre » : situations ajoutées par les indicateurs « Non évalués » et « À réévaluer » (demande du RSSI du
+   12/12/2026), pour que la puce du filtre actif porte un libellé. */
+const FILTRES_VERRE = [
+  ...FILTRES,
+  { value: 'noneval', label: 'Non évalués' },
+  { value: 'reeval', label: 'À réévaluer' },
+];
 const OPTIONS_SSO_MFA = ['', 'Oui', 'En cours', 'Non', 'N/A'].map((v) => ({ value: v, label: v || '–' }));
 const OPTIONS_OUI_NON = ['', 'Oui', 'Non', 'N/A'].map((v) => ({ value: v, label: v || '–' }));
 const LIBELLE_CHAMP: Record<ChampFournisseur, string> = {
@@ -113,6 +120,17 @@ export function Fournisseurs() {
   const navigate = useNavigate();
   const [mode, setMode] = useState<string | null>(null);
   const [enCours, setEnCours] = useState(false);
+  /** Nouvelle évaluation par le clausier Conformité Numérique (Club RSSI Santé) : créée, puis ouverte dans sa page.
+      Commune à l'ajout d'un fournisseur et à la puce « Non évalué » des cartes (style « Verre »). */
+  const lancerClausier = async (f: Pick<Fournisseur, 'id'>, echec: string) => {
+    try {
+      const e = await api<{ id: string }>('POST', '/api/evaluations-clausier', { body: { supplier: f.id } });
+      await qc.invalidateQueries({ queryKey: ['evaluations-clausier'] });
+      navigate('/pilotage/evaluations-clausier?evaluation=' + encodeURIComponent(e.id));
+    } catch {
+      setErreur(new Error(echec));
+    }
+  };
   const creer = async () => {
     if (nom === null || enCours || (verre && !mode)) return;
     setEnCours(true);
@@ -122,19 +140,12 @@ export function Fournisseurs() {
       await qc.invalidateQueries({ queryKey: ['suppliers'] });
       await qc.invalidateQueries({ queryKey: ['grc'] });
       setNom(null);
-      if (verre && mode === 'securite') {
-        try {
-          const e = await api<{ id: string }>('POST', '/api/evaluations-clausier', { body: { supplier: f.id } });
-          await qc.invalidateQueries({ queryKey: ['evaluations-clausier'] });
-          navigate('/pilotage/evaluations-clausier?evaluation=' + encodeURIComponent(e.id));
-        } catch {
-          setErreur(
-            new Error(
-              'Fournisseur ajouté. La grille de sécurité n’a pas pu être créée. Relancez l’évaluation depuis les clausiers.',
-            ),
-          );
-        }
-      } else if (verre) ouvrirFiche(f, 'evaluations');
+      if (verre && mode === 'securite')
+        await lancerClausier(
+          f,
+          'Fournisseur ajouté. La grille de sécurité n’a pas pu être créée. Relancez l’évaluation depuis les clausiers.',
+        );
+      else if (verre) ouvrirFiche(f, 'evaluations');
     } catch (e) {
       setErreur(e);
     } finally {
@@ -196,13 +207,6 @@ export function Fournisseurs() {
   return (
     <Stack className="fs-host">
       <ErrorAlert error={erreur ?? liste.error} />
-      {verre && (
-        <Group justify="center" className="vb-liens">
-          <Link to="/pilotage/criteres-fournisseurs">Critères personnalisés</Link>
-          <Link to="/pilotage/evaluations-clausier">Évaluations de sécurité</Link>
-          <Link to="/pilotage/fournisseurs-perimetre">Par périmètre</Link>
-        </Group>
-      )}
       <FournisseursStudio
         tous={tous}
         affiches={affiches}
@@ -212,7 +216,7 @@ export function Fournisseurs() {
         recherche={recherche}
         filtre={filtre}
         type={type}
-        situations={FILTRES}
+        situations={verre ? FILTRES_VERRE : FILTRES}
         mfa={mfa}
         sso={sso}
         onRecherche={setRecherche}
@@ -224,6 +228,13 @@ export function Fournisseurs() {
         }}
         onFiche={(f) => ouvrirFiche(f)}
         onEvaluer={setEvaluer}
+        onClausier={(f) => {
+          setErreur(null);
+          void lancerClausier(
+            f,
+            `L’évaluation de ${f.name} par le clausier n’a pas pu être créée. Réessayez depuis les évaluations de sécurité.`,
+          );
+        }}
         onHistorique={setHistorique}
         onPerimetres={setPerimetres}
         cellule={cellule}

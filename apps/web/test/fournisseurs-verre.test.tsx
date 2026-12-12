@@ -8,7 +8,11 @@ import { readFileSync } from 'node:fs';
 import { createElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { FournisseursStudio, type FournisseursStudioProps } from '../src/pilotage/FournisseursStudio';
+import {
+  FournisseursStudio,
+  RUBRIQUES_VOISINES,
+  type FournisseursStudioProps,
+} from '../src/pilotage/FournisseursStudio';
 import {
   AccesFournisseur,
   ListeFournisseursVerre,
@@ -17,7 +21,11 @@ import {
 import type { Fournisseur } from '../src/pilotage/fournisseurs-types';
 import {
   basculerDepli,
+  colonnesOccupees,
   echeanceCertificat,
+  finDeRangee,
+  indicateursFournisseurs,
+  pistesDeGrille,
   etatEvaluation,
   initiales,
   ligneControle,
@@ -82,13 +90,48 @@ describe('une seule ligne dépliée à la fois', () => {
   });
 });
 
+describe('détail sous la rangée entière de la carte ouverte (demande du RSSI du 12/12/2026)', () => {
+  it('cinq colonnes : la 1re ou la 4e carte ouvrent le détail après la 5e ; la 7e après la 10e, ou la dernière', () => {
+    expect(finDeRangee(0, 12, 5)).toBe(4);
+    expect(finDeRangee(3, 12, 5)).toBe(4);
+    expect(finDeRangee(4, 12, 5)).toBe(4);
+    expect(finDeRangee(6, 12, 5)).toBe(9);
+    expect(finDeRangee(11, 12, 5)).toBe(11);
+    expect(finDeRangee(10, 12, 5)).toBe(11);
+  });
+  it('le nombre de colonnes change (redimensionnement) : la fin de rangée suit', () => {
+    expect(finDeRangee(3, 12, 3)).toBe(5);
+    expect(finDeRangee(3, 12, 2)).toBe(3);
+    expect(finDeRangee(2, 12, 2)).toBe(3);
+    expect(finDeRangee(3, 12, 1)).toBe(3);
+  });
+  it('colonnes inconnues ou rang hors liste : juste après la carte ouverte', () => {
+    expect(finDeRangee(2, 5, 0)).toBe(2);
+    expect(finDeRangee(-1, 5, 5)).toBe(-1);
+    expect(finDeRangee(7, 5, 5)).toBe(7);
+  });
+  it('pistes lues dans la valeur calculée de la grille ; pistes repliées comptées, détail limité aux cartes', () => {
+    expect(pistesDeGrille('304px 304px 304px 0px 0px')).toBe(5);
+    expect(pistesDeGrille('287.5px 287.5px')).toBe(2);
+    expect(pistesDeGrille('repeat(auto-fit, minmax(17rem, 19rem))')).toBe(0);
+    expect(pistesDeGrille('')).toBe(0);
+    expect(pistesDeGrille('none')).toBe(0);
+    expect(colonnesOccupees(5, 2)).toBe(2);
+    expect(colonnesOccupees(5, 12)).toBe(5);
+    expect(colonnesOccupees(0, 3)).toBe(0);
+    // Deux cartes sur une grille de cinq pistes : le détail suit la seule rangée, sur deux colonnes.
+    expect(finDeRangee(0, 2, colonnesOccupees(5, 2))).toBe(1);
+  });
+});
+
 describe('format des accès « SSO ✓ · MFA ✕ » (choix du RSSI)', () => {
   it('coche verte, croix rose, tiret sans objet ; en cours et non renseigné gardent un texte', () => {
     expect(signeAcces('Oui')).toEqual({ signe: '✓', texte: 'oui', ton: 'good' });
     expect(signeAcces('Non')).toEqual({ signe: '✕', texte: 'non', ton: 'bad' });
     expect(signeAcces('N/A')).toEqual({ signe: '—', texte: 'sans objet', ton: 'neutral' });
     expect(signeAcces('En cours')).toEqual({ signe: '…', texte: 'en cours', ton: 'warn' });
-    expect(signeAcces('')).toEqual({ signe: '?', texte: 'non renseigné', ton: 'neutral' });
+    // Non renseigné : « SSO — » (demande du RSSI du 12/12/2026), dit « non renseigné » aux lecteurs d'écran.
+    expect(signeAcces('')).toEqual({ signe: '—', texte: 'non renseigné', ton: 'neutral' });
   });
   it('le signe est décoratif, la valeur est dite en toutes lettres', () => {
     // Rendu seul, hors du fournisseur de thème (qui ajoute ses propres règles de style au balisage).
@@ -225,7 +268,12 @@ describe('liste compacte qui se déplie', () => {
     expect(h.match(/<article/g)).toHaveLength(2);
     expect(h).toContain('vb-fournisseurs');
     expect(h).not.toContain('fsv-detail');
-    expect(h.match(/aria-expanded="false"/g)).toHaveLength(2);
+    // Deux chevrons repliés ; le troisième aria-expanded est celui du menu « Non évalué » du fournisseur non évalué.
+    expect(h.match(/aria-expanded="false"/g)).toHaveLength(3);
+    const chevrons = (h.match(/<button[^>]*>/g) ?? []).filter((b) => / fsv-chevron[ "]/.test(b));
+    expect(chevrons).toHaveLength(2);
+    for (const b of chevrons) expect(b).toContain('aria-expanded="false"');
+    expect(h).toContain('aria-label="Non évalué : évaluer Hébergeur fictif"');
     expect(h).toContain('aria-label="Déplier Éditeur fictif"');
     expect(h).toContain('aria-label="Déplier Hébergeur fictif"');
     expect(texte(h)).toContain('1 critère non satisfait');
@@ -305,7 +353,7 @@ describe('registre en style « Verre »', () => {
     expect(t).toContain('3 sans MFA confirmée');
     expect(t).toContain('8 / 14');
     expect(t).toContain('6 sans SSO confirmé');
-    expect(t).toContain('Le nom ouvre la fiche, le chevron affiche les détails.');
+    expect(t).toContain('La carte ouvre la fiche, le chevron affiche les détails.');
     expect(h).toContain('vb-fournisseurs');
     expect(h).not.toContain('fs-table');
     expect(h).not.toContain('Vue détaillée');
@@ -326,5 +374,143 @@ describe('branchement sur le style d’instance', () => {
     // Les fenêtres à onglets gardent leur défilement : pas de découpage en parties par-dessus les onglets.
     expect(lire('Fournisseurs.tsx')).toContain("'fsv-fiche-fenetre fiche-defilement'");
     expect(lire('FicheIndicateurVerre.tsx')).toContain("'objectifs-fiche indv-fenetre fiche-defilement'");
+  });
+});
+
+describe('indicateurs, ajout et pages voisines (demandes du RSSI du 12/12/2026)', () => {
+  const tous = [
+    fournisseur({ id: 'A', current: null, critical: 'Oui', saas: true, mfa: 'Non' }),
+    fournisseur({
+      id: 'B',
+      current: evaluation(),
+      toReview: true,
+      critical: '',
+      saas: true,
+      mfa: 'Oui',
+      controlSummary: { enRetard: 2, aRealiser: 0, nonConformes: 0, total: 2, prochain: null },
+    }),
+    fournisseur({
+      id: 'C',
+      current: evaluation(),
+      critical: 'Oui',
+      saas: false,
+      mfa: '',
+      controlSummary: { enRetard: 1, aRealiser: 1, nonConformes: 0, total: 3, prochain: null },
+    }),
+  ];
+  it('six indicateurs ; seuls ceux qui ont un filtre de la liste en portent un', () => {
+    const k = indicateursFournisseurs(tous);
+    expect(k.map((x) => [x.libelle, x.valeur])).toEqual([
+      ['Fournisseurs', 3],
+      ['Non évalués', 1],
+      ['À réévaluer', 1],
+      ['Critiques', 2],
+      ['SaaS sans MFA confirmée', 1],
+      ['Contrôles en retard', 3],
+    ]);
+    expect(k.filter((x) => x.filtre).map((x) => [x.cle, x.filtre])).toEqual([
+      ['tous', { filtre: 'all', type: 'all' }],
+      ['non-evalues', { filtre: 'noneval', type: 'all' }],
+      ['a-reevaluer', { filtre: 'reeval', type: 'all' }],
+      ['critiques', { filtre: 'crit', type: 'all' }],
+      ['saas-sans-mfa', { filtre: 'nomfa', type: 'saas' }],
+    ]);
+    expect(indicateursFournisseurs([]).every((x) => x.valeur === 0 && !x.ton)).toBe(true);
+  });
+  const props = (p: Partial<FournisseursStudioProps> = {}): FournisseursStudioProps => ({
+    tous,
+    affiches: tous,
+    chargement: false,
+    disponible: true,
+    modifier: true,
+    recherche: '',
+    filtre: 'all',
+    type: 'all',
+    situations: [{ value: 'all', label: 'Tous' }],
+    mfa: { oui: 1, saas: 2, pct: 50 },
+    sso: { oui: 2, saas: 2, pct: 100 },
+    onRecherche: () => undefined,
+    onFiltre: () => undefined,
+    onType: () => undefined,
+    onCreer: () => undefined,
+    onFiche: () => undefined,
+    onEvaluer: () => undefined,
+    onHistorique: () => undefined,
+    onPerimetres: () => undefined,
+    cellule: (x, champ) => x[champ],
+    verre: true,
+    ...p,
+  });
+  it('rangée d’indicateurs à la place des liens et de la légende ; filtres en boutons, état pressé', () => {
+    const h = html(<FournisseursStudio {...props({ filtre: 'crit' })} />);
+    expect(h).toContain('aria-label="Indicateurs des fournisseurs"');
+    expect(h).not.toContain('vb-liens');
+    expect(h).not.toContain('class="fs-caption"');
+    expect(h.match(/<button type="button" class="fsv-kpi fsv-kpi--filtre"/g)).toHaveLength(5);
+    expect(h.match(/<div class="fsv-kpi"/g)).toHaveLength(1);
+    expect(h).toMatch(/aria-pressed="true"[^>]*>(<[^>]+>)*2<\/span><span class="fsv-kpi__libelle">Critiques/);
+    expect(texte(h)).toContain('3Contrôles en retard');
+  });
+  it('ajout en bouton rond « + » nommé ; « … » vers les trois pages voisines ; rien pour le lecteur', () => {
+    const h = html(<FournisseursStudio {...props()} />);
+    expect(h).toContain('aria-label="Ajouter un fournisseur"');
+    expect(h).toMatch(/class="[^"]*outil-rond fs-ajouter/);
+    expect(h).toContain('aria-label="Autres pages des fournisseurs"');
+    expect(RUBRIQUES_VOISINES.map(([vers]) => vers)).toEqual([
+      '/pilotage/criteres-fournisseurs',
+      '/pilotage/evaluations-clausier',
+      '/pilotage/fournisseurs-perimetre',
+    ]);
+    expect(html(<FournisseursStudio {...props({ modifier: false })} />)).not.toContain('Ajouter un fournisseur');
+  });
+  it('carte : lien étiré, puces d’accès, « Non évalué » en menu d’évaluation avec le droit de modifier', () => {
+    const liste = (p: Partial<ListeFournisseursVerreProps> = {}) =>
+      html(
+        <ListeFournisseursVerre
+          affiches={tous}
+          modifier
+          recherche=""
+          aujourdhui="2026-12-12"
+          onFiche={() => undefined}
+          onEvaluer={() => undefined}
+          onClausier={() => undefined}
+          onHistorique={() => undefined}
+          onPerimetres={() => undefined}
+          onRaci={() => undefined}
+          cellule={() => null}
+          {...p}
+        />,
+      );
+    const h = liste();
+    expect(h.match(/class="vb-titre fsv-carte__lien"/g)).toHaveLength(3);
+    expect(h).toContain('aria-label="Non évalué : évaluer Éditeur fictif"');
+    expect(h.match(/fsv-puce--bouton/g)).toHaveLength(1);
+    expect(h).toContain('aria-haspopup="menu"');
+    expect(texte(h)).toContain('MFA —non renseigné');
+    // Sans droit : la puce reste une puce.
+    const lecteur = liste({ modifier: false });
+    expect(lecteur).not.toContain('fsv-puce--bouton');
+    expect(texte(lecteur)).toContain('Non évalué');
+  });
+  it('carte ouverte marquée ; détail juste après elle tant que la grille n’est pas mesurée', () => {
+    const h = html(
+      <ListeFournisseursVerre
+        affiches={tous}
+        modifier={false}
+        recherche=""
+        aujourdhui="2026-12-12"
+        ouvertInitial="B"
+        onFiche={() => undefined}
+        onEvaluer={() => undefined}
+        onHistorique={() => undefined}
+        onPerimetres={() => undefined}
+        onRaci={() => undefined}
+        cellule={() => null}
+      />,
+    );
+    expect(h.match(/data-ouverte="true"/g)).toHaveLength(1);
+    expect(h).toMatch(/data-carte="B"[^>]*data-ouverte="true"/);
+    const ordre = ['data-carte="A"', 'data-carte="B"', 'id="fsv-detail-1"', 'data-carte="C"'].map((x) => h.indexOf(x));
+    expect(ordre.every((x, i) => x > 0 && (i === 0 || x > ordre[i - 1]!))).toBe(true);
   });
 });

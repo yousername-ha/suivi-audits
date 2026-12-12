@@ -93,6 +93,7 @@ describe('migration 051 : périmètres organisation ou fournisseur', () => {
         '107_connexion_unique_saml.sql',
         '108_responsabilites_raci.sql',
         '109_fournisseurs_logos.sql',
+        '110_fournisseurs_contacts.sql',
       ]);
       const { rows: lignes } = await t.svc.db.q<{
         id: string;

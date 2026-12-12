@@ -182,5 +182,16 @@ export async function controleRelations(svc: Services): Promise<ControleRelation
     if (!fournisseurs.has(m.fournisseur_id))
       risques.anomalie(`logo : fournisseur absent du registre ${m.fournisseur_id}`);
   }
+  // Contacts (ADR 0120) : même traitement que le logo ; une anomalie par fournisseur absent, avec le nombre de contacts.
+  const contacts = await k
+    .selectFrom('fournisseurs_contacts')
+    .select(['fournisseur_id', (eb) => eb.fn.countAll<string>().as('n')])
+    .groupBy('fournisseur_id')
+    .execute();
+  for (const m of contacts) {
+    risques.verifie();
+    if (!fournisseurs.has(m.fournisseur_id))
+      risques.anomalie(`contacts : fournisseur absent du registre ${m.fournisseur_id} (${Number(m.n)} contact(s))`);
+  }
   return { ok: controles.every((c) => c.anomalies.length === 0), controles };
 }

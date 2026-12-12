@@ -1,8 +1,10 @@
 /* Fiches de synthèse par fournisseur et détail dépliable. Pastille de la carte : logo du fournisseur s'il en a un (ADR
-   0119), sinon initiales. */
-import { ActionIcon, Button } from '@mantine/core';
+   0119), sinon initiales. Cartes (demande du RSSI du 12/12/2026) : entièrement cliquables (le nom ouvre la fiche, lien
+   étiré), en-tête, puces d'accès, pied aligné ; une seule carte dépliée, son détail sous la rangée entière (finDeRangee),
+   recalculé quand la largeur change ; la carte cliquée garde sa place à l'écran. */
+import { ActionIcon, Button, Menu } from '@mantine/core';
 import { useQuery } from '@tanstack/react-query';
-import { Fragment, useState, type MouseEvent, type ReactNode } from 'react';
+import { Fragment, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { retenirFocusFiche } from '@suivi/ui';
 import { get } from '../api';
 import { Surligne } from '../components/BarreOutils';
@@ -17,11 +19,14 @@ import {
 } from './fournisseurs-types';
 import {
   basculerDepli,
+  colonnesOccupees,
   echeanceCertificat,
   etatEvaluation,
   ligneControle,
+  finDeRangee,
   ligneEvaluee,
   moisAnnee,
+  pistesDeGrille,
   signeAcces,
 } from './fournisseurs-verre';
 import { PastilleFournisseur } from './LogoFournisseur';
@@ -101,6 +106,8 @@ export interface ListeFournisseursVerreProps {
   ouvertInitial?: string | null;
   onFiche: (f: Fournisseur) => void;
   onEvaluer: (f: Fournisseur) => void;
+  /** Évaluation par le clausier Conformité Numérique (Club RSSI Santé), proposée par la puce « Non évalué ». */
+  onClausier?: (f: Fournisseur) => void;
   onHistorique: (f: Fournisseur) => void;
   onPerimetres: (f: Fournisseur) => void;
   onRaci: (f: Fournisseur) => void;
@@ -114,7 +121,17 @@ const LIBELLES_EDITION: [ChampFournisseur, string][] = [
   ['hds', 'HDS'],
 ];
 
-function Detail({ f, p, id }: { f: Fournisseur; p: ListeFournisseursVerreProps; id: string }) {
+function Detail({
+  f,
+  p,
+  id,
+  colonnes,
+}: {
+  f: Fournisseur;
+  p: ListeFournisseursVerreProps;
+  id: string;
+  colonnes: number;
+}) {
   const commande = (libelle: string, nom: string, action: () => void) => (
     <Button
       variant="default"
@@ -130,7 +147,7 @@ function Detail({ f, p, id }: { f: Fournisseur; p: ListeFournisseursVerreProps; 
   );
   const criteres = resumeCriteresLigne(f.criteria);
   return (
-    <div id={id} className="fsv-detail">
+    <div id={id} className="fsv-detail" data-colonnes={colonnes || undefined}>
       <section className="fsv-detail__corps" aria-label={`Détail de ${f.name}`}>
         <div className="fsv-detail__blocs">
           <div className="fsv-bloc">
@@ -239,67 +256,156 @@ function Detail({ f, p, id }: { f: Fournisseur; p: ListeFournisseursVerreProps; 
   );
 }
 
+/** Ascendant qui défile (sinon la fenêtre), pour garder la carte ouverte à sa place à l'écran. */
+function defileur(el: HTMLElement): HTMLElement | null {
+  for (let p = el.parentElement; p; p = p.parentElement) {
+    const o = getComputedStyle(p).overflowY;
+    if ((o === 'auto' || o === 'scroll') && p.scrollHeight > p.clientHeight) return p;
+  }
+  return null;
+}
+
+/** Puce d'accès de la carte : « SSO ✓ », « MFA ✕ », « MFA — » ; la valeur est dite en toutes lettres. */
+function PuceAcces({ nom, valeur }: { nom: string; valeur: string }) {
+  const s = signeAcces(valeur);
+  return (
+    <span className="fsv-attribut" data-tone={s.ton}>
+      {nom} <span aria-hidden="true">{s.signe}</span>
+      <span className="fs-visually-hidden">{s.texte}</span>
+    </span>
+  );
+}
+
+/** État d'évaluation au pied de la carte. « Non évalué » devient, avec le droit de modifier, un bouton qui propose les
+    deux évaluations (demande du RSSI du 12/12/2026) : clausier Conformité Numérique, ou critères personnalisés. */
+function EtatEvaluationCarte({ f, p }: { f: Fournisseur; p: ListeFournisseursVerreProps }) {
+  const e = etatEvaluation(f);
+  if (f.current || !p.modifier) return <Puce ton={e.ton}>{e.libelle}</Puce>;
+  return (
+    <Menu position="bottom-start" withArrow>
+      <Menu.Target>
+        <button
+          type="button"
+          className="fsv-puce fsv-puce--bouton fsv-carte__commande"
+          data-tone={e.ton}
+          aria-label={`Non évalué : évaluer ${f.name}`}
+        >
+          {e.libelle}
+          <span aria-hidden="true" className="fsv-puce__fleche">
+            ▾
+          </span>
+        </button>
+      </Menu.Target>
+      <Menu.Dropdown>
+        <Menu.Label>Évaluer {f.name}</Menu.Label>
+        {p.onClausier && (
+          <Menu.Item onClick={() => p.onClausier?.(f)}>Clausier Conformité Numérique (Club RSSI Santé)</Menu.Item>
+        )}
+        <Menu.Item onClick={() => p.onEvaluer(f)}>Critères personnalisés</Menu.Item>
+      </Menu.Dropdown>
+    </Menu>
+  );
+}
+
 export function ListeFournisseursVerre(p: ListeFournisseursVerreProps) {
   const [ouvert, setOuvert] = useState<string | null>(p.ouvertInitial ?? null);
-  const basculer = (id: string) => setOuvert((o) => basculerDepli(o, id));
+  const [pistes, setPistes] = useState(0);
+  const grille = useRef<HTMLDivElement>(null);
+  const ancre = useRef<{ id: string; haut: number } | null>(null);
+  // Pistes de la grille, relues à chaque changement de largeur (fenêtre, menu replié) : le détail suit la rangée.
+  useLayoutEffect(() => {
+    const g = grille.current;
+    if (!g) return;
+    const mesurer = () => setPistes(pistesDeGrille(getComputedStyle(g).gridTemplateColumns));
+    mesurer();
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', mesurer);
+      return () => window.removeEventListener('resize', mesurer);
+    }
+    const obs = new ResizeObserver(mesurer);
+    obs.observe(g);
+    return () => obs.disconnect();
+  }, []);
+  // La carte cliquée garde sa place à l'écran quand le détail d'une rangée au-dessus se referme.
+  useLayoutEffect(() => {
+    const a = ancre.current;
+    ancre.current = null;
+    const carte = a && grille.current?.querySelector<HTMLElement>(`[data-carte="${CSS.escape(a.id)}"]`);
+    if (!a || !carte) return;
+    const ecart = carte.getBoundingClientRect().top - a.haut;
+    if (Math.abs(ecart) >= 1) (defileur(carte) ?? window).scrollBy(0, ecart);
+  }, [ouvert]);
+  const basculer = (id: string, carte: HTMLElement | null) => {
+    if (carte) ancre.current = { id, haut: carte.getBoundingClientRect().top };
+    setOuvert((o) => basculerDepli(o, id));
+  };
+  const n = p.affiches.length;
+  const colonnes = colonnesOccupees(pistes, n);
+  const rangOuvert = p.affiches.findIndex((f) => f.id === ouvert);
+  const apres = rangOuvert < 0 ? -1 : finDeRangee(rangOuvert, n, colonnes);
+  const ficheOuverte = rangOuvert < 0 ? null : p.affiches[rangOuvert]!;
+  const idDetail = 'fsv-detail-' + rangOuvert;
   return (
-    <div className="vb-dalles vb-fournisseurs">
+    <div ref={grille} className="vb-dalles vb-fournisseurs">
       {p.affiches.map((f, rang) => {
         const deplie = ouvert === f.id;
-        const idDetail = 'fsv-detail-' + rang;
-        const evaluation = etatEvaluation(f);
         const c = f.controlSummary;
         return (
           <Fragment key={f.id}>
-            <article className="vb-dalle" data-attention={attentionFournisseur(f)}>
-              <button type="button" className="vb-titre" onClick={() => p.onFiche(f)}>
-                <div className="fsv-identite">
-                  <PastilleFournisseur id={f.id} nom={f.name} />
-                  <div>
+            <article
+              className="vb-dalle fsv-carte"
+              data-carte={f.id}
+              data-attention={attentionFournisseur(f)}
+              data-ouverte={deplie || undefined}
+            >
+              <div className="fsv-carte__tete">
+                <PastilleFournisseur id={f.id} nom={f.name} />
+                <div className="fsv-carte__identite">
+                  {/* Lien étiré : le bouton du nom couvre toute la carte (::after) ; les commandes restent au-dessus. */}
+                  <button type="button" className="vb-titre fsv-carte__lien" onClick={() => p.onFiche(f)}>
                     <strong className="fsv-nom">
                       <Surligne texte={f.name} recherche={p.recherche} />
                     </strong>
-                    <small className="fsv-sous">
-                      {f.saas ? 'Service SaaS' : 'Hors SaaS'}
-                      {f.rattachement && (
-                        <>
-                          {' · '}
-                          <Surligne texte={f.rattachement} recherche={p.recherche} />
-                        </>
-                      )}
-                    </small>
-                  </div>
+                  </button>
+                  <small className="fsv-sous">
+                    {f.saas ? 'Service SaaS' : 'Hors SaaS'}
+                    {f.rattachement && (
+                      <>
+                        {' · '}
+                        <Surligne texte={f.rattachement} recherche={p.recherche} />
+                      </>
+                    )}
+                  </small>
                 </div>
-              </button>
-              <div className="vb-paire">
-                <AccesFournisseur
-                  champs={[
-                    ['SSO', f.sso],
-                    ['MFA', f.mfa],
-                  ]}
-                />
-                <span>
-                  {f.critical === 'Oui' && <Puce ton="bad">Critique</Puce>}{' '}
-                  {f.hds === 'Oui' && <Puce ton="info">HDS</Puce>}
+              </div>
+              <div className="fsv-carte__attributs">
+                <PuceAcces nom="SSO" valeur={f.sso} />
+                <PuceAcces nom="MFA" valeur={f.mfa} />
+                {f.critical === 'Oui' && <Puce ton="bad">Critique</Puce>}
+                {f.hds === 'Oui' && <Puce ton="info">HDS</Puce>}
+              </div>
+              <div className="fsv-carte__pied">
+                <EtatEvaluationCarte f={f} p={p} />
+                <span className="fsv-carte__controle">
+                  <small>Contrôle · {moisAnnee(c.prochain)}</small>
+                  {c.enRetard > 0 && <small className="fsv-retard">{c.enRetard} en retard</small>}
+                  <ActionIcon
+                    variant="default"
+                    className="fsv-chevron fsv-carte__commande"
+                    aria-expanded={deplie}
+                    aria-controls={deplie ? idDetail : undefined}
+                    aria-label={`${deplie ? 'Replier' : 'Déplier'} ${f.name}`}
+                    onClick={(e: MouseEvent<HTMLButtonElement>) =>
+                      basculer(f.id, e.currentTarget.closest<HTMLElement>('[data-carte]'))
+                    }
+                  >
+                    <Chevron />
+                  </ActionIcon>
                 </span>
               </div>
-              <div className="vb-paire">
-                <Puce ton={evaluation.ton}>{evaluation.libelle}</Puce>
-                <small>Contrôle · {moisAnnee(c.prochain)}</small>
-                {c.enRetard > 0 && <small className="fsv-retard">{c.enRetard} en retard</small>}
-                <ActionIcon
-                  variant="default"
-                  className="fsv-chevron"
-                  aria-expanded={deplie}
-                  aria-controls={deplie ? idDetail : undefined}
-                  aria-label={`${deplie ? 'Replier' : 'Déplier'} ${f.name}`}
-                  onClick={() => basculer(f.id)}
-                >
-                  <Chevron />
-                </ActionIcon>
-              </div>
             </article>
-            {deplie && <Detail f={f} p={p} id={idDetail} />}
+            {/* Détail sous la rangée entière de la carte ouverte : aucune carte de cette rangée ne bouge. */}
+            {rang === apres && ficheOuverte && <Detail f={ficheOuverte} p={p} id={idDetail} colonnes={colonnes} />}
           </Fragment>
         );
       })}
