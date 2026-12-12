@@ -539,14 +539,18 @@ export function PartiesInteresseesStudio({
           }
           vue={mode}
           onVue={(v) => setMode(v === 'list' ? 'list' : 'panorama')}
-          recherche={{
-            label: 'Rechercher dans les parties intéressées',
-            value: query,
-            onChange: setQuery,
-            placeholder: 'Nom, besoin, responsable…',
-          }}
-          puces={puces}
-          onToutEffacer={reset}
+          recherche={
+            verre
+              ? undefined
+              : {
+                  label: 'Rechercher dans les parties intéressées',
+                  value: query,
+                  onChange: setQuery,
+                  placeholder: 'Nom, besoin, responsable…',
+                }
+          }
+          puces={verre ? undefined : puces}
+          onToutEffacer={verre ? undefined : reset}
           ajout={
             writable && (
               <Button

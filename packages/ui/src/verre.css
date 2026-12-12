@@ -6948,3 +6948,26 @@ html[data-style='verre'] .auth-connexion[data-mire] button.auth-carte--valider:f
     outline: 2px solid currentColor;
   }
 }
+
+/* Parties intéressées en Verre : le panorama repose directement sur le fond, centré, sans dalle ni zone de défilement
+   propre ; la page défile seule quand les cartes dépassent l'écran. */
+html[data-style='verre'] .parties-studio .pi-surface {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+html[data-style='verre'] .shell-main:has(.parties-studio):not(:has(.pi-registry-details)) {
+  height: auto;
+  min-height: calc(100dvh - var(--suivi-entete-h));
+}
+html[data-style='verre'] .parties-studio .pi-content,
+html[data-style='verre'] .shell-main:has(.parties-studio):not(:has(.pi-registry-details)) .pi-content {
+  display: grid;
+  height: auto;
+  min-height: 8rem;
+  overflow: visible;
+  padding: 0.75rem 0;
+}

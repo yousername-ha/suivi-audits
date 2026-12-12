@@ -4,6 +4,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+- En style Verre, le panorama des parties intéressées est épuré : plus de recherche ni de filtres au-dessus, plus de dalle sous le schéma, qui est centré. La zone n’a plus de défilement propre : la page défile seule.
+
 - En style Verre, « Parties intéressées » n’a plus qu’une vue : le panorama. La liste compacte n’y est plus proposée. Le registre détaillé reste accessible par « … ».
 
 - En style Verre, les exclusions de la fiche « Périmètre et contexte » forment une liste. Chaque exclusion a son intitulé et sa justification dessous, s’ajoute par « + », se modifie au crayon et se supprime après confirmation. Un texte déjà saisi reste affiché tel quel.

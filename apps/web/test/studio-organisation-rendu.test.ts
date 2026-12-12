@@ -187,6 +187,8 @@ describe('Parties intéressées Studio', () => {
     expect(html).not.toContain('class="pi-list"');
     expect(html).not.toContain('Vue liste compacte');
     expect(html).not.toContain('Vue panorama');
+    expect(html).not.toContain('Rechercher dans les parties intéressées');
+    expect(html).not.toContain('Exigences traitées');
     expect(html).toContain('aria-label="Afficher Partie A"');
     expect(html).not.toContain('Ajouter une partie intéressée');
   });
