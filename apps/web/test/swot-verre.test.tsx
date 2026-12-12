@@ -346,14 +346,15 @@ describe('SWOT par processus : rendu selon le style', () => {
     expect(h).toContain('aria-label="Analyse affichée : Forces, Faiblesses, Opportunités renseignés ; Menaces vides"');
     expect(texte(h)).toContain('PR1 Processus fictif sans analyse Support aucune analyse SWOT');
     expect(texte(h)).toContain('PR3 Achats fictifs Support 1 analyse SWOT');
-    // En-tête de la matrice : repère et type, nom, pilote, analyse affichée (deux analyses), « Ouvrir la fiche ».
+    // En-tête de la matrice : repère et type, nom, pilote, analyse affichée (deux analyses), menu des actions.
     const entete = h.slice(
       h.indexOf('>', h.indexOf('class="swotc-entete"')) + 1,
       h.indexOf('</header>', h.indexOf('class="swotc-entete"')),
     );
     expect(texte(entete)).toMatch(/^PR2 · Réalisation Accueil fictif des usagers Pilote : Responsable fictif/);
     expect(entete).toContain('aria-label="Analyse affichée"');
-    expect(texte(entete)).toContain('Ouvrir la fiche');
+    expect(texte(entete)).not.toContain('Ouvrir la fiche');
+    expect(entete).toContain('aria-label="Actions de l’analyse"');
     expect(h.indexOf('class="swotc-entete"')).toBeGreaterThan(h.indexOf('class="swot-matrix-surface"'));
     // Matrice : mêmes quadrants, axes, lettre en filigrane et cercle du processus ; liste parcourable au clavier.
     for (const extrait of [

@@ -49,6 +49,7 @@ const LECTURE_DISTINCTE: readonly GrcKind[] = ['context', 'stakeholder'];
     onglet ; `champ` ouvre directement le formulaire, curseur dans ce champ (droit de modification requis, sinon la
     présentation s'ouvre comme d'habitude). Sans précision : ouverture habituelle. */
 export type VueFiche = {
+  swot?: 'identite' | 'liens' | 'historique' | 'archiver';
   edition?: ElementContexte;
   onglet?: 'presentation' | 'links' | 'history';
   champ?: string;
@@ -165,13 +166,16 @@ export function RecordEditor({
   const set = (key: string, value: unknown) => setData((old) => ({ ...old, [key]: value }));
   // Archivage d'une fiche du Pilotage depuis l'écran (BUG-052) : la fiche reste consultable, ses décisions et preuves aussi.
   const archiver = async () => {
-    if (!object) return;
+    if (!object || saving || !archivable) return;
+    setSaving(true);
     try {
       await api('DELETE', `/api/grc/${smsi}/objects/${object.id}`, { ifMatch: object.version });
       await qc.invalidateQueries({ queryKey: ['grc', smsi] });
       onClose();
     } catch (e) {
       setError(e);
+    } finally {
+      setSaving(false);
     }
   };
   const save = async (contenu = data, intitule = name) => {
@@ -361,6 +365,71 @@ export function RecordEditor({
       Enregistrer
     </Button>
   );
+  if (verre && kind === 'swot' && object && vue?.swot) {
+    const rubrique = vue.swot;
+    const archive = rubrique === 'archiver';
+    if (!opened || (archive && !archivable)) return null;
+    const titre = {
+      identite: 'Nom et responsable',
+      liens: 'Liens et justificatifs',
+      historique: 'Historique',
+      archiver: 'Archiver l’analyse',
+    }[rubrique];
+    const edition = !readonly && (rubrique === 'identite' || rubrique === 'liens');
+    return (
+      <Modal
+        opened
+        centered
+        size={rubrique === 'liens' ? 'lg' : 'md'}
+        title={titre}
+        onClose={onClose}
+        closeButtonProps={{ 'aria-label': 'Fermer' }}
+        classNames={{ content: 'fiche-defilement ctx-dialogue' }}
+      >
+        <Stack>
+          <ErrorAlert error={error} />
+          {rubrique !== 'identite' && <Text fw={600}>{object.name}</Text>}
+          {rubrique === 'identite' && (
+            <>
+              <ErrorAlert error={owners.error} />
+              {champIntitule}
+              {champResponsable}
+              {champRegistre}
+              {champDescription}
+            </>
+          )}
+          {rubrique === 'liens' && (
+            <>
+              <ErrorAlert error={sources.error} />
+              {readonly ? (
+                <LiensEnLecture smsi={smsi} object={object} opened={opened} sources={options} />
+              ) : (
+                ongletLiens
+              )}
+            </>
+          )}
+          {rubrique === 'historique' && (
+            <>
+              <Text size="sm">Version {object.version}</Text>
+              {ongletHistorique}
+            </>
+          )}
+          {archive && <Text>Confirmer l’archivage ? Les décisions, preuves et historiques sont conservés.</Text>}
+          <Group justify="flex-end">
+            <Button variant="default" data-autofocus={archive || undefined} disabled={saving} onClick={onClose}>
+              {archive || edition ? 'Annuler' : 'Fermer'}
+            </Button>
+            {edition && boutonEnregistrer}
+            {archive && (
+              <Button color="red" loading={saving} onClick={() => void archiver()}>
+                Confirmer l’archivage
+              </Button>
+            )}
+          </Group>
+        </Stack>
+      </Modal>
+    );
+  }
   if (verre && kind === 'swot')
     return opened ? (
       <SwotEdition

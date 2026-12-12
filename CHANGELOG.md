@@ -4,6 +4,9 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+- Dans la matrice SWOT du style Verre, le menu ⋯ remplace « Ouvrir la fiche ». Chaque action
+  ouvre directement la rubrique choisie. L’archivage reste soumis à confirmation. (session « Codex Verre bleu »)
+
 - En mode Verre, le classement PESTEL, le sens et les liens vers les risques et les pistes de progrès
   se modifient dans le facteur. Les retraits se confirment sur place. Les enjeux internes et la note
   sur ISO/IEC 27001 se consultent dans le panneau central. (session « Codex Verre bleu »)

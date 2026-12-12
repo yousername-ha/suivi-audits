@@ -767,6 +767,7 @@ export function BusinessRegistry({
       smsi={smsi}
       objects={toutes}
       owners={owners.data ?? []}
+      peutArchiver={can(GRC_MODULES.swot, 'supprimer')}
       writable={writable}
       onOpen={onOpen}
       onCreate={() => onCreate(kind)}

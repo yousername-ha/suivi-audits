@@ -3,6 +3,8 @@
 > **12/12/2026, Paris — Revue fiche par fiche dans l’ordre du menu**. Première fiche métier traitée dans
 > Organisation → Contexte, « Périmètre et contexte ». Deuxième fiche « Parties intéressées » en liste compacte, avec panorama disponible.
 > Troisième fiche « SWOT par processus » avec saisie en ligne. La matrice enregistre chaque validation.
+> Dans la matrice, le menu ⋯ donne accès au nom, au responsable, aux liens, à l’historique et à la confirmation
+> d’archivage selon les droits. Le registre conserve la fiche complète.
 > La fiche regroupe les changements avant enregistrement, y compris dès la création via « Éléments SWOT ».
 > Les éléments issus des fiches restent consultables à leur source. Chromium sur API simulée à 1440 × 900,
 > 1280 × 800 et 390 × 844. Les écritures historiques restent à vérifier avec le serveur.

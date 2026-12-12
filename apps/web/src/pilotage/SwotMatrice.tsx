@@ -9,7 +9,7 @@
    quadrant liste d'abord les éléments venus des fiches du registre (pictogramme de la source, intitulé, lien qui ouvre la
    fiche), lus par `GET …/pilotage/swot/fiches`, puis les lignes saisies de l'analyse affichée, marquées « saisi ». La
    matrice s'affiche dès qu'une fiche y figure, même sans analyse. Autres styles inchangés. */
-import { Button, Group, Loader, Modal, Select, Text, VisuallyHidden } from '@mantine/core';
+import { Button, Group, Loader, Menu, Modal, Select, Text, VisuallyHidden } from '@mantine/core';
 import { useReducedMotion } from '@mantine/hooks';
 import {
   LIBELLES_SOURCE_SWOT,
@@ -19,6 +19,7 @@ import {
   type SwotFiches,
   type SwotSynthese,
 } from '@suivi/shared';
+import type { VueFiche } from './RecordEditor';
 import { useLigneSwot } from './SwotEdition';
 import { ecrireFiche } from './ecrire-fiche';
 import { retenirFocusFiche } from '@suivi/ui';
@@ -104,6 +105,7 @@ export function SwotMatrice({
   objects,
   owners,
   writable,
+  peutArchiver = false,
   onOpen,
   onCreate,
   onHistory,
@@ -115,7 +117,8 @@ export function SwotMatrice({
   objects: GrcObject[];
   owners: readonly { id: string; displayName: string }[];
   writable: boolean;
-  onOpen: (o: GrcObject) => void;
+  peutArchiver?: boolean;
+  onOpen: (o: GrcObject, vue?: VueFiche) => void;
   onCreate: () => void;
   onHistory: (o: GrcObject) => void;
   /** Nombre de fiches du registre complet (lien « Registre des analyses » du style « Verre ») ; absent : inconnu. */
@@ -131,6 +134,7 @@ export function SwotMatrice({
   // Animations en continu (ADR 0099) : seule la préférence système de mouvement réduit les arrête.
   const reduit = useReducedMotion();
   const anime = !reduit;
+  const menuAnalyse = useRef<HTMLButtonElement>(null);
   const origineLecture = useRef<HTMLButtonElement | null>(null);
   const registre = useRef<HTMLElement>(null);
   const titreRegistre = useId();
@@ -303,6 +307,10 @@ export function SwotMatrice({
   const ouvrirFiche = (o: GrcObject, origine: HTMLElement | null) => {
     if (origine) retenirFocusFiche(origine);
     onOpen(o);
+  };
+  const actionAnalyse = (analyse: GrcObject, swot: VueFiche['swot']) => {
+    if (menuAnalyse.current) retenirFocusFiche(menuAnalyse.current);
+    onOpen(analyse, { swot });
   };
   const fermerLecture = () => {
     setLecture(null);
@@ -477,7 +485,7 @@ export function SwotMatrice({
               <Button variant="default" onClick={fermerLecture}>
                 Revenir à la matrice
               </Button>
-              {object && (
+              {!verre && object && (
                 <Button
                   leftSection={<Icone nom="edit" />}
                   onClick={() => {
@@ -628,10 +636,41 @@ export function SwotMatrice({
             />
           )}
           {object && (
-            <button type="button" className="swot-button" onClick={(event) => ouvrirFiche(object, event.currentTarget)}>
-              <Icone nom="edit" />
-              Ouvrir la fiche
-            </button>
+            <Menu position="bottom-end" width={260} returnFocus={false}>
+              <Menu.Target>
+                <button
+                  ref={menuAnalyse}
+                  type="button"
+                  className="swot-button"
+                  aria-label="Actions de l’analyse"
+                  title="Actions de l’analyse"
+                  disabled={ligne.enCours}
+                >
+                  <svg width="20" height="18" viewBox="0 0 20 18" fill="currentColor" aria-hidden="true">
+                    <circle cx="4" cy="9" r="1.6" />
+                    <circle cx="10" cy="9" r="1.6" />
+                    <circle cx="16" cy="9" r="1.6" />
+                  </svg>
+                </button>
+              </Menu.Target>
+              <Menu.Dropdown>
+                <Menu.Item onClick={() => actionAnalyse(object, 'identite')}>
+                  {writable && object.data.status !== 'closed'
+                    ? 'Modifier le nom et le responsable'
+                    : 'Nom et responsable'}
+                </Menu.Item>
+                <Menu.Item onClick={() => actionAnalyse(object, 'liens')}>Liens et justificatifs</Menu.Item>
+                <Menu.Item onClick={() => actionAnalyse(object, 'historique')}>Historique</Menu.Item>
+                {peutArchiver && !object.id.startsWith('legacy:') && (
+                  <>
+                    <Menu.Divider />
+                    <Menu.Item color="red" onClick={() => actionAnalyse(object, 'archiver')}>
+                      Archiver l’analyse
+                    </Menu.Item>
+                  </>
+                )}
+              </Menu.Dropdown>
+            </Menu>
           )}
         </div>
       </header>
