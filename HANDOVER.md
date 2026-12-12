@@ -1,5 +1,8 @@
 # Reprendre Suivi des audits
 
+> **12/12/2026, Paris — Objectifs partagés**. Processus rattache les objectifs existants par identifiant. Invalidation commune après écriture dans Pilotage ou Processus.
+> Vite, TypeScript, ESLint et 9 tests ciblés réussis. Chromium avec API simulée pour les homonymes et les liens multiples. Recette serveur non exécutée.
+
 > **12/12/2026, Paris — Processus**. Une fiche par processus dans Verre. Le sélecteur du Pilotage détermine le périmètre.
 > Vite, TypeScript, ESLint, Prettier, 646 tests UI et 27 tests web réussis. Chromium sur API simulée à 1440 × 900 et 1280 × 800.
 > Recette E2E serveur non exécutée. Prochaine rubrique dans Organisation, « Rôles et responsabilités ».

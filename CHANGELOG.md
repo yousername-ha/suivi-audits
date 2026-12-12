@@ -4,6 +4,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+- Les vues Objectifs et Processus se réactualisent après une écriture. Le sélecteur de rattachement distingue les objectifs homonymes par leur code (session « Codex Verre bleu »).
+
 - Dans Organisation → Processus, le style Verre permet de modifier l’identité et de gérer les rattachements depuis la fiche. Le retrait se confirme sur la ligne et respecte les liens issus d’autres fiches (session « Codex Verre bleu »).
 
 - Suppression du champ libre « Périmètre » en création et modification. La sélection du Pilotage reste la référence et les descriptions antérieures sont conservées (session « Codex Verre bleu »).

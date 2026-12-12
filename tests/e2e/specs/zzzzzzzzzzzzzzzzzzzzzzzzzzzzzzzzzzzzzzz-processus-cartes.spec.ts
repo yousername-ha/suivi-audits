@@ -44,7 +44,7 @@ test('Processus : cartes par type, sous-processus, rattachement d’un objectif,
 
     // Dans Verre, les actions se font dans la consultation, avec confirmation du retrait en ligne.
     const verre = (await page.locator('html').getAttribute('data-style')) === 'verre';
-    const ajouter = fiche.getByRole('button', { name: 'Ajouter · Objectifs' });
+    const ajouter = fiche.getByRole('button', { name: 'Rattacher un objectif existant' });
     if (verre) await ajouter.click();
     await fiche.getByRole('combobox', { name: 'Rattacher : Objectifs' }).click();
     await page.getByRole('option', { name: objectif }).click();

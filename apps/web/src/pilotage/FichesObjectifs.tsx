@@ -18,6 +18,7 @@ import {
 import { useQueryClient } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
 import { jourParis, formatValeurIndicateur, type IndicateurObjectif } from '@suivi/shared';
+import { actualiserObjectifsEtProcessus } from '../processus/actualisation';
 import { optionsTypesProcessus, useTypesProcessus } from '../processus/types';
 import { ConfirmButton, DataTable } from '@suivi/ui';
 import { api } from '../api';
@@ -41,11 +42,7 @@ export function useEcriture(smsi: string) {
       const r = await api<Record<string, unknown>>(methode, `/api/grc/${smsi}/pilotage/objectifs/${chemin}`, {
         body: corps,
       });
-      await Promise.all([
-        qc.invalidateQueries({ queryKey: ['grc', smsi, 'legacy-objectifs'] }),
-        qc.invalidateQueries({ queryKey: ['synthese'] }),
-        qc.invalidateQueries({ queryKey: ['grc', smsi, 'business-register'] }),
-      ]);
+      await actualiserObjectifsEtProcessus(qc, smsi);
       return r;
     } catch (e) {
       setErreur(e);

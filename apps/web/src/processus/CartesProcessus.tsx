@@ -17,7 +17,8 @@ import { useTypesProcessus } from './types';
 import { ProcessusStudio } from './ProcessusStudio';
 import { ProcessusPresentation } from './ProcessusPresentation';
 
-export const CARTES_PROCESSUS_KEY = (smsi: string) => ['grc', smsi, 'processus-cartes'] as const;
+import { CARTES_PROCESSUS_KEY } from './actualisation';
+export { CARTES_PROCESSUS_KEY } from './actualisation';
 
 export function CartesProcessus({ smsi }: { smsi: string }) {
   const can = useCan();

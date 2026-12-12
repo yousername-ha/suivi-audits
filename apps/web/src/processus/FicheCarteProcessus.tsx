@@ -31,7 +31,7 @@ import {
 } from '@suivi/shared';
 import { api, errorMessage } from '../api';
 import { ErrorAlert } from '../components/common';
-import { CARTES_PROCESSUS_KEY } from './CartesProcessus';
+import { actualiserObjectifsEtProcessus } from './actualisation';
 import { useMe } from '../session';
 import { ProcessusIcone } from './ProcessusIcone';
 import { optionsTypesProcessus } from './types';
@@ -52,11 +52,7 @@ const AIDE: Record<NatureRattachement, string> = {
 function useActualiser(smsi: string) {
   const qc = useQueryClient();
   return () =>
-    Promise.all([
-      qc.invalidateQueries({ queryKey: CARTES_PROCESSUS_KEY(smsi) }),
-      qc.invalidateQueries({ queryKey: ['grc', smsi, 'legacy-objectifs'] }),
-      qc.invalidateQueries({ queryKey: ['types-processus'] }),
-    ]);
+    Promise.all([actualiserObjectifsEtProcessus(qc, smsi), qc.invalidateQueries({ queryKey: ['types-processus'] })]);
 }
 
 function Rattachements({
@@ -101,7 +97,8 @@ function Rattachements({
 
   const rattacher = (nature: NatureRattachement, ref: string) => {
     if (nature === 'objectifs') {
-      const id = ref.split(':')[2]!;
+      const id = donnees.candidats.objectifs?.find((objectif) => objectif.ref === ref)?.id;
+      if (!id) return;
       return agir(
         () => ecrireObjectif(id, [...new Set([...processusDeLObjectif(id), carte.id])]),
         'Objectif rattaché.',
@@ -165,10 +162,13 @@ function Rattachements({
                   searchable
                   autoFocus
                   flex={1}
-                  placeholder="Rechercher un élément"
+                  placeholder={categorie === 'objectifs' ? 'Rechercher un objectif existant' : 'Rechercher un élément'}
                   disabled={envoi}
                   value={null}
-                  data={disponibles.map((c) => ({ value: c.ref, label: c.name }))}
+                  data={disponibles.map((c) => ({
+                    value: c.ref,
+                    label: categorie === 'objectifs' ? `${c.id} · ${c.name}` : c.name,
+                  }))}
                   onChange={(v) => {
                     if (v) void rattacher(categorie, v);
                   }}
@@ -187,8 +187,14 @@ function Rattachements({
                   <ActionIcon
                     variant="subtle"
                     size="lg"
-                    aria-label={`Ajouter · ${libelle}`}
-                    title={disponibles.length ? 'Rattacher un élément' : 'Aucun autre élément disponible'}
+                    aria-label={categorie === 'objectifs' ? 'Rattacher un objectif existant' : `Ajouter · ${libelle}`}
+                    title={
+                      !disponibles.length
+                        ? 'Aucun autre élément disponible'
+                        : categorie === 'objectifs'
+                          ? 'Rattacher un objectif existant'
+                          : 'Rattacher un élément'
+                    }
                     disabled={envoi || !disponibles.length}
                     onClick={() => {
                       setRetrait(null);
@@ -313,7 +319,10 @@ function Rattachements({
                   placeholder={proposes.length ? 'Rattacher…' : 'Rien d’autre à rattacher'}
                   searchable
                   disabled={!proposes.length || envoi}
-                  data={proposes.map((c) => ({ value: c.ref, label: c.name }))}
+                  data={proposes.map((c) => ({
+                    value: c.ref,
+                    label: nature === 'objectifs' ? `${c.id} · ${c.name}` : c.name,
+                  }))}
                   value={choix[nature] ?? null}
                   onChange={(v) => {
                     setChoix((c) => ({ ...c, [nature]: null }));
