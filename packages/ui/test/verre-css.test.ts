@@ -137,9 +137,7 @@ describe('verre.css : repli opaque et accessibilité', () => {
     expect(sombre).toMatch(/--verre-texte:\s*#f4f5fa;/);
     expect(sombre).toMatch(/--verre-reflet:\s*0 0 transparent;/);
     expect(sombre).toMatch(/--verre-ombre:\s*0 6px 18px rgba\(2, 9, 47, 0\.16\);/);
-    expect(sombre).toMatch(
-      /--verre-primaire:\s*linear-gradient\(120deg, #086a86, #075e96\);/,
-    );
+    expect(sombre).toMatch(/--verre-primaire:\s*linear-gradient\(120deg, #086a86, #075e96\);/);
   });
 });
 

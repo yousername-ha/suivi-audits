@@ -2,6 +2,7 @@
    l'extension ou le type MIME, règle « à revoir » (non modifié depuis plus d'un an, décision du RSSI du 28/11/2026),
    compteurs des tuiles, puces et filtre de classification, lignes, document choisi et zone de dépôt. Seules les valeurs
    rendues par l'API sont affichées. Données fictives, rendu statique sans réseau. */
+import { texteRendu } from './rendu-statique';
 import { MantineProvider } from '@mantine/core';
 import type { DocumentDetailOut, DocumentOut } from '@suivi/shared';
 import { readFileSync } from 'node:fs';
@@ -33,12 +34,7 @@ const html = (n: ReactNode) =>
     .replace(/&#x27;/g, '’')
     .replace(/&amp;/g, '&')
     .replace(/&quot;/g, '"');
-const texte = (h: string) =>
-  h
-    .replace(/<style[\s\S]*?<\/style>/g, '')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
+const texte = (h: string) => texteRendu(h, ' ').replace(/\s+/g, ' ').trim();
 const rien = () => undefined;
 const MAINTENANT = Date.parse('2026-11-28T10:00:00Z');
 

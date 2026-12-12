@@ -3,6 +3,7 @@
    mode choisi une seule fois dans le bandeau : critique Verre, constat F106, 11/12/2026),
    export complet violet en dernier, dont le nombre de feuilles est la somme de celles des rubriques. Données fictives,
    rendu statique sans réseau. */
+import { texteRendu } from './rendu-statique';
 import { MantineProvider } from '@mantine/core';
 import { readFileSync } from 'node:fs';
 import { createElement, type ReactNode } from 'react';
@@ -20,12 +21,7 @@ const html = (n: ReactNode) =>
   renderToStaticMarkup(createElement(MantineProvider, null, n))
     .replace(/&#x27;/g, '’')
     .replace(/&amp;/g, '&');
-const texte = (h: string) =>
-  h
-    .replace(/<style[\s\S]*?<\/style>/g, '')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
+const texte = (h: string) => texteRendu(h, ' ').replace(/\s+/g, ' ').trim();
 const rien = () => undefined;
 
 const groupes: GroupeExport[] = [

@@ -4,6 +4,7 @@
    autres libellés sont masqués sous leur seuil ; le nom complet s'affiche au survol ou au focus clavier quand le nom écrit
    est coupé ou masqué. Au-delà du seuil, rendu normal. Hors du style « Verre » et dans les exports, rien ne change.
    Objets fictifs, rendu statique sans réseau (mesure des textes : estimation prudente). */
+import { texteRendu } from './rendu-statique';
 import type { CartoObject, FrameObject, MapNode } from '@suivi/shared/carto';
 import { readFileSync } from 'node:fs';
 import { createElement, type ReactNode } from 'react';
@@ -33,8 +34,7 @@ const svg = (n: ReactNode, k?: number | null) =>
         : createElement(ZoomLibelles.Provider, { value: k === null ? null : { k, mesurer: estimerLargeur } }, n),
     ),
   ).replace(/&#x27;/g, '’');
-const textes = (h: string) =>
-  [...h.matchAll(/<text[^>]*>([\s\S]*?)<\/text>/g)].map((m) => m[1]!.replace(/<[^>]+>/g, ''));
+const textes = (h: string) => [...h.matchAll(/<text[^>]*>([\s\S]*?)<\/text>/g)].map((m) => texteRendu(m[1]!));
 /** Attributs de chaque texte : taille et graisse. */
 const tailles = (h: string) =>
   [...h.matchAll(/<text([^>]*)>/g)].map((m): [number, string] => [

@@ -4,6 +4,7 @@
    de la synthèse du Pilotage (l'écran mural garde son ordre, autre lot), cartes de chiffres (incidents, plans annuels,
    parties intéressées, fournisseurs du périmètre) et rangée compacte de la simulation d'import. Rendu statique, données
    fictives, sans réseau (cache de requêtes prérempli). */
+import { texteRendu } from './rendu-statique';
 import { MantineProvider } from '@mantine/core';
 import type { MeOut, Synthese, SyntheseVeilleReglementaireDto } from '@suivi/shared';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -89,8 +90,8 @@ const TUILE = new RegExp(
 );
 const tuilesCommunes = (h: string) =>
   [...h.matchAll(TUILE)].map((m) => ({
-    titre: m[1]!.replace(/<[^>]+>/g, ''),
-    valeur: m[2]!.replace(/<[^>]+>/g, ''),
+    titre: texteRendu(m[1]!),
+    valeur: texteRendu(m[2]!),
     sur: m[3],
     detail: m[4],
   }));

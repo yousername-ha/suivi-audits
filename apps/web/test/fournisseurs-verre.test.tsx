@@ -2,6 +2,7 @@
    ligne dépliée à la fois, aria-expanded), accès au format « SSO ✓ · MFA ✕ » avec un texte accessible, résumés calculés
    sur les seuls champs rendus par l'API (évaluation, certificats, contrôles), en-tête et pied de la fiche. Données
    fictives, rendu statique sans réseau ni base. */
+import { texteRendu } from './rendu-statique';
 import { MantineProvider } from '@mantine/core';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { readFileSync } from 'node:fs';
@@ -35,8 +36,7 @@ const html = (n: ReactNode) =>
   );
 /** Texte lu : balises retirées, entités décodées, blancs réduits. */
 const texte = (h: string) =>
-  h
-    .replace(/<[^>]+>/g, '')
+  texteRendu(h)
     .replace(/&amp;/g, '&')
     .replace(/&#x27;/g, '’')
     .replace(/\s+/g, ' ');

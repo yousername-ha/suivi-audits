@@ -2,6 +2,7 @@
    partage réseau, fichier, autre), compteurs des tuiles, puces et filtre par genre, adresse abrégée, lignes et lien
    choisi. Seules les valeurs rendues par l'API sont affichées. Données fictives (adresses en .exemple.invalid, partages
    \\srv-fictif\…), rendu statique sans réseau. */
+import { texteRendu } from './rendu-statique';
 import { MantineProvider } from '@mantine/core';
 import type { LinkOut } from '@suivi/shared';
 import { readFileSync } from 'node:fs';
@@ -23,12 +24,7 @@ const html = (n: ReactNode) =>
     .replace(/&#x27;/g, '’')
     .replace(/&amp;/g, '&')
     .replace(/&quot;/g, '"');
-const texte = (h: string) =>
-  h
-    .replace(/<style[\s\S]*?<\/style>/g, '')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
+const texte = (h: string) => texteRendu(h, ' ').replace(/\s+/g, ' ').trim();
 const rien = () => undefined;
 
 let n = 0;

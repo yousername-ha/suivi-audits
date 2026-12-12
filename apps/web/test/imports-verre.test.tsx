@@ -3,6 +3,7 @@
    « Appliquer » actif seulement après une simulation sans erreur bloquante, cartes d'export, de rapport et de modèles.
    Les chiffres du dessin que l'API ne fournit pas (fiches lues, créées, mises à jour, rejetées, détail par feuille) ne
    sont jamais affichés. Données fictives, rendu statique sans réseau. */
+import { texteRendu } from './rendu-statique';
 import { MantineProvider } from '@mantine/core';
 import { readFileSync } from 'node:fs';
 import { createElement, type ReactNode } from 'react';
@@ -17,12 +18,7 @@ const html = (n: ReactNode) =>
     .replace(/&#x27;/g, '’')
     .replace(/&amp;/g, '&')
     .replace(/&quot;/g, '"');
-const texte = (h: string) =>
-  h
-    .replace(/<style[\s\S]*?<\/style>/g, '')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
+const texte = (h: string) => texteRendu(h, ' ').replace(/\s+/g, ' ').trim();
 const rien = () => undefined;
 
 const simulation = (p: Partial<SimulationImport> = {}): SimulationImport => ({

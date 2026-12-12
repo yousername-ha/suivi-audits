@@ -2,6 +2,7 @@
    ligne de sa barre d'outils, après la recherche ; la barre de filtres range à part les commandes annexes (nombre de
    résultats, filtre à segments, export) ; les libellés disent ce qu'ils créent (« Planifier un audit », « Ajouter une
    fiche d'audit »). Données fictives, rendu statique sans réseau. */
+import { texteRendu } from './rendu-statique';
 import { Button, MantineProvider, SegmentedControl, Text, TextInput } from '@mantine/core';
 import { GRC_LIBELLES_AJOUT, PLANS, type MeOut } from '@suivi/shared';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -230,8 +231,7 @@ describe('Audits et exercices : deux blocs, deux libellés distincts', () => {
   };
   const boutons = (html: string) =>
     [...html.matchAll(/<button[^>]*>([\s\S]*?)<\/button>/g)].map((m) =>
-      m[1]!
-        .replace(/<[^>]+>/g, '')
+      texteRendu(m[1]!)
         .replace(/&#x27;/g, '’')
         .trim(),
     );

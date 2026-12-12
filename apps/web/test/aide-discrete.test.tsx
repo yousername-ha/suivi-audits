@@ -37,7 +37,8 @@ const rendu = (e: ReactElement, style: 'verre' | 'sage') =>
     ),
   );
 /** Rendu sans les balises <style> que Mantine ajoute au rendu serveur. */
-const net = (html: string) => html.replace(/<style[^>]*>[\s\S]*?<\/style>/g, '');
+const net = (html: string) =>
+  html.slice(html.lastIndexOf('</style>') < 0 ? 0 : html.lastIndexOf('</style>') + '</style>'.length);
 const connecteur = {
   integrationId: '00000000-0000-4000-8000-000000000001',
   nom: 'Tenable fictif',
