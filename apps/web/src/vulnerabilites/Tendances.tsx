@@ -32,7 +32,7 @@ import { Link } from 'react-router';
 import { EnteteVulnerabilites } from './EnteteVulnerabilites';
 import { get } from '../api';
 import { fmtDate } from '../components/common';
-import { useCan } from '../session';
+import { useCan, useStyleVerre } from '../session';
 import {
   ADRESSE_RAPPORT,
   cellule,
@@ -87,6 +87,7 @@ export function CourbeTendance({
   entieres?: boolean;
 }) {
   const id = useId();
+  const verre = useStyleVerre();
   const premier = points[0]?.etiquetteLongue ?? '';
   const dernier = points.at(-1)?.etiquetteLongue ?? '';
   return (
@@ -108,6 +109,7 @@ export function CourbeTendance({
           etiquettes={points.map((p) => p.etiquetteLongue)}
           marques
           entieres={entieres}
+          aire={verre}
         />
       </div>
       <DataTable label={`${titre} : tableau`}>

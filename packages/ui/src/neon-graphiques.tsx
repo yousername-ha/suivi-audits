@@ -300,6 +300,30 @@ export function segmentsCourbe(
   if (courant.length) out.push(courant);
   return out;
 }
+/** Courbe lissée passant par chaque point, sans dépasser les valeurs voisines (interpolation cubique monotone) : le tracé
+    ne monte ni ne descend jamais plus loin que les mesures qu'il relie. */
+export function cheminLisse(points: readonly { x: number; y: number }[]): string {
+  const n = points.length;
+  if (!n) return '';
+  const a = (v: number) => Math.round(v * 100) / 100;
+  if (n < 3) return points.map((p, i) => `${i ? 'L' : 'M'}${a(p.x)} ${a(p.y)}`).join(' ');
+  const pentes = points.slice(1).map((p, i) => (p.y - points[i]!.y) / Math.max(1e-6, p.x - points[i]!.x));
+  const tangentes = points.map((_, i) => {
+    if (i === 0) return pentes[0]!;
+    if (i === n - 1) return pentes[n - 2]!;
+    const avant = pentes[i - 1]!,
+      apres = pentes[i]!;
+    return avant * apres <= 0 ? 0 : (2 * avant * apres) / (avant + apres);
+  });
+  let d = `M${a(points[0]!.x)} ${a(points[0]!.y)}`;
+  for (let i = 0; i < n - 1; i++) {
+    const p = points[i]!,
+      q = points[i + 1]!,
+      tiers = (q.x - p.x) / 3;
+    d += ` C${a(p.x + tiers)} ${a(p.y + tangentes[i]! * tiers)} ${a(q.x - tiers)} ${a(q.y - tangentes[i + 1]! * tiers)} ${a(q.x)} ${a(q.y)}`;
+  }
+  return d;
+}
 export function NeonCourbes({
   series,
   debut,
@@ -309,6 +333,7 @@ export function NeonCourbes({
   entieres = false,
   etiquettes,
   axesHors = false,
+  aire = false,
 }: {
   series: readonly SerieNeon[];
   debut: string;
@@ -324,7 +349,10 @@ export function NeonCourbes({
   /** Début, fin et échelle écrits sous le dessin, en texte de la page (style « Verre » : 13 px au moins, quelle que soit
       l'échelle du dessin ; critique du 05/12/2026, constat F20), plutôt que dans le SVG. */
   axesHors?: boolean;
+  /** Style « Verre » : courbe lissée et lueur de la teinte de la série sous la courbe, qui s'éteint vers l'axe. */
+  aire?: boolean;
 }) {
+  const idAire = useId();
   const max = Math.max(1, ...series.flatMap((s) => s.valeurs.flatMap((v) => (v === null ? [] : [nombreNeon(v)]))));
   const axe = graduationsCourbes(max, entieres);
   const y = (v: number) => 145 - (v / Math.max(1, axe.haut)) * 126;
@@ -350,15 +378,45 @@ export function NeonCourbes({
           const segments = segmentsCourbe(s.valeurs, axe.haut);
           return (
             <g key={s.libelle} className={teinte}>
-              {segments.map((seg) => (
-                <polyline
-                  key={seg[0]!.k}
-                  className={`neon-courbe${marques ? ` neon-trait-${i % FORMES_MARQUES.length}` : ''}`}
-                  points={seg.map((p) => `${p.x},${p.y}`).join(' ')}
-                >
-                  <title>{s.libelle}</title>
-                </polyline>
-              ))}
+              {aire && (
+                <defs>
+                  <linearGradient id={`${idAire}-${i}`} gradientUnits="userSpaceOnUse" x1="0" y1="19" x2="0" y2="145">
+                    <stop className="neon-aire-haut" />
+                    <stop offset="1" className="neon-aire-bas" />
+                  </linearGradient>
+                </defs>
+              )}
+              {aire &&
+                segments
+                  .filter((seg) => seg.length > 1)
+                  .map((seg) => (
+                    <path
+                      key={`aire-${seg[0]!.k}`}
+                      className="neon-aire"
+                      d={`${cheminLisse(seg)} L${seg.at(-1)!.x} 145 L${seg[0]!.x} 145 Z`}
+                      fill={`url(#${idAire}-${i})`}
+                      aria-hidden="true"
+                    />
+                  ))}
+              {segments.map((seg) =>
+                aire ? (
+                  <path
+                    key={seg[0]!.k}
+                    className={`neon-courbe neon-courbe--lueur${marques ? ` neon-trait-${i % FORMES_MARQUES.length}` : ''}`}
+                    d={cheminLisse(seg)}
+                  >
+                    <title>{s.libelle}</title>
+                  </path>
+                ) : (
+                  <polyline
+                    key={seg[0]!.k}
+                    className={`neon-courbe${marques ? ` neon-trait-${i % FORMES_MARQUES.length}` : ''}`}
+                    points={seg.map((p) => `${p.x},${p.y}`).join(' ')}
+                  >
+                    <title>{s.libelle}</title>
+                  </polyline>
+                ),
+              )}
               {marques &&
                 segments.flat().map((p) => (
                   <path key={p.k} className="neon-marque" d={cheminMarque(formeMarque(i), p.x, p.y)}>

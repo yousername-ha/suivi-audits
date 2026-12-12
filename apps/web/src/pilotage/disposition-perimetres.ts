@@ -322,6 +322,7 @@ export function cadrer({
   zoom,
   vertical,
   decalage = { x: 0, y: 0 },
+  agrandir = 1,
 }: {
   largeurZone: number;
   hauteurZone?: number;
@@ -330,6 +331,8 @@ export function cadrer({
   zoom: number | null;
   vertical: boolean;
   decalage?: { x: number; y: number };
+  /** Échelle maximale du cadrage automatique : au-delà de 1, un petit graphe grandit pour occuper un grand écran. */
+  agrandir?: number;
 }) {
   const largeurUtile = largeurZone || largeur + MARGE_GRAPHE * 2;
   const disponible = hauteurZone && !vertical ? hauteurZone : undefined;
@@ -342,7 +345,14 @@ export function cadrer({
     ),
   );
   // En cadrage automatique, préserver la lecture des grandes arborescences. Ajuster autorise une vue plus réduite.
-  const echelle = zoom ?? (disponible ? Math.max(0.8, ajustee) : 1);
+  // Sur un grand écran, un petit graphe grandit jusqu'à `agrandir` pour occuper la zone, sans jamais la dépasser.
+  const libre = disponible
+    ? Math.min(
+        (largeurUtile - MARGE_GRAPHE * 2) / Math.max(1, largeur),
+        (disponible - MARGE_GRAPHE * 2) / Math.max(1, hauteur),
+      )
+    : 1;
+  const echelle = zoom ?? (disponible ? Math.max(0.8, Math.min(Math.max(1, agrandir), libre)) : 1);
   // Un graphe qui tient dans la zone y est centré (ses marges se resserrent au besoin) ; sinon la zone défile.
   const largeurCadre = largeur * echelle <= largeurUtile ? largeurUtile : largeur * echelle + MARGE_GRAPHE * 2;
   const hauteurCadre = Math.max(vertical ? 0 : (disponible ?? HAUTEUR_CADRE_MIN), hauteur * echelle + MARGE_GRAPHE * 2);

@@ -322,3 +322,17 @@ describe('câblage des fournisseurs par voies (style « Verre »)', () => {
     expect(cheminLien(place(places, 'p'), place(places, 'a'), false)).not.toContain('Q');
   });
 });
+
+describe('cadrage automatique sur grand écran (style « Verre »)', () => {
+  const petit = { largeurZone: 1900, hauteurZone: 900, largeur: 900, hauteur: 500, zoom: null, vertical: false };
+  it('un petit graphe grandit jusqu’à la limite donnée, sans elle il garde sa taille réelle', () => {
+    expect(cadrer(petit).echelle).toBe(1);
+    expect(cadrer({ ...petit, agrandir: 1.3 }).echelle).toBe(1.3);
+  });
+  it('il ne dépasse jamais la zone, et le zoom choisi à la main l’emporte', () => {
+    const vue = cadrer({ ...petit, hauteur: 800, agrandir: 1.3 });
+    expect(vue.echelle).toBeCloseTo((900 - MARGE_GRAPHE * 2) / 800);
+    expect(vue.echelle * 800).toBeLessThanOrEqual(900);
+    expect(cadrer({ ...petit, agrandir: 1.3, zoom: 0.5 }).echelle).toBe(0.5);
+  });
+});

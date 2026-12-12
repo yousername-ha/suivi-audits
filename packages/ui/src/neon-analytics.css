@@ -444,6 +444,31 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+/* Style « Verre » : lueur de la teinte de la série sous la courbe, éteinte à l'axe, et halo léger du trait. */
+.neon-aire {
+  stroke: none;
+  pointer-events: none;
+}
+.neon-aire-haut {
+  stop-color: var(--serie);
+  stop-opacity: 0.45;
+}
+.neon-aire-bas {
+  stop-color: var(--serie);
+  stop-opacity: 0;
+}
+.neon-courbe--lueur {
+  stroke-width: 2;
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--serie) 70%, transparent));
+}
+@media (forced-colors: active) {
+  .neon-aire {
+    display: none;
+  }
+  .neon-courbe--lueur {
+    filter: none;
+  }
+}
 /* Courbes à marques (tendances du module Vulnérabilités, lot S2) : un trait et une forme par série, en plus de la teinte. */
 .neon-trait-1 {
   stroke-dasharray: 6 3;

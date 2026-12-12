@@ -4,6 +4,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+- En style Verre, les courbes du tableau de bord et des tendances sont lissées et portent une lueur de leur couleur sous le trait. Le graphe des périmètres grandit automatiquement pour occuper un grand écran.
+
 - Dans le graphe des périmètres du style Verre, les fournisseurs extérieurs sont reliés par des voies à angles droits, une par périmètre, avec des points d’attache distincts. Les liaisons ne se superposent plus.
 
 - En style Verre, le graphe des périmètres se centre directement sur la page et adapte son zoom à la hauteur disponible. Les matrices de risque laissent apparaître le fond du bureau (session « Codex Verre bleu »).

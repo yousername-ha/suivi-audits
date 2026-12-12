@@ -696,6 +696,7 @@ export function CartesPerimetres({
     zoom,
     vertical,
     decalage,
+    agrandir: verre ? 1.3 : 1,
   });
   useLayoutEffect(() => {
     const cadre = zone.current;
