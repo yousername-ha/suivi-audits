@@ -409,7 +409,7 @@ export function PilotagePage() {
                   can('import_export', 'exporter') && <ExportRegister smsi={smsi} kind={config.kind} />}
               </>
             )}
-            {section === 'processus-cartes' && <CartesProcessus smsi={smsi} />}
+            {section === 'processus-cartes' && <CartesProcessus key={smsi} smsi={smsi} />}
             {section === 'parcours-iso' && <ParcoursIso key={smsi} smsi={smsi} />}
             {section === 'synthese' && (
               <>

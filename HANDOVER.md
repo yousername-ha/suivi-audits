@@ -1,5 +1,9 @@
 # Reprendre Suivi des audits
 
+> **12/12/2026, Paris — Processus**. Une fiche par processus dans Verre. Le sélecteur du Pilotage détermine le périmètre.
+> Vite, TypeScript, ESLint, Prettier, 646 tests UI et 27 tests web réussis. Chromium sur API simulée à 1440 × 900 et 1280 × 800.
+> Recette E2E serveur non exécutée. Prochaine rubrique dans Organisation, « Rôles et responsabilités ».
+
 > **12/12/2026, Paris — Sélection du périmètre**. Le menu fournit l’identifiant actif. La fiche ne saisit plus la description historique.
 > Vite, TypeScript et 32 tests web ciblés réussis. Création et modification vérifiées avec API simulée. Recette serveur non exécutée.
 

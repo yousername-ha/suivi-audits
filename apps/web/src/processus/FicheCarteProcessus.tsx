@@ -32,6 +32,8 @@ import {
 import { api, errorMessage } from '../api';
 import { ErrorAlert } from '../components/common';
 import { CARTES_PROCESSUS_KEY } from './CartesProcessus';
+import { useMe } from '../session';
+import { ProcessusIcone } from './ProcessusIcone';
 import { optionsTypesProcessus } from './types';
 import { parentsPossibles } from './processus-presentation';
 
@@ -70,11 +72,19 @@ function Rattachements({
 }) {
   const actualiser = useActualiser(smsi);
   const [envoi, setEnvoi] = useState(false);
+  const verre = useMe().appearance.style === 'verre';
+  const [categorie, setCategorie] = useState<NatureRattachement>(
+    () => NATURES_RATTACHEMENT.find((n) => carte.rattaches[n] && donnees.candidats[n]) ?? 'objectifs',
+  );
+  const [ajout, setAjout] = useState(false);
+  const [retrait, setRetrait] = useState<string | null>(null);
   const [choix, setChoix] = useState<Partial<Record<NatureRattachement, string | null>>>({});
   const agir = async (fn: () => Promise<unknown>, message: string) => {
     setEnvoi(true);
     try {
       await fn();
+      setAjout(false);
+      setRetrait(null);
       notifications.show({ message, color: 'green' });
       await actualiser();
     } catch (e) {
@@ -118,6 +128,123 @@ function Rattachements({
     return agir(() => api('DELETE', `/api/grc/${smsi}/links/${r.lienId}`), 'Élément détaché.');
   };
 
+  if (verre) {
+    const liste = carte.rattaches[categorie];
+    const candidats = donnees.candidats[categorie];
+    const libelle = LIBELLES_RATTACHEMENT[categorie];
+    const deja = new Set(liste?.map((r) => r.ref));
+    const disponibles = candidats?.filter((c) => !deja.has(c.ref)) ?? [];
+    return (
+      <section className="pr-liens" aria-label="Éléments rattachés">
+        <div className="pr-categories" role="group" aria-label="Nature des rattachements">
+          {NATURES_RATTACHEMENT.map((n) => (
+            <button
+              type="button"
+              key={n}
+              aria-pressed={categorie === n}
+              disabled={envoi}
+              onClick={() => {
+                setCategorie(n);
+                setAjout(false);
+                setRetrait(null);
+              }}
+            >
+              {LIBELLES_RATTACHEMENT[n]}{' '}
+              <span>{donnees.candidats[n] && carte.rattaches[n] ? carte.rattaches[n].length : '—'}</span>
+            </button>
+          ))}
+        </div>
+        {!liste || !candidats ? (
+          <Text size="sm">Accès à cette catégorie non disponible.</Text>
+        ) : (
+          <>
+            <Group justify="space-between" wrap="nowrap">
+              {ajout ? (
+                <Select
+                  aria-label={`Rattacher : ${libelle}`}
+                  searchable
+                  autoFocus
+                  flex={1}
+                  placeholder="Rechercher un élément"
+                  disabled={envoi}
+                  value={null}
+                  data={disponibles.map((c) => ({ value: c.ref, label: c.name }))}
+                  onChange={(v) => {
+                    if (v) void rattacher(categorie, v);
+                  }}
+                />
+              ) : (
+                <Text size="sm" c="dimmed">
+                  {liste.length ? AIDE[categorie] : 'Aucun élément rattaché.'}
+                </Text>
+              )}
+              {modifiable &&
+                (ajout ? (
+                  <Button variant="subtle" disabled={envoi} onClick={() => setAjout(false)}>
+                    Annuler
+                  </Button>
+                ) : (
+                  <ActionIcon
+                    variant="subtle"
+                    size="lg"
+                    aria-label={`Ajouter · ${libelle}`}
+                    title={disponibles.length ? 'Rattacher un élément' : 'Aucun autre élément disponible'}
+                    disabled={envoi || !disponibles.length}
+                    onClick={() => {
+                      setRetrait(null);
+                      setAjout(true);
+                    }}
+                  >
+                    <ProcessusIcone name="plus" />
+                  </ActionIcon>
+                ))}
+            </Group>
+            {liste.map((r) => {
+              const direct = categorie === 'objectifs' || (r.via === 'lien' && !!r.lienId);
+              return (
+                <div key={r.ref} className="pr-lien">
+                  <div>
+                    <small>{r.id}</small> {r.name}
+                    {!direct && r.via !== 'lien' && (
+                      <Text size="xs" c="dimmed">
+                        {VIA[r.via]}
+                      </Text>
+                    )}
+                  </div>
+                  {modifiable &&
+                    direct &&
+                    (retrait === r.ref ? (
+                      <Group gap="xs" wrap="nowrap">
+                        <Button variant="subtle" disabled={envoi} onClick={() => setRetrait(null)}>
+                          Annuler
+                        </Button>
+                        <Button variant="light" color="red" loading={envoi} onClick={() => void detacher(categorie, r)}>
+                          Retirer le lien
+                        </Button>
+                      </Group>
+                    ) : (
+                      <ActionIcon
+                        variant="subtle"
+                        size="lg"
+                        aria-label={`Détacher ${r.name}`}
+                        title="Retirer le lien"
+                        disabled={envoi}
+                        onClick={() => {
+                          setAjout(false);
+                          setRetrait(r.ref);
+                        }}
+                      >
+                        <ProcessusIcone name="trash" />
+                      </ActionIcon>
+                    ))}
+                </div>
+              );
+            })}
+          </>
+        )}
+      </section>
+    );
+  }
   return (
     <Stack gap="md">
       {NATURES_RATTACHEMENT.map((nature) => {
@@ -208,6 +335,8 @@ export function FicheCarteProcessus({
   donnees,
   modifiable,
   onClose,
+  consultation,
+  onModifier,
   onCancel,
   onSaved,
 }: {
@@ -216,19 +345,23 @@ export function FicheCarteProcessus({
   donnees: ProcessusCartes;
   modifiable: boolean;
   onClose: () => void;
+  consultation: boolean;
+  onModifier: () => void;
   /** Lecture distincte (refonte Neon) : « Annuler » revient à la consultation enregistrée, sans le brouillon. */
   onCancel?: () => void;
   /** Après un enregistrement réussi et l'actualisation des données (retour à la consultation). */
   onSaved?: () => void;
 }) {
   const actualiser = useActualiser(smsi);
-  const [v, setV] = useState({
+  const verre = useMe().appearance.style === 'verre';
+  const identite = {
     name: carte.name,
     owner: carte.owner,
     family: carte.family,
     parent: carte.parent,
     purpose: carte.purpose,
-  });
+  };
+  const [v, setV] = useState(identite);
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState<unknown>(null);
   const modifie =
@@ -253,82 +386,134 @@ export function FicheCarteProcessus({
       setEnvoi(false);
     }
   };
+  const type = donnees.types.find((t) => t.code === carte.family);
+  const parent = donnees.processus.find((p) => p.id === carte.parent);
+  const enfants = donnees.processus.filter((p) => p.parent === carte.id);
   return (
     <Modal
       opened
       onClose={onClose}
-      size="xl"
+      size={verre ? '42rem' : 'xl'}
       centered
-      classNames={{ content: 'fenetre-admin' }}
+      classNames={{ content: verre ? 'pr-fiche-verre' : 'fenetre-admin' }}
       title={`${carte.id} · ${carte.name}`}
     >
-      <Stack gap="lg">
-        <ErrorAlert error={erreur} />
-        <Group grow align="flex-start">
-          <TextInput
-            label="Nom du processus"
-            disabled={!modifiable}
-            value={v.name}
-            onChange={(e) => setV({ ...v, name: e.currentTarget.value })}
-          />
-          <TextInput
-            label="Pilote"
-            disabled={!modifiable}
-            value={v.owner}
-            onChange={(e) => setV({ ...v, owner: e.currentTarget.value })}
-          />
-        </Group>
-        <Group grow align="flex-start">
-          <Select
-            label="Type de processus"
-            clearable
-            disabled={!modifiable}
-            data={optionsTypesProcessus(donnees.types as TypeProcessusDto[], carte.family)}
-            value={v.family || null}
-            onChange={(f) => setV({ ...v, family: f ?? '' })}
-          />
-          <Select
-            label="Processus parent"
-            clearable
-            searchable
-            disabled={!modifiable}
-            placeholder="Aucun (processus de premier niveau)"
-            data={parents.map((p) => ({ value: p.id, label: `${p.id} · ${p.name}` }))}
-            value={v.parent || null}
-            onChange={(p) => setV({ ...v, parent: p ?? '' })}
-          />
-        </Group>
-        <Textarea
-          label="Finalité"
-          autosize
-          minRows={2}
-          disabled={!modifiable}
-          value={v.purpose}
-          onChange={(e) => setV({ ...v, purpose: e.currentTarget.value })}
-        />
-        {modifiable && (
-          <Group justify="flex-end">
-            {onCancel && (
-              <Button variant="default" onClick={onCancel} disabled={envoi}>
-                Annuler
-              </Button>
+      <Stack gap={verre ? 'sm' : 'lg'}>
+        {consultation ? (
+          <>
+            <Group justify="space-between" wrap="nowrap">
+              <div>
+                <Text size="sm">
+                  {type?.label || carte.family || 'Sans type'}
+                  {type?.archived && ' (archivé)'} · {carte.owner ? `Pilote : ${carte.owner}` : 'Pilote non renseigné'}
+                </Text>
+                {carte.parent && <Text size="sm">Parent · {parent?.name || carte.parent}</Text>}
+                {!!enfants.length && <Text size="sm">Sous-processus · {enfants.map((p) => p.name).join(' · ')}</Text>}
+              </div>
+              {modifiable && (
+                <ActionIcon
+                  size="lg"
+                  variant="subtle"
+                  aria-label="Modifier le processus"
+                  title="Modifier le processus"
+                  onClick={() => {
+                    setV(identite);
+                    setErreur(null);
+                    onModifier();
+                  }}
+                >
+                  <ProcessusIcone name="edit" />
+                </ActionIcon>
+              )}
+            </Group>
+            <Text className="pr-finalite">{carte.purpose || 'Finalité non renseignée'}</Text>
+          </>
+        ) : (
+          <>
+            <ErrorAlert error={erreur} />
+            <Group grow align="flex-start">
+              <TextInput
+                label="Nom du processus"
+                disabled={!modifiable}
+                value={v.name}
+                onChange={(e) => setV({ ...v, name: e.currentTarget.value })}
+              />
+              <TextInput
+                label="Pilote"
+                disabled={!modifiable}
+                value={v.owner}
+                onChange={(e) => setV({ ...v, owner: e.currentTarget.value })}
+              />
+            </Group>
+            <Group grow align="flex-start">
+              <Select
+                label="Type de processus"
+                clearable
+                disabled={!modifiable}
+                data={optionsTypesProcessus(donnees.types as TypeProcessusDto[], carte.family)}
+                value={v.family || null}
+                onChange={(f) => setV({ ...v, family: f ?? '' })}
+              />
+              <Select
+                label="Processus parent"
+                clearable
+                searchable
+                disabled={!modifiable}
+                placeholder={verre ? 'Aucun' : 'Aucun (processus de premier niveau)'}
+                data={parents.map((p) => ({ value: p.id, label: `${p.id} · ${p.name}` }))}
+                value={v.parent || null}
+                onChange={(p) => setV({ ...v, parent: p ?? '' })}
+              />
+            </Group>
+            <Textarea
+              label="Finalité"
+              autosize
+              minRows={2}
+              maxRows={verre ? 5 : undefined}
+              disabled={!modifiable}
+              value={v.purpose}
+              onChange={(e) => setV({ ...v, purpose: e.currentTarget.value })}
+            />
+            {modifiable && (
+              <Group justify="flex-end">
+                {onCancel && (
+                  <Button variant="default" onClick={onCancel} disabled={envoi}>
+                    Annuler
+                  </Button>
+                )}
+                <Button loading={envoi} disabled={!modifie || !v.name.trim()} onClick={() => void enregistrer()}>
+                  Enregistrer
+                </Button>
+              </Group>
             )}
-            <Button loading={envoi} disabled={!modifie || !v.name.trim()} onClick={() => void enregistrer()}>
-              Enregistrer
+          </>
+        )}
+        {(!verre || consultation) && (
+          <Rattachements smsi={smsi} carte={carte} donnees={donnees} modifiable={modifiable} />
+        )}
+        {verre ? (
+          consultation && (
+            <Group justify="space-between">
+              <Button component={Link} to="/pilotage/processus" variant="subtle">
+                Objectifs par processus
+              </Button>
+              <Button variant="default" onClick={onClose}>
+                Fermer
+              </Button>
+            </Group>
+          )
+        ) : (
+          <Group justify="space-between">
+            <APropos label="Aide et précisions">
+              <Text size="sm" c="dimmed">
+                Fiche détaillée (ISO 9001, 4.4.1), objectifs et indicateurs : page « Objectifs par processus ».
+              </Text>
+            </APropos>
+            <Button component={Link} to="/pilotage/processus" variant="default" size="compact-sm">
+              Ouvrir les objectifs par processus
             </Button>
           </Group>
         )}
-        <Rattachements smsi={smsi} carte={carte} donnees={donnees} modifiable={modifiable} />
-        <Group justify="space-between">
-          <APropos label="Aide et précisions">
-            <Text size="sm" c="dimmed">
-              Fiche détaillée (ISO 9001, 4.4.1), objectifs et indicateurs : page « Objectifs par processus ».
-            </Text>
-          </APropos>
-          <Button component={Link} to="/pilotage/processus" variant="default" size="compact-sm">
-            Ouvrir les objectifs par processus
-          </Button>
-        </Group>
       </Stack>
     </Modal>
   );
@@ -348,6 +533,7 @@ export function NouveauProcessus({
   onCree: (id: string) => void;
 }) {
   const actualiser = useActualiser(smsi);
+  const verre = useMe().appearance.style === 'verre';
   const premier = types.find((t) => !t.archived)?.code ?? '';
   const [v, setV] = useState({ name: '', owner: '', family: premier, parent: '' });
   const [envoi, setEnvoi] = useState(false);
@@ -368,8 +554,15 @@ export function NouveauProcessus({
     }
   };
   return (
-    <Modal opened onClose={onClose} centered title="Nouveau processus" classNames={{ content: 'fenetre-admin' }}>
-      <Stack>
+    <Modal
+      opened
+      onClose={onClose}
+      centered
+      size={verre ? '28rem' : undefined}
+      title="Nouveau processus"
+      classNames={{ content: verre ? 'pr-fiche-verre' : 'fenetre-admin' }}
+    >
+      <Stack gap={verre ? 'sm' : 'md'}>
         <ErrorAlert error={erreur} />
         <TextInput
           label="Nom du processus"
@@ -386,7 +579,8 @@ export function NouveauProcessus({
           onChange={(f) => setV({ ...v, family: f ?? '' })}
         />
         <Select
-          label="Processus parent (pour un sous-processus)"
+          label={verre ? 'Processus parent' : 'Processus parent (pour un sous-processus)'}
+          placeholder={verre ? 'Aucun' : undefined}
           clearable
           searchable
           data={processus.map((p) => ({ value: p.id, label: `${p.id} · ${p.name}` }))}

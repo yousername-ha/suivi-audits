@@ -2392,30 +2392,43 @@ html[data-style='verre'] .rangee-chiffres__chiffre[data-ton='succes'] .rangee-ch
   color: var(--verre-vert);
 }
 
-/* Processus : résumé en tuiles, colonnes en panneaux de verre avec pastille de couleur dans l'en-tête. */
+/* Processus : une ligne de synthèse et un panneau par type. */
+html[data-style='verre'] .app-main .processus-studio .pr-workspace {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+}
+@media screen {
+  html[data-style='verre'] .app-main .processus-studio .pr-content {
+    min-block-size: clamp(20rem, 100dvh - 26rem, 48rem);
+  }
+}
 html[data-style='verre'] .app-main[data-famille='organisation'] .pr-resume {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--mantine-spacing-sm);
+  align-items: baseline;
+  gap: 1.75rem;
+  padding-block: 0.75rem;
 }
 html[data-style='verre'] .app-main[data-famille='organisation'] .pr-resume > span {
-  display: flex;
+  display: inline-flex;
   align-items: baseline;
-  gap: 0.6rem;
-  padding: 0.9rem 1.2rem;
-  border: 1px solid var(--verre-bord);
-  border-radius: 1.25rem;
-  background: var(--verre-surface);
+  gap: 0.5rem;
   color: var(--verre-secondaire);
-  font-size: var(--verre-texte-min);
-  font-weight: 600;
-  box-shadow: var(--verre-reflet);
 }
-html[data-style='verre'] .app-main[data-famille='organisation'] .pr-resume > span > b {
-  color: var(--verre-texte-fort);
-  font-size: 2rem;
-  font-weight: 300;
-  line-height: 1;
+html[data-style='verre'] .app-main .processus-studio .pr-card.carte-processus {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+}
+html[data-style='verre'] .app-main .processus-studio .pr-card.carte-processus:is(:hover, :focus-within) {
+  background: var(--verre-surface);
+}
+html[data-style='verre'] .app-main .processus-studio .pr-counts > span {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  margin-right: 0.5rem;
 }
 html[data-style='verre'] .app-main[data-famille='organisation'] .pr-lane {
   padding: 1rem;
@@ -6719,4 +6732,57 @@ html[data-style='verre'] .perimetres-saisie summary {
 }
 html[data-style='verre'] .perimetres-liste .perimetres-identite .texte-titre {
   font-weight: 600;
+}
+
+/* Processus : identité et rattachements dans la même fiche. */
+html[data-style='verre'] .pr-fiche-verre .icon {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+html[data-style='verre'] .pr-fiche-verre :is(.mantine-Select-root, .mantine-TextInput-root) > .mantine-Input-wrapper {
+  inline-size: 100%;
+}
+html[data-style='verre'] .pr-fiche-verre :is(.pr-finalite, .pr-lien > div:first-child) {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+html[data-style='verre'] .pr-liens {
+  display: grid;
+  gap: 0.5rem;
+  padding-block: 0.5rem 1rem;
+  border-bottom: 1px solid var(--verre-bord);
+}
+html[data-style='verre'] .pr-categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  border-bottom: 1px solid var(--verre-bord);
+}
+html[data-style='verre'] .pr-categories button {
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--verre-texte-libelle);
+  font-weight: 500;
+  cursor: pointer;
+  padding: 0.625rem 0;
+  border: none;
+  border-bottom: 2px solid transparent;
+}
+html[data-style='verre'] .pr-categories button[aria-pressed='true'] {
+  color: var(--verre-focus);
+  border-bottom-color: currentColor;
+}
+html[data-style='verre'] .pr-lien {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.25rem 0.5rem;
+  background: var(--verre-surface);
+}
+html[data-style='verre'] .pr-lien small {
+  color: var(--verre-focus);
+  margin-right: 0.375rem;
+  font-size: var(--verre-texte-min);
 }

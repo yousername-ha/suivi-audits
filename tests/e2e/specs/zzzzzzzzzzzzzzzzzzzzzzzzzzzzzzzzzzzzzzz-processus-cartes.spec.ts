@@ -42,12 +42,17 @@ test('Processus : cartes par type, sous-processus, rattachement d’un objectif,
     const fiche = page.getByRole('dialog', { name: new RegExp(racine) });
     await expect(fiche).toBeVisible();
 
-    // Rattachement d'un objectif, puis détachement.
+    // Dans Verre, les actions se font dans la consultation, avec confirmation du retrait en ligne.
+    const verre = (await page.locator('html').getAttribute('data-style')) === 'verre';
+    const ajouter = fiche.getByRole('button', { name: 'Ajouter · Objectifs' });
+    if (verre) await ajouter.click();
     await fiche.getByRole('combobox', { name: 'Rattacher : Objectifs' }).click();
     await page.getByRole('option', { name: objectif }).click();
     await expect(fiche.getByText(objectif).first()).toBeVisible();
     await fiche.getByRole('button', { name: `Détacher ${objectif}` }).click();
+    if (verre) await fiche.getByRole('button', { name: 'Retirer le lien' }).click();
     await expect(fiche.getByRole('button', { name: `Détacher ${objectif}` })).toBeHidden();
+    if (verre) await ajouter.click();
     await fiche.getByRole('combobox', { name: 'Rattacher : Objectifs' }).click();
     await page.getByRole('option', { name: objectif }).click();
     await expect(fiche.getByRole('button', { name: `Détacher ${objectif}` })).toBeVisible();
@@ -57,7 +62,7 @@ test('Processus : cartes par type, sous-processus, rattachement d’un objectif,
     await page.getByRole('button', { name: 'Ajouter un processus' }).click();
     const sous = page.getByRole('dialog', { name: 'Nouveau processus' });
     await sous.getByLabel('Nom du processus').fill(enfant);
-    await sous.getByLabel('Processus parent (pour un sous-processus)').click();
+    await sous.getByLabel(/^Processus parent/).click();
     await page.getByRole('option', { name: new RegExp(racine) }).click();
     await sous.getByRole('button', { name: 'Créer' }).click();
     await expect(page.getByRole('dialog', { name: new RegExp(enfant) })).toBeVisible();
