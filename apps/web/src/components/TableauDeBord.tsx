@@ -1,3 +1,4 @@
+import { FluxPilotage } from './FluxPilotage';
 import { useHauteurRestante } from './useHauteurRestante';
 import { BarreFiltres } from './BarreFiltres';
 /* Tableau de bord de l'accueil, unique depuis l'ADR 0108 : les dalles « Suivi de la conformité » (ADR 0069) et les
@@ -1088,6 +1089,7 @@ export function TableauDeBordConformite({
         </div>
       )}
       <div ref={grille} className="grille-cartes tdb-grille" tabIndex={0} role="region" aria-label="Tableau de bord">
+        {verre && !ouverts && !filtre && <FluxPilotage s={s} />}
         {visibles.map((x) => (
           <Fragment key={x.cle}>
             {x.dalle.rendu({

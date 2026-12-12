@@ -1,5 +1,9 @@
 # Reprendre Suivi des audits
 
+> **13/12/2026, Paris — Flux de pilotage**. Depuis `584bb29d`, la vue Verre lit les référentiels actifs des cartes et les compteurs globaux des périmètres lisibles dans la synthèse connectée. Un clic ouvre la rubrique dans son périmètre courant. Les validations non réalisées sont comptées sans limite annuelle si la dernière validation reste négative. Gris si la mesure manque, rouge dès un échec. Aucun ajout aux chiffres publics ni à la vue murale.
+>
+> Linux, Vitest ciblé (38 web, 15 partagés, 21 API avec PostgreSQL 18), TypeScript et ESLint réussis. Chromium vérifié à trois résolutions avec données fictives. Windows natif non testé. Le contrôle de confiance local de pnpm 11 a signalé semver 6.3.1 dans le verrou existant, inchangé. Les scripts d’installation étaient désactivés.
+
 > **12/12/2026, Paris — Verre bleu**. Pour la suite, lire les [repères visuels du bureau](docs/refonte-verre/REPERES-VISUELS.md). Ils décrivent les quatre compositions de référence du tableau de bord, du registre, de la fiche et de la synthèse.
 >
 > Intégration de `refonte-verre` à `90381b0f` dans `codex/verre-bleu` depuis `bbb06fb4`. Recompiler le module partagé avec `tsc -p packages/shared/tsconfig.build.json` avant les tests web. Sous Linux, Vitest UI a validé 729 tests. Sur 1 864 tests web, les trois échecs ont été corrigés et les cinq fichiers concernés ou retouchés ont été rejoués avec succès (71 tests). Chromium sur données fictives a permis de vérifier le contexte, le pilotage, les plans, l’accueil et le graphe des périmètres à trois résolutions. Windows natif et parcours serveur non vérifiés lors de cette synchronisation.

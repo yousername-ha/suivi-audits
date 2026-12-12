@@ -514,3 +514,116 @@ html[data-style='verre'][data-mantine-color-scheme] .app-main .perimetres-graphe
     padding: 2px;
   }
 }
+
+/* Synthèse du pilotage. Les chiffres restent des liens HTML, indépendants du dessin. */
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdb-grille .flux-pilotage {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(20rem, 29%, 31rem);
+  align-items: stretch;
+  min-height: clamp(16rem, 30vh, 23rem);
+  padding: 0.6rem 1.5rem 0.6rem 0;
+  background: linear-gradient(110deg, rgb(9 135 183 / 12%), rgb(19 138 216 / 14%), rgb(20 188 178 / 8%));
+  border: 1px solid var(--vb-bord);
+  border-radius: 5px;
+  [data-flux='alerte'] {
+    color: #ff8291;
+  }
+  [data-flux='ok'] {
+    color: #42ebbd;
+  }
+  [data-flux='inconnu'] {
+    color: #afc8e5;
+  }
+  .flux-schema {
+    position: relative;
+  }
+  .flux-circuit {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .flux-refs {
+    position: absolute;
+    inset: 64% auto auto 0;
+    width: 28%;
+    text-align: center;
+    padding-inline: 5px;
+    overflow-wrap: anywhere;
+  }
+  .flux-refs strong {
+    display: block;
+    font-size: clamp(0.94rem, 1.15vw, 1.35rem);
+    font-weight: 600;
+  }
+  .flux-refs span,
+  .flux-comptes small {
+    display: block;
+    color: var(--verre-discret);
+    font-size: 0.8125rem;
+  }
+  .flux-comptes {
+    display: grid;
+    grid-template-rows: repeat(4, 1fr);
+  }
+  .flux-comptes > * {
+    display: grid;
+    grid-template-columns: 1.5rem minmax(2ch, auto) 1fr;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.35rem 0.6rem;
+    text-decoration: none;
+    font-variant-numeric: tabular-nums;
+  }
+  .flux-comptes > a:is(:hover, :focus-visible) {
+    background: var(--vb-fond);
+    text-decoration: none;
+  }
+  .flux-comptes strong {
+    font-weight: 500;
+    font-size: clamp(1.45rem, 1.65vw, 2rem);
+    color: var(--neon-titre);
+  }
+  .flux-comptes span:last-child {
+    color: var(--neon-titre);
+    font-weight: 500;
+    font-size: 1rem;
+  }
+  .flux-signe {
+    display: grid;
+    place-items: center;
+    width: 1.35rem;
+    height: 1.35rem;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .flux-impulsion {
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 1 78;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .flux-impulsion {
+      animation: flux-pilotage 3s linear infinite;
+    }
+  }
+}
+html[data-style='verre'][data-mantine-color-scheme='light'] .tdb .tdb-grille .flux-pilotage {
+  [data-flux='alerte'] {
+    color: #b02747;
+  }
+  [data-flux='ok'] {
+    color: #00765c;
+  }
+  [data-flux='inconnu'] {
+    color: #50627a;
+  }
+}
+@keyframes flux-pilotage {
+  to {
+    stroke-dashoffset: -79;
+  }
+}

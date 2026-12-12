@@ -114,6 +114,10 @@ export type WallOut = z.infer<typeof WallOut>;
    écarts, actions, récurrences, risques et continuité viennent des fiches de registre (tous les périmètres lisibles, hors
    registres restreints non lisibles) ; mesures, conformité, indicateurs et plans viennent du suivi du SMSI. */
 export const Synthese = z.object({
+  /** Flux de la personne connectée uniquement. Une absence ne signifie jamais zéro anomalie. */
+  objectifsSuivis: z.object({ total: z.number(), rouges: z.number(), incomplets: z.number() }).optional(),
+  nonConformitesOuvertes: z.number().optional(),
+  occurrencesNonRealisees: z.number().optional(),
   organisation: z.string(),
   genereLe: z.string(),
   prochainAudit: z.object({ date: z.string(), annee: z.number().nullable(), libelle: z.string() }).nullable(),
