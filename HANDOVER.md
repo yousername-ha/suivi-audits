@@ -1,5 +1,9 @@
 # Reprendre Suivi des audits
 
+> **12/12/2026, Paris — Périmètres**. Liste et saisie compactes dans Verre. Le graphe reste la vue initiale.
+> Vite, TypeScript, 646 tests UI et 32 tests web ciblés réussis. Chromium avec API simulée à 1440 × 900 en administration
+> et 1280 × 800 en lecture seule. Écritures serveur non testées. Prochaine fiche à examiner dans Organisation, « Processus ».
+
 > **12/12/2026, Paris — Typographie Verre**. Inter variable est fournie localement. Compilation Vite et 646 tests UI réussis.
 > Chromium sur données fictives, matrice SWOT et ajout à 1440 et 390 px. Contrôler ensuite les tableaux de Périmètres.
 

@@ -6708,3 +6708,15 @@ html[data-style='verre'] .swot-premiers > summary {
   color: var(--verre-focus);
   font-weight: 600;
 }
+
+/* Périmètres : les rattachements comprennent le nom et le type. */
+html[data-style='verre'] .perimetres-saisie .mantine-Select-root > .mantine-Input-wrapper {
+  inline-size: 100%;
+}
+html[data-style='verre'] .perimetres-saisie summary {
+  color: var(--verre-focus);
+  cursor: pointer;
+}
+html[data-style='verre'] .perimetres-liste .perimetres-identite .texte-titre {
+  font-weight: 600;
+}
