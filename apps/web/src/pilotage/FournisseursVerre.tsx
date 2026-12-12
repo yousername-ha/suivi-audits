@@ -1,4 +1,5 @@
-/* Fiches de synthèse par fournisseur et détail dépliable. */
+/* Fiches de synthèse par fournisseur et détail dépliable. Pastille de la carte : logo du fournisseur s'il en a un (ADR
+   0119), sinon initiales. */
 import { ActionIcon, Button } from '@mantine/core';
 import { useQuery } from '@tanstack/react-query';
 import { Fragment, useState, type MouseEvent, type ReactNode } from 'react';
@@ -18,13 +19,12 @@ import {
   basculerDepli,
   echeanceCertificat,
   etatEvaluation,
-  initiales,
   ligneControle,
   ligneEvaluee,
   moisAnnee,
   signeAcces,
-  teinteInitiales,
 } from './fournisseurs-verre';
+import { PastilleFournisseur } from './LogoFournisseur';
 
 function Puce({ children, ton = 'neutral' }: { children: ReactNode; ton?: TonFournisseur }) {
   return (
@@ -254,9 +254,7 @@ export function ListeFournisseursVerre(p: ListeFournisseursVerreProps) {
             <article className="vb-dalle" data-attention={attentionFournisseur(f)}>
               <button type="button" className="vb-titre" onClick={() => p.onFiche(f)}>
                 <div className="fsv-identite">
-                  <span className="fsv-initiales" data-teinte={teinteInitiales(f.id)} aria-hidden="true">
-                    {initiales(f.name)}
-                  </span>
+                  <PastilleFournisseur id={f.id} nom={f.name} />
                   <div>
                     <strong className="fsv-nom">
                       <Surligne texte={f.name} recherche={p.recherche} />

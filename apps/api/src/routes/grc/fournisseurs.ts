@@ -1,5 +1,8 @@
 import { z } from 'zod';
 import {
+  LOGO_OCTETS_MAX,
+  LogoFournisseur,
+  LogosFournisseursReponse,
   MatriceRaciBody,
   MatriceRaciReponse,
   SupplierBody,
@@ -190,6 +193,55 @@ export const fournisseursRoutes = [
     params: supplierParam,
     handler: async ({ svc, s, params, req, ip }) =>
       svc.grc.raciFournisseurs.supprimer(params.id, requireIfMatch(req), (s as Session).user, ip),
+  }),
+  /* Logo du fournisseur (ADR 0119) : PNG ou JPEG, 256 Ko au plus, mêmes règles que le logo de l'organisation. */
+  route({
+    ...base,
+    access: 'fournisseurs:lire' as const,
+    method: 'GET',
+    url: '/api/suppliers/logos',
+    summary: 'Logos des fournisseurs du registre (identifiant, type, taille, version), sans leur contenu',
+    response: LogosFournisseursReponse,
+    handler: async ({ svc, s }) => svc.grc.logosFournisseurs.liste((s as Session).user),
+  }),
+  route({
+    ...base,
+    access: 'fournisseurs:lire' as const,
+    method: 'GET',
+    url: '/api/suppliers/:id/logo',
+    summary: 'Logo du fournisseur (image PNG ou JPEG) ; 404 sans logo',
+    params: supplierParam,
+    handler: async ({ svc, s, params, reply }) => {
+      const r = await svc.grc.logosFournisseurs.image(params.id, (s as Session).user);
+      reply
+        .header('Content-Type', r.type)
+        .header('Cache-Control', 'no-cache')
+        .header('Content-Security-Policy', "default-src 'none'; sandbox");
+      // X-Content-Type-Options: nosniff est posé sur toutes les réponses (http/security.ts).
+      return reply.send(r.contenu);
+    },
+  }),
+  route({
+    ...base,
+    access: 'fournisseurs:modifier' as const,
+    method: 'PUT',
+    url: '/api/suppliers/:id/logo',
+    summary: 'Déposer ou remplacer le logo du fournisseur (PNG ou JPEG, 256 Ko au plus)',
+    params: supplierParam,
+    raw: true,
+    bodyLimit: LOGO_OCTETS_MAX,
+    response: LogoFournisseur,
+    handler: async ({ svc, s, params, body, ip }) =>
+      svc.grc.logosFournisseurs.deposer(params.id, body, (s as Session).user, ip),
+  }),
+  route({
+    ...base,
+    access: 'fournisseurs:supprimer' as const,
+    method: 'DELETE',
+    url: '/api/suppliers/:id/logo',
+    summary: 'Retirer le logo du fournisseur (droit « supprimer », ADR 0068)',
+    params: supplierParam,
+    handler: async ({ svc, s, params, ip }) => svc.grc.logosFournisseurs.retirer(params.id, (s as Session).user, ip),
   }),
   route({
     ...base,

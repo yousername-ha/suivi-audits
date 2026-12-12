@@ -10,6 +10,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 - En style Verre, « Tâches récurrentes » n’offre plus que trois vues (Timeline, Liste, Calendrier) et des lignes plus aérées. Les échéances hors période, les actions hors série et les séries proposées par la norme quittent le bas de la page : elles s’ouvrent dans un volet, par le bouton « … » du planning.
 
+- En style Verre, la fiche d’un fournisseur peut porter son logo (PNG ou JPEG, 256 Ko au plus), affiché près de son nom dans la fiche et sur sa carte de la liste.
+
 - En style Verre, « Qui décide quoi » (Rôles et responsabilités) devient une matrice RACI visuelle : une pastille colorée par case, qui change d’un clic, le contrôle de chaque décision et la charge de chaque rôle. « Modifier les décisions » ouvre la grille de saisie pour nommer, ordonner ou retirer les lignes.
 
 - En style Verre, le registre détaillé des parties intéressées s’ouvre dans un volet à gauche, par un bouton rond discret placé à gauche du titre. Il ne s’ajoute plus sous le panorama.
@@ -79,6 +81,9 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ### Notes de mise à jour
 
+- Migration automatique additive `109` (table `fournisseurs_logos`, vide au départ,
+  [ADR 0119](docs/adr/0119-logo-des-fournisseurs.md)), appliquée au démarrage en quelques secondes ; sans reprise de données
+  ni commande sur le serveur. Aucun flux nouveau vers l'extérieur. Aucune action.
 - Migration automatique additive `108` (table `responsabilites_raci`, vide au départ), appliquée au démarrage, quelques
   secondes ; sans reprise de données ni commande sur le serveur. Aucun flux nouveau vers l'extérieur. Le style par défaut
   ne change pas : le style « Verre » ne s'applique que si un administrateur le choisit dans Paramètres > Apparence. Aucune

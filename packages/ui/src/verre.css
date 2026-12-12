@@ -3244,6 +3244,31 @@ html[data-style='verre'] .fsv-initiales--grand {
 html[data-style='verre'][data-mantine-color-scheme='dark'] .fsv-initiales {
   background: color-mix(in srgb, var(--fsv-teinte) 14%, transparent);
 }
+/* Logo du fournisseur (ADR 0119), à la place de la pastille aux initiales : même cadre, image entière sur fond blanc
+   (lisible aussi en mode sombre, la plupart des logos étant dessinés pour un fond clair). */
+html[data-style='verre'] .fsv-logo {
+  flex: none;
+  box-sizing: border-box;
+  width: 2rem;
+  height: 2rem;
+  padding: 0.125rem;
+  border: 1px solid var(--verre-bord);
+  border-radius: 0.5rem;
+  background: var(--mantine-color-white);
+  object-fit: contain;
+}
+html[data-style='verre'] .fsv-logo--grand {
+  width: 3.25rem;
+  height: 3.25rem;
+  padding: 0.25rem;
+  border-radius: 1rem;
+}
+/* Commandes du logo dans la fiche, au-dessus des onglets. */
+html[data-style='verre'] .fsv-logo-commandes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
 
 /* Puces d'état (bon, attention, problème, information, neutre). */
 html[data-style='verre'] .fsv-puce {

@@ -176,5 +176,11 @@ export async function controleRelations(svc: Services): Promise<ControleRelation
     if (!fournisseurs.has(m.fournisseur_id))
       risques.anomalie(`matrice RACI : fournisseur absent du registre ${m.fournisseur_id}`);
   }
+  // Logo (ADR 0119) : même traitement que la matrice RACI.
+  for (const m of await k.selectFrom('fournisseurs_logos').select('fournisseur_id').execute()) {
+    risques.verifie();
+    if (!fournisseurs.has(m.fournisseur_id))
+      risques.anomalie(`logo : fournisseur absent du registre ${m.fournisseur_id}`);
+  }
   return { ok: controles.every((c) => c.anomalies.length === 0), controles };
 }

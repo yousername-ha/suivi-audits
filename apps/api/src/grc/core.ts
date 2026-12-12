@@ -55,6 +55,7 @@ import { GrcCouverture } from './couverture.js';
 import type { NotificationsMetier } from '../notifications-metier.js';
 import { GrcSuppliers } from './suppliers.js';
 import { GrcRaciFournisseurs } from './raci-fournisseurs.js';
+import { GrcLogosFournisseurs } from './logos-fournisseurs.js';
 import { GrcRaciDecisions } from './raci-decisions.js';
 import { GrcRisks } from './risks.js';
 import { GrcStudyConfig } from './study-config.js';
@@ -240,6 +241,8 @@ export class Grc {
   readonly suppliers: GrcSuppliers;
   /** Matrice RACI des fournisseurs (ADR 0113). */
   readonly raciFournisseurs: GrcRaciFournisseurs;
+  /** Logo des fournisseurs (ADR 0119). */
+  readonly logosFournisseurs: GrcLogosFournisseurs;
   /** Matrice « Qui décide quoi » des rôles et responsabilités, une par périmètre (ADR 0115). */
   readonly raciDecisions: GrcRaciDecisions;
   readonly risks: GrcRisks;
@@ -266,6 +269,7 @@ export class Grc {
     this.evaluations = new GrcEvaluationsExigences(this);
     this.suppliers = new GrcSuppliers(this);
     this.raciFournisseurs = new GrcRaciFournisseurs(this);
+    this.logosFournisseurs = new GrcLogosFournisseurs(this);
     this.raciDecisions = new GrcRaciDecisions(this);
     this.risks = new GrcRisks(this);
     this.studyConfig = new GrcStudyConfig(this);

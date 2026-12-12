@@ -1,6 +1,7 @@
-/* Fiche du fournisseur en style « Verre » (dessin FicheFournisseur validé par le RSSI le 27/11/2026). En-tête : initiales,
-   nom, puces (criticité, hébergeur HDS déclaré, certificat à traiter) ; onglets « Fiche », « Contrats et certificats »,
-   « Évaluations » et « Machines et responsabilités » (groupes de machines en cartes, matrice RACI « Qui décide quoi »).
+/* Fiche du fournisseur en style « Verre » (dessin FicheFournisseur validé par le RSSI le 27/11/2026). En-tête : logo du
+   fournisseur s'il en a un (ADR 0119), sinon initiales ; nom, puces (criticité, hébergeur HDS déclaré, certificat à
+   traiter) ; commandes du logo selon les droits ; onglets « Fiche », « Contrats et certificats », « Évaluations » et
+   « Machines et responsabilités » (groupes de machines en cartes, matrice RACI « Qui décide quoi »).
    Les champs, l'enregistrement et les droits sont ceux de la fiche existante (Fournisseurs.tsx), passés tels quels ;
    cette vue ne fait que les répartir. Pied : dernière modification de la matrice RACI (seule donnée signée disponible),
    « Fermer » et « Enregistrer la fiche » sur les onglets qui portent des champs de la fiche. */
@@ -13,7 +14,8 @@ import { useCan } from '../session';
 import { GroupesDuFournisseurSection } from './GroupesDuFournisseur';
 import { cleMatriceRaci, MatriceRaciFournisseur, urlMatriceRaci } from './MatriceRaci';
 import type { Fournisseur } from './fournisseurs-types';
-import { initiales, ligneModificationRaci, pucesFiche, teinteInitiales } from './fournisseurs-verre';
+import { ligneModificationRaci, pucesFiche } from './fournisseurs-verre';
+import { CommandesLogo, PastilleFournisseur } from './LogoFournisseur';
 
 export type OngletFiche = 'fiche' | 'contrats' | 'evaluations' | 'responsabilites';
 const ONGLETS: [OngletFiche, string][] = [
@@ -24,13 +26,12 @@ const ONGLETS: [OngletFiche, string][] = [
 ];
 const estOnglet = (v: string | null): v is OngletFiche => ONGLETS.some(([o]) => o === v);
 
-/** Titre de la fenêtre : pastille aux initiales (décorative) et nom ; « Fiche de » reste lu par les lecteurs d'écran. */
+/** Titre de la fenêtre : logo du fournisseur s'il en a un (ADR 0119), sinon pastille aux initiales (décoratifs), et nom ;
+    « Fiche de » reste lu par les lecteurs d'écran. */
 export function TitreFicheVerre({ nom, id }: { nom: string; id: string }) {
   return (
     <span className="fsv-fiche-titre">
-      <span className="fsv-initiales fsv-initiales--grand" data-teinte={teinteInitiales(id)} aria-hidden="true">
-        {initiales(nom)}
-      </span>
+      <PastilleFournisseur id={id} nom={nom} grand />
       <span>
         <VisuallyHidden component="span">Fiche de </VisuallyHidden>
         {nom}
@@ -92,6 +93,8 @@ export function FicheFournisseurVerre({
           ))}
         </p>
       )}
+      {/* Logo (ADR 0119) : commandes absentes sans le droit de modifier ni celui de supprimer. */}
+      <CommandesLogo fournisseurId={fournisseur.id} nom={fournisseur.name} />
       {erreur}
       <Tabs value={onglet} onChange={(v) => estOnglet(v) && setOnglet(v)} keepMounted>
         <Tabs.List aria-label="Rubriques de la fiche">

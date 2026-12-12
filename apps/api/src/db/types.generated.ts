@@ -434,6 +434,15 @@ export interface Fonctions {
   updated_at: ColumnType<Date, Date | string | undefined, Date | string>;
 }
 
+export interface FournisseursLogos {
+  fournisseur_id: string;
+  type_mime: "image/png" | "image/jpeg";
+  contenu: Buffer;
+  version: Generated<number>;
+  mise_a_jour_le: ColumnType<Date, Date | string | undefined, Date | string>;
+  mise_a_jour_par: string;
+}
+
 export interface FournisseursRaci {
   fournisseur_id: string;
   activites: ColumnType<JsonValue, string, string>;
@@ -2706,6 +2715,7 @@ export interface DB {
   flux_externes: FluxExternes;
   fonction_membres: FonctionMembres;
   fonctions: Fonctions;
+  fournisseurs_logos: FournisseursLogos;
   fournisseurs_raci: FournisseursRaci;
   grc_framework_copy_versions: GrcFrameworkCopyVersions;
   grc_framework_versions: GrcFrameworkVersions;

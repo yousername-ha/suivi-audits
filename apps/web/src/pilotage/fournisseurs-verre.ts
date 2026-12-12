@@ -1,7 +1,15 @@
 /* Fournisseurs, présentation « Verre » (dessins validés par le RSSI le 27/11/2026 : liste compacte qui se déplie, fiche
    du fournisseur). Fonctions pures, sans React ni requête : elles ne lisent que les champs déjà rendus par
    `GET /api/suppliers` et n'ajoutent ni note, ni seuil, ni verdict qui n'existe pas dans l'outil. */
-import { etatControle, maintenantLocalParis, prochainControle } from '@suivi/shared';
+import {
+  LOGO_OCTETS_MAX,
+  LOGO_REFUS_FORMAT,
+  LOGO_REFUS_TAILLE,
+  etatControle,
+  maintenantLocalParis,
+  prochainControle,
+  typeLogo,
+} from '@suivi/shared';
 import {
   jourFr,
   type CertificatFournisseur,
@@ -145,3 +153,13 @@ export function teinteInitiales(id: string): number {
   for (const c of id) h = (h * 31 + c.codePointAt(0)!) % 9973;
   return h % 6;
 }
+
+/** Logo du fournisseur (ADR 0119) : contrôle avant l'envoi, sur la taille et le début du fichier (mêmes règles que le
+    serveur, qui reste seul juge). Null si le fichier peut partir, sinon le message de refus. */
+export function refusLogo(taille: number, debut: Uint8Array): string | null {
+  if (taille > LOGO_OCTETS_MAX) return LOGO_REFUS_TAILLE;
+  if (!typeLogo(debut)) return LOGO_REFUS_FORMAT;
+  return null;
+}
+/** Libellé du bouton de dépôt : « Déposer un logo », ou « Remplacer le logo » s'il en existe un. */
+export const libelleDepotLogo = (existe: boolean) => (existe ? 'Remplacer le logo' : 'Déposer un logo');

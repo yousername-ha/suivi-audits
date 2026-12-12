@@ -49,6 +49,7 @@ export * from './scenarios-carte.js';
 export * from './config-grc.js';
 export * from './fournisseurs.js';
 export * from './raci-fournisseurs.js';
+export * from './logos-fournisseurs.js';
 export * from './raci-decisions.js';
 export * from './suivi-incidents.js';
 export * from './declarations-incidents.js';

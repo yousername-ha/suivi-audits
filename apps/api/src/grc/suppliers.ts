@@ -277,8 +277,10 @@ export class GrcSuppliers {
         state.version,
       );
       if (r.conflict) throw new HttpError(412, 'Le registre a changé. Rechargez avant de créer.');
-      // Identifiant d'un ancien fournisseur retiré du registre : sa matrice RACI ne passe pas au nouveau (ADR 0113).
+      // Identifiant d'un ancien fournisseur retiré du registre : sa matrice RACI (ADR 0113) et son logo (ADR 0119) ne
+      // passent pas au nouveau.
       await this.g.raciFournisseurs.effacerOrpheline(c, k, id, user, ip);
+      await this.g.logosFournisseurs.effacerOrphelin(c, k, id, user, ip);
       await this.g.db.audit(user, ip, 'supplier.created', `legacy:suppliers:${id}`, { version: r.version }, c);
       await this.g.notify(c, `legacy:suppliers:${id}`, r.version, DEFAULT_SMSI, 'fournisseurs', user.username);
       return this.row(created as JsonObject & { id: string }, null, [], today('UTC'));
