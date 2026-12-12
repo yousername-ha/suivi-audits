@@ -4,6 +4,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+- En style Verre, l’onglet « Liens » de la fiche « Périmètre et contexte » se réduit à un champ. Il cherche et relie un élément ou un document de l’application. Les relations déjà posées restent affichées et retirables.
+
 - En style Verre, les courbes du tableau de bord et des tendances sont lissées et portent une lueur de leur couleur sous le trait. Le graphe des périmètres grandit automatiquement pour occuper un grand écran.
 
 - Dans le graphe des périmètres du style Verre, les fournisseurs extérieurs sont reliés par des voies à angles droits, une par périmètre, avec des points d’attache distincts. Les liaisons ne se superposent plus.

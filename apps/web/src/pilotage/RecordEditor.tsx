@@ -310,7 +310,32 @@ export function RecordEditor({
       ordre={roleVerre ? ORDRE_CHAMPS_ROLE : undefined}
     />
   );
-  const ongletLiens = (
+  // Style « Verre », fiche « Périmètre et contexte » : un seul champ, qui cherche et relie un élément ou un document déjà
+  // présent dans l'application. Les relations déjà posées restent lisibles et retirables dessous.
+  const ongletLiens = contexteVerre ? (
+    <Stack>
+      <MultiSelect
+        label="Liens et documents de l’application"
+        placeholder="Rechercher un élément ou un document"
+        nothingFoundMessage="Aucun élément trouvé"
+        searchable
+        searchValue={search}
+        onSearchChange={setSearch}
+        data={options.map((s) => ({ value: s.ref, label: s.name }))}
+        value={refs}
+        onChange={(v) => set('refs', v)}
+        disabled={readonly}
+      />
+      {object && (
+        <Relations
+          smsi={smsi}
+          source={object.id.startsWith('legacy:') ? object.id : 'object:' + object.id}
+          sourceKind={object.id.startsWith('legacy:') ? undefined : kind}
+          lecture
+        />
+      )}
+    </Stack>
+  ) : (
     <Stack>
       <APropos label="Aide et précisions">
         <Text>Reliez les référentiels, exigences, processus, actifs, risques ou documents déjà présents.</Text>
