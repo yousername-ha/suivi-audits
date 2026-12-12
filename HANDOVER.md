@@ -1,5 +1,9 @@
 # Reprendre Suivi des audits
 
+> **13/12/2026, Paris — Revue documentaire**. Depuis `69323e67`, le cinquième flux reprend le critère d’ancienneté du registre accessible et ouvre `/documents?revue=1`. Une modification ne prouve pas une revue formelle. Le flux reste gris si les données sont indisponibles.
+>
+> 56 tests web ciblés, TypeScript et ESLint réussis. Parcours vérifié sous Chromium Linux avec des documents fictifs, sélection et retour au registre complet inclus. Windows natif non testé.
+
 > **13/12/2026, Paris — Flux de pilotage**. Depuis `584bb29d`, la vue Verre lit les référentiels actifs des cartes et les compteurs globaux des périmètres lisibles dans la synthèse connectée. Un clic ouvre la rubrique dans son périmètre courant. Les validations non réalisées sont comptées sans limite annuelle si la dernière validation reste négative. Gris si la mesure manque, rouge dès un échec. Aucun ajout aux chiffres publics ni à la vue murale.
 >
 > Linux, Vitest ciblé (38 web, 15 partagés, 21 API avec PostgreSQL 18), TypeScript et ESLint réussis. Chromium vérifié à trois résolutions avec données fictives. Windows natif non testé. Le contrôle de confiance local de pnpm 11 a signalé semver 6.3.1 dans le verrou existant, inchangé. Les scripts d’installation étaient désactivés.

@@ -4,6 +4,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+- Le flux Revue documentaire ouvre les documents hors corbeille non modifiés depuis plus d’un an (session « Codex Verre bleu »).
+
 - Le tableau de bord Verre relie les référentiels actifs aux objectifs hors cible, actions en retard, tâches récurrentes en retard ou non réalisées et non-conformités ouvertes. Les quatre compteurs ouvrent leurs rubriques (session « Codex Verre bleu »).
 
 - Synchronisation de Verre bleu avec les formulaires, les filtres, les aides et les redirections de la refonte du 11 décembre. Le contraste des pastilles indigo et encre est adapté au fond bleu. Les dalles et le cadrage des périmètres sont conservés (session « Codex Verre bleu »).

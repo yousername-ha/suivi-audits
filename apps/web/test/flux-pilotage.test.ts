@@ -26,7 +26,7 @@ describe('Flux du tableau de bord', () => {
     ).toEqual({ total: 3, rouges: 1, incomplets: 1 });
   });
   it('ne colore pas les actions et occurrences ouvertes à venir en rouge', () => {
-    expect(fluxPilotage(synthese()).map((l) => l.etat)).toEqual(['ok', 'ok', 'ok', 'ok']);
+    expect(fluxPilotage(synthese(), 0).map((l) => l.etat)).toEqual(['ok', 'ok', 'ok', 'ok', 'ok']);
   });
   it('additionne les retards et les non-réalisations et conserve des flux indépendants', () => {
     const lignes = fluxPilotage(
@@ -35,9 +35,10 @@ describe('Flux du tableau de bord', () => {
         occurrencesNonRealisees: 1,
         nonConformitesOuvertes: 1,
       }),
+      2,
     );
-    expect(lignes.map((l) => l.n)).toEqual([0, 0, 3, 1]);
-    expect(lignes.map((l) => l.etat)).toEqual(['ok', 'ok', 'alerte', 'alerte']);
+    expect(lignes.map((l) => l.n)).toEqual([0, 0, 3, 1, 2]);
+    expect(lignes.map((l) => l.etat)).toEqual(['ok', 'ok', 'alerte', 'alerte', 'alerte']);
   });
   it('ne déclare pas un succès si une mesure ou un droit manque', () => {
     expect(

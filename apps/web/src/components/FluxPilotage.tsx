@@ -2,10 +2,12 @@ import { useId } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
 import { pluriel, nombreFr, type Synthese, type SyntheseCartes } from '@suivi/shared';
+import { registreDocuments } from '../pages/registre-documents';
+import { aRevoir } from '../pages/documents-verre';
 import { get } from '../api';
 import { useCan } from '../session';
 
-export function fluxPilotage(s: Synthese) {
+export function fluxPilotage(s: Synthese, documents?: number) {
   const o = s.objectifsSuivis;
   const ko = s.occurrencesNonRealisees;
   const retard = s.recurrences?.occurrencesEnRetard;
@@ -38,6 +40,12 @@ export function fluxPilotage(s: Synthese) {
           : undefined,
     },
     { titre: 'Non-conformités ouvertes', page: 'amelioration', n: s.nonConformitesOuvertes },
+    {
+      titre: 'Revue documentaire',
+      page: 'documents',
+      n: documents,
+      note: documents == null ? undefined : documents ? 'À revoir · plus d’un an' : 'À jour',
+    },
   ].map((l) => ({ ...l, etat: l.n ? 'alerte' : l.n == null || l.incertain ? 'inconnu' : 'ok' }));
 }
 
@@ -77,13 +85,20 @@ function Circuit({ lignes }: { lignes: Lignes }) {
           <stop offset="1" stopColor="#073462" />
         </linearGradient>
         {lignes.map((l) => (
-          <linearGradient key={l.page} data-flux={l.etat} id={id + 'lueur' + l.page}>
+          <linearGradient
+            gradientUnits="userSpaceOnUse"
+            x1="345"
+            x2="898"
+            key={l.page}
+            data-flux={l.etat}
+            id={id + 'lueur' + l.page}
+          >
             <stop stopColor="currentColor" stopOpacity=".33" />
             <stop offset=".75" stopColor="currentColor" />
             <stop offset="1" stopColor="currentColor" stopOpacity="0" />
           </linearGradient>
         ))}
-        <filter id={id + 'halo'} x="-25%" y="-50%" width="150%" height="200%">
+        <filter id={id + 'halo'} filterUnits="userSpaceOnUse" x="100" y="0" width="820" height="264">
           <feGaussianBlur stdDeviation="4" />
         </filter>
       </defs>
@@ -91,7 +106,7 @@ function Circuit({ lignes }: { lignes: Lignes }) {
       <path d="M125 132H350" stroke="#56dde8" strokeWidth="5" opacity=".65" />
       <path className="flux-impulsion" d="M125 132H350" stroke="#e1ffff" />
       {lignes.map(({ etat, page }, i) => {
-        const y = 33 + i * 66;
+        const y = ((i + 0.5) * 264) / lignes.length;
         const d = 'M345 132 H410 C510 132 486 ' + y + ' 600 ' + y + ' H898';
         return (
           <g key={page} data-flux={etat}>
@@ -153,7 +168,12 @@ export function FluxPilotage({ s }: { s: Synthese }) {
     queryFn: () => get<SyntheseCartes>('/api/grc/perimetres/synthese'),
     enabled: lire,
   });
-  const lignes = fluxPilotage(s);
+  const lireDocuments = can('documents', 'lire');
+  const registre = useQuery({ ...registreDocuments, enabled: lireDocuments });
+  const maintenant = Date.now();
+  const documents =
+    lireDocuments && !registre.isError ? registre.data?.filter((d) => aRevoir(d, maintenant)).length : undefined;
+  const lignes = fluxPilotage(s, documents);
   if (lignes.every((l) => l.n == null)) return null;
   const cartes = lire && !q.isError ? q.data?.cartes : undefined;
   const noms = cartes && referentielsActifs(cartes);
@@ -192,7 +212,11 @@ export function FluxPilotage({ s }: { s: Synthese }) {
               {contenu}
             </div>
           ) : (
-            <Link key={l.page} data-flux={l.etat} to={'/pilotage/' + l.page}>
+            <Link
+              key={l.page}
+              data-flux={l.etat}
+              to={l.page === 'documents' ? '/documents?revue=1' : '/pilotage/' + l.page}
+            >
               {contenu}
             </Link>
           );
