@@ -1,5 +1,5 @@
 /* Fiches de synthèse par fournisseur et détail dépliable. */
-import { ActionIcon, Button } from '@mantine/core';
+import { Button } from '@mantine/core';
 import { useQuery } from '@tanstack/react-query';
 import { Fragment, useState, type MouseEvent, type ReactNode } from 'react';
 import { retenirFocusFiche } from '@suivi/ui';
@@ -71,6 +71,25 @@ export function AccesFournisseur({ champs }: { champs: readonly (readonly [strin
         );
       })}
     </span>
+  );
+}
+
+function AccesDalle({ nom, valeur }: { nom: 'SSO' | 'MFA'; valeur: string }) {
+  const etat = signeAcces(valeur);
+  return (
+    <div>
+      <dt>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          {nom === 'MFA' ? (
+            <path d="M12 2 3 6v6q0 6 9 10 9-4 9-10V6ZM8 12l3 3 5-6" />
+          ) : (
+            <path d="M14 13a6 6 0 1 1-3-3L19 2h3v4l-3 3h-3v3h-2Z M6 16h1" />
+          )}
+        </svg>
+        {nom}
+      </dt>
+      <dd data-tone={etat.ton}>{etat.texte.charAt(0).toUpperCase() + etat.texte.slice(1)}</dd>
+    </div>
   );
 }
 
@@ -242,7 +261,6 @@ function Detail({ f, p, id }: { f: Fournisseur; p: ListeFournisseursVerreProps; 
           </div>
         </div>
         <div className="fsv-detail__commandes">
-          {commande('Ouvrir la fiche', `de ${f.name}`, () => p.onFiche(f))}
           {p.modifier && commande('Nouvelle évaluation', `de ${f.name}`, () => p.onEvaluer(f))}
           {commande('Qui décide quoi', `pour ${f.name}`, () => p.onRaci(f))}
           {commande('Historique des évaluations', `de ${f.name}`, () => p.onHistorique(f))}
@@ -269,60 +287,80 @@ export function ListeFournisseursVerre(p: ListeFournisseursVerreProps) {
         const pc = prochainControleLisible(c, p.aujourdhui);
         return (
           <Fragment key={f.id}>
-            <article className="vb-dalle" data-attention={attentionFournisseur(f)}>
-              <button type="button" className="vb-titre" onClick={() => p.onFiche(f)}>
-                <div className="fsv-identite">
-                  <span className="fsv-initiales" data-teinte={teinteInitiales(f.id)} aria-hidden="true">
-                    {initiales(f.name)}
-                  </span>
-                  <div>
-                    <strong className="fsv-nom">
-                      <Surligne texte={f.name} recherche={p.recherche} />
-                    </strong>
-                    <small className="fsv-sous">
-                      {f.saas ? 'Service SaaS' : 'Hors SaaS'}
-                      {f.rattachement && (
-                        <>
-                          {' · '}
-                          <Surligne texte={f.rattachement} recherche={p.recherche} />
-                        </>
-                      )}
-                    </small>
-                  </div>
-                </div>
-              </button>
-              <div className="vb-paire">
-                <AccesFournisseur
-                  champs={[
-                    ['SSO', f.sso],
-                    ['MFA', f.mfa],
-                  ]}
-                />
-                <span>
-                  {f.critical === 'Oui' && <Puce ton="bad">Critique</Puce>}{' '}
-                  {f.hds === 'Oui' && <Puce ton="info">HDS</Puce>}
+            <article className="vb-dalle" data-attention={attentionFournisseur(f)} data-ouvert={deplie}>
+              <button
+                type="button"
+                className="fsv-ouvrir"
+                aria-label={`Ouvrir la fiche de ${f.name}`}
+                onClick={(e) => {
+                  retenirFocusFiche(e.currentTarget);
+                  p.onFiche(f);
+                }}
+              >
+                <span className="fsv-initiales" data-teinte={teinteInitiales(f.id)} aria-hidden="true">
+                  <svg viewBox="0 0 48 52">
+                    <path
+                      d="M24 1 46 13v26L24 51 2 39V13Z"
+                      fill="currentColor"
+                      fillOpacity=".12"
+                      stroke="currentColor"
+                      strokeOpacity=".7"
+                    />
+                    <path d="M2 13 24 1l22 12-22-5Z" fill="currentColor" opacity=".8" />
+                    <path d="M2 39 24 51l22-12-22 5Z" fill="currentColor" opacity=".48" />
+                  </svg>
+                  {initiales(f.name)}
                 </span>
-              </div>
-              <div className="vb-paire">
-                <Puce ton={evaluation.ton}>{evaluation.libelle}</Puce>
-                <small
-                  className="fsv-prochain"
-                  data-retard={pc.texte.startsWith('En retard') || undefined}
-                  title={pc.titre ?? undefined}
-                >
-                  {pc.texte}
-                </small>
-                {pc.retard && <small className="fsv-retard">{pc.retard}</small>}
-                <ActionIcon
-                  variant="default"
-                  className="fsv-chevron"
+                <span>
+                  <strong>
+                    <Surligne texte={f.name} recherche={p.recherche} />
+                  </strong>
+                  <small>
+                    {f.saas ? 'Service SaaS' : 'Hors SaaS'}
+                    {f.rattachement && (
+                      <>
+                        {' '}
+                        · <Surligne texte={f.rattachement} recherche={p.recherche} />
+                      </>
+                    )}
+                    {f.critical === 'Oui' && <span data-tone="bad"> · Critique</span>}
+                    {f.hds === 'Oui' && <span data-tone="info"> · HDS</span>}
+                  </small>
+                </span>
+                <svg className="fsv-fleche" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M5 19 19 5M6 5h13v13" />
+                </svg>
+              </button>
+              <dl className="fsv-protections">
+                <AccesDalle nom="SSO" valeur={f.sso} />
+                <AccesDalle nom="MFA" valeur={f.mfa} />
+              </dl>
+              <div className="fsv-pied">
+                <div>
+                  <span className="fsv-bilan" data-tone={evaluation.ton}>
+                    {evaluation.libelle}
+                  </span>
+                  {(pc.titre || c.enRetard > 0) && (
+                    <small
+                      className="fsv-prochain"
+                      data-retard={c.enRetard > 0 || pc.texte.startsWith('En retard') || undefined}
+                      title={pc.titre ?? undefined}
+                    >
+                      Contrôle · {pc.titre ? pc.texte : `${c.enRetard} en retard`}
+                      {pc.retard && ' · ' + pc.retard}
+                    </small>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  className="fsv-deplier"
                   aria-expanded={deplie}
                   aria-controls={deplie ? idDetail : undefined}
                   aria-label={`${deplie ? 'Replier' : 'Déplier'} ${f.name}`}
                   onClick={() => basculer(f.id)}
                 >
-                  <Chevron />
-                </ActionIcon>
+                  {deplie ? 'Replier' : 'Détails'} <Chevron />
+                </button>
               </div>
             </article>
             {deplie && <Detail f={f} p={p} id={idDetail} />}

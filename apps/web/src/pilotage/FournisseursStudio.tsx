@@ -302,7 +302,26 @@ export function FournisseursStudio(p: FournisseursStudioProps) {
       <div className="fs-workspace">
         <BoiteOutils
           label="Outils des fournisseurs"
-          titre={p.disponible ? `${p.tous.length} fournisseur${p.tous.length > 1 ? 's' : ''}` : undefined}
+          titre={
+            p.verre ? (
+              <TitreAide
+                titre={
+                  <span className="fsv-total">
+                    {etatListe}
+                    {p.disponible && (
+                      <small>{p.affiches.filter((f) => f.mfa !== 'Oui').length} sans MFA confirmée</small>
+                    )}
+                  </span>
+                }
+                libelle="À propos de la liste des fournisseurs"
+              >
+                Les évaluations sont communes à tous les périmètres. La dalle ouvre la fiche. Détails affiche les accès,
+                certificats, contrôles et évaluations.
+              </TitreAide>
+            ) : p.disponible ? (
+              `${p.tous.length} fournisseur${p.tous.length > 1 ? 's' : ''}`
+            ) : undefined
+          }
           total={p.disponible ? p.tous.length : 0}
           affiches={p.affiches.length}
           vues={
@@ -327,28 +346,13 @@ export function FournisseursStudio(p: FournisseursStudioProps) {
           ajout={
             p.modifier && (
               <Button className="fs-ajouter" onClick={p.onCreer}>
+                {p.verre && <span aria-hidden="true">＋ </span>}
                 Ajouter un fournisseur
               </Button>
             )
           }
         />
-        {p.verre ? (
-          // Style « Verre » (finitions du 02/12/2026) : les chiffres restent en légende, l'explication passe dans l'aide
-          // « ? » à leur droite.
-          <TitreAide
-            titre={
-              <p className="fs-caption">
-                {etatListe}
-                {p.disponible && ` · ${p.tous.filter((f) => f.mfa !== 'Oui').length} sans MFA confirmée`}
-              </p>
-            }
-            libelle="À propos de la liste des fournisseurs"
-          >
-            Évaluations communes à tous les périmètres. Les critères sont définis par l’organisation ; aucun seuil ni
-            score global n’est ajouté.
-            {p.affiches.length > 0 && ' Le nom ouvre la fiche, le chevron affiche les détails.'}
-          </TitreAide>
-        ) : (
+        {!p.verre && (
           <p className="fs-caption">
             {etatListe}
             {' · '}Évaluations communes à tous les périmètres · Les critères sont définis par l’organisation ; aucun

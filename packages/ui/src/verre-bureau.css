@@ -399,17 +399,231 @@ html[data-style='verre'][data-mantine-color-scheme] {
     box-shadow: none;
     border: 0;
   }
-  .vb-fournisseurs .vb-paire:last-child {
-    position: relative;
-    padding-right: 42px;
+  .fs-host .vb-liens a {
+    text-decoration: none;
+    color: var(--verre-secondaire);
+    &:hover {
+      color: var(--verre-focus);
+    }
   }
-  .vb-fournisseurs .vb-paire .fsv-chevron {
-    position: absolute;
-    right: 0;
-    top: 6px;
+  .fs-host .vb-liens a + a {
+    border-left: 1px solid var(--vb-bord);
+    padding-left: 1.5rem;
   }
-  .vb-fournisseurs .vb-paire .fsv-retard {
-    width: 100%;
+  .fs-workspace .fsv-total {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    font-weight: 600;
+    font-size: 1.125rem;
+    small {
+      border-left: 1px solid var(--vb-bord);
+      padding-left: 1rem;
+      color: var(--verre-secondaire);
+      font-size: 0.875rem;
+      font-weight: 400;
+    }
+  }
+  .fs-workspace .fs-ajouter span[aria-hidden] {
+    color: var(--verre-focus);
+    font-size: 1.15rem;
+    margin-right: 0.45rem;
+  }
+  .vb-dalles.vb-fournisseurs {
+    margin-top: 1.25rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    grid-auto-flow: row dense;
+    .vb-dalle {
+      --marge: clamp(1rem, 1.1vw, 1.35rem);
+      @supports (grid-template-rows: subgrid) {
+        display: grid;
+        grid-row: span 3;
+        grid-template-rows: subgrid;
+        grid-template-columns: minmax(0, 1fr);
+      }
+      position: relative;
+      gap: 0;
+      padding: 0;
+      border-radius: 5px;
+      background: linear-gradient(112deg, rgb(37 144 223 / 12%), rgb(35 148 225 / 6%));
+      box-shadow: 0 4px 12px rgb(1 18 49 / 9%);
+      &:hover,
+      &[data-ouvert='true'] {
+        border-color: color-mix(in srgb, var(--verre-focus) 58%, transparent);
+        background-color: rgb(57 164 247 / 7%);
+      }
+      [data-tone='bad'] {
+        color: var(--verre-rouge);
+      }
+      [data-tone='good'] {
+        color: var(--verre-vert);
+      }
+      [data-tone='warn'] {
+        color: var(--verre-ambre);
+      }
+      [data-tone='info'] {
+        color: var(--verre-focus);
+      }
+      button {
+        border: 0;
+        font: inherit;
+        color: inherit;
+        text-align: left;
+        cursor: pointer;
+        background: none;
+      }
+    }
+    .vb-dalle .fsv-ouvrir {
+      position: static;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 0.8rem;
+      align-items: center;
+      padding: 1.15rem var(--marge);
+      background: linear-gradient(105deg, rgb(56 196 240 / 10%), rgb(91 167 250 / 8%));
+      flex: 1;
+      border-bottom: 1px solid var(--vb-bord);
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+      }
+      &:focus-visible {
+        outline: none;
+      }
+      &:focus-visible::after {
+        outline: 2px solid var(--verre-focus);
+        outline-offset: 3px;
+      }
+      strong {
+        font-size: 1rem;
+        line-height: 1.35;
+        font-weight: 600;
+        display: block;
+      }
+      small {
+        display: block;
+        margin-top: 0.3rem;
+        font-size: 0.815rem;
+        color: var(--verre-secondaire);
+      }
+      &:hover .fsv-fleche {
+        color: var(--verre-focus);
+      }
+    }
+    .fsv-ouvrir .fsv-initiales {
+      position: relative;
+      width: 2.75rem;
+      height: 3rem;
+      font-size: 0.9rem;
+      color: var(--fsv-teinte);
+      background: none;
+      box-shadow: none;
+      border: 0;
+      svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+    }
+    .fsv-fleche,
+    .fsv-protections svg {
+      width: 1.05rem;
+      height: 1.05rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.7;
+    }
+    .fsv-fleche {
+      align-self: start;
+      color: var(--verre-secondaire);
+    }
+    .fsv-protections {
+      margin: 1.1rem var(--marge);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      font-size: 0.85rem;
+      div + div {
+        border-left: 1px solid var(--vb-bord);
+        padding-left: 1.15rem;
+      }
+      dt {
+        display: flex;
+        align-items: center;
+        gap: 0.42rem;
+        color: var(--verre-secondaire);
+      }
+      svg {
+        color: var(--verre-bleu);
+      }
+      dd {
+        margin: 0.28rem 0 0;
+        font-weight: 500;
+      }
+    }
+    .fsv-pied {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-inline: var(--marge);
+      padding: 0.6rem 0;
+      color: var(--verre-secondaire);
+      font-size: 0.84rem;
+      border-top: 1px solid var(--vb-bord);
+    }
+    .fsv-bilan {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      &::before {
+        content: '';
+        width: 0.48rem;
+        height: 0.48rem;
+        flex: none;
+        background: currentColor;
+        border-radius: 50%;
+      }
+    }
+    .fsv-prochain {
+      color: var(--verre-secondaire);
+      font-size: 0.8rem;
+      font-weight: 400;
+      display: block;
+      margin-top: 0.25rem;
+      white-space: normal;
+    }
+    .vb-dalle .fsv-deplier {
+      flex-shrink: 0;
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.5rem 0 0.5rem 0.3rem;
+      color: var(--verre-focus);
+      font-weight: 600;
+      &:hover {
+        color: var(--verre-texte);
+      }
+      &[aria-expanded='true'] .fsv-chevron__icone {
+        transform: rotate(180deg);
+      }
+    }
+    .fsv-detail {
+      padding: 0.5rem 1.25rem 1rem;
+      background: var(--vb-fond);
+      border: 1px solid var(--vb-bord);
+      border-radius: 5px;
+      .fsv-detail__blocs {
+        border: 0;
+      }
+    }
   }
   .app-main .synthese-grille .carte.ecarts-carte {
     grid-column: span 1;

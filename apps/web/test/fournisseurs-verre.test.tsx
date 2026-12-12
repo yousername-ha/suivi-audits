@@ -225,6 +225,10 @@ describe('liste compacte qui se déplie', () => {
     expect(h.match(/<article/g)).toHaveLength(2);
     expect(h).toContain('vb-fournisseurs');
     expect(h).not.toContain('fsv-detail');
+    expect(h).toContain('aria-label="Ouvrir la fiche de Éditeur fictif"');
+    expect(h.match(/class="fsv-protections"/g)).toHaveLength(2);
+    expect(texte(h)).toContain('Sans objet');
+    expect(texte(h)).not.toContain('SSO ?');
     expect(h.match(/aria-expanded="false"/g)).toHaveLength(2);
     expect(h).toContain('aria-label="Déplier Éditeur fictif"');
     expect(h).toContain('aria-label="Déplier Hébergeur fictif"');
@@ -305,7 +309,7 @@ describe('registre en style « Verre »', () => {
     expect(t).toContain('3 sans MFA confirmée');
     expect(t).toContain('8 / 14');
     expect(t).toContain('6 sans SSO confirmé');
-    expect(t).toContain('Le nom ouvre la fiche, le chevron affiche les détails.');
+    expect(t).toContain('La dalle ouvre la fiche.');
     expect(h).toContain('vb-fournisseurs');
     expect(h).not.toContain('fs-table');
     expect(h).not.toContain('Vue détaillée');
