@@ -6,17 +6,28 @@
    niveaux, calculées par rampe-niveaux.ts et vérifiées par test/verre-lisibilite-css.test.ts. */
 
 /* ---------------------------------------------------------------- F3 : rampe graduée des niveaux de risque */
-/* Même code couleur dans les deux modes, avec chiffres foncés sur les quatre fonds. */
+/* Seuls les fonds sont translucides. Les repères et les chiffres restent opaques. */
 html[data-style='verre'][data-mantine-color-scheme] .tdb {
   --tdbv-chaleur-0: #5eaf88;
   --tdbv-chaleur-1: #e3c779;
   --tdbv-chaleur-2: #da905e;
   --tdbv-chaleur-3: #c85c5c;
 }
-html[data-style='verre'][data-mantine-color-scheme]
-  .tdb
-  .tdbv-case:is(.tdbv-chaleur-0, .tdbv-chaleur-1, .tdbv-chaleur-2, .tdbv-chaleur-3) {
-  color: #0b0d14;
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv-case.tdbv-chaleur-0 {
+  --risque-teinte: var(--tdbv-chaleur-0);
+}
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv-case.tdbv-chaleur-1 {
+  --risque-teinte: var(--tdbv-chaleur-1);
+}
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv-case.tdbv-chaleur-2 {
+  --risque-teinte: var(--tdbv-chaleur-2);
+}
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv-case.tdbv-chaleur-3 {
+  --risque-teinte: var(--tdbv-chaleur-3);
+}
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv-case:not(.tdbv-chaleur-neutre) {
+  background: color-mix(in srgb, var(--risque-teinte) calc(100% * var(--risque-opacite)), transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--risque-teinte) 65%, transparent);
   text-shadow: none;
 }
 html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv-legende-risque {
@@ -34,15 +45,15 @@ html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv-legende-risque i 
   margin-right: 0.35rem;
   border-radius: 50%;
 }
-/* Matrices de la cartographie : la case reçoit la couleur graduée (MatriceRisques.tsx), pleine, et le texte choisi pour
-   elle (data-rampe : clair ou foncé). */
 html[data-style='verre'][data-mantine-color-scheme] .matrice-cellule[data-rampe] .matrice-fond {
-  opacity: 1;
+  opacity: var(--risque-opacite);
 }
-html[data-style='verre'][data-mantine-color-scheme] .matrice-cellule[data-rampe='clair'] {
+html[data-style='verre'][data-mantine-color-scheme] .matrice-cellule[data-rampe],
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv-case {
   color: #ffffff;
 }
-html[data-style='verre'][data-mantine-color-scheme] .matrice-cellule[data-rampe='fonce'] {
+html[data-style='verre'][data-mantine-color-scheme='light'] .matrice-cellule[data-rampe],
+html[data-style='verre'][data-mantine-color-scheme='light'] .tdb .tdbv-case {
   color: #0b0d14;
 }
 html[data-style='verre'][data-mantine-color-scheme]
@@ -430,6 +441,7 @@ html[data-style='verre'][data-mantine-color-scheme] .nav-neon .nav-recherche__ch
    champs, distinct du bord des creux décoratifs (--verre-creux-bord, qui habille aussi rails, segments et boutons ronds) :
    blanc translucide en sombre, encre translucide en clair. */
 html[data-style='verre'][data-mantine-color-scheme] {
+  --risque-opacite: 0.32;
   --verre-champ-bord: rgba(255, 255, 255, 0.5);
 }
 html[data-style='verre'][data-mantine-color-scheme='light'] {

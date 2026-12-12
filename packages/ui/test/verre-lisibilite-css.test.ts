@@ -100,29 +100,41 @@ describe('dalle « Niveau de risque » : rampe graduée (constat F3)', () => {
         TEINTES_DALLE[3],
       ]);
       crans.forEach((c, k) => expect(valeur(bloc, `--tdbv-chaleur-${k}`), `cran ${k}`).toBe(c.fond));
-      // Texte de chaque case : la règle qui la vise dans ce mode donne la couleur prévue par la rampe.
-      const texte = (k: number) => {
-        const r = liste.filter(
-          (x) =>
-            selecteurs(x.prelude).some(
-              (s) => s.startsWith(`${portee} .tdb .tdbv-case`) && s.includes(`chaleur-${k}`),
-            ) && valeur(x.corps, 'color'),
-        );
-        return valeur(r.at(-1)!.corps, 'color');
-      };
-      crans.forEach((c, k) => {
-        const couleur = texte(k);
-        expect(couleur, `texte du cran ${k}`).toBe(c.texte === 'clair' ? BLANC_RAMPE : ENCRE_RAMPE);
-        expect(contrast(c.fond, couleur), `cran ${k}`).toBeGreaterThanOrEqual(4.5);
-      });
+      const alpha = Number(valeur(corps(PORTEE), '--risque-opacite'));
+      expect(alpha).toBeGreaterThan(0);
+      expect(alpha).toBeLessThan(1);
+      const theme = mode === 'clair' ? CLAIR : PORTEE;
+      const couleurTexte = (selecteur: string) =>
+        valeur(liste.find((r) => selecteurs(r.prelude).includes(theme + ' ' + selecteur))?.corps ?? '', 'color');
+      const texte = couleurTexte('.tdb .tdbv-case');
+      expect(texte).toBe(mode === 'clair' ? ENCRE_RAMPE : BLANC_RAMPE);
+      expect(couleurTexte('.matrice-cellule[data-rampe]')).toBe(texte);
+      for (const fond of mode === 'clair' ? ['#ffffff', '#dfe8ea'] : ['#102966', '#153c84', '#103163']) {
+        for (const teinte of TEINTES_DALLE) {
+          const rgb = (hex: string, i: number) => parseInt(hex.slice(i, i + 2), 16);
+          const rendu =
+            '#' +
+            [1, 3, 5]
+              .map((i) =>
+                Math.round(rgb(teinte, i) * alpha + rgb(fond, i) * (1 - alpha))
+                  .toString(16)
+                  .padStart(2, '0'),
+              )
+              .join('');
+          expect(contrast(rendu, texte)).toBeGreaterThanOrEqual(4.5);
+        }
+      }
       for (let k = 1; k < 4; k++)
         expect(contrast(crans[k]!.fond, crans[k - 1]!.fond), `crans ${k - 1} et ${k}`).toBeGreaterThanOrEqual(1.5);
     });
 
-  it('matrices : la case graduée est pleine et prend le texte choisi pour elle', () => {
-    expect(valeur(corps(`${PORTEE} .matrice-cellule[data-rampe] .matrice-fond`), 'opacity')).toBe('1');
-    expect(valeur(corps(`${PORTEE} .matrice-cellule[data-rampe='clair']`), 'color')).toBe(BLANC_RAMPE);
-    expect(valeur(corps(`${PORTEE} .matrice-cellule[data-rampe='fonce']`), 'color')).toBe(ENCRE_RAMPE);
+  it('la dalle et la cartographie partagent la transparence du fond', () => {
+    expect(valeur(corps(`${PORTEE} .matrice-cellule[data-rampe] .matrice-fond`), 'opacity')).toBe(
+      'var(--risque-opacite)',
+    );
+    expect(valeur(corps(`${PORTEE} .tdb .tdbv-case:not(.tdbv-chaleur-neutre)`), 'background')).toContain(
+      'var(--risque-opacite)',
+    );
   });
 });
 

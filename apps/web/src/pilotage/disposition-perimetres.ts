@@ -178,7 +178,12 @@ export interface FournisseurPlace<F> {
 export function placerFournisseurs<F extends { scopes: readonly string[] }>(
   fournisseurs: readonly F[],
   places: readonly Place[],
-  { vertical, largeurArbre, hauteurArbre }: { vertical: boolean; largeurArbre: number; hauteurArbre: number },
+  {
+    vertical,
+    largeurArbre,
+    hauteurArbre,
+    centrer,
+  }: { vertical: boolean; largeurArbre: number; hauteurArbre: number; centrer?: boolean },
 ): { placees: FournisseurPlace<F>[]; colonneX: number; bas: number } {
   const colonneX = vertical ? Math.max(0, largeurArbre - LARGEUR_FOURNISSEUR) : largeurArbre + DECALAGE_FOURNISSEUR;
   let bas = 0;
@@ -191,6 +196,14 @@ export function placerFournisseurs<F extends { scopes: readonly string[] }>(
     bas = y + HAUTEUR_FOURNISSEUR + ECART_FOURNISSEUR;
     return [{ fournisseur, x: colonneX, y }];
   });
+  if (centrer && !vertical && placees.length) {
+    const pas = HAUTEUR_FOURNISSEUR + ECART_FOURNISSEUR;
+    const haut = Math.max(0, (hauteurArbre - placees.length * pas + ECART_FOURNISSEUR) / 2);
+    placees.forEach((f, index) => {
+      f.y = haut + index * pas;
+    });
+    bas = haut + placees.length * pas;
+  }
   return { placees, colonneX, bas: placees.length ? bas - ECART_FOURNISSEUR : 0 };
 }
 
@@ -198,20 +211,27 @@ export function placerFournisseurs<F extends { scopes: readonly string[] }>(
 export function cheminFournisseur(
   p: Place,
   f: { x: number; y: number },
-  { vertical, largeurArbre }: { vertical: boolean; largeurArbre: number },
+  { vertical, largeurArbre, direct }: { vertical: boolean; largeurArbre: number; direct?: boolean },
 ): string {
   const yF = f.y + HAUTEUR_FOURNISSEUR / 2;
   if (vertical)
     return `M${p.x + p.largeur} ${p.y + p.hauteur / 2} H${largeurArbre + DEBORD_LIAISON} V${yF} H${f.x + LARGEUR_FOURNISSEUR}`;
+  if (direct) {
+    const x = p.x + p.largeur,
+      y = p.y + p.hauteur / 2;
+    const milieu = (largeurArbre + f.x) / 2;
+    return `M${x} ${y} H${largeurArbre} C${milieu} ${y} ${milieu} ${yF} ${f.x} ${yF}`;
+  }
   return `M${p.x + p.largeur} ${p.y + p.hauteur / 2} H${p.x + p.largeur + 13} V${p.y - 22} H${f.x - 20} V${yF} H${f.x}`;
 }
 
 /** Cadrage du graphe dans sa zone. Par défaut, taille réelle : le gabarit s'adapte à la fenêtre (rangées, hiérarchie
     verticale, cartes dépliées une à une) sans réduction globale ; un graphe plus large que la zone y défile
-    horizontalement. `ajustee` : échelle qui fait tenir le graphe dans la largeur (commande « Ajuster », jamais au-delà de
+    horizontalement. `ajustee` : échelle qui fait tenir le graphe dans la largeur et, si fournie, la hauteur (commande « Ajuster », jamais au-delà de
     la taille réelle). Le dessin est centré dans le cadre. */
 export function cadrer({
   largeurZone,
+  hauteurZone,
   largeur,
   hauteur,
   zoom,
@@ -219,6 +239,7 @@ export function cadrer({
   decalage = { x: 0, y: 0 },
 }: {
   largeurZone: number;
+  hauteurZone?: number;
   largeur: number;
   hauteur: number;
   zoom: number | null;
@@ -226,11 +247,20 @@ export function cadrer({
   decalage?: { x: number; y: number };
 }) {
   const largeurUtile = largeurZone || largeur + MARGE_GRAPHE * 2;
-  const ajustee = Math.min(1, Math.max(0.1, (largeurUtile - MARGE_GRAPHE * 2) / Math.max(1, largeur)));
-  const echelle = zoom ?? 1;
+  const disponible = hauteurZone && !vertical ? hauteurZone : undefined;
+  const ajustee = Math.max(
+    0.1,
+    Math.min(
+      1,
+      (largeurUtile - MARGE_GRAPHE * 2) / Math.max(1, largeur),
+      disponible ? (disponible - MARGE_GRAPHE * 2) / Math.max(1, hauteur) : 1,
+    ),
+  );
+  // En cadrage automatique, préserver la lecture des grandes arborescences. Ajuster autorise une vue plus réduite.
+  const echelle = zoom ?? (disponible ? Math.max(0.8, ajustee) : 1);
   // Un graphe qui tient dans la zone y est centré (ses marges se resserrent au besoin) ; sinon la zone défile.
   const largeurCadre = largeur * echelle <= largeurUtile ? largeurUtile : largeur * echelle + MARGE_GRAPHE * 2;
-  const hauteurCadre = Math.max(vertical ? 0 : HAUTEUR_CADRE_MIN, hauteur * echelle + MARGE_GRAPHE * 2);
+  const hauteurCadre = Math.max(vertical ? 0 : (disponible ?? HAUTEUR_CADRE_MIN), hauteur * echelle + MARGE_GRAPHE * 2);
   return {
     echelle,
     ajustee,

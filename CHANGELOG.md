@@ -4,6 +4,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+- En style Verre, le graphe des périmètres se centre directement sur la page et adapte son zoom à la hauteur disponible. Les matrices de risque laissent apparaître le fond du bureau (session « Codex Verre bleu »).
+
 - Les risques en style Verre utilisent un vert sauge, un jaune doux, un orange cuivré et un rouge atténué. La légende de la dalle reprend les niveaux de la méthode active (session « Codex Verre bleu »).
 
 - Le bureau Verre adapte le tableau de bord et le pilotage à la hauteur disponible. Le contexte regroupe les informations par thème et le registre SWOT s’ouvre sur demande. Les fournisseurs, les rôles et les indicateurs apparaissent en dalles. Le choix du clausier accompagne la création du fournisseur. Les plans proposent une vue mensuelle, une vue annuelle et le planning avec accès direct à la création (session « Codex Verre bleu »).

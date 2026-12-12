@@ -243,14 +243,14 @@ export function Perimetres({ affiche, onChoisir }: { affiche: string; onChoisir:
   const nombre = liste.data?.length;
   const avecDescription = lignes.some(({ item }) => item.scope?.trim());
   return (
-    <Stack>
+    <Stack gap={verre && vue === 'graphe' ? 'xs' : 'md'}>
       <AideDePage>
         Un périmètre est une organisation ou un fournisseur. Une organisation peut avoir pour enfants des organisations
         et des fournisseurs ; un fournisseur, seulement des fournisseurs (ses sous-traitants). Méthode de risque,
         politique métier et référentiels se gèrent dans les rubriques du Pilotage, pour le périmètre affiché.
       </AideDePage>
       <ErrorAlert error={liste.error} />
-      <Group justify="space-between">
+      <Group justify={verre ? 'center' : 'space-between'}>
         <Text>
           {nombre !== undefined
             ? `${nombre} périmètre${nombre > 1 ? 's' : ''} accessible${nombre > 1 ? 's' : ''}`

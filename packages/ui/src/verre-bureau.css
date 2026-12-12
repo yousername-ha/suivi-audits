@@ -454,3 +454,63 @@ html[data-style='verre'][data-mantine-color-scheme] .objectifs-module .objectifs
   flex: 0 1 auto;
   width: auto;
 }
+
+/* Le graphe repose directement sur le fond du bureau. Seules les fiches portent une teinte. */
+html[data-style='verre'][data-mantine-color-scheme] .app-main .perimetres-graphe-compact {
+  gap: 6px;
+  grid-template-columns: minmax(0, 1fr);
+  :is(
+    .graphe-total,
+    .perimetres-graphe-panneau,
+    .perimetres-graphe-zone,
+    .perimetres-graphe-barre,
+    .perimetres-graphe-legende
+  ) {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+  }
+  .graphe-total {
+    width: min(100%, 76rem);
+    margin-inline: auto;
+    padding: 4px 0;
+  }
+  .perimetres-synthese-titre {
+    flex: 0 0 auto;
+  }
+  .perimetres-graphe-panneau {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    height: max(360px, var(--swotc-hauteur, 65vh));
+  }
+  .perimetres-graphe-zone {
+    overflow: auto;
+  }
+  .perimetres-graphe-barre,
+  .perimetres-graphe-legende {
+    justify-content: center;
+    padding: 4px;
+  }
+  @media (max-height: 820px) {
+    gap: 0;
+    .graphe-total {
+      padding: 0;
+    }
+    .perimetre-dalle[data-deplie='false'] {
+      padding-block: 6px;
+    }
+  }
+  .perimetre-attention {
+    color: var(--mantine-color-yellow-4);
+  }
+  .graphe-carte {
+    background: color-mix(in srgb, var(--perim-panel) 42%, var(--vb-fond));
+    border-color: var(--vb-bord);
+    box-shadow: none;
+  }
+  .perimetre-resume > div {
+    background: transparent;
+    border: 0;
+    padding: 2px;
+  }
+}

@@ -9,6 +9,7 @@ import { useReducedMotion } from '@mantine/hooks';
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { NeonAnneau } from '@suivi/ui';
+import { useHauteurRestante } from '../components/useHauteurRestante';
 import { TitreAide } from '../components/Explication';
 import { useStyleVerre } from '../session';
 import { formuleOuverts, ouvertsAccordes } from './resume-perimetre';
@@ -590,19 +591,23 @@ export function CartesPerimetres({
   // Mesure après chaque rendu, avant l'affichage : une carte dépliée ou un texte long repositionne aussitôt ses voisines.
   useLayoutEffect(() => relever(noeuds.current.values()));
   const sansCarte = !cartes.length;
+  const panneau = useHauteurRestante<HTMLElement>(verre && !chargement && !sansCarte, true);
+  const [hauteurZone, setHauteurZone] = useState(0);
   useLayoutEffect(() => {
     const element = zone.current;
     if (!element) return;
     setLargeurZone(Math.floor(element.clientWidth));
+    if (verre) setHauteurZone(element.clientHeight);
     if (typeof ResizeObserver === 'undefined') return;
     const observer = new ResizeObserver(([entree]) => {
       if (!entree) return;
       setLargeurZone(Math.floor(entree.contentRect.width));
+      if (verre) setHauteurZone(element.clientHeight);
       setDecalage({ x: 0, y: 0 });
     });
     observer.observe(element);
     return () => observer.disconnect();
-  }, [chargement, sansCarte]);
+  }, [chargement, sansCarte, verre]);
   const enregistrer = (id: string, element: HTMLDivElement | null) => {
     const ancien = noeuds.current.get(id);
     if (ancien && ancien !== element) observateur.current?.unobserve(ancien);
@@ -617,10 +622,12 @@ export function CartesPerimetres({
     const id = aMontrer.current,
       cadre = zone.current,
       carte = id ? noeuds.current.get(id) : undefined;
-    if (!cadre || !carte) return;
+    if (!cadre || !carte || (verre && id && hauteurs[id] !== carte.offsetHeight)) return;
     aMontrer.current = null;
     const z = cadre.getBoundingClientRect(),
       c = carte.getBoundingClientRect();
+    if (verre && (c.top < z.top || c.bottom > z.bottom))
+      cadre.scrollTop += Math.min(c.top - z.top - 8, Math.max(0, c.bottom - z.bottom + 8));
     if (c.left < z.left) cadre.scrollLeft += c.left - z.left - 8;
     else if (c.right > z.right) cadre.scrollLeft += Math.min(c.right - z.right + 8, c.left - z.left - 8);
   });
@@ -663,16 +670,13 @@ export function CartesPerimetres({
           )
         : undefined,
   });
-  if (chargement) return <Loader size="sm" aria-label="Chargement du graphe des périmètres" />;
-  if (!places.length) return <Text>Aucun périmètre accessible.</Text>;
-
   const fiche = (id: string | null) => (id ? (fournisseurs ?? []).find((f) => f.id === id) : undefined);
   const parId = new Map(places.map((p) => [p.carte.id, p]));
   const {
     placees: placesFournisseurs,
     colonneX,
     bas: basFournisseurs,
-  } = placerFournisseurs(affichables, places, { vertical, largeurArbre, hauteurArbre });
+  } = placerFournisseurs(affichables, places, { vertical, largeurArbre, hauteurArbre, centrer: verre });
   // En hiérarchie verticale, les liaisons des fournisseurs passent à droite de l'arbre : le dessin entier est centré.
   const largeur = placesFournisseurs.length
     ? Math.max(largeurArbre + (vertical ? DEBORD_LIAISON : 0), colonneX + LARGEUR_FOURNISSEUR)
@@ -680,14 +684,31 @@ export function CartesPerimetres({
   const hauteur = Math.max(hauteurArbre, basFournisseurs);
   const { echelle, ajustee, largeurCadre, hauteurCadre, origineX, origineY } = cadrer({
     largeurZone,
+    hauteurZone: verre ? hauteurZone : undefined,
     largeur,
     hauteur,
     zoom,
     vertical,
     decalage,
   });
+  useLayoutEffect(() => {
+    const cadre = zone.current;
+    if (!verre || !cadre) return;
+    cadre.scrollLeft = (cadre.scrollWidth - cadre.clientWidth) / 2;
+    cadre.scrollTop = 0;
+  }, [verre, largeurCadre, hauteurCadre, largeurZone, hauteurZone]);
+  if (chargement) return <Loader size="sm" aria-label="Chargement du graphe des périmètres" />;
+  if (!places.length) return <Text>Aucun périmètre accessible.</Text>;
+
   const deplacer = (x: number, y: number) => setDecalage((avant) => ({ x: avant.x + x, y: avant.y + y }));
-  const centrer = () => setDecalage({ x: 0, y: 0 });
+  const centrer = () => {
+    setDecalage({ x: 0, y: 0 });
+    const cadre = zone.current;
+    if (verre && cadre) {
+      cadre.scrollLeft = (cadre.scrollWidth - cadre.clientWidth) / 2;
+      cadre.scrollTop = (cadre.scrollHeight - cadre.clientHeight) / 2;
+    }
+  };
   const ajuster = () => {
     setZoom(ajustee);
     centrer();
@@ -696,6 +717,24 @@ export function CartesPerimetres({
     setZoom(null);
     centrer();
   };
+  const commandes = (
+    <Group gap="2xs" className="perimetres-graphe-commandes">
+      <Button
+        size="compact-xs"
+        variant="default"
+        disabled={!cartes.some((c) => depliees.has(c.id))}
+        onClick={() => {
+          setDepliees(new Set());
+          centrer();
+        }}
+      >
+        Tout replier
+      </Button>
+      <Button size="compact-xs" variant="light" onClick={centrer}>
+        Centrer
+      </Button>
+    </Group>
+  );
   const detailCarte = cartes.find((c) => c.id === detail);
   const liens = places.filter((p) => p.parent && parId.has(p.parent));
 
@@ -729,32 +768,19 @@ export function CartesPerimetres({
             </dl>
           </section>
         )}
-        <section className="perimetres-graphe-panneau" aria-label="Vue graphe des périmètres">
-          <div className="perimetres-graphe-barre">
-            <div className="perimetres-graphe-titre">
-              <strong>{n(places.length)} périmètre(s) dans le graphe</strong>
-              <small>
-                {n(liens.length)} lien(s) hiérarchique(s)
-                {placesFournisseurs.length > 0 && ` · ${n(placesFournisseurs.length)} fournisseur(s) extérieur(s)`}
-              </small>
+        <section ref={panneau} className="perimetres-graphe-panneau" aria-label="Vue graphe des périmètres">
+          {!verre && (
+            <div className="perimetres-graphe-barre">
+              <div className="perimetres-graphe-titre">
+                <strong>{n(places.length)} périmètre(s) dans le graphe</strong>
+                <small>
+                  {n(liens.length)} lien(s) hiérarchique(s)
+                  {placesFournisseurs.length > 0 && ` · ${n(placesFournisseurs.length)} fournisseur(s) extérieur(s)`}
+                </small>
+              </div>
+              {commandes}
             </div>
-            <Group gap="2xs" className="perimetres-graphe-commandes">
-              <Button
-                size="compact-xs"
-                variant="default"
-                disabled={!cartes.some((c) => depliees.has(c.id))}
-                onClick={() => {
-                  setDepliees(new Set());
-                  centrer();
-                }}
-              >
-                Tout replier
-              </Button>
-              <Button size="compact-xs" variant="light" onClick={centrer}>
-                Centrer
-              </Button>
-            </Group>
-          </div>
+          )}
           <div
             ref={zone}
             className="perimetres-graphe-zone"
@@ -860,7 +886,11 @@ export function CartesPerimetres({
                       <path
                         key={`${f.id}-${p.carte.id}`}
                         className="graphe-lien-fournisseur"
-                        d={cheminFournisseur(p, { x, y }, { vertical, largeurArbre })}
+                        d={cheminFournisseur(
+                          p,
+                          { x, y },
+                          { vertical, largeurArbre, direct: verre && !places.some((q) => q.y === p.y && q.x > p.x) },
+                        )}
                         fill="none"
                         aria-hidden="true"
                       />
@@ -917,6 +947,11 @@ export function CartesPerimetres({
                             {libelleTypePerimetre(carte.entityKind)}
                             {lie ? ` · fiche ${lie.name}` : ''}
                           </Text>
+                          {verre && vigilance && !deplie && (
+                            <span className="perimetre-attention" title="Clauses à vérifier">
+                              ⚠ {couverture.obligatoiresNonConformes + couverture.aDeterminer}
+                            </span>
+                          )}
                           {lie?.critical === 'Oui' && (
                             <Badge size="xs" color="red" variant="light">
                               Critique
@@ -932,7 +967,7 @@ export function CartesPerimetres({
                           <Text className="perimetre-titre">{carte.name}</Text>
                           <ResumeCarte carte={carte} />
                         </div>
-                        {!deplie && carte.compteurs.ecarts && carte.compteurs.ecarts.ouverts > 0 && (
+                        {!verre && !deplie && carte.compteurs.ecarts && carte.compteurs.ecarts.ouverts > 0 && (
                           <ClassesEcarts ecarts={carte.compteurs.ecarts} id={carte.id} />
                         )}
                         <div id={`${identifiant}-${carte.id}`} hidden={!deplie}>
@@ -942,8 +977,8 @@ export function CartesPerimetres({
                             </div>
                           )}
                         </div>
-                        {carte.sousPerimetres > 0 && <SousTotal carte={carte} />}
-                        {vigilance && (
+                        {(!verre || deplie) && carte.sousPerimetres > 0 && <SousTotal carte={carte} />}
+                        {vigilance && (!verre || deplie) && (
                           <p className="perimetre-vigilance">
                             <Vigilance />
                             <span>
@@ -1028,7 +1063,7 @@ export function CartesPerimetres({
                 Fournisseur extérieur
               </span>
             )}
-            <span>＋ en bas de carte : déplier en largeur</span>
+            {verre ? commandes : <span>＋ en bas de carte : déplier en largeur</span>}
             <Group gap="2xs" className="perimetres-graphe-zoom">
               <Button
                 size="compact-xs"
@@ -1069,11 +1104,11 @@ export function CartesPerimetres({
             </Group>
           </div>
         </section>
-        <Text id={`${identifiant}-aide`} size="xs" className="perimetres-graphe-aide">
+        <Text id={`${identifiant}-aide`} size="xs" className="perimetres-graphe-aide" hidden={verre}>
           Couverture : exigences testées ou validées parmi les applicables, sans score de certification.
           <br />
           Déplacer le graphe sur le fond libre, ou avec les flèches du clavier lorsque le graphe est sélectionné. La
-          touche Début rétablit la vue initiale, à taille réelle. « Ajuster » fait tenir tout le graphe dans la largeur.
+          touche Début rétablit la vue initiale. « Ajuster » adapte le graphe à l’espace disponible.
         </Text>
       </section>
       <Drawer

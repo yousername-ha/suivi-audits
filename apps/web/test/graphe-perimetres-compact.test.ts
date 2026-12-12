@@ -216,3 +216,26 @@ describe('valeurs résumées', () => {
     expect(partEnRetard({ ouverts: 2, enRetard: 5 })).toBe(100);
   });
 });
+
+describe('Cadrage du bureau Verre', () => {
+  it('centre les fournisseurs sur la hauteur de l’arbre', () => {
+    const { places, largeur, hauteur } = disposer([carte('p', null)], { p: 500 });
+    const { placees, bas } = placerFournisseurs([{ scopes: ['p'] }, { scopes: ['p'] }], places, {
+      vertical: false,
+      largeurArbre: largeur,
+      hauteurArbre: hauteur,
+      centrer: true,
+    });
+    expect(placees[0]!.y).toBe(hauteur - bas);
+    expect(placees[1]!.y).toBeGreaterThan(placees[0]!.y + HAUTEUR_FOURNISSEUR);
+  });
+  it('adapte les deux axes en préservant la lisibilité et le zoom manuel', () => {
+    const options = { largeurZone: 1100, hauteurZone: 548, largeur: 700, hauteur: 600, zoom: null, vertical: false };
+    const vue = cadrer(options);
+    expect(vue.echelle).toBeCloseTo(500 / 600);
+    expect(vue.origineY).toBeCloseTo(MARGE_GRAPHE);
+    expect(vue.origineX * 2 + options.largeur * vue.echelle).toBeCloseTo(options.largeurZone);
+    expect(cadrer({ ...options, hauteur: 2000 }).echelle).toBe(0.8);
+    expect(cadrer({ ...options, zoom: 1.25 }).echelle).toBe(1.25);
+  });
+});

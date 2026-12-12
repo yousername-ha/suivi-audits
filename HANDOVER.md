@@ -1,5 +1,7 @@
 # Reprendre Suivi des audits
 
+> **12/12/2026, Paris — Verre**. Périmètres sans panneau, cadrage sur deux axes et colonne fournisseurs centrée. Les grandes arborescences défilent dès le seuil de lecture de 80 %. La commande Ajuster permet de voir l’ensemble. Matrices de risque translucides. Vitest (646 UI et 67 web ciblés), Chromium Linux (1366 × 768, 1440 × 900 et 1920 × 1080) avec données fictives. Windows natif non testé.
+
 > **12/12/2026 — Verre**. Palette des risques adoucie, commune aux dalles, matrices et pastilles jusqu’à quatre niveaux. Les seuils restent ceux de chaque méthode.
 
 > **12/12/2026, Paris — Bureau Verre**. Tableau de bord et boîtes de pilotage à hauteur variable, contexte en trois colonnes, registre SWOT à la demande. Fournisseurs, responsabilités et indicateurs en dalles. Agenda des plans avec coche de réalisation.
