@@ -220,7 +220,9 @@ export function RecordEditor({
         fermer={onClose}
         erreur={error}
         saving={saving}
-        enregistrer={(texte) => void save(modifierContexte(object.data, cible, texte), object.name)}
+        enregistrer={(texte, justification) =>
+          void save(modifierContexte(object.data, cible, texte, justification), object.name)
+        }
       />
     ) : null;
   }

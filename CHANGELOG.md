@@ -4,6 +4,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+- En style Verre, les exclusions de la fiche « Périmètre et contexte » forment une liste. Chaque exclusion a son intitulé et sa justification dessous, s’ajoute par « + », se modifie au crayon et se supprime après confirmation. Un texte déjà saisi reste affiché tel quel.
+
 - En style Verre, l’onglet « Liens » de la fiche « Périmètre et contexte » se réduit à un champ. Il cherche et relie un élément ou un document de l’application. Les relations déjà posées restent affichées et retirables.
 
 - En style Verre, les courbes du tableau de bord et des tendances sont lissées et portent une lueur de leur couleur sous le trait. Le graphe des périmètres grandit automatiquement pour occuper un grand écran.

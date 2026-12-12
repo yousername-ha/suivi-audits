@@ -6517,6 +6517,19 @@ html[data-style='verre'] :is(.ctx-lecture p, .ctx-extrait) {
   line-height: 1.55;
   color: var(--verre-secondaire);
 }
+/* Exclusion : intitulé, puis justification dessous. */
+html[data-style='verre'] .ctx-lecture .ctx-texte {
+  flex: 1;
+  min-width: 0;
+}
+html[data-style='verre'] .ctx-lecture .ctx-texte:has(.ctx-justification) > p:first-child {
+  color: var(--mantine-color-text);
+  font-weight: 500;
+}
+html[data-style='verre'] .ctx-lecture .ctx-justification {
+  margin-top: 0.15rem;
+  font-size: 0.875rem;
+}
 html[data-style='verre'] .ctx-extrait {
   max-height: 40dvh;
   overflow: auto;
