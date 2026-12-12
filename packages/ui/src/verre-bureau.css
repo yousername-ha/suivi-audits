@@ -15,14 +15,43 @@ html[data-style='verre'][data-mantine-color-scheme] {
   .shell .bandeau-nav .bandeau-marque {
     margin-right: auto;
   }
-  /* Menu global centré sur l'écran : la marque réserve à gauche la largeur des commandes de droite, et l'espace libre
-     se partage de part et d'autre des rubriques. */
+  /* Menu global centré sur l'écran : la marque à gauche et les commandes à droite occupent la même largeur, et l'espace
+     libre se partage de part et d'autre des rubriques. Le « Bonjour » de l'accueil tient dans la zone de droite. */
   @media (min-width: 85em) {
+    --vb-cote: clamp(16rem, calc((100vw - 60rem) / 2), 30rem);
     .shell .bandeau-nav .bandeau-marque {
-      flex: 0 0 16rem;
+      flex: 0 0 var(--vb-cote);
     }
     .shell .bandeau-nav > button:last-of-type {
       margin-right: auto;
+    }
+    .shell-header .entete-commandes {
+      flex: 0 0 var(--vb-cote);
+      justify-content: flex-end;
+      min-width: 0;
+    }
+  }
+  .shell-header .entete-bonjour {
+    flex: 0 1 auto;
+    min-width: 0;
+    margin-right: 0.5rem;
+  }
+  .shell-header .entete-bonjour:empty {
+    display: none;
+  }
+  .shell-header .entete-bonjour h1 {
+    margin: 0;
+    overflow: hidden;
+    color: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.4;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  @media (max-width: 62em) {
+    .shell-header .entete-bonjour {
+      display: none;
     }
   }
   .entete-module:has(.onglets-rubriques) {

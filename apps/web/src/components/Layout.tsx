@@ -474,7 +474,9 @@ export function Layout({ children }: { children: ReactNode }) {
                 </Anchor>
               </Group>
             )}
-            <Group gap="xs" wrap="nowrap">
+            <Group gap="xs" wrap="nowrap" className="entete-commandes">
+              {/* Emplacement du « Bonjour » de l'accueil en style Verre (Home.tsx l'y place par un portail). */}
+              {essaiMenu && <div id="entete-bonjour" className="entete-bonjour" />}
               {coupure && (
                 <Tooltip label="Temps réel déconnecté : reconnexion en cours. Les changements des autres personnes n’apparaissent plus sans recharger la page.">
                   <Badge color="orange" variant="dot" className="live-badge" role="status">
