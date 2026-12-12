@@ -102,9 +102,7 @@ function Vers({ interactif, vers, children }: { interactif: boolean; vers: strin
   );
 }
 
-/** Dalle « À traiter ». `alertes` : la ligne des alertes critiques est lue (droit de lire les vulnérabilités, et tableau
-    aux chiffres de la personne). */
-export function ATraiterVerre({ p, s, alertes }: { p: RenduDalle; s: Synthese; alertes: boolean }) {
+export function useCritiquesEnCours(alertes: boolean) {
   const fenetre = useQuery({
     queryKey: CLE_FENETRE,
     queryFn: () => get<FenetreAlertesDto>(urlFenetre()),
@@ -112,7 +110,14 @@ export function ATraiterVerre({ p, s, alertes }: { p: RenduDalle; s: Synthese; a
     refetchInterval: 60_000,
     retry: false,
   });
-  const lignes = lignesATraiter(s, alertes && fenetre.data ? fenetre.data.enCours : null);
+  return alertes && !fenetre.isError ? fenetre.data?.enCours : undefined;
+}
+
+/** Dalle « À traiter ». `alertes` : la ligne des alertes critiques est lue (droit de lire les vulnérabilités, et tableau
+    aux chiffres de la personne). */
+export function ATraiterVerre({ p, s, alertes }: { p: RenduDalle; s: Synthese; alertes: boolean }) {
+  const critiques = useCritiquesEnCours(alertes);
+  const lignes = lignesATraiter(s, critiques ?? null);
   const proches = echeancesProches(s);
   const interactif = !!p.interactif;
   return (
@@ -174,12 +179,7 @@ export function VulnerabilitesVerre({ p }: { p: RenduDalle }) {
     queryFn: () => get<VueEnsembleDto>(URL_VUE),
     refetchInterval: 60_000,
   });
-  const fenetre = useQuery({
-    queryKey: CLE_FENETRE,
-    queryFn: () => get<FenetreAlertesDto>(urlFenetre()),
-    refetchInterval: 60_000,
-    retry: false,
-  });
+  const critiques = useCritiquesEnCours(true) ?? null;
   const v = vue.data;
   const interactif = !!p.interactif;
   if (!v)
@@ -192,7 +192,6 @@ export function VulnerabilitesVerre({ p }: { p: RenduDalle }) {
         pied={null}
       />
     );
-  const critiques = fenetre.data?.enCours ?? null;
   const cible = v.cibles[0];
   return (
     <Cadre

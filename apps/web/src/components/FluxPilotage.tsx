@@ -6,8 +6,9 @@ import { registreDocuments } from '../pages/registre-documents';
 import { aRevoir } from '../pages/documents-verre';
 import { get } from '../api';
 import { useCan } from '../session';
+import { PAGE_ALERTES_CRITIQUES, useCritiquesEnCours } from './tdb-verre-accueil';
 
-export function fluxPilotage(s: Synthese, documents?: number) {
+export function fluxPilotage(s: Synthese, documents?: number, critiques?: number) {
   const o = s.objectifsSuivis;
   const ko = s.occurrencesNonRealisees;
   const retard = s.recurrences?.occurrencesEnRetard;
@@ -43,9 +44,11 @@ export function fluxPilotage(s: Synthese, documents?: number) {
     {
       titre: 'Revue documentaire',
       page: 'documents',
+      vers: '/documents?revue=1',
       n: documents,
       note: documents == null ? undefined : documents ? 'À revoir · plus d’un an' : 'À jour',
     },
+    { titre: 'Vulnérabilités critiques', page: 'vulnerabilites', vers: PAGE_ALERTES_CRITIQUES, n: critiques },
   ].map((l) => ({ ...l, etat: l.n ? 'alerte' : l.n == null || l.incertain ? 'inconnu' : 'ok' }));
 }
 
@@ -115,7 +118,7 @@ function Circuit({ lignes }: { lignes: Lignes }) {
               <path d={d} strokeWidth="5" opacity=".82" />
               {etat !== 'inconnu' && <path d={d} className="flux-impulsion" stroke="currentColor" />}
             </g>
-            <g transform={'translate(700 ' + y + ')'}>
+            <g transform={'translate(700 ' + y + ') scale(.85)'}>
               <ellipse cy="9" rx="26" ry="10" fill="#072e57" stroke="currentColor" strokeOpacity=".6" />
               <ellipse cy="7" rx="20" ry="7" fill="currentColor" opacity=".36" />
               <path d="M-15 -15V6C-15 17 15 17 15 6V-15Z" fill={fond('verre')} stroke="#9fe7ff" strokeOpacity=".55" />
@@ -173,7 +176,8 @@ export function FluxPilotage({ s }: { s: Synthese }) {
   const maintenant = Date.now();
   const documents =
     lireDocuments && !registre.isError ? registre.data?.filter((d) => aRevoir(d, maintenant)).length : undefined;
-  const lignes = fluxPilotage(s, documents);
+  const critiques = useCritiquesEnCours(can('vulnerabilites', 'lire'));
+  const lignes = fluxPilotage(s, documents, critiques);
   if (lignes.every((l) => l.n == null)) return null;
   const cartes = lire && !q.isError ? q.data?.cartes : undefined;
   const noms = cartes && referentielsActifs(cartes);
@@ -212,11 +216,7 @@ export function FluxPilotage({ s }: { s: Synthese }) {
               {contenu}
             </div>
           ) : (
-            <Link
-              key={l.page}
-              data-flux={l.etat}
-              to={l.page === 'documents' ? '/documents?revue=1' : '/pilotage/' + l.page}
-            >
+            <Link key={l.page} data-flux={l.etat} to={l.vers ?? '/pilotage/' + l.page}>
               {contenu}
             </Link>
           );

@@ -4,6 +4,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+- Le sixième flux du tableau de bord Verre affiche les alertes critiques de vulnérabilités non clôturées et ouvre leur liste filtrée (session « Codex Verre bleu »).
+
 - Le flux Revue documentaire ouvre les documents hors corbeille non modifiés depuis plus d’un an (session « Codex Verre bleu »).
 
 - Le tableau de bord Verre relie les référentiels actifs aux objectifs hors cible, actions en retard, tâches récurrentes en retard ou non réalisées et non-conformités ouvertes. Les quatre compteurs ouvrent leurs rubriques (session « Codex Verre bleu »).

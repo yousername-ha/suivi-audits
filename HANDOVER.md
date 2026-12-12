@@ -1,5 +1,7 @@
 # Reprendre Suivi des audits
 
+> **13/12/2026, Paris — Vulnérabilités critiques**. Depuis `c5444599`, le sixième flux reprend `enCours` des dalles Verre avec le droit de lecture du module. Les alertes prises en compte restent incluses jusqu’à clôture. Vérifications réussies sur 58 tests web ciblés, TypeScript, ESLint et Chromium Linux (lien filtré et états rouge et vert sur données fictives). Windows natif non testé.
+
 > **13/12/2026, Paris — Revue documentaire**. Depuis `69323e67`, le cinquième flux reprend le critère d’ancienneté du registre accessible et ouvre `/documents?revue=1`. Une modification ne prouve pas une revue formelle. Le flux reste gris si les données sont indisponibles.
 >
 > 56 tests web ciblés, TypeScript et ESLint réussis. Parcours vérifié sous Chromium Linux avec des documents fictifs, sélection et retour au registre complet inclus. Windows natif non testé.

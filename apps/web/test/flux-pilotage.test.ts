@@ -26,7 +26,7 @@ describe('Flux du tableau de bord', () => {
     ).toEqual({ total: 3, rouges: 1, incomplets: 1 });
   });
   it('ne colore pas les actions et occurrences ouvertes à venir en rouge', () => {
-    expect(fluxPilotage(synthese(), 0).map((l) => l.etat)).toEqual(['ok', 'ok', 'ok', 'ok', 'ok']);
+    expect(fluxPilotage(synthese(), 0, 0).map((l) => l.etat)).toEqual(['ok', 'ok', 'ok', 'ok', 'ok', 'ok']);
   });
   it('additionne les retards et les non-réalisations et conserve des flux indépendants', () => {
     const lignes = fluxPilotage(
@@ -36,9 +36,18 @@ describe('Flux du tableau de bord', () => {
         nonConformitesOuvertes: 1,
       }),
       2,
+      0,
     );
-    expect(lignes.map((l) => l.n)).toEqual([0, 0, 3, 1, 2]);
-    expect(lignes.map((l) => l.etat)).toEqual(['ok', 'ok', 'alerte', 'alerte', 'alerte']);
+    expect(lignes.map((l) => l.n)).toEqual([0, 0, 3, 1, 2, 0]);
+    expect(lignes.map((l) => l.etat)).toEqual(['ok', 'ok', 'alerte', 'alerte', 'alerte', 'ok']);
+  });
+  it('relie les alertes critiques en cours à la liste filtrée et distingue un compteur absent', () => {
+    expect(fluxPilotage(synthese(), 0, 2).at(-1)).toMatchObject({
+      n: 2,
+      etat: 'alerte',
+      vers: '/vulnerabilites/alertes?niveau=critique',
+    });
+    expect(fluxPilotage(synthese(), 0).at(-1)?.etat).toBe('inconnu');
   });
   it('ne déclare pas un succès si une mesure ou un droit manque', () => {
     expect(
