@@ -216,7 +216,7 @@ test('Pilotage : page Périmètres, une organisation et son fournisseur rattach�
     await dialog.getByLabel(/^Nom/).fill(organisation);
     await expect(dialog.getByRole('radio', { name: 'Organisation', exact: true })).toBeChecked();
     await expect(dialog.getByLabel('Nature', { exact: true })).toHaveCount(0);
-    await dialog.getByLabel('Périmètre', { exact: true }).fill('Activités fictives de recette');
+    await expect(dialog.getByLabel('Périmètre', { exact: true })).toHaveCount(0);
     await dialog.getByRole('button', { name: 'Créer', exact: true }).click();
     await expect(dialog).toHaveCount(0);
     await expect(page.getByRole('row').filter({ hasText: organisation })).toContainText('Organisation');
@@ -349,6 +349,7 @@ test('Pilotage : bibliothèque de référentiels, import, attribution d’une co
     await page.goto('/pilotage/perimetres');
     await page.getByText('Liste', { exact: true }).click(); // le graphe est la vue par défaut
     await page.getByRole('button', { name: `Modifier le périmètre ${ancien}`, exact: true }).click();
+    await expect(page.getByRole('dialog').getByLabel('Périmètre', { exact: true })).toHaveCount(0);
     await page.getByRole('dialog').getByLabel(/^Nom/).fill(nouveau);
     await page.getByRole('dialog').getByRole('button', { name: 'Enregistrer', exact: true }).click();
     const question = page.getByRole('dialog', { name: 'Renommer aussi les référentiels ?' });

@@ -4,6 +4,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+- Suppression du champ libre « Périmètre » en création et modification. La sélection du Pilotage reste la référence et les descriptions antérieures sont conservées (session « Codex Verre bleu »).
+
 - Dans la liste Périmètres du style Verre, le bouton + préremplit le rattachement. La fenêtre compacte affiche les options selon le type et le parent (session « Codex Verre bleu »).
 
 - Le style Verre utilise Inter en local. Les titres sont plus compacts et les textes courants et champs gardent au moins 14 px sur mobile (session « Codex Verre bleu »).

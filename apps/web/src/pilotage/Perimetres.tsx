@@ -14,7 +14,6 @@ import {
   Stack,
   Table,
   Text,
-  Textarea,
   TextInput,
 } from '@mantine/core';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -55,7 +54,6 @@ interface Perimetre {
 }
 interface Formulaire {
   name: string;
-  scope: string;
   timezone: string;
   parentId: string | null;
   entityKind: TypePerimetre;
@@ -64,7 +62,6 @@ interface Formulaire {
 }
 const VIDE: Formulaire = {
   name: '',
-  scope: '',
   timezone: 'Europe/Paris',
   parentId: null,
   entityKind: 'organisation',
@@ -109,7 +106,6 @@ export function Perimetres({ affiche, onChoisir }: { affiche: string; onChoisir:
       valeurs: p
         ? {
             name: p.name,
-            scope: p.scope,
             timezone: p.timezone,
             parentId: p.parentId,
             entityKind: p.entityKind,
@@ -130,12 +126,14 @@ export function Perimetres({ affiche, onChoisir }: { affiche: string; onChoisir:
     setEnvoi(true);
     try {
       setErreur(null);
+      // L’API exige encore la description historique. Le sélecteur du Pilotage utilise l’identifiant.
+      const body = { ...valeurs, scope: edition?.scope ?? '' };
       if (edition)
         await api('PATCH', `/api/grc/smsis/${edition.id}`, {
-          body: { ...valeurs, ...(renommerCopies ? { renommerCopies: true } : {}), confirm: 'ENREGISTRER' },
+          body: { ...body, ...(renommerCopies ? { renommerCopies: true } : {}), confirm: 'ENREGISTRER' },
           ifMatch: edition.version,
         });
-      else await api('POST', '/api/grc/smsis', { body: valeurs });
+      else await api('POST', '/api/grc/smsis', { body });
       await qc.invalidateQueries({ queryKey: ['grc', 'smsis'] });
       await qc.invalidateQueries({ queryKey: ['grc', 'perimetres'] });
       if (renommerCopies && edition) await qc.invalidateQueries({ queryKey: ['grc', edition.id] });
@@ -243,6 +241,7 @@ export function Perimetres({ affiche, onChoisir }: { affiche: string; onChoisir:
     />
   );
   const nombre = liste.data?.length;
+  const avecDescription = lignes.some(({ item }) => item.scope?.trim());
   return (
     <Stack>
       <AideDePage>
@@ -305,7 +304,7 @@ export function Perimetres({ affiche, onChoisir }: { affiche: string; onChoisir:
             <Table.Thead>
               <Table.Tr>
                 <Table.Th>Nom</Table.Th>
-                <Table.Th>{verre ? 'Activités et services couverts' : 'Périmètre'}</Table.Th>
+                {avecDescription && <Table.Th>Activités et services couverts</Table.Th>}
                 <Table.Th>Accès</Table.Th>
                 <Table.Th>Fuseau</Table.Th>
                 <Table.Th>Actions</Table.Th>
@@ -335,9 +334,11 @@ export function Perimetres({ affiche, onChoisir }: { affiche: string; onChoisir:
                     )}
                     {p.id === affiche && <StatusChip etat="info">Affiché dans le Pilotage</StatusChip>}
                   </Table.Td>
-                  <Table.Td>
-                    <Text lineClamp={2}>{p.scope || '—'}</Text>
-                  </Table.Td>
+                  {avecDescription && (
+                    <Table.Td>
+                      <Text lineClamp={2}>{p.scope || '—'}</Text>
+                    </Table.Td>
+                  )}
                   <Table.Td>{p.visibility === 'instance' ? 'Toute l’organisation' : 'Membres seulement'}</Table.Td>
                   <Table.Td>{p.timezone}</Table.Td>
                   <Table.Td>
@@ -471,16 +472,6 @@ export function Perimetres({ affiche, onChoisir }: { affiche: string; onChoisir:
                 onChange={(e) => champ('inheritFrameworks')(e.currentTarget.checked)}
               />
             )}
-            <Textarea
-              label="Périmètre"
-              description={verre ? undefined : 'Activités, entités et services concernés.'}
-              placeholder={verre ? 'Activités, entités et services concernés' : undefined}
-              autosize
-              minRows={verre ? 2 : 3}
-              maxRows={verre ? 5 : undefined}
-              value={formulaire.valeurs.scope}
-              onChange={(e) => champ('scope')(e.currentTarget.value)}
-            />
             {verre ? (
               <details>
                 <summary>Fuseau horaire · {formulaire.valeurs.timezone || 'À renseigner'}</summary>
