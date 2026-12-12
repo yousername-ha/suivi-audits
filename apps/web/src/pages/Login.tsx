@@ -84,7 +84,24 @@ function AuthCard({ title, etape = true, children }: { title: string; etape?: bo
   }, [style]);
   // Panneau sans nom accessible : le h1 suffit, et un nom ferait doublon avec les libellés des champs.
   return (
-    <main className="auth-wrap auth-connexion">
+    <main
+      className="auth-wrap auth-connexion"
+      data-mire={!etape && style === 'verre' ? 'verre' : undefined}
+      onPointerMove={
+        !etape && style === 'verre'
+          ? (e) => {
+              if (e.pointerType !== 'mouse') return;
+              const surface = panneau.current;
+              if (!surface) return;
+              const x = e.clientX / window.innerWidth - 0.5;
+              const y = e.clientY / window.innerHeight - 0.5;
+              surface.style.setProperty('--mire-x', `${x * 22}px`);
+              surface.style.setProperty('--mire-y', `${y * 14}px`);
+              surface.style.setProperty('--mire-reflet', `${50 + x * 120}%`);
+            }
+          : undefined
+      }
+    >
       <FondConnexion />
       <section className="auth-panneau" ref={panneau}>
         {disposition && <OndeMenu connexion={disposition} />}
@@ -95,7 +112,7 @@ function AuthCard({ title, etape = true, children }: { title: string; etape?: bo
           <span className="auth-verre-pastille">
             <IconeBouclier />
           </span>
-          <span className="auth-verre-titre">Bon retour</span>
+          <span className="auth-verre-titre">{etape ? 'Bon retour' : title}</span>
           <span className="auth-verre-org">{[me.appName, me.orgName].filter(Boolean).join(' — ')}</span>
         </div>
         <span className="auth-kicker">Gouvernance · Risques · Conformité</span>

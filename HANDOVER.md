@@ -1,5 +1,9 @@
 # Reprendre Suivi des audits
 
+> **12/12/2026, Paris — Mire de connexion Verre**. Modifications limitées au panneau initial de /login.
+> Vite, TypeScript, ESLint, Prettier, 646 tests UI et 49 tests de connexion réussis. Chromium en mode clair et sombre avec API simulée.
+> Affichage SSO contrôlé. Authentification serveur et second facteur non testés. Prochaine rubrique dans Organisation, « Rôles et responsabilités ».
+
 > **12/12/2026, Paris — Objectifs partagés**. Processus rattache les objectifs existants par identifiant. Invalidation commune après écriture dans Pilotage ou Processus.
 > Vite, TypeScript, ESLint et 9 tests ciblés réussis. Chromium avec API simulée pour les homonymes et les liens multiples. Recette serveur non exécutée.
 

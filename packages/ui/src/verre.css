@@ -6786,3 +6786,152 @@ html[data-style='verre'] .pr-lien small {
   margin-right: 0.375rem;
   font-size: var(--verre-texte-min);
 }
+
+/* Mire de connexion locale. Les deux plans de verre sont décoratifs et la saisie reste fixe. */
+html[data-style='verre'] .auth-wrap.auth-connexion[data-mire='verre'] > .auth-panneau {
+  --mire-decoupe: polygon(0 0, calc(100% - 2.5rem) 0, 100% 2.5rem, 100% 100%, 1.5rem 100%, 0 calc(100% - 1.5rem));
+  --mire-accent: #65f6ed;
+  --mire-face: linear-gradient(128deg, #19559aba, #0b295cdb 47%, #093352cd);
+  --mire-tranche: linear-gradient(130deg, #82f6ff99, #1d7de538 43%, #31cde586);
+  width: min(28.5rem, calc(100% - 2rem));
+  padding: clamp(1.5rem, 3.2vw, 2.8rem);
+  background: none;
+  border: none;
+  border-radius: 0;
+  overflow: visible;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+html[data-style='verre'][data-mantine-color-scheme='light'] .auth-connexion[data-mire] > .auth-panneau {
+  --mire-face: linear-gradient(125deg, #ffffffed, #eaf5ffdb 60%, #e0f9fdeb);
+  --mire-accent: #075795;
+  --mire-tranche: linear-gradient(130deg, #21afbe80, #475cce38 43%, #25acd299);
+}
+html[data-style='verre'] .auth-connexion[data-mire] > .auth-panneau::before,
+html[data-style='verre'] .auth-connexion[data-mire] > .auth-panneau::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  clip-path: var(--mire-decoupe);
+  border: 1px solid #aefdff75;
+}
+html[data-style='verre'] .auth-connexion[data-mire] > .auth-panneau::before {
+  background: var(--mire-tranche);
+  transform: translate(0.9rem, 0.85rem) skewY(-2deg);
+}
+html[data-style='verre'] .auth-connexion[data-mire] > .auth-panneau::after {
+  --lumiere: 20%;
+  background:
+    linear-gradient(
+      45deg,
+      transparent calc(100% - 1.8rem),
+      #aefdffbb calc(100% - 1.8rem),
+      transparent calc(100% - 1.68rem)
+    ),
+    linear-gradient(
+      126deg,
+      transparent calc(var(--lumiere) - 30%),
+      #c7ffff12 var(--lumiere),
+      transparent calc(var(--lumiere) + 0.2%)
+    ),
+    radial-gradient(ellipse at 100% 0, #52fff933, transparent 46%), var(--mire-face);
+  backdrop-filter: var(--verre-flou);
+}
+@media (prefers-reduced-motion: no-preference) and (pointer: fine) {
+  html[data-style='verre'] .auth-connexion[data-mire] > .auth-panneau::before {
+    transform: translate(calc(0.9rem + var(--mire-x, 0px)), calc(0.85rem + var(--mire-y, 0px))) skewY(-2deg);
+    transition: transform 260ms ease-out;
+  }
+  html[data-style='verre'] .auth-connexion[data-mire] > .auth-panneau::after {
+    --lumiere: var(--mire-reflet, 20%);
+  }
+}
+html[data-style='verre'] .auth-connexion[data-mire] .auth-verre-tete {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  text-align: left;
+  gap: 0.3rem 1rem;
+}
+html[data-style='verre'] .auth-connexion[data-mire] .auth-verre-tete .auth-verre-titre {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 550;
+  line-height: 1.25;
+}
+html[data-style='verre'] .auth-connexion[data-mire] .auth-verre-org {
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+html[data-style='verre'] .auth-connexion[data-mire] .auth-verre-tete .auth-verre-pastille {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  color: var(--mire-accent);
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  filter: drop-shadow(0 0 10px #43ffed66);
+}
+html[data-style='verre'] .auth-connexion[data-mire] .auth-verre-bouclier {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+html[data-style='verre'] .auth-connexion[data-mire] .auth-sso {
+  margin-block: 0 1rem;
+  width: 100%;
+}
+html[data-style='verre'] .auth-connexion[data-mire] .auth-champ {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid currentColor;
+  border-radius: 0;
+  padding-inline-start: 2rem;
+  font-weight: 400;
+}
+html[data-style='verre'] .auth-connexion[data-mire] .auth-icone {
+  left: 0.15rem;
+}
+html[data-style='verre'] .auth-connexion[data-mire] .auth-boite:focus-within .auth-icone {
+  color: var(--mire-accent);
+}
+html[data-style='verre'] .auth-connexion[data-mire] input.auth-champ:focus-visible {
+  outline: none;
+  border-color: var(--mire-accent);
+  box-shadow:
+    0 1px var(--mire-accent),
+    0 6px 12px -8px var(--mire-accent);
+}
+html[data-style='verre'] .auth-connexion[data-mire] button.auth-carte--valider {
+  --acr-encre: #062439;
+  justify-content: space-between;
+  background: linear-gradient(102deg, #79f6e8, #38dfdb 56%, #60cdff);
+  color: var(--acr-encre);
+  font-weight: 600;
+  box-shadow: none;
+  border: none;
+  border-radius: 0;
+  padding-inline: 1.25rem;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 0.85rem), calc(100% - 0.85rem) 100%, 0 100%);
+}
+html[data-style='verre'] .auth-connexion[data-mire] button.auth-carte--valider :is(svg, .auth-attente) {
+  color: var(--acr-encre);
+  --loader-color: var(--acr-encre);
+}
+html[data-style='verre'] .auth-connexion[data-mire] button.auth-carte--valider:hover {
+  filter: brightness(1.08);
+}
+html[data-style='verre'] .auth-connexion[data-mire] button.auth-carte--valider:focus-visible {
+  outline: 2px solid #032743;
+  outline-offset: -5px;
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  html[data-style='verre'] .auth-connexion[data-mire] > .auth-panneau::before {
+    display: none;
+  }
+  html[data-style='verre'] .auth-connexion[data-mire] > .auth-panneau::after {
+    background: var(--verre-surface-opaque);
+  }
+  html[data-style='verre'] .auth-connexion[data-mire] input.auth-champ:focus-visible {
+    outline: 2px solid currentColor;
+  }
+}

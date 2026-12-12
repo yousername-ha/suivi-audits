@@ -4,6 +4,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+- La mire de connexion Verre utilise deux plans translucides à angles coupés. La saisie reste fixe et les effets respectent les préférences de mouvement et de transparence (session « Codex Verre bleu »).
+
 - Les vues Objectifs et Processus se réactualisent après une écriture. Le sélecteur de rattachement distingue les objectifs homonymes par leur code (session « Codex Verre bleu »).
 
 - Dans Organisation → Processus, le style Verre permet de modifier l’identité et de gérer les rattachements depuis la fiche. Le retrait se confirme sur la ligne et respecte les liens issus d’autres fiches (session « Codex Verre bleu »).
