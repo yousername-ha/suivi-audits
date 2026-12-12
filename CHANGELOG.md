@@ -4,6 +4,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+- Les fournisseurs disposent du champ facultatif « Accès via un bastion » à la création, en fiche et dans le registre. Le détail Verre regroupe les cinq états de sécurité dans une colonne modifiable (session « Codex Verre bleu »).
+
 - Les dalles fournisseurs de Verre ouvrent la fiche sur toute leur surface. Détails déplie les commandes sur place. Les états SSO et MFA restent alignés et les valeurs manquantes sont explicites (session « Codex Verre bleu »).
 
 - Le sixième flux du tableau de bord Verre affiche les alertes critiques de vulnérabilités non clôturées et ouvre leur liste filtrée (session « Codex Verre bleu »).

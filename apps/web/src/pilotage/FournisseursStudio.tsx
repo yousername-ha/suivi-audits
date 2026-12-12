@@ -384,7 +384,7 @@ export function FournisseursStudio(p: FournisseursStudioProps) {
                     Fournisseur ou application <span className="fs-th-sub">Type · rattachement</span>
                   </Table.Th>
                   <Table.Th scope="col">
-                    Accès <span className="fs-th-sub">SSO · MFA</span>
+                    Accès <span className="fs-th-sub">SSO · MFA · Bastion</span>
                   </Table.Th>
                   <Table.Th scope="col">
                     Critique <span className="fs-th-sub">Hébergeur HDS</span>
@@ -436,6 +436,10 @@ export function FournisseursStudio(p: FournisseursStudioProps) {
                         <span className="fs-pair">
                           <span aria-hidden="true">MFA</span>
                           {p.cellule(f, 'mfa')}
+                        </span>
+                        <span className="fs-pair">
+                          <span aria-hidden="true">Bastion</span>
+                          {p.cellule(f, 'bastion')}
                         </span>
                       </div>
                     </Table.Td>

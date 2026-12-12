@@ -105,7 +105,9 @@ describe('registre et critères', () => {
   it('crée un fournisseur dans le registre historique, sans doublon de nom', async () => {
     expect((await reader.post('/api/suppliers', { name: 'Fournisseur fictif' })).statusCode).toBe(403);
     const before = (await a.get('/api/suivi/etat')).json();
-    const r = await contributor.post('/api/suppliers', { name: 'Fournisseur fictif' });
+    expect((await contributor.post('/api/suppliers', { name: 'Essai', bastion: 'invalide' })).statusCode).toBe(422);
+    const r = await contributor.post('/api/suppliers', { name: 'Fournisseur fictif', bastion: 'En cours' });
+    expect(r.json().bastion).toBe('En cours');
     expect(r.statusCode, r.body).toBe(200);
     supplier = r.json().id;
     expect(supplier).toBe('SUP-001');
@@ -119,10 +121,13 @@ describe('registre et critères', () => {
     expect((await contributor.patch(`/api/suppliers/${supplier}`, {})).statusCode).toBe(422);
     expect((await contributor.patch(`/api/suppliers/${supplier}`, { mfa: 'Peut-être' })).statusCode).toBe(422);
     expect((await contributor.patch('/api/suppliers/SUP-999', { mfa: 'Oui' })).statusCode).toBe(404);
+    expect((await reader.patch(`/api/suppliers/${supplier}`, { bastion: 'Oui' })).statusCode).toBe(403);
+    expect((await contributor.patch(`/api/suppliers/${supplier}`, { bastion: 'invalide' })).statusCode).toBe(422);
     const r = await contributor.patch(`/api/suppliers/${supplier}`, {
       saas: true,
       mfa: 'Non',
       sso: 'En cours',
+      bastion: 'Oui',
       critical: 'Oui',
       hds: 'Non',
       notes: 'Note fictive',
@@ -139,9 +144,11 @@ describe('registre et critères', () => {
     const liste = (await reader.get('/api/suppliers')).json() as {
       id: string;
       sso: string;
+      bastion: string;
       controls: { id: string }[];
     }[];
     const ligne = liste.find((x) => x.id === supplier)!;
+    expect(ligne.bastion).toBe('Oui');
     expect(ligne.sso).toBe('En cours');
     expect(ligne.controls.every((c) => !!c.id)).toBe(true);
     // Les autres données historiques ne sont pas touchées.

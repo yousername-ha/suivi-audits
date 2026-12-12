@@ -1,5 +1,4 @@
 /* Fiches de synthèse par fournisseur et détail dépliable. */
-import { Button } from '@mantine/core';
 import { useQuery } from '@tanstack/react-query';
 import { Fragment, useState, type MouseEvent, type ReactNode } from 'react';
 import { retenirFocusFiche } from '@suivi/ui';
@@ -74,13 +73,15 @@ export function AccesFournisseur({ champs }: { champs: readonly (readonly [strin
   );
 }
 
-function AccesDalle({ nom, valeur }: { nom: 'SSO' | 'MFA'; valeur: string }) {
+function AccesDalle({ nom, valeur }: { nom: 'SSO' | 'MFA' | 'Bastion'; valeur: string }) {
   const etat = signeAcces(valeur);
   return (
     <div>
       <dt>
         <svg viewBox="0 0 24 24" aria-hidden="true">
-          {nom === 'MFA' ? (
+          {nom === 'Bastion' ? (
+            <path d="M4 21V10L2 8V3h4v3h4V3h4v3h4V3h4v5l-2 2v11h-5v-5a3 3 0 0 0-6 0v5ZM4 10h16" />
+          ) : nom === 'MFA' ? (
             <path d="M12 2 3 6v6q0 6 9 10 9-4 9-10V6ZM8 12l3 3 5-6" />
           ) : (
             <path d="M14 13a6 6 0 1 1-3-3L19 2h3v4l-3 3h-3v3h-2Z M6 16h1" />
@@ -146,14 +147,15 @@ export interface ListeFournisseursVerreProps {
 const LIBELLES_EDITION: [ChampFournisseur, string][] = [
   ['sso', 'SSO'],
   ['mfa', 'MFA'],
+  ['bastion', 'Bastion'],
   ['critical', 'Critique'],
   ['hds', 'HDS'],
 ];
 
 function Detail({ f, p, id }: { f: Fournisseur; p: ListeFournisseursVerreProps; id: string }) {
   const commande = (libelle: string, nom: string, action: () => void) => (
-    <Button
-      variant="default"
+    <button
+      type="button"
       className="fsv-commande"
       aria-label={`${libelle} ${nom}`}
       onClick={(e: MouseEvent<HTMLButtonElement>) => {
@@ -162,7 +164,7 @@ function Detail({ f, p, id }: { f: Fournisseur; p: ListeFournisseursVerreProps; 
       }}
     >
       {libelle}
-    </Button>
+    </button>
   );
   const criteres = resumeCriteresLigne(f.criteria);
   return (
@@ -171,28 +173,26 @@ function Detail({ f, p, id }: { f: Fournisseur; p: ListeFournisseursVerreProps; 
         <div className="fsv-detail__blocs">
           <div className="fsv-bloc">
             <h3 className="fsv-etiquette">Accès et rattachement</h3>
-            <AccesFournisseur
-              champs={[
-                ['SSO', f.sso],
-                ['MFA', f.mfa],
-                ['HDS', f.hds],
-              ]}
-            />
             <p className="fsv-texte">{f.saas ? 'Service SaaS' : 'Hors SaaS'}</p>
             <p className="fsv-texte">
               {f.rattachement ? `Rattachement : ${f.rattachement}` : 'Rattachement non renseigné'}
             </p>
             {f.contact && <p className="fsv-texte fsv-texte--fort">{f.contact}</p>}
-            {p.modifier && (
-              <div className="fsv-edition" role="group" aria-label={`Modifier le suivi de ${f.name}`}>
-                {LIBELLES_EDITION.map(([champ, libelle]) => (
-                  <span className="fsv-edition__champ" key={champ}>
-                    <span aria-hidden="true">{libelle}</span>
-                    {p.cellule(f, champ)}
-                  </span>
-                ))}
-              </div>
-            )}
+          </div>
+          <div className="fsv-bloc">
+            <h3 className="fsv-etiquette">Sécurité</h3>
+            <div
+              className="fsv-suivi"
+              role="group"
+              aria-label={`${p.modifier ? 'Modifier le suivi' : 'Suivi'} de ${f.name}`}
+            >
+              {LIBELLES_EDITION.map(([champ, libelle]) => (
+                <div key={champ}>
+                  <span>{libelle}</span>
+                  {p.cellule(f, champ)}
+                </div>
+              ))}
+            </div>
           </div>
           <div className="fsv-bloc">
             <h3 className="fsv-etiquette">Certificats</h3>
@@ -334,6 +334,7 @@ export function ListeFournisseursVerre(p: ListeFournisseursVerreProps) {
               <dl className="fsv-protections">
                 <AccesDalle nom="SSO" valeur={f.sso} />
                 <AccesDalle nom="MFA" valeur={f.mfa} />
+                <AccesDalle nom="Bastion" valeur={f.bastion} />
               </dl>
               <div className="fsv-pied">
                 <div>

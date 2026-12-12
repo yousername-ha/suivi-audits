@@ -49,6 +49,7 @@ const fournisseur = (p: Partial<Fournisseur> = {}): Fournisseur => ({
   contact: 'contact@exemple.invalid',
   notes: '',
   sso: 'Oui',
+  bastion: 'En cours',
   mfa: 'Non',
   critical: 'Oui',
   hds: 'N/A',
@@ -228,6 +229,7 @@ describe('liste compacte qui se déplie', () => {
     expect(h).toContain('aria-label="Ouvrir la fiche de Éditeur fictif"');
     expect(h.match(/class="fsv-protections"/g)).toHaveLength(2);
     expect(texte(h)).toContain('Sans objet');
+    expect(texte(h)).toContain('BastionEn cours');
     expect(texte(h)).not.toContain('SSO ?');
     expect(h.match(/aria-expanded="false"/g)).toHaveLength(2);
     expect(h).toContain('aria-label="Déplier Éditeur fictif"');
@@ -267,7 +269,7 @@ describe('liste compacte qui se déplie', () => {
     ])
       expect(h, nom).toContain(`aria-label="${nom}"`);
     // Édition directe de SSO, MFA, criticité et HDS : gardée dans le détail.
-    for (const champ of ['sso', 'mfa', 'critical', 'hds']) expect(h).toContain(`data-champ="${champ}"`);
+    for (const champ of ['sso', 'mfa', 'bastion', 'critical', 'hds']) expect(h).toContain(`data-champ="${champ}"`);
   });
   it('sans le droit de modifier : ni nouvelle évaluation ni édition directe', () => {
     const h = html(<ListeFournisseursVerre {...props({ ouvertInitial: 'SUP-001', modifier: false })} />);
