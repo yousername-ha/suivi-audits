@@ -388,7 +388,7 @@ export function RecordEditor({
       >
         <Stack>
           <ErrorAlert error={error} />
-          {rubrique !== 'identite' && <Text fw={600}>{object.name}</Text>}
+          {rubrique !== 'identite' && <Text className="texte-titre">{object.name}</Text>}
           {rubrique === 'identite' && (
             <>
               <ErrorAlert error={owners.error} />

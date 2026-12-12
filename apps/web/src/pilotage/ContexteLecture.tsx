@@ -54,28 +54,39 @@ export function ContexteLecture({
       </ActionIcon>
     );
   }
+  const sections = sectionsContexte(fiche.data);
   const editable = writable && fiche.data.status !== 'closed';
   return (
     <div className="ctx-lecture">
-      {sectionsContexte(fiche.data).map(({ cible, lignes, ajout }) => (
-        <section key={cible.titre}>
-          <div className="ctx-titre">
-            <h3>{cible.titre}</h3>
-            {editable && ajout && commande(cible, 'Ajouter')}
-          </div>
-          {lignes.map((ligne) => (
-            <div key={ligne.index ?? cible.champ} className="ctx-ligne">
-              <p>{ligne.contenu}</p>
-              {editable && (
-                <div className="ctx-outils">
-                  {commande(ligne, 'Modifier')}
-                  {commande(ligne, 'Supprimer')}
+      {(['organisation', 'issues', 'interfaces'] as const).map((groupe) => (
+        <article key={groupe} className="vb-dalle">
+          {sections
+            .filter(({ cible }) =>
+              groupe === 'organisation'
+                ? ['organisation', 'scope', 'exclusions'].includes(cible.champ)
+                : cible.champ === groupe,
+            )
+            .map(({ cible, lignes, ajout }) => (
+              <section key={cible.titre}>
+                <div className="ctx-titre">
+                  <h3>{cible.titre}</h3>
+                  {editable && ajout && commande(cible, 'Ajouter')}
                 </div>
-              )}
-            </div>
-          ))}
-          {!lignes.length && !editable && <p>Non renseigné</p>}
-        </section>
+                {lignes.map((ligne) => (
+                  <div key={ligne.index ?? cible.champ} className="ctx-ligne">
+                    <p>{ligne.contenu}</p>
+                    {editable && (
+                      <div className="ctx-outils">
+                        {commande(ligne, 'Modifier')}
+                        {commande(ligne, 'Supprimer')}
+                      </div>
+                    )}
+                  </div>
+                ))}
+                {!lignes.length && !editable && <p>Non renseigné</p>}
+              </section>
+            ))}
+        </article>
       ))}
     </div>
   );

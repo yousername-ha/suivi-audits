@@ -338,7 +338,7 @@ export function ConformiteVerre({
     c = T / 2,
     k = lignes.length;
   const pas = k > 1 ? Math.min(15, 44 / (k - 1)) : 0;
-  const ep = k > 1 ? Math.max(5, Math.min(11, pas - 4)) : 11;
+  const ep = Math.max(3, Math.min(6, pas || 6));
   const lire = can('audit', 'lire');
   return (
     <Cadre
@@ -471,7 +471,7 @@ export function ApplicabiliteVerre({ p, refs }: { p: RenduDalle; refs: readonly 
               role="group"
               aria-label="Exigences par niveau de mise en œuvre"
             >
-              <circle cx={c} cy={c} r={rayon} strokeWidth={16} className="tdbv-piste" />
+              <circle cx={c} cy={c} r={rayon} strokeWidth={8} className="tdbv-piste" />
               {exigences > 0 &&
                 segments.map((s) => {
                   if (!s.v) return null;
@@ -491,7 +491,7 @@ export function ApplicabiliteVerre({ p, refs }: { p: RenduDalle; refs: readonly 
                         cx={c}
                         cy={c}
                         r={rayon}
-                        strokeWidth={16}
+                        strokeWidth={8}
                         strokeDasharray={`${Math.max(0.5, l - 3).toFixed(1)} ${circ.toFixed(1)}`}
                         strokeDashoffset={(-debut).toFixed(1)}
                         transform={`rotate(-90 ${c} ${c})`}
@@ -736,8 +736,16 @@ export function IncidentsVerreDalle({
     x: ((k + 0.5) * W) / mois.length,
     y: haut + (1 - m.n / max) * (H - haut - bas),
   }));
-  const ligne = pts.map((q) => `${q.x.toFixed(1)},${q.y.toFixed(1)}`).join(' ');
-  const aire = `M${pts[0]!.x.toFixed(1)} ${H} ${pts.map((q) => `L${q.x.toFixed(1)} ${q.y.toFixed(1)}`).join(' ')} L${pts.at(-1)!.x.toFixed(1)} ${H} Z`;
+  // Courbe à tangentes horizontales, sans dépassement entre deux mesures.
+  const ligne = pts
+    .map((q, i) => {
+      const avant = pts[i - 1];
+      if (!avant) return `M${q.x} ${q.y}`;
+      const x = (avant.x + q.x) / 2;
+      return `C${x} ${avant.y} ${x} ${q.y} ${q.x} ${q.y}`;
+    })
+    .join(' ');
+  const aire = `${ligne} L${pts.at(-1)!.x} ${H} L${pts[0]!.x} ${H} Z`;
   const ouverts = s.incidents?.ouverts ?? i.total - i.clos;
   // Mois consécutifs avec incidents : une seule zone cliquable (constat F44), une bulle par zone.
   const zones = zonesIncidents(mois).map((z) => {
@@ -770,7 +778,7 @@ export function IncidentsVerreDalle({
                   <line key={y} x1="0" x2={W} y1={y} y2={y} className="tdbv-repere" />
                 ))}
                 <path d={aire} fill={`url(#${degrade})`} />
-                <polyline points={ligne} className="tdbv-courbe-trait" />
+                <path d={ligne} className="tdbv-courbe-trait" />
                 {mois.map((m, k) =>
                   m.n || k === mois.length - 1 ? (
                     <circle

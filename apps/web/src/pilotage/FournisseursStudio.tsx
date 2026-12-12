@@ -346,7 +346,7 @@ export function FournisseursStudio(p: FournisseursStudioProps) {
           >
             Évaluations communes à tous les périmètres. Les critères sont définis par l’organisation ; aucun seuil ni
             score global n’est ajouté.
-            {p.affiches.length > 0 && ' Cliquez sur une ligne pour la déplier.'}
+            {p.affiches.length > 0 && ' Le nom ouvre la fiche, le chevron affiche les détails.'}
           </TitreAide>
         ) : (
           <p className="fs-caption">

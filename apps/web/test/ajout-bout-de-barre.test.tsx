@@ -124,7 +124,7 @@ describe('BoiteOutils : la case d’ajout ferme la ligne', () => {
     expect(contenu(html, 'liste-puces')).not.toContain('Ajouter un élément fictif');
     // La page garde la prop `ajout` de sa barre, sans recherche, titre ni outils qui rouvriraient la ligne.
     const page = lire('../src/pilotage/ObjectifsProcessus.tsx');
-    const barre = page.slice(page.indexOf('<BoiteOutils'), page.indexOf('/>', page.indexOf('filtres={{')));
+    const barre = page.slice(page.indexOf('<BoiteOutils'), page.indexOf('/>', page.indexOf('filtres={')));
     expect(barre).toContain('ajout={');
     for (const prop of ['recherche=', 'titre=', 'vues=', 'champRecherche=']) expect(barre).not.toContain(prop);
   });

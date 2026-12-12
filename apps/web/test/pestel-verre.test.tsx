@@ -253,7 +253,7 @@ describe('PESTEL compact (Verre) : grille du SWOT', () => {
     expect(src).toContain('<section className="pestel-internal-shelf" aria-label="Enjeux internes">');
     expect(src).toContain('<aside className="pestel-methodology" aria-label="À propos de la lecture PESTEL">');
     expect(src).not.toMatch(/style=\{|dangerouslySetInnerHTML/);
-    const hook = lire('../src/pilotage/SwotVerre.tsx');
+    const hook = lire('../src/components/useHauteurRestante.ts');
     expect(hook).toContain('useHauteurRestante<T extends HTMLElement>(actif: boolean, jusquAuBas = false)');
     expect(hook).toContain("const zone = jusquAuBas ? el.closest('.app-main') : null;");
   });

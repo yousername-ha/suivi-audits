@@ -56,6 +56,7 @@
     "./verre-sobre.css": "./src/verre-sobre.css",
     "./verre-clair.css": "./src/verre-clair.css",
     "./verre-lisibilite.css": "./src/verre-lisibilite.css",
+    "./verre-bureau.css": "./src/verre-bureau.css",
     "./verre-typo.css": "./src/verre-typo.css"
   },
   "scripts": {

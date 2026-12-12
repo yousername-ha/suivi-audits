@@ -14,7 +14,7 @@ import {
 import type { ComponentType, ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
 import { localiser, rubriquesVisibles } from '../navigation';
-import { useCan } from '../session';
+import { useCan, useStyleVerre } from '../session';
 
 function Pictogramme({ children }: { children: ReactNode }) {
   return (
@@ -79,11 +79,22 @@ const ICONES_RISQUES: Record<string, { icone: ComponentType; libelleCourt?: stri
 
 export function OngletsRubriques() {
   const can = useCan();
+  const verre = useStyleVerre();
   const { pathname } = useLocation();
   const lieu = localiser(pathname);
   if (!lieu) return null;
   const rubriques = rubriquesVisibles(lieu.destination, can);
   if (rubriques.length < 2) return null;
+  if (verre && ['plans', 'fournisseurs'].includes(lieu.destination.id)) {
+    const accueil = rubriques[0]!;
+    if (lieu.rubrique.id === accueil.id || (lieu.destination.id === 'plans' && lieu.rubrique.id === 'plans-planning'))
+      return null;
+    return (
+      <nav className="onglets-rubriques">
+        <Link to={accueil.to}>← {lieu.destination.label}</Link>
+      </nav>
+    );
+  }
   const avecIcones = lieu.famille.id === 'risques';
   return (
     <nav
@@ -96,7 +107,21 @@ export function OngletsRubriques() {
         if (!presentation)
           return (
             <Link key={r.id} to={r.to} aria-current={active ? 'page' : undefined}>
-              {r.onglet ?? r.label}
+              {(verre &&
+                (
+                  {
+                    contexte: 'Contexte',
+                    parties: 'Parties intéressées',
+                    swot: 'SWOT',
+                    pestel: 'PESTEL',
+                    boites: 'Pilotage',
+                    processus: 'Processus',
+                    objectifs: 'Objectifs',
+                    indicateurs: 'Indicateurs',
+                  } as Record<string, string>
+                )[r.id]) ||
+                r.onglet ||
+                r.label}
             </Link>
           );
         const Icone = presentation.icone;

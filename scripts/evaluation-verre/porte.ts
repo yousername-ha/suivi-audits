@@ -107,7 +107,7 @@ async function regleStyleVerre() {
       'x-csrf-token': me.csrf,
       'if-match': lu.headers.get('etag') || '',
     },
-    body: JSON.stringify({ ...section.values, style: 'verre' }),
+    body: JSON.stringify({ ...section.values, style: 'verre', theme: 'sombre' }),
   });
   if (!ecrit.ok) throw new Error(`Style « Verre » : ${ecrit.status} ${await ecrit.text()}`);
 }

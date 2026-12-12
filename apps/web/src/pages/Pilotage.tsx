@@ -413,27 +413,35 @@ export function PilotagePage() {
             {section === 'parcours-iso' && <ParcoursIso key={smsi} smsi={smsi} />}
             {section === 'synthese' && (
               <>
-                <Card withBorder>
-                  <Stack>
-                    <Text className="texte-titre">Vos travaux de pilotage</Text>
-                    <Text>
-                      Commencez par vos référentiels et votre contexte, ou reprenez les actions et contrôles en cours.
-                      Les parcours guidés (ISO 27001 / HDS, ou par démarche qualité, sécurité ou intégrée) vous
-                      accompagnent étape par étape.
-                    </Text>
-                    <Group>
-                      <Button component={Link} to="/pilotage/parcours-iso">
-                        Ouvrir les parcours guidés
-                      </Button>
-                      <Button component={Link} to="/pilotage/actions" variant="light">
-                        Voir les actions
-                      </Button>
-                      <Button component={Link} to="/pilotage/bibliotheque" variant="default">
-                        Voir les référentiels
-                      </Button>
-                    </Group>
-                  </Stack>
-                </Card>
+                {verre ? (
+                  <Group justify="center" className="vb-liens">
+                    <Link to="/pilotage/parcours-iso">Parcours guidés</Link>
+                    <Link to="/pilotage/actions">Actions</Link>
+                    <Link to="/pilotage/bibliotheque">Référentiels</Link>
+                  </Group>
+                ) : (
+                  <Card withBorder>
+                    <Stack>
+                      <Text className="texte-titre">Vos travaux de pilotage</Text>
+                      <Text>
+                        Commencez par vos référentiels et votre contexte, ou reprenez les actions et contrôles en cours.
+                        Les parcours guidés (ISO 27001 / HDS, ou par démarche qualité, sécurité ou intégrée) vous
+                        accompagnent étape par étape.
+                      </Text>
+                      <Group>
+                        <Button component={Link} to="/pilotage/parcours-iso">
+                          Ouvrir les parcours guidés
+                        </Button>
+                        <Button component={Link} to="/pilotage/actions" variant="light">
+                          Voir les actions
+                        </Button>
+                        <Button component={Link} to="/pilotage/bibliotheque" variant="default">
+                          Voir les référentiels
+                        </Button>
+                      </Group>
+                    </Stack>
+                  </Card>
+                )}
                 {smsi === '00000000-0000-4000-8000-000000000001' && <TableauPilotage />}
                 <ObjectifsPerimetre smsi={smsi} />
                 <Overview smsi={smsi} />

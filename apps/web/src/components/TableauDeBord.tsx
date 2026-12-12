@@ -1,3 +1,4 @@
+import { useHauteurRestante } from './useHauteurRestante';
 import { BarreFiltres } from './BarreFiltres';
 /* Tableau de bord de l'accueil, unique depuis l'ADR 0108 : les dalles « Suivi de la conformité » (ADR 0069) et les
    cartes de la vue analytique Neon (ADR 0093) forment un seul catalogue, rendu dans le cadre et le style graphique de la
@@ -1018,6 +1019,8 @@ export function TableauDeBordConformite({
   const visibles = filtre
     ? placees.filter((x) => `${x.dalle.titre} ${x.dalle.description}`.toLocaleLowerCase().includes(filtre))
     : placees;
+  const verre = useMe().appearance.style === 'verre';
+  const grille = useHauteurRestante<HTMLDivElement>(verre, true);
   const selection = placees.find((x) => x.cle === detail);
   return (
     <div className="tdb">
@@ -1086,7 +1089,7 @@ export function TableauDeBordConformite({
           <p>{titre.description}</p>
         </div>
       )}
-      <div className="grille-cartes tdb-grille">
+      <div ref={grille} className="grille-cartes tdb-grille" tabIndex={0} role="region" aria-label="Tableau de bord">
         {visibles.map((x) => (
           <Fragment key={x.cle}>
             {x.dalle.rendu({

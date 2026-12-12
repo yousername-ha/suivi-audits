@@ -12,6 +12,7 @@ import { localiser, rubriquesVisibles } from '../src/navigation';
 
 const { permissions } = vi.hoisted(() => ({ permissions: new Set<string>() }));
 vi.mock('../src/session', () => ({
+  useStyleVerre: () => false,
   useCan: () => (m: Module, a: Action) => permissions.has(`${m}:${a}`),
 }));
 const rendu = (n: ReactNode) => renderToStaticMarkup(createElement(MantineProvider, null, n));

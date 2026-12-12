@@ -20,7 +20,7 @@ import {
 } from '@mantine/core';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import { FREQUENCES_CONTROLE, TYPES_CERTIFICAT, jourParis, partSaas } from '@suivi/shared';
 import { DataTable, StatusChip } from '@suivi/ui';
 import { api, get, post } from '../api';
@@ -110,16 +110,35 @@ export function Fournisseurs() {
     [erreur, setErreur] = useState<unknown>(null),
     [params, setParams] = useSearchParams();
   const liste = useQuery({ queryKey: ['suppliers'], queryFn: () => get<Fournisseur[]>('/api/suppliers') });
+  const navigate = useNavigate();
+  const [mode, setMode] = useState<string | null>(null);
+  const [enCours, setEnCours] = useState(false);
   const creer = async () => {
-    if (nom === null) return;
+    if (nom === null || enCours || (verre && !mode)) return;
+    setEnCours(true);
     try {
       setErreur(null);
-      await api('POST', '/api/suppliers', { body: { name: nom.trim() } });
+      const f = await api<Fournisseur>('POST', '/api/suppliers', { body: { name: nom.trim() } });
       await qc.invalidateQueries({ queryKey: ['suppliers'] });
       await qc.invalidateQueries({ queryKey: ['grc'] });
       setNom(null);
+      if (verre && mode === 'securite') {
+        try {
+          const e = await api<{ id: string }>('POST', '/api/evaluations-clausier', { body: { supplier: f.id } });
+          await qc.invalidateQueries({ queryKey: ['evaluations-clausier'] });
+          navigate('/pilotage/evaluations-clausier?evaluation=' + encodeURIComponent(e.id));
+        } catch {
+          setErreur(
+            new Error(
+              'Fournisseur ajouté. La grille de sécurité n’a pas pu être créée. Relancez l’évaluation depuis les clausiers.',
+            ),
+          );
+        }
+      } else if (verre) ouvrirFiche(f, 'evaluations');
     } catch (e) {
       setErreur(e);
+    } finally {
+      setEnCours(false);
     }
   };
   const modifierChamp = async (f: Fournisseur, champ: ChampFournisseur, valeur: string | null) => {
@@ -177,6 +196,13 @@ export function Fournisseurs() {
   return (
     <Stack className="fs-host">
       <ErrorAlert error={erreur ?? liste.error} />
+      {verre && (
+        <Group justify="center" className="vb-liens">
+          <Link to="/pilotage/criteres-fournisseurs">Critères personnalisés</Link>
+          <Link to="/pilotage/evaluations-clausier">Évaluations de sécurité</Link>
+          <Link to="/pilotage/fournisseurs-perimetre">Par périmètre</Link>
+        </Group>
+      )}
       <FournisseursStudio
         tous={tous}
         affiches={affiches}
@@ -192,7 +218,10 @@ export function Fournisseurs() {
         onRecherche={setRecherche}
         onFiltre={setFiltre}
         onType={setType}
-        onCreer={() => setNom('')}
+        onCreer={() => {
+          setMode(null);
+          setNom('');
+        }}
         onFiche={(f) => ouvrirFiche(f)}
         onEvaluer={setEvaluer}
         onHistorique={setHistorique}
@@ -205,11 +234,25 @@ export function Fournisseurs() {
         <Stack>
           <ErrorAlert error={erreur} />
           <TextInput label="Nom" required value={nom ?? ''} onChange={(e) => setNom(e.currentTarget.value)} />
+          {verre && (
+            <Select
+              label="Clausier d’évaluation"
+              allowDeselect={false}
+              required
+              placeholder="Choisir le mode d’évaluation"
+              data={[
+                { value: 'securite', label: 'Clausier de sécurité' },
+                { value: 'perso', label: 'Clausier personnalisé · mes critères' },
+              ]}
+              value={mode}
+              onChange={setMode}
+            />
+          )}
           <Group justify="flex-end">
             <Button variant="default" onClick={() => setNom(null)}>
               Annuler
             </Button>
-            <Button disabled={(nom ?? '').trim().length < 2} onClick={creer}>
+            <Button loading={enCours} disabled={(nom ?? '').trim().length < 2 || (verre && !mode)} onClick={creer}>
               Ajouter
             </Button>
           </Group>

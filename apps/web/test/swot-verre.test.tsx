@@ -297,10 +297,10 @@ describe('SWOT compact (Verre) : rail et colonne', () => {
     expect(apresCourant(h)).toMatch(/^SW2/);
     expect(texte(h)).toContain('SW1 12/10/2026 · Responsable fictif');
     expect(texte(h)).toContain('Décisions et réalisations');
-    expect(texte(h)).toContain('Registre des analyses 6 fiches · plus bas');
+    expect(texte(h)).toContain('Registre des analyses 6 fiches');
     const sans = colonne(undefined, undefined);
     expect(texte(sans)).not.toContain('Décisions et réalisations');
-    expect(texte(sans)).toContain('Registre des analyses Plus bas');
+    expect(texte(sans)).toContain('Registre des analyses Consulter');
     expect(
       texte(
         renderToStaticMarkup(
@@ -314,7 +314,7 @@ describe('SWOT compact (Verre) : rail et colonne', () => {
           }),
         ),
       ),
-    ).toContain('Les analyses de ce processus · 0 Aucune analyse. Registre des analyses 0 fiche · plus bas');
+    ).toContain('Les analyses de ce processus · 0 Aucune analyse. Registre des analyses 0 fiche');
   });
 
   it('repère vide : rien n’est rendu', () => {
@@ -332,7 +332,7 @@ describe('SWOT par processus : rendu selon le style', () => {
     }
   });
 
-  it('Verre : rail, matrice au même visuel avec son en-tête sur une ligne, colonne et registre dessous', () => {
+  it('Verre : rail, matrice au même visuel avec son en-tête sur une ligne, registre sur demande', () => {
     const h = rendu(matrice(4));
     expect(h).toContain('class="swot-studio swotc"');
     expect(h).toContain('class="swotc-grille"');
@@ -375,9 +375,9 @@ describe('SWOT par processus : rendu selon le style', () => {
     expect(texte(colonne)).toContain('SW1 12/10/2026 · Responsable fictif SW2 12/11/2026 · Auteur fictif');
     expect(apresCourant(colonne)).toMatch(/^SW1/);
     expect(texte(colonne)).toContain('Décisions et réalisations');
-    expect(texte(colonne)).toContain('Registre des analyses 4 fiches · plus bas');
-    // Registre complet conservé dessous.
-    expect(texte(h)).toContain('Registre complet des analyses SWOT Registre fictif');
+    expect(texte(colonne)).toContain('Registre des analyses 4 fiches');
+    // Le registre est réservé à la fenêtre secondaire.
+    expect(texte(h)).not.toContain('Registre complet des analyses SWOT');
   });
 
   it('Verre, analyses du registre : entrée du rail surlignée, matrice sans processus', () => {

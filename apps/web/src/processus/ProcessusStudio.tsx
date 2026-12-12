@@ -5,6 +5,7 @@
    Recherche et filtres des listes (refonte Verre, 27/11/2026) : vues, recherche (nom, code, pilote, finalité, type),
    puces Type, Pilote et Rattachement présent avec leur nombre, création au bout de la ligne ; les en-têtes de la liste
    compacte restent décoratifs (aria-hidden), sans filtre. */
+import { useStyleVerre } from '../session';
 import { Button } from '@mantine/core';
 import { useReducedMotion } from '@mantine/hooks';
 import { retenirFocusFiche } from '@suivi/ui';
@@ -70,6 +71,7 @@ export function ProcessusStudio({
   onCreate: () => void;
 }) {
   const id = useId();
+  const verre = useStyleVerre();
   const [vue, setVue] = useState<'cartes' | 'liste'>('cartes');
   const [filtres, setFiltres] = useState<FiltresProcessus>(FILTRES_VIDES);
   const [deplies, setDeplies] = useState<Record<string, boolean>>({});
@@ -192,7 +194,18 @@ export function ProcessusStudio({
             aria-label={`${deplie ? 'Masquer' : 'Afficher'} ${objet} de ${p.name}`}
             onClick={() => setDeplies((old) => ({ ...old, [p.id]: !old[p.id] }))}
           >
-            <span aria-hidden="true">{deplie ? '−' : '+'}</span>
+            {verre ? (
+              <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                <path
+                  d={deplie ? 'M3 10l5-5 5 5' : 'M3 6l5 5 5-5'}
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                />
+              </svg>
+            ) : (
+              <span aria-hidden="true">{deplie ? '−' : '+'}</span>
+            )}
           </button>
         </div>
       </article>
@@ -221,7 +234,7 @@ export function ProcessusStudio({
             onChange: (v) => champ('recherche', v),
             placeholder: 'Nom, code, pilote, finalité…',
           }}
-          puces={puces}
+          puces={verre ? [] : puces}
           onToutEffacer={reinitialiser}
           ajout={
             modifiable && (
@@ -238,17 +251,19 @@ export function ProcessusStudio({
         />
         {/* Chiffres du périmètre en une ligne : le bandeau « Périmètre affiché », qui répétait la liste de l'en-tête de
             page, est retiré (décision du RSSI du 18/11/2026). */}
-        <p className="pr-resume">
-          <span>
-            <b>{donnees.processus.length}</b> processus
-          </span>
-          <span>
-            <b>{new Set(donnees.processus.map((p) => p.family).filter(Boolean)).size}</b> types utilisés
-          </span>
-          <span>
-            <b>{donnees.processus.filter((p) => p.owner).length}</b> pilotes renseignés
-          </span>
-        </p>
+        {!verre && (
+          <p className="pr-resume">
+            <span>
+              <b>{donnees.processus.length}</b> processus
+            </span>
+            <span>
+              <b>{new Set(donnees.processus.map((p) => p.family).filter(Boolean)).size}</b> types utilisés
+            </span>
+            <span>
+              <b>{donnees.processus.filter((p) => p.owner).length}</b> pilotes renseignés
+            </span>
+          </p>
+        )}
         <div className="pr-content" role="region" tabIndex={0} aria-label="Processus affichés">
           {!visibles.length ? (
             <div className="pr-empty">

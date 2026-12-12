@@ -158,6 +158,7 @@ function Rattachements({
             <Group justify="space-between" wrap="nowrap">
               {ajout ? (
                 <Select
+                  allowDeselect={false}
                   aria-label={`Rattacher : ${libelle}`}
                   searchable
                   autoFocus

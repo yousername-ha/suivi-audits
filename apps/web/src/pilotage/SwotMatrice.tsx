@@ -4,7 +4,7 @@
    pages, création, fiche, historique et droits) reste affiché sous la matrice, inchangé. Le décor (cercle, liaisons,
    pictogrammes) ne crée ni processus ni lien : le cercle ouvre le résumé du processus réel.
    Style « Verre » (décision du RSSI du 28/11/2026) : même matrice, compactée pour tenir dans la hauteur de l'écran entre un
-   rail des processus et une colonne des analyses (SwotVerre.tsx) ; le registre complet reste dessous.
+   rail des processus et une colonne des analyses (SwotVerre.tsx) ; le registre complet s’ouvre sur demande.
    SWOT construit depuis les fiches (ADR 0116, décisions du RSSI du 29/11/2026), style « Verre », processus affiché : chaque
    quadrant liste d'abord les éléments venus des fiches du registre (pictogramme de la source, intitulé, lien qui ouvre la
    fiche), lus par `GET …/pilotage/swot/fiches`, puis les lignes saisies de l'analyse affichée, marquées « saisi ». La
@@ -140,7 +140,7 @@ export function SwotMatrice({
   const titreRegistre = useId();
   // Style « Verre » : vue compacte, à la hauteur de l'écran (décision du RSSI du 28/11/2026). Autres styles inchangés.
   const verre = useMe().appearance.style === 'verre';
-  const grille = useHauteurRestante<HTMLDivElement>(verre);
+  const grille = useHauteurRestante<HTMLDivElement>(verre, true);
 
   const cartes = useQuery({
     queryKey: CARTES_PROCESSUS_KEY(smsi),
@@ -300,7 +300,12 @@ export function SwotMatrice({
       },
       { replace: true },
     );
+  const [registreOuvert, setRegistreOuvert] = useState(false);
   const parcourir = () => {
+    if (verre) {
+      setRegistreOuvert(true);
+      return;
+    }
     registre.current?.scrollIntoView({ block: 'start', behavior: reduit ? 'auto' : 'smooth' });
     registre.current?.focus({ preventScroll: true });
   };
@@ -714,7 +719,15 @@ export function SwotMatrice({
           </div>
           {fenetres}
         </section>
-        {registreComplet}
+        <Modal
+          opened={registreOuvert}
+          onClose={() => setRegistreOuvert(false)}
+          size="80%"
+          title="Analyses SWOT"
+          keepMounted
+        >
+          {children}
+        </Modal>
       </>
     );
   }

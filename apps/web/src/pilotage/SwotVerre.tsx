@@ -1,9 +1,10 @@
 /* SWOT par processus, vue compacte du style « Verre » (décision du RSSI du 28/11/2026) : rail des processus à gauche,
    matrice au centre (même visuel que la matrice Studio), analyses du processus et accès au registre à droite. L'ensemble
-   tient dans la hauteur de l'écran ; le registre complet reste dessous. Composants de présentation seulement : les données
+   tient dans la hauteur de l'écran ; le registre s’ouvre sur demande. Composants de présentation seulement : les données
    et les commandes viennent de SwotMatrice, sans requête de plus. */
 import { VisuallyHidden } from '@mantine/core';
-import { useLayoutEffect, useRef } from 'react';
+import { useRef, useLayoutEffect } from 'react';
+export { useHauteurRestante } from '../components/useHauteurRestante';
 import { Icone } from './swot-icones';
 import {
   QUADRANTS_SWOT,
@@ -12,39 +13,6 @@ import {
   nombreFiches,
   type IndicateurRail,
 } from './swot-presentation';
-
-/** Marge laissée sous la vue, en pixels, pour que son ombre reste visible au bas de l'écran. */
-const MARGE_BAS = 16;
-
-/** Hauteur restante sous le haut de la vue, posée en variable CSS (CSSOM, permis par l'ADR 0006) : la feuille
-    verre-swot.css en fait la hauteur de la vue, avec un minimum lisible. Même procédé que la chronologie des retours
-    d'expérience. La vue compacte du PESTEL (29/11/2026) s'en sert aussi ; sans contenu affiché dessous, elle demande
-    `jusquAuBas` : la marge suit alors aussi la marge basse de la zone principale (variable selon la largeur), pour que la
-    page ne défile pas de quelques pixels. */
-export function useHauteurRestante<T extends HTMLElement>(actif: boolean, jusquAuBas = false) {
-  const cadre = useRef<T>(null);
-  useLayoutEffect(() => {
-    const el = cadre.current;
-    if (!actif || !el) return;
-    const mesurer = () => {
-      const haut = el.getBoundingClientRect().top + window.scrollY;
-      const zone = jusquAuBas ? el.closest('.app-main') : null;
-      const marge = Math.max(MARGE_BAS, zone ? Math.ceil(parseFloat(getComputedStyle(zone).paddingBottom) || 0) : 0);
-      el.style.setProperty('--swotc-hauteur', `${Math.max(0, Math.floor(window.innerHeight - haut - marge))}px`);
-    };
-    mesurer();
-    window.addEventListener('resize', mesurer);
-    // L'en-tête de la page peut changer de hauteur (retour à la ligne, sélecteur du périmètre) : nouvelle mesure.
-    const page = el.closest('.page') ?? el.parentElement;
-    const obs = page && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(mesurer) : null;
-    if (page) obs?.observe(page);
-    return () => {
-      window.removeEventListener('resize', mesurer);
-      obs?.disconnect();
-    };
-  }, [actif, jusquAuBas]);
-  return cadre;
-}
 
 /** Repère du rail : quatre pastilles S, W, O, T (allumée si le quadrant a un élément), « aucune », ou le nombre
     d'analyses quand le contenu n'est pas déjà chargé. */
@@ -155,7 +123,7 @@ export interface AnalyseColonne {
 }
 
 /** Colonne de droite : analyses du processus (l'analyse affichée surlignée), décisions et réalisations de l'analyse
-    affichée, puis le lien qui descend au registre complet, conservé sous la vue. */
+    affichée, puis l’accès au registre. */
 export function ColonneAnalyses({
   titre,
   analyses,
@@ -210,9 +178,7 @@ export function ColonneAnalyses({
       <button type="button" className="swotc-bloc swotc-registre" onClick={onRegistre}>
         <span className="swotc-registre-texte">
           <span className="swotc-registre-titre">Registre des analyses</span>
-          <span className="swotc-registre-detail">
-            {total === undefined ? 'Plus bas' : `${nombreFiches(total)} · plus bas`}
-          </span>
+          <span className="swotc-registre-detail">{total === undefined ? 'Consulter' : nombreFiches(total)}</span>
         </span>
         <Icone nom="arrow" />
       </button>

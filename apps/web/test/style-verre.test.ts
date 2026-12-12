@@ -44,6 +44,7 @@ describe('style « Verre »', () => {
       '@suivi/ui/verre-sobre.css',
       '@suivi/ui/verre-clair.css',
       '@suivi/ui/verre-lisibilite.css',
+      '@suivi/ui/verre-bureau.css',
       '@suivi/ui/verre-typo.css',
     ]);
     expect(feuilles.filter((f) => f === '@suivi/ui/verre.css')).toHaveLength(1);

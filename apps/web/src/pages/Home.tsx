@@ -305,17 +305,19 @@ export function HomePage() {
           />
         </>
       )}
-      <div className="grille-cartes">
-        {s && (
-          <div className="section-label carte-large">
-            <Text className="page-eyebrow">Votre espace de travail</Text>
-            <Text size="sm" c="dimmed">
-              Accès aux modules et activité de l’équipe
-            </Text>
-          </div>
-        )}
-        {acces}
-      </div>
+      {(!s || me.appearance.style !== 'verre') && (
+        <div className="grille-cartes">
+          {s && (
+            <div className="section-label carte-large">
+              <Text className="page-eyebrow">Votre espace de travail</Text>
+              <Text size="sm" c="dimmed">
+                Accès aux modules et activité de l’équipe
+              </Text>
+            </div>
+          )}
+          {acces}
+        </div>
+      )}
     </Page>
   );
 }

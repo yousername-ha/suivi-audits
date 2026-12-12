@@ -206,6 +206,7 @@ function LiensEnLigne({
       ))}
       {edition && (
         <Select
+          allowDeselect={false}
           searchable
           size="xs"
           aria-label={'Lier une fiche · ' + enjeu.label}

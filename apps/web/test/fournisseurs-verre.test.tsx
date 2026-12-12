@@ -219,19 +219,13 @@ describe('liste compacte qui se déplie', () => {
     cellule: (f, champ) => <span data-champ={champ}>{f[champ]}</span>,
     ...p,
   });
-  it('repliée par défaut : colonnes compactes, aucun détail, chevrons nommés', () => {
+  it('repliée par défaut : deux dalles, aucun détail, chevrons nommés', () => {
     const h = html(<ListeFournisseursVerre {...props()} />);
-    const entetes = [...h.matchAll(/<th[^>]*>(.*?)<\/th>/g)].map((m) => texte(m[1]!));
-    expect(entetes).toEqual([
-      'Fournisseur ou application',
-      'Accès',
-      'Criticité',
-      'Évaluation courante',
-      'Prochain contrôle',
-      'Déplier',
-    ]);
+    expect(h).not.toContain('<table');
+    expect(h.match(/<article/g)).toHaveLength(2);
+    expect(h).toContain('vb-fournisseurs');
     expect(h).not.toContain('fsv-detail');
-    expect(h.match(/aria-expanded="false"/g)).toHaveLength(4);
+    expect(h.match(/aria-expanded="false"/g)).toHaveLength(2);
     expect(h).toContain('aria-label="Déplier Éditeur fictif"');
     expect(h).toContain('aria-label="Déplier Hébergeur fictif"');
     expect(texte(h)).toContain('1 critère non satisfait');
@@ -240,7 +234,7 @@ describe('liste compacte qui se déplie', () => {
   it('une ligne dépliée : un seul détail, relié à son chevron, avec les commandes de la ligne', () => {
     const h = html(<ListeFournisseursVerre {...props({ ouvertInitial: 'SUP-001' })} />);
     expect(h.match(/class="[^"]*fsv-detail"/g)).toHaveLength(1);
-    expect(h.match(/aria-expanded="true"/g)).toHaveLength(2);
+    expect(h.match(/aria-expanded="true"/g)).toHaveLength(1);
     expect(h).toContain('aria-label="Replier Éditeur fictif"');
     expect(h).toMatch(/aria-controls="fsv-detail-0"/);
     expect(h).toContain('id="fsv-detail-0"');
@@ -311,15 +305,15 @@ describe('registre en style « Verre »', () => {
     expect(t).toContain('3 sans MFA confirmée');
     expect(t).toContain('8 / 14');
     expect(t).toContain('6 sans SSO confirmé');
-    expect(t).toContain('Cliquez sur une ligne pour la déplier.');
-    expect(h).toContain('fsv-table');
+    expect(t).toContain('Le nom ouvre la fiche, le chevron affiche les détails.');
+    expect(h).toContain('vb-fournisseurs');
     expect(h).not.toContain('fs-table');
     expect(h).not.toContain('Vue détaillée');
   });
   it('hors du style « Verre », le registre compact reste inchangé', () => {
     const h = html(<FournisseursStudio {...props()} />);
     expect(h).toContain('fs-table');
-    expect(h).not.toContain('fsv-table');
+    expect(h).not.toContain('vb-fournisseurs');
     expect(texte(h)).toContain('79 %');
   });
 });

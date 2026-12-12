@@ -606,7 +606,7 @@ export function BusinessRegistry({
           onChange: setSearch,
           placeholder: 'Intitulé, description, responsable…',
         }}
-        puces={puces}
+        puces={verre && kind === 'governance' ? [] : puces}
         onToutEffacer={() => {
           setSearch('');
           reinitialiserFiltres();
@@ -641,97 +641,125 @@ export function BusinessRegistry({
       {/* Ni tableau vide ni liste mobile vide tant que les fiches ne sont pas lues. */}
       {(fichesLues || rows.length > 0) && (
         <>
-          <Box visibleFrom="sm">
-            <DataTable label="Fiches du registre">
-              <Table highlightOnHover>
-                <Table.Thead>
-                  <Table.Tr>
-                    <Table.Th>Intitulé</Table.Th>
-                    <Table.Th>État</Table.Th>
-                    <Table.Th>Responsable</Table.Th>
-                    <Table.Th>Échéance</Table.Th>
-                    <Table.Th>Actions</Table.Th>
-                  </Table.Tr>
-                </Table.Thead>
-                <Table.Tbody>
+          {verre && kind === 'governance' ? (
+            <div className="vb-dalles" aria-label="Rôles et responsabilités">
+              {rows.map((o) => (
+                <article key={o.id} className="vb-dalle">
+                  <button className="vb-titre" type="button" onClick={() => onOpen(o)}>
+                    {o.name}
+                  </button>
+                  {o.data.responsibilities || o.data.description ? (
+                    <Text size="sm" lineClamp={3}>
+                      {String(o.data.responsibilities || o.data.description)}
+                    </Text>
+                  ) : null}
+                  <Group justify="space-between">
+                    <Text size="sm">{owner(o)}</Text>
+                    {autresActions(
+                      o,
+                      <Button variant="subtle" size="xs" aria-label={'Autres actions pour ' + o.name}>
+                        •••
+                      </Button>,
+                    )}
+                  </Group>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <>
+              <Box visibleFrom="sm">
+                <DataTable label="Fiches du registre">
+                  <Table highlightOnHover>
+                    <Table.Thead>
+                      <Table.Tr>
+                        <Table.Th>Intitulé</Table.Th>
+                        <Table.Th>État</Table.Th>
+                        <Table.Th>Responsable</Table.Th>
+                        <Table.Th>Échéance</Table.Th>
+                        <Table.Th>Actions</Table.Th>
+                      </Table.Tr>
+                    </Table.Thead>
+                    <Table.Tbody>
+                      {rows.map((o) => (
+                        <Table.Tr key={o.id} {...ficheCliquable(() => onOpen(o), `Afficher ${o.name}`)}>
+                          <Table.Td>
+                            <Text className="texte-titre">
+                              <Surligne texte={o.name} recherche={terme} />
+                            </Text>
+                            <Text size="xs" c="dimmed" lineClamp={1}>
+                              <Surligne texte={String(o.data.description ?? '').slice(0, 120)} recherche={terme} />
+                            </Text>
+                            {o.id.startsWith('legacy:') && (
+                              <Badge size="xs" variant="light">
+                                Existant
+                              </Badge>
+                            )}
+                            {o.smsiId !== smsi && !o.id.startsWith('legacy:') && (
+                              <Badge size="xs" variant="light" color="encre">
+                                Registre partagé avec ce périmètre
+                              </Badge>
+                            )}
+                            {kind === 'nonconformity' && <EtiquettesEcart o={o} taille="xs" />}
+                            {Array.isArray(o.data.auditedFrameworks) &&
+                              (o.data.auditedFrameworks as unknown[]).length > 0 && (
+                                <Badge size="xs" variant="light" color="encre">
+                                  {(o.data.auditedFrameworks as unknown[]).length > 1 ? 'Audit combiné : ' : 'Audit : '}
+                                  {(o.data.auditedFrameworks as string[]).join(' + ')}
+                                </Badge>
+                              )}
+                          </Table.Td>
+                          <Table.Td>
+                            {state(o)}
+                            {kind === 'control' && o.data.result !== undefined && (
+                              <Text size="sm">Dernier résultat : {stateLabel(o.data.result)}</Text>
+                            )}
+                          </Table.Td>
+                          <Table.Td>{owner(o)}</Table.Td>
+                          <Table.Td>
+                            {date(o.data.dueAt ?? o.data.reviewAt ?? o.data.validUntil ?? o.data.plannedAt)}
+                          </Table.Td>
+                          <Table.Td>{actions(o)}</Table.Td>
+                        </Table.Tr>
+                      ))}
+                    </Table.Tbody>
+                  </Table>
+                </DataTable>
+              </Box>
+              <Stack hiddenFrom="sm">
+                <ListeDefilante className="fiches-mobiles" label="Fiches du registre, vue mobile">
                   {rows.map((o) => (
-                    <Table.Tr key={o.id} {...ficheCliquable(() => onOpen(o), `Afficher ${o.name}`)}>
-                      <Table.Td>
+                    <Card key={o.id} withBorder {...ficheCliquable(() => onOpen(o), `Afficher ${o.name}`)}>
+                      <Stack gap="xs">
                         <Text className="texte-titre">
                           <Surligne texte={o.name} recherche={terme} />
                         </Text>
-                        <Text size="xs" c="dimmed" lineClamp={1}>
+                        <Text size="sm">
                           <Surligne texte={String(o.data.description ?? '').slice(0, 120)} recherche={terme} />
                         </Text>
-                        {o.id.startsWith('legacy:') && (
-                          <Badge size="xs" variant="light">
-                            Existant
-                          </Badge>
-                        )}
+                        {o.id.startsWith('legacy:') && <Badge variant="light">Existant</Badge>}
                         {o.smsiId !== smsi && !o.id.startsWith('legacy:') && (
-                          <Badge size="xs" variant="light" color="encre">
+                          <Badge variant="light" color="encre">
                             Registre partagé avec ce périmètre
                           </Badge>
                         )}
-                        {kind === 'nonconformity' && <EtiquettesEcart o={o} taille="xs" />}
-                        {Array.isArray(o.data.auditedFrameworks) &&
-                          (o.data.auditedFrameworks as unknown[]).length > 0 && (
-                            <Badge size="xs" variant="light" color="encre">
-                              {(o.data.auditedFrameworks as unknown[]).length > 1 ? 'Audit combiné : ' : 'Audit : '}
-                              {(o.data.auditedFrameworks as string[]).join(' + ')}
-                            </Badge>
-                          )}
-                      </Table.Td>
-                      <Table.Td>
-                        {state(o)}
+                        {kind === 'nonconformity' && <EtiquettesEcart o={o} />}
+                        <Text size="sm">
+                          {state(o)} · {owner(o)}
+                        </Text>
                         {kind === 'control' && o.data.result !== undefined && (
                           <Text size="sm">Dernier résultat : {stateLabel(o.data.result)}</Text>
                         )}
-                      </Table.Td>
-                      <Table.Td>{owner(o)}</Table.Td>
-                      <Table.Td>
-                        {date(o.data.dueAt ?? o.data.reviewAt ?? o.data.validUntil ?? o.data.plannedAt)}
-                      </Table.Td>
-                      <Table.Td>{actions(o)}</Table.Td>
-                    </Table.Tr>
+                        <Text size="sm">
+                          Échéance : {date(o.data.dueAt ?? o.data.reviewAt ?? o.data.validUntil ?? o.data.plannedAt)}
+                        </Text>
+                        {actions(o)}
+                      </Stack>
+                    </Card>
                   ))}
-                </Table.Tbody>
-              </Table>
-            </DataTable>
-          </Box>
-          <Stack hiddenFrom="sm">
-            <ListeDefilante className="fiches-mobiles" label="Fiches du registre, vue mobile">
-              {rows.map((o) => (
-                <Card key={o.id} withBorder {...ficheCliquable(() => onOpen(o), `Afficher ${o.name}`)}>
-                  <Stack gap="xs">
-                    <Text className="texte-titre">
-                      <Surligne texte={o.name} recherche={terme} />
-                    </Text>
-                    <Text size="sm">
-                      <Surligne texte={String(o.data.description ?? '').slice(0, 120)} recherche={terme} />
-                    </Text>
-                    {o.id.startsWith('legacy:') && <Badge variant="light">Existant</Badge>}
-                    {o.smsiId !== smsi && !o.id.startsWith('legacy:') && (
-                      <Badge variant="light" color="encre">
-                        Registre partagé avec ce périmètre
-                      </Badge>
-                    )}
-                    {kind === 'nonconformity' && <EtiquettesEcart o={o} />}
-                    <Text size="sm">
-                      {state(o)} · {owner(o)}
-                    </Text>
-                    {kind === 'control' && o.data.result !== undefined && (
-                      <Text size="sm">Dernier résultat : {stateLabel(o.data.result)}</Text>
-                    )}
-                    <Text size="sm">
-                      Échéance : {date(o.data.dueAt ?? o.data.reviewAt ?? o.data.validUntil ?? o.data.plannedAt)}
-                    </Text>
-                    {actions(o)}
-                  </Stack>
-                </Card>
-              ))}
-            </ListeDefilante>
-          </Stack>
+                </ListeDefilante>
+              </Stack>
+            </>
+          )}
         </>
       )}
       <Group>

@@ -731,6 +731,7 @@ export function PestelStudio({
                 <div className="pe-ajout">
                   {vue.nonClasses.length > 3 ? (
                     <Select
+                      allowDeselect={false}
                       searchable
                       autoFocus
                       aria-label="Enjeu externe à classer"

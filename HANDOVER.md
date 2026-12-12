@@ -1,5 +1,8 @@
 # Reprendre Suivi des audits
 
+> **12/12/2026, Paris — Bureau Verre**. Tableau de bord et boîtes de pilotage à hauteur variable, contexte en trois colonnes, registre SWOT à la demande. Fournisseurs, responsabilités et indicateurs en dalles. Agenda des plans avec coche de réalisation.
+> Recette sur données fictives avec Docker et Chromium sous Linux. Les deux parcours du clausier, le dépliage des processus, la création et la réalisation d’une action ont été essayés. Vérifier les lanceurs sur un poste Windows.
+
 > **12/12/2026, Paris — Mire de connexion Verre**. Modifications limitées au panneau initial de /login.
 > Vite, TypeScript, ESLint, Prettier, 646 tests UI et 49 tests de connexion réussis. Chromium en mode clair et sombre avec API simulée.
 > Affichage SSO contrôlé. Authentification serveur et second facteur non testés. Prochaine rubrique dans Organisation, « Rôles et responsabilités ».

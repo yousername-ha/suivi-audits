@@ -6,6 +6,7 @@ import { BoiteOutils } from '../components/BarreOutils';
    (part des points conformes) et ne correspond pas à la notation officielle du Club RSSI Santé. */
 import { Alert, Anchor, Button, Card, Checkbox, Group, SegmentedControl, Stack, Table, Text } from '@mantine/core';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useSearchParams } from 'react-router';
 import { useState } from 'react';
 import {
   CAS_CLAUSIER,
@@ -48,10 +49,11 @@ const ETAT_POINT: Record<string, Etat> = {
 const jour = (d: string) => (/^\d{4}-\d{2}-\d{2}$/.test(d) ? d.split('-').reverse().join('/') : '–');
 
 export function EvaluationsClausier() {
+  const [params] = useSearchParams();
   const can = useCan(),
     modifiable = can('fournisseurs', 'modifier'),
     { d, agir, erreur } = useModule<Donnees>('evaluations-clausier', '/api/evaluations-clausier'),
-    [sel, setSel] = useState<string | null>(null);
+    [sel, setSel] = useState<string | null>(params.get('evaluation'));
   const nom = (id: string) => d?.fournisseurs.find((f) => f.id === id)?.name ?? id ?? '?';
   const courante = d?.evaluations.find((e) => e.id === sel) ?? null;
   return (
