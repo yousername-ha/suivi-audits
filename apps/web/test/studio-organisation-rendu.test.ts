@@ -166,6 +166,28 @@ describe('Parties intéressées Studio', () => {
     expect(etatPartie(partie('C', { addressed: 'Non' }))).toBe('Non traitées');
     expect(etatPartie(partie('D', {}))).toBe('Non renseigné');
   });
+  it('ouvre la liste en Verre et conserve le panorama en consultation seule', () => {
+    const html = rendu(
+      createElement(PartiesInteresseesStudio, {
+        objects: [partie('A', { nature: 'Interne', addressed: 'Oui' }), partie('B', {})],
+        scopeName: 'Mon organisation',
+        owner: () => 'Non attribué',
+        verre: true,
+        writable: false,
+        loading: false,
+        total: 60,
+        onOpen: () => undefined,
+        onCreate: () => undefined,
+        onBrowse: () => undefined,
+        registreOuvert: false,
+        pagination: null,
+      }),
+    );
+    expect(html).toContain('class="pi-list"');
+    expect(html).toContain('Vue panorama');
+    expect(html).toContain('aria-label="Afficher Partie A"');
+    expect(html).not.toContain('Ajouter une partie intéressée');
+  });
   it('présente les acteurs de nature inconnue à part, avec les compteurs des fiches chargées', () => {
     const html = rendu(
       createElement(PartiesInteresseesStudio, {

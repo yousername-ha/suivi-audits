@@ -177,7 +177,7 @@ describe('F14 : surtitre de famille coloré en clair comme en sombre', () => {
   it('chaque teinte à 4,5:1 au moins sur le fond de page, en clair et en sombre', () => {
     const fondClair = jeton(CLAIR, 'verre-fond-page');
     const fondSombre = jeton(SOMBRE, 'verre-fond-page');
-    expect([fondClair, fondSombre]).toEqual(['#eef0f6', '#121316']);
+    expect([fondClair, fondSombre]).toEqual(['#eef0f6', '#080e49']);
     for (const [famille, teinte] of Object.entries(FAMILLES)) {
       const enClair = jeton(CLAIR, `verre-${teinte}`);
       const enSombre = jeton(SOMBRE, `verre-${teinte}`);

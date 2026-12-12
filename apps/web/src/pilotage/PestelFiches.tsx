@@ -1,10 +1,8 @@
 /* Registre des enjeux (ADR 0116, décisions du RSSI du 29/11/2026) : sens de chaque enjeu du contexte (favorable,
    défavorable : ISO 9001:2015, 4.1, note 1), repris par le SWOT des processus, et risques et pistes de progrès qui
    découlent de chaque enjeu (traçabilité ISO/IEC 27001:2022, 4.1 → 6.1.1). Présentation seulement : les valeurs viennent de
-   l'API PESTEL, les écritures passent par `onOrienter` et `onRelier` (Pestel.tsx). Le sens et les rattachements se posent
-   dans le registre des enjeux ; ailleurs, la mention « N risques liés » ouvre la liste en lecture, chaque fiche s'ouvrant
-   dans son écran. Les fiches proposées viennent des listes existantes du périmètre (déjà filtrées par droits). */
-import { Modal, MultiSelect, Select, Text, VisuallyHidden } from '@mantine/core';
+   l'API PESTEL, les écritures passent par `onOrienter` et `onRelier` (Pestel.tsx). Le sens et les rattachements se règlent directement dans le facteur ou le registre. Les fiches proposées viennent des listes existantes du périmètre (déjà filtrées par droits). */
+import { ActionIcon, Select, VisuallyHidden } from '@mantine/core';
 import {
   LIBELLES_SENS_ENJEU,
   libelleFichesLiees,
@@ -16,6 +14,7 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router';
+import { Symbole } from './ContexteLecture';
 import { toutesLesPages } from './ContexteEnBref';
 import { OPTIONS_SENS, sensAffiche, sensReglable } from './pestel-presentation';
 import { lienAvecRetour } from './swot-presentation';
@@ -39,7 +38,9 @@ export function SensEnjeuChamp({
   modifiable,
   enCours,
   onOrienter,
+  dansFacteur = false,
 }: {
+  dansFacteur?: boolean;
   enjeu: EnjeuPestel;
   modifiable: boolean;
   enCours: boolean;
@@ -63,7 +64,7 @@ export function SensEnjeuChamp({
       <Select
         clearable
         label="Sens"
-        aria-label={`Sens de l’enjeu ${enjeu.label} dans le registre`}
+        aria-label={`Sens de l’enjeu ${enjeu.label}${dansFacteur ? '' : ' dans le registre'}`}
         placeholder="Non renseigné"
         clearButtonProps={{
           'aria-hidden': false,
@@ -80,7 +81,7 @@ export function SensEnjeuChamp({
 }
 
 /** Mention « N risques liés » sous un enjeu : ouvre la liste des fiches (chacune ouvre sa fiche) ; dans le registre, pour
-    qui peut modifier, la même fenêtre rattache ou détache des fiches. Rien sans fiche hors du registre. */
+    qui peut modifier, la ligne rattache ou détache des fiches. Rien sans fiche hors du registre. */
 export function FichesLiees({
   smsi,
   enjeu,
@@ -104,23 +105,14 @@ export function FichesLiees({
         type="button"
         className="pestel-fiches-liees"
         data-vide={libelle ? undefined : 'oui'}
-        aria-haspopup="dialog"
-        onClick={() => setOuvert(true)}
+        aria-expanded={ouvert}
+        onClick={() => setOuvert(!ouvert)}
       >
         <Icone nom="shield" />
         {libelle || 'Relier des risques'}
         <VisuallyHidden> : {enjeu.label}</VisuallyHidden>
       </button>
-      {ouvert && (
-        <FenetreFiches
-          smsi={smsi}
-          enjeu={enjeu}
-          edition={edition}
-          enCours={enCours}
-          onRelier={onRelier}
-          onClose={() => setOuvert(false)}
-        />
-      )}
+      {ouvert && <LiensEnLigne smsi={smsi} enjeu={enjeu} edition={edition} enCours={enCours} onRelier={onRelier} />}
     </>
   );
 }
@@ -143,91 +135,90 @@ async function candidats(smsi: string) {
   };
 }
 
-function FenetreFiches({
+function LiensEnLigne({
   smsi,
   enjeu,
   edition,
   enCours,
   onRelier,
-  onClose,
 }: {
   smsi: string;
   enjeu: EnjeuPestel;
   edition: boolean;
   enCours: boolean;
   onRelier: Relier;
-  onClose: () => void;
 }) {
   const adresse = useLocation();
   const retour = `${adresse.pathname}${adresse.search}`;
   const fiches = enjeu.fiches ?? [];
   const valeur = fiches.map((f) => f.ref);
+  const [retrait, retirer] = useState<string | null>(null);
   const q = useQuery({
     queryKey: ['grc', smsi, 'pestel-fiches-candidates'],
     queryFn: () => candidats(smsi),
     enabled: edition,
   });
-  // Les fiches déjà liées restent dans les choix, même hors des listes chargées.
-  const deja = (source: 'risque' | 'piste') =>
-    fiches.filter((f) => f.source === source).map((f) => ({ value: f.ref, label: f.intitule }));
-  const fusion = (a: { value: string; label: string }[], b: { value: string; label: string }[]) => [
-    ...b,
-    ...a.filter((x) => !b.some((y) => y.value === x.value)),
-  ];
+
   const choix = [
-    { group: 'Risques', items: fusion(q.data?.risques ?? [], deja('risque')) },
-    { group: 'Pistes de progrès', items: fusion(q.data?.pistes ?? [], deja('piste')) },
-  ].filter((g) => g.items.length);
-  const changer = (suite: string[]) => {
-    const ajouter = suite.filter((r) => !valeur.includes(r));
-    const retirer = valeur.filter((r) => !suite.includes(r));
-    if (ajouter.length || retirer.length) void onRelier(enjeu, ajouter, retirer);
-  };
+    { group: 'Risques', items: q.data?.risques ?? [] },
+    { group: 'Pistes de progrès', items: q.data?.pistes ?? [] },
+  ]
+    .map((g) => ({ ...g, items: g.items.filter((o) => !valeur.includes(o.value)) }))
+    .filter((g) => g.items.length);
   return (
-    <Modal
-      opened
-      size="lg"
-      lockScroll={false}
-      onClose={onClose}
-      classNames={{ content: 'fiche-defilement' }}
-      title={`Risques liés · ${enjeu.label}`}
-      closeButtonProps={{ 'aria-label': 'Fermer les risques liés' }}
-    >
-      <div className="pestel-studio pestel-fiches-fenetre">
-        <p className="pestel-fiches-note">
-          Risques et pistes de progrès qui découlent de cet enjeu (ISO/IEC 27001:2022, 6.1.1, en tenant compte des
-          enjeux du 4.1).
-        </p>
-        {fiches.length ? (
-          <ul className="pestel-fiches-liste">
-            {fiches.map((f) => (
-              <li key={f.ref} data-source={f.source}>
-                <Icone nom={f.source === 'risque' ? 'shield' : 'flag'} />
-                <Link to={lienAvecRetour(f.lien, retour)}>
-                  <VisuallyHidden>{f.source === 'risque' ? 'Risque' : 'Piste de progrès'} : </VisuallyHidden>
-                  {f.intitule}
-                  <VisuallyHidden> : ouvrir la fiche</VisuallyHidden>
-                </Link>
-              </li>
+    <div className="pestel-liens-ligne">
+      {fiches.map((f) => (
+        <div key={f.ref} className="pe-ligne">
+          <Icone nom={f.source === 'risque' ? 'shield' : 'flag'} />
+          <Link to={lienAvecRetour(f.lien, retour)}>
+            <VisuallyHidden>{f.source === 'risque' ? 'Risque' : 'Piste de progrès'} · </VisuallyHidden>
+            {f.intitule}
+          </Link>
+          {edition &&
+            (retrait === f.ref ? (
+              <div className="pe-confirm">
+                <button type="button" disabled={enCours} onClick={() => retirer(null)}>
+                  Annuler
+                </button>
+                <button
+                  type="button"
+                  disabled={enCours}
+                  onClick={async () => {
+                    if (await onRelier(enjeu, [], [f.ref])) retirer(null);
+                  }}
+                >
+                  Délier
+                </button>
+              </div>
+            ) : (
+              <ActionIcon
+                variant="subtle"
+                disabled={enCours}
+                aria-label={'Délier · ' + f.intitule}
+                title="Retirer le lien"
+                className="ctx-retirer"
+                onClick={() => retirer(f.ref)}
+              >
+                <Symbole action="Supprimer" />
+              </ActionIcon>
             ))}
-          </ul>
-        ) : (
-          <Text size="sm">Aucun risque ni aucune piste de progrès lié à cet enjeu.</Text>
-        )}
-        {edition && (
-          <MultiSelect
-            searchable
-            label="Risques et pistes de progrès liés"
-            placeholder={q.isPending ? 'Chargement des fiches…' : 'Rechercher une fiche'}
-            nothingFoundMessage="Aucune fiche"
-            data={choix}
-            value={valeur}
-            disabled={enCours || q.isPending}
-            onChange={changer}
-            comboboxProps={{ withinPortal: true }}
-          />
-        )}
-      </div>
-    </Modal>
+        </div>
+      ))}
+      {edition && (
+        <Select
+          searchable
+          size="xs"
+          aria-label={'Lier une fiche · ' + enjeu.label}
+          placeholder={q.isPending ? 'Chargement…' : '＋ Lier un risque ou une piste'}
+          nothingFoundMessage="Aucune autre fiche disponible"
+          data={choix}
+          value={null}
+          disabled={enCours || q.isPending}
+          onChange={(ref) => {
+            if (ref) void onRelier(enjeu, [ref], []);
+          }}
+        />
+      )}
+    </div>
   );
 }

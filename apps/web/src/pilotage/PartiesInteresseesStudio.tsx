@@ -384,6 +384,7 @@ const REVUES: Record<string, string> = {
 
 /** Présentation du registre déjà chargé : aucune requête ou écriture métier supplémentaire. */
 export function PartiesInteresseesStudio({
+  verre = false,
   objects,
   scopeName,
   owner,
@@ -396,6 +397,7 @@ export function PartiesInteresseesStudio({
   registreOuvert,
   pagination,
 }: {
+  verre?: boolean;
   objects: GrcObject[];
   scopeName: string;
   owner: (o: GrcObject) => string;
@@ -409,7 +411,7 @@ export function PartiesInteresseesStudio({
   registreOuvert: boolean;
   pagination: ReactNode;
 }) {
-  const [mode, setMode] = useState<'panorama' | 'list'>('panorama');
+  const [mode, setMode] = useState<'panorama' | 'list'>(verre ? 'list' : 'panorama');
   const [query, setQuery] = useState(''),
     [nature, setNature] = useState('all'),
     [addressed, setAddressed] = useState('all'),
@@ -541,8 +543,13 @@ export function PartiesInteresseesStudio({
           onToutEffacer={reset}
           ajout={
             writable && (
-              <Button onClick={onCreate}>
-                <span aria-hidden="true">+&nbsp;</span>Ajouter une partie intéressée
+              <Button
+                className={verre ? 'fiche-enregistrer' : undefined}
+                aria-label="Ajouter une partie intéressée"
+                onClick={onCreate}
+              >
+                <span aria-hidden="true">+&nbsp;</span>
+                {verre ? 'Ajouter' : 'Ajouter une partie intéressée'}
               </Button>
             )
           }
@@ -610,7 +617,7 @@ export function PartiesInteresseesStudio({
                   <span>{owner(o)}</span>
                   <EtatPartie object={o} />
                   <Revue object={o} />
-                  <span aria-hidden="true">↗</span>
+                  <span aria-hidden="true">{verre ? '›' : '↗'}</span>
                 </button>
               ))}
             </div>

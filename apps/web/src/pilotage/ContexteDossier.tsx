@@ -8,6 +8,7 @@
 import { ActionIcon, Badge, Button, Card, Text, Tooltip } from '@mantine/core';
 import type { GrcObject } from '@suivi/shared';
 import { useId, useState, type ReactElement, type ReactNode } from 'react';
+import { ContexteLecture } from './ContexteLecture';
 import type { VueFiche } from './RecordEditor';
 import {
   apercuTexte,
@@ -84,6 +85,7 @@ export function AnneauCompletude({ renseignees, total }: { renseignees: number; 
 }
 
 export interface ProprietesDossier {
+  verre?: boolean;
   /** Fiches de contexte du périmètre affiché, telles que chargées par le registre. */
   fiches: GrcObject[];
   chargement: boolean;
@@ -178,6 +180,7 @@ function Rubriques({
 
 /** Dossier d'une fiche de contexte, précédé du choix de la fiche quand le périmètre en a plusieurs. */
 export function ContexteDossier({
+  verre,
   fiches,
   chargement,
   erreur = false,
@@ -266,6 +269,15 @@ export function ContexteDossier({
         <div className="contexte-dossier__identite">
           <h2 id={titre} className="contexte-dossier__nom">
             {fiche.name}
+            {verre && writable && fiche.data.status !== 'closed' && (
+              <ActionIcon
+                variant="subtle"
+                aria-label="Modifier le titre et le responsable"
+                onClick={() => onOpen(fiche, { champ: 'name' })}
+              >
+                <IconeCrayon />
+              </ActionIcon>
+            )}
           </h2>
           <div className="contexte-dossier__meta">
             {fiche.id.startsWith('legacy:') && (
@@ -309,17 +321,42 @@ export function ContexteDossier({
             </ActionIcon>,
             commandes.ajoutDansMenu ? entreeAjout : null,
           )}
-          <Button
-            className="contexte-dossier__modifier"
-            variant={writable ? 'filled' : 'default'}
-            leftSection={writable ? <IconeCrayon /> : undefined}
-            onClick={() => onOpen(fiche)}
-          >
-            {commandes.principal}
-          </Button>
+          {verre ? (
+            <ActionIcon
+              variant="default"
+              aria-label="Informations et liens de la fiche"
+              title="Informations et liens de la fiche"
+              onClick={() => onOpen(fiche, { onglet: 'links' })}
+            >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                aria-hidden="true"
+              >
+                <path d="M10 14l4-4M7 12l-2 2a4 4 0 005 6l4-4M17 12l2-2a4 4 0 00-5-6l-4 4" />
+              </svg>
+            </ActionIcon>
+          ) : (
+            <Button
+              className="contexte-dossier__modifier"
+              variant={writable ? 'filled' : 'default'}
+              leftSection={writable ? <IconeCrayon /> : undefined}
+              onClick={() => onOpen(fiche)}
+            >
+              {commandes.principal}
+            </Button>
+          )}
         </div>
       </div>
-      <Rubriques fiche={fiche} writable={writable} onOpen={onOpen} />
+      {verre ? (
+        <ContexteLecture fiche={fiche} writable={writable} onOpen={onOpen} />
+      ) : (
+        <Rubriques fiche={fiche} writable={writable} onOpen={onOpen} />
+      )}
     </Card>
   );
 }

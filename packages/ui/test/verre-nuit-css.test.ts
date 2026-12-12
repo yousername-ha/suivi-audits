@@ -92,8 +92,8 @@ describe('Verre violet seul : aucun jeton ni aucune police de la teinte Nuit', (
     const sombre = verre.find((r) => r.prelude === "html[data-style='verre']")?.corps ?? '';
     const clair = verre.find((r) => r.prelude === "html[data-style='verre'][data-mantine-color-scheme='light']")?.corps;
     expect(sombre).toMatch(/--verre-violet:\s*#c4b5fd;/);
-    expect(sombre).toMatch(/--verre-focus:\s*#c4b5fd;/);
-    expect(sombre).toMatch(/--verre-fond-page:\s*#121316;/);
+    expect(sombre).toMatch(/--verre-focus:\s*#74edee;/);
+    expect(sombre).toMatch(/--verre-fond-page:\s*#080e49;/);
     expect(clair).toMatch(/--verre-violet:\s*#5b21b6;/);
     expect(clair).toMatch(/--verre-focus:\s*#6d28d9;/);
     expect(clair).toMatch(/--verre-fond-page:\s*#eef0f6;/);

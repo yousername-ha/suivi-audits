@@ -150,12 +150,12 @@ const rendu = (e: ReactElement, style: 'verre' | 'sage' = 'verre', adresse = '/p
       ),
     ),
   );
-const matrice = (total?: number) =>
+const matrice = (total?: number, writable = true) =>
   createElement(SwotMatrice, {
     smsi: P,
     objects: [SW1, SW2],
     owners: [],
-    writable: true,
+    writable,
     onOpen: () => undefined,
     onCreate: () => undefined,
     onHistory: () => undefined,
@@ -323,6 +323,15 @@ describe('SWOT compact (Verre) : rail et colonne', () => {
 });
 
 describe('SWOT par processus : rendu selon le style', () => {
+  it('réserve les actions de ligne aux utilisateurs autorisés à modifier une analyse', () => {
+    const lecture = rendu(matrice(4, false));
+    const edition = rendu(matrice(4));
+    for (const nom of ['Ajouter · Forces', 'Modifier · Forces · 1', 'Supprimer · Forces · 1']) {
+      expect(lecture).not.toContain(nom);
+      expect(edition).toContain(nom);
+    }
+  });
+
   it('Verre : rail, matrice au même visuel avec son en-tête sur une ligne, colonne et registre dessous', () => {
     const h = rendu(matrice(4));
     expect(h).toContain('class="swot-studio swotc"');

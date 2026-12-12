@@ -377,7 +377,7 @@ export function PilotagePage() {
             {config && (
               <>
                 {section === 'amelioration' && <ImprovementIndicators smsi={smsi} />}
-                {section === 'parties' && <SynthesePartiesBandeau smsi={smsi} />}
+                {section === 'parties' && !verre && <SynthesePartiesBandeau smsi={smsi} />}
                 {section === 'revues' && (
                   <PreparationRevue smsi={smsi} onCreer={(initial) => create('management_review', initial)} />
                 )}

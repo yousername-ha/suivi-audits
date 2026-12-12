@@ -4,6 +4,32 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+- En mode Verre, le classement PESTEL, le sens et les liens vers les risques et les pistes de progrès
+  se modifient dans le facteur. Les retraits se confirment sur place. Les enjeux internes et la note
+  sur ISO/IEC 27001 se consultent dans le panneau central. (session « Codex Verre bleu »)
+
+- En mode Verre, la matrice SWOT permet d’ajouter, de modifier et de retirer après confirmation une
+  ligne sans ouvrir une autre fenêtre. Dans la fiche, plusieurs modifications peuvent être enregistrées
+  ensemble, dès la création. Le résumé du processus reste accessible depuis son en-tête.
+  (session « Codex Verre bleu »)
+
+- En mode Verre, « Parties intéressées » ouvre la liste compacte. La création se limite à l’identité et
+  au responsable. Les besoins, les exigences pertinentes et leur traitement dans le SMSI se modifient
+  séparément. La suppression d’un texte demande confirmation. (session « Codex Verre bleu »)
+
+- Dans le style Verre, la fiche « Périmètre et contexte » sépare l’organisation, les enjeux et le périmètre
+  du SMSI. Le bouton « + » ouvre une petite fenêtre d’ajout. Chaque ligne se modifie au crayon
+  et se supprime après confirmation. Les rangs des enjeux retirés restent réservés pour PESTEL.
+  (session « Codex Verre bleu »)
+
+- La fiche Risque du style Verre présente le risque, son propriétaire et la description en premier.
+  Le domaine de sécurité et le périmètre concerné restent deux champs distincts dans une section repliable. Les onglets séparent les informations,
+  l’analyse, le traitement et, pour une fiche existante, les liens et preuves. (session « Codex Verre bleu »)
+
+- Le style Verre sombre adopte un fond bleu profond, des fenêtres légèrement translucides et des lignes
+  alternées dans les tableaux. Sur ordinateur, les rubriques du menu complet se déroulent depuis le haut.
+  La grille donne accès au compte et à l’administration. Le mode clair conserve sa palette. (session « Codex Verre bleu »)
+
 ### Notes de mise à jour
 
 - Migration automatique additive `108` (table `responsabilites_raci`, vide au départ), appliquée au démarrage, quelques

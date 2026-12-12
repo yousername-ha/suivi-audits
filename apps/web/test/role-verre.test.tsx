@@ -271,7 +271,8 @@ describe('matrice « Qui décide quoi » de la page', () => {
 describe('branchements', () => {
   it('la fenêtre d’un rôle suit le style « Verre » ; les autres fiches et les autres styles gardent leur fenêtre', () => {
     const editeur = lire('../src/pilotage/RecordEditor.tsx');
-    expect(editeur).toContain("roleVerre = useMe().appearance.style === 'verre' && kind === 'governance';");
+    expect(editeur).toContain("verre = useMe().appearance.style === 'verre',");
+    expect(editeur).toContain("roleVerre = verre && kind === 'governance',");
     expect(editeur).toMatch(/if \(roleVerre\)\s*return \(\s*<FicheRoleVerre/);
     expect(editeur).toContain('ordre={roleVerre ? ORDRE_CHAMPS_ROLE : undefined}');
     // Même enregistrement (If-Match), même archivage, mêmes droits : la fenêtre ne reçoit que des éléments déjà faits.

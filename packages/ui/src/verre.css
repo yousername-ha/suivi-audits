@@ -3,8 +3,8 @@
    Troisième style global, à côté de « sage » (défaut) et « clair » : Paramètres > Apparence, attribut data-style de
    <html>. Chaque règle de cette feuille commence par html[data-style='verre'] (test packages/ui/test/verre-css.test.ts) :
    sans ce style, l'interface et ses captures de référence restent identiques au pixel.
-   Valeurs reprises des maquettes validées (Main.dc.html, menu officiel) : fond #121316 à halos violet, sarcelle et ambre,
-   surfaces « liquides » (bord blanc translucide, dégradé, reflet interne, flou de 30 px), gélules, rails segmentés, champs
+   Valeurs reprises des maquettes validées (Main.dc.html, menu officiel) : fond bleu profond à halo turquoise,
+   surfaces « liquides » (bord blanc translucide, dégradé, flou modéré), gélules, rails segmentés, champs
    creux. Lisibilité (règle du RSSI) : aucun petit texte fin, 13 px au moins en graisse 500 à 700 ; grands chiffres colorés
    selon leur sens. Mode clair : verre blanc, texte foncé. Repli opaque pour prefers-reduced-transparency, prefers-contrast
    et les navigateurs sans backdrop-filter. Chargée en dernier (apps/web/src/main.tsx).
@@ -15,63 +15,55 @@ html[data-style='verre'] {
   --verre-texte-min: max(13px, 0.8125rem);
   /* Plus petite zone cliquable du style (WCAG 2.5.8) : 24 px, ou davantage si la taille de base du texte augmente. */
   --verre-cible-min: max(24px, 1.5rem);
-  --verre-rayon: 1.75rem;
-  --verre-rayon-menu: 2.125rem;
-  --verre-rayon-ligne: 1.125rem;
-  --verre-flou: blur(30px) saturate(160%);
-  --verre-flou-leger: blur(18px) saturate(140%);
-  --verre-fond-page: #121316;
+  --verre-rayon: 0.875rem;
+  --verre-rayon-menu: 1rem;
+  --verre-rayon-ligne: 0.375rem;
+  --verre-flou: blur(16px);
+  --verre-flou-leger: blur(10px);
+  --verre-fond-page: #080e49;
   --verre-halos:
-    radial-gradient(30% 40% at 10% 10%, rgba(124, 58, 237, 0.26), transparent 70%),
-    radial-gradient(30% 40% at 88% 18%, rgba(26, 120, 120, 0.24), transparent 70%),
-    radial-gradient(34% 44% at 55% 105%, rgba(217, 145, 60, 0.14), transparent 70%);
-  --verre-bord: rgba(255, 255, 255, 0.13);
-  --verre-bord-fort: rgba(255, 255, 255, 0.2);
-  --verre-surface: linear-gradient(
-    150deg,
-    rgba(255, 255, 255, 0.1),
-    rgba(255, 255, 255, 0.025) 45%,
-    rgba(255, 255, 255, 0.045)
-  );
-  /* Surface des fenêtres et listes flottantes : même dégradé posé sur un fond presque opaque (lisible sur le voile). */
-  --verre-surface-flottante:
-    linear-gradient(150deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.025) 45%, rgba(255, 255, 255, 0.045)),
-    rgba(26, 27, 33, 0.9);
-  --verre-surface-opaque: #1d1f25;
-  --verre-reflet: inset 0 1px 0 rgba(255, 255, 255, 0.24);
-  --verre-ombre: 0 24px 56px rgba(0, 0, 0, 0.42);
-  --verre-ombre-douce: 0 6px 18px rgba(0, 0, 0, 0.4);
-  --verre-relief-fond: rgba(255, 255, 255, 0.11);
-  --verre-relief-bord: rgba(255, 255, 255, 0.24);
-  --verre-relief-ombre: inset 0 1px 0 rgba(255, 255, 255, 0.38), 0 6px 18px rgba(0, 0, 0, 0.4);
-  --verre-survol: rgba(255, 255, 255, 0.05);
-  --verre-creux-fond: rgba(0, 0, 0, 0.26);
-  --verre-creux-bord: rgba(255, 255, 255, 0.14);
-  --verre-creux-ombre: inset 0 2px 6px rgba(0, 0, 0, 0.4);
-  --verre-rail-fond: rgba(0, 0, 0, 0.3);
-  --verre-rail-ombre: inset 0 2px 6px rgba(0, 0, 0, 0.45);
-  --verre-gelule-fond: rgba(255, 255, 255, 0.08);
-  --verre-gelule-bord: rgba(255, 255, 255, 0.2);
-  --verre-gelule-reflet: inset 0 1px 0 rgba(255, 255, 255, 0.3);
-  --verre-primaire: linear-gradient(135deg, rgba(124, 58, 237, 0.75), rgba(79, 70, 229, 0.7));
-  --verre-primaire-bord: rgba(196, 181, 253, 0.55);
-  --verre-primaire-ombre: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 22px rgba(76, 29, 149, 0.45);
-  --verre-bulle-active: linear-gradient(140deg, rgba(124, 58, 237, 0.9), rgba(79, 70, 229, 0.85));
-  --verre-bulle-active-bord: rgba(221, 214, 254, 0.6);
-  --verre-ligne-fond: rgba(255, 255, 255, 0.045);
-  --verre-ligne-survol: rgba(255, 255, 255, 0.08);
-  --verre-ligne-trait: rgba(255, 255, 255, 0.08);
-  --verre-entete: rgba(18, 19, 22, 0.55);
+    radial-gradient(ellipse 62% 65% at 85% 115%, rgba(0, 173, 180, 0.42), transparent 82%),
+    radial-gradient(ellipse 52% 75% at 104% 0%, rgba(103, 65, 171, 0.44), transparent 86%),
+    linear-gradient(115deg, #071e40, #0a396c 55%, #193c84);
+  --verre-bord: rgba(144, 211, 255, 0.18);
+  --verre-bord-fort: rgba(160, 219, 255, 0.32);
+  --verre-surface: linear-gradient(120deg, rgba(33, 82, 166, 0.25), rgba(17, 58, 135, 0.32));
+  --verre-surface-flottante: linear-gradient(115deg, rgba(11, 42, 78, 0.97), rgba(13, 54, 95, 0.94));
+  --verre-surface-opaque: #102966;
+  --verre-reflet: 0 0 transparent;
+  --verre-ombre: 0 6px 18px rgba(2, 9, 47, 0.16);
+  --verre-ombre-douce: 0 2px 6px rgba(2, 9, 47, 0.1);
+  --verre-relief-fond: rgba(61, 164, 232, 0.2);
+  --verre-relief-bord: rgba(97, 226, 242, 0.38);
+  --verre-relief-ombre: 0 0 transparent;
+  --verre-survol: rgba(115, 204, 255, 0.12);
+  --verre-creux-fond: rgba(3, 18, 68, 0.32);
+  --verre-creux-bord: rgba(168, 205, 255, 0.5);
+  --verre-creux-ombre: 0 0 transparent;
+  --verre-rail-fond: rgba(4, 21, 72, 0.22);
+  --verre-rail-ombre: 0 0 transparent;
+  --verre-gelule-fond: rgba(91, 166, 255, 0.08);
+  --verre-gelule-bord: rgba(155, 209, 255, 0.28);
+  --verre-gelule-reflet: 0 0 transparent;
+  --verre-primaire: linear-gradient(120deg, #086a86, #075e96);
+  --verre-primaire-bord: #51d9e3;
+  --verre-primaire-ombre: 0 0 transparent;
+  --verre-bulle-active: linear-gradient(135deg, #096d88, #1556a6);
+  --verre-bulle-active-bord: rgba(120, 236, 255, 0.45);
+  --verre-ligne-fond: rgba(51, 125, 219, 0.15);
+  --verre-ligne-survol: rgba(59, 161, 234, 0.26);
+  --verre-ligne-trait: rgba(145, 203, 255, 0.12);
+  --verre-entete: rgba(5, 28, 63, 0.48);
   --verre-texte: #f4f5fa;
   --verre-texte-fort: #ffffff;
   --verre-texte-menu: #e6e8f2;
   --verre-secondaire: #d2d5e2;
   --verre-secondaire-2: #cdd0de;
-  --verre-discret: #aeb2c6;
-  --verre-focus: #c4b5fd;
+  --verre-discret: #bbceee;
+  --verre-focus: #74edee;
   /* Couleurs de sens : grands chiffres et teintes des rubriques du menu (menu officiel). */
   --verre-violet: #c4b5fd;
-  --verre-vert: #86efac;
+  --verre-vert: #54efd1;
   --verre-bleu: #93c5fd;
   --verre-ambre: #fcd34d;
   --verre-sarcelle: #5eead4;
@@ -127,14 +119,14 @@ html[data-style='verre'][data-mantine-color-scheme='dark'] {
   --neon-titre: var(--verre-texte);
   --neon-secondaire: var(--verre-secondaire-2);
   --neon-doux: rgba(255, 255, 255, 0.07);
-  --neon-accent: var(--verre-violet);
+  --neon-accent: var(--verre-focus);
   /* Fiches et fenêtres (neon-fiche.css, neon-fiches-sobres.css) : palette du verre. */
   --fiche-fond: var(--verre-surface-opaque);
   --fiche-encre: var(--verre-texte);
   --fiche-secondaire: var(--verre-secondaire-2);
   --fiche-trait: rgba(255, 255, 255, 0.2);
   --fiche-separateur: rgba(255, 255, 255, 0.1);
-  --fiche-accent: var(--verre-violet);
+  --fiche-accent: var(--verre-focus);
   --fiche-focus: var(--verre-focus);
   --fiche-doux: rgba(255, 255, 255, 0.06);
   --fiche-bord: var(--verre-bord);
@@ -146,6 +138,11 @@ html[data-style='verre'][data-mantine-color-scheme='dark'] {
    gris ardoise (5:1 au moins sur le fond de page), accent violet réservé à l'action principale, à la sélection et au
    focus. Graisses allégées par verre-clair.css. */
 html[data-style='verre'][data-mantine-color-scheme='light'] {
+  --verre-rayon: 1.75rem;
+  --verre-rayon-menu: 2.125rem;
+  --verre-rayon-ligne: 1.125rem;
+  --verre-flou: blur(30px) saturate(160%);
+  --verre-flou-leger: blur(18px) saturate(140%);
   --verre-fond-page: #eef0f6;
   --verre-halos:
     radial-gradient(30% 40% at 10% 10%, rgba(124, 58, 237, 0.07), transparent 70%),
@@ -230,7 +227,7 @@ html[data-style='verre'][data-mantine-color-scheme='light'] {
   --fiche-bord: rgba(30, 34, 70, 0.14);
 }
 
-/* ---------------------------------------------------------------- Fond : #121316 à halos, conteneurs transparents */
+/* ---------------------------------------------------------------- Fond : bleu à halo, conteneurs transparents */
 html[data-style='verre'] body {
   background-color: var(--verre-fond-page);
   background-image: var(--verre-halos);
@@ -6098,4 +6095,620 @@ html[data-style='verre'] .fs-workspace > .titre-explique {
 }
 html[data-style='verre'] .fs-workspace > .titre-explique > .fs-caption {
   margin: 0;
+}
+
+/* Verre sombre bleu. Réserver le relief aux fenêtres et la couleur aux états. */
+html[data-style='verre'][data-mantine-color-scheme='dark'] .nav-neon .nav-marque .brand-mark:not(.brand-mark--logo) {
+  background: linear-gradient(135deg, #00858e, #1855ab);
+  box-shadow: none;
+}
+html[data-style='verre'][data-mantine-color-scheme='dark'] .nav-neon .mantine-NavLink-root .nav-icone.nav-icone--neon {
+  color: var(--menu-texte);
+}
+html[data-style='verre'][data-mantine-color-scheme='dark']
+  .nav-neon
+  .mantine-NavLink-root:is([data-expanded], [data-active], [data-identite])
+  > .mantine-NavLink-section[data-position='left'] {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+html[data-style='verre'][data-mantine-color-scheme='dark'] .tdb .tdb-dalle.tdb-bandeau {
+  background: var(--verre-surface);
+  border-color: var(--verre-bord);
+}
+html[data-style='verre'][data-mantine-color-scheme='dark'] .data-table .mantine-Table-table {
+  border-spacing: 0;
+}
+html[data-style='verre'][data-mantine-color-scheme='dark']
+  .data-table
+  tbody
+  tr:not([aria-expanded='true'], .fsv-detail) {
+  --verre-ligne-trait: transparent;
+}
+html[data-style='verre'][data-mantine-color-scheme='dark']
+  .data-table
+  tbody
+  tr:nth-child(even):not([aria-expanded='true'], .fsv-detail) {
+  --verre-ligne-fond: rgba(3, 18, 68, 0.12);
+}
+html[data-style='verre'][data-mantine-color-scheme='dark'] .data-table tbody tr > td.mantine-Table-td {
+  border-radius: 0;
+}
+html[data-style='verre'][data-mantine-color-scheme='dark']
+  :is(.mantine-Modal-content, .mantine-Drawer-content:not(.nav-tiroir)) {
+  background: var(--verre-surface-flottante);
+  box-shadow: 0 16px 48px rgba(2, 8, 41, 0.34);
+}
+html[data-style='verre'][data-mantine-color-scheme='dark']
+  :is(.mantine-Modal-content, .mantine-Drawer-content:not(.nav-tiroir))
+  :is(.mantine-Modal-body, .mantine-Drawer-body)
+  :is(.mantine-Button-root, input.mantine-Input-input, textarea.mantine-Input-input, button.mantine-Input-input),
+html[data-style='verre'][data-mantine-color-scheme='dark']
+  :is(
+    .mantine-Button-root,
+    .mantine-Input-input,
+    .nav-neon .nav-recherche__champ,
+    .nav-neon .mantine-NavLink-root,
+    .mantine-Combobox-option,
+    .mantine-Menu-item
+  ) {
+  border-radius: 0.375rem;
+}
+html[data-style='verre'][data-mantine-color-scheme='dark'] .app-main .onglets-rubriques {
+  background: transparent;
+  border-radius: 0;
+  border-bottom: 1px solid var(--verre-bord);
+}
+html[data-style='verre'][data-mantine-color-scheme='dark'] .app-main .onglets-rubriques a[aria-current='page'] {
+  border-color: transparent;
+  border-bottom: 2px solid var(--verre-focus);
+  border-radius: 0;
+  background: transparent;
+}
+
+/* Navigation horizontale du bureau et menus flottants. */
+html[data-style='verre'][data-mantine-color-scheme='dark'] .shell[data-bandeau] {
+  grid-template-columns: 0 minmax(0, 1fr);
+}
+html[data-style='verre'][data-mantine-color-scheme='dark'] .shell[data-bandeau] .shell-header {
+  height: auto;
+  min-height: var(--suivi-entete-h);
+  background: var(--verre-entete);
+  border-bottom: 1px solid var(--verre-ligne-trait);
+}
+html[data-style='verre'][data-mantine-color-scheme='dark'] .bandeau-nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: clamp(0.65rem, 1.3vw, 2rem);
+  min-width: 0;
+}
+html[data-style='verre'][data-mantine-color-scheme='dark'] .bandeau-nav > :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 3.5rem;
+  padding: 0;
+  background: none;
+  color: var(--verre-secondaire);
+  font: inherit;
+  font-size: var(--verre-texte-min);
+  cursor: pointer;
+  text-decoration: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+}
+html[data-style='verre'][data-mantine-color-scheme='dark']
+  .bandeau-nav
+  > :is(a, button):is(:hover, [aria-expanded='true'], [data-actif], [aria-current='page']) {
+  color: white;
+  border-bottom-color: var(--verre-focus);
+}
+html[data-style='verre'][data-mantine-color-scheme='dark'] .bandeau-nav > .bandeau-marque {
+  color: white;
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin-right: 1vw;
+}
+html[data-style='verre'][data-mantine-color-scheme='dark'] .bandeau-marque > span:last-child {
+  max-width: 13rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html[data-style='verre'][data-mantine-color-scheme='dark'] .bandeau-marque .brand-mark:not(.brand-mark--logo) {
+  background: linear-gradient(135deg, #068a94, #195aa5);
+  box-shadow: none;
+}
+html[data-style='verre'][data-mantine-color-scheme='dark'] .bandeau-famille::after {
+  content: '';
+  width: 0.34rem;
+  height: 0.34rem;
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  transform: translateY(-0.1rem) rotate(45deg);
+}
+html[data-style='verre'][data-mantine-color-scheme='dark'] .bandeau-famille[aria-expanded='true']::after {
+  transform: translateY(0.1rem) rotate(225deg);
+}
+html[data-style='verre'][data-mantine-color-scheme='dark']
+  .shell[data-bandeau]
+  .shell-header
+  .mantine-ActionIcon-root:not(:hover) {
+  background: transparent;
+  border-color: transparent;
+  color: var(--verre-texte);
+  box-shadow: none;
+}
+html[data-style='verre'][data-mantine-color-scheme='dark'] .bandeau-liste.mantine-Menu-dropdown {
+  min-width: 15rem;
+  max-height: 65dvh;
+  overflow: auto;
+  padding: 0.45rem;
+  border-radius: 0.5rem;
+  background: var(--verre-surface-flottante);
+}
+html[data-style='verre'][data-mantine-color-scheme='dark'] .bandeau-liste .mantine-Menu-item {
+  padding: 0.75rem;
+  color: var(--verre-texte);
+}
+html[data-style='verre'][data-mantine-color-scheme='dark']
+  .bandeau-liste
+  .mantine-Menu-item:is([data-hovered], [aria-current='page']) {
+  background: var(--verre-relief-fond);
+  color: var(--verre-focus);
+}
+html[data-style='verre'][data-mantine-color-scheme='dark'] .bandeau-liste .mantine-Menu-label {
+  color: var(--verre-secondaire);
+}
+html[data-style='verre'][data-mantine-color-scheme='dark'] .bandeau-recherche .nav-recherche {
+  width: 2.25rem;
+  height: 2.25rem;
+  margin: 0;
+  position: relative;
+}
+html[data-style='verre'][data-mantine-color-scheme='dark'] .bandeau-recherche .nav-recherche__champ {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  justify-content: center;
+  border-color: transparent;
+  background: none;
+}
+html[data-style='verre'][data-mantine-color-scheme='dark']
+  .bandeau-recherche
+  .nav-recherche__champ:not(:focus-within)
+  input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+html[data-style='verre'][data-mantine-color-scheme='dark'] .bandeau-recherche .nav-recherche__touche {
+  display: none;
+}
+html[data-style='verre'][data-mantine-color-scheme='dark'] .bandeau-recherche .nav-recherche__champ:focus-within {
+  width: 21rem;
+  z-index: 5;
+  padding-inline: 0.75rem;
+  background: var(--verre-surface-opaque);
+  border-color: var(--verre-focus);
+}
+html[data-style='verre'][data-mantine-color-scheme='dark']
+  .bandeau-recherche
+  .nav-recherche
+  :is(.nav-recherche__resultats, .nav-recherche__vide) {
+  left: auto;
+  right: 0;
+  width: 21rem;
+  max-height: 65dvh;
+  overflow: auto;
+  border-radius: 0.5rem;
+}
+/* Une seule surface pour la fiche. Le trait inférieur identifie le champ, y compris au clavier. */
+html[data-style='verre'][data-mantine-color-scheme='dark']
+  :is(.mantine-Modal-content, .mantine-Drawer-content:not(.nav-tiroir))
+  :is(.mantine-Modal-body, .mantine-Drawer-body)
+  .mantine-Input-input:not([data-tone]):not(:where([data-tone]) .mantine-Input-input):not(
+    [data-error],
+    :focus-within,
+    :disabled
+  ) {
+  background: rgba(55, 146, 197, 0.14);
+  border-color: transparent;
+  border-bottom-color: var(--verre-champ-bord);
+  border-radius: 0.2rem;
+}
+html[data-style='verre'][data-mantine-color-scheme='dark']
+  :is(.mantine-Modal-content, .mantine-Drawer-content:not(.nav-tiroir)) {
+  scrollbar-width: thin;
+}
+html[data-style='verre'][data-mantine-color-scheme='dark']
+  :is(.mantine-Modal-content, .mantine-Drawer-content:not(.nav-tiroir))
+  :is(.mantine-Modal-close, .mantine-Drawer-close):not(:hover) {
+  background: none;
+  border-color: transparent;
+}
+html[data-style='verre'][data-mantine-color-scheme='dark']
+  :is(.mantine-Modal-content, .mantine-Drawer-content:not(.nav-tiroir))
+  :is(.mantine-Modal-body, .mantine-Drawer-body)
+  button.mantine-Button-root.fiche-enregistrer:not(:disabled, [data-disabled]) {
+  background: #00798b;
+  color: white;
+  border-color: #42cbd2;
+  box-shadow: none;
+}
+
+@media (max-width: 84em) {
+  html[data-style='verre'][data-mantine-color-scheme='dark'] .bandeau-nav {
+    column-gap: 0.75rem;
+  }
+  html[data-style='verre'][data-mantine-color-scheme='dark'] .bandeau-marque > span:last-child {
+    display: none;
+  }
+}
+html[data-style='verre'][data-mantine-color-scheme='dark']
+  .shell[data-bandeau]
+  .shell-header
+  .mantine-ActionIcon-root:hover {
+  background: var(--verre-survol);
+  color: var(--verre-focus);
+}
+html[data-style='verre'][data-mantine-color-scheme='dark']
+  :is(.mantine-Modal-content, .mantine-Drawer-content)
+  :is(.mantine-Modal-body, .mantine-Drawer-body)
+  .fenetre-actions:has(.fiche-enregistrer) {
+  background: #0c2e55;
+  border: 0;
+  border-top: 1px solid var(--verre-bord);
+  border-radius: 0;
+  padding-block: 0.75rem;
+}
+
+/* Fiche Risque : largeur de lecture indépendante du nombre de champs. */
+html[data-style='verre'] .mantine-Modal-content.fiche-compacte:not([data-full-screen]) {
+  width: min(40rem, 100%);
+  min-width: 0;
+}
+html[data-style='verre'] .fiche-compacte .fiche-saisie {
+  gap: 1rem;
+}
+html[data-style='verre'] .fiche-compacte .mantine-Tabs-panel {
+  padding-top: 1.25rem;
+}
+html[data-style='verre'] .fiche-compacte .risque-grille {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: start;
+  gap: 1rem 1.25rem;
+}
+html[data-style='verre'] .risque-grille > * {
+  min-width: 0;
+  grid-column: 1 / -1;
+}
+html[data-style='verre'] .risque-grille > .mantine-InputWrapper-root:not(.mantine-Textarea-root) {
+  grid-column: span 6;
+}
+html[data-style='verre'] .fiche-options > summary {
+  cursor: pointer;
+  color: var(--verre-focus);
+  padding-block: 0.375rem;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+html[data-style='verre'] .fiche-options > .risque-grille {
+  padding-top: 0.75rem;
+}
+html[data-style='verre'] .fiche-compacte .risque-grille > .risque-code {
+  max-width: 10rem;
+}
+html[data-style='verre'] .fiche-compacte .risque-grille > .risque-nom {
+  grid-column: span 7;
+}
+html[data-style='verre'] .fiche-compacte .risque-grille > .risque-nom + .mantine-InputWrapper-root {
+  grid-column: span 5;
+}
+html[data-style='verre'] .risque-grille > :has(input[type='date']) {
+  max-width: 13rem;
+}
+@media (max-width: 42em) {
+  html[data-style='verre'] .fiche-compacte .fiche-saisie .risque-grille > :is(*, .mantine-InputWrapper-root) {
+    grid-column: 1 / -1;
+  }
+}
+html[data-style='verre'][data-mantine-color-scheme] .fiche-compacte .fiche-saisie .mantine-Tabs-list {
+  width: 100%;
+  flex-wrap: wrap;
+  border-radius: 0;
+  padding: 0;
+  gap: 0.25rem 1rem;
+  background: transparent;
+  box-shadow: none;
+  border-bottom: 1px solid var(--verre-bord);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .fiche-compacte
+  .fiche-saisie
+  .mantine-Tabs-list
+  > .mantine-Tabs-tab {
+  padding-inline: 0.25rem;
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  box-shadow: none;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .fiche-compacte
+  .fiche-saisie
+  .mantine-Tabs-list
+  > .mantine-Tabs-tab:is([data-active], :hover) {
+  border-bottom-color: var(--verre-focus);
+  color: var(--verre-focus);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .mantine-Modal-content.fiche-compacte
+  .mantine-Modal-body
+  .fiche-saisie
+  > .fenetre-actions {
+  background: var(--verre-surface-opaque);
+  border: 0;
+  border-top: 1px solid var(--verre-bord);
+  border-radius: 0;
+  margin-bottom: 0;
+  padding: 0.75rem 0;
+  box-shadow: none;
+}
+html[data-style='verre'][data-mantine-color-scheme='dark'] .fiche-compacte .fiche-saisie {
+  --verre-surface-opaque: #0e3056;
+}
+
+html[data-style='verre'] .contexte-identite {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 1rem;
+}
+@media (max-width: 42em) {
+  html[data-style='verre'] .contexte-identite {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Le dossier est un document. Les commandes de ligne restent visibles au clavier et au toucher. */
+html[data-style='verre'] .ctx-lecture {
+  margin-top: 1rem;
+}
+html[data-style='verre'] .ctx-lecture section {
+  border-top: 1px solid var(--verre-bord);
+  padding-block: 0.65rem;
+}
+html[data-style='verre'] .ctx-lecture :is(.ctx-titre, .ctx-ligne, .ctx-outils) {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+html[data-style='verre'] .ctx-lecture :is(.ctx-titre, .ctx-ligne) {
+  justify-content: space-between;
+  min-height: 2rem;
+}
+html[data-style='verre'] .ctx-lecture h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+html[data-style='verre'] :is(.ctx-lecture p, .ctx-extrait) {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+  color: var(--verre-secondaire);
+}
+html[data-style='verre'] .ctx-extrait {
+  max-height: 40dvh;
+  overflow: auto;
+}
+html[data-style='verre'] :is(.ctx-lecture, .contexte-dossier__nom) .mantine-ActionIcon-root {
+  color: var(--verre-focus);
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  flex-shrink: 0;
+}
+html[data-style='verre'] .ctx-lecture .mantine-ActionIcon-root.ctx-retirer {
+  color: var(--verre-rouge);
+}
+html[data-style='verre'] .ctx-lecture .mantine-ActionIcon-root:hover {
+  background: var(--verre-survol);
+}
+html[data-style='verre'] .ctx-lecture .ctx-ligne:hover {
+  background: var(--verre-survol);
+}
+html[data-style='verre'] .contexte-dossier__nom .mantine-ActionIcon-root {
+  vertical-align: middle;
+  margin-left: 0.5rem;
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-style='verre'] .ctx-ligne:not(:hover, :focus-within) .ctx-outils {
+    opacity: 0;
+  }
+}
+
+/* Le résumé reste une liste de liens dans un seul panneau. */
+html[data-style='verre'] .contexte-bref :is(.ris-tuile.contexte-bref__tuile, .contexte-bref__rappel) {
+  padding: 0.85rem 0;
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+html[data-style='verre'] .contexte-bref .contexte-bref__tuile:is(:hover, :focus-visible) .ris-tuile__titre {
+  color: var(--verre-vert);
+}
+
+/* Parties intéressées – une liste continue et un statut discret dans la fiche. */
+html[data-style='verre'] .parties-studio .pi-row {
+  margin: 0;
+  min-height: 3.75rem;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--verre-bord);
+  border-radius: 0;
+}
+html[data-style='verre'] .parties-studio .pi-row:nth-child(even) {
+  background: color-mix(in srgb, var(--verre-focus) 6%, transparent);
+}
+html[data-style='verre'] .parties-studio .pi-row:is(:hover, :focus-visible) {
+  background: var(--verre-survol);
+}
+html[data-style='verre'] .pi-lecture .pi-treatment {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.875rem;
+}
+html[data-style='verre'] .pi-lecture .pi-icon {
+  width: 1rem;
+  height: 1rem;
+}
+html[data-style='verre'] .pi-lecture .pi-treatment[data-tone='teal'] {
+  color: var(--verre-vert);
+}
+html[data-style='verre'] .pi-lecture .pi-treatment[data-tone='red'] {
+  color: var(--verre-rouge);
+}
+
+/* SWOT : dégager les quatre listes pour la lecture et les actions par ligne. */
+html[data-style='verre']
+  .swotc
+  :is(
+    .swot-axis,
+    .swot-wires,
+    .swot-sector-cut-line,
+    .swot-sector-letter,
+    .swot-hub-slot,
+    .swot-sector-nature,
+    .swot-sector-count small
+  ),
+html[data-style='verre'] .swotc .swot-plan::before {
+  display: none;
+}
+html[data-style='verre'] .swotc .swot-plan {
+  --swot-reserve: 0px;
+  --swot-ecart: 0.875rem;
+}
+html[data-style='verre'] .swotc :is(.swot-matrix-wrap, .swot-matrix-surface) {
+  clip-path: none;
+  padding: 0;
+  background: transparent;
+}
+html[data-style='verre'] .swotc .swot-sector::before {
+  display: none;
+}
+html[data-style='verre'] .swotc .swotc-entete {
+  margin-bottom: 0.875rem;
+}
+html[data-style='verre'] .swotc .swotc-processus:not([aria-current='true'], :hover, :focus-visible) {
+  border-color: transparent;
+  background: transparent;
+}
+html[data-style='verre'] .swotc .swot-sector .swot-sector-read {
+  border-color: transparent;
+  background: transparent;
+  color: var(--verre-focus);
+}
+html[data-style='verre'] .swotc .swot-sector {
+  mask-image: none;
+  border: 1px solid var(--verre-bord);
+  border-radius: 0.65rem;
+  background: color-mix(in srgb, var(--verre-focus) 5%, transparent);
+  padding: 0.875rem;
+}
+html[data-style='verre'] .swotc .swot-sector > :is(ul, .swot-sector-empty) {
+  margin-bottom: 0.25rem;
+}
+html[data-style='verre'] .swotc .swot-sector > footer {
+  justify-content: flex-end;
+}
+html[data-style='verre'] .swotc .swot-sector li {
+  align-items: center;
+  min-height: 2rem;
+}
+html[data-style='verre'] .swotc .swot-sector li > i {
+  margin-top: 0;
+}
+html[data-style='verre'] .swotc .swot-sector li:hover {
+  background: var(--verre-survol);
+}
+html[data-style='verre'] .swotc .ctx-outils {
+  display: flex;
+  margin-left: auto;
+}
+html[data-style='verre'] .swotc .mantine-ActionIcon-root {
+  flex-shrink: 0;
+  background: transparent;
+  color: var(--verre-focus);
+  box-shadow: none;
+  border: none;
+}
+html[data-style='verre'] .swotc .ctx-retirer {
+  color: var(--verre-rouge);
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-style='verre'] .swotc li:not(:hover, :focus-within) .ctx-outils {
+    opacity: 0;
+  }
+}
+
+/* Le champ et la confirmation de retrait occupent la ligne concernée. */
+html[data-style='verre'] .swot-ligne {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  width: 100%;
+  align-items: center;
+  margin-block: 0.25rem;
+  font-size: 0.875rem;
+}
+html[data-style='verre'] .swot-ligne > :is(input, span) {
+  flex: 1 1 7rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+html[data-style='verre'] .swot-ligne > :is(input, button) {
+  min-height: 2rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--verre-bord);
+  color: var(--verre-texte-fort);
+  background: var(--verre-survol);
+  border-radius: 0.375rem;
+  font: inherit;
+}
+html[data-style='verre'] .swot-ligne > button {
+  min-width: 2rem;
+  cursor: pointer;
+}
+html[data-style='verre'] .swot-ligne > :is(input, button):focus-visible {
+  outline: 2px solid var(--verre-focus);
+}
+html[data-style='verre'] .swot-ligne > .swot-valider {
+  color: var(--verre-vert);
+  border-color: currentColor;
+}
+html[data-style='verre'] .swot-ligne > .swot-danger {
+  color: var(--verre-rouge);
+  border-color: currentColor;
+}
+html[data-style='verre'] .swot-ligne > button:disabled {
+  opacity: 0.5;
+}
+html[data-style='verre'] .swot-premiers > summary {
+  cursor: pointer;
+  color: var(--verre-focus);
+  font-weight: 600;
 }

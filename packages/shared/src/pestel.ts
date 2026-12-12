@@ -110,16 +110,25 @@ export function libelleFichesLiees(fiches: readonly Pick<FicheLiee, 'source'>[] 
 
 /** Lignes d'enjeux d'une fiche de contexte (champ « Enjeux internes et externes ») : une ligne non vide par enjeu, rang
     parmi ces lignes (référence `context:<id>:<rang>`), préfixe « Internes : » pour un enjeu interne, sinon externe. */
-export function lignesContexte(issues: unknown): { rang: number; label: string; nature: 'ext' | 'int' }[] {
+// Les rangs retirés sont réservés pour ne jamais réattribuer les liens PESTEL d'un enjeu supprimé.
+export function lignesContexte(
+  issues: unknown,
+  retraits?: unknown,
+): { rang: number; label: string; nature: 'ext' | 'int' }[] {
+  const reserves = new Set(Array.isArray(retraits) ? retraits : []);
+  let prochain = 0;
   return (typeof issues === 'string' ? issues : '')
     .split('\n')
     .map((x) => x.trim())
     .filter(Boolean)
-    .map((t, rang) => ({
-      rang,
-      label: t.replace(/^(externes?|internes?)\s*:\s*/i, ''),
-      nature: /^internes?\b/i.test(t) ? ('int' as const) : ('ext' as const),
-    }));
+    .map((t) => {
+      while (reserves.has(prochain)) prochain++;
+      return {
+        rang: prochain++,
+        label: t.replace(/^(externes?|internes?)\s*:\s*/i, ''),
+        nature: /^internes?\b/i.test(t) ? ('int' as const) : ('ext' as const),
+      };
+    });
 }
 export interface VuePestel {
   facteurs: FacteurPestel[];

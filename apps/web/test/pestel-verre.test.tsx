@@ -191,8 +191,11 @@ describe('PESTEL compact (Verre) : grille du SWOT', () => {
       ...colonne.matchAll(/<button type="button" class="swotc-bloc swotc-registre pestelc-acces"[^>]*>/g),
     ].map((m) => m[0]);
     expect(acces).toHaveLength(3);
-    expect(acces[0]).toContain('aria-haspopup="dialog"');
-    expect(acces[1]).toContain('aria-haspopup="dialog"');
+    expect(acces[0]).toContain('aria-pressed="false"');
+    expect(acces[1]).toContain('aria-pressed="false"');
+    expect(focus).toContain('aria-label="Ajouter un enjeu · Légal"');
+    expect(focus).toContain('aria-label="Déclasser · Loi fictive"');
+    expect(focus).toContain('aria-label="Modifier · Loi fictive"');
     expect(acces[2]).toMatch(/aria-expanded="false" aria-controls="[^"]+"/);
     // Le registre compte aussi l'enjeu interne (décision du RSSI du 29/11/2026) : 4 externes et 1 interne.
     expect(texte(colonne)).toContain(
@@ -234,17 +237,19 @@ describe('PESTEL compact (Verre) : grille du SWOT', () => {
   it('lecture seule : aucune liste de classement, mêmes zones', () => {
     const lecture = rendu('verre', false);
     expect(lecture).not.toContain('aria-label="Facteur de l’enjeu');
+    expect(lecture).not.toContain('Ajouter un enjeu ·');
+    expect(lecture).not.toContain('Déclasser ·');
+    expect(lecture).not.toContain('Modifier ·');
     expect(lecture).toContain('class="pestelc-alerte"');
     expect(texte(bloc(lecture, 'class="pestel-registry"'))).toContain('Non classé');
   });
 
-  it('source : hauteur de l’écran jusqu’au bas de la page, fenêtres de consultation non découpées', () => {
+  it('source : hauteur de l’écran jusqu’au bas de la page, consultation et rattachement sans fenêtre supplémentaire', () => {
     const src = lire('../src/pilotage/PestelStudio.tsx');
     expect(src).toContain("verre = useMe().appearance.style === 'verre'");
     expect(src).toContain('useHauteurRestante<HTMLDivElement>(verre, true)');
-    expect(src.match(/<Modal\b/g)).toHaveLength(2);
-    expect(src.match(/lockScroll=\{false\}/g)).toHaveLength(2);
-    expect(src.match(/classNames=\{\{ content: 'fiche-defilement' \}\}/g)).toHaveLength(2);
+    expect(src).not.toContain('<Modal');
+    expect(lire('../src/pilotage/PestelFiches.tsx')).not.toContain('<Modal');
     expect(src).toContain('<section className="pestel-internal-shelf" aria-label="Enjeux internes">');
     expect(src).toContain('<aside className="pestel-methodology" aria-label="À propos de la lecture PESTEL">');
     expect(src).not.toMatch(/style=\{|dangerouslySetInnerHTML/);

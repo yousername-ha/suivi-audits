@@ -207,3 +207,31 @@ export function pastillesSynthese(synthese: SwotSynthese | undefined, ref: strin
 /** Adresse d'un élément, avec le retour vers la page du SWOT (`?retour=`, chemin interne). */
 export const lienAvecRetour = (lien: string, retour: string) =>
   `${lien}${lien.includes('?') ? '&' : '?'}${new URLSearchParams({ retour })}`;
+
+export interface EditionSwot {
+  quadrant: QuadrantSwot;
+  index?: number;
+  supprimer?: boolean;
+}
+
+/** L'index affiché ne compte pas les lignes vides. Préserver les autres lignes et leurs séparateurs. */
+export function modifierSwot(
+  data: Record<string, unknown>,
+  { quadrant, index, supprimer }: EditionSwot,
+  texte: string,
+) {
+  const champ = quadrant.field;
+  const brut = data[champ] === undefined ? data[quadrant.key] : data[champ];
+  const source = typeof brut === 'string' ? brut : elementsSwot(data, quadrant).join('\n');
+  const valeur = texte.trim();
+  if (index === undefined) {
+    const fin = !source || source.endsWith('\n') ? '' : source.includes('\r\n') ? '\r\n' : '\n';
+    return { ...data, [champ]: source + fin + valeur };
+  }
+  const lignes = source.split('\n');
+  const rang = lignes.map((ligne, i) => (ligne.trim() ? i : -1)).filter((i) => i >= 0)[index];
+  if (rang === undefined) return data;
+  if (supprimer) lignes.splice(rang, 1);
+  else lignes[rang] = valeur + (lignes[rang]?.endsWith('\r') ? '\r' : '');
+  return { ...data, [champ]: lignes.join('\n') };
+}

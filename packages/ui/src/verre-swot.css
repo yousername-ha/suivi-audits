@@ -201,6 +201,7 @@ html[data-style='verre'] .swotc .swot-plan {
 /* Rangées des quadrants étirées à la hauteur disponible ; sous 38 rem, neon-swot.css empile les quadrants. */
 @container swot (min-width: 38.0625rem) {
   html[data-style='verre'] .swotc .swot-plan {
+    grid-template-columns: 0 minmax(0, 1fr) var(--swot-ecart) minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr) var(--swot-ecart) minmax(0, 1fr);
   }
 }

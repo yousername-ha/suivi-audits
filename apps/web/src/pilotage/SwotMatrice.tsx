@@ -1,5 +1,5 @@
 /* Matrice SWOT Studio (refonte Neon, lot 5, ADR 0093) : modèle retenu par le RSSI, au grand cercle processus centré.
-   Lecture seule : les processus, les analyses et leurs relations viennent des API existantes (cartes des processus,
+   Les processus, les analyses et leurs relations viennent des API existantes (cartes des processus,
    processus natifs, relations transverses, fiche de l'analyse). Le registre complet de BusinessRegistry (recherche, filtres,
    pages, création, fiche, historique et droits) reste affiché sous la matrice, inchangé. Le décor (cercle, liaisons,
    pictogrammes) ne crée ni processus ni lien : le cercle ouvre le résumé du processus réel.
@@ -19,8 +19,10 @@ import {
   type SwotFiches,
   type SwotSynthese,
 } from '@suivi/shared';
+import { useLigneSwot } from './SwotEdition';
+import { ecrireFiche } from './ecrire-fiche';
 import { retenirFocusFiche } from '@suivi/ui';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useId, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router';
 import { get } from '../api';
@@ -181,6 +183,17 @@ export function SwotMatrice({
   });
   const object = courant.data;
   // Verre, processus affiché : éléments venus des fiches du registre (ADR 0116), avant les lignes saisies de l'analyse.
+  const cache = useQueryClient();
+  const ligne = useLigneSwot(
+    JSON.stringify([smsi, process?.ref, object?.id, object?.version, object?.data.sourceSha]),
+    verre && writable && !!object && object.data.status !== 'closed',
+    object?.data ?? {},
+    async (suivant) => {
+      if (!object) return;
+      await ecrireFiche(smsi, 'swot', object, suivant, object.name);
+      await cache.invalidateQueries({ queryKey: ['grc', smsi] });
+    },
+  );
   const avecFiches = verre && !!process;
   const fiches = useQuery({
     queryKey: SWOT_FICHES_KEY(smsi, process?.ref),
@@ -258,9 +271,14 @@ export function SwotMatrice({
           </li>
         ) : (
           <li key={`saisi-${i}`}>
-            <i aria-hidden="true" />
-            <span>{texte}</span>
-            {avecFiches && <small className="swotc-saisi">saisi</small>}
+            {ligne.formulaire(q, i) ?? (
+              <>
+                <i aria-hidden="true" />
+                <span>{texte}</span>
+                {avecFiches && <small className="swotc-saisi">saisi</small>}
+                {ligne.commandes(q, i)}
+              </>
+            )}
           </li>
         ),
       ),
@@ -313,7 +331,9 @@ export function SwotMatrice({
             <b>{total}</b>
             <small>élément{total > 1 ? 's' : ''}</small>
           </span>
+          {ligne.commandes(q)}
         </header>
+        {ligne.formulaire(q)}
         {total ? (
           // Verre : la liste défile dans le quadrant compacté ; elle se parcourt donc aussi au clavier.
           <ul tabIndex={verre ? 0 : undefined} aria-label={verre ? `Éléments : ${q.label.toLowerCase()}` : undefined}>
@@ -591,6 +611,11 @@ export function SwotMatrice({
           )}
         </div>
         <div className="swotc-entete-actions">
+          {process && (
+            <button type="button" className="swot-button" onClick={() => setResume(true)}>
+              Résumé du processus
+            </button>
+          )}
           {choix.length > 1 && (
             <Select
               allowDeselect={false}

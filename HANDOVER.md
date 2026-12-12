@@ -1,5 +1,35 @@
 # Reprendre Suivi des audits
 
+> **12/12/2026, Paris — Revue fiche par fiche dans l’ordre du menu**. Première fiche métier traitée dans
+> Organisation → Contexte, « Périmètre et contexte ». Deuxième fiche « Parties intéressées » en liste compacte, avec panorama disponible.
+> Troisième fiche « SWOT par processus » avec saisie en ligne. La matrice enregistre chaque validation.
+> La fiche regroupe les changements avant enregistrement, y compris dès la création via « Éléments SWOT ».
+> Les éléments issus des fiches restent consultables à leur source. Chromium sur API simulée à 1440 × 900,
+> 1280 × 800 et 390 × 844. Les écritures historiques restent à vérifier avec le serveur.
+> Quatrième fiche « PESTEL des enjeux externes ». Le bouton + classe un enjeu existant.
+> La corbeille retire un classement ou un lien sans supprimer la source. Les enjeux internes restent
+> hors PESTEL. La destination Périmètres vient ensuite.
+> Verre affiche une fiche en lecture. Les modifications portent sur un seul texte ou une seule ligne.
+> Le champ facultatif rangsEnjeuxRetires réserve les identifiants PESTEL des lignes supprimées.
+> Vérification Chromium locale à 1440 × 900 et 1280 × 800 avec une API simulée pour l’ajout,
+> la modification, l’annulation et la suppression. La persistance réelle reste à vérifier.
+
+> **12/12/2026, Paris — Risque compact**. Vérification avec Chromium sur la compilation Vite et les
+> données fictives à 1280 × 800 et 1440 × 900. Le nom, le domaine et le périmètre restent distincts et renseignés après le passage par les quatre
+> onglets. Aucune écriture serveur pendant cette vérification.
+
+> **12/12/2026, Paris — Menu et fiches Verre bleu** sur la même base. Sur ordinateur en Verre sombre,
+> le menu complet passe en haut. Le rail reste accessible par la bascule existante. Les fiches de risque
+> et de fournisseur ont une action turquoise. Contrôles locaux sous Linux avec Node 24, code 0 pour
+> le typage web, la compilation Vite et les 376 tests web ciblés (menu, verre et layout) après compilation
+> de shared. Les données de démonstration sont fictives. Les tests Docker restent à faire.
+
+> **11/12/2026, Paris — Verre sombre bleu** sur la base de refonte-verre 69783bc. Dans le Cloud Linux
+> (Node 24), vite build et vitest run dans packages/ui (646 tests) ont terminé avec le code 0.
+> Chromium à 1440 × 900 avec les données fictives du dépôt a permis de relire les fournisseurs, les risques
+> et la fiche Risque. Installation pnpm interrompue au contrôle de confiance de semver 6.3.1, fichiers
+> identiques à la copie préinstallée. Restent à vérifier sur Node 26 l’installation et la suite Docker.
+
 > **22/11/2026 — version 7.6.0 (session Coeur)** : préparée le soir du 22/11 à la demande du RSSI (« tout dans main ce
 > soir »). Contenu : fiches sobres et refonte Neon compacte (PR 363 et 358, **validées par le RSSI le 22/11/2026** :
 > habillage, captures de référence et tests modifiés), aspect graphique du module Vulnérabilités (PR 366), ACR et AES de

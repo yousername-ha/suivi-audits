@@ -95,7 +95,7 @@ export class PilotagePestel {
             });
           });
       else
-        for (const l of lignesContexte(d.issues)) {
+        for (const l of lignesContexte(d.issues, d.rangsEnjeuxRetires)) {
           const ref = `context:${r.id}:${l.rang}`;
           out.push({
             ref,

@@ -544,7 +544,7 @@ function FicheFournisseur({
     </>
   );
   const enregistrerFiche = modifiable && (
-    <Button loading={envoi} disabled={nom.trim().length < 2} onClick={enregistrer}>
+    <Button className="fiche-enregistrer" loading={envoi} disabled={nom.trim().length < 2} onClick={enregistrer}>
       Enregistrer la fiche
     </Button>
   );

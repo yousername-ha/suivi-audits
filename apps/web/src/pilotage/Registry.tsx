@@ -23,7 +23,7 @@ import { AlerteLecture, ChargementLecture, lectureDe, type Lecture } from '../co
 import { ficheCliquable } from '../fiche-cliquable';
 import { BoiteOutils, Surligne, type CriterePuces } from '../components/BarreOutils';
 import { compterPuces, correspond, textesFiche } from '../components/recherche-liste';
-import { useCan } from '../session';
+import { useCan, useStyleVerre } from '../session';
 import { OPERATION_LABELS } from './Decision';
 import { useFiltreUrl } from '../components/filtre-url';
 import { usePerimetres, useResponsables } from '../components/selecteurs';
@@ -81,6 +81,7 @@ export function BusinessRegistry({
   lecturesAnnexes?: Lecture[];
 }) {
   const can = useCan(),
+    verre = useStyleVerre(),
     emplacement = useLocation(),
     [search, setSearch] = useFiltreUrl('q', ''),
     [history, setHistory] = useState<GrcObject | null>(null),
@@ -508,6 +509,7 @@ export function BusinessRegistry({
       <Stack>
         <AlerteLecture lectures={[...lectures, lectureDe('Les responsables n’ont pas pu être lus.', owners)]} />
         <ContexteDossier
+          verre={verre}
           fiches={toutes}
           chargement={native.isPending || historical.isLoading}
           erreur={!!(native.error ?? historical.error)}
@@ -539,6 +541,7 @@ export function BusinessRegistry({
             <AlerteLecture lectures={[...lectures, lectureDe('Les responsables n’ont pas pu être lus.', owners)]} />
           )}
           <PartiesInteresseesStudio
+            verre={verre}
             objects={toutes}
             scopeName={nomPerimetre || 'Périmètre sélectionné'}
             owner={owner}

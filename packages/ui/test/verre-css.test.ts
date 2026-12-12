@@ -132,13 +132,13 @@ describe('verre.css : repli opaque et accessibilité', () => {
     expect(clair?.corps).toMatch(/--verre-bord:\s*rgba\(30, 34, 70, 0\.1\);/);
   });
 
-  it('variante sombre inchangée par le mode clair sobre (02/12/2026)', () => {
+  it('verre bleu sombre sans reflet, avec une ombre légère', () => {
     const sombre = regles(css).find((r) => r.prelude === PORTEE)?.corps ?? '';
     expect(sombre).toMatch(/--verre-texte:\s*#f4f5fa;/);
-    expect(sombre).toMatch(/--verre-reflet:\s*inset 0 1px 0 rgba\(255, 255, 255, 0\.24\);/);
-    expect(sombre).toMatch(/--verre-ombre:\s*0 24px 56px rgba\(0, 0, 0, 0\.42\);/);
+    expect(sombre).toMatch(/--verre-reflet:\s*0 0 transparent;/);
+    expect(sombre).toMatch(/--verre-ombre:\s*0 6px 18px rgba\(2, 9, 47, 0\.16\);/);
     expect(sombre).toMatch(
-      /--verre-primaire:\s*linear-gradient\(135deg, rgba\(124, 58, 237, 0\.75\), rgba\(79, 70, 229, 0\.7\)\);/,
+      /--verre-primaire:\s*linear-gradient\(120deg, #086a86, #075e96\);/,
     );
   });
 });

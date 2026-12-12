@@ -12,6 +12,7 @@ import {
   Button,
   Drawer,
   Group,
+  Menu,
   NavLink,
   Stack,
   Text,
@@ -219,6 +220,7 @@ export function Layout({ children }: { children: ReactNode }) {
   // s'affiche en info-bulle, à droite, au survol ou au focus clavier ; rien d'autre ne s'ouvre.
   const menuEpureActif = menu === 'epure' && essaiMenu && !!ordinateur;
   const rail = menuEpureActif;
+  const horizontal = essaiFenetres && ordinateur && !rail;
   const withTip = (label: string, node: ReactNode, rangee = false) => (
     <Tooltip
       key={label}
@@ -397,7 +399,7 @@ export function Layout({ children }: { children: ReactNode }) {
   const moduleMaintenance =
     destination === 'vulnerabilites' || destination === 'veille-reglementaire' ? destination : undefined;
   return (
-    <div className="shell" data-assistant-pinned={assistantPinned || undefined}>
+    <div className="shell" data-bandeau={horizontal || undefined} data-assistant-pinned={assistantPinned || undefined}>
       <div className="shell-top">
         <UpdateNotice />
         <CleSecoursNotice />
@@ -405,29 +407,73 @@ export function Layout({ children }: { children: ReactNode }) {
         <RetexInvitationNotice />
         <header className="shell-header" data-temps-reel={live.connected ? 'connecte' : 'reconnexion'}>
           <Group h="100%" px="md" justify="space-between" wrap="nowrap">
-            <Group gap="sm" wrap="nowrap">
-              <Burger opened={opened} onClick={toggle} hiddenFrom="xs" size="sm" aria-label="Ouvrir le menu" />
-              <Anchor
-                component={Link}
-                to="/"
-                underline="never"
-                c="inherit"
-                className="entete-marque"
-                aria-label={`${me.appName} — accueil`}
-              >
-                <Group gap="xs" wrap="nowrap">
+            {horizontal ? (
+              <nav className="bandeau-nav" aria-label="Navigation principale" onClickCapture={tri.surClicCapture}>
+                <Link to="/" className="bandeau-marque" aria-label={me.appName}>
                   <MarqueOrganisation />
-                  <div className="brand-wordmark">
-                    <Text className="texte-appuye" visibleFrom="xs">
-                      {me.appName}
-                    </Text>
-                    <Text className="brand-subtitle" size="xs" visibleFrom="sm">
-                      Qualité, sécurité et référentiels
-                    </Text>
-                  </div>
-                </Group>
-              </Anchor>
-            </Group>
+                  <span>{me.appName}</span>
+                </Link>
+                <Link to="/" aria-current={active('/') ? 'page' : undefined}>
+                  Tableau de bord
+                </Link>
+                {familles.map(({ famille, destinations }) => (
+                  <Menu key={famille.id} position="bottom-start" withinPortal={false} offset={4}>
+                    <Menu.Target>
+                      <button
+                        type="button"
+                        className="bandeau-famille"
+                        data-actif={familleDeLaPage === famille.id || undefined}
+                        {...tri.deplacable({ id: famille.id }, idsFamilles, famille.label)}
+                      >
+                        <LibelleAlerte libelle={famille.label} alerte={alerteDeFamille(alertes, destinations)} />
+                      </button>
+                    </Menu.Target>
+                    <Menu.Dropdown className="bandeau-liste">
+                      {destinations.map((d) => (
+                        <Menu.Item
+                          key={d.id}
+                          component={Link}
+                          to={d.to}
+                          aria-current={destination === d.id ? 'page' : undefined}
+                          {...tri.deplacable(
+                            { famille: famille.id, id: d.id },
+                            destinations.map((x) => x.id),
+                            d.label,
+                          )}
+                        >
+                          <LibelleAlerte libelle={d.label} alerte={alertes[d.id]} />
+                        </Menu.Item>
+                      ))}
+                    </Menu.Dropdown>
+                  </Menu>
+                ))}
+                <VisuallyHidden aria-live="polite">{tri.annonce}</VisuallyHidden>
+              </nav>
+            ) : (
+              <Group gap="sm" wrap="nowrap">
+                <Burger opened={opened} onClick={toggle} hiddenFrom="xs" size="sm" aria-label="Ouvrir le menu" />
+                <Anchor
+                  component={Link}
+                  to="/"
+                  underline="never"
+                  c="inherit"
+                  className="entete-marque"
+                  aria-label={`${me.appName} — accueil`}
+                >
+                  <Group gap="xs" wrap="nowrap">
+                    <MarqueOrganisation />
+                    <div className="brand-wordmark">
+                      <Text className="texte-appuye" visibleFrom="xs">
+                        {me.appName}
+                      </Text>
+                      <Text className="brand-subtitle" size="xs" visibleFrom="sm">
+                        Qualité, sécurité et référentiels
+                      </Text>
+                    </div>
+                  </Group>
+                </Anchor>
+              </Group>
+            )}
             <Group gap="xs" wrap="nowrap">
               {coupure && (
                 <Tooltip label="Temps réel déconnecté : reconnexion en cours. Les changements des autres personnes n’apparaissent plus sans recharger la page.">
@@ -495,21 +541,74 @@ export function Layout({ children }: { children: ReactNode }) {
                 </Tooltip>
               )}
               {can('pilotage', 'lire') && <ClocheRappels />}
-              <Text size="sm" visibleFrom="sm" className="texte-fort header-user">
-                {me.user?.displayName || me.user?.username}
-              </Text>
-              <Badge variant="light" visibleFrom="md">
-                {me.user?.roles.join(', ') || 'Aucun rôle'}
-              </Badge>
-              <Button size="xs" variant="default" loading={loggingOut} onClick={() => void logout()}>
-                Déconnexion
-              </Button>
+              {horizontal ? (
+                <>
+                  <div className="bandeau-recherche nav-neon">
+                    <RechercheMenu pages={pagesMenu} onAller={(to) => void nav(to)} />
+                  </div>
+                  <Menu position="bottom-end">
+                    <Menu.Target>
+                      <ActionIcon variant="subtle" aria-label="Compte et administration">
+                        <svg viewBox="0 0 18 18" width="18" height="18" fill="currentColor" aria-hidden="true">
+                          {Array.from({ length: 9 }, (_, i) => (
+                            <rect
+                              key={i}
+                              x={1 + 6 * (i % 3)}
+                              y={1 + 6 * Math.floor(i / 3)}
+                              width="4"
+                              height="4"
+                              rx="0.75"
+                            />
+                          ))}
+                        </svg>
+                      </ActionIcon>
+                    </Menu.Target>
+                    <Menu.Dropdown className="bandeau-liste">
+                      <Menu.Label>
+                        {me.user?.displayName || me.user?.username} · {me.user?.roles.join(', ') || 'Aucun rôle'}
+                      </Menu.Label>
+                      {[...administration, ...outils].map(([to, label, identite]) => (
+                        <Menu.Item
+                          key={to}
+                          component={Link}
+                          to={to}
+                          aria-current={active(to) ? 'page' : undefined}
+                          leftSection={
+                            identite === 'retex' ? <IconeAdministration /> : <IconeMenu identite={identite} />
+                          }
+                        >
+                          {label}
+                        </Menu.Item>
+                      ))}
+                      <Menu.Divider />
+                      <Menu.Label>
+                        {me.orgName} · {me.version}
+                      </Menu.Label>
+                      <Menu.Item disabled={loggingOut} onClick={() => void logout()}>
+                        Déconnexion
+                      </Menu.Item>
+                    </Menu.Dropdown>
+                  </Menu>
+                </>
+              ) : (
+                <>
+                  <Text size="sm" visibleFrom="sm" className="texte-fort header-user">
+                    {me.user?.displayName || me.user?.username}
+                  </Text>
+                  <Badge variant="light" visibleFrom="md">
+                    {me.user?.roles.join(', ') || 'Aucun rôle'}
+                  </Badge>
+                  <Button size="xs" variant="default" loading={loggingOut} onClick={() => void logout()}>
+                    Déconnexion
+                  </Button>
+                </>
+              )}
             </Group>
           </Group>
         </header>
       </div>
       <div className="shell-body">
-        <aside className="shell-nav">{navigation}</aside>
+        {!horizontal && <aside className="shell-nav">{navigation}</aside>}
         {/* Vulnérabilités et veille réglementaire : style de la page de maintenance, limité à ces deux modules
             (neon-vulnerabilites.css). */}
         {/* Famille de la page (refonte « Verre », lot 2 ; pages hors menu depuis le 08/12/2026) : surtitre de l'en-tête et

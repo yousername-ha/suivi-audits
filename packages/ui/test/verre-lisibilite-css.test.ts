@@ -203,7 +203,7 @@ describe('finition du 06/12/2026 : fiches et fenêtres', () => {
     const secondaire = (f: string, n: number) =>
       [...lire(f).matchAll(/--verre-secondaire-2:\s*(#[0-9a-f]{6});/g)].map((m) => m[1]!)[n]!;
     const cas: [string, string, string[]][] = [
-      ['Verre sombre', secondaire('verre.css', 0), ['#1d1f25', '#23252b']],
+      ['Verre sombre', secondaire('verre.css', 0), ['#102966', '#23252b']],
       ['Verre clair', secondaire('verre.css', 1), ['#f8f9fc', '#ffffff']],
     ];
     for (const [nom, couleur, fonds] of cas)
@@ -550,7 +550,7 @@ describe('lot 1 du 06/12/2026 : accessibilité', () => {
   /** Fonds mesurés autour des champs (captures du 06/12/2026 : fenêtres, dont le haut teinté des fenêtres, pages,
       connexion). */
   const FONDS: [string, string, string[]][] = [
-    ['Verre sombre', PORTEE, ['#121316', '#1d1f25', '#2a2f43', '#2f3446', '#303238', '#3e3b55', '#131f21', '#12182b']],
+    ['Verre sombre', PORTEE, ['#080e49', '#102966', '#103888', '#153c84', '#303238', '#3e3b55', '#131f21', '#12182b']],
     ['Verre clair', CLAIR, ['#ffffff', '#fdfdff', '#f2f3f6', '#e8edf3', '#e7ecf2']],
   ];
 
