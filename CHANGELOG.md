@@ -4,6 +4,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+- En style Verre, le registre détaillé des parties intéressées s’ouvre par un bouton rond discret, à gauche du titre, à la place du « … » de droite.
+
 - En style Verre, l’accueil gagne de la hauteur : le « Bonjour » passe dans la barre du haut, à droite, et « Modifier la disposition » et « Partager » deviennent deux boutons ronds à côté des outils du tableau de bord.
 
 - En style Verre, le menu global du haut est centré sur l’écran, entre la marque et les commandes de droite.

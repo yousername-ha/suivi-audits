@@ -6971,3 +6971,28 @@ html[data-style='verre'] .shell-main:has(.parties-studio):not(:has(.pi-registry-
   overflow: visible;
   padding: 0.75rem 0;
 }
+
+/* Registre détaillé des parties intéressées : bouton rond discret, à gauche du titre, comme les outils du tableau de
+   bord. */
+html[data-style='verre'] .parties-studio .pi-titre-registre {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+html[data-style='verre'] .parties-studio .pi-registre-rond {
+  width: 2.5rem;
+  min-width: 2.5rem;
+  height: 2.5rem;
+  min-height: 2.5rem;
+  border: 1px solid var(--verre-gelule-bord);
+  border-radius: 50%;
+  background: var(--verre-gelule-fond);
+  box-shadow: var(--verre-gelule-reflet);
+  color: var(--verre-texte-fort);
+}
+html[data-style='verre'] .parties-studio .pi-registre-rond[aria-expanded='true'] {
+  border-color: var(--verre-primaire-bord);
+  background: var(--verre-primaire);
+  box-shadow: var(--verre-primaire-ombre);
+  color: #ffffff;
+}
