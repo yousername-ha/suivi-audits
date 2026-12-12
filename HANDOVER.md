@@ -1,5 +1,8 @@
 # Reprendre Suivi des audits
 
+> **12/12/2026, Paris — Typographie Verre**. Inter variable est fournie localement. Compilation Vite et 646 tests UI réussis.
+> Chromium sur données fictives, matrice SWOT et ajout à 1440 et 390 px. Contrôler ensuite les tableaux de Périmètres.
+
 > **12/12/2026, Paris — Revue fiche par fiche dans l’ordre du menu**. Première fiche métier traitée dans
 > Organisation → Contexte, « Périmètre et contexte ». Deuxième fiche « Parties intéressées » en liste compacte, avec panorama disponible.
 > Troisième fiche « SWOT par processus » avec saisie en ligne. La matrice enregistre chaque validation.

@@ -1,13 +1,13 @@
 /* ========================================================================
    STYLE « VERRE » : TYPOGRAPHIE ET MENUS (lot décidé par le RSSI le 06/12/2026, audit typographique du style « Verre »)
    Une seule échelle, en jetons, pour toutes les pages du style « Verre » (teinte actuelle, modes clair et sombre) :
-   - police : Plex Sans partout ; chasse fixe réservée au code et aux commandes (police déclarée, servie avec l'application) ;
-   - titre de page 28 px, 700, interlignage 1,25, -0,02 em ; section 20 px, 600, 1,3, -0,01 em ; sous-section, titre de
-     carte et titre de fenêtre 16 px, 600, 1,35 ;
-   - corps, cellules et champs 14 px, 500, 1,5 ; libellés, aides, pastilles, légendes et petits boutons 13 px (plancher
-     absolu), 500 (600 pour les pastilles), 1,4 ; menu 14 px (600 pour la famille active), intitulés de groupe 13 px, 600 ;
+   - police : Inter partout ; chasse fixe réservée au code et aux commandes (police déclarée, servie avec l'application) ;
+   - titre de page 24 px, 600, interlignage 1,25, -0,02 em ; section 20 px, 600, 1,3, -0,01 em ; sous-section, titre de
+     carte 16 px, titre de fenêtre 18 px, 600, 1,35 ;
+   - corps, cellules et champs 14 px, 400, 1,5 ; libellés, aides, pastilles, légendes et petits boutons 13 px (plancher
+     absolu), 500 (600 pour les pastilles), 1,4 ; menu 13 px (600 pour la famille active), intitulés de groupe 13 px, 600 ;
    - chiffres clés 20, 28 ou 40 px, 700, chiffres tabulaires ; textes des graphiques à 13 px au moins à l'affichage ;
-   - graisses 500, 600 et 700 seulement ; casse de phrase, aucune capitale forcée, aucun espacement des lettres (0 ; titres
+   - graisses 400, 500, 600 et 700 seulement ; casse de phrase, aucune capitale forcée, aucun espacement des lettres (0 ; titres
      resserrés de 0,01 ou 0,02 em).
    Chaque sélecteur commence par html[data-style='verre'][data-mantine-color-scheme] : les styles « Sauge » et « Clair
    bleuté » ne changent pas (test packages/ui/test/verre-typo-css.test.ts). Chargée après toutes les autres feuilles
@@ -15,6 +15,28 @@
    styles.css) : elles l'emportent sur les tailles, graisses et espacements particuliers des feuilles du verre et des
    feuilles communes, sans !important ; un style posé par le DOM (prop Mantine) garde la main.
    ======================================================================== */
+
+/* Police Inter variable, hébergée avec l'application (SIL OFL, licence dans fonts/). */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('./fonts/inter-latin-ext-wght-normal.woff2') format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F,
+    U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('./fonts/inter-latin-wght-normal.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074,
+    U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 
 /* Police de la chasse fixe : JetBrains Mono (SIL OFL, fichiers et licence dans fonts/), servie avec l'application ; rien
    n'est chargé de l'extérieur (CSP). Téléchargée seulement si un code ou une commande est affiché. */
@@ -42,28 +64,29 @@
 /* ---------------------------------------------------------------- Jetons de l'échelle */
 html[data-style='verre'][data-mantine-color-scheme] {
   --verre-police:
-    'Plex Sans', 'Plex Sans repli', -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue',
-    'Noto Sans', 'Liberation Sans', Arial, sans-serif;
+    'Inter', -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', 'Noto Sans',
+    'Liberation Sans', Arial, sans-serif;
   --verre-police-code: 'JetBrains Mono', 'Liberation Mono', 'DejaVu Sans Mono', Consolas, monospace;
-  --verre-titre-page: 1.75rem;
-  --verre-titre-page-graisse: 700;
+  --verre-titre-page: 1.5rem;
+  --verre-titre-page-graisse: 600;
   --verre-titre-page-interligne: 1.25;
   --verre-titre-page-espacement: -0.02em;
   --verre-titre-section: 1.25rem;
   --verre-titre-section-graisse: 600;
   --verre-titre-section-interligne: 1.3;
   --verre-titre-section-espacement: -0.01em;
+  --verre-titre-fenetre: 1.125rem;
   --verre-titre-carte: 1rem;
   --verre-titre-carte-graisse: 600;
   --verre-titre-carte-interligne: 1.35;
-  --verre-texte-corps: 0.875rem;
-  --verre-texte-corps-graisse: 500;
+  --verre-texte-corps: max(14px, 0.875rem);
+  --verre-texte-corps-graisse: 400;
   --verre-texte-corps-interligne: 1.5;
   --verre-texte-libelle: var(--verre-texte-min);
   --verre-texte-libelle-graisse: 500;
   --verre-texte-libelle-interligne: 1.4;
   --verre-pastille-graisse: 600;
-  --verre-menu-taille: 0.875rem;
+  --verre-menu-taille: var(--verre-texte-min);
   --verre-menu-graisse: 500;
   --verre-menu-graisse-active: 600;
   --verre-menu-groupe: var(--verre-texte-min);
@@ -71,7 +94,7 @@ html[data-style='verre'][data-mantine-color-scheme] {
   --verre-chiffre-m: 1.75rem;
   --verre-chiffre-l: 2.5rem;
   --verre-chiffre-graisse: 700;
-  /* Corps de Mantine et chasse fixe : Plex Sans (identifiants, dates, adresses, journaux) ; le code reprend
+  /* Corps de Mantine et chasse fixe : Inter (identifiants, dates, adresses, journaux) ; le code reprend
      --verre-police-code ci-dessous. */
   --mantine-line-height: var(--verre-texte-corps-interligne);
   --mantine-font-family-monospace: var(--verre-police);
@@ -88,9 +111,9 @@ html[data-style='verre'][data-mantine-color-scheme] :not(#_)::after {
   text-transform: none;
 }
 
-/* ---------------------------------------------------------------- G7 : Plex Sans, chasse fixe réservée au code
-   La variable de la chasse fixe vaut Plex Sans (jetons ci-dessus) : identifiants CVE, horodatages, dates, adresses, sigles,
-   journaux et sessions passent en Plex Sans, chiffres tabulaires. Le code et les commandes gardent une chasse fixe. */
+/* ---------------------------------------------------------------- G7 : Inter, chasse fixe réservée au code
+   La variable de la chasse fixe vaut Inter (jetons ci-dessus) : identifiants CVE, horodatages, dates, adresses, sigles,
+   journaux et sessions passent en Inter, chiffres tabulaires. Le code et les commandes gardent une chasse fixe. */
 html[data-style='verre'][data-mantine-color-scheme]
   :is(
     .mono,
@@ -310,15 +333,27 @@ html[data-style='verre'][data-mantine-color-scheme]
 }
 
 /* ---------------------------------------------------------------- Corps, libellés, pastilles et champs (F4)
-   Corps et cellules : 14 px, 500, 1,5 ; libellés, aides, légendes et en-têtes de colonnes : 13 px, 500, 1,4 ; pastilles :
-   13 px, 600 ; champs (pages et fenêtres) : 14 px, 500. */
+   Corps et cellules : 14 px, 400, 1,5 ; libellés, aides, légendes et en-têtes de colonnes : 13 px, 500, 1,4 ; pastilles :
+   13 px, 600 ; champs (pages et fenêtres) : 14 px, 400. */
+html[data-style='verre'][data-mantine-color-scheme]
+  :is(.mantine-Modal-content, .mantine-Drawer-content)
+  :is(.mantine-Modal-title, .mantine-Drawer-title):not(#_) {
+  font-size: var(--verre-titre-fenetre);
+}
+html[data-style='verre'][data-mantine-color-scheme] :is(.mantine-Button-root, .swot-button):not(#_) {
+  font-size: var(--verre-texte-libelle);
+  font-weight: var(--verre-texte-libelle-graisse);
+}
 html[data-style='verre'][data-mantine-color-scheme] body {
+  font-size: var(--verre-texte-corps);
+  font-weight: var(--verre-texte-corps-graisse);
   font-family: var(--verre-police);
   line-height: var(--verre-texte-corps-interligne);
 }
 html[data-style='verre'][data-mantine-color-scheme]
   :is(.app-main, .mantine-Modal-body, .mantine-Drawer-body)
-  .mantine-Table-td:not(#_) {
+  :is(.mantine-Table-td, td, p, .swot-sector li, .swot-sector li > span):not(#_) {
+  font-weight: var(--verre-texte-corps-graisse);
   font-size: var(--verre-texte-corps);
   line-height: var(--verre-texte-corps-interligne);
 }
@@ -715,13 +750,19 @@ html[data-style='verre'][data-mantine-color-scheme] .ps__pastille .ps__sigle {
 }
 
 /* ---------------------------------------------------------------- G8 : menu latéral à 14 px, libellés sur une ligne
-   Familles et destinations à 14 px (500 ; 600 pour l'entrée active), intitulés de groupe à 13 px en 600. Le menu complet
+   Familles et destinations à 13 px (500 ; 600 pour l'entrée active), intitulés de groupe à 13 px en 600. Le menu complet
    gagne 1,5 rem (16,5 rem au lieu de 15 rem) et le retrait des destinations, leur marge et la pastille d'alerte sont
    resserrés : avec la seule pastille d'alerte (F8), chaque libellé tient sur une ligne, même en 600 et suivi de sa
    pastille (« Objectifs et indicateurs ») ; un libellé plus long que prévu finit par des points de suspension au lieu de
    passer à la ligne. Le rail du menu épuré garde sa largeur (sa colonne ne lit pas --suivi-nav-l). */
 html[data-style='verre'][data-mantine-color-scheme] {
   --suivi-nav-l: 16.5rem;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .bandeau-nav
+  :is(a:not(.bandeau-marque), .bandeau-famille, .mantine-Menu-itemLabel):not(#_) {
+  font-size: var(--verre-menu-taille);
+  font-weight: var(--verre-menu-graisse);
 }
 html[data-style='verre'][data-mantine-color-scheme] .nav-neon .mantine-NavLink-label:not(#_) {
   font-size: var(--verre-menu-taille);

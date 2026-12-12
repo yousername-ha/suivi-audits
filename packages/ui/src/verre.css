@@ -73,12 +73,8 @@ html[data-style='verre'] {
   --verre-rouge: #fda4af;
 
   /* Charte et Mantine : mêmes variables, valeurs du verre. */
-  --mantine-font-family:
-    'Plex Sans', 'Plex Sans repli', -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue',
-    'Noto Sans', 'Liberation Sans', Arial, sans-serif;
-  --mantine-font-family-headings:
-    'Plex Sans', 'Plex Sans repli', -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue',
-    'Noto Sans', 'Liberation Sans', Arial, sans-serif;
+  --mantine-font-family: var(--verre-police);
+  --mantine-font-family-headings: var(--verre-police);
   --mantine-font-size-xs: var(--verre-texte-min);
   --menu-teinte-dashboard: var(--verre-violet);
   --menu-teinte-organisation: var(--verre-vert);

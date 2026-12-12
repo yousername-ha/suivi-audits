@@ -1,7 +1,7 @@
 /* Typographie et menus du style « Verre » (lot du RSSI du 06/12/2026) : verre-typo.css ne touche que le style « Verre »
    (chaque sélecteur commence par html[data-style='verre'][data-mantine-color-scheme]) ; l'échelle est en jetons (titre
-   de page 28 px, section 20 px, carte 16 px, corps 14 px, libellés 13 px, chiffres clés 20, 28 et 40 px) ; aucune taille
-   de texte sous 13 px ; graisses 500, 600 et 700 ; aucun espacement des lettres au-delà de 0,02 em sous le style « Verre »
+   de page 24 px, section 20 px, carte 16 px, corps 14 px, libellés 13 px, chiffres clés 20, 28 et 40 px) ; aucune taille
+   de texte sous 13 px ; graisses 400, 500, 600 et 700 ; aucun espacement des lettres au-delà de 0,02 em sous le style « Verre »
    (remise à zéro de poids d'identifiant, qu'aucune règle antérieure ne dépasse) ; chasse fixe déclarée et servie avec
    l'application ; plaque du pied de fenêtre réservée aux vrais pieds (G2). */
 import { existsSync, readFileSync } from 'node:fs';
@@ -115,6 +115,8 @@ const jeton = (nom: string) =>
     .at(-1) ?? '';
 /** Taille en pixels d'une longueur simple (rem ou px), sinon NaN. */
 const pixels = (v: string) => {
+  const plancher = /^max[(]([0-9]+)px, [0-9.]+rem[)]$/.exec(v);
+  if (plancher) return Number(plancher[1]);
   const m = /^(-?\d*\.?\d+)(rem|px)$/.exec(v.trim());
   return m ? Number(m[1]) * (m[2] === 'rem' ? 16 : 1) : Number.NaN;
 };
@@ -127,8 +129,8 @@ describe('verre-typo.css : limitée au style « Verre »', () => {
     expect(css).not.toContain('!important');
     expect(css).not.toContain('data-teinte');
     expect(css).not.toContain('@import');
-    // Seules règles @ autres que @media et @container : les deux faces de la chasse fixe.
-    expect(liste.filter((r) => r.prelude.startsWith('@')).map((r) => r.prelude)).toEqual(['@font-face', '@font-face']);
+    // Seules règles @ autres que @media et @container : les variantes latines des deux polices.
+    expect(liste.filter((r) => r.prelude.startsWith('@')).map((r) => r.prelude)).toEqual(Array(4).fill('@font-face'));
   });
 
   it('chargée après toutes les autres feuilles et exportée par la charte', () => {
@@ -143,25 +145,26 @@ describe('verre-typo.css : limitée au style « Verre »', () => {
 
 describe('verre-typo.css : échelle en jetons', () => {
   it('jetons de l’échelle validée par le RSSI', () => {
-    expect(jeton('--verre-titre-page')).toBe('1.75rem');
-    expect(jeton('--verre-titre-page-graisse')).toBe('700');
+    expect(jeton('--verre-titre-page')).toBe('1.5rem');
+    expect(jeton('--verre-titre-page-graisse')).toBe('600');
     expect(jeton('--verre-titre-page-interligne')).toBe('1.25');
     expect(jeton('--verre-titre-page-espacement')).toBe('-0.02em');
     expect(jeton('--verre-titre-section')).toBe('1.25rem');
     expect(jeton('--verre-titre-section-graisse')).toBe('600');
     expect(jeton('--verre-titre-section-interligne')).toBe('1.3');
     expect(jeton('--verre-titre-section-espacement')).toBe('-0.01em');
+    expect(jeton('--verre-titre-fenetre')).toBe('1.125rem');
     expect(jeton('--verre-titre-carte')).toBe('1rem');
     expect(jeton('--verre-titre-carte-graisse')).toBe('600');
     expect(jeton('--verre-titre-carte-interligne')).toBe('1.35');
-    expect(jeton('--verre-texte-corps')).toBe('0.875rem');
-    expect(jeton('--verre-texte-corps-graisse')).toBe('500');
+    expect(jeton('--verre-texte-corps')).toBe('max(14px, 0.875rem)');
+    expect(jeton('--verre-texte-corps-graisse')).toBe('400');
     expect(jeton('--verre-texte-corps-interligne')).toBe('1.5');
     expect(jeton('--verre-texte-libelle')).toBe('var(--verre-texte-min)');
     expect(jeton('--verre-texte-libelle-graisse')).toBe('500');
     expect(jeton('--verre-texte-libelle-interligne')).toBe('1.4');
     expect(jeton('--verre-pastille-graisse')).toBe('600');
-    expect(jeton('--verre-menu-taille')).toBe('0.875rem');
+    expect(jeton('--verre-menu-taille')).toBe('var(--verre-texte-min)');
     expect(jeton('--verre-menu-graisse')).toBe('500');
     expect(jeton('--verre-menu-graisse-active')).toBe('600');
     expect(jeton('--verre-menu-groupe')).toBe('var(--verre-texte-min)');
@@ -228,7 +231,7 @@ describe('verre-typo.css : plancher de 13 px, graisses, espacement', () => {
     for (const [prelude, v] of tailles) {
       const permis =
         v === 'inherit' ||
-        /^var\(--verre-(titre-page|titre-section|titre-carte|texte-corps|texte-libelle|texte-min|menu-taille|menu-groupe|chiffre-[sml])\)$/.test(
+        /^var\(--verre-(titre-page|titre-section|titre-fenetre|titre-carte|texte-corps|texte-libelle|texte-min|menu-taille|menu-groupe|chiffre-[sml])\)$/.test(
           v,
         ) ||
         /^max\(var\(--verre-texte-min\), min\([\d.]+em, var\(--verre-texte-corps\)\)\)$/.test(v) ||
@@ -261,17 +264,18 @@ describe('verre-typo.css : plancher de 13 px, graisses, espacement', () => {
       '--verre-titre-section',
       '--verre-titre-carte',
       '--verre-texte-corps',
-      '--verre-menu-taille',
+      '--verre-titre-fenetre',
     ])
       expect(pixels(jeton(nom)), nom).toBeGreaterThanOrEqual(13);
   });
 
-  it('graisses 500, 600 et 700 seulement', () => {
+  it('graisses 400, 500, 600 et 700 seulement', () => {
     for (const r of styles)
       for (const [p, v] of declarations(r.corps))
         if (p === 'font-weight')
-          expect(/^(500|600|700|var\(--verre-[\w-]*graisse[\w-]*\))$/.test(v), `${r.prelude} : ${v}`).toBe(true);
-    for (const r of liste.filter((x) => x.prelude === '@font-face')) expect(valeur(r.corps, 'font-weight')).toBe('500');
+          expect(/^(400|500|600|700|var\(--verre-[\w-]*graisse[\w-]*\))$/.test(v), `${r.prelude} : ${v}`).toBe(true);
+    for (const r of liste.filter((x) => x.prelude === '@font-face'))
+      expect(valeur(r.corps, 'font-weight')).toBe(valeur(r.corps, 'font-family') === "'Inter'" ? '100 900' : '500');
   });
 
   it('remise à zéro des capitales et de l’espacement, de poids d’identifiant, pseudo-éléments compris', () => {
@@ -331,13 +335,17 @@ describe('verre-typo.css : plancher de 13 px, graisses, espacement', () => {
 });
 
 describe('verre-typo.css : polices', () => {
-  it('Plex Sans partout ; chasse fixe déclarée, servie avec l’application, réservée au code', () => {
-    expect(jeton('--verre-police')).toMatch(/^'Plex Sans', 'Plex Sans repli',/);
+  it('Inter partout ; chasse fixe déclarée, servie avec l’application, réservée au code', () => {
+    expect(jeton('--verre-police')).toMatch(/^'Inter',/);
     expect(jeton('--verre-police-code')).toMatch(/^'JetBrains Mono', /);
     expect(css).not.toContain('ui-monospace');
     expect(jeton('--mantine-font-family-monospace')).toBe('var(--verre-police)');
+    expect(existsSync(new URL('../src/fonts/LICENSE-inter', import.meta.url))).toBe(true);
+    for (const subset of ['latin', 'latin-ext']) expect(css).toContain('fonts/inter-' + subset + '-wght-normal.woff2');
     for (const face of liste.filter((r) => r.prelude === '@font-face')) {
-      expect(valeur(face.corps, 'font-family')).toBe("'JetBrains Mono'");
+      expect(valeur(face.corps, 'font-family')).toBe(
+        face.corps.includes('fonts/inter-') ? "'Inter'" : "'JetBrains Mono'",
+      );
       const url = /url\('\.\/(fonts\/[\w-]+\.woff2)'\)/.exec(face.corps)?.[1];
       expect(url, face.corps).toBeTruthy();
       expect(existsSync(new URL(`../src/${url}`, import.meta.url)), url).toBe(true);
