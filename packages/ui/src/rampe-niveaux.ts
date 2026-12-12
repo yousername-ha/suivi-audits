@@ -10,7 +10,7 @@ const canaux = (hex: string): [number, number, number] =>
 /** Encre posée sur une case claire (contraste 4,5:1 au moins sur toute case dont la luminance dépasse 0,183). */
 export const ENCRE_RAMPE = '#0b0d14';
 export const BLANC_RAMPE = '#ffffff';
-export const COULEURS_RISQUE = ['#18c34b', '#ffdb32', '#ff8a14', '#ff2a19'] as const;
+export const COULEURS_RISQUE = ['#5eaf88', '#e3c779', '#da905e', '#c85c5c'] as const;
 
 /** Bornes de la rampe, en luminance + 0,05 (l'unité du contraste) : jusqu'à quatre niveaux, puis jusqu'à six. Au-delà de
     six niveaux, l'écart entre voisins descend sous 1,5:1 (aucune rampe lisible ne tient : l'étiquette du niveau reste

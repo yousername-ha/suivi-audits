@@ -64,7 +64,7 @@ const corps = (selecteur: string) =>
 const valeur = (bloc: string, propriete: string) =>
   new RegExp(`(?:^|;|\\s)${propriete}:\\s*([^;]+);`).exec(bloc)?.[1]?.trim() ?? '';
 
-const TEINTES_DALLE = ['#18c34b', '#ffdb32', '#ff8a14', '#ff2a19'];
+const TEINTES_DALLE = ['#5eaf88', '#e3c779', '#da905e', '#c85c5c'];
 
 describe('verre-lisibilite.css : limitée au style « Verre »', () => {
   it('chaque sélecteur commence par la portée du style « Verre » ; ni @import, ni :root, ni !important', () => {

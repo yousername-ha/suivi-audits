@@ -8,10 +8,10 @@
 /* ---------------------------------------------------------------- F3 : rampe graduée des niveaux de risque */
 /* Même code couleur dans les deux modes, avec chiffres foncés sur les quatre fonds. */
 html[data-style='verre'][data-mantine-color-scheme] .tdb {
-  --tdbv-chaleur-0: #18c34b;
-  --tdbv-chaleur-1: #ffdb32;
-  --tdbv-chaleur-2: #ff8a14;
-  --tdbv-chaleur-3: #ff2a19;
+  --tdbv-chaleur-0: #5eaf88;
+  --tdbv-chaleur-1: #e3c779;
+  --tdbv-chaleur-2: #da905e;
+  --tdbv-chaleur-3: #c85c5c;
 }
 html[data-style='verre'][data-mantine-color-scheme]
   .tdb
