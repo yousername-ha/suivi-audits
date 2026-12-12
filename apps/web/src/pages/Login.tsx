@@ -95,7 +95,7 @@ function AuthCard({ title, etape = true, children }: { title: string; etape?: bo
           <span className="auth-verre-pastille">
             <IconeBouclier />
           </span>
-          <span className="auth-verre-titre">Bon retour</span>
+          <span className="auth-verre-titre">Bienvenue</span>
           <span className="auth-verre-org">{[me.appName, me.orgName].filter(Boolean).join(' — ')}</span>
         </div>
         <span className="auth-kicker">Gouvernance · Risques · Conformité</span>
@@ -139,12 +139,16 @@ export function LoginPage() {
     retry: false,
   });
   const echecSso = messageEchecSso(params.get('sso'));
+  // Session déjà complète à l'ouverture de la page (signet, retour du navigateur, /login saisi à la main) : la page
+  // demandée, sinon l'accueil, sans repasser par la dernière étape de l'installation, réservée à la connexion qui vient
+  // d'aboutir ici (critique Verre, constat F78, 11/12/2026).
+  const [dejaConnecte] = useState(() => me.stage === 'ok');
 
   // Session complète : la page demandée, ou d'abord la dernière étape de l'installation (flux vers l'extérieur, ADR 0097)
   // tant que le compte créé par l'installation ne l'a ni terminée ni passée. Un échec de lecture ne bloque pas la connexion.
   const administrateur = me.permissions.includes('administration:administrer');
   useEffect(() => {
-    if (me.stage !== 'ok') return;
+    if (me.stage !== 'ok' || dejaConnecte) return;
     if (!administrateur) {
       nav(next, { replace: true });
       return;
@@ -159,7 +163,8 @@ export function LoginPage() {
     return () => {
       actif = false;
     };
-  }, [me.stage, next, nav, administrateur]);
+  }, [me.stage, next, nav, administrateur, dejaConnecte]);
+  if (dejaConnecte) return <Navigate to={next} replace />;
   if (me.stage === 'anon' && setup.data?.needed && !setup.data.adminExists) return <Navigate to="/setup" replace />;
   // Session complète : le temps de choisir la destination (lecture des questions de l'installation), un panneau d'attente
   // remplace le formulaire de connexion, qui réapparaissait vide une seconde après la validation du code.

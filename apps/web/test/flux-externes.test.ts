@@ -15,7 +15,11 @@ describe('flux vers l’extérieur : affichage', () => {
     expect(libelleSens({ destinations: [{ sens: 'entrant', hote: 'x', ports: 'TCP 80' }] })).toBe('Entrant');
   });
   it('compare l’état appliqué à l’état voulu', () => {
-    expect(etatApplique({ ouvert: false, applique: null })).toEqual({ libelle: 'Non rapporté', ton: 'gris' });
+    // Critique Verre, constat F93 (11/12/2026) : « Non rapporté » devient « Aucun retour de l’exécutant ».
+    expect(etatApplique({ ouvert: false, applique: null })).toEqual({
+      libelle: 'Aucun retour de l’exécutant',
+      ton: 'gris',
+    });
     expect(etatApplique({ ouvert: true, applique: null })).toEqual({
       libelle: 'En attente de l’exécutant',
       ton: 'orange',

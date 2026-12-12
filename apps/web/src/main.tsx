@@ -52,6 +52,14 @@ import '@suivi/ui/verre-sobre.css';
 // Mode clair sobre du style « Verre » (02/12/2026) : couleurs et surfaces propres au mode clair, chaque règle limitée à
 // html[data-style='verre'][data-mantine-color-scheme='light']. Chargé en dernier.
 import '@suivi/ui/verre-clair.css';
+// Cohérence du système visuel du style « Verre » (critique du 11/12/2026, lot S) : compteurs, puces d'état, boutons,
+// tableaux et contrastes, en clair et en sombre ; règles limitées à html[data-style='verre'][data-mantine-color-scheme],
+// chargées avant la gouvernance, la lisibilité et la typographie (leurs règles propres à un écran gardent la main).
+import '@suivi/ui/verre-systeme.css';
+// Gouvernance et plateforme du style « Verre » (critique du 11/12/2026, lot R2) : déclaration d'applicabilité à plat,
+// périmètres, parcours ISO, plateforme, exports, bibliothèque ; règles limitées à
+// html[data-style='verre'][data-mantine-color-scheme], chargées avant la lisibilité et la typographie (qui restent en dernier).
+import '@suivi/ui/verre-gouvernance.css';
 // Lisibilité et sobriété du style « Verre » (critique du 05/12/2026) : rampe graduée des niveaux, 13 px au moins, casse de
 // phrase des Vulnérabilités, dalles « À traiter » et « Vulnérabilités » ; chaque règle est limitée à
 // html[data-style='verre'][data-mantine-color-scheme]. Chargé en dernier.
@@ -66,7 +74,10 @@ import { Notifications } from '@mantine/notifications';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { lazy, Suspense, StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { createBrowserRouter, Navigate, Outlet, RouterProvider, useLocation } from 'react-router';
+import { createBrowserRouter, Navigate, Outlet, useLocation } from 'react-router';
+// Fournisseur de `react-router/dom` : lui seul applique l'option `flushSync` des réglages de filtres (filtre-url.ts,
+// vulnerabilites/adresse.ts) ; les autres navigations restent des transitions, comme avant.
+import { RouterProvider } from 'react-router/dom';
 import { ApiError } from './api';
 import { MesContributionsRetexPage } from './incidents/MesContributionsRetex';
 import { RedirectionQualifier, RedirectionRetex } from './incidents/anciennes-adresses';

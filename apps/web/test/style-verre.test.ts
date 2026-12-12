@@ -43,6 +43,10 @@ describe('style « Verre »', () => {
       '@suivi/ui/verre-scenarios.css',
       '@suivi/ui/verre-sobre.css',
       '@suivi/ui/verre-clair.css',
+      // Critique Verre, lot S (11/12/2026) : cohérence du système visuel, avant la gouvernance.
+      '@suivi/ui/verre-systeme.css',
+      // Critique Verre, lot R2 (11/12/2026) : gouvernance et plateforme, avant la lisibilité et la typographie.
+      '@suivi/ui/verre-gouvernance.css',
       '@suivi/ui/verre-lisibilite.css',
       '@suivi/ui/verre-typo.css',
     ]);
@@ -64,7 +68,8 @@ describe('style « Verre »', () => {
     expect(login).toContain('const style = styleInstance(me.appearance?.style);');
     expect(login).toContain('document.documentElement.dataset.style = style;');
     expect(login).toMatch(/<div className="auth-verre-tete" aria-hidden="true">/);
-    expect(login).toContain('Bon retour');
+    // critique Verre, constat F34 (11/12/2026) : « Bon retour » (calque de l'anglais) devient « Bienvenue ».
+    expect(login).toContain('Bienvenue');
     expect(lire('../../../packages/ui/src/styles.css')).toMatch(/\.auth-verre-tete \{\s*display: none;/);
     const verre = lire('../../../packages/ui/src/verre.css');
     expect(verre).toMatch(/html\[data-style='verre'\] \.auth-connexion \.auth-verre-tete \{\s*display: flex;/);

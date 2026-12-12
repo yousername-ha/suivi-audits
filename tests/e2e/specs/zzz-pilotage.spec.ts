@@ -14,8 +14,9 @@ for (const width of [1440, 390]) {
       await page.goto('/');
       if (width < 576) await page.getByRole('button', { name: 'Ouvrir le menu' }).click();
       // Sept familles : la famille se déplie, la destination mène à sa première rubrique.
+      // Critique Verre, constat F81 (11/12/2026) : une famille du menu complet est un bouton qui déplie, plus un lien.
       await page
-        .getByRole('link', { name: /^Pilotage(\s|$)/ })
+        .getByRole('button', { name: /^Pilotage(\s|$)/ })
         .filter({ visible: true })
         .click();
       await page
@@ -44,15 +45,13 @@ for (const width of [1440, 390]) {
         await expect(page.getByRole('dialog')).toHaveCount(0);
         await page.getByRole('button', { name: 'Ouvrir le menu' }).click();
       }
-      await page.getByRole('link', { name: 'Organisation', exact: true }).filter({ visible: true }).click();
-      await page
-        .getByRole('link', { name: 'Contexte de l’organisation', exact: true })
-        .filter({ visible: true })
-        .click();
+      await page.getByRole('button', { name: 'Organisation', exact: true }).filter({ visible: true }).click();
+      // La destination s'appelle « Contexte » dans le menu (navigation.ts) ; le test attendait un ancien libellé.
+      await page.getByRole('link', { name: 'Contexte', exact: true }).filter({ visible: true }).click();
       await expect(page).toHaveURL(/\/pilotage\/contexte$/);
       await expect(page.getByRole('heading', { name: 'Périmètre et contexte', exact: true })).toBeVisible();
       await page
-        .getByRole('navigation', { name: 'Rubriques : Contexte de l’organisation' })
+        .getByRole('navigation', { name: 'Rubriques : Contexte' })
         .getByRole('link', { name: 'Parties intéressées' })
         .click();
       await expect(page).toHaveURL(/\/pilotage\/parties$/);
@@ -120,7 +119,9 @@ test('Pilotage G/H : contrôle, preuve versionnée, constat et action corrective
     await proofDialog.getByRole('combobox', { name: 'Versions des documents à examiner', exact: true }).press('Escape');
     await proofDialog.getByRole('button', { name: 'Enregistrer', exact: true }).click();
     await expect(proofDialog).toHaveCount(0);
-    await page.getByRole('button', { name: 'Examiner', exact: true }).click();
+    // Critique Verre, constat F58 (11/12/2026) : la décision usuelle est en tête du menu d'actions de la ligne.
+    await page.getByRole('button', { name: 'Autres actions pour Preuve qualité de recette', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'Examiner', exact: true }).click();
     await proofDialog
       .getByLabel('Observations et justification', { exact: true })
       .fill('Version documentaire examinée et acceptée');
@@ -143,7 +144,9 @@ test('Pilotage G/H : contrôle, preuve versionnée, constat et action corrective
     await dialog.getByRole('button', { name: 'Enregistrer', exact: true }).click();
     await expect(dialog).toHaveCount(0);
     const row = page.getByRole('row').filter({ hasText: 'Contrôle qualité de recette' });
-    await row.getByRole('button', { name: 'Réaliser le contrôle', exact: true }).click();
+    // Critique Verre, constat F58 (11/12/2026) : la décision usuelle est en tête du menu d'actions de la ligne.
+    await row.getByRole('button', { name: 'Autres actions pour Contrôle qualité de recette', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'Réaliser le contrôle', exact: true }).click();
     await choose(page, 'Résultat', 'Non réussi');
     await dialog
       .getByLabel('Observations et justification', { exact: true })
@@ -186,7 +189,13 @@ test('Pilotage G/H : contrôle, preuve versionnée, constat et action corrective
         .getByRole('cell')
         .first(),
     ).toContainText('Écart du contrôle : Contrôle qualité de recette');
-    await page.getByRole('button', { name: 'Ouvrir', exact: true }).click();
+    // Critique Verre, constat F58 (11/12/2026) : la ligne du registre ouvre la fiche ; plus de bouton « Ouvrir ».
+    await page
+      .getByRole('row')
+      .filter({ hasText: 'Écart du contrôle : Contrôle qualité de recette' })
+      .getByRole('cell')
+      .first()
+      .click();
     await dialog
       .getByLabel('Analyse des causes', { exact: true })
       .fill('Cause organisationnelle examinée avec le pilote');
@@ -290,11 +299,15 @@ test('Pilotage : bibliothèque de référentiels, import, attribution d’une co
     const dialog = page.getByRole('dialog');
     await dialog.getByLabel('Définition du référentiel (JSON)').fill(JSON.stringify(definition));
     await dialog.getByRole('button', { name: 'Simuler la publication', exact: true }).click();
-    await expect(dialog.getByText(/1 exigence\(s\) dans 1 domaine\(s\)/)).toBeVisible();
+    await expect(dialog.getByText(/1 exigence dans 1 domaine/)).toBeVisible();
     await dialog.getByLabel('Motif de la publication').fill('Publication de recette automatisée');
     await dialog.getByRole('button', { name: 'Publier', exact: true }).click();
     await expect(dialog).toHaveCount(0);
-    await expect(page.getByLabel(`Référentiel ${nom}`, { exact: true })).toContainText('QA-BIBLIO');
+    // Critique Verre, constat F35 (11/12/2026) : « Version 1 » à l'écran, l'identifiant passe en info-bulle ; avant :
+    // toContainText('QA-BIBLIO') sur la carte.
+    await expect(
+      page.getByLabel(`Référentiel ${nom}`, { exact: true }).locator('[title^="Identifiant : QA-BIBLIO-"]'),
+    ).toHaveText('Version 1');
     await page.goto('/pilotage/perimetres');
     await page.getByText('Liste', { exact: true }).click(); // le graphe est la vue par défaut
     await page.getByRole('button', { name: /^Référentiels rattachés au périmètre Pilotage de l/ }).click();
@@ -327,7 +340,7 @@ test('Pilotage : bibliothèque de référentiels, import, attribution d’une co
     await page.getByText('Liste', { exact: true }).click(); // le graphe est la vue par défaut
     await page.getByRole('button', { name: /^Référentiels rattachés au périmètre Pilotage de l/ }).click();
     await expect(page.getByRole('dialog').getByText(copieNom, { exact: true })).toBeVisible();
-    await expect(page.getByRole('dialog').getByText(/2 exigence\(s\)/)).toBeVisible();
+    await expect(page.getByRole('dialog').getByText(/2 exigences/)).toBeVisible();
     // La bibliothèque reste intacte : une seule exigence, édition 1.
     const lib = (await (await page.request.get('/api/library/frameworks')).json()) as {
       id: string;
@@ -397,7 +410,8 @@ test('Pilotage K : parcours qualité enregistré, repris et validation humaine c
     await dialog.getByRole('button', { name: 'Confirmer l’enregistrement', exact: true }).click();
     await expect(dialog).toHaveCount(0);
     await page.reload();
-    await expect(page.getByText(/1 étapes de travaux validées sur 11/)).toBeVisible();
+    // Critique Verre, constat F36 (11/12/2026) : pluriel accordé.
+    await expect(page.getByText(/1 étape de travaux validée sur 11/)).toBeVisible();
     await page.getByRole('button', { name: 'Historique des validations', exact: true }).click();
     await expect(page.getByText(/Parcours version 1/)).toBeVisible();
     expect(problems).toEqual([]);
@@ -526,7 +540,8 @@ test('Pilotage : fournisseur évalué une fois, rattaché à deux périmètres a
       ).toBeVisible();
     }
     await page.keyboard.press('Escape');
-    await expect(ligne).toContainText('2 rattaché(s)');
+    // critique Verre, constat F36 (11/12/2026) : pluriel accordé ; avant : « 2 rattaché(s) ».
+    await expect(ligne).toContainText('2 rattachés');
 
     // 4. La même évaluation dans chaque périmètre.
     for (const p of [a, b]) {
@@ -594,7 +609,8 @@ test('Pilotage : les standards sont disponibles d’emblée et figés dans la bi
     await expect(
       ligne.getByRole('button', { name: `Créer une copie personnalisable de ${nom}`, exact: true }),
     ).toHaveCount(0);
-    await expect(ligne).toContainText('exigences au catalogue');
+    // Critique Verre, constat F36 (11/12/2026) : pluriel accordé ; avant : toContainText('exigences au catalogue').
+    await expect(ligne).toContainText(/exigences? au catalogue/);
     expect(problems).toEqual([]);
   } finally {
     await ctx.close();

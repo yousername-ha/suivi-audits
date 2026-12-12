@@ -1,7 +1,7 @@
 import { Accordion, Anchor, Button, Card, Group, Select, Stack, Text } from '@mantine/core';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import type { JOURNEY_STEPS, GrcObject } from '@suivi/shared';
+import { pluriel, type JOURNEY_STEPS, type GrcObject } from '@suivi/shared';
 import { Link } from 'react-router';
 import { get } from '../api';
 import { ErrorAlert } from '../components/common';
@@ -74,7 +74,8 @@ export function Journey({
         <>
           <Text className="texte-titre">{data.data.object.name}</Text>
           <Text>
-            {completed} étapes de travaux validées sur {data.data.steps.length} · {data.data.note}
+            {pluriel(completed, 'étape de travaux validée', 'étapes de travaux validées')} sur {data.data.steps.length}{' '}
+            · {data.data.note}
           </Text>
           <progress
             aria-label="Avancement des travaux"

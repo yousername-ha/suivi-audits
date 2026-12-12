@@ -4,6 +4,7 @@ import { BarreFiltres } from '../components/BarreFiltres';
    déduit aucun droit et ne modifie rien (les droits se donnent depuis la fiche du registre). */
 import {
   Alert,
+  Anchor,
   Badge,
   Group,
   Pagination,
@@ -17,7 +18,7 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { REGISTRE_LABELS, ROLE_LABELS, type AccesSujetPage, type AccesSujetRegistre } from '@suivi/shared';
+import { REGISTRE_LABELS, ROLE_LABELS, type AccesSujetPage, type AccesSujetRegistre, pluriel } from '@suivi/shared';
 import { DataTable, StatusChip } from '@suivi/ui';
 import { get } from '../api';
 import { ErrorAlert } from '../components/common';
@@ -111,7 +112,7 @@ export function AccesSujets() {
       {acces.data && (
         <>
           <Text size="sm">
-            {acces.data.total} registre(s) pour {acces.data.sujet.libelle}.
+            {pluriel(acces.data.total, 'registre')} pour {acces.data.sujet.libelle}.
           </Text>
           <DataTable label="Accès aux registres, défilement horizontal possible">
             <Table>
@@ -136,7 +137,9 @@ export function AccesSujets() {
                     )}
                   >
                     <Table.Td>
-                      <Link to={`/registres/${a.registre.id}`}>{a.registre.name}</Link>{' '}
+                      <Anchor component={Link} to={`/registres/${a.registre.id}`}>
+                        {a.registre.name}
+                      </Anchor>{' '}
                       {a.registre.restreint && <Badge size="xs">Restreint</Badge>}
                     </Table.Td>
                     <Table.Td>{REGISTRE_LABELS[a.registre.kind]}</Table.Td>

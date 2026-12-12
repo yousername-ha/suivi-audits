@@ -3,6 +3,7 @@
    épais et un flux animé, les autres restent visibles. Les animations sont décoratives et continues, sans bouton de
    pause (ADR 0099) : réglage « Animées / Automatiques / Arrêtées » (comme dans le parcours guidé), respect du mouvement
    réduit du système et arrêt quand l'onglet est masqué. */
+import { pluriel, accord } from '@suivi/shared';
 import { Alert, Button, Group, Select, Stack, Text } from '@mantine/core';
 import { useReducedMotion } from '@mantine/hooks';
 import { useMemo, useState } from 'react';
@@ -109,7 +110,7 @@ export function Chemins({
           <svg
             viewBox={`0 0 ${largeur} ${hauteur + 22}`}
             role="img"
-            aria-label={`Graphe de ${dessines.length} chemin(s) stratégique(s) ; le détail du chemin choisi est écrit sous le graphe.`}
+            aria-label={`Graphe de ${pluriel(dessines.length, 'chemin stratégique', 'chemins stratégiques')} ; le détail du chemin choisi est écrit sous le graphe.`}
           >
             <defs>
               <marker
@@ -219,7 +220,10 @@ export function Chemins({
               {actuel.parties.map((p) => (
                 <li key={p}>Partie prenante : {nom(p)}</li>
               ))}
-              <li>Événement(s) redouté(s) : {actuel.evenements.map(nom).join(', ')}</li>
+              <li>
+                {accord(actuel.evenements.length, 'Événement redouté', 'Événements redoutés')} :{' '}
+                {actuel.evenements.map(nom).join(', ')}
+              </li>
             </ol>
           )}
           {alt && (alt.memeEvenement.length > 0 || alt.memeSource.length > 0) && (

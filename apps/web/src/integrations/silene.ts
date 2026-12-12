@@ -38,6 +38,7 @@ import {
   texteExterneValide,
   TYPES_CPE_SILENE,
   TYPES_NOM_SILENE,
+  pluriel,
 } from '@suivi/shared';
 
 export class ErreurImportSilene extends Error {}
@@ -480,7 +481,6 @@ export function decouperEnLotsSilene(extrait: ExtraitSilene): LotImportSilene[] 
 }
 
 /* ------------------------------------------------------------------ Libellés */
-const pluriel = (n: number, un: string, plusieurs: string) => `${n.toLocaleString('fr-FR')} ${n > 1 ? plusieurs : un}`;
 
 export function libelleEcartsSilene(e: EcartsImportSilene): string {
   const l = ECARTS_SILENE.filter((k) => e[k] > 0).map(

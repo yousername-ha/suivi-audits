@@ -55,8 +55,10 @@
     "./verre-scenarios.css": "./src/verre-scenarios.css",
     "./verre-sobre.css": "./src/verre-sobre.css",
     "./verre-clair.css": "./src/verre-clair.css",
+    "./verre-systeme.css": "./src/verre-systeme.css",
     "./verre-lisibilite.css": "./src/verre-lisibilite.css",
-    "./verre-typo.css": "./src/verre-typo.css"
+    "./verre-typo.css": "./src/verre-typo.css",
+    "./verre-gouvernance.css": "./src/verre-gouvernance.css"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json --noEmit",

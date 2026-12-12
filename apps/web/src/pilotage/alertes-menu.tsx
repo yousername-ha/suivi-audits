@@ -9,7 +9,7 @@
    style « Verre », chaque destination ne compte que ses propres retards : actions au « Plan d'actions » (le même nombre
    que sa tuile « En retard »), constats à « Amélioration continue ». */
 import { Badge, Group } from '@mantine/core';
-import type { FenetreAlertesDto } from '@suivi/shared';
+import { type FenetreAlertesDto, pluriel } from '@suivi/shared';
 import { useQuery } from '@tanstack/react-query';
 import { get } from '../api';
 import type { SyntheseApi } from '../components/Synthese';
@@ -24,8 +24,6 @@ export interface Alerte {
   detail: string;
 }
 export type AlertesMenu = Record<string, Alerte | undefined>;
-
-const pluriel = (n: number, un: string, plusieurs: string) => `${n} ${n > 1 ? plusieurs : un}`;
 
 /** Calcul pur (testé) : alertes par identifiant de destination du menu (voir navigation.ts). */
 export function alertesDepuisSynthese(

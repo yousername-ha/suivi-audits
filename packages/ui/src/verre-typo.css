@@ -734,6 +734,17 @@ html[data-style='verre'][data-mantine-color-scheme] .nav-neon :is(.mantine-NavLi
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* Critique Verre, constat F99 (11/12/2026) : une destination dépliée au long nom (« Bibliothèque de référentiels ») va à
+   la ligne au lieu d'être coupée ; les familles et le rail gardent une seule ligne. */
+html[data-style='verre'][data-mantine-color-scheme]
+  .nav-neon
+  .nav-destination
+  :is(.mantine-NavLink-label, .nav-libelle):not(#_) {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 html[data-style='verre'][data-mantine-color-scheme]
   .nav-neon
   .mantine-NavLink-root:is([data-active], [data-expanded], [aria-current='page'])
@@ -872,6 +883,25 @@ html[data-style='verre'][data-mantine-color-scheme]
 /* Identifiants CVE d'un seul tenant (liste des failles) : la ligne se coupe après la virgule, pas au tiret. */
 html[data-style='verre'][data-mantine-color-scheme] .cve-id {
   white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- Critique Verre, lot V (11/12/2026) : Vulnérabilités
+   F28 (couleurs des puces en sombre) est dans verre.css, avec les pastilles. */
+/* F30 : jauge « Niveau d'alerte » sans orbites ; le libellé du niveau (« Maximale ») s'écrit sous l'arc au lieu de le
+   chevaucher. */
+html[data-style='verre'][data-mantine-color-scheme] .vu-reacteur .vu-reacteur__orbites {
+  display: none;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main:is([data-module='vulnerabilites'], [data-module='veille-reglementaire'])
+  .vu-niveau
+  .pc-niveau__libelle:not(#_) {
+  position: static;
+  margin-block-start: var(--mantine-spacing-2xs);
+}
+/* F83 : plus de carré devant « Situation · veille et détection » (il ressemblait à une case à cocher). */
+html[data-style='verre'][data-mantine-color-scheme] .poste__tete .pc-etiquette:first-child::before {
+  content: none;
 }
 
 /* ---------------------------------------------------------------- F9 : murs du parc des machines (Machines)

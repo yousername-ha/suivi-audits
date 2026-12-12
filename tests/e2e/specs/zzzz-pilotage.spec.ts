@@ -40,7 +40,8 @@ test('Pilotage : DdA historique, objectifs par processus, plans et graphiques de
 
     // Audits internes et exercices : programme et plan de l'outil de suivi, modifiables ici (clé `plans`).
     await page.goto('/pilotage/audits');
-    await expect(page.getByText("Programme d'audit interne", { exact: true })).toBeVisible();
+    // critique Verre, constat F101 (11/12/2026) : apostrophe typographique ; avant « Programme d'audit interne ».
+    await expect(page.getByText('Programme d’audit interne', { exact: true })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Planifier dans l’outil historique' })).toHaveCount(0);
     await page.goto('/pilotage/exercices');
     await expect(page.getByText('Plan d’exercices PRA et crise', { exact: true })).toBeVisible();

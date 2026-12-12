@@ -632,7 +632,8 @@ html[data-style='verre'][data-mantine-color-scheme]
   :is(
     :is(a.mantine-Anchor-root, p a:not([class])):not(td a, .pc-tuile, .pc-tuile *),
     .pc-bandeau__lien.pc-bandeau__lien,
-    .vr-pied .va-lien
+    .vr-pied .va-lien,
+    .rv__ouvrir
   ):not(#_) {
   border: 1px solid var(--verre-gelule-bord);
   border-radius: 999px;
@@ -645,7 +646,8 @@ html[data-style='verre'][data-mantine-color-scheme]
   :is(
     :is(a.mantine-Anchor-root, p a:not([class])):not(td a, .pc-tuile, .pc-tuile *),
     .pc-bandeau__lien.pc-bandeau__lien,
-    .vr-pied .va-lien
+    .vr-pied .va-lien,
+    .rv__ouvrir
   ):is(:hover, :focus-visible):not(#_) {
   background: var(--mantine-color-default-hover);
   text-decoration: none;

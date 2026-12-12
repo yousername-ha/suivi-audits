@@ -418,11 +418,8 @@ test('CAMP-C3-05 corrigé : enregistrer une fiche d’applicabilité sans rien c
   try {
     await exigerNonExaminee(rq, 'A-5.2');
     await page.goto(`/pilotage/applicabilite?perimetre=${PERIMETRE_COMMUN}`);
-    await page
-      .getByRole('row')
-      .filter({ hasText: 'A-5.2 — Fonctions' })
-      .getByRole('button', { name: 'Ouvrir', exact: true })
-      .click();
+    // Critique Verre, constat F58 (11/12/2026) : la ligne du registre ouvre la fiche ; plus de bouton « Ouvrir ».
+    await page.getByRole('row').filter({ hasText: 'A-5.2 — Fonctions' }).getByRole('cell').first().click();
     const fiche = page.getByRole('dialog', { name: 'Fiche — Déclaration d’applicabilité' });
     await expect(fiche.getByRole('checkbox', { name: 'Applicable' })).toBeVisible();
     const enregistrer = page.getByRole('button', { name: 'Enregistrer', exact: true });

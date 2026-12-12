@@ -212,7 +212,11 @@ export function ValidationOccurrence({
           />
           <Textarea
             label="Compte rendu"
-            description={resultat === 'ok' ? 'Facultatif.' : '10 caractères au moins pour un KO ou un NA.'}
+            description={
+              resultat === 'ok'
+                ? 'Facultatif.'
+                : '10 caractères au moins pour un résultat « Non réalisée » ou « Non applicable ».'
+            }
             autosize
             minRows={2}
             value={commentaire}

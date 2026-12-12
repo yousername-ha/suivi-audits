@@ -1,8 +1,8 @@
 /* Sélecteurs partagés (ADR 0038) : une seule source pour les personnes responsables et pour les périmètres, au lieu de
    copies locales de la même requête. Mêmes clés de requête que les écrans existants : le cache est commun et le temps réel
    continue de les rafraîchir. */
-import { Select } from '@mantine/core';
-import type { ResponsableRef, ResponsablesProposables } from '@suivi/shared';
+import { Select, type ComboboxItem, type ComboboxLikeRenderOptionInput } from '@mantine/core';
+import { aplatir, arbre, type ResponsableRef, type ResponsablesProposables } from '@suivi/shared';
 import { useQuery } from '@tanstack/react-query';
 import { get } from '../api';
 
@@ -28,6 +28,7 @@ export function SelecteurResponsable({
   disabled,
   label = 'Responsable',
   sansRecherche,
+  placeholder,
 }: {
   smsi: string;
   value: string | null;
@@ -36,11 +37,14 @@ export function SelecteurResponsable({
   label?: string;
   /** Désactive la recherche dans la liste (listes courtes ou filtres). */
   sansRecherche?: boolean;
+  /** Texte d'invite d'une liste vide (filtre : « Tous les responsables »). */
+  placeholder?: string;
 }) {
   const q = useResponsables(smsi);
   return (
     <Select
       label={label}
+      placeholder={placeholder}
       searchable={!sansRecherche}
       clearable
       data={(q.data ?? []).map((o) => ({ value: o.id, label: libelleResponsable(o) }))}
@@ -62,6 +66,22 @@ export const usePerimetres = (enabled = true) =>
     queryFn: () => get<Perimetre[]>('/api/grc/smsis'),
     enabled,
   });
+
+/** Liste des périmètres dans l'ordre de la pyramide (critique Verre, constat F64, 11/12/2026) : chaque périmètre suit
+    son parent, avec un retrait par niveau (classes statiques, CSP stricte). Un périmètre dont le parent n'est pas lisible
+    remonte au premier niveau. L'option garde le seul nom du périmètre comme libellé. */
+export function listePyramide(perimetres: readonly { id: string; name: string; parentId?: string | null }[]) {
+  const lignes = aplatir(arbre(perimetres.map((p) => ({ id: p.id, name: p.name, parentId: p.parentId ?? null }))));
+  const niveaux = new Map(lignes.map((l) => [l.item.id, l.profondeur]));
+  return {
+    data: lignes.map(({ item }) => ({ value: item.id, label: item.name })),
+    renderOption: ({ option }: ComboboxLikeRenderOptionInput<ComboboxItem>) => (
+      <span className={`option-pyramide option-pyramide--n${Math.min(niveaux.get(option.value) ?? 0, 8)}`}>
+        {option.label}
+      </span>
+    ),
+  };
+}
 
 /** Personnes, groupes et fonctions pouvant être désignés responsables dans un périmètre. */
 export const useProposables = (smsi: string | undefined, enabled = true) =>

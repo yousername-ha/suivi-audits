@@ -172,7 +172,8 @@ describe('registre du Pilotage (Amélioration continue, Plan de contrôle, Exerc
     const h = rendre(registre(), { permissions: DROITS_CONSTATS, cache: [{ cle: CLE_CONSTATS, etat: pageVide }] });
     expect(h).toContain('>0 constat<');
     expect(h).toContain('Aucune fiche pour le moment');
-    expect(h).toContain('Fiches du registre');
+    // Critique Verre, constat F62 (11/12/2026) : sans fiche, plus d'en-tête de tableau vide sous le message.
+    expect(h).not.toContain('Fiches du registre');
     expect(h).not.toContain('role="status"');
     expect(alertes(h)).toBe(0);
   });
@@ -292,7 +293,8 @@ describe('Bibliothèque de référentiels', () => {
       { cle: CLE_CATALOGUE, etat: [] },
       { cle: ['grc', SMSI, 'couverture', null], etat: { frameworks: [] } },
     ]);
-    expect(h).toContain('0 référentiel(s) dans la bibliothèque');
+    // critique Verre, constat F36 (11/12/2026) : pluriel accordé ; avant : « 0 référentiel(s) ».
+    expect(h).toContain('0 référentiel dans la bibliothèque');
     expect(h).toContain('Aucun référentiel dans la bibliothèque.');
   });
 });

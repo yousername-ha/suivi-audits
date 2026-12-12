@@ -28,6 +28,7 @@ import {
   descendants,
   type SyntheseCartes,
   type TypePerimetre,
+  pluriel,
 } from '@suivi/shared';
 import { DataTable, StatusChip } from '@suivi/ui';
 import { AideDePage } from '../components/Explication';
@@ -38,6 +39,7 @@ import { ficheCliquable } from '../fiche-cliquable';
 import { useCan } from '../session';
 import { ReferentielsDuPerimetre } from './Bibliotheque';
 import { Members } from './Members';
+import { BoutonRaison } from '../components/PiedFenetre';
 
 interface Perimetre {
   id: string;
@@ -230,7 +232,9 @@ export function Perimetres({ affiche, onChoisir }: { affiche: string; onChoisir:
       <ErrorAlert error={liste.error} />
       <Group justify="space-between">
         <Text>
-          {liste.data ? `${liste.data.length} périmètre(s) accessible(s)` : 'Chargement des périmètres…'}
+          {liste.data
+            ? pluriel(liste.data.length, 'périmètre accessible', 'périmètres accessibles')
+            : 'Chargement des périmètres…'}
           {!admin && ' · Création et modification réservées au rôle de Pilotage.'}
         </Text>
         <Group>
@@ -465,9 +469,13 @@ export function Perimetres({ affiche, onChoisir }: { affiche: string; onChoisir:
               <Button variant="default" onClick={() => setFormulaire(null)}>
                 Annuler
               </Button>
-              <Button loading={envoi} disabled={!formulaire.valeurs.name.trim()} onClick={demanderEnregistrer}>
+              <BoutonRaison
+                loading={envoi}
+                raison={!formulaire.valeurs.name.trim() && 'Saisissez le nom du périmètre pour l’enregistrer.'}
+                onClick={demanderEnregistrer}
+              >
                 {formulaire.edition ? 'Enregistrer' : 'Créer'}
-              </Button>
+              </BoutonRaison>
             </Group>
           </Stack>
         )}

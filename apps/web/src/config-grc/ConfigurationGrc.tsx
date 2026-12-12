@@ -4,7 +4,6 @@ import { BarreFiltres } from '../components/BarreFiltres';
 import {
   Alert,
   Anchor,
-  Badge,
   Button,
   Card,
   Group,
@@ -17,6 +16,7 @@ import {
   Text,
   TextInput,
 } from '@mantine/core';
+import { StatusChip } from '@suivi/ui';
 import { notifications } from '@mantine/notifications';
 import {
   CFG_FAMILIES,
@@ -34,6 +34,7 @@ import {
   type CfgKind,
   type CfgRef,
   type CfgScope,
+  pluriel,
 } from '@suivi/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -77,10 +78,11 @@ export function ConfigurationGrc({
   const peutCreer = can('parametres', 'modifier') || can('pilotage', 'administrer');
   return (
     <Stack className="grille-formulaire">
-      <Text>
-        Définissez une fois les échelles, matrices, critères et catégories ; toutes les méthodes d’analyse les
-        réutilisent. Une version publiée ne change jamais ; les méthodes et analyses restent épinglées à la version
-        qu’elles utilisent.
+      {/* Critique Verre, constat F87 (11/12/2026) : la description de la page dit déjà ce que contient le catalogue ;
+          seule la règle des versions reste. */}
+      <Text size="sm">
+        Une version publiée ne change jamais ; les méthodes et analyses restent épinglées à la version qu’elles
+        utilisent.
       </Text>
       <Tabs value={kind} onChange={(v) => v && (setOuvert(null), onKind(v as CfgKind | 'modeles'))} keepMounted={false}>
         <Tabs.List>
@@ -160,7 +162,7 @@ function Liste({
     <Stack>
       <Group align="end" justify="space-between">
         <BarreFiltres label="Méthodes et modèles">
-          <TextInput label="Recherche" value={texte} onChange={(e) => setTexte(e.currentTarget.value)} />
+          <TextInput label="Rechercher" value={texte} onChange={(e) => setTexte(e.currentTarget.value)} />
           <Select
             label="État"
             placeholder="Tous"
@@ -215,12 +217,12 @@ function Liste({
                   {categorie(q.data[0]!) !== '' && <Table.Td>{categorie(e)}</Table.Td>}
                   <Table.Td>{e.scope === 'instance' ? 'Organisation' : 'Périmètre'}</Table.Td>
                   <Table.Td>
-                    <Badge
-                      variant="light"
-                      color={e.state === 'active' ? 'teal' : e.state === 'archived' ? 'orange' : 'gray'}
+                    {/* Critique Verre, constat F40 (11/12/2026) : l'état est une puce d'état, comme partout. */}
+                    <StatusChip
+                      etat={e.state === 'active' ? 'succes' : e.state === 'archived' ? 'attention' : 'neutre'}
                     >
                       {CFG_STATE_LABELS[e.state]}
-                    </Badge>
+                    </StatusChip>
                   </Table.Td>
                   <Table.Td>{e.currentVersion ?? '—'}</Table.Td>
                   <Table.Td>{e.usages}</Table.Td>
@@ -487,7 +489,7 @@ function Modeles({ onOpen }: { onOpen: (kind: CfgKind, id: string) => void }) {
       const items = await api<{ id: string; kind: CfgKind }[]>('POST', `/api/config-grc/templates/${m.id}/adopt`);
       notifications.show({
         color: 'teal',
-        message: `Modèle adopté : ${items.length} éléments créés en version 1, à relire.`,
+        message: `Modèle adopté : ${pluriel(items.length, 'élément créé', 'éléments créés')} en version 1, à relire.`,
       });
       await qc.invalidateQueries({ queryKey: ['config-grc'] });
       if (items[0]) onOpen(items[0].kind, items[0].id);

@@ -51,13 +51,14 @@ test('Actions : Timeline avec barre datée, puis droit de contributeur attribué
     await page.getByRole('combobox', { name: 'Périmètre affiché', exact: true }).click();
     await page.getByRole('option', { name: perimetre, exact: true }).click();
 
+    // critique Verre, constat F34 (11/12/2026) : « Timeline » devient « Frise » (bouton de vue et région).
     // Timeline : la barre de l'action est présente, atteignable au clavier et ouvre la fiche.
     // Vue choisie par son pictogramme (barre de recherche et de filtres des listes, refonte Verre, 27/11/2026).
     await page
       .getByRole('group', { name: 'Vues', exact: true })
-      .getByRole('button', { name: 'Timeline', exact: true })
+      .getByRole('button', { name: 'Frise', exact: true })
       .click();
-    const frise = page.getByRole('region', { name: /Timeline des actions/ });
+    const frise = page.getByRole('region', { name: /Frise des actions/ });
     await expect(frise).toBeVisible();
     const barre = frise.getByRole('button', { name: titre });
     await expect(barre).toBeVisible();

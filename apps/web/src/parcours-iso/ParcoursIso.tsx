@@ -15,7 +15,7 @@ import {
   type EtapeParcours,
   type RaccourciParcours,
 } from '@suivi/shared';
-import { useCan, usePreferences } from '../session';
+import { useCan, usePreferences, useStyleVerre } from '../session';
 import { Arbre } from './Arbre';
 import { CarteCompacte } from './CarteCompacte';
 import { FicheEtape } from './FicheEtape';
@@ -32,7 +32,10 @@ export function ParcoursIso({ smsi }: { smsi: string }) {
   const can = useCan();
   const { prefs, save } = usePreferences();
   const pc = prefs.parcoursIso ?? {};
-  const vue = pc.vue ?? 'arbre';
+  // Critique Verre, constat F66 (11/12/2026) : sous le style « Verre », la liste est la vue par défaut (l'arbre reste à un
+  // clic, et le choix de chacun est mémorisé) ; ailleurs, l'arbre.
+  const verre = useStyleVerre();
+  const vue = pc.vue ?? (verre ? 'liste' : 'arbre');
   const hds = pc.hds ?? true;
   const mouvement: Mouvement = pc.mouvement ?? 'automatique';
   const maj = (patch: Partial<typeof pc>) => void save({ parcoursIso: { ...pc, ...patch } }).catch(() => {});

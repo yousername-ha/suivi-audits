@@ -25,6 +25,8 @@ import {
   type MiseEnOeuvre,
   type ResultatTest,
   type SyntheseEtats,
+  pluriel,
+  accord,
 } from '@suivi/shared';
 import { DataTable, StatusChip, type Etat } from '@suivi/ui';
 import { api, get } from '../api';
@@ -315,7 +317,7 @@ export function EtatsCouverture({ f }: { f: CouvertureReferentiel }) {
   return (
     <Stack gap="xs">
       <Text size="xs" c="dimmed">
-        Version active v{f.version} · {f.etats.applicables} applicable(s) ou à déterminer
+        Version active v{f.version} · {pluriel(f.etats.applicables, 'applicable')} ou à déterminer
       </Text>
       <BarreEtats etats={f.etats} />
       <Group gap="xs">
@@ -331,14 +333,16 @@ export function EtatsCouverture({ f }: { f: CouvertureReferentiel }) {
       </Group>
       {f.etats.obligatoiresNonConformes > 0 && (
         <Alert color="red" role="alert">
-          {f.etats.obligatoiresNonConformes} clause(s) obligatoire(s) (4 à 10) pas encore conforme(s). Une clause est
-          conforme quand sa mise en œuvre est complète et son test d’efficacité conforme ; elle ne peut pas être exclue.
+          {pluriel(f.etats.obligatoiresNonConformes, 'clause obligatoire', 'clauses obligatoires')} (4 à 10) pas encore{' '}
+          {accord(f.etats.obligatoiresNonConformes, 'conforme')}. Une clause est conforme quand sa mise en œuvre est
+          complète et son test d’efficacité conforme ; elle ne peut pas être exclue.
         </Alert>
       )}
       {f.etats.aDeterminer > 0 && (
         <Alert color="orange" role="alert">
-          {f.etats.aDeterminer} exigence(s) à déterminer : leur applicabilité n’a pas encore été tranchée. À revoir :
-          chaque exigence doit être déclarée applicable ou exclue (avec justification).
+          {pluriel(f.etats.aDeterminer, 'exigence')} à déterminer : {accord(f.etats.aDeterminer, 'son', 'leur')}{' '}
+          applicabilité n’a pas encore été tranchée. À revoir : chaque exigence doit être déclarée applicable ou exclue
+          (avec justification).
         </Alert>
       )}
     </Stack>

@@ -11,7 +11,7 @@
    Les teintes disent l'état ; le retard a son propre repère (contour rouge et texte), distinct de l'état et du résultat. */
 import { ActionIcon, Alert, Button, Group, Select, Text } from '@mantine/core';
 import { useElementSize, useMergedRef } from '@mantine/hooks';
-import { avancementTaches, type BusinessPolicy, type GrcObject } from '@suivi/shared';
+import { avancementTaches, type BusinessPolicy, type GrcObject, pourcentage, pluriel, accord } from '@suivi/shared';
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useFiltreUrl } from '../components/filtre-url';
 import { ficheCliquable } from '../fiche-cliquable';
@@ -89,14 +89,13 @@ const SANS_DATE = 'sans-date';
 /** Légende lue par les lecteurs d'écran : sens des repères, que les pastilles dessinées ne disent pas. */
 const LEGENDE_LUE =
   'Tube : du début à l’échéance, de la couleur de l’état. Sans date de début, il part de la création de la fiche. ' +
-  'Occurrence : carré orange à horloge en attente de résultat, puis carré vert coché (OK), losange rouge barré (KO) ' +
-  'ou carré gris (NA), triangle rouge si elle est en retard. ' +
+  'Occurrence : carré orange à horloge en attente de résultat, puis carré vert coché (réalisée), losange rouge barré ' +
+  '(non réalisée) ou carré gris (non applicable), triangle rouge si elle est en retard. ' +
   '! En retard : tube ou losange cerclé de rouge, en plus de l’état.';
 const LEGENDE_LOSANGE = ' Losange : action qui n’a qu’une échéance, dont la fiche a été créée après cette échéance.';
 const jourDe = (iso: unknown) =>
   typeof iso === 'string' && iso ? Math.floor(new Date(iso).getTime() / JOUR) * JOUR : Number.NaN;
 const fr = (jour: number) => new Date(jour).toLocaleDateString('fr-FR', { timeZone: 'UTC' });
-const pluriel = (n: number, un: string, plusieurs: string) => `${n} ${n > 1 ? plusieurs : un}`;
 
 /** Jours de fond de la période, écrits en toutes lettres (le dessin n'est qu'un repère). */
 function JoursDeFond({ jours }: { jours: { jour: number; label: string; famille: string }[] }) {
@@ -348,7 +347,9 @@ function RepereAction({
       haut = cy - BARRE / 2;
     const dy = r - Math.sqrt(r * r - (r - liseret) * (r - liseret));
     // Avancement « n/N · p % » au bout du tube quand il y a la place (sinon dans l'infobulle seulement).
-    const texteAvancement = avancement ? `${avancement.faites}/${avancement.total} · ${avancement.pourcentage} %` : '';
+    const texteAvancement = avancement
+      ? `${avancement.faites}/${avancement.total} · ${pourcentage(avancement.pourcentage)}`
+      : '';
     const largeurAvancement = texteAvancement ? largeurTexte(texteAvancement, TAILLE_LIBELLE, 700) + 10 : 0;
     // Titre dans le tube quand il y tient (au moins seize caractères lisibles), sinon à droite du tube. Le titre passe
     // avant l'avancement : celui-ci ne s'écrit au bout du tube que s'il reste la place, sinon il est dans l'infobulle.
@@ -709,7 +710,7 @@ function FriseActions({
         </span>
         <span className="frise-espace" />
         <Segmente
-          label="Échelle de la Timeline"
+          label="Échelle de la frise"
           options={(Object.keys(UNITES_FRISE) as UniteFrise[]).map((k) => ({
             value: k,
             label: UNITES_FRISE[k].libelle,
@@ -800,7 +801,7 @@ function FriseActions({
               La période est limitée à deux ans pour rester lisible : les échéances plus lointaines ne sont pas
               dessinées
               {frise.horsPeriode.length
-                ? ` (${frise.horsPeriode.length} action(s) hors période, listées ci-dessous)`
+                ? ` (${pluriel(frise.horsPeriode.length, 'action')} hors période, ${accord(frise.horsPeriode.length, 'listée')} ci-dessous)`
                 : ''}
               .
             </Alert>
@@ -826,7 +827,7 @@ function FriseActions({
         className="grc-timeline frise-grille"
         role="region"
         tabIndex={0}
-        aria-label="Timeline des actions, défilement possible dans les deux sens"
+        aria-label="Frise des actions, défilement possible dans les deux sens"
       >
         <div ref={gauche.ref} className="grc-timeline__etiquettes" role="group" aria-label="Intitulés des actions">
           <div className="grc-timeline__entete frise-cols">

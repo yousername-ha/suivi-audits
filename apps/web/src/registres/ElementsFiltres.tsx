@@ -2,15 +2,16 @@
    la liste réunit leurs éléments sans doublon (chaque élément n'appartient qu'à un registre). Boîte d'outils commune
    (7.3.0) : le choix du périmètre, premier geste de la page, reste visible à côté de la boîte (décision du RSSI du
    18/11/2026) ; recherche dans la boîte, registres dans les filtres avancés, pastilles des registres choisis dessous. */
-import { MultiSelect, Select, Stack, Table, Text } from '@mantine/core';
+import { Anchor, MultiSelect, Select, Stack, Table, Text } from '@mantine/core';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { REGISTRE_LABELS, type GrcObject, type RegistreDto } from '@suivi/shared';
+import { REGISTRE_LABELS, type GrcObject, type RegistreDto, pluriel } from '@suivi/shared';
 import { DataTable } from '@suivi/ui';
 import { get } from '../api';
 import { BoiteOutils, type CritereActif } from '../components/BarreOutils';
 import { ErrorAlert, fmtDate } from '../components/common';
+import { listePyramide } from '../components/selecteurs';
 
 const ELEMENT_LABELS: Record<string, string> = {
   action: 'Action',
@@ -21,7 +22,7 @@ const ELEMENT_LABELS: Record<string, string> = {
 export function ElementsFiltres() {
   const perimetres = useQuery({
     queryKey: ['grc', 'smsis'],
-    queryFn: () => get<{ id: string; name: string }[]>('/api/grc/smsis'),
+    queryFn: () => get<{ id: string; name: string; parentId: string | null }[]>('/api/grc/smsis'),
   });
   const [perimetre, setPerimetre] = useState<string | null>(null);
   const [choisis, setChoisis] = useState<string[]>([]);
@@ -52,7 +53,7 @@ export function ElementsFiltres() {
           label="Périmètre"
           placeholder="Choisir un périmètre"
           searchable
-          data={(perimetres.data ?? []).map((p) => ({ value: p.id, label: p.name }))}
+          {...listePyramide(perimetres.data ?? [])}
           value={perimetre}
           onChange={(v) => {
             setPerimetre(v);
@@ -93,7 +94,8 @@ export function ElementsFiltres() {
       {!perimetre && <Text size="sm">Choisissez un périmètre pour afficher ses éléments.</Text>}
       {perimetre && liste.data && (
         <Text size="sm">
-          {liste.data.total} élément(s) dans {liste.data.registres.length} registre(s) concerné(s).
+          {pluriel(liste.data.total, 'élément')} dans{' '}
+          {pluriel(liste.data.registres.length, 'registre concerné', 'registres concernés')}.
         </Text>
       )}
       <DataTable label="Éléments des registres du périmètre, défilement horizontal possible">
@@ -112,9 +114,9 @@ export function ElementsFiltres() {
                 <Table.Td>{o.name}</Table.Td>
                 <Table.Td>{ELEMENT_LABELS[o.kind] ?? o.kind}</Table.Td>
                 <Table.Td>
-                  <Text component={Link} to={`/registres/${o.registreId}`}>
+                  <Anchor component={Link} to={`/registres/${o.registreId}`}>
                     {nomRegistre(o.registreId)}
-                  </Text>
+                  </Anchor>
                 </Table.Td>
                 <Table.Td>{fmtDate(o.updatedAt)}</Table.Td>
               </Table.Tr>

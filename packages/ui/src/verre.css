@@ -304,6 +304,15 @@ html[data-style='verre']
   background: var(--verre-survol);
   color: var(--verre-texte);
 }
+/* Deux tailles de fenêtre (critique Verre, constat F85, 11/12/2026) : « compacte » (xs, sm, md : dialogues courts) et
+   « large » (lg, xl : fiches et formulaires), au lieu de trois largeurs voisines. La fenêtre large prend la largeur xl
+   (neon-ergonomie.css) ; une fiche trop haute s'élargit toujours sur un écran de bureau (FichesSansDefilement), une
+   fenêtre à tableau suit son contenu, et les présentations graphiques gardent leur largeur propre. */
+html[data-style='verre'] .mantine-Modal-root {
+  --modal-size-xs: var(--modal-size-md);
+  --modal-size-sm: var(--modal-size-md);
+  --modal-size-lg: var(--modal-size-xl);
+}
 /* Champs creux et boutons en gélule aussi dans les fenêtres (qui ont leur propre habillage, plus spécifique). */
 html[data-style='verre']
   :is(.mantine-Modal-content, .mantine-Drawer-content:not(.nav-tiroir))
@@ -314,10 +323,12 @@ html[data-style='verre']
   box-shadow: var(--verre-creux-ombre);
   color: var(--mantine-color-text);
 }
+/* Un seul rayon de champ dans une fenêtre (critique Verre, constat F45, 11/12/2026) : les listes à choix multiple
+   (PillsInput) et les mots de passe (PasswordInput, cadre en <div>) prennent la gélule des autres champs. */
 html[data-style='verre']
   :is(.mantine-Modal-content, .mantine-Drawer-content:not(.nav-tiroir))
   :is(.mantine-Modal-body, .mantine-Drawer-body)
-  :is(input.mantine-Input-input, button.mantine-Input-input) {
+  :is(input.mantine-Input-input, button.mantine-Input-input, .mantine-PillsInput-input, .mantine-PasswordInput-input) {
   border-radius: 999px;
 }
 html[data-style='verre']
@@ -496,11 +507,32 @@ html[data-style='verre'] .mantine-Input-input {
   box-shadow: var(--verre-creux-ombre);
   font-weight: 500;
 }
-html[data-style='verre'] :is(input.mantine-Input-input, button.mantine-Input-input, .mantine-PillsInput-input) {
+/* Mots de passe (cadre en <div>) : même gélule que les autres champs, dans Mon compte comme ailleurs (F45). */
+html[data-style='verre']
+  :is(input.mantine-Input-input, button.mantine-Input-input, .mantine-PillsInput-input, .mantine-PasswordInput-input) {
   border-radius: 999px;
 }
 html[data-style='verre'] textarea.mantine-Input-input {
   border-radius: 1rem;
+}
+/* Grille régulière des formulaires de création et d'édition (critique Verre, constat F50, 11/12/2026 ; classe
+   .grille-reguliere de ObjectEditor et RecordEditor) : chaque champ remplit sa cellule au lieu de garder la largeur de
+   son format, et, fenêtre élargie (douze colonnes), les cellules ont toutes la même largeur : quatre champs par ligne,
+   deux pour une zone de texte ou une liste à choix multiple ; le premier champ (l'intitulé) garde toute la ligne. */
+html[data-style='verre'] .grille-reguliere > .mantine-InputWrapper-root {
+  --champ-largeur: 100%;
+}
+html[data-style='verre']
+  .fenetre-large[data-fiche-etendue]
+  .grille-reguliere
+  > .mantine-InputWrapper-root:not(:first-child, .mantine-Textarea-root, .mantine-MultiSelect-root) {
+  grid-column: span 3;
+}
+html[data-style='verre']
+  .fenetre-large[data-fiche-etendue]
+  .grille-reguliere
+  > .mantine-InputWrapper-root:is(.mantine-Textarea-root, .mantine-MultiSelect-root):not(:first-child) {
+  grid-column: span 6;
 }
 html[data-style='verre'] .mantine-Input-input:focus,
 html[data-style='verre'] .mantine-Input-input:focus-within {
@@ -598,6 +630,11 @@ html[data-style='verre']
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
+/* Onglets groupés sur plusieurs rangées (module Vulnérabilités) : un panneau aux coins arrondis, pas une pilule qui
+   deviendrait une ellipse. */
+html[data-style='verre'] .app-main .onglets-rubriques.onglets-rubriques--groupes {
+  border-radius: var(--mantine-radius-lg);
+}
 html[data-style='verre']
   :is(
     .app-main .onglets-rubriques a,
@@ -658,6 +695,21 @@ html[data-style='verre'] .mantine-Badge-root {
 }
 html[data-style='verre'] .mantine-Badge-root[data-variant='light'] {
   background: color-mix(in srgb, var(--badge-color, currentColor) 16%, transparent);
+}
+/* Critique Verre, constat F28 (11/12/2026) : en sombre, les puces d'état du module Vulnérabilités (pages et fenêtres
+   ouvertes depuis le module, fiche d'une faille comprise) perdaient leur couleur : le texte « light » de Mantine 9 en
+   sombre est la nuance 0, presque blanche, et le fond ci-dessus en est tiré (gris). Nuance 3 de chaque teinte d'état à la
+   place ; le gris neutre reste neutre. */
+html[data-style='verre'][data-mantine-color-scheme='dark']
+  :is(
+    .app-main:is([data-module='vulnerabilites']),
+    body:has(.app-main:is([data-module='vulnerabilites'])) .mantine-Modal-root
+  )
+  .mantine-Badge-root[data-variant='light'] {
+  --mantine-color-red-light-color: var(--mantine-color-red-3);
+  --mantine-color-orange-light-color: var(--mantine-color-orange-3);
+  --mantine-color-violet-light-color: var(--mantine-color-violet-3);
+  --mantine-color-suivi-light-color: var(--mantine-color-suivi-3);
 }
 
 /* ---------------------------------------------------------------- En-tête de la coquille : allégé, translucide */
@@ -907,20 +959,32 @@ html[data-style='verre'] .nav-neon .nav-compte {
 html[data-style='verre'] .nav-neon .nav-famille > .mantine-NavLink-section[data-position='right'] {
   display: none;
 }
-/* Rubrique ouverte : léger relief ; bulle teintée de la couleur de la rubrique, icône blanche. */
-html[data-style='verre'] .nav-neon .nav-famille:is([data-expanded], [data-active]) {
+/* Famille de la page affichée, repliée : léger relief ; bulle teintée de la couleur de la rubrique, icône blanche.
+   Critique Verre, constat F80 (11/12/2026) : une famille dépliée n'a ni relief ni bulle teintée, réservés à l'entrée de la
+   page affichée ; dépliée, la famille n'est qu'un titre de groupe, et la destination active porte la marque. */
+html[data-style='verre'] .nav-neon .nav-famille[data-expanded] {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+  color: var(--menu-texte);
+}
+html[data-style='verre'] .nav-neon .nav-famille[data-expanded]:hover {
+  background: var(--verre-survol);
+  color: var(--menu-selection);
+}
+html[data-style='verre'] .nav-neon .nav-famille[data-active]:not([data-expanded]) {
   border-color: rgba(255, 255, 255, 0.12);
   background: var(--verre-survol);
   box-shadow: none;
   color: var(--menu-selection);
 }
-html[data-style='verre'][data-mantine-color-scheme='light'] .nav-neon .nav-famille:is([data-expanded], [data-active]) {
+html[data-style='verre'][data-mantine-color-scheme='light'] .nav-neon .nav-famille[data-active]:not([data-expanded]) {
   border-color: rgba(30, 34, 70, 0.1);
   background: rgba(255, 255, 255, 0.6);
 }
 html[data-style='verre']
   .nav-neon
-  .nav-famille:is([data-expanded], [data-active])
+  .nav-famille[data-active]:not([data-expanded])
   > .mantine-NavLink-section[data-position='left'] {
   border-color: var(--menu-teinte);
   background: linear-gradient(
@@ -929,7 +993,7 @@ html[data-style='verre']
     color-mix(in srgb, var(--menu-teinte) 53%, transparent)
   );
 }
-html[data-style='verre'] .nav-neon .nav-famille:is([data-expanded], [data-active]) .nav-icone {
+html[data-style='verre'] .nav-neon .nav-famille[data-active]:not([data-expanded]) .nav-icone {
   color: #ffffff;
 }
 /* Entrée active (tableau de bord, administration) : relief, bulle violette. */
@@ -987,8 +1051,9 @@ html[data-style='verre'] .nav-neon .nav-destination[data-active]::before {
   display: none;
 }
 
-/* Compte et administration : sur ordinateur, rangée de boutons ronds à icône seule. Le libellé reste dans le lien,
-   masqué visuellement (lu par les lecteurs d'écran) ; l'info-bulle le montre au survol et au focus (Layout.tsx). */
+/* Compte et administration : sur ordinateur, rangée de boutons ronds. Le libellé complet reste dans le lien, masqué
+   visuellement (lu par les lecteurs d'écran) ; l'info-bulle le montre au survol et au focus (Layout.tsx). Critique Verre,
+   constat F23 (11/12/2026) : un libellé court s'affiche sous chaque bouton, trois entrées par ligne. */
 html[data-style='verre'] .nav-neon .nav-administration {
   margin-top: auto;
   padding-top: 0.75rem;
@@ -1002,9 +1067,37 @@ html[data-style='verre'] .nav-neon .nav-administration {
     row-gap: 0.5rem;
     padding-inline: 0.25rem;
   }
+  html[data-style='verre'] .nav-neon .nav-administration:has(.nav-rangee__entree) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--mantine-spacing-2xs);
+    row-gap: var(--mantine-spacing-xs);
+  }
   html[data-style='verre'] .nav-neon .nav-administration > .nav-caption {
     flex: 1 0 100%;
+    grid-column: 1 / -1;
     margin: 0 0 0.125rem 0.625rem;
+  }
+  html[data-style='verre'] .nav-neon .nav-rangee__entree {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--mantine-spacing-2xs);
+    min-inline-size: 0;
+  }
+  html[data-style='verre'] .nav-neon .nav-rangee__libelle {
+    max-inline-size: 100%;
+    color: var(--verre-secondaire);
+    font-size: var(--verre-texte-min);
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  html[data-style='verre'] .nav-neon .nav-rangee__entree:has([data-active]) > .nav-rangee__libelle,
+  html[data-style='verre'] .nav-neon .nav-rangee__libelle:hover {
+    color: var(--menu-selection);
   }
   html[data-style='verre'] .nav-neon .nav-administration .mantine-NavLink-root {
     justify-content: center;
@@ -1315,6 +1408,12 @@ html[data-style='verre'] .tdb .tdb-outil {
   background: var(--verre-gelule-fond);
   box-shadow: var(--verre-gelule-reflet);
   color: var(--verre-texte-fort);
+}
+html[data-style='verre'] .tdb .tdb-outil.tdb-outil--libelle {
+  width: auto;
+  min-width: 0;
+  padding-inline: 0.875rem;
+  border-radius: 999px;
 }
 html[data-style='verre'] .tdb .tdb-outil[data-variant='filled'] {
   border-color: var(--verre-primaire-bord);
@@ -4226,7 +4325,7 @@ html[data-style='verre']
 /* Colonnes de gauche un peu plus larges (textes de 13 px) ; le fil entre repères n'est pas dans le dessin. */
 @media (min-width: 75.0625em) {
   html[data-style='verre'] .timeline-studio:is([data-mode='occurrences'], [data-mode='plan']) .frise-cols-series {
-    grid-template-columns: minmax(0, 1fr) 5.5rem 2.25rem 4.75rem 3.25rem;
+    grid-template-columns: minmax(0, 1fr) 5.5rem 6.25rem 4.75rem 4rem;
   }
 }
 html[data-style='verre'] .timeline-studio:is([data-mode='occurrences'], [data-mode='plan']) .frise-fil {
@@ -4445,8 +4544,10 @@ html[data-style='verre'] .frise-resultats .frise-resultats__nb-ok {
 html[data-style='verre'] .frise-resultats .frise-resultats__nb-ko {
   fill: var(--verre-rouge);
 }
+/* « · » (période sans résultat, séparateur) dans la teinte secondaire pleine : contraste suffisant, au lieu d'un gris
+   à moitié transparent (2,22:1, critique Verre, constat F65, 11/12/2026). */
 html[data-style='verre'] .frise-resultats .frise-resultats__sep {
-  fill: color-mix(in srgb, var(--verre-secondaire-2) 50%, transparent);
+  fill: var(--verre-secondaire-2);
 }
 html[data-style='verre'] .frise-resultats__titre .frise-resultats__nb-ok {
   color: var(--verre-vert);
@@ -6015,6 +6116,19 @@ html[data-style='verre'] .fiche-mini-menu .fiche-mini-menu__titre {
   text-overflow: ellipsis;
   white-space: nowrap;
   opacity: 1;
+}
+/* Précédent et Suivant des fiches longues (critique Verre, constat F48, 11/12/2026) : gélules des commandes du style. */
+html[data-style='verre'] .fiche-pas__bouton {
+  border-color: var(--verre-gelule-bord);
+  border-radius: var(--verre-rayon);
+  background: var(--verre-gelule-fond);
+  color: var(--verre-texte-fort);
+  box-shadow: var(--verre-gelule-reflet);
+  font-weight: 600;
+}
+html[data-style='verre'] .fiche-pas__bouton[aria-disabled='true'] {
+  box-shadow: none;
+  opacity: 0.6;
 }
 
 /* Comptes (Administration, Utilisateurs) : le nom du compte, les en-têtes et les pastilles tiennent sur une ligne ; les

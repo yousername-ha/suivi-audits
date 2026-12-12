@@ -35,7 +35,9 @@ test('Série récurrente : périodicité prédéfinie, aperçu des échéances, 
     await page.reload();
     await page.getByRole('combobox', { name: 'Périmètre affiché', exact: true }).click();
     await page.getByRole('option', { name: perimetre, exact: true }).click();
-    await page.getByRole('button', { name: 'Ajouter une tâche récurrente' }).click();
+    // Critique Verre, constat F71 (11/12/2026) : un seul bouton « Ajouter » au bout de la barre, puis le choix.
+    await page.getByRole('button', { name: 'Ajouter', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'Ajouter une tâche récurrente' }).click();
 
     const fiche = page.getByRole('dialog');
     await fiche.getByLabel('Nom de la fiche').fill(titre);
@@ -63,12 +65,13 @@ test('Série récurrente : périodicité prédéfinie, aperçu des échéances, 
     await page.getByRole('option', { name: 'Personnalisée', exact: true }).click();
     await fiche.getByLabel('Tous les', { exact: true }).fill('10');
     await fiche.getByRole('combobox', { name: 'Unité' }).click();
-    await page.getByRole('option', { name: 'jour(s)', exact: true }).click();
+    // critique Verre, constat F36 (11/12/2026) : unité accordée à l'intervalle (10) ; avant : « jour(s) ».
+    await page.getByRole('option', { name: 'jours', exact: true }).click();
     await expect(apercu.getByRole('listitem')).toHaveCount(5);
     [a, b] = await echeances();
     expect(jours(a!, b!)).toBe(10);
 
-    await fiche.getByRole('button', { name: 'Enregistrer la fiche' }).click();
+    await fiche.getByRole('button', { name: 'Enregistrer', exact: true }).click();
     await expect(fiche).toHaveCount(0);
     const objets = (await (await page.request.get(`/api/grc/${p.id}/objects?kind=task_series`)).json()) as {
       items: { name: string; data: { recurrence: { unit: string; interval: number } } }[];

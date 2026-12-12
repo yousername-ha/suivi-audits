@@ -104,8 +104,9 @@ describe('dalle d’un référentiel', () => {
   });
   it('affiche les clauses obligatoires et les applicabilités à déterminer, sans score', () => {
     const html = rendu();
-    expect(html).toContain('2 clause(s) obligatoire(s) (4 à 10) pas encore');
-    expect(html).toContain('1 exigence(s) à déterminer');
+    // critique Verre, constat F36 (11/12/2026) : pluriel accordé ; avant : « 2 clause(s) obligatoire(s) », « 1 exigence(s) ».
+    expect(html).toContain('2 clauses obligatoires (4 à 10) pas encore');
+    expect(html).toContain('1 exigence à déterminer');
     expect(html).toContain('bb-warning-clauses');
     expect(html).not.toMatch(/\d+ ?%/);
   });

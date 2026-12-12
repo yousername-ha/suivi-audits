@@ -184,7 +184,8 @@ describe('tuiles pleines : libellé, chiffre (« / total »), précision', () =>
     const sage = rendre(<FournisseursStudio {...props} />);
     expect(tuilesCommunes(sage).map((x) => [x.titre, x.valeur, x.sur])[2]).toEqual([
       'SaaS avec MFA',
-      '79 %',
+      // critique Verre, constat F67 (11/12/2026) : avant « 79 % » (espace simple).
+      '79\u202f%',
       undefined,
     ]);
     expect(dansLOrdre(sage, ['ris-tuile__detail">11 / 14 services SaaS', 'class="fs-icon"'])).toBe(true);
@@ -373,7 +374,8 @@ describe('chiffres de la synthèse et cartes de chiffres : libellé, chiffre, pr
     const plan = rendre(<PlansSmsi vue="formation" smsi={SOCLE} />, prepare);
     expect(
       dansLOrdre(plan, [
-        texteDe('carte-chiffre__libelle', `réalisé(s) en ${new Date().getFullYear()}`),
+        // critique Verre, constat F36 (11/12/2026) : accordé au nombre (0) ; avant « réalisé(s) en … ».
+        texteDe('carte-chiffre__libelle', `réalisé en ${new Date().getFullYear()}`),
         texteDe('carte-chiffre__valeur', '0/0'),
       ]),
     ).toBe(true);

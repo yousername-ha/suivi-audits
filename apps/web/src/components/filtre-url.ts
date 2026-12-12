@@ -18,7 +18,9 @@ export function useFiltreUrl(cle: string, defaut: string): [string, (v: string) 
   const changer = useCallback(
     // Part de l'adresse réelle, pas des paramètres du dernier rendu : le rappel de setSearchParams reçoit ceux du rendu, et
     // deux filtres changés coup sur coup avant le rendu suivant (le mois, puis une bascule) faisaient perdre le premier.
-    (v: string) => setParams(() => avecFiltre(window.location.search, cle, v, defaut), { replace: true }),
+    // `flushSync` : le filtre réglé affiche son nouvel état tout de suite (pas de retour bref à l'ancien état).
+    (v: string) =>
+      setParams(() => avecFiltre(window.location.search, cle, v, defaut), { replace: true, flushSync: true }),
     [cle, defaut, setParams],
   );
   return [valeur, changer];

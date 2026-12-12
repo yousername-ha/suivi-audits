@@ -11,6 +11,7 @@
    - applications : produits surveillés, technologies vues par AlgoLightHouse, contrôles de Tenable par leur nom, avec les
      machines ou actifs lisibles qui les portent.
    Saisie de 2 à 200 caractères après rognage ; jokers de LIKE échappés. Fonctions pures, testées en table. */
+import { pluriel } from './francais.js';
 import { z } from 'zod';
 import { RoleMachine } from './failles-tenable.js';
 import { TypeActifAlh } from './surface-externe.js';
@@ -174,7 +175,6 @@ export type RechercheGlobaleDto = z.infer<typeof RechercheGlobaleReponse>;
 export type GroupeRechercheGlobale = Exclude<keyof RechercheGlobaleDto, 'q' | 'cveInconnue'>;
 
 /* ------------------------------------------------------------------ Libellés */
-const pluriel = (n: number, un: string, plusieurs: string) => `${n} ${n > 1 ? plusieurs : un}`;
 
 export type EtatCveRecherche = 'presente' | 'hors_lecture' | 'non_detectee';
 

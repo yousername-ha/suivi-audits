@@ -16,6 +16,7 @@ import {
   type Incident,
   type NatureConstat,
   type Synthese,
+  pourcentage,
 } from '@suivi/shared';
 import { Dalle } from '@suivi/ui';
 import { useId, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
@@ -45,7 +46,7 @@ import type { RenduDalle } from './tdb-types';
 export type Teinte = 'violet' | 'sarcelle' | 'jaune' | 'vert' | 'ambre' | 'rouge' | 'rose' | 'bleu' | 'orange' | 'gris';
 /** Teintes successives des séries (référentiels). */
 const SERIES: readonly Teinte[] = ['violet', 'sarcelle', 'jaune', 'bleu', 'rose', 'orange'];
-const pourcent = (v: number) => `${Math.round(v)}\u202f%`;
+const pourcent = (v: number) => pourcentage(v);
 type Referentiel = NonNullable<Synthese['conformite']>[number];
 
 /* ---------------------------------------------------------------- Bulles et éléments cliquables */
@@ -401,7 +402,7 @@ export function ConformiteVerre({
                   b={b}
                   cle={`ref-${r.ref}`}
                   titre={`${nom} : ${pourcent(taux)}`}
-                  detail={`${r.total} exigences mises en œuvre totalement sur ${r.applicables} applicables`}
+                  detail={`${pluriel(r.total, 'exigence mise en œuvre', 'exigences mises en œuvre')} totalement sur ${pluriel(r.applicables, 'applicable')}`}
                   invite="Ouvrir la déclaration d’applicabilité ›"
                 />
               );

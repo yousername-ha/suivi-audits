@@ -265,9 +265,9 @@ export function PlanActionsVerre({
   };
   const nav = (n: number) => setDepart(new Date(n).toISOString().slice(0, 10));
   return (
-    <section className="timeline-studio frise pa" data-mode="plan" aria-label="Timeline du plan d’actions">
+    <section className="timeline-studio frise pa" data-mode="plan" aria-label="Frise du plan d’actions">
       <div className="frise-barre">
-        <span className="frise-barre__titre">Timeline</span>
+        <span className="frise-barre__titre">Frise</span>
         <span className="frise-barre__periode frise-barre__periode--souple">
           <span className="frise-barre__dates">
             <TexteMasque>Période affichée : </TexteMasque>
@@ -276,7 +276,7 @@ export function PlanActionsVerre({
           <span className="frise-barre__suite"> · triée par échéance · trait vertical : aujourd’hui</span>
         </span>
         <Segmente
-          label="Échelle de la Timeline"
+          label="Échelle de la frise"
           options={ECHELLES_PLAN.map((k) => ({ value: k, label: LIBELLES_ECHELLE_PLAN[k] }))}
           valeur={unite}
           onChange={(k) => {
@@ -340,7 +340,7 @@ export function PlanActionsVerre({
         className="pa-grille"
         role="region"
         tabIndex={0}
-        aria-label="Timeline des actions, défilement vertical possible"
+        aria-label="Frise des actions, défilement vertical possible"
       >
         <div className="pa-axe">
           <div className="pa-coin">Action · origine · responsable</div>

@@ -88,10 +88,11 @@ test('Écart → audit d’origine → retour à la liste ; Timeline avec pério
 
     // Timeline : la période affichée est annoncée.
     await page.goto('/pilotage/actions');
+    // critique Verre, constat F34 (11/12/2026) : « Timeline » devient « Frise » (bouton de vue et région).
     // Vue choisie par son pictogramme (barre de recherche et de filtres des listes, refonte Verre, 27/11/2026).
     await page
       .getByRole('group', { name: 'Vues', exact: true })
-      .getByRole('button', { name: 'Timeline', exact: true })
+      .getByRole('button', { name: 'Frise', exact: true })
       .click();
     await expect(page.getByText(/Période affichée : du /)).toBeVisible();
     expect(problems).toEqual([]);

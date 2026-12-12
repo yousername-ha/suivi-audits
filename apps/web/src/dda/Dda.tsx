@@ -91,15 +91,22 @@ export function DeclarationApplicabilite({ reference, smsi }: { reference: Refer
         <span className="dda-eyebrow">Conformité et audits / ISO 27001 · HDS</span>
         {/* Style « Verre » : le titre de la page suffit (second titre lu par les lecteurs d'écran seulement) ; l'aide
             rejoint l'en-tête de la page au lieu de rester seule sur une ligne (lot typographie du 06/12/2026). */}
+        {/* Critique Verre, constat F54 (11/12/2026) : sous le style « Verre », la phrase de passage vers la Bibliothèque
+            rejoint l'aide « ? » au lieu d'occuper la tête de la page. */}
         {verre ? (
           <>
             <h2>Conformité — {nom} (DdA)</h2>
-            <AideDePage>{aideDda}</AideDePage>
+            <AideDePage>
+              <p>{aideDda}</p>
+              <PassageVersBibliotheque lien={can('conformite', 'lire')} />
+            </AideDePage>
           </>
         ) : (
-          <TitreAide titre={<h2>Conformité — {nom} (DdA)</h2>}>{aideDda}</TitreAide>
+          <>
+            <TitreAide titre={<h2>Conformité — {nom} (DdA)</h2>}>{aideDda}</TitreAide>
+            <PassageVersBibliotheque lien={can('conformite', 'lire')} />
+          </>
         )}
-        <PassageVersBibliotheque lien={can('conformite', 'lire')} />
       </header>
       {!d && !q.error && <ChargementLecture libelle="Chargement de la déclaration d’applicabilité…" />}
       {d && st && (

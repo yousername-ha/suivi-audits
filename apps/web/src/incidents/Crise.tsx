@@ -155,8 +155,8 @@ function OuvertureCellule({
         <Text className="texte-titre">Cellule de crise</Text>
         <Text size="sm" c="dimmed">
           Ouvrez une cellule pour tenir la main courante horodatée, suivre le temps écoulé et les échéances, cocher la
-          check-list du scénario et joindre les contacts. Le mode « Exercice » permet de s’entraîner sans confusion avec
-          une crise réelle.
+          liste de contrôle du scénario et joindre les contacts. Le mode « Exercice » permet de s’entraîner sans
+          confusion avec une crise réelle.
         </Text>
       </div>
       {modifiable && (
@@ -367,7 +367,7 @@ function DetailCellule({
             libelle: 'depuis la dernière entrée',
           },
           { valeur: c.log.length, libelle: 'entrées de main courante' },
-          { valeur: avancement.total ? `${avancement.faits}/${avancement.total}` : '–', libelle: 'check-list' },
+          { valeur: avancement.total ? `${avancement.faits}/${avancement.total}` : '–', libelle: 'liste de contrôle' },
         ]}
       />
       <Group align="flex-start" grow>
@@ -505,7 +505,7 @@ function DetailCellule({
               </Group>
             </Stack>
           )}
-          <Text className="texte-titre">Check-list{sc ? ` — ${sc.title}` : ''}</Text>
+          <Text className="texte-titre">Liste de contrôle{sc ? ` — ${sc.title}` : ''}</Text>
           {sc?.items.length ? (
             PHASES_CRISE.map((ph) => {
               const l = sc.items.map((x, k) => [x, k] as const).filter(([x]) => (x.phase || 'Gestion') === ph);
@@ -530,7 +530,7 @@ function DetailCellule({
             })
           ) : (
             <Text size="sm" c="dimmed">
-              Aucune check-list : associez un scénario (page Scénarios et check-lists).
+              Aucune liste de contrôle : associez un scénario (page Scénarios et listes de contrôle).
             </Text>
           )}
           <Text className="texte-titre">Contacts</Text>
@@ -686,7 +686,7 @@ export function ScenariosCrise({ smsi }: { smsi?: string }) {
     <Stack>
       <ErrorAlert error={erreur} />
       <div>
-        <Text className="texte-titre">Scénarios et check-lists</Text>
+        <Text className="texte-titre">Scénarios et listes de contrôle</Text>
         <Text size="sm" c="dimmed">
           Un scénario regroupe les actions à mener par phase (alerte, mobilisation, gestion, sortie de crise).
         </Text>

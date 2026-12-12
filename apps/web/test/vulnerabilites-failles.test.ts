@@ -270,7 +270,8 @@ describe('adresses et libellés', () => {
     ).toEqual(['Non maintenu']);
     expect(resumeCves(resume())).toBe('CVE-2026-90005, CVE-2026-90004 et 5 autres');
     expect(resumeCves(resume({ cves: [], nombreCves: 0 }))).toBe('Aucune CVE');
-    expect(libelleEpssTenable(0.0056)).toBe('0,56 %');
+    // critique Verre, constat F67 (11/12/2026) : espace fine insécable avant « % » ; avant : « 0,56 % » (espace simple).
+    expect(libelleEpssTenable(0.0056)).toBe('0,56\u202f%');
     expect(libelleEpssTenable(null)).toBe('—');
     expect(libelleMachine({ nom: null, adresse: '192.0.2.4' })).toBe('192.0.2.4');
     expect(libelleMachine({ nom: null, adresse: null })).toBe('Machine sans nom');
@@ -313,7 +314,10 @@ describe('rendu', () => {
     expect(html).toContain('>P1<');
     expect(html).toMatch(/class="[^"]*vu-raison[^"]*">Exploitation avérée</);
     expect(html).not.toContain('Exploitation avérée (catalogue KEV)');
-    expect(html).toMatch(/Source : <\/span>Tenable fictif<span[^>]*> \(Tenable Security Center\)/);
+    // Critique Verre, constat F29 (11/12/2026) : une seule étiquette de source (la pastille) ; le nom de l'instance et son
+    // type restent lus par les lecteurs d'écran et dans l'info-bulle.
+    expect(html).toMatch(/>Source : Tenable fictif \(Tenable Security Center\)<\/span>/);
+    expect(html).toContain('title="Tenable fictif (Tenable Security Center)"');
     expect(html).toContain('&lt;img src=x');
     expect(html).not.toContain('<img');
     expect(rendu(createElement(ConstatsTable, { constats: [], onOuvrir: rien }))).toContain('Aucune faille détectée');

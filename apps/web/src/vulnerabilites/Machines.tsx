@@ -63,26 +63,28 @@ import {
   type RoleMachine,
   type VueMachines,
   type ZoneParc,
+  jourFr,
 } from '@suivi/shared';
 import { DataTable, ErrorAlert, Page, StatusChip } from '@suivi/ui';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState, type FormEvent } from 'react';
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { Link, useNavigate } from 'react-router';
+import { useAdresseModule } from './adresse';
 import { EnteteVulnerabilites } from './EnteteVulnerabilites';
 import { api, errorMessage, get } from '../api';
-import { fmtDate } from '../components/common';
 import { useCan, usePreferences } from '../session';
 import {
   CLE_ETAT_TENABLE,
   corpsAffectation,
   faitsDuRang,
   filtresAvecScores,
-  FILTRES_MACHINES_VIDES,
+  filtresMachinesDepuisAdresse,
   type FiltresMachines,
   libelleAcr,
   libelleAes,
   libelleMachine,
   libelleRole,
+  modifsFiltresMachines,
   OPTIONS_FILTRE_ACR,
   OPTIONS_FILTRE_AES,
   originePerimetre,
@@ -102,6 +104,7 @@ import { SourceConnecteur } from './SourceConnecteur';
 import { NOMS_PAGINATION } from './pagination';
 import { FenetreGroupes, MentionFournisseurGroupe } from './GroupesMachines';
 import { optionsFiltreGroupe, TOUS_LES_GROUPES, vueMachines } from './groupes';
+import { langueSource } from './typographie';
 
 const CLE = ['vulnerabilites', 'machines'] as const;
 const OPTIONS_ROLE = [
@@ -269,7 +272,7 @@ export function MachinesTable({
                   </Text>
                 )}
                 {m.systeme && (
-                  <Text size="xs" c="dimmed" className="veille-texte" lang="en">
+                  <Text size="xs" c="dimmed" className="veille-texte" lang={langueSource(m.systeme)}>
                     {m.systeme}
                   </Text>
                 )}
@@ -616,10 +619,10 @@ export function FicheMachine({ machine, modifier }: { machine: MachineDto; modif
           <Stack gap="2xs" role="list" aria-label="Contrôles de Tenable en fin de support">
             {machine.finsDeSupport.map((f) => (
               <Text key={`${f.nom}-${f.le}`} size="sm" role="listitem">
-                <span lang="en" className="veille-texte">
+                <span lang={langueSource(f.nom)} className="veille-texte">
                   {f.nom}
                 </span>{' '}
-                · fin de support le <span className="horodatage">{fmtDate(f.le)}</span>
+                · fin de support le <span className="horodatage">{jourFr(f.le)}</span>
               </Text>
             ))}
           </Stack>
@@ -676,13 +679,12 @@ function OngletMachines() {
   const qc = useQueryClient();
   const modifier = can('vulnerabilites', 'modifier');
   const navigate = useNavigate();
-  // Lot PC3 : filtres initiaux lus dans l'adresse (« voir la liste » depuis l'onglet « Périmètres »).
-  const [adresse] = useSearchParams();
-  const [filtres, setFiltres] = useState<FiltresMachines>(() => ({
-    ...FILTRES_MACHINES_VIDES,
-    ...filtresDepuisAdresse(adresse),
-    q: ouvertureMachines(adresse).q ?? '',
-  }));
+  // Lot PC3 : filtres lus dans l'adresse (« voir la liste » depuis l'onglet « Périmètres »). Lot R1 : la barre de recherche
+  // du module ouvre la liste filtrée (`?q=`) ou la fiche d'une machine (`?machine=`), lue par la route existante (404 pour
+  // une machine illisible ou inconnue). Critique Verre, constat F27 (11/12/2026) : l'adresse est la seule source des filtres
+  // et de la fiche ouverte ; chaque réglage l'écrit (adresse.ts), le retour arrière referme une fiche ouverte ici.
+  const { params: adresse, regler: reglerAdresse, ouvrir, fermer } = useAdresseModule();
+  const filtres = useMemo(() => filtresMachinesDepuisAdresse(adresse, filtresDepuisAdresse), [adresse]);
   const [saisie, setSaisie] = useState(filtres.q);
   const [page, setPage] = useState(1);
   const [selection, setSelection] = useState<Set<string>>(new Set());
@@ -690,35 +692,40 @@ function OngletMachines() {
   const [perimetre, setPerimetre] = useState('');
   const [envoi, setEnvoi] = useState(false);
   const [ouverte, setOuverte] = useState<MachineDto | null>(null);
-  // Lot R1 : la barre de recherche du module ouvre la liste filtrée (`?q=`) ou la fiche d'une machine (`?machine=`), lue par
-  // la route existante (404 pour une machine illisible ou inconnue), y compris quand la page est déjà affichée.
-  const loc = useLocation();
-  const [machineVoulue, setMachineVoulue] = useState<string | null>(null);
+  // Recherche reçue par l'adresse (lien, recherche du module, retour arrière) : le champ la reprend.
+  useEffect(() => setSaisie(filtres.q), [filtres.q]);
+  // Tout changement de filtre, d'où qu'il vienne, ramène à la première page et vide la sélection.
+  const cleFiltres = JSON.stringify(filtres);
   useEffect(() => {
-    const o = ouvertureMachines(new URLSearchParams(loc.search));
-    if (o.q !== null) {
-      setSaisie(o.q);
-      setFiltres((f) => ({ ...f, q: o.q! }));
-      setPage(1);
-    }
-    setMachineVoulue(o.machine);
-  }, [loc.key, loc.search]);
+    setPage(1);
+    setSelection(new Set());
+  }, [cleFiltres]);
+  // Fiche de l'adresse : celle ouverte depuis la liste ou le parc est déjà connue ; une autre est lue par la route.
+  const machineAdresse = ouvertureMachines(adresse).machine;
   const ficheVoulue = useQuery({
-    queryKey: ['vulnerabilites', 'machines', 'fiche', machineVoulue],
-    queryFn: () => get<MachineDto>(`/api/vulnerabilites/machines/${machineVoulue}`),
-    enabled: !!machineVoulue,
+    queryKey: ['vulnerabilites', 'machines', 'fiche', machineAdresse],
+    queryFn: () => get<MachineDto>(`/api/vulnerabilites/machines/${machineAdresse}`),
+    enabled: !!machineAdresse && ouverte?.id !== machineAdresse,
     retry: false,
   });
   useEffect(() => {
-    if (!machineVoulue) return;
-    if (ficheVoulue.data) {
-      setOuverte(ficheVoulue.data);
-      setMachineVoulue(null);
-    } else if (ficheVoulue.error) {
-      notifications.show({ color: 'red', message: errorMessage(ficheVoulue.error) });
-      setMachineVoulue(null);
+    if (!machineAdresse) {
+      setOuverte(null);
+      return;
     }
-  }, [machineVoulue, ficheVoulue.data, ficheVoulue.error]);
+    if (ouverte?.id === machineAdresse) return;
+    if (ficheVoulue.data) setOuverte(ficheVoulue.data);
+    else if (ficheVoulue.error) {
+      notifications.show({ color: 'red', message: errorMessage(ficheVoulue.error) });
+      fermer('machine');
+    }
+    // `ouverte` et `fermer` ne relancent pas la lecture : seuls l'adresse et le résultat de la route comptent.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [machineAdresse, ficheVoulue.data, ficheVoulue.error]);
+  const ouvrirMachine = (m: MachineDto) => {
+    setOuverte(m);
+    ouvrir('machine', m.id);
+  };
   // Présentation mémorisée pour la personne (préférences du compte) : parc par défaut (lot GRP-MACHINES, décision du RSSI
   // du 23/11/2026 ; « Liste » auparavant), parc réduit par défaut ; un choix mémorisé reste respecté.
   const { prefs, save } = usePreferences();
@@ -769,13 +776,9 @@ function OngletMachines() {
   // Groupe filtré supprimé entre-temps : retour à « Tous les groupes ».
   const groupeDisparu = !!groupes.data && !!filtres.groupe && filtres.groupe !== 'aucun' && !groupeFiltre;
   useEffect(() => {
-    if (groupeDisparu) setFiltres((f) => ({ ...f, groupe: '' }));
-  }, [groupeDisparu]);
-  const changer = (f: Partial<FiltresMachines>) => {
-    setFiltres({ ...filtres, ...f });
-    setPage(1);
-    setSelection(new Set());
-  };
+    if (groupeDisparu) reglerAdresse({ groupe: null });
+  }, [groupeDisparu, reglerAdresse]);
+  const changer = (f: Partial<FiltresMachines>) => reglerAdresse(modifsFiltresMachines({ ...filtres, ...f }));
   const chercher = (e: FormEvent) => {
     e.preventDefault();
     changer({ q: saisie.trim() });
@@ -941,7 +944,7 @@ function OngletMachines() {
         <LegendeMarques parc={vue === 'parc'} />
         {vue === 'parc' && parc.data && (
           <>
-            <ParcMachines parc={parc.data} echelle={echelle} onOuvrir={setOuverte} onVoirListe={voirListe} />
+            <ParcMachines parc={parc.data} echelle={echelle} onOuvrir={ouvrirMachine} onVoirListe={voirListe} />
             <Group justify="space-between">
               <Text size="sm" c="dimmed" role="status">
                 {parc.data.total} machine{parc.data.total > 1 ? 's' : ''}
@@ -968,7 +971,7 @@ function OngletMachines() {
                   }
                 : undefined
             }
-            onOuvrir={setOuverte}
+            onOuvrir={ouvrirMachine}
             onPerimetre={(id) => void navigate(adressePerimetre(id))}
             scoresTenable={tenable}
           />
@@ -993,7 +996,7 @@ function OngletMachines() {
       <Modal
         closeButtonProps={{ 'aria-label': 'Fermer la fenêtre' }}
         opened={!!ouverte}
-        onClose={() => setOuverte(null)}
+        onClose={() => fermer('machine')}
         title={ouverte ? libelleMachine(ouverte) : 'Machine'}
         size="lg"
         centered

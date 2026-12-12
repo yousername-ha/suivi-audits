@@ -30,9 +30,15 @@ export function AssistantPage() {
   const e = etat.data;
   return (
     <Page>
+      {/* Le panneau de dialogue n'est cité que s'il est affiché : il disparaît quand l'assistant est désactivé
+          (AssistantGlobal), et la page ne renvoie plus à un panneau absent (critique Verre, constat F95, 11/12/2026). */}
       <PageHeader
         title="Suivi de l’assistant RSSI"
-        description="Rondes et rapports, propositions à décider, questions posées. Le dialogue se tient dans le panneau de l’assistant, en bas à droite de chaque page."
+        description={
+          e && !e.actif
+            ? 'Rondes et rapports, propositions à décider, questions posées. L’assistant est désactivé : son panneau de dialogue n’apparaît pas tant qu’il n’est pas activé.'
+            : 'Rondes et rapports, propositions à décider, questions posées. Le dialogue se tient dans le panneau de l’assistant, ouvert par le bouton en bas à droite de chaque page.'
+        }
       />
       <Stack>
         <ErrorAlert error={etat.error} />

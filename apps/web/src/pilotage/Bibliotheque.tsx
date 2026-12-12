@@ -6,7 +6,7 @@
 import { Alert, Button, Group, Modal, Select, Stack, Text, Textarea, TextInput } from '@mantine/core';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
-import type { FrameworkDefinition } from '@suivi/shared';
+import { accord, type FrameworkDefinition, pluriel } from '@suivi/shared';
 import { ConfirmButton, StatusChip } from '@suivi/ui';
 import { api, get } from '../api';
 import { BoiteOutils } from '../components/BarreOutils';
@@ -297,7 +297,7 @@ function Import({
         {simulation && (
           <>
             <Text>
-              {simulation.requirements} exigence(s) dans {simulation.domains} domaine(s) · version{' '}
+              {pluriel(simulation.requirements, 'exigence')} dans {pluriel(simulation.domains, 'domaine')} · version{' '}
               {simulation.version + 1}
             </Text>
             {simulation.warning && <Alert color="orange">{simulation.warning}</Alert>}
@@ -410,7 +410,7 @@ export function ReferentielsDuPerimetre({ smsi }: { smsi: string }) {
                 <Text size="sm" c="dimmed">
                   Copie de « {r.libraryName} », édition {r.version}
                   {!r.inherited && r.latestVersion > r.version && ` (édition ${r.latestVersion} disponible)`}
-                  {!r.orphan && ` · ${r.requirements} exigence(s) · version ${r.copyVersion} de la copie`}
+                  {!r.orphan && ` · ${pluriel(r.requirements, 'exigence')} · version ${r.copyVersion} de la copie`}
                 </Text>
                 {r.inherited && (
                   <Text size="sm">
@@ -862,14 +862,19 @@ export function PromotionBouton({ smsi, id }: { smsi: string; id: string }) {
           {simulation && !fait && (
             <>
               <Text>
-                La version {simulation.sourceVersion} ({simulation.requirements} exigence(s)) est copiée dans la
-                bibliothèque de l’organisation, où elle est figée ; ce périmètre en reçoit une copie, appliquée.
+                La version {simulation.sourceVersion} ({pluriel(simulation.requirements, 'exigence')}) est copiée dans
+                la bibliothèque de l’organisation, où elle est figée ; ce périmètre en reçoit une copie, appliquée.
                 L’original est conservé.
               </Text>
               {simulation.droppedMeasureRefs > 0 && (
                 <Alert color="orange">
-                  {simulation.droppedMeasureRefs} lien(s) entre une exigence et une mesure ne sont pas copiés : ils
-                  restent propres à ce périmètre.
+                  {pluriel(simulation.droppedMeasureRefs, 'lien')} entre une exigence et une mesure{' '}
+                  {accord(
+                    simulation.droppedMeasureRefs,
+                    'n’est pas copié : il reste propre',
+                    'ne sont pas copiés : ils restent propres',
+                  )}{' '}
+                  à ce périmètre.
                 </Alert>
               )}
               {simulation.alreadyPromoted && <Alert>Cette version est déjà dans la bibliothèque.</Alert>}
@@ -956,7 +961,8 @@ function StandardsDisponibles({ onDone }: { onDone: () => unknown }) {
           <div>
             <Text className="texte-moyen">{c.definition.name}</Text>
             <Text size="sm" c="dimmed">
-              {c.requirements} exigence(s) · {c.domains} domaine(s) · {c.definition.source.organisation}
+              {pluriel(c.requirements, 'exigence')} · {pluriel(c.domains, 'domaine')} ·{' '}
+              {c.definition.source.organisation}
               {c.error ? ` · non repris : ${c.error}` : ''}
             </Text>
           </div>

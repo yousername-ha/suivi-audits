@@ -6,8 +6,8 @@ import { PlanningSerie } from './PlanningSerie';
 import { TachesAction } from './TachesAction';
 import {
   Alert,
+  Autocomplete,
   Button,
-  Group,
   Checkbox,
   Modal,
   MultiSelect,
@@ -23,6 +23,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import {
   GRC_LABELS,
+  GRC_LIBELLES_AJOUT,
   GRC_MODULES,
   type BusinessPolicy,
   type GrcKind,
@@ -32,6 +33,9 @@ import {
   type RiskMethod,
   type TacheAction,
   RISK_REF_KINDS,
+  champDateHeureParis,
+  instantDepuisChampParis,
+  jourDuChamp,
   jourParis,
 } from '@suivi/shared';
 import { api, get } from '../api';
@@ -41,6 +45,7 @@ import { ConfigurationEditor } from './ConfigurationEditor';
 import type { MethodVersion } from './Risks';
 import { ChampLien } from '../pilotage/Fields';
 import { SelecteurResponsable, SelecteurResponsableTypé, useResponsables } from '../components/selecteurs';
+import { ConfirmationArchivage, PiedFenetre } from '../components/PiedFenetre';
 const initial = (kind: GrcKind, policy: BusinessPolicy, method?: MethodVersion): Record<string, unknown> =>
   kind === 'action'
     ? {
@@ -198,17 +203,27 @@ export function ObjectEditor({
       setName(object?.name ?? preset?.name ?? '');
       setData(object?.data ?? { ...initial(kind, policy), ...(preset?.data ?? {}) });
       setError(null);
+      setArchiveConfirm(false);
     }
   }, [opened, object, kind, policy, preset]);
+  /* Méthode préremplie (critique Verre, constat F49, 11/12/2026) : celle du périmètre, sinon, une fois les méthodes
+     lues, la seule méthode publiée et sa dernière version. Plusieurs méthodes publiées sans méthode de périmètre : le
+     champ reste vide, à choisir (l'ordre de l'API ne désigne aucune méthode, revue de code du 11/12/2026). Un choix déjà
+     fait n'est jamais remplacé. */
   useEffect(() => {
-    if (opened && !object && kind === 'risk') {
-      const s = scopes.data?.find((s) => s.id === smsi);
+    if (opened && !object && kind === 'risk' && scopes.data) {
+      const s = scopes.data.find((s) => s.id === smsi);
+      const parDefaut = methods.data?.length === 1 ? methods.data[0] : undefined;
       if (s?.riskMethodId)
         setData((old) =>
           old.methodId ? old : { ...old, methodId: s.riskMethodId, methodVersion: s.riskMethodVersion ?? 1 },
         );
+      else if (parDefaut)
+        setData((old) =>
+          old.methodId ? old : { ...old, methodId: parDefaut.methodId, methodVersion: parDefaut.version },
+        );
     }
-  }, [opened, object, kind, scopes.data, smsi]);
+  }, [opened, object, kind, scopes.data, methods.data, smsi]);
   const set = (key: string, value: unknown) => setData((old) => ({ ...old, [key]: value }));
   const method =
     versions.data?.find((m) => m.version === data.methodVersion)?.definition ??
@@ -247,11 +262,36 @@ export function ObjectEditor({
   // Un droit de gestion attribué sur l'élément ou son registre suffit à modifier, sans droit de module.
   const readonly =
     !can(object?.data.legacyRecurring ? 'pilotage' : GRC_MODULES[kind], 'modifier') && !acces?.peut.gerer;
+  // Justification de clôture (F50) : demandée par le serveur pour un état terminal ; montrée alors, ou si déjà remplie.
+  const etatTerminal = policy.statuses.find((st) => st.id === data.status)?.terminal === true;
+  const voirJustificationCloture = etatTerminal || String(data.justification ?? '').trim() !== '';
+  // Justification d'acceptation (F49) : exigée seulement pour la stratégie « accepter » ; montrée alors, ou si remplie.
+  const acceptation = data.strategy === 'accept';
+  const voirJustificationAcceptation = acceptation || String(data.acceptanceReason ?? '').trim() !== '';
+  const domaines = [
+    ...new Set([
+      ...(policy.catalogues.riskDomains ?? []).map((d) => d.label),
+      ...(typeof data.domain === 'string' && data.domain ? [data.domain] : []),
+    ]),
+  ];
+  const archivable = !!object && !object.id.startsWith('legacy:') && can(GRC_MODULES[kind], 'supprimer');
+  const archiver = async () => {
+    if (!object) return;
+    try {
+      await api('DELETE', `/api/grc/${smsi}/objects/${object.id}`, { ifMatch: object.version });
+      await qc.invalidateQueries({ queryKey: ['grc', smsi] });
+      onClose();
+    } catch (e) {
+      setError(e);
+    }
+  };
+  /* Critique Verre, constats F47 et F51 (11/12/2026) : titre « Ajouter … » identique au bouton qui ouvre la création ;
+     pied commun [Annuler] [Enregistrer], l'archivage à gauche du pied, hors du corps de la fiche. */
   return (
     <Modal
       opened={opened}
       onClose={onClose}
-      title={`${object ? 'Fiche' : 'Créer'} — ${GRC_LABELS[kind]}`}
+      title={object ? `Fiche — ${GRC_LABELS[kind]}` : GRC_LIBELLES_AJOUT[kind]}
       closeButtonProps={{ 'aria-label': 'Fermer la fiche de l’élément' }}
       // Une occurrence de tâche récurrente s'ouvre dans une fenêtre centrale compacte (validation OK, KO, NA) ; les autres
       // fiches, plus longues, gardent la grande fenêtre.
@@ -259,7 +299,7 @@ export function ObjectEditor({
         ? ({ size: 'lg', centered: true } as const)
         : ({ size: 'xl' } as const))}
     >
-      <Stack className="fenetre-formulaire">
+      <Stack className="fenetre-formulaire grille-reguliere">
         <ErrorAlert error={error ?? owners.error ?? history.error} />
         {object?.id.startsWith('legacy:') ? (
           <>
@@ -371,14 +411,14 @@ export function ObjectEditor({
                     key={k}
                     type="datetime-local"
                     label={k === 'startAt' ? 'Début' : 'Échéance'}
-                    value={data[k] ? String(data[k]).slice(0, 16) : ''}
-                    onChange={(e) =>
-                      set(k, e.currentTarget.value ? new Date(e.currentTarget.value + 'Z').toISOString() : null)
-                    }
+                    // Précision portée par chaque date (F50). Saisie et affichage à l'heure de Paris, enregistrement en UTC
+                    // (critique Verre, constat F7 : la saisie n'est plus lue comme une heure UTC).
+                    description="Date et heure de Paris."
+                    value={champDateHeureParis(data[k] ? String(data[k]) : null)}
+                    onChange={(e) => set(k, instantDepuisChampParis(e.currentTarget.value))}
                     disabled={readonly}
                   />
                 ))}
-                <Text size="sm">Dates et heures en UTC ; affichage local dans les vues.</Text>
                 <NumberInput
                   label="Rappel avant l’échéance (jours)"
                   min={0}
@@ -387,12 +427,17 @@ export function ObjectEditor({
                   onChange={(v) => set('reminderDays', Number(v))}
                   disabled={readonly}
                 />
-                <Textarea
-                  label="Justification de clôture"
-                  value={String(data.justification ?? '')}
-                  onChange={(e) => set('justification', e.currentTarget.value)}
-                  disabled={readonly}
-                />
+                {voirJustificationCloture && (
+                  <Textarea
+                    label="Justification de clôture"
+                    description="Obligatoire pour clore l’action : 10 caractères au moins."
+                    descriptionProps={{ 'data-aide-permanente': true }}
+                    required={etatTerminal}
+                    value={String(data.justification ?? '')}
+                    onChange={(e) => set('justification', e.currentTarget.value)}
+                    disabled={readonly}
+                  />
+                )}
                 <MultiSelect
                   label="Dépendances (actions)"
                   value={Array.isArray(data.dependencies) ? (data.dependencies as string[]) : []}
@@ -482,15 +527,30 @@ export function ObjectEditor({
                 <Text size="sm">
                   Un changement de méthode prépare de nouveaux ateliers. Les décisions précédentes restent conservées.
                 </Text>
-                {['code', 'domain', 'entity', 'scope'].map((k) => (
-                  <TextInput
-                    key={k}
-                    label={{ code: 'Code', domain: 'Domaine', entity: 'Entité', scope: 'Périmètre' }[k]}
-                    value={String(data[k] ?? '')}
-                    onChange={(e) => set(k, e.currentTarget.value)}
-                    disabled={readonly}
-                  />
-                ))}
+                {['code', 'domain', 'entity', 'scope'].map((k) =>
+                  k === 'domain' ? (
+                    // Domaines de risques de la politique (Configuration) proposés en liste ; une autre valeur reste
+                    // possible, et la valeur déjà enregistrée est conservée (F49).
+                    <Autocomplete
+                      key={k}
+                      label="Domaine"
+                      placeholder="Choisir dans la liste ou saisir"
+                      data={domaines}
+                      value={String(data.domain ?? '')}
+                      onChange={(v) => set('domain', v)}
+                      disabled={readonly}
+                      comboboxProps={{ width: 'target' }}
+                    />
+                  ) : (
+                    <TextInput
+                      key={k}
+                      label={{ code: 'Code', entity: 'Entité', scope: 'Périmètre' }[k]}
+                      value={String(data[k] ?? '')}
+                      onChange={(e) => set(k, e.currentTarget.value)}
+                      disabled={readonly}
+                    />
+                  ),
+                )}
                 <Select
                   allowDeselect={false}
                   label="Stratégie"
@@ -499,16 +559,20 @@ export function ObjectEditor({
                   onChange={(v) => set('strategy', v)}
                   disabled={readonly}
                 />
-                <Textarea
-                  label="Justification d’acceptation"
-                  value={String(data.acceptanceReason ?? '')}
-                  onChange={(e) => set('acceptanceReason', e.currentTarget.value)}
-                  disabled={readonly}
-                />
+                {voirJustificationAcceptation && (
+                  <Textarea
+                    label="Justification d’acceptation"
+                    description="Obligatoire pour accepter le risque : 10 caractères au moins."
+                    required={acceptation}
+                    value={String(data.acceptanceReason ?? '')}
+                    onChange={(e) => set('acceptanceReason', e.currentTarget.value)}
+                    disabled={readonly}
+                  />
+                )}
                 <TextInput
                   label="Date de réévaluation"
                   type="date"
-                  value={String(data.reviewAt ?? '')}
+                  value={jourDuChamp(data.reviewAt)}
                   onChange={(e) => set('reviewAt', e.currentTarget.value || null)}
                   disabled={readonly}
                 />
@@ -595,7 +659,7 @@ export function ObjectEditor({
             )}
           </>
         )}
-        {/* Fiche longue : droits, liens, archivage et historique forment la dernière partie (fiche existante seulement). */}
+        {/* Fiche longue : droits, liens et historique forment la dernière partie (fiche existante seulement). */}
         {object && (
           <Stack data-fiche-section="Liens et preuves">
             {object && acces && (
@@ -610,34 +674,6 @@ export function ObjectEditor({
                 />
               </APropos>
             )}
-            {object && !object.id.startsWith('legacy:') && can(GRC_MODULES[kind], 'supprimer') && (
-              <>
-                <Button variant="subtle" onClick={() => setArchiveConfirm(true)}>
-                  Archiver la fiche
-                </Button>
-                {archiveConfirm && (
-                  <Alert>
-                    <Text>Confirmer l’archivage ? Les décisions, preuves et historiques sont conservés.</Text>
-                    <Button
-                      onClick={async () => {
-                        try {
-                          await api('DELETE', `/api/grc/${smsi}/objects/${object.id}`, { ifMatch: object.version });
-                          await qc.invalidateQueries({ queryKey: ['grc', smsi] });
-                          onClose();
-                        } catch (e) {
-                          setError(e);
-                        }
-                      }}
-                    >
-                      Confirmer l’archivage
-                    </Button>
-                    <Button variant="subtle" onClick={() => setArchiveConfirm(false)}>
-                      Annuler
-                    </Button>
-                  </Alert>
-                )}
-              </>
-            )}
             {history.data && history.data.length > 0 && (
               <APropos label="Historique de la fiche" section>
                 {history.data.map((h) => (
@@ -649,13 +685,24 @@ export function ObjectEditor({
             )}
           </Stack>
         )}
-        {!readonly && (
-          <Group justify="flex-end" className="fenetre-actions">
-            <Button loading={saving} onClick={() => void save()}>
-              {object?.id.startsWith('legacy:') ? 'Confirmer la réalisation dans la source' : 'Enregistrer la fiche'}
-            </Button>
-          </Group>
-        )}
+        <PiedFenetre
+          onAnnuler={onClose}
+          annuler={readonly ? 'Fermer' : 'Annuler'}
+          avecEnregistrer={!readonly}
+          onEnregistrer={() => void save()}
+          enregistrer={object?.id.startsWith('legacy:') ? 'Confirmer la réalisation dans la source' : 'Enregistrer'}
+          enCours={saving}
+          gauche={
+            archivable &&
+            (archiveConfirm ? (
+              <ConfirmationArchivage onConfirmer={() => void archiver()} onRenoncer={() => setArchiveConfirm(false)} />
+            ) : (
+              <Button variant="subtle" onClick={() => setArchiveConfirm(true)}>
+                Archiver la fiche
+              </Button>
+            ))
+          }
+        />
       </Stack>
     </Modal>
   );

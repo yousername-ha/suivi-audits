@@ -10,8 +10,10 @@ describe('DdA : aide dans l’en-tête de la page en Verre', () => {
   const dda = lire('dda/Dda.tsx');
   it('Verre : second titre seul et aide par AideDePage ; autres styles : TitreAide inchangé', () => {
     expect(dda).toContain('const verre = useStyleVerre();');
+    // Critique Verre, constat F54 (11/12/2026) : l'aide contient aussi la phrase de passage vers la Bibliothèque
+    // (avant : <AideDePage>{aideDda}</AideDePage> ; après : texte en paragraphe, puis le passage).
     expect(dda).toMatch(
-      /verre \? \(\s*<>\s*<h2>Conformité — \{nom\} \(DdA\)<\/h2>\s*<AideDePage>\{aideDda\}<\/AideDePage>/,
+      /verre \? \(\s*<>\s*<h2>Conformité — \{nom\} \(DdA\)<\/h2>\s*<AideDePage>\s*<p>\{aideDda\}<\/p>\s*<PassageVersBibliotheque/,
     );
     expect(dda).toMatch(/<TitreAide titre=\{<h2>Conformité — \{nom\} \(DdA\)<\/h2>\}>\{aideDda\}<\/TitreAide>/);
   });

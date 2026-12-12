@@ -288,6 +288,14 @@ function mesurer(lignes: readonly CorrectionMesuree[]) {
   };
 }
 
+/** Colonne « Dans les délais » : « n sur m » ; « Aucune correction » quand aucune faille n'a été corrigée sur la période
+    (critique Verre, constat F90, 11/12/2026 : « Sans délai » laissait croire que la priorité n'avait pas de délai) ;
+    « Sans délai » seulement quand des corrections ont été faites sans délai à tenir. */
+export function libelleDansLesDelais(m: Pick<MesurePrioriteDto, 'nombre' | 'avecDelai' | 'dansLesDelais'>): string {
+  if (m.avecDelai) return `${m.dansLesDelais} sur ${m.avecDelai}`;
+  return m.nombre ? 'Sans délai' : 'Aucune correction';
+}
+
 /** Délai moyen et médian de correction par priorité, et part des corrections faites dans les délais. */
 export function mesurerCorrections(lignes: readonly CorrectionMesuree[]): MesuresDelaisDto {
   return {

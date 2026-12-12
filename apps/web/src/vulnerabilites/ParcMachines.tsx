@@ -174,8 +174,18 @@ export function MarquesMachine({ marques, texte = false }: { marques: MachineMar
   );
 }
 
-/** Légende des marques et des tuiles (mode « Parc » et mode « Liste »). */
+/** Légende des marques et des tuiles (mode « Parc » et mode « Liste »). Critique Verre, constat F31 (11/12/2026) : repliée
+    par défaut sous son titre (six lignes avant la liste), dépliée d'un clic ou au clavier. */
 export function LegendeMarques({ parc = false }: { parc?: boolean }) {
+  return (
+    <details className="parc-legende-repli">
+      <summary>Légende des marques</summary>
+      <LegendeMarquesListe parc={parc} />
+    </details>
+  );
+}
+
+function LegendeMarquesListe({ parc }: { parc: boolean }) {
   return (
     <ul className="parc-legende" aria-label="Légende des marques">
       <li>
@@ -203,7 +213,8 @@ export function LegendeMarques({ parc = false }: { parc?: boolean }) {
         <li>
           <span>
             Sur chaque tuile : le numéro est le rang (calculé par la plateforme) ; P1 à P4, la priorité la plus haute de
-            ses failles présentes ; les chiffres, ses failles présentes critiques, élevées, moyennes et faibles.
+            ses failles présentes ; les chiffres, ses failles présentes critiques (C), élevées (É), moyennes (M) et
+            faibles (F).
           </span>
         </li>
       )}
@@ -212,6 +223,14 @@ export function LegendeMarques({ parc = false }: { parc?: boolean }) {
 }
 
 /* ------------------------------------------------------------------ Tuile */
+/** Gravités des nombres d'une tuile : compteur, initiale (classe de teinte et lettre affichée) et nom en clair. */
+const GRAVITES_TUILE = [
+  ['critique', { cle: 'c', texte: 'C' }, 'Critiques'],
+  ['elevee', { cle: 'e', texte: 'É' }, 'Élevées'],
+  ['moyenne', { cle: 'm', texte: 'M' }, 'Moyennes'],
+  ['faible', { cle: 'f', texte: 'F' }, 'Faibles'],
+] as const;
+
 /** Tuile d'une machine. Lot PC3 : `exposition` (facultative) dit par quels actifs exposés lisibles la machine est jointe
     depuis Internet (liaison confirmée, lot ALH3) : mention « Exposée sur Internet » sur la tuile, détail dans le nom
     accessible et l'infobulle. */
@@ -243,11 +262,15 @@ export function TuileMachine({
       <span className="parc-tuile__prio" aria-hidden="true">
         {libellePrioriteMachine(m.marques.priorite)}
       </span>
+      {/* Critique Verre, constat F31 (11/12/2026) : chaque nombre porte l'initiale de sa gravité (C, É, M, F), pas la seule
+          couleur ; le nom accessible de la tuile les dit en toutes lettres. */}
       <span className="parc-tuile__gravites parc-mono" aria-hidden="true">
-        <b className={`parc-g parc-g--c${c.critique ? '' : ' parc-g--zero'}`}>{c.critique}</b>
-        <b className={`parc-g parc-g--e${c.elevee ? '' : ' parc-g--zero'}`}>{c.elevee}</b>
-        <b className={`parc-g parc-g--m${c.moyenne ? '' : ' parc-g--zero'}`}>{c.moyenne}</b>
-        <b className={`parc-g parc-g--f${c.faible ? '' : ' parc-g--zero'}`}>{c.faible}</b>
+        {GRAVITES_TUILE.map(([cle, lettre, nom]) => (
+          <b key={cle} className={`parc-g parc-g--${lettre.cle}${c[cle] ? '' : ' parc-g--zero'}`} title={nom}>
+            <span className="parc-g__lettre">{lettre.texte}</span>
+            {c[cle]}
+          </b>
+        ))}
       </span>
       {m.marques.exploiteeSansCorrectif && (
         <span className="parc-mention parc-mention--sc" aria-hidden="true">

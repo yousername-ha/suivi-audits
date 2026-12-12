@@ -17,7 +17,7 @@ import {
 } from '@mantine/core';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
-import { jourParis, formatValeurIndicateur, type IndicateurObjectif } from '@suivi/shared';
+import { jourParis, formatValeurIndicateur, type IndicateurObjectif, pluriel } from '@suivi/shared';
 import { optionsTypesProcessus, useTypesProcessus } from '../processus/types';
 import { ConfirmButton, DataTable } from '@suivi/ui';
 import { api } from '../api';
@@ -375,7 +375,7 @@ export function FicheObjectif({
             <ConfirmButton
               size="xs"
               variant="light"
-              message={`Supprimer l’objectif ${id} et ses ${siens.length} indicateur(s) ?`}
+              message={`Supprimer l’objectif ${id}${siens.length === 0 ? '' : siens.length === 1 ? ' et son indicateur' : ` et ses ${pluriel(siens.length, 'indicateur')}`} ?`}
               onConfirm={async () => {
                 if ((await ecrire('DELETE', `objectives/${encodeURIComponent(id)}?confirm=SUPPRIMER`)) !== null)
                   onClose();
@@ -684,7 +684,7 @@ export function FicheIndicateur({
       <TextInput label="Date de la mesure" type="date" value={date} onChange={(e) => setDate(e.currentTarget.value)} />
       <TextInput
         label="Valeur"
-        placeholder={v.dir === '=' ? 'Oui ou Non' : 'ex. 88 %'}
+        placeholder={v.dir === '=' ? 'Oui ou Non' : 'ex. 88\u202f%'}
         value={valeur}
         onChange={(e) => setValeur(e.currentTarget.value)}
       />

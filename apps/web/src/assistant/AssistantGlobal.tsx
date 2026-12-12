@@ -15,7 +15,7 @@ import {
   DecisionPropositionVulnerabilite,
   TexteMachines,
 } from './PropositionsVulnerabilites';
-import type { PerimetreAffectableDto, PropositionVulnerabiliteDto } from '@suivi/shared';
+import { type PerimetreAffectableDto, type PropositionVulnerabiliteDto, pluriel } from '@suivi/shared';
 import {
   conversationDuChemin,
   LONGUEURS,
@@ -508,7 +508,9 @@ function PanneauAssistant({
         className="as-launcher"
         type="button"
         aria-label={
-          open ? 'Réduire l’assistant RSSI' : `Ouvrir l’assistant RSSI${count ? `, ${count} points à suivre` : ''}`
+          open
+            ? 'Réduire l’assistant RSSI'
+            : `Ouvrir l’assistant RSSI${count ? `, ${pluriel(count, 'point')} à suivre` : ''}`
         }
         aria-controls="assistant-global-dock"
         aria-expanded={open}
@@ -751,7 +753,7 @@ function PanneauAssistant({
                       )}
                       <p className="as-source-note">
                         {m.outils.length
-                          ? `${m.sources.length} référence(s) consultée(s) · Lecture selon vos droits`
+                          ? `${pluriel(m.sources.length, 'référence consultée', 'références consultées')} · Lecture selon vos droits`
                           : 'Réponse sans lecture de la plateforme : à vérifier.'}
                       </p>
                     </>

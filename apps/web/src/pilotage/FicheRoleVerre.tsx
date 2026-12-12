@@ -114,7 +114,7 @@ export function FicheRoleVerre({
   object: GrcObject | null;
   opened: boolean;
   onClose: () => void;
-  /** Nom du rôle, ou « Ajouter — Responsabilité » pour une nouvelle fiche. */
+  /** Nom du rôle, ou « Ajouter une responsabilité » pour une nouvelle fiche (intitulé du bouton d'ajout). */
   titre: string;
   /** Erreur, alerte de nouvelle vérification et mention de lecture seule de la fiche existante. */
   avertissements: ReactNode;

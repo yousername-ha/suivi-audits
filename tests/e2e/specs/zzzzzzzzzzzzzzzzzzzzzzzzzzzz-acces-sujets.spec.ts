@@ -25,7 +25,8 @@ test('Vue des accès : une personne puis un groupe, droits effectifs et accessib
     await expect(tableau.getByText('Gérer : oui').first()).toBeVisible();
     // Filtre par nom : aucun registre ne porte ce nom.
     await page.getByLabel('Nom du registre').fill('introuvable-xyz');
-    await expect(page.getByText('0 registre(s)')).toBeVisible();
+    // critique Verre, constat F36 (11/12/2026) : pluriel accordé ; avant : « 0 registre(s) ».
+    await expect(page.getByText('0 registre pour')).toBeVisible();
     await page.getByLabel('Nom du registre').fill('');
     // Un groupe : les rôles du groupe, sans droits effectifs de personne.
     await page.getByText('Groupe', { exact: true }).click();

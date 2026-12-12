@@ -165,6 +165,9 @@ export function RegistreRisques({
     },
   ];
   const synthese = syntheseRegistre(tous, methode);
+  // Rang du niveau dans l'échelle de la méthode (0 : le plus faible), pour la rampe graduée des pastilles (constat F59).
+  const nbNiveaux = methode?.levels.length ?? 0;
+  const rangNiveau = (n: ReturnType<typeof niveauParLibelle>) => (n && methode ? methode.levels.indexOf(n) : null);
   const aujourdhui = jourParis();
   const nomResponsable = (id: string | null | undefined) => {
     if (!id) return '—';
@@ -183,7 +186,10 @@ export function RegistreRisques({
             illustration={
               synthese.repartition.some((n) => n.nombre > 0) && (
                 <div className="ris-tuile__repartition">
-                  <BarreRepartition parts={synthese.repartition} />
+                  <BarreRepartition
+                    parts={synthese.repartition.map((n, rang) => ({ ...n, rang }))}
+                    niveaux={synthese.repartition.length}
+                  />
                   <p className="ris-tuile__bornes" aria-hidden="true">
                     <span>{synthese.repartition[0]?.label}</span>
                     <span>{synthese.repartition.at(-1)?.label}</span>
@@ -278,10 +284,21 @@ export function RegistreRisques({
                         )}
                       </Table.Td>
                       <Table.Td>
-                        <NiveauRisque libelle={r.brut} niveau={brut} vide="Non apprécié" />
+                        <NiveauRisque
+                          libelle={r.brut}
+                          niveau={brut}
+                          vide="Non apprécié"
+                          rang={rangNiveau(brut)}
+                          niveaux={nbNiveaux}
+                        />
                       </Table.Td>
                       <Table.Td>
-                        <NiveauRisque libelle={r.residuel} niveau={residuel} />
+                        <NiveauRisque
+                          libelle={r.residuel}
+                          niveau={residuel}
+                          rang={rangNiveau(residuel)}
+                          niveaux={nbNiveaux}
+                        />
                         {r.residuel && !r.appreciationValidee && <span className="ris-risque__sous"> (brouillon)</span>}
                         {r.ecartMatrice && <EcartMatriceNote ecart={r.ecartMatrice} />}
                       </Table.Td>

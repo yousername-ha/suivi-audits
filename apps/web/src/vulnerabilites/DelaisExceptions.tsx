@@ -11,6 +11,7 @@ import {
   ETAT_SUIVI_LIBELLES,
   EXCEPTION_RESERVEE,
   type ExceptionDto,
+  libelleDansLesDelais,
   libelleDelai,
   libelleDuree,
   libelleTaux,
@@ -19,6 +20,7 @@ import {
   STATUT_EXCEPTION_LIBELLES,
   STATUTS_EXCEPTION,
   type StatutException,
+  jourFr,
 } from '@suivi/shared';
 import { DataTable, ErrorAlert, Page, StatusChip } from '@suivi/ui';
 import { useQuery } from '@tanstack/react-query';
@@ -36,6 +38,7 @@ import {
   STATUT_EXCEPTION_PUCE,
   urlDelais,
 } from './delais';
+import { langueSource } from './typographie';
 
 /** Mesure des corrections (sans état) : une ligne par priorité, puis l'ensemble. */
 export function MesuresTable({ m }: { m: MesuresDelaisDto }) {
@@ -63,7 +66,7 @@ export function MesuresTable({ m }: { m: MesuresDelaisDto }) {
               <Table.Td>{l.nombre}</Table.Td>
               <Table.Td>{libelleDuree(l.moyenneHeures)}</Table.Td>
               <Table.Td>{libelleDuree(l.medianeHeures)}</Table.Td>
-              <Table.Td>{l.avecDelai ? `${l.dansLesDelais} sur ${l.avecDelai}` : 'Sans délai'}</Table.Td>
+              <Table.Td>{libelleDansLesDelais(l)}</Table.Td>
               <Table.Td>{libelleTaux(l.taux)}</Table.Td>
             </Table.Tr>
           ))}
@@ -92,7 +95,7 @@ export function ExceptionsTable({ exceptions }: { exceptions: ExceptionDto[] }) 
           {exceptions.map((e) => (
             <Table.Tr key={`${e.nature}-${e.objetId}-${e.expireeLe ?? ''}`}>
               <Table.Td>
-                <Text size="sm" lang={e.nature === 'constat' ? 'en' : undefined}>
+                <Text size="sm" lang={e.nature === 'constat' ? langueSource(e.titre) : undefined}>
                   {e.titre}
                 </Text>
                 <Text size="xs" c="dimmed">
@@ -103,7 +106,7 @@ export function ExceptionsTable({ exceptions }: { exceptions: ExceptionDto[] }) 
                 <StatusChip etat={STATUT_EXCEPTION_PUCE[e.statut]}>{libelleStatutException(e.statut)}</StatusChip>
                 {e.expireeLe && (
                   <Text size="xs" c="dimmed">
-                    Expirée le <span className="horodatage">{fmtDate(e.expireeLe)}</span>
+                    Expirée le <span className="horodatage">{jourFr(e.expireeLe)}</span>
                     {e.etatApres ? ` : faille rendue « ${ETAT_SUIVI_LIBELLES[e.etatApres]} »` : ''}
                   </Text>
                 )}
@@ -197,8 +200,8 @@ export function DelaisExceptionsPage() {
                 comboboxProps={{ withinPortal: false }}
               />
               <Text size="xs" c="dimmed">
-                Du <span className="horodatage">{fmtDate(v.du)}</span> au{' '}
-                <span className="horodatage">{fmtDate(v.au)}</span>
+                Du <span className="horodatage">{jourFr(v.du)}</span> au{' '}
+                <span className="horodatage">{jourFr(v.au)}</span>
               </Text>
             </BarreFiltres>
             <Text size="sm" c="dimmed">

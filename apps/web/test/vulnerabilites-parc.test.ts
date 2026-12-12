@@ -256,6 +256,27 @@ describe('lot PC2 : rendu du parc', () => {
     expect(html).toContain('Aucune machine lue sans rôle.');
   });
 
+  it('critique Verre, constat F31 (11/12/2026) : légende repliable, nombres d’une tuile étiquetés par leur gravité', () => {
+    const legende = rendu(createElement(LegendeMarques, { parc: true }));
+    expect(legende).toMatch(/^<details class="parc-legende-repli"><summary>Légende des marques<\/summary>/);
+    expect(legende).not.toMatch(/<details[^>]*\sopen/);
+    expect(legende).toContain('critiques (C), élevées (É), moyennes (M) et faibles (F)');
+    n = 0;
+    const html = rendu(
+      createElement(ParcMachines, {
+        parc: parcDe([machine('srv-web-01.exemple.invalid', 'front', {}, { critique: 2, faible: 1 })]),
+        echelle: 'reduit',
+        onOuvrir: rien,
+        onVoirListe: rien,
+      }),
+    );
+    expect(html).toContain('title="Critiques"><span class="parc-g__lettre">C</span>2</b>');
+    expect(html).toContain('title="Élevées"><span class="parc-g__lettre">É</span>0</b>');
+    expect(html).toContain('title="Moyennes"><span class="parc-g__lettre">M</span>0</b>');
+    expect(html).toContain('title="Faibles"><span class="parc-g__lettre">F</span>1</b>');
+    sansStyle(html);
+  });
+
   it('légende des marques, et marques dans la liste existante', () => {
     const legende = rendu(createElement(LegendeMarques, { parc: true }));
     expect(legende).toContain('aria-label="Légende des marques"');

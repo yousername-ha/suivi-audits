@@ -99,12 +99,12 @@ test('Risques : étude EBIOS RM, atelier validé, risque issu du scénario et ac
     await page.getByRole('button', { name: 'Ouvrir l’étude' }).click();
     await page.getByRole('tab', { name: '4. Scénarios opérationnels' }).click();
     await page.getByRole('button', { name: 'Créer le risque' }).click();
-    d = page.getByRole('dialog', { name: 'Créer — Risque' });
+    d = page.getByRole('dialog', { name: 'Ajouter un risque' });
     await expect(d.getByRole('textbox', { name: 'Nom de la fiche' })).toHaveValue('Risque : Hameçonnage fictif');
     await d.getByRole('textbox', { name: 'Menace', exact: true }).fill('Rançongiciel');
     await choisir(page, 'Stratégie', 'Accepter');
     await d.getByRole('textbox', { name: 'Justification d’acceptation' }).fill('Réduction disproportionnée en recette');
-    await d.getByRole('button', { name: 'Enregistrer la fiche' }).click();
+    await d.getByRole('button', { name: 'Enregistrer', exact: true }).click();
     await expect(d).toHaveCount(0);
 
     // Un risque jamais apprécié ne s'accepte pas (6.1.3 f et 8.3, BUG-039) : appréciation préparée par l'API, niveaux imposés

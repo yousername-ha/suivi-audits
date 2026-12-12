@@ -5,7 +5,14 @@
 import { Anchor, Select, Text } from '@mantine/core';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
-import { REGISTRE_LABELS, registreKindOf, type GrcKind, type GrcObject, type RegistreDto } from '@suivi/shared';
+import {
+  REGISTRE_LABELS,
+  registreKindOf,
+  type GrcKind,
+  type GrcObject,
+  type RegistreDto,
+  pluriel,
+} from '@suivi/shared';
 import { get } from '../api';
 
 const AUTOMATIQUE = '__defaut__';
@@ -50,7 +57,7 @@ export function SelecteurRegistre({
           'registre non accessible'
         )}
         {r && r.perimetres.length > 0 && <> · périmètres hérités : {r.perimetres.map((p) => p.name).join(', ')}</>}
-        {r && r.autresPerimetres > 0 && <> (+ {r.autresPerimetres} autre(s))</>}
+        {r && r.autresPerimetres > 0 && <> (+ {pluriel(r.autresPerimetres, 'autre')})</>}
       </Text>
     );
   }

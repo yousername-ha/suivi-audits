@@ -8,7 +8,7 @@
    niveau : rampe-niveaux.ts de la charte), avec un texte blanc ou encre selon la case. */
 import { Button, Group, Stack, Table, Text } from '@mantine/core';
 import { useState } from 'react';
-import type { RiskMethod } from '@suivi/shared';
+import { type RiskMethod, pluriel } from '@suivi/shared';
 import { couleurRampe, MATRICE } from '@suivi/ui';
 import { useRampeVerre } from './rampe-verre';
 import type { Projection } from './RiskMap';
@@ -62,7 +62,9 @@ export function MatriceRisques({
   return (
     <Stack gap="xs">
       <div className="matrice-defilement">
-        <Table className="matrice-risques" aria-label={`Matrice ${methode.name}`}>
+        {/* Pas de surlignage de la ligne survolée (réglage par défaut des tableaux) : sur la matrice, l'en-tête de ligne
+            surligné (« Grave ») passait pour une information sans légende (critique Verre, constat F104, 11/12/2026). */}
+        <Table className="matrice-risques" highlightOnHover={false} aria-label={`Matrice ${methode.name}`}>
           <Table.Thead>
             <Table.Tr>
               <Table.Th scope="col">
@@ -116,7 +118,7 @@ export function MatriceRisques({
                           type="button"
                           className="matrice-choix"
                           aria-pressed={actif}
-                          aria-label={`${dimension.label} ${impact.label}, ${echelle.toLocaleLowerCase('fr')} ${l.label}, niveau ${niveau?.label ?? 'non défini'}, ${ici.length} risque(s)`}
+                          aria-label={`${dimension.label} ${impact.label}, ${echelle.toLocaleLowerCase('fr')} ${l.label}, niveau ${niveau?.label ?? 'non défini'}, ${pluriel(ici.length, 'risque')}`}
                           onClick={() => setSel(actif ? null : { impact: impact.id, likelihood: l.id })}
                         >
                           {cell?.score != null && <span className="matrice-score chiffres">{cell.score}</span>}

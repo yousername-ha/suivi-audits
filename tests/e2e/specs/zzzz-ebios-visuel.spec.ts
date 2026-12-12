@@ -166,10 +166,11 @@ test('EBIOS visuel : suivi, matrice et cercle partagent la sélection et les fil
     // Filtre commun : seul le scénario de gravité 4 et vraisemblance 3 reste affiché, les autres s'estompent.
     await synthese.getByRole('combobox', { name: 'Vraisemblance' }).click();
     await page.getByRole('option', { name: 'V3 — Très vraisemblable', exact: true }).click();
-    await expect(synthese.getByRole('status')).toContainText('1 scénario(s) affiché(s) sur 2');
+    // critique Verre, constat F36 (11/12/2026) : pluriel accordé ; avant : « 1 scénario(s) affiché(s) sur 2 ».
+    await expect(synthese.getByRole('status')).toContainText('1 scénario affiché sur 2');
     await expect(synthese.locator('.ebios-point--masque')).toHaveCount(1);
     await synthese.getByRole('button', { name: 'Effacer les filtres' }).click();
-    await expect(synthese.getByRole('status')).toContainText('2 scénario(s) affiché(s) sur 2');
+    await expect(synthese.getByRole('status')).toContainText('2 scénarios affichés sur 2');
 
     // Navigation vers le chemin puis retour à la synthèse.
     await synthese.getByRole('button', { name: 'Voir son chemin' }).click();

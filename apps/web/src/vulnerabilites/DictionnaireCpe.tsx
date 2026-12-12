@@ -11,6 +11,7 @@ import {
   FREQUENCES_DICTIONNAIRE_CPE,
   libelleFrequence,
   type ReglageDictionnaireCpe,
+  jourFr,
 } from '@suivi/shared';
 import { ConfirmButton, StatusChip } from '@suivi/ui';
 import { fmtDate } from '../components/common';
@@ -52,14 +53,14 @@ export function DictionnaireCpeSection({
         {nb(etat.produits)} produit{etat.produits > 1 ? 's' : ''} dans la liste locale.{' '}
         {etat.derniereMiseAJour ? (
           <>
-            À jour jusqu’au <span className="horodatage">{fmtDate(etat.derniereMiseAJour)}</span>.
+            À jour jusqu’au <span className="horodatage">{jourFr(etat.derniereMiseAJour)}</span>.
           </>
         ) : (
           'Jamais chargée.'
         )}{' '}
         {etat.prochaineMiseAJour && (
           <>
-            Prochaines nouveautés : <span className="horodatage">{fmtDate(etat.prochaineMiseAJour)}</span>.
+            Prochaines nouveautés : <span className="horodatage">{jourFr(etat.prochaineMiseAJour)}</span>.
           </>
         )}
       </Text>

@@ -85,17 +85,18 @@ for (const [mode, scheme] of [
       await ouvrirFiltres(page, 'Périmètre');
       await expect(page.getByRole('combobox', { name: 'Périmètre', exact: true })).toHaveValue('Toute la plateforme');
       await expect(page.getByText(/^(Historique depuis le|Aucun instantané encore)/)).toBeVisible();
-      await expect(page.getByRole('heading', { name: 'Failles présentes par priorité', level: 2 })).toBeVisible();
-      await expect(page.getByRole('img', { name: /^Niveau d’alerte de la plateforme, jour par jour/ })).toBeVisible();
-      for (const t of ['Jour', 'Failles présentes en P1', 'Failles en dépassement de délai', 'Niveau d’alerte'])
-        await expect(page.locator('th', { hasText: new RegExp(`^${t}$`) }).first()).toBeVisible();
-      await expect(page.getByText(/se lisent par périmètre/)).toBeVisible();
-      await expect(page.getByText(/à confirmer par le RSSI/).first()).toBeVisible();
+      // Critique Verre, constat F32 (11/12/2026) : une pile neuve n'a pas deux jours d'instantanés ; un seul état vide
+      // remplace les quatre graphiques et leurs tableaux de tirets (courbes et tableaux : test unitaire
+      // vulnerabilites-tendances, vue complète).
+      await expect(page.getByRole('heading', { name: 'Pas encore de tendance à tracer', level: 2 })).toBeVisible();
+      await expect(page.getByText(/dès que deux jours en ont un/)).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Failles présentes par priorité', level: 2 })).toHaveCount(0);
+      await expect(page.locator('th', { hasText: /^Jour$/ })).toHaveCount(0);
       await axe(page);
       await ouvrirFiltres(page, 'Période');
       await page.getByRole('combobox', { name: 'Période', exact: true }).click();
       await page.getByRole('option', { name: '13 semaines', exact: true }).click();
-      await expect(page.locator('th', { hasText: /^Semaine$/ }).first()).toBeVisible();
+      await expect(page.getByText(/dès que deux semaines en ont un|dès que deux jours en ont un/)).toBeVisible();
       await axe(page);
       await page.setViewportSize({ width: 390, height: 844 });
       await sansDebordement(page);

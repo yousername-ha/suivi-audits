@@ -21,6 +21,7 @@ import {
   SECTEUR_RADAR_LIBELLES,
   SECTEURS_RADAR,
   type SecteurRadar,
+  pluriel,
 } from '@suivi/shared';
 
 /** Rayon extérieur du radar et bandes des anneaux (P1 au centre). */
@@ -139,7 +140,6 @@ export function rayonPoint(c: Pick<CibleVueDto, 'machines' | 'actifs'>): number 
   return n <= 0 ? POINT_MIN : Math.min(POINT_MAX, arrondi(POINT_MIN + 1.4 * Math.log2(1 + n)));
 }
 
-const pluriel = (n: number, un: string, plusieurs: string) => `${n} ${n > 1 ? plusieurs : un}`;
 export const libelleEpss = (v: number | null) =>
   v === null ? 'EPSS non publié' : `EPSS ${v.toLocaleString('fr-FR', { maximumFractionDigits: 2 })}`;
 /** Nombre lisible, sans total global : « 3 machines », « 1 machine, et d'autres hors de vos droits ». */

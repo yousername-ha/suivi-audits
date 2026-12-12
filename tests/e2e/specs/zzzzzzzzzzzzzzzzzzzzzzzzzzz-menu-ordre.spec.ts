@@ -30,8 +30,9 @@ test('Menu : ordre des familles choisi au glisser et au clavier, enregistré, r�
   try {
     await page.goto('/account');
     const nav = page.getByRole('navigation', { name: 'Navigation principale' });
-    const documents = nav.getByRole('link', { name: /^Documents(\s|$)/ }).first();
-    const organisation = nav.getByRole('link', { name: /^Organisation(\s|$)/ }).first();
+    // Critique Verre, constat F81 (11/12/2026) : une famille du menu complet est un bouton qui déplie, plus un lien.
+    const documents = nav.getByRole('button', { name: /^Documents(\s|$)/ }).first();
+    const organisation = nav.getByRole('button', { name: /^Organisation(\s|$)/ }).first();
     await expect(documents).toBeVisible();
     expect((await familles(page))[0]).toBe('organisation');
 

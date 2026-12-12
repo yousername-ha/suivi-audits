@@ -10,9 +10,11 @@ describe('cartes du Kanban', () => {
     expect(libellePriorite('high')).toBe('Priorité haute');
     expect(libellePriorite('autre')).toBe('autre');
   });
+  // critique Verre, constat F38 (11/12/2026) : date seule (jj/mm/aaaa), sans heure par défaut ; avant : « jj/mm/aaaa à hh:mm ».
   it('échéance sans les secondes', () => {
     const texte = echeanceCarte('2027-01-14T08:00:00.000Z');
-    expect(texte).toMatch(/^\d{2}\/\d{2}\/\d{4} à \d{2}:\d{2}$/);
+    expect(texte).toMatch(/^\d{2}\/\d{2}\/\d{4}$/);
+    expect(texte).toBe('14/01/2027');
     expect(texte).not.toMatch(/:\d{2}:\d{2}/);
   });
 });

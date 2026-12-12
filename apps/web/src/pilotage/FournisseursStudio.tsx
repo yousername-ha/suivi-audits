@@ -7,7 +7,7 @@
    Les couleurs sont portées par des classes (neon-fournisseurs.css), jamais par un style en ligne (CSP stricte). */
 import { ActionIcon, Button, Table, Tooltip } from '@mantine/core';
 import { useState, type MouseEvent, type ReactNode } from 'react';
-import { jourParis } from '@suivi/shared';
+import { jourParis, pourcentage as pourcentageFr, pluriel } from '@suivi/shared';
 import { DataTable, retenirFocusFiche, TuileChiffre } from '@suivi/ui';
 import { AideDePage, TitreAide } from '../components/Explication';
 import { BoiteOutils, Surligne, type CriterePuces } from '../components/BarreOutils';
@@ -239,7 +239,7 @@ export function FournisseursStudio(p: FournisseursStudioProps) {
       ? { valeur: '—' }
       : p.verre
         ? { valeur: String(s.oui), sur: String(s.saas) }
-        : { valeur: `${s.pct} %` };
+        : { valeur: pourcentageFr(s.pct) };
   const indicateurs = [
     {
       libelle: 'Répertoire',
@@ -470,7 +470,7 @@ export function FournisseursStudio(p: FournisseursStudioProps) {
                       <div className="fs-cell">
                         <Evaluation f={f} />
                         <CriteresLigne f={f} />
-                        <small>{f.scopes.length ? `${f.scopes.length} rattaché(s)` : 'Aucun périmètre'}</small>
+                        <small>{f.scopes.length ? pluriel(f.scopes.length, 'rattaché') : 'Aucun périmètre'}</small>
                       </div>
                     </Table.Td>
                     <Table.Td className="col-actions">

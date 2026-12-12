@@ -55,27 +55,47 @@ const IconeTendance = () => (
   </Pictogramme>
 );
 
+/** Critique Verre, constat F26 (11/12/2026) : les quatorze rubriques du module Vulnérabilités en trois groupes d'onglets
+    nommés, dans une seule rangée ; chaque rubrique garde son adresse, son droit et son onglet (joignable d'un clic). */
+export const GROUPES_ONGLETS = [
+  { id: 'suivi', libelle: 'Suivi' },
+  { id: 'detection', libelle: 'Veille et détection' },
+  { id: 'reglages', libelle: 'Réglages' },
+] as const;
+export type GroupeOnglets = (typeof GROUPES_ONGLETS)[number]['id'];
+
 /* Les concepts voisins restent nommés ; les pictogrammes usuels libèrent la place occupée par les quatorze libellés
-   du module Vulnérabilités. L'identifiant, et non le rang ou le droit de la personne, choisit le dessin. */
-const ICONES_RISQUES: Record<string, { icone: ComponentType; libelleCourt?: string }> = {
-  risques: { icone: IconeRisques },
-  etudes: { icone: IconeDocuments, libelleCourt: 'Études EBIOS RM' },
-  carte: { icone: IconeCarte },
-  'vulnerabilites-vue': { icone: IconePilotage },
-  'vulnerabilites-produits': { icone: IconeProduit },
-  'vulnerabilites-veille': { icone: IconeDocuments, libelleCourt: 'Veille' },
-  'vulnerabilites-failles': { icone: IconeRisques, libelleCourt: 'Failles' },
-  'vulnerabilites-machines': { icone: IconeMur },
-  'vulnerabilites-perimetres': { icone: IconeCarte },
-  'vulnerabilites-surface': { icone: IconeInternet },
-  'vulnerabilites-annuaire': { icone: IconeOrganisation, libelleCourt: 'Active Directory' },
-  'vulnerabilites-alertes': { icone: IconeAlerte },
-  'vulnerabilites-delais': { icone: IconeResilience, libelleCourt: 'Délais' },
-  'vulnerabilites-tendances': { icone: IconeTendance },
-  'vulnerabilites-rapport': { icone: IconeDocuments, libelleCourt: 'Rapport' },
-  'vulnerabilites-priorite': { icone: IconeParametres, libelleCourt: 'Priorités' },
-  'vulnerabilites-masque': { icone: IconeDocuments, libelleCourt: 'Masquage' },
+   du module Vulnérabilités. L'identifiant, et non le rang ou le droit de la personne, choisit le dessin. Les trois
+   rubriques de la gestion des risques (registre, études, cartographie) n'ont plus de pictogramme : leurs onglets sont
+   écrits comme ceux des autres pages (critique Verre, constat F97, 11/12/2026). */
+const ICONES_RISQUES: Record<string, { icone: ComponentType; libelleCourt?: string; groupe?: GroupeOnglets }> = {
+  'vulnerabilites-vue': { icone: IconePilotage, groupe: 'suivi' },
+  'vulnerabilites-produits': { icone: IconeProduit, libelleCourt: 'Produits', groupe: 'detection' },
+  'vulnerabilites-veille': { icone: IconeDocuments, libelleCourt: 'Veille', groupe: 'detection' },
+  'vulnerabilites-failles': { icone: IconeRisques, libelleCourt: 'Failles', groupe: 'detection' },
+  'vulnerabilites-machines': { icone: IconeMur, groupe: 'detection' },
+  'vulnerabilites-perimetres': { icone: IconeCarte, groupe: 'detection' },
+  'vulnerabilites-surface': { icone: IconeInternet, groupe: 'detection' },
+  'vulnerabilites-annuaire': { icone: IconeOrganisation, libelleCourt: 'Active Directory', groupe: 'detection' },
+  'vulnerabilites-alertes': { icone: IconeAlerte, groupe: 'suivi' },
+  'vulnerabilites-delais': { icone: IconeResilience, libelleCourt: 'Délais', groupe: 'suivi' },
+  'vulnerabilites-tendances': { icone: IconeTendance, groupe: 'suivi' },
+  'vulnerabilites-rapport': { icone: IconeDocuments, libelleCourt: 'Rapport', groupe: 'suivi' },
+  'vulnerabilites-priorite': { icone: IconeParametres, libelleCourt: 'Priorités', groupe: 'reglages' },
+  'vulnerabilites-masque': { icone: IconeDocuments, libelleCourt: 'Masquage', groupe: 'reglages' },
 };
+
+/** Rubriques rangées par groupe d'onglets (ordre des groupes, puis ordre du menu dans chaque groupe) ; une rubrique sans
+    groupe forme son propre bloc, à sa place. Aucune rubrique n'est ajoutée ni retirée. */
+export function rubriquesParGroupe<R extends { id: string }>(
+  rubriques: readonly R[],
+): { groupe: (typeof GROUPES_ONGLETS)[number] | null; rubriques: R[] }[] {
+  const groupeDe = (r: R) => GROUPES_ONGLETS.find((g) => g.id === ICONES_RISQUES[r.id]?.groupe) ?? null;
+  if (!rubriques.some(groupeDe)) return [{ groupe: null, rubriques: [...rubriques] }];
+  const blocs = GROUPES_ONGLETS.map((g) => ({ groupe: g, rubriques: rubriques.filter((r) => groupeDe(r) === g) }));
+  const sans = rubriques.filter((r) => !groupeDe(r));
+  return [...blocs, ...(sans.length ? [{ groupe: null, rubriques: sans }] : [])].filter((b) => b.rubriques.length);
+}
 
 export function OngletsRubriques() {
   const can = useCan();
@@ -84,42 +104,60 @@ export function OngletsRubriques() {
   if (!lieu) return null;
   const rubriques = rubriquesVisibles(lieu.destination, can);
   if (rubriques.length < 2) return null;
-  const avecIcones = lieu.famille.id === 'risques';
+  const avecIcones = lieu.famille.id === 'risques' && rubriques.some((r) => r.id in ICONES_RISQUES);
+  const onglet = (r: (typeof rubriques)[number]) => {
+    const active = r.id === lieu.rubrique.id;
+    const presentation = avecIcones ? ICONES_RISQUES[r.id] : undefined;
+    if (!presentation)
+      return (
+        <Link key={r.id} to={r.to} aria-current={active ? 'page' : undefined}>
+          {r.onglet ?? r.label}
+        </Link>
+      );
+    const Icone = presentation.icone;
+    // Critique Verre, constat F19 (11/12/2026) : le même libellé (court s'il existe) que la rubrique soit active ou
+    // non, pour que les onglets ne bougent pas quand on change de rubrique. Depuis le regroupement en trois rangées, la
+    // place ne manque plus : chaque onglet écrit son libellé, aucun n'est un pictogramme seul à deviner. Le nom complet
+    // reste le nom accessible, et l'info-bulle quand le libellé est raccourci.
+    const lien = (
+      <Link
+        key={r.id}
+        to={r.to}
+        className="onglet-rubrique"
+        aria-label={r.label}
+        aria-current={active ? 'page' : undefined}
+      >
+        <span className="onglet-rubrique__icone" aria-hidden="true">
+          <Icone />
+        </span>
+        <span className="onglet-rubrique__libelle">{presentation.libelleCourt ?? r.label}</span>
+      </Link>
+    );
+    if (!presentation.libelleCourt || presentation.libelleCourt === r.label) return lien;
+    return (
+      <Tooltip key={r.id} label={r.label} withArrow openDelay={250} events={{ hover: true, focus: true, touch: false }}>
+        {lien}
+      </Tooltip>
+    );
+  };
+  const blocs = avecIcones ? rubriquesParGroupe(rubriques) : [{ groupe: null, rubriques }];
   return (
     <nav
       aria-label={`Rubriques : ${lieu.destination.label}`}
-      className={`onglets-rubriques${avecIcones ? ' onglets-rubriques--icones' : ''}`}
+      className={`onglets-rubriques${avecIcones ? ' onglets-rubriques--icones' : ''}${blocs.some((b) => b.groupe) ? ' onglets-rubriques--groupes' : ''}`}
     >
-      {rubriques.map((r) => {
-        const active = r.id === lieu.rubrique.id;
-        const presentation = avecIcones ? ICONES_RISQUES[r.id] : undefined;
-        if (!presentation)
-          return (
-            <Link key={r.id} to={r.to} aria-current={active ? 'page' : undefined}>
-              {r.onglet ?? r.label}
-            </Link>
-          );
-        const Icone = presentation.icone;
-        const libelleVisible = active || !!presentation.libelleCourt;
-        return (
-          <Tooltip
-            key={r.id}
-            label={r.label}
-            withArrow
-            openDelay={250}
-            events={{ hover: true, focus: true, touch: false }}
-          >
-            <Link to={r.to} className="onglet-rubrique" aria-label={r.label} aria-current={active ? 'page' : undefined}>
-              <span className="onglet-rubrique__icone" aria-hidden="true">
-                <Icone />
-              </span>
-              <span className={`onglet-rubrique__libelle${libelleVisible ? '' : ' sr-only'}`}>
-                {active ? r.label : (presentation.libelleCourt ?? r.label)}
-              </span>
-            </Link>
-          </Tooltip>
-        );
-      })}
+      {blocs.map((b) =>
+        b.groupe ? (
+          <div key={b.groupe.id} role="group" aria-label={b.groupe.libelle} className="onglets-groupe">
+            <span className="onglets-groupe__titre" aria-hidden="true">
+              {b.groupe.libelle}
+            </span>
+            {b.rubriques.map(onglet)}
+          </div>
+        ) : (
+          b.rubriques.map(onglet)
+        ),
+      )}
     </nav>
   );
 }

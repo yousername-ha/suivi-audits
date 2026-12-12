@@ -1,7 +1,7 @@
 /* Exports Excel de l'outil de suivi par rubrique : Excel classique (données brutes, filtres) et Excel pro (mise en forme,
    sommaire). Les données exportées sont filtrées selon les droits de lecture de la personne.
    Style « Verre » (dessin DocExports validé par le RSSI le 28/11/2026, ExportsVerre.tsx) : périmètre dans l'en-tête,
-   bandeau Classique / Pro et grille de cartes ; mêmes appels. Les autres styles gardent le rendu ci-dessous. */
+   bandeau Classique / Pro (choix du mode, une seule fois) et grille de cartes ; mêmes appels. Les autres styles gardent le rendu ci-dessous. */
 import { Alert, Button, Card, Group, Select, Stack, Text, Title } from '@mantine/core';
 import { Page, PageHeader } from '@suivi/ui';
 import { AideDePage } from '../components/Explication';
@@ -11,7 +11,7 @@ import { download, get } from '../api';
 import { ErrorAlert } from '../components/common';
 import { usePerimetres } from '../components/selecteurs';
 import { useCan, useMe } from '../session';
-import { BandeauModesExport, GrilleExportsVerre, type GroupeExport as Groupe } from './ExportsVerre';
+import { BandeauModesExport, GrilleExportsVerre, type GroupeExport as Groupe, type ModeExport } from './ExportsVerre';
 
 const AIDE_PERIMETRE =
   'Fiches du Pilotage exportées : contexte, risques, continuité, revues. Par défaut, le périmètre commun.';
@@ -22,6 +22,8 @@ export function ExportsPage() {
   const autorise = can('import_export', 'exporter');
   const perimetres = usePerimetres(autorise);
   const [choisi, setPerimetre] = useState<string | null>(null);
+  // Style « Verre » : mode choisi une fois dans le bandeau (critique Verre, constat F106), classique par défaut.
+  const [modeVerre, setModeVerre] = useState<ModeExport>('std');
   // Par défaut, le périmètre commun ; à défaut (compte rattaché à un autre périmètre), le premier périmètre accessible.
   const perimetre =
     choisi ??
@@ -66,8 +68,8 @@ export function ExportsPage() {
         )}
         <Stack>
           <ErrorAlert error={q.error ?? perimetres.error} />
-          <BandeauModesExport />
-          {q.data && <GrilleExportsVerre groupes={q.data} onExport={(g, mode) => lien(g, mode)()} />}
+          <BandeauModesExport mode={modeVerre} onMode={setModeVerre} />
+          {q.data && <GrilleExportsVerre groupes={q.data} mode={modeVerre} onExport={(g, mode) => lien(g, mode)()} />}
         </Stack>
       </Page>
     );

@@ -1,0 +1,328 @@
+/* ========================================================================
+   STYLE « VERRE » : GOUVERNANCE ET PLATEFORME (critique Verre du 11/12/2026, lot R2)
+   Complément chargé après verre-clair.css, avant verre-lisibilite.css et verre-typo.css (apps/web/src/main.tsx), qui
+   restent les dernières. Mêmes règles que les autres feuilles verre*.css : chaque sélecteur commence par
+   html[data-style='verre'][data-mantine-color-scheme] (test packages/ui/test/verre-gouvernance-css.test.ts), teintes
+   tirées des jetons, ni px ni rem (jetons de la charte et mots clés), sans effet sur les styles « Sauge » et « Clair
+   bleuté ».
+   - F53, déclaration d'applicabilité : tableau à plat (lignes de verre des autres listes) au lieu de cartes de lignes et
+     de cellules encadrées ; les choix « Oui », « Total »… se lisent comme du texte coloré, le cadre du champ revient au
+     survol et au focus.
+   - F60, périmètres en sombre : pastilles de classification dans leurs teintes sombres.
+   - F66, parcours ISO : arbre sans fond nuit en mode clair, libellés au-dessus du trait, puces contrastées.
+   - F73, plateforme : quatre sections titrées.
+   - F100, bibliothèque : cartes de même hauteur, sans triangle natif des listes repliables.
+   - F102, documents et veille : chiffres nuls en teinte neutre.
+   - F106, exports : le bandeau Classique / Pro devient le choix du mode (boutons à état), retenu pour toutes les cartes.
+   ======================================================================== */
+
+/* ---------------------------------------------------------------- F53 : déclaration d'applicabilité à plat */
+@media (min-width: 43.0625em) {
+  html[data-style='verre'][data-mantine-color-scheme] .dda-register:not(#_) {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  html[data-style='verre'][data-mantine-color-scheme] .dda-register .dda-table:not(#_) {
+    display: table;
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: auto;
+  }
+  html[data-style='verre'][data-mantine-color-scheme] .dda-register .dda-table thead:not(#_) {
+    display: table-header-group;
+  }
+  html[data-style='verre'][data-mantine-color-scheme] .dda-register .dda-table tbody:not(#_) {
+    display: table-row-group;
+    padding: 0;
+  }
+  html[data-style='verre'][data-mantine-color-scheme] .dda-register .dda-table :is(tr, tr.dda-row):not(#_) {
+    display: table-row;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  html[data-style='verre'][data-mantine-color-scheme] .dda-register .dda-table :is(th, td):not(#_) {
+    display: table-cell;
+    padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
+    vertical-align: middle;
+    border: 0;
+    border-bottom: thin solid var(--verre-ligne-trait);
+    border-radius: 0;
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  html[data-style='verre'][data-mantine-color-scheme] .dda-register .dda-table thead th:not(#_) {
+    color: var(--verre-secondaire-2);
+    font-weight: 600;
+    text-align: start;
+  }
+  html[data-style='verre'][data-mantine-color-scheme]
+    .dda-register
+    .dda-table
+    tbody
+    tr:is(:hover, :focus-visible)
+    > td:not(#_) {
+    background: var(--verre-ligne-survol);
+  }
+  html[data-style='verre'][data-mantine-color-scheme] .dda-register .dda-table .dda-identity:not(#_) {
+    display: table-cell;
+  }
+  html[data-style='verre'][data-mantine-color-scheme] .dda-register .dda-table .dda-identity > .dda-code:not(#_) {
+    display: inline-grid;
+    margin-inline-end: var(--mantine-spacing-xs);
+  }
+  html[data-style='verre'][data-mantine-color-scheme] .dda-register .dda-table .dda-detail:not(#_) > * {
+    vertical-align: top;
+  }
+  html[data-style='verre'][data-mantine-color-scheme] .dda-register .dda-table .dda-detail > .dda-icon:not(#_) {
+    display: none;
+  }
+}
+/* Choix « Oui », « Total », « Partiel »… : texte coloré, sans fond ni cadre ; le champ se montre au survol et au focus. */
+html[data-style='verre'][data-mantine-color-scheme] .dda-choix .mantine-Select-input:not(#_),
+html[data-style='verre'][data-mantine-color-scheme] .dda-choix .mantine-Select-input:disabled:not(#_) {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  color: var(--verre-texte);
+  text-align: start;
+  padding-inline: var(--mantine-spacing-xs);
+}
+html[data-style='verre'][data-mantine-color-scheme] .dda-choix[data-tone='total'] .mantine-Select-input:not(#_) {
+  color: var(--tdb-vert-texte);
+}
+html[data-style='verre'][data-mantine-color-scheme] .dda-choix[data-tone='partiel'] .mantine-Select-input:not(#_) {
+  color: var(--tdb-orange-texte);
+}
+html[data-style='verre'][data-mantine-color-scheme] .dda-choix[data-tone='insuffisant'] .mantine-Select-input:not(#_) {
+  color: var(--tdb-rouge-texte);
+}
+html[data-style='verre'][data-mantine-color-scheme] .dda-choix .mantine-Select-input::placeholder {
+  color: var(--verre-secondaire-2);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .dda-choix:is(:hover, :focus-within)
+  .mantine-Select-input:not(:disabled):not(#_) {
+  border-color: var(--verre-creux-bord);
+  background: var(--verre-creux-fond);
+}
+
+/* ---------------------------------------------------------------- F102 : chiffres nuls en teinte neutre */
+/* Documents, liens et veille réglementaire : la teinte d'une tuile signale des éléments à voir ; un zéro (data-nul) reste
+   dans la teinte du texte secondaire, sans filet coloré (même règle que les dalles du tableau de bord). */
+html[data-style='verre'][data-mantine-color-scheme] .ris-tuile[data-nul]:not(#_) {
+  --tuile-teinte: var(--verre-secondaire);
+}
+html[data-style='verre'][data-mantine-color-scheme] .ris-tuile[data-nul]:not([aria-pressed='true']):not(#_) {
+  border-color: var(--verre-bord);
+}
+
+/* ---------------------------------------------------------------- F100 : bibliothèque harmonisée */
+/* Fil d'Ariane interne retiré par la page (le surtitre de la famille suffit). Toutes les dalles dans la même teinte et la
+   même disposition : chiffres du catalogue en colonne, provenance sur sa ligne. */
+html[data-style='verre'][data-mantine-color-scheme] .bb-record[data-tone]:not(#_) {
+  --bs-tone: var(--bb-blue);
+  --bs-tint: var(--bb-blue-bg);
+}
+html[data-style='verre'][data-mantine-color-scheme] .bb-record .bb-catalogue-stats:not(#_) {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: var(--mantine-spacing-xs);
+}
+html[data-style='verre'][data-mantine-color-scheme] .bb-record .bb-record-name > p > span:last-child:not(#_) {
+  flex-basis: 100%;
+}
+/* Outils d'import : plus de triangle natif ; chevron dessiné, tourné quand la section est ouverte. */
+html[data-style='verre'][data-mantine-color-scheme] .bb-import-tools > summary:not(#_) {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+  list-style: none;
+}
+html[data-style='verre'][data-mantine-color-scheme] .bb-import-tools > summary::-webkit-details-marker {
+  display: none;
+}
+html[data-style='verre'][data-mantine-color-scheme] .bb-import-tools > summary::after {
+  content: '';
+  inline-size: 0.45em;
+  block-size: 0.45em;
+  margin-inline-start: auto;
+  border-inline-end: 0.12em solid var(--verre-secondaire-2);
+  border-block-end: 0.12em solid var(--verre-secondaire-2);
+  transform: rotate(45deg);
+  transition: transform var(--suivi-motion);
+}
+html[data-style='verre'][data-mantine-color-scheme] .bb-import-tools[open] > summary::after {
+  transform: rotate(-135deg);
+}
+
+/* ---------------------------------------------------------------- F60 : pastilles de classification en sombre */
+/* Cartes des périmètres : « Majeurs », « Mineurs », « Sensibles » gardent leur teinte en mode sombre (variantes claires
+   du verre, lisibles sur la carte sombre) ; « Non classés » reste neutre. */
+html[data-style='verre'][data-mantine-color-scheme='dark'] .perimetre-classes .mantine-Badge-root[data-classe]:not(#_) {
+  --classe-teinte: var(--verre-secondaire);
+  border-color: color-mix(in srgb, var(--classe-teinte) 55%, transparent);
+  background: color-mix(in srgb, var(--classe-teinte) 18%, transparent);
+  color: var(--classe-teinte);
+}
+html[data-style='verre'][data-mantine-color-scheme='dark']
+  .perimetre-classes
+  .mantine-Badge-root[data-classe='majeure']:not(#_) {
+  --classe-teinte: var(--verre-rouge);
+}
+html[data-style='verre'][data-mantine-color-scheme='dark']
+  .perimetre-classes
+  .mantine-Badge-root[data-classe='mineure']:not(#_) {
+  --classe-teinte: var(--verre-orange);
+}
+html[data-style='verre'][data-mantine-color-scheme='dark']
+  .perimetre-classes
+  .mantine-Badge-root[data-classe='point_sensible']:not(#_) {
+  --classe-teinte: var(--verre-violet);
+}
+html[data-style='verre'][data-mantine-color-scheme='dark']
+  .perimetre-classes
+  .mantine-Badge-root[data-classe='non_classe']:not(#_) {
+  background: transparent;
+}
+
+/* ---------------------------------------------------------------- F66 : parcours ISO en mode clair */
+/* L'arbre était dessiné pour la nuit (toile sombre, branches pâles) ; en mode clair, il passe sur une toile de verre claire,
+   branches et libellés dans les teintes foncées des jetons. Libellés et titres de branche gardent un halo de la couleur de
+   la toile : un trait de branche ne les traverse plus. Puces de présence foncées, cerclées de clair. La vue « Liste » est
+   la vue par défaut sous ce style (ParcoursIso.tsx). */
+html[data-style='verre'][data-mantine-color-scheme='light'] .parcours-arbre [data-branche='cadrer'] {
+  --teinte: var(--mantine-color-teal-7);
+}
+html[data-style='verre'][data-mantine-color-scheme='light'] .parcours-arbre [data-branche='maitriser'] {
+  --teinte: var(--mantine-color-yellow-8);
+}
+html[data-style='verre'][data-mantine-color-scheme='light'] .parcours-arbre [data-branche='evaluer'] {
+  --teinte: var(--mantine-color-blue-7);
+}
+html[data-style='verre'][data-mantine-color-scheme='light'] .parcours-arbre [data-branche='hds'] {
+  --teinte: var(--mantine-color-violet-7);
+}
+html[data-style='verre'][data-mantine-color-scheme='light'] .parcours-arbre .parcours-racine:not(#_) {
+  --teinte: var(--mantine-color-teal-7);
+}
+html[data-style='verre'][data-mantine-color-scheme='light'] .parcours-arbre__toile:not(#_) {
+  background:
+    radial-gradient(
+      ellipse at 32% 72%,
+      color-mix(in srgb, var(--mantine-color-teal-1) 70%, transparent),
+      transparent 45%
+    ),
+    radial-gradient(
+      ellipse at 46% 32%,
+      color-mix(in srgb, var(--mantine-color-violet-0) 80%, transparent),
+      transparent 55%
+    ),
+    var(--verre-surface-opaque);
+}
+html[data-style='verre'][data-mantine-color-scheme='light'] .parcours-arbre__gondor:not(#_) {
+  filter: invert(1);
+  mix-blend-mode: multiply;
+  opacity: 0.1;
+}
+html[data-style='verre'][data-mantine-color-scheme='light'] .parcours-arbre__toile::before,
+html[data-style='verre'][data-mantine-color-scheme='light'] .parcours-arbre__toile::after {
+  display: none;
+}
+html[data-style='verre'][data-mantine-color-scheme='light']
+  .parcours-arbre
+  :is(.parcours-libelle, .parcours-titre-branche, .parcours-titre-branche__ligne, .parcours-presence):not(#_) {
+  stroke: var(--verre-surface-opaque);
+  stroke-width: 6;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+html[data-style='verre'][data-mantine-color-scheme='light']
+  .parcours-arbre
+  :is(.parcours-libelle, .parcours-titre-branche):not(#_) {
+  fill: var(--teinte);
+}
+html[data-style='verre'][data-mantine-color-scheme='light'] .parcours-arbre .parcours-titre-branche__ligne:not(#_) {
+  fill: var(--verre-secondaire);
+}
+html[data-style='verre'][data-mantine-color-scheme='light'] .parcours-arbre .parcours-racine .parcours-libelle:not(#_) {
+  fill: var(--mantine-color-teal-9);
+}
+html[data-style='verre'][data-mantine-color-scheme='light'] .parcours-arbre .parcours-orbe:not(#_) {
+  fill: color-mix(in srgb, var(--teinte) 12%, var(--verre-surface-opaque));
+}
+html[data-style='verre'][data-mantine-color-scheme='light']
+  .parcours-arbre
+  .parcours-noeud[data-choisi]
+  .parcours-orbe:not(#_) {
+  fill: color-mix(in srgb, var(--teinte) 24%, var(--verre-surface-opaque));
+}
+html[data-style='verre'][data-mantine-color-scheme='light'] .parcours-arbre .parcours-bascule__disque:not(#_) {
+  fill: var(--verre-surface-opaque);
+}
+html[data-style='verre'][data-mantine-color-scheme='light']
+  .parcours-arbre
+  :is(.parcours-noeud__bouton, .parcours-enfant__bouton):focus-visible
+  .parcours-orbe:not(#_),
+html[data-style='verre'][data-mantine-color-scheme='light']
+  .parcours-arbre
+  .parcours-racine:focus-visible
+  .parcours-racine__cercle:not(#_) {
+  stroke: var(--verre-focus);
+}
+html[data-style='verre'][data-mantine-color-scheme='light'] .parcours-arbre .parcours-presence:not(#_) {
+  fill: var(--mantine-color-gray-7);
+  stroke-width: 3;
+}
+html[data-style='verre'][data-mantine-color-scheme='light']
+  .parcours-arbre
+  .parcours-presence[data-presence='presents']:not(#_) {
+  fill: var(--mantine-color-teal-8);
+}
+html[data-style='verre'][data-mantine-color-scheme='light']
+  .parcours-arbre
+  .parcours-presence[data-presence='indisponible']:not(#_) {
+  fill: var(--mantine-color-orange-8);
+}
+
+/* ---------------------------------------------------------------- F73 : plateforme en quatre sections titrées */
+html[data-style='verre'][data-mantine-color-scheme] .cartes-admin-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-sm);
+}
+html[data-style='verre'][data-mantine-color-scheme] .cartes-admin-section + .cartes-admin-section {
+  margin-block-start: var(--mantine-spacing-lg);
+}
+html[data-style='verre'][data-mantine-color-scheme] .cartes-admin-section__titre:not(#_) {
+  margin: 0;
+  color: var(--verre-texte-fort);
+}
+
+/* ---------------------------------------------------------------- F106 : exports, choix du mode dans le bandeau */
+html[data-style='verre'][data-mantine-color-scheme] button.expv-mode:not(#_) {
+  inline-size: 100%;
+  font-family: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+html[data-style='verre'][data-mantine-color-scheme] button.expv-mode:hover:not(#_) {
+  background: var(--verre-survol);
+}
+html[data-style='verre'][data-mantine-color-scheme] button.expv-mode[aria-pressed='true']:not(#_) {
+  border-color: var(--verre-violet);
+  background: var(--verre-ligne-survol);
+  color: var(--verre-texte-fort);
+  font-weight: 700;
+}
+html[data-style='verre'][data-mantine-color-scheme] button.expv-mode:focus-visible:not(#_) {
+  outline: medium solid var(--verre-focus);
+  outline-offset: 0;
+}

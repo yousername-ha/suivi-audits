@@ -17,15 +17,26 @@ import { peutConfirmer } from '../flux-externes';
 
 /** Destinations d'un module : hôte puis ports, chacun sur sa ligne si la place manque ; les noms d'hôte longs se coupent
     plutôt que de déborder (classe « flux-texte », packages/ui). */
-export function Destinations({ f }: { f: FluxExterneDefinition }) {
+export function Destinations({
+  f,
+  portsEnInfobulle = false,
+}: {
+  f: FluxExterneDefinition;
+  portsEnInfobulle?: boolean;
+}) {
   return (
     <List size="sm" spacing="xs" className="flux-texte flux-destinations">
-      {f.destinations.map((d) => (
-        <List.Item key={`${d.sens}-${d.hote}`}>
-          {`${d.sens === 'entrant' ? 'Entrant depuis' : 'Sortant vers'} ${d.hote} `}
-          <span className="flux-ports">{`· ${d.ports}`}</span>
-        </List.Item>
-      ))}
+      {f.destinations.map((d) => {
+        // Critique Verre, constat F35 (11/12/2026) : hors des fenêtres de validation (où le port sert à régler le
+        // pare-feu), « TCP 443 (HTTPS) » se lit « HTTPS », le port restant en info-bulle.
+        const lisible = portsEnInfobulle ? /^TCP \d+ \(([^)]+)\)$/.exec(d.ports)?.[1] : undefined;
+        return (
+          <List.Item key={`${d.sens}-${d.hote}`}>
+            {`${d.sens === 'entrant' ? 'Entrant depuis' : 'Sortant vers'} ${d.hote} `}
+            <span className="flux-ports" title={lisible ? d.ports : undefined}>{`· ${lisible ?? d.ports}`}</span>
+          </List.Item>
+        );
+      })}
     </List>
   );
 }

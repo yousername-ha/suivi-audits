@@ -6,7 +6,7 @@ import { createElement, isValidElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { OngletsRubriques } from '../src/components/OngletsRubriques';
+import { OngletsRubriques, rubriquesParGroupe } from '../src/components/OngletsRubriques';
 import { CommandesRisque } from '../src/grc/CommandesRisque';
 import { localiser, rubriquesVisibles } from '../src/navigation';
 
@@ -28,7 +28,11 @@ describe('rubriques Risques et Vulnérabilités en pictogrammes', () => {
     const actuel = liens(html);
     const lieu = localiser('/vulnerabilites/machines')!;
     const attendu = rubriquesVisibles(lieu.destination, (m, a) => permissions.has(`${m}:${a}`));
-    expect(actuel.map((l) => l[1]?.match(/href="([^"]+)"/)?.[1])).toEqual(attendu.map((r) => r.to));
+    // Critique Verre, constat F26 (11/12/2026) : les rubriques sont rangées en trois groupes d'onglets ; l'ordre est celui
+    // des groupes (puis du menu dans chaque groupe), et aucune adresse autorisée n'est perdue ni ajoutée.
+    const hrefs = actuel.map((l) => l[1]?.match(/href="([^"]+)"/)?.[1]);
+    expect(hrefs).toEqual(rubriquesParGroupe(attendu).flatMap((b) => b.rubriques.map((r) => r.to)));
+    expect([...hrefs].sort()).toEqual(attendu.map((r) => r.to).sort());
     for (const r of attendu) {
       const lien = actuel.find((l) => l[1]?.includes(`href="${r.to}"`));
       expect(lien?.[1]).toContain(`aria-label="${r.label}"`);
@@ -48,7 +52,8 @@ describe('rubriques Risques et Vulnérabilités en pictogrammes', () => {
     const html = navigation('/vulnerabilites/masque');
     expect(html).toContain('aria-label="Mots à ne pas masquer"');
     expect(html).toMatch(/aria-current="page"[^>]*href="\/vulnerabilites\/masque"/);
-    expect(html).toContain('class="onglet-rubrique__libelle">Mots à ne pas masquer');
+    // Critique Verre, constat F19 (11/12/2026) : l'onglet actif garde son libellé court ; le nom complet reste accessible.
+    expect(html).toContain('class="onglet-rubrique__libelle">Masquage');
   });
 
   it('garde les textes des rubriques des autres familles et la double permission de la carte des risques', () => {
@@ -57,7 +62,11 @@ describe('rubriques Risques et Vulnérabilités en pictogrammes', () => {
     expect(contexte).not.toContain('onglets-rubriques--icones');
     expect(contexte).toContain('SWOT par processus');
     const risques = navigation('/pilotage/risques');
-    expect(risques).toContain('aria-label="Études EBIOS RM"');
+    // Critique Verre, constat F97 (11/12/2026) : onglets de la gestion des risques écrits, sans pictogramme (avant :
+    // aria-label sur un onglet à pictogramme).
+    expect(risques).toContain('>Études EBIOS RM</a>');
+    expect(risques).not.toContain('onglets-rubriques--icones');
+    expect(risques).not.toContain('onglet-rubrique__icone');
     expect(risques).not.toContain('href="/pilotage/carte"');
     permissions.add('cartographie:lire');
     expect(navigation('/pilotage/risques')).toContain('href="/pilotage/carte"');
@@ -75,8 +84,11 @@ describe('commandes compactes d’une ligne de risque', () => {
 
   it('nomme chaque raccourci et conserve une décision métier visible seulement quand elle est autorisée', () => {
     const sans = rendu(createElement(CommandesRisque, props()));
-    for (const label of ['Ouvrir', 'Plan d’action de', 'Liens et preuves de', 'Apprécier / réévaluer'])
-      expect(sans).toContain(`aria-label="${label} Risque fictif"`);
+    // Critique Verre, constat F57 (11/12/2026) : ouvrir, plan d'action et liens et preuves passent dans le menu
+    // « Autres actions » au libellé visible (avant : trois pictogrammes nommés par aria-label, rendus dans la ligne).
+    expect(sans).toContain('aria-label="Apprécier / réévaluer Risque fictif"');
+    expect(sans).toContain('aria-label="Autres actions pour Risque fictif"');
+    expect(sans).toContain('>Autres actions<');
     expect(sans).toContain('Évaluer');
     expect(sans).not.toContain('Décider de l’acceptation');
     const avec = rendu(createElement(CommandesRisque, { ...props(), onAcceptation: vi.fn() }));
@@ -95,8 +107,11 @@ describe('commandes compactes d’une ligne de risque', () => {
       parcourir(a.children);
     }
     parcourir(CommandesRisque(p));
+    // Les commandes du menu « Autres actions » gardent leur nom accessible complet (constat F57).
+    for (const nom of ['Ouvrir la fiche de', 'Plan d’action de', 'Liens et preuves de'])
+      expect(commandes.map((c) => c.label)).toContain(`${nom} Risque fictif`);
     for (const [prefixe, callback] of [
-      ['Ouvrir', p.onOpen],
+      ['Ouvrir la fiche', p.onOpen],
       ['Plan d’action', p.onPlan],
       ['Liens et preuves', p.onRelation],
       ['Apprécier', p.onEvaluation],

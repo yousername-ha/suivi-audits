@@ -100,7 +100,7 @@ const labels: Record<string, string> = {
   defaultBasis: 'Base par défaut',
   showScores: 'Afficher les scores',
   showAcceptability: 'Afficher l’acceptabilité',
-  statuses: 'États du workflow',
+  statuses: 'États du circuit de validation',
   terminal: 'État terminal',
   transitions: 'Transitions autorisées',
   from: 'Depuis',

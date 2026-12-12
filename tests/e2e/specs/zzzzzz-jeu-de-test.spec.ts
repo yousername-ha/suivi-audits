@@ -36,7 +36,8 @@ test('jeu de test : menu, objectifs, fournisseurs, PESTEL, boîtes, carte des ri
     // Sept familles ; celle de la page affichée est dépliée, ouvrir « Organisation » referme « Pilotage ».
     await expect(nav.locator('.nav-famille')).toHaveCount(7);
     await expect(nav.getByRole('link', { name: 'Objectifs et indicateurs' })).toBeVisible();
-    await nav.getByRole('link', { name: 'Organisation', exact: true }).click();
+    // Critique Verre, constat F81 (11/12/2026) : une famille du menu complet est un bouton qui déplie, plus un lien.
+    await nav.getByRole('button', { name: 'Organisation', exact: true }).click();
     await expect(nav.locator('.mantine-NavLink-children').filter({ visible: true })).toHaveCount(1);
     await expect(nav.getByRole('link', { name: 'Fournisseurs', exact: true })).toBeVisible();
     await expect(nav.getByRole('link', { name: 'Objectifs et indicateurs' })).toBeHidden();

@@ -21,7 +21,7 @@ import {
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { FREQUENCES_CONTROLE, TYPES_CERTIFICAT, jourParis, partSaas } from '@suivi/shared';
+import { FREQUENCES_CONTROLE, TYPES_CERTIFICAT, jourParis, partSaas, libelleUnite } from '@suivi/shared';
 import { DataTable, StatusChip } from '@suivi/ui';
 import { api, get, post } from '../api';
 import { ErrorAlert } from '../components/common';
@@ -956,12 +956,9 @@ function RattachementPerimetres({ fournisseurId }: { fournisseurId: string }) {
   );
 }
 
-const UNITES = [
-  { value: 'day', label: 'jour(s)' },
-  { value: 'week', label: 'semaine(s)' },
-  { value: 'month', label: 'mois' },
-  { value: 'year', label: 'an(s)' },
-];
+/** Unités accordées à l'intervalle saisi (« 1 jour », « 10 jours ») : plus de « (s) » (critique Verre, constat F36). */
+const unites = (n: number) =>
+  (['day', 'week', 'month', 'year'] as const).map((u) => ({ value: u, label: libelleUnite(u, n) }));
 
 /* Suite donnée à une évaluation (ADR 0032) : une action ou une série de tâches de réévaluation, créée dans le
    périmètre choisi et liée au fournisseur. Aucune fréquence n'est proposée par défaut : elle vient de l'organisation. */
@@ -1060,7 +1057,14 @@ function SuiteEvaluation({
             required
           />
           <NumberInput label="Tous les" min={1} max={365} value={interval} onChange={setIntervalle} required />
-          <Select allowDeselect={false} label="Unité" data={UNITES} value={unit} onChange={setUnit} required />
+          <Select
+            allowDeselect={false}
+            label="Unité"
+            data={unites(Number(interval) || 1)}
+            value={unit}
+            onChange={setUnit}
+            required
+          />
         </Group>
       ) : (
         <TextInput

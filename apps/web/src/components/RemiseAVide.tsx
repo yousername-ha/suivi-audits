@@ -34,7 +34,9 @@ export function peutRemettreAVide(
 }
 
 const date = (iso: string | null) =>
-  iso ? new Date(iso).toLocaleString('fr-FR', { timeZone: 'Europe/Paris' }) : 'jamais';
+  iso
+    ? new Date(iso).toLocaleString('fr-FR', { timeZone: 'Europe/Paris', dateStyle: 'short', timeStyle: 'short' })
+    : 'jamais';
 
 export function RemiseAVidePanel() {
   const qc = useQueryClient();

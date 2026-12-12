@@ -29,8 +29,9 @@ test('Import Tenacy : simulation, application, second import sans changement', a
     });
     await expect(panneau.getByText(/tenacy-fictif\.xlsx \(3 ligne/)).toBeVisible();
     await panneau.getByRole('button', { name: 'Simuler les écarts Tenacy', exact: true }).click();
-    await expect(panneau.getByText('3 créé(s)', { exact: true })).toBeVisible();
-    await expect(panneau.getByText('4 action(s) à créer', { exact: true })).toBeVisible();
+    // critique Verre, constat F36 (11/12/2026) : pluriel accordé ; avant : « 3 créé(s) », « 4 action(s) à créer ».
+    await expect(panneau.getByText('3 créés', { exact: true })).toBeVisible();
+    await expect(panneau.getByText('4 actions à créer', { exact: true })).toBeVisible();
     await expect(panneau.getByText('Revue des accès incomplète (fictif)')).toBeVisible();
     // Rien n'est écrit par la simulation.
     expect((await (await page.request.get(`/api/grc/${id}/objects?kind=nonconformity`)).json()).items).toHaveLength(0);

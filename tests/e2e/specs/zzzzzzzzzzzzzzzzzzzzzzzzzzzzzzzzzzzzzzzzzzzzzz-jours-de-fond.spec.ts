@@ -61,12 +61,13 @@ test('Jours fériés en fond : bascule séparée, Timeline et Calendrier, action
     await page.goto('/pilotage/actions');
     await page.getByRole('combobox', { name: 'Périmètre affiché', exact: true }).click();
     await page.getByRole('option', { name: 'Périmètre fond ' + suffixe, exact: true }).click();
+    // critique Verre, constat F34 (11/12/2026) : « Timeline » devient « Frise » (bouton de vue et région).
     // Vue choisie par son pictogramme (barre de recherche et de filtres des listes, refonte Verre, 27/11/2026).
     await page
       .getByRole('group', { name: 'Vues', exact: true })
-      .getByRole('button', { name: 'Timeline', exact: true })
+      .getByRole('button', { name: 'Frise', exact: true })
       .click();
-    const frise = page.getByRole('region', { name: /Timeline des actions/ });
+    const frise = page.getByRole('region', { name: /Frise des actions/ });
     await expect(frise).toBeVisible();
     const bandes = frise.locator('[data-fond="feries"]');
     await expect(bandes).toHaveCount(0);

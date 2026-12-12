@@ -701,7 +701,8 @@ describe('accueil « Verre » : « À traiter » et « Vulnérabilités » (cons
     expect(h).toContain('niveau d’alerte maximale');
     expect(liensDe(h).map((l) => l.href)).toEqual([PAGE_ALERTES_CRITIQUES, '/vulnerabilites/vue']);
     expect(h).toContain('alerte critique en cours');
-    expect(h).toContain('Cible prioritaire : CVE-2099-0001');
+    // Critique Verre, constat F88 (11/12/2026) : l'identifiant CVE d'un seul tenant (classe cve-id, sans césure).
+    expect(h).toContain('Cible prioritaire : <span class="cve-id">CVE-2099-0001</span>');
   });
 });
 

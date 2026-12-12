@@ -43,6 +43,7 @@ import {
   SOURCE_VECTEUR_LIBELLES,
   vecteurRetenu,
   VERSION_CVSS_LIBELLES,
+  pluriel,
 } from '@suivi/shared';
 import { ErrorAlert, StatusChip } from '@suivi/ui';
 import { TitreAide } from '../components/Explication';
@@ -78,6 +79,7 @@ import { MarqueExploitable, MarqueZeroDay } from './ParcMachines';
 import { PictoSource, PictosSources } from './PictoSource';
 import { type SourcePicto, sourcesFiche } from './pictos-sources';
 import { libelleMention } from './sources';
+import { langueSource } from './typographie';
 
 /* ------------------------------------------------------------------ Icônes (24 × 24, trait) */
 const TRACES: Record<IconeMetrique, string[]> = {
@@ -188,7 +190,7 @@ function EnTete({ f }: { f: FicheFailleDto }) {
   );
   const cible = [
     f.cves.length
-      ? `${f.cves.join(', ')}${f.nombreCves > f.cves.length ? ` et ${f.nombreCves - f.cves.length} autres` : ''}`
+      ? `${f.cves.join(', ')}${f.nombreCves > f.cves.length ? ` et ${pluriel(f.nombreCves - f.cves.length, 'autre')}` : ''}`
       : 'Sans CVE',
     f.composant,
   ]
@@ -622,7 +624,7 @@ function Recommandations({ f }: { f: FicheFailleDto }) {
               source="cisa-kev"
               urgent
             >
-              <Text size="sm" lang="en" className="texte-fort veille-texte">
+              <Text size="sm" lang={langueSource(k.action)} className="texte-fort veille-texte">
                 {k.action}
               </Text>
               <Text size="xs" c="dimmed">
@@ -633,7 +635,7 @@ function Recommandations({ f }: { f: FicheFailleDto }) {
           {r.tenable && (
             <Reco etiquette="Tenable · correctif du contrôle" source="tenable">
               {r.tenable.correctif ? (
-                <Text size="sm" lang="en" className="texte-fort veille-texte">
+                <Text size="sm" lang={langueSource(r.tenable.correctif)} className="texte-fort veille-texte">
                   {r.tenable.correctif}
                 </Text>
               ) : (
@@ -650,7 +652,7 @@ function Recommandations({ f }: { f: FicheFailleDto }) {
               <ul className="ff-reco__lignes">
                 {r.tenableRegroupes.map((c) => (
                   <li key={c.identifiant}>
-                    <Text size="sm" lang="en" className="texte-fort veille-texte">
+                    <Text size="sm" lang={langueSource(c.solution)} className="texte-fort veille-texte">
                       {c.solution}
                     </Text>
                     <Text size="xs" c="dimmed">

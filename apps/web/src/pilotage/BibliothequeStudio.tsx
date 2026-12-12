@@ -7,9 +7,11 @@
    en tête de catalogue. */
 import { Table } from '@mantine/core';
 import type { ReactNode } from 'react';
-import { ETATS_EXIGENCE, LIBELLES_ETAT, type FrameworkDefinition } from '@suivi/shared';
+import { ETATS_EXIGENCE, LIBELLES_ETAT, type FrameworkDefinition, pluriel, accord } from '@suivi/shared';
 import { DataTable, ListeDefilante } from '@suivi/ui';
+import { AideDePage, TitreAide } from '../components/Explication';
 import { ficheCliquable } from '../fiche-cliquable';
+import { useStyleVerre } from '../session';
 import {
   filtrerReferentiels,
   provenance,
@@ -131,6 +133,9 @@ export interface BibliothequeStudioProps {
   passage?: ReactNode;
 }
 
+const AIDE_BIBLIOTHEQUE =
+  'La bibliothèque contient les référentiels de l’organisation, importés une seule fois. Elle est figée : chaque édition publiée est immuable et ne se personnalise pas. Attribuer un référentiel à un périmètre (page Périmètres) en crée une copie propre à ce périmètre, que vous adaptez librement ; une fois appliquée, la copie est suivie en conformité. Aucun texte normatif n’est fourni : importez les exigences dont vous détenez les droits.';
+
 export function BibliothequeStudio({
   catalogue,
   chargement,
@@ -149,19 +154,32 @@ export function BibliothequeStudio({
   passage,
 }: BibliothequeStudioProps) {
   const affiches = filtrerReferentiels(catalogue ?? [], recherche);
+  const verre = useStyleVerre();
+  const titreCouverture = (
+    <div className="bb-scope-title">
+      <Icone nom="chart" />
+      <strong>Couverture dans le périmètre affiché</strong>
+    </div>
+  );
+  const texteCouverture = (
+    <p>
+      Les états ci-dessous concernent uniquement ce périmètre. Ils aident à piloter ; ils ne constituent ni un taux de
+      conformité ni une preuve de conformité.
+    </p>
+  );
   return (
     <div className="bb-module">
       <div className="bb-introduction">
-        <div>
-          <span className="bb-crumb">Conformité et audits / Bibliothèque</span>
-          <p>
-            La bibliothèque contient les référentiels de l’organisation, importés une seule fois. Elle est figée :
-            chaque édition publiée est immuable et ne se personnalise pas. Attribuer un référentiel à un périmètre (page
-            Périmètres) en crée une copie propre à ce périmètre, que vous adaptez librement ; une fois appliquée, la
-            copie est suivie en conformité. Aucun texte normatif n’est fourni : importez les exigences dont vous détenez
-            les droits.
-          </p>
-        </div>
+        {/* Critique Verre, constats F54 et F100 (11/12/2026) : sous le style « Verre », l'explication passe dans l'aide
+            « ? » de l'en-tête et le second fil d'Ariane disparaît (le surtitre de la famille suffit). */}
+        {verre ? (
+          <AideDePage libelle="À propos de la bibliothèque">{AIDE_BIBLIOTHEQUE}</AideDePage>
+        ) : (
+          <div>
+            <span className="bb-crumb">Conformité et audits / Bibliothèque</span>
+            <p>{AIDE_BIBLIOTHEQUE}</p>
+          </div>
+        )}
         {modifier && (
           <button type="button" className="bb-primary" onClick={onImporter}>
             <Icone nom="plus" />
@@ -176,24 +194,30 @@ export function BibliothequeStudio({
             <h2>Catalogue de l’organisation</h2>
             {/* Rien après un échec : l'alerte de la page le dit (finition du 06/12/2026). */}
             <span>
-              {catalogue ? `${catalogue.length} référentiel(s) dans la bibliothèque` : chargement ? 'Chargement…' : ''}
+              {catalogue
+                ? `${pluriel(catalogue.length, 'référentiel')} dans la bibliothèque`
+                : chargement
+                  ? 'Chargement…'
+                  : ''}
             </span>
           </div>
           {barre}
         </header>
-        {smsi && (
-          <div className="bb-scope">
-            <div className="bb-scope-title">
-              <Icone nom="chart" />
-              <strong>Couverture dans le périmètre affiché</strong>
+        {smsi &&
+          (verre ? (
+            <div className="bb-scope">
+              <TitreAide titre={titreCouverture} libelle="À propos de la couverture">
+                {texteCouverture}
+                {passage}
+              </TitreAide>
             </div>
-            <p>
-              Les états ci-dessous concernent uniquement ce périmètre. Ils aident à piloter ; ils ne constituent ni un
-              taux de conformité ni une preuve de conformité.
-            </p>
-            {passage}
-          </div>
-        )}
+          ) : (
+            <div className="bb-scope">
+              {titreCouverture}
+              {texteCouverture}
+              {passage}
+            </div>
+          ))}
         <ListeDefilante className="bb-scroll" label="Référentiels et états de couverture">
           <div className="bb-records">
             {chargement && (
@@ -227,8 +251,10 @@ export function BibliothequeStudio({
                     <div className="bb-record-name">
                       <h3>{f.name}</h3>
                       <p>
-                        <span className="bb-version">
-                          {f.identifier} · version {f.version}
+                        {/* Critique Verre, constat F35 (11/12/2026) : « Version 1 » à l'écran, identifiant technique
+                            en info-bulle. */}
+                        <span className="bb-version" title={`Identifiant : ${f.identifier}`}>
+                          Version {f.version}
                         </span>
                         <span className="bb-fige">Figé</span>
                         <span>{provenance(f)}</span>
@@ -237,7 +263,7 @@ export function BibliothequeStudio({
                     <div className="bb-catalogue-stats">
                       <div>
                         <strong>{f.requirements}</strong>
-                        <small>exigences au catalogue</small>
+                        <small>{accord(f.requirements, 'exigence au catalogue', 'exigences au catalogue')}</small>
                       </div>
                       <div>
                         <strong>{f.scopes}</strong>
@@ -274,7 +300,7 @@ export function BibliothequeStudio({
                           <div className="bb-coverage-heading">
                             <strong>État des exigences dans le périmètre</strong>
                             <span>
-                              Version active v{c.version} · {c.etats.applicables} applicable(s) ou à déterminer
+                              Version active v{c.version} · {pluriel(c.etats.applicables, 'applicable')} ou à déterminer
                             </span>
                           </div>
                           <BarreEtats couverture={c} />
@@ -308,8 +334,12 @@ export function BibliothequeStudio({
                               <Icone nom="warning" />
                               <span>
                                 <strong>
-                                  {c.etats.obligatoiresNonConformes} clause(s) obligatoire(s) (4 à 10) pas encore
-                                  conforme(s).
+                                  {pluriel(
+                                    c.etats.obligatoiresNonConformes,
+                                    'clause obligatoire',
+                                    'clauses obligatoires',
+                                  )}{' '}
+                                  (4 à 10) pas encore {accord(c.etats.obligatoiresNonConformes, 'conforme')}.
                                 </strong>{' '}
                                 Une clause est conforme quand sa mise en œuvre est complète et son test d’efficacité
                                 conforme ; elle ne peut pas être exclue.
@@ -320,9 +350,9 @@ export function BibliothequeStudio({
                             <p className="bb-warning" role="note">
                               <Icone nom="warning" />
                               <span>
-                                <strong>{c.etats.aDeterminer} exigence(s) à déterminer :</strong> leur applicabilité n’a
-                                pas encore été tranchée. À revoir : chaque exigence doit être déclarée applicable ou
-                                exclue (avec justification).
+                                <strong>{pluriel(c.etats.aDeterminer, 'exigence')} à déterminer :</strong>{' '}
+                                {accord(c.etats.aDeterminer, 'son', 'leur')} applicabilité n’a pas encore été tranchée.
+                                À revoir : chaque exigence doit être déclarée applicable ou exclue (avec justification).
                               </span>
                             </p>
                           )}
@@ -345,7 +375,11 @@ export function BibliothequeStudio({
           {outils}
         </ListeDefilante>
         <footer className="bb-footer">
-          <span>{catalogue ? `${affiches.length} référentiel(s) affiché(s) sur ${catalogue.length}` : ''}</span>
+          <span>
+            {catalogue
+              ? `${pluriel(affiches.length, 'référentiel affiché', 'référentiels affichés')} sur ${catalogue.length}`
+              : ''}
+          </span>
           <span>États d’évaluation · Aucun score de certification</span>
         </footer>
       </section>

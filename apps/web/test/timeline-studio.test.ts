@@ -80,7 +80,10 @@ describe('repères de la Timeline Studio', () => {
       { status: 'todo', seriesId: 's1', dueAt: '2026-11-01T08:00:00Z' },
       { validation: { result: 'ko' } },
     );
-    expect(descriptionRepere(o, policy, MAINTENANT, date)).toBe('à faire, validée (KO), échéance le 01/11/2026');
+    // critique Verre, constat F34 (11/12/2026) : avant « validée (KO) ».
+    expect(descriptionRepere(o, policy, MAINTENANT, date)).toBe(
+      'à faire, validée (non réalisée), échéance le 01/11/2026',
+    );
     const attente = objet({ status: 'progress', seriesId: 's1', dueAt: '2026-12-01T08:00:00Z' });
     expect(descriptionRepere(attente, policy, MAINTENANT, date)).toBe(
       'en cours, résultat en attente, échéance le 01/12/2026',

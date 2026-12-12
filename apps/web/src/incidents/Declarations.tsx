@@ -23,10 +23,12 @@ import {
   REGIME_DECLARATION_LIBELLES,
   REGIMES_DECLARATION,
   STATUT_DECLARATION_LIBELLES,
+  champDateHeureParis,
   compteARebours,
   dateHeureParis,
   declarationFigee,
   declarationOuverte,
+  instantDepuisChampParis,
   type DeclarationIncidentDto,
   type EtatEcheance,
   type Incident,
@@ -65,13 +67,8 @@ export function ouvrables(declarations: readonly Pick<DeclarationIncidentDto, 'r
       .map((etape) => ({ value: `${regime}/${etape}`, label: libelleDeclaration({ regime, etape }) })),
   );
 }
-/** Valeur d'un champ « date et heure » (heure locale du navigateur) pour une date ISO, et réciproquement. */
-const versChampLocal = (v: string) => {
-  const d = new Date(v);
-  if (Number.isNaN(d.getTime())) return '';
-  const p = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
-};
+/** Valeur d'un champ « date et heure » (heure de Paris, comme les autres champs de l'application) pour une date ISO. */
+const versChampLocal = (v: string) => champDateHeureParis(v);
 
 /* ------------------------------------------------------------------ Conteneur (données et gestes) */
 export function BlocDeclarations({ i }: { i: Incident }) {
@@ -310,8 +307,8 @@ export function BlocDeclarationsVue(p: BlocDeclarationsProps) {
           />
           <Button
             variant="default"
-            disabled={!date || (!!vue.qualifieeLe && date === versChampLocal(vue.qualifieeLe))}
-            onClick={() => void p.onCorrigerQualification(new Date(date).toISOString())}
+            disabled={!instantDepuisChampParis(date) || (!!vue.qualifieeLe && date === versChampLocal(vue.qualifieeLe))}
+            onClick={() => void p.onCorrigerQualification(instantDepuisChampParis(date)!)}
           >
             Corriger la date
           </Button>

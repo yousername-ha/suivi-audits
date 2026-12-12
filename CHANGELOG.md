@@ -149,6 +149,121 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ### Modifié
 
+- **Verre, lot S : cohérence du système visuel** (critique de la refonte « Verre » du 11/12/2026, constats F28 étendu,
+  F39, F40, F41, F43, F44 et F75 ; nouvelle feuille `verre-systeme.css`, clair et sombre). Couleurs : en sombre, les
+  pastilles, boutons et alertes légers gardent leur teinte dans toute l'application (nuance 3, comme le module
+  Vulnérabilités) ; le violet est réservé à l'interaction : une puce d'état « succès » (réalisé, clos, validé) est verte,
+  une puce « information » (planifié, prévu, en cours) bleue, une pastille sans couleur propre grise, les pastilles du
+  calendrier des plans prennent la teinte de leur état et le compteur « en cours » des risques est bleu. Colonnes
+  « État » en puces d'état (liste du Pilotage, configuration GRC, clés de sécurité, flux vers l'extérieur, comptes,
+  imports, kit IA) ; la liste du Pilotage garde son texte hors du style « Verre ». Compteurs : une seule forme, le
+  libellé suivi d'une pastille numérique (onglets « Éléments », « Versions », « Dépendances », puces de filtre, bouton
+  « Filtres »). Boutons des pages : l'action principale est le seul bouton plein violet (bouton plein de l'en-tête,
+  premier bouton d'ajout de la boîte d'outils, « Nouveau registre »), les autres commandes en gélule ; les fenêtres ne
+  changent pas. Tableaux : un seul modèle (marges et hauteur de ligne de la densité choisie, en-têtes alignés, filets et
+  survol du verre en clair comme en sombre), grilles et listes dessinées exceptées. Contrastes d'au moins 4,5:1 :
+  surtitre de l'alerte critique, accents rouge et orange en clair, priorité P1 en sombre, étapes du parcours ISO et des
+  fiches longues, textes indicatifs des champs, fond opaque des pastilles ; couleurs vérifiées par le test de contraste.
+  Les autres styles ne changent pas, hors la forme des compteurs d'onglet et les puces d'état des écrans cités. Sans
+  changement d'API ni migration. (session « Projet audit_suivi Coeur »)
+- **Dates, nombres et vocabulaire des textes, lot D de la critique « Verre »** (critique du 11/12/2026, constats F7, F34,
+  F36, F38, F67 et F101). Champs « date et heure » saisis et affichés à l'heure de Paris, enregistrés en UTC (éditeur des
+  actions, correction de la qualification d'un incident, borne « état au … » de la carte des risques ; fonctions communes
+  `champDateHeureParis`, `instantDepuisChampParis`, `jourDuChamp` et `finDuJourParis` de `@suivi/shared`) ; le format du
+  sélecteur natif reste celui du navigateur (`@mantine/dates` n'est pas installé). Dates du jour en jj/mm/aaaa sans heure
+  par défaut ni secondes (`jourFr`, `fmtDate`) : échéances du Kanban et de Vulnérabilités, dates de publication, aide,
+  accueil. Un seul format de pourcentage, « 60 % » avec une espace fine insécable (`pourcentage`), dont l'anneau de la DdA
+  et la carte des périmètres. Pluriels accordés par une fonction commune `pluriel` (plus de « (s) » ni de « 1 incidents »),
+  unités de périodicité accordées à l'intervalle. Apostrophes typographiques dans les libellés partagés. Vocabulaire en
+  français : « Frise » au lieu de « Timeline », résultats « Réalisée », « Non réalisée », « Non applicable » au lieu de
+  « OK », « KO », « NA » (valeurs enregistrées inchangées), « circuit de validation », « liste de contrôle »,
+  « débogage », « application d'authentification » au lieu de « TOTP », « Bienvenue » à la connexion.
+  (session « Projet audit_suivi Coeur »)
+- **Fenêtres et formulaires de création, lot F de la critique « Verre »** (critique du 07/12/2026, constats F45, F47 à
+  F51, F63, F64, F79, F85, F103 et F107). Fenêtres de création et d'édition : titre « Ajouter … » identique au bouton qui
+  les ouvre (« Ajouter un risque », « Ajouter un contrôle », « Créer un compte ») et pied commun [Annuler]
+  [Enregistrer], le bouton principal plein, l'archivage d'une fiche à gauche du pied (confirmation dans le pied) ; un
+  bouton d'ajout ou d'enregistrement désactivé donne sa raison en info-bulle, lue aussi par les lecteurs d'écran. Fiche
+  longue : un seul niveau de parties, parcourues par « Précédent » et « Suivant » ; les onglets de la fiche du Pilotage
+  deviennent des sections (Liens et justificatifs, Historique) ; la fenêtre « Import et export » garde son défilement et
+  ses seules étapes. Création de risque : méthode préremplie (celle du périmètre, sinon la seule publiée), domaine
+  choisi dans les domaines de risques de la politique, justification d'acceptation montrée pour la stratégie
+  « accepter ». Création d'action : grille régulière des champs, « Justification de clôture » montrée pour un état
+  terminal. Fiche de constat : « Audit à l'origine » devient « Type d'audit ». « Plus de filtres » des actions et de la
+  carte des risques : invites « Tous les responsables », « Toutes les méthodes »… « Périmètre affiché » suit la
+  pyramide des périmètres, avec un retrait par niveau. Style « Verre » : un seul rayon de champ (listes à choix
+  multiple et mots de passe en gélule) et deux tailles de fenêtre (compacte et large). Planning d'audit : la note du
+  plan a son bouton « Enregistrer la note » (ou Entrée) ; quitter le champ l'enregistre toujours, pour ne pas perdre
+  une saisie. Sans changement d'API ni migration. (session « Projet audit_suivi Coeur »)
+- **Verre, lot R1 : pages Risques, Pilotage et Actions** (critique de la refonte « Verre » du 11/12/2026, constats F52,
+  F55, F57, F58, F59, F61, F62, F65, F68, F69, F71, F97, F98 et F104). Synthèse du Pilotage : une seule carte « Objectifs
+  et indicateurs » (les objectifs sous l'anneau), comptes de l'anneau non répétés en lignes, cinq chiffres de « Risques
+  et continuité » sur une rangée de cinq. Planning de l'audit : liste des mesures sans créneau repliée derrière un
+  bouton, première heure sur l'axe (« 9 h »), intitulés des créneaux sur plusieurs lignes coupées proprement. Registre
+  des risques : la ligne ouvre la fiche, « Évaluer » et « Décider » restent écrits, ouvrir, plan d'action et liens et
+  preuves passent dans « Autres actions » ; pastilles et barres de répartition sur la même rampe graduée que la
+  légende et la matrice ; onglets sans pictogramme. Cartographie : vues écrites (« Matrices », « Liens »,
+  « Scénarios »), plus de ligne surlignée au survol de la matrice. Accueil : « Mes tableaux », « Créer », « Rechercher »
+  et « Exports » écrits. Registres du Pilotage : ligne cliquable et un seul menu « Autres actions », la décision usuelle
+  en tête ; plus d'en-tête de tableau sous « Aucune fiche ». Plan d'actions : une ligne [Vues] [Recherche] [Filtres]
+  [Ajouter], l'état et les actions closes dans « Filtres », un seul bouton « Ajouter » ; Kanban sans état répété sur
+  les cartes, colonnes vides écrites, puces d'état communes. Tâches récurrentes : en-têtes sans abréviation, « · » plus
+  contrasté, séries en lignes de tableau. Configuration du pilotage : boutons à la largeur de leur libellé. Indicateurs :
+  légende des états en pied de tableau. Mes rappels : lignes de tableau, message en texte secondaire. Aide « Rechercher
+  et filtrer une liste » complétée.
+  (session « Projet audit_suivi Coeur »)
+
+- **Menu, coquille et navigation** (critique de la refonte « Verre », lot M : constats F22, F23, F24, F56, F70, F76, F78,
+  F80, F81, F89, F94, F95, F99). Un seul contrôle du thème, dans l'en-tête, avec les trois choix de Mon compte (Clair,
+  Sombre, Système) ; la bascule du pied du menu, qui suivait un autre cycle, est retirée. Style « Verre » : la rangée
+  « Compte et administration » montre un libellé court sous chaque bouton rond (Plateforme, Système, Compte, Aide…). La
+  recherche du menu trouve aussi les rubriques (onglets) des destinations, les cartes de Plateforme et de Configuration
+  système (Utilisateurs, Sauvegardes…) et les mots « Paramètres » et « Administration » ; la page ouverte, le curseur va
+  sur son titre. Titres alignés sur le menu : « Registres et droits », « Cartographie du SMSI » (la vue passe dans la
+  description), « Objectifs et indicateurs » pour ses quatre vues. Style « Verre » : aide « ? » dans l'en-tête des pages du
+  Pilotage qui n'en avaient pas (plan d'actions, registre des risques, plan de contrôle…), qui renvoie à l'article du guide.
+  Sur ordinateur, la zone des familles du menu défile seule : « Compte et administration » et le pied restent visibles.
+  `/login` avec une session déjà ouverte mène à la page demandée (ou à l'accueil), sans la dernière étape de
+  l'installation. Style « Verre » : une famille dépliée n'a plus le relief de l'entrée active ; les destinations aux longs
+  noms vont à la ligne. Lien d'évitement « Aller au contenu » ; les familles qui se déplient sont des boutons (état déplié
+  annoncé), plus des liens. Mon compte : réglage « Onglets de page (essai) » retiré (il nommait une teinte bleu nuit
+  disparue ; la préférence enregistrée reste appliquée). Guide d'utilisation : sommaire fixe, ancres par article. Suivi de
+  l'assistant RSSI : le tableau de bord du menu s'allume, et la page ne renvoie plus au panneau quand l'assistant est
+  désactivé. Non traité : F86 (redirection des anciennes adresses /parametres et /admin), à décider. Sans changement d'API
+  ni migration. (session « Projet audit_suivi Coeur »)
+- **Refonte « Verre », critique du 11/12/2026, lot R2 : gouvernance, registres, documents, veille et plateforme**
+  (constats F33, F35, F37, F42, F53, F54, F60, F66, F73, F74, F82, F87, F93, F100, F102, F105, F106). Journal d'audit en
+  français (« Administration : journal d’audit exporté »), cibles nommées sans UUID ni `legacy:…`, adresses sans `/32` ;
+  le code brut reste en info-bulle (F33). Noms lisibles et code en info-bulle sur la carte des risques, la bibliothèque,
+  les indicateurs et la veille (F35). « Non renseigné », « Non renseignée », « Non mesurée » au lieu de tirets et de
+  « ? », colonnes entièrement vides masquées dans les listes GRC (F37). Liens des registres à la charte (F42).
+  Déclaration d'applicabilité en tableau à plat, choix lus comme du texte (F53). Longs textes de tête des registres, de
+  la bibliothèque, de la DdA et de la veille repliés dans l'aide « ? » (F54). Pastilles de classification des périmètres
+  teintées en sombre (F60). Parcours ISO : arbre clair en mode clair, libellés au-dessus des traits, vue « Liste » par
+  défaut (F66). Plateforme en quatre sections titrées, icônes distinctes (F73). État du second facteur dit de la même
+  façon dans Mon compte et dans l'Administration (F74). Une seule forme de badge dans la veille (F82). Configuration
+  GRC : texte redondant retiré, champ « Rechercher… » (F87). Flux externes : « Ouverture décidée », « Fermé par
+  défaut », « Aucun retour de l’exécutant » (F93). Bibliothèque : un seul fil d'Ariane, cartes homogènes, sans triangle
+  natif (F100). Zéros en teinte neutre dans les documents et la veille (F102). Fournisseurs : « En retard de 2 mois »
+  (F105). Exports : mode Classique ou Pro choisi une fois dans le bandeau, un bouton « Exporter » par carte (F106).
+  Sections, icônes, vue par défaut et aides repliées propres au style « Verre » ; libellés communs à tous les styles.
+  Sans changement d'API ni migration. (session « Projet audit_suivi Coeur »)
+- **Module Vulnérabilités sous « Verre » : critique Verre, lot V** (constats F19, F20, F26 à F32, F46, F83, F84, F88,
+  F90 à F92, F96 et F108 du 11/12/2026). Onglets : libellé court identique que la rubrique soit active ou non (F19) ;
+  quatorze rubriques en trois groupes nommés, « Suivi », « Veille et détection » et « Réglages », dans une seule rangée,
+  sans changer aucune adresse (F26) ; la loupe garde sa place et le champ ouvert passe en surimpression (F20). L'adresse de
+  « Failles détectées », « Machines » et « Alertes » suit les filtres et la fiche ouverte ; le retour arrière referme la
+  fiche (F27). Puces d'état du module en couleur en sombre, fiche d'une faille comprise (F28). Liste des failles dense,
+  source en une seule pastille (nom de l'instance en info-bulle et pour les lecteurs d'écran) (F29) ; bouton « Machines »
+  retiré de l'en-tête (F96). Jauge « Niveau d'alerte » sans orbites, libellé sous l'arc (F30) ; plus de carré devant
+  « Situation » (F83). Légende des marques repliable, nombres des tuiles précédés de l'initiale de leur gravité (F31).
+  Tendances : un seul état vide tant que la période n'a pas deux instantanés (F32), graphiques à largeur commune et
+  graduations sous le dessin (F84). Lien « ouvrir » de la recherche en lien d'action (F46). Identifiant CVE insécable
+  sur l'accueil (F88). « Aucune correction » au lieu de « Sans délai » quand rien n'a été corrigé (F90). Colonne
+  « Niveau » des alertes masquée quand toutes les alertes listées ont le même niveau, dit au-dessus de la liste (F91).
+  Surface externe : nom de la source non répété, espaces fines insécables dans les guillemets (F92). Textes repris des
+  sources annoncés en anglais seulement s'ils ne portent aucune marque du français (F108). Aucune migration, aucune
+  route modifiée. (session « Projet audit_suivi Coeur »)
 - **Alerte critique des vulnérabilités : fenêtre pour le RSSI seul, rouge du menu réservé aux alertes critiques** (décisions
   du RSSI du 10/12/2026, critique de la refonte « Verre », constats F77 et F21 ; amendement de l'ADR 0100). La fenêtre
   d'alerte critique ne s'ouvre plus que pour la personne qui tient le rôle RSSI de la plateforme (« Pris en compte »,
@@ -650,6 +765,18 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ### Corrigé
 
+- **Finitions de la critique Verre relevées par les tests de bout en bout** (12/12/2026, tous les styles sauf mention) :
+  - Menu sur ordinateur : tant qu'aucune famille n'est dépliée, toutes les familles restent visibles et c'est le menu
+    entier qui défile. À 1440 × 900, Documents et Résilience passaient sous le pli.
+  - Filtres réglés dans l'adresse (Vulnérabilités, filtres du Pilotage) : appliqués tout de suite. Une case cochée
+    revenait brièvement à son ancien état. Le routeur est fourni par `react-router/dom`, qui applique `flushSync`.
+  - Onglets du module Vulnérabilités : chaque onglet écrit son libellé, aucun pictogramme seul. Au téléphone, le titre du
+    groupe prend sa ligne ; ailleurs, un onglet replié s'aligne sous le premier du groupe ; en Verre, le fond est un
+    panneau arrondi.
+  - Pluriels accordés : « 1 exigence au catalogue », « 1 étape de travaux validée », « 1 risque enregistré ».
+  - L'aide sous « Justification de clôture » reste affichée.
+
+  (session « Projet audit_suivi Coeur »)
 - **Écran mural, style de l'instance** (critique de la refonte Verre, constat F72) : le mur (`/mur`) et sa page
   d'activation ne passent pas par la coquille qui pose le style de l'instance ; ils restaient dans le style par défaut
   (police Lexend, graisse 400, axes des graphiques en 10 px, surtitres en capitales). Ils lisent désormais le style dans

@@ -1311,6 +1311,10 @@ h3,
     height: 100%;
     align-items: center;
   }
+  /* Cinq chiffres (Risques et continuité) : une rangée régulière de cinq (critique Verre, constat F52, 11/12/2026). */
+  .chiffres-grille.chiffres-grille--cinq {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
   .chiffre-cle .chiffre-cle__valeur {
     font-size: 2.75rem;
   }
@@ -3639,6 +3643,20 @@ html[data-style='clair'][data-mantine-color-scheme='light'] {
   font-weight: 700;
   opacity: 0.85;
 }
+/* Compteur accolé à un libellé (Compteur, components.tsx ; critique Verre, constat F39, 11/12/2026) : pastille numérique. */
+.compteur {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 1.75em;
+  padding: 0 0.5em;
+  border-radius: 999px;
+  background: var(--mantine-color-default-hover);
+  font-size: max(13px, var(--mantine-font-size-xs));
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1.5;
+}
 .liste-puce__texte strong {
   font-weight: 700;
 }
@@ -4327,4 +4345,86 @@ html[data-style='clair'][data-mantine-color-scheme='light'] {
 .matrice-cellule[data-seuil='au-dessus'] {
   outline: var(--suivi-trait-focus) dashed currentColor;
   outline-offset: -0.3rem;
+}
+
+/* Critique Verre (11/12/2026), lot M : coquille et navigation, tous styles.
+   F81 : lien d'évitement « Aller au contenu », hors de l'écran jusqu'au focus du clavier ; la zone principale qu'il atteint
+   (focalisable par script seulement) ne porte pas de cadre de focus. */
+.lien-evitement {
+  position: fixed;
+  inset-block-start: var(--mantine-spacing-sm);
+  inset-inline-start: var(--mantine-spacing-sm);
+  z-index: 400;
+  padding: var(--mantine-spacing-xs) var(--mantine-spacing-md);
+  border-radius: var(--mantine-radius-md);
+  background: var(--suivi-surface);
+  box-shadow: var(--suivi-ombre);
+  color: var(--mantine-color-text);
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(calc(-100% - 2 * var(--mantine-spacing-sm)));
+}
+.lien-evitement:focus {
+  transform: none;
+  outline: var(--suivi-trait-focus) solid var(--mantine-primary-color-filled);
+  outline-offset: var(--suivi-trait-focus);
+}
+.shell-main:focus {
+  outline: none;
+}
+/* F76 : sur ordinateur, la zone des familles défile seule quand une famille dépliée ne tient pas dans la hauteur ; la
+   marque, la recherche, « Compte et administration » et le pied restent visibles. Le retrait intérieur, compensé par une
+   marge négative, garde la place du cadre de focus des entrées sans déplacer le menu. Comme le menu entier (app.css),
+   aucune barre de défilement n'est affichée : la zone défile à la molette, au clavier et au toucher. */
+@media (min-width: 64em) {
+  .shell-nav .nav-familles {
+    flex: 0 1 auto;
+    min-block-size: 0;
+    margin: calc(-2 * var(--suivi-trait-focus));
+    padding: calc(2 * var(--suivi-trait-focus));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+  /* Tant qu'aucune famille n'est dépliée, la zone garde sa hauteur naturelle : toutes les familles restent visibles et
+     c'est le menu entier qui défile s'il le faut (sinon, à 1440 × 900, les dernières familles passaient sous le pli). */
+  .shell-nav .nav-familles:not(:has([aria-expanded='true'])) {
+    flex-shrink: 0;
+    overflow-y: visible;
+  }
+}
+/* F22 : choix du thème de l'en-tête (Clair, Sombre, Système), coche du choix en cours. */
+.theme-choix .mantine-Menu-itemSection svg {
+  inline-size: 1em;
+  block-size: 1em;
+}
+/* F94 : guide d'utilisation, sommaire fixe à droite des articles sur ordinateur, au-dessus d'eux ailleurs. */
+.aide-disposition {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--mantine-spacing-lg);
+  align-items: start;
+}
+.aide-sommaire ol {
+  margin: 0;
+  padding-inline-start: var(--mantine-spacing-lg);
+}
+.aide-sommaire li + li {
+  margin-block-start: var(--mantine-spacing-2xs);
+}
+.aide-article {
+  scroll-margin-block-start: var(--mantine-spacing-md);
+}
+@media (min-width: 64em) {
+  .aide-disposition {
+    grid-template-columns: minmax(0, 1fr) minmax(0, var(--suivi-champ-m));
+  }
+  .aide-disposition > .aide-sommaire {
+    position: sticky;
+    inset-block-start: var(--mantine-spacing-md);
+    grid-column: 2;
+    grid-row: 1;
+    max-block-size: calc(100dvh - 2 * var(--mantine-spacing-md));
+    overflow-y: auto;
+  }
 }

@@ -6,8 +6,8 @@
 import { Alert, Badge, Button, Card, Checkbox, Group, Select, Stack, Table, Text, TextInput } from '@mantine/core';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useEffect, useState, type ReactNode } from 'react';
-import { type BusinessPolicy, type GrcObject, jourParis, type RegistreDto, type TaskData } from '@suivi/shared';
-import { DataTable, retenirFocusFiche } from '@suivi/ui';
+import { type BusinessPolicy, type GrcObject, jourFr, jourParis, type RegistreDto, type TaskData } from '@suivi/shared';
+import { DataTable, retenirFocusFiche, StatusChip } from '@suivi/ui';
 import { useFiltreUrl } from '../components/filtre-url';
 import { get } from '../api';
 import { ErrorAlert } from '../components/common';
@@ -17,7 +17,7 @@ import { ficheCliquable } from '../fiche-cliquable';
 import { useOngletVisible } from '../parcours-iso/mouvement';
 import { useMe } from '../session';
 import { definirListeCourante } from '../registres/liste-courante';
-import { enRetard, estOccurrence, tonStatut, tonTache, validationDe } from './etat-action';
+import { enRetard, estOccurrence, tonStatut, tonTache, tonValidation, validationDe } from './etat-action';
 import { BasculesFond, useJoursDeFond, type FamilleFond } from './jours-de-fond';
 import { EtatTache, ResultatTache, type OuvrirResultat } from './TimelineCommun';
 import { TimelineStudio } from './TimelineStudio';
@@ -34,7 +34,7 @@ import { PlanActionsVerre } from './PlanActionsVerre';
 import { ValidationRapide } from './ValidationRapide';
 
 const views = [
-  { value: 'timeline', label: 'Timeline' },
+  { value: 'timeline', label: 'Frise' },
   { value: 'list', label: 'Liste' },
   { value: 'kanban', label: 'Kanban' },
   { value: 'calendar', label: 'Calendrier' },
@@ -79,11 +79,9 @@ const PRIORITES_CARTE: Record<string, string> = {
   urgent: 'Priorité urgente',
 };
 export const libellePriorite = (p: unknown) => PRIORITES_CARTE[String(p)] ?? String(p ?? '');
-/** Carte du Kanban : échéance à la minute (« 14/01/2027 à 09:00 »), sans les secondes. */
-export const echeanceCarte = (iso: string) => {
-  const d = new Date(iso);
-  return `${d.toLocaleDateString('fr-FR')} à ${d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`;
-};
+/** Carte du Kanban : échéance en date seule (« 14/01/2027 », jour de Paris), sans heure par défaut ni secondes (critique
+    Verre, constat F38) ; l'heure reste dans la fiche de l'action. */
+export const echeanceCarte = (iso: string) => jourFr(iso);
 
 export function Tasks({
   smsi,
@@ -121,13 +119,17 @@ export function Tasks({
     status = etat || null,
     setStatus = (v: string | null) => setEtat(v ?? ''),
     showClosed = clos === '1',
-    setShowClosed = (v: boolean) => setClos(v ? '1' : '0');
+    setShowClosed = (v: boolean) => setClos(v ? '1' : '0'),
+    // Les actions closes comptent comme un critère actif seulement quand le choix diffère de la règle du périmètre.
+    closAutreQueRegle = showClosed !== policy.display.showClosed,
+    closSelonRegle = () => setShowClosed(policy.display.showClosed);
   // Animation des tâches « à faire » en continu, sans bouton de pause (ADR 0099) : arrêtée quand l'onglet est masqué ; le
   // mouvement réduit du système, l'impression et les couleurs forcées l'arrêtent par neon-taches.css.
   const ongletVisible = useOngletVisible();
   // Recherche et filtres des listes (refonte Verre, 27/11/2026) : recherche par intitulé (raccourci « / »), puces d'état
   // comptées par le serveur, responsable et registre dans « Plus de filtres » (filtres appliqués par le serveur, sans
-  // nombre par valeur). Vues, mois et actions closes restent toujours visibles : ce sont des réglages d'affichage.
+  // nombre par valeur). Depuis la critique Verre (constat F71, 11/12/2026), l'état et les actions closes sont aussi dans
+  // le panneau « Filtres » de la ligne d'outils ; les vues et le mois restent visibles.
   const responsables = useResponsables(smsi);
   // Petite fenêtre de résultat, ouverte depuis un repère de la Timeline ; le repère retrouve le focus à sa fermeture.
   const [resultat, setResultat] = useState<GrcObject | null>(null),
@@ -165,6 +167,16 @@ export function Tasks({
             libelle: 'Registre',
             valeur: (registres.data?.items ?? []).find((r) => r.id === registre)?.name ?? 'sélectionné',
             retirer: () => setRegistre(''),
+          },
+        ]
+      : []),
+    ...(closAutreQueRegle
+      ? [
+          {
+            cle: 'tcloses',
+            libelle: 'Actions closes',
+            valeur: showClosed ? 'affichées' : 'masquées',
+            retirer: closSelonRegle,
           },
         ]
       : []),
@@ -252,7 +264,7 @@ export function Tasks({
         {
           label: 'Résultat en attente',
           valeur: recurrentes.filter((o) => !validationDe(o)).length,
-          note: 'Ni OK, ni KO, ni NA',
+          note: 'Ni réalisée, ni non réalisée, ni non applicable',
           ton: 'amber',
         },
         {
@@ -264,7 +276,7 @@ export function Tasks({
         {
           label: 'Résultats enregistrés',
           valeur: recurrentes.filter((o) => validationDe(o)).length,
-          note: 'OK, KO ou NA au journal',
+          note: 'Réalisée, non réalisée ou non applicable, au journal',
           ton: 'teal',
         },
       ]
@@ -312,7 +324,10 @@ export function Tasks({
             anneeAffichee(debutFrise, maintenant),
           ),
         );
-  const card = (o: GrcObject) => (
+  /* Carte d'une action. Dans une colonne du Kanban (`colonne`), l'état est celui de la colonne : il n'est pas répété sur
+     la carte ; les mentions (retard, occurrence, validation) passent par la puce d'état commune, sans teinte propre au
+     Kanban (critique Verre, constat F61, 11/12/2026). */
+  const card = (o: GrcObject, colonne = false) => (
     <Card
       withBorder
       key={o.id}
@@ -324,21 +339,23 @@ export function Tasks({
         <Button variant="subtle" onClick={() => onOpen(o)}>
           {o.name}
         </Button>
-        <Group gap="xs">
-          <EtatTache objet={o} policy={policy} />
+        {colonne ? (
           <Text size="sm">{libellePriorite(o.data.priority)}</Text>
-        </Group>
-        <Text size="sm">{o.data.dueAt ? echeanceCarte(String(o.data.dueAt)) : 'Sans échéance'}</Text>
-        {enRetard(o, policy) && (
-          <Badge variant="light" color="red">
-            ! En retard
-          </Badge>
+        ) : (
+          <Group gap="xs">
+            <EtatTache objet={o} policy={policy} />
+            <Text size="sm">{libellePriorite(o.data.priority)}</Text>
+          </Group>
         )}
-        {Boolean(o.data.seriesId) && <Badge variant="light">Occurrence récurrente</Badge>}
-        {validationDe(o) && (
-          <Badge variant="light" color="teal">
-            Validée : {validationDe(o)}
-          </Badge>
+        <Text size="sm">{o.data.dueAt ? echeanceCarte(String(o.data.dueAt)) : 'Sans échéance'}</Text>
+        {(enRetard(o, policy) || Boolean(o.data.seriesId) || validationDe(o)) && (
+          <Group gap="2xs">
+            {enRetard(o, policy) && <StatusChip etat="erreur">En retard</StatusChip>}
+            {Boolean(o.data.seriesId) && <StatusChip etat="neutre">Occurrence récurrente</StatusChip>}
+            {validationDe(o) && (
+              <StatusChip etat={tonValidation(o)}>Validée : {validationDe(o)!.toLowerCase()}</StatusChip>
+            )}
+          </Group>
         )}
       </Stack>
     </Card>
@@ -421,24 +438,44 @@ export function Tasks({
         puces={puces}
         libelleTout="Tous"
         criteres={criteresTaches}
+        // Une seule rangée [Vues] [Recherche] [Filtres ▾] [Ajouter ▾] : l'état, le responsable, le registre et les actions
+        // closes sont dans « Filtres » ; les critères actifs restent visibles en puces retirables (critique Verre,
+        // constat F71, 11/12/2026).
+        filtresEnLigne
         onToutEffacer={() => {
           setSearch('');
           setOwner(null);
           setRegistre('');
           setStatus(null);
+          closSelonRegle();
         }}
         filtres={{
-          actifs: [owner, registre].filter(Boolean).length,
+          actifs: [owner, registre, closAutreQueRegle].filter(Boolean).length,
           onReinitialiser: () => {
             setOwner(null);
             setRegistre('');
+            closSelonRegle();
           },
           contenu: (
             <>
-              <SelecteurResponsable smsi={smsi} value={owner} onChange={setOwner} sansRecherche />
+              <Checkbox
+                label="Afficher les actions closes"
+                checked={showClosed}
+                onChange={(e) => setShowClosed(e.currentTarget.checked)}
+              />
+              {/* Listes vides de « Plus de filtres » : texte d'invite qui dit qu'aucun filtre n'est posé (critique Verre,
+                  constat F63, 11/12/2026). */}
+              <SelecteurResponsable
+                smsi={smsi}
+                value={owner}
+                onChange={setOwner}
+                sansRecherche
+                placeholder="Tous les responsables"
+              />
               <Select
                 label="Registre"
                 description="Plans d’actions et tâches récurrentes que vous pouvez lire."
+                placeholder="Tous les registres"
                 clearable
                 value={registre || null}
                 onChange={(v) => setRegistre(v ?? '')}
@@ -463,11 +500,6 @@ export function Tasks({
             }}
           />
         )}
-        <Checkbox
-          label="Afficher les actions closes"
-          checked={showClosed}
-          onChange={(e) => setShowClosed(e.currentTarget.checked)}
-        />
       </BoiteOutils>
       {/* Jours de fond : bascules au-dessus du calendrier ; dans la Timeline, elles sont dans la légende de la frise. */}
       {view === 'calendar' && <BasculesFond actives={fondActif} onChange={basculerFond} />}
@@ -536,14 +568,23 @@ export function Tasks({
       )}
       {view === 'kanban' && (
         <div className="grc-kanban" role="region" aria-label="Kanban des actions, défilement possible" tabIndex={0}>
-          {policy.statuses.map((s) => (
-            <Stack key={s.id} role="group" aria-label={`Colonne ${s.label}`}>
-              <Text className="texte-titre grc-kanban__titre">
-                {s.label} ({items.filter((o) => o.data.status === s.id).length})
-              </Text>
-              {items.filter((o) => o.data.status === s.id).map(card)}
-            </Stack>
-          ))}
+          {policy.statuses.map((s) => {
+            const colonne = items.filter((o) => o.data.status === s.id);
+            return (
+              <Stack key={s.id} role="group" aria-label={`Colonne ${s.label}`}>
+                <Text className="texte-titre grc-kanban__titre">
+                  {s.label} ({colonne.length})
+                </Text>
+                {colonne.map((o) => card(o, true))}
+                {/* Colonne vide : un état vide écrit, pas une colonne muette (constat F61). */}
+                {!colonne.length && (
+                  <Text size="sm" c="dimmed" className="grc-kanban__vide">
+                    Aucune action dans cet état.
+                  </Text>
+                )}
+              </Stack>
+            );
+          })}
         </div>
       )}
       {view === 'calendar' && (
@@ -592,7 +633,7 @@ export function Tasks({
             ))}
           </div>
           <Text size="sm">Sans échéance</Text>
-          {items.filter((o) => !o.data.dueAt).map(card)}
+          {items.filter((o) => !o.data.dueAt).map((o) => card(o))}
         </>
       )}
       {view === 'timeline' && verre && !occurrences && fichesIndisponibles === 'chargement' && (

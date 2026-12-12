@@ -36,6 +36,7 @@ import {
   type RoleAssignment,
   type RoleOut,
   type UserOut,
+  pluriel,
 } from '@suivi/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -45,11 +46,13 @@ import { BoiteOutils } from '../components/BarreOutils';
 import { useColonnes, type Colonne } from '../components/Colonnes';
 import { ContactCriseCompteEditeur } from '../components/ContactCriseCompte';
 import { FacteursCompte } from '../components/FacteursCompte';
+import { PiedFenetre } from '../components/PiedFenetre';
 import { EditeurReglages } from '../notifications/Reglages';
 import { useCan, useMe } from '../session';
 import { champsConnexion } from '../connexion-unique';
 import { ficheCliquable } from '../fiche-cliquable';
-import { DataTable } from '@suivi/ui';
+import { etatSecondFacteur } from '../second-facteur';
+import { DataTable, StatusChip } from '@suivi/ui';
 
 const useRoles = () => useQuery({ queryKey: ['admin', 'roles'], queryFn: () => get<RoleOut[]>('/api/admin/roles') });
 const useGroups = () =>
@@ -191,24 +194,24 @@ export function UsersPanel() {
                     </Group>
                   </Table.Td>
                   <Table.Td className={cls('etat')}>
+                    {/* Critique Verre, constat F40 (11/12/2026) : états en puces d'état (StatusChip), comme partout. */}
                     <Group gap="2xs">
-                      {u.disabled && <Badge color="gray">désactivé</Badge>}
+                      {u.disabled && <StatusChip etat="neutre">désactivé</StatusChip>}
                       {u.expires_at && (
-                        <Badge color={isExpired(u.expires_at) ? 'red' : 'violet'} variant="light">
+                        <StatusChip etat={isExpired(u.expires_at) ? 'erreur' : 'info'}>
                           {isExpired(u.expires_at) ? 'expiré' : 'expire le'} {u.expires_at.slice(0, 10)}
-                        </Badge>
+                        </StatusChip>
                       )}
-                      {locked && <Badge color="red">verrouillé</Badge>}
-                      {u.mode_connexion === 'sso' && (
-                        <Badge color="teal" variant="light">
-                          connexion unique
-                        </Badge>
+                      {locked && <StatusChip etat="erreur">verrouillé</StatusChip>}
+                      {u.mode_connexion === 'sso' && <StatusChip etat="info">connexion unique</StatusChip>}
+                      {/* Critique Verre, constat F74 (11/12/2026) : même libellé que Mon compte (second-facteur.ts). */}
+                      {u.mode_connexion !== 'sso' && !u.totp_enabled && (
+                        <StatusChip etat="attention">{etatSecondFacteur({ totp: false }).libelle}</StatusChip>
                       )}
-                      {u.mode_connexion !== 'sso' && !u.totp_enabled && <Badge color="orange">TOTP à configurer</Badge>}
                       {u.mode_connexion !== 'sso' && u.must_change_password && (
-                        <Badge color="yellow">mot de passe temporaire</Badge>
+                        <StatusChip etat="attention">mot de passe temporaire</StatusChip>
                       )}
-                      {u.sessions > 0 && <Badge variant="light">{u.sessions} session(s)</Badge>}
+                      {u.sessions > 0 && <Badge variant="light">{pluriel(u.sessions, 'session')}</Badge>}
                     </Group>
                   </Table.Td>
                   <Table.Td className={`${cls('connexion') ?? ''} nowrap`}>{fmtDate(u.last_login_at)}</Table.Td>
@@ -263,7 +266,7 @@ export function UsersPanel() {
                                   )
                                 }
                               >
-                                TOTP
+                                Double authentification
                               </ConfirmButton>
                             </>
                           )}
@@ -309,7 +312,8 @@ export function UsersPanel() {
       <Modal
         opened={!!form}
         onClose={() => setForm(null)}
-        title={form?.user ? `Modifier ${form.user.username}` : 'Nouveau compte'}
+        // Titre d'une création identique au bouton qui l'ouvre (critique Verre, constat F47, 11/12/2026).
+        title={form?.user ? `Modifier ${form.user.username}` : 'Créer un compte'}
         size="lg"
         centered
       >
@@ -534,7 +538,7 @@ function UserEditor({
         <>
           <Select
             label="Connexion"
-            description="Connexion unique : le compte se connecte seulement par son fournisseur d’identité, qui prouve la double authentification ; ni mot de passe ni TOTP. Les droits restent ceux attribués ici."
+            description="Connexion unique : le compte se connecte seulement par son fournisseur d’identité, qui prouve la double authentification ; ni mot de passe ni application d’authentification locale. Les droits restent ceux attribués ici."
             data={[
               { value: 'local', label: 'Connexion locale (mot de passe et double authentification)' },
               { value: 'sso', label: 'Connexion unique (SAML)' },
@@ -566,7 +570,7 @@ function UserEditor({
               {user && user.mode_connexion !== 'sso' && (
                 <Alert color="orange">
                   Passer ce compte en connexion unique efface son mot de passe et sa double authentification locaux
-                  (TOTP, clés de sécurité, codes de récupération) et ferme ses sessions.
+                  (application d’authentification, clés de sécurité, codes de récupération) et ferme ses sessions.
                 </Alert>
               )}
             </>
@@ -592,11 +596,14 @@ function UserEditor({
           disabled={self}
         />
       )}
-      <Group justify="flex-end">
-        <Button onClick={() => void save()}>{user ? 'Enregistrer' : 'Créer'}</Button>
-      </Group>
       {/* Contact de crise (ADR 0107) : enregistré à part, par sa propre route, sans toucher au compte. */}
       {user && <ContactCriseCompteEditeur userId={user.id} />}
+      {/* Pied commun des fenêtres (F47, F107) : [Annuler] [Enregistrer], bouton principal plein. */}
+      <PiedFenetre
+        onAnnuler={onDone}
+        onEnregistrer={() => void save()}
+        raisonDesactive={!user && !f.username.trim() && 'Saisissez l’identifiant du compte pour l’enregistrer.'}
+      />
     </Stack>
   );
 }
@@ -800,7 +807,7 @@ export function GroupsPanel() {
       <Modal
         opened={!!edit}
         onClose={() => setEdit(null)}
-        title={edit?.group ? `Modifier le groupe ${edit.group.name}` : 'Nouveau groupe'}
+        title={edit?.group ? `Modifier le groupe ${edit.group.name}` : 'Créer un groupe'}
         size="lg"
         centered
       >
@@ -850,23 +857,21 @@ function GroupEditor({ group, onDone }: { group: GroupOut | null; onDone: () => 
         onChange={(v) => setF({ ...f, members: v })}
         searchable
       />
-      <Group justify="flex-end">
-        <Button
-          onClick={async () => {
-            setErr(null);
-            try {
-              if (group) await api('PATCH', `/api/admin/groups/${group.id}`, { body: f, ifMatch: group.version });
-              else await api('POST', '/api/admin/groups', { body: f });
-              await act(async () => {}, group ? 'Groupe modifié.' : 'Groupe créé.');
-              onDone();
-            } catch (e) {
-              setErr(errorMessage(e));
-            }
-          }}
-        >
-          {group ? 'Enregistrer' : 'Créer'}
-        </Button>
-      </Group>
+      <PiedFenetre
+        onAnnuler={onDone}
+        raisonDesactive={!f.name.trim() && 'Saisissez le nom du groupe pour l’enregistrer.'}
+        onEnregistrer={async () => {
+          setErr(null);
+          try {
+            if (group) await api('PATCH', `/api/admin/groups/${group.id}`, { body: f, ifMatch: group.version });
+            else await api('POST', '/api/admin/groups', { body: f });
+            await act(async () => {}, group ? 'Groupe modifié.' : 'Groupe créé.');
+            onDone();
+          } catch (e) {
+            setErr(errorMessage(e));
+          }
+        }}
+      />
     </Stack>
   );
 }
@@ -912,7 +917,7 @@ export function RolesPanel() {
                     </Badge>
                   </Table.Td>
                   <Table.Td className="nowrap">
-                    {r.users} compte(s), {r.groups} groupe(s)
+                    {pluriel(r.users, 'compte')}, {pluriel(r.groups, 'groupe')}
                   </Table.Td>
                   <Table.Td>
                     <Group gap="2xs" wrap="nowrap">
@@ -928,7 +933,7 @@ export function RolesPanel() {
                         <ConfirmButton
                           size="compact-sm"
                           variant="light"
-                          message={`Supprimer le rôle « ${r.name} » ? Il est retiré de ${r.users} compte(s) et ${r.groups} groupe(s).`}
+                          message={`Supprimer le rôle « ${r.name} » ? Il est retiré de ${pluriel(r.users, 'compte')} et ${pluriel(r.groups, 'groupe')}.`}
                           onConfirm={() => act(() => api('DELETE', `/api/admin/roles/${r.id}`), 'Rôle supprimé.')}
                         >
                           Supprimer

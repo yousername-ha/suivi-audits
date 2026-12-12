@@ -32,6 +32,7 @@ import {
   PROTOCOLE,
   TENABLE_BORNES,
   VOIR_AUSSI,
+  pluriel,
 } from '@suivi/shared';
 import { analyserXml } from '../trusted-types';
 
@@ -509,7 +510,6 @@ export function decouperEnLots(extrait: ExtraitNessus): LotImportNessus[] {
 }
 
 /* ------------------------------------------------------------------ Textes */
-const pluriel = (n: number, un: string, plusieurs: string) => `${n.toLocaleString('fr-FR')} ${n > 1 ? plusieurs : un}`;
 
 /** Éléments écartés, en clair (seulement ceux qui comptent). */
 export function libelleEcartes(e: EcartsImportNessus): string {

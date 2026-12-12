@@ -97,7 +97,7 @@ export function ResultatTache({ objet }: { objet: GrcObject }) {
   if (!v) return null;
   return (
     <span className="tache-resultat" data-resultat={classeResultat(objet)}>
-      Validée : {v}
+      Validée : {v.toLowerCase()}
     </span>
   );
 }
@@ -111,9 +111,9 @@ export function PastilleEtat({ objet, policy }: { objet: GrcObject; policy: Busi
       <span
         className="frise-etat"
         data-ton={tonTache(objet, policy)}
-        title={`${libelleStatut(policy, objet)}, validée (${v})`}
+        title={`${libelleStatut(policy, objet)}, validée (${v.toLowerCase()})`}
       >
-        Validée {v}
+        Validée : {v.toLowerCase()}
       </span>
     );
   return (

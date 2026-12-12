@@ -74,7 +74,8 @@ describe('géométrie des dalles', () => {
 describe('dalles de synthèse', () => {
   const html = renderToStaticMarkup(createElement(DdaSynthese, { st: st(), reference: 'Annexe A', incoherentes: 3 }));
   it('affiche la valeur juste avant son libellé, comme les indicateurs existants', () => {
-    expect(html).toContain('<b>50 %</b><span>en mise en œuvre totale</span>');
+    // critique Verre, constat F67 (11/12/2026) : espace fine insécable avant « % » ; avant : « <b>50 %</b> » (espace simple).
+    expect(html).toContain('<b>50\u202f%</b><span>en mise en œuvre totale</span>');
     expect(html).toContain('<b>2</b><span>exclues</span>');
   });
   it('garde la répartition en image accessible et l’incohérence « Total » avec écart ouvert', () => {

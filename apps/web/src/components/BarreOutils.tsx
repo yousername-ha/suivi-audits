@@ -229,13 +229,16 @@ export const THEME_PANNEAU_FILTRES: MantineThemeOverride = {
 export function PlusDeFiltres({
   actifs,
   onReinitialiser,
+  libelle = 'Plus de filtres',
   children,
 }: {
   actifs: number;
   onReinitialiser?: () => void;
+  /** Libellé du bouton : « Filtres » quand il porte tous les critères de la liste (`filtresEnLigne` de BoiteOutils). */
+  libelle?: string;
   children: ReactNode;
 }) {
-  const nom = actifs ? `Plus de filtres (${actifs} actif${actifs > 1 ? 's' : ''})` : 'Plus de filtres';
+  const nom = actifs ? `${libelle} (${actifs} actif${actifs > 1 ? 's' : ''})` : libelle;
   return (
     <Popover
       position="bottom-start"
@@ -252,11 +255,11 @@ export function PlusDeFiltres({
       <Popover.Target>
         <button type="button" className="liste-plus" aria-label={nom} data-actif={actifs > 0 || undefined}>
           <IconeReglages />
-          <span>Plus de filtres</span>
+          <span>{libelle}</span>
           {actifs > 0 && <span className="liste-puce__nombre">{actifs}</span>}
         </button>
       </Popover.Target>
-      <Popover.Dropdown className="filtres-avances liste-plus__panneau" aria-label="Plus de filtres">
+      <Popover.Dropdown className="filtres-avances liste-plus__panneau" aria-label={libelle}>
         <Stack gap="sm">
           <MantineThemeProvider theme={THEME_PANNEAU_FILTRES}>{children}</MantineThemeProvider>
           {onReinitialiser && (
@@ -378,6 +381,9 @@ export interface VueBoite {
   label: string;
   icone: ReactNode;
   disabled?: boolean;
+  /** Libellé court écrit à côté du pictogramme (le nom complet reste le nom accessible et l'info-bulle) : une vue
+      qu'un pictogramme seul ne suffit pas à reconnaître (critique Verre, constat F57, 11/12/2026). */
+  court?: string;
 }
 
 const TOUS = '__tous__';
@@ -426,6 +432,7 @@ export function BoiteOutils({
   criteres = [],
   onToutEffacer,
   libelleTout = 'Toutes',
+  filtresEnLigne = false,
 }: {
   /** Nom du groupe d'outils, lu par les lecteurs d'écran. */
   label: string;
@@ -459,6 +466,10 @@ export function BoiteOutils({
   onToutEffacer?: () => void;
   /** Puce qui retire tous les critères en puces (« Toutes », « Tous »). */
   libelleTout?: string;
+  /** Barre en une rangée : [Vues] [Recherche] [Filtres ▾] [Ajouter]. Tous les critères en puces passent dans le panneau
+      « Filtres », placé sur la ligne des outils ; la rangée du dessous ne montre que les critères actifs, retirables
+      (critique Verre, constat F71, 11/12/2026). */
+  filtresEnLigne?: boolean;
 }) {
   const champ = useRef<HTMLInputElement>(null);
   const reference = useMergedRef(champ, champRecherche?.props.ref);
@@ -476,8 +487,10 @@ export function BoiteOutils({
       p.valeur,
     ),
   }));
-  const enPuces = criteresPuces.filter((p) => p.utiles.length > 0 && p.utiles.length <= SEUIL_PUCES);
-  const enListe = criteresPuces.filter((p) => p.utiles.length > SEUIL_PUCES);
+  const enPuces = filtresEnLigne
+    ? []
+    : criteresPuces.filter((p) => p.utiles.length > 0 && p.utiles.length <= SEUIL_PUCES);
+  const enListe = criteresPuces.filter((p) => p.utiles.length > (filtresEnLigne ? 0 : SEUIL_PUCES));
   const actifsListe = enListe.filter((p) => p.valeur !== null);
   // Puces actives des critères qui ne sont pas en puces : ceux de « Plus de filtres » fournis par la page, et les critères
   // en puces passés en liste faute de place.
@@ -501,6 +514,37 @@ export function BoiteOutils({
       toutEffacer({ recherche, puces, criteres, filtres }, () => {
         if (champRecherche && texteRecherche) viderChamp(champ.current);
       }));
+  const panneauFiltres = (
+    <PlusDeFiltres
+      libelle={filtresEnLigne ? 'Filtres' : undefined}
+      actifs={plusActifs}
+      onReinitialiser={
+        enListe.length || filtres?.onReinitialiser
+          ? () => {
+              for (const p of actifsListe) p.onChange(null);
+              filtres?.onReinitialiser?.();
+            }
+          : undefined
+      }
+    >
+      {enListe.map((p) => (
+        <Select
+          key={p.cle}
+          label={p.libelle}
+          allowDeselect={false}
+          searchable
+          data={[
+            { value: TOUS, label: 'Tous' },
+            ...p.utiles.map((o) => ({ value: o.value, label: `${o.label} (${o.compte})` })),
+          ]}
+          value={p.valeur ?? TOUS}
+          onChange={(v) => p.onChange(!v || v === TOUS ? null : v)}
+          comboboxProps={{ withinPortal: false }}
+        />
+      ))}
+      {filtres?.contenu}
+    </PlusDeFiltres>
+  );
   const effacerRecherche = () => {
     if (recherche) {
       recherche.onChange('');
@@ -508,7 +552,10 @@ export function BoiteOutils({
     } else viderChamp(champ.current);
   };
   const champVisible = visible && (recherche || champRecherche);
-  const rangeeFiltres = visible && (enPuces.length > 0 || actifsHorsPuces.length > 0 || plus);
+  // Le panneau « Filtres » en ligne porte aussi des choix qui ne sont pas de la recherche (état, actions closes) : il
+  // reste affiché même sur une liste courte, sinon ces choix deviendraient inaccessibles (revue de code du 11/12/2026).
+  const filtresSurLaLigne = filtresEnLigne && plus;
+  const rangeeFiltres = visible && (enPuces.length > 0 || actifsHorsPuces.length > 0 || (plus && !filtresSurLaLigne));
   // Une barre sans vues, titre, recherche ni outils, mais avec ses filtres (« Plus de filtres »), range son ajout après
   // eux, au bout de la barre, au lieu de lui ouvrir une ligne à lui seul, placée avant les filtres (décision du RSSI du
   // 09/12/2026, page Objectifs et indicateurs ; même règle « Au bout de la barre » que les autres listes).
@@ -519,6 +566,7 @@ export function BoiteOutils({
     !!vues?.length ||
     !!titre ||
     !!champVisible ||
+    filtresSurLaLigne ||
     Children.toArray(children).length > 0 ||
     (!!ajout && !ajoutApresFiltres);
   return (
@@ -535,16 +583,30 @@ export function BoiteOutils({
                   openDelay={250}
                   events={{ hover: true, focus: true, touch: false }}
                 >
-                  <ActionIcon
-                    size="lg"
-                    variant={vue === v.value ? 'filled' : 'subtle'}
-                    aria-label={v.label}
-                    aria-pressed={vue === v.value}
-                    disabled={v.disabled}
-                    onClick={() => onVue?.(v.value)}
-                  >
-                    {v.icone}
-                  </ActionIcon>
+                  {v.court ? (
+                    <Button
+                      variant={vue === v.value ? 'filled' : 'subtle'}
+                      className="liste-outils__vue-libellee"
+                      leftSection={v.icone}
+                      aria-label={v.label}
+                      aria-pressed={vue === v.value}
+                      disabled={v.disabled}
+                      onClick={() => onVue?.(v.value)}
+                    >
+                      {v.court}
+                    </Button>
+                  ) : (
+                    <ActionIcon
+                      size="lg"
+                      variant={vue === v.value ? 'filled' : 'subtle'}
+                      aria-label={v.label}
+                      aria-pressed={vue === v.value}
+                      disabled={v.disabled}
+                      onClick={() => onVue?.(v.value)}
+                    >
+                      {v.icone}
+                    </ActionIcon>
+                  )}
                 </Tooltip>
               ))}
             </div>
@@ -598,6 +660,7 @@ export function BoiteOutils({
             </div>
           )}
           {children}
+          {filtresSurLaLigne && panneauFiltres}
           {ajout && !ajoutApresFiltres && <div className="barre-outils__ajout">{ajout}</div>}
         </div>
       )}
@@ -644,36 +707,7 @@ export function BoiteOutils({
               onClick={c.retirer}
             />
           ))}
-          {plus && (
-            <PlusDeFiltres
-              actifs={plusActifs}
-              onReinitialiser={
-                enListe.length || filtres?.onReinitialiser
-                  ? () => {
-                      for (const p of actifsListe) p.onChange(null);
-                      filtres?.onReinitialiser?.();
-                    }
-                  : undefined
-              }
-            >
-              {enListe.map((p) => (
-                <Select
-                  key={p.cle}
-                  label={p.libelle}
-                  allowDeselect={false}
-                  searchable
-                  data={[
-                    { value: TOUS, label: 'Tous' },
-                    ...p.utiles.map((o) => ({ value: o.value, label: `${o.label} (${o.compte})` })),
-                  ]}
-                  value={p.valeur ?? TOUS}
-                  onChange={(v) => p.onChange(!v || v === TOUS ? null : v)}
-                  comboboxProps={{ withinPortal: false }}
-                />
-              ))}
-              {filtres?.contenu}
-            </PlusDeFiltres>
-          )}
+          {plus && !filtresSurLaLigne && panneauFiltres}
           {actif && (
             <Anchor component="button" type="button" className="liste-puces__effacer" onClick={effacerTout}>
               Tout effacer

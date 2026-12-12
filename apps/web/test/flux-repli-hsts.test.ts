@@ -97,8 +97,11 @@ describe('résumé des flux : tableau qui se replie sans rien tronquer', () => {
         expect(html).toContain(d.hote);
         expect(html).toContain(d.ports);
       }
-    expect(html).toContain('Voulu : ouvert');
-    expect(html).toContain('Appliqué : erreur');
+    // Critique Verre, constat F93 (11/12/2026) : « Voulu : ouvert » → « Ouverture décidée », « Appliqué : » → « Sur le
+    // serveur : ».
+    expect(html).toContain('Ouverture décidée');
+    expect(html).toContain('Sur le serveur : erreur');
+    expect(html).not.toContain('Voulu :');
     expect(html).toContain('Erreur : Retour de la passerelle à l’autorité interne refusé');
     expect(html).toContain('par reprise-mise-a-jour');
     expect(html).toContain('Jamais décidé');

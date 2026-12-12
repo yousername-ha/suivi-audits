@@ -81,8 +81,9 @@ describe('matrice des risques', () => {
     expect(html.indexOf('Rare')).toBeLessThan(html.indexOf('Fréquent'));
   });
   it('indique niveau, nombre de risques et références, et nomme chaque case pour les lecteurs d’écran', () => {
-    expect(html).toContain('Gravité Majeure, probabilité Fréquent, niveau Critique, 2 risque(s)');
-    expect(html).toContain('Gravité Majeure, probabilité Rare, niveau Élevé, 0 risque(s)');
+    // critique Verre, constat F36 (11/12/2026) : pluriel accordé ; avant : « 2 risque(s) », « 0 risque(s) ».
+    expect(html).toContain('Gravité Majeure, probabilité Fréquent, niveau Critique, 2 risques');
+    expect(html).toContain('Gravité Majeure, probabilité Rare, niveau Élevé, 0 risque');
     expect(html).toContain('RISK-000001');
     expect(html).toContain('RISK-000003');
     expect(html).toContain('Risques de la matrice · 3');

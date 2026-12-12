@@ -5,7 +5,7 @@
    l'instance. Les autres connecteurs n'ont pas cette action (le serveur la refuse). CSP stricte (ADR 0006).
    Lot SI1 : même fenêtre pour une instance « Silène, import de fichier » (hôtes, constats et imports, nombres du serveur). */
 import { Alert, Button, Group, List, Stack, Text, TextInput } from '@mantine/core';
-import type { IntegrationDto, SuppressionImportDto, SuppressionSileneDto } from '@suivi/shared';
+import { type IntegrationDto, type SuppressionImportDto, type SuppressionSileneDto, pluriel } from '@suivi/shared';
 import { ErrorAlert } from '@suivi/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useId, useState } from 'react';
@@ -15,8 +15,6 @@ import { api, errorMessage, get } from '../api';
 export const MOT_SUPPRESSION = 'SUPPRIMER';
 /** Libellé du bouton de la tuile (décision du RSSI). */
 export const LIBELLE_SUPPRESSION = 'Supprimer ce connecteur et tout ce qu’il a importé';
-
-const pluriel = (n: number, un: string, plusieurs: string) => `${n.toLocaleString('fr-FR')} ${n > 1 ? plusieurs : un}`;
 
 /** Ce qui disparaîtra, en clair (import Nessus ou rapport Silène). */
 export function lignesSuppression(n: SuppressionImportDto | SuppressionSileneDto): string[] {

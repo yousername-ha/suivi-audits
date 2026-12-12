@@ -70,7 +70,7 @@ test('Responsable : fonction créée en administration, désignée sur une actio
     const fiche = page.getByRole('dialog');
     await fiche.getByRole('combobox', { name: 'Responsable' }).click();
     await page.getByRole('option', { name: new RegExp(`^${fonction}`) }).click();
-    await fiche.getByRole('button', { name: 'Enregistrer la fiche' }).click();
+    await fiche.getByRole('button', { name: 'Enregistrer', exact: true }).click();
     await expect(page.getByRole('row', { name: new RegExp(titre) }).getByText(`Fonction ${fonction}`)).toBeVisible();
     expect(problems).toEqual([]);
   } finally {

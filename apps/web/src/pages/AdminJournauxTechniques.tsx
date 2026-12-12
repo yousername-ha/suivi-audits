@@ -1,3 +1,4 @@
+import { pluriel } from '@suivi/shared';
 import { BarreFiltres } from '../components/BarreFiltres';
 /* Journaux techniques du serveur (012-13) : niveau de journalisation réglable à chaud (warn, info ; debug toujours
    temporaire), état réellement appliqué, dernières entrées filtrables et téléchargement. Le niveau est un seuil technique :
@@ -34,13 +35,13 @@ interface Page {
 
 const PAGE = 200;
 const NIVEAUX_AFFICHAGE = [
-  { value: 'debug', label: 'Tous les niveaux (debug et plus)' },
+  { value: 'debug', label: 'Tous les niveaux (débogage et plus)' },
   { value: 'info', label: 'Info et plus' },
   { value: 'warn', label: 'Avertissements et erreurs' },
   { value: 'error', label: 'Erreurs seulement' },
 ];
 const LIBELLES_NIVEAU: Record<string, string> = {
-  debug: 'Debug',
+  debug: 'Débogage',
   info: 'Info',
   warn: 'Avertissement',
   error: 'Erreur',
@@ -122,7 +123,7 @@ export function JournauxTechniquesPanel() {
             </Group>
             {e.debugJusqua && (
               <Alert color="orange" title="Débogage temporaire actif" role="status">
-                Le niveau debug s’éteindra le {fmtDate(e.debugJusqua)} ; le seuil permanent reprendra alors.
+                Le niveau débogage s’éteindra le {fmtDate(e.debugJusqua)} ; le seuil permanent reprendra alors.
               </Alert>
             )}
             <Text size="sm" c="dimmed">
@@ -219,9 +220,9 @@ export function JournauxTechniquesPanel() {
         </BarreFiltres>
       </form>
       <Text size="sm">
-        {lignes.length} entrée(s) affichée(s){r.hasNextPage ? ' ; d’autres, plus anciennes, restent à charger' : ''}. Le
-        téléchargement reprend les filtres et les 5 000 entrées les plus récentes ; il est tracé dans le journal
-        d’audit.
+        {pluriel(lignes.length, 'entrée affichée', 'entrées affichées')}
+        {r.hasNextPage ? ' ; d’autres, plus anciennes, restent à charger' : ''}. Le téléchargement reprend les filtres
+        et les 5 000 entrées les plus récentes ; il est tracé dans le journal d’audit.
       </Text>
       <Card withBorder p={0}>
         <div className="table-wrap" role="region" aria-label="Journaux techniques" tabIndex={0}>

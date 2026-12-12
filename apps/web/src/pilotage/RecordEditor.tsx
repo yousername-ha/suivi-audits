@@ -1,20 +1,9 @@
 import { APropos } from '@suivi/ui';
 import { BarreFiltres } from '../components/BarreFiltres';
-import {
-  Alert,
-  Button,
-  Group,
-  Modal,
-  MultiSelect,
-  Select,
-  Stack,
-  Text,
-  Textarea,
-  TextInput,
-  Tabs,
-} from '@mantine/core';
+import { Alert, Button, Group, Modal, MultiSelect, Select, Stack, Text, Textarea, TextInput } from '@mantine/core';
 import {
   GRC_LABELS,
+  GRC_LIBELLES_AJOUT,
   GRC_MODULES,
   PILOTAGE_FIELDS,
   PILOTAGE_SCHEMAS,
@@ -25,7 +14,7 @@ import {
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { api, get } from '../api';
-import { ErrorAlert } from '../components/common';
+import { ErrorAlert, fmtDate } from '../components/common';
 import { useCan, useMe } from '../session';
 import { Fields, type Source } from './Fields';
 import { Relations } from '../grc/Relations';
@@ -36,6 +25,7 @@ import { ContextPresentation } from './ContextPresentation';
 import { PartiePresentation } from './PartiePresentation';
 import { FicheRoleVerre } from './FicheRoleVerre';
 import { ORDRE_CHAMPS_ROLE } from './role-verre';
+import { BoutonRaison, ConfirmationArchivage, PiedFenetre } from '../components/PiedFenetre';
 
 /** Lecture distincte (refonte Neon, ADR 0093, décision du RSSI du 13/11/2026) : une fiche existante de ces types s'ouvre
     d'abord en présentation ; « Modifier » ouvre le formulaire ci-dessous. Les autres types gardent leur ouverture. */
@@ -333,21 +323,21 @@ export function RecordEditor({
       )}
       {history.data?.map((h) => (
         <Text key={h.version}>
-          Version {h.version} · {new Date(h.createdAt).toLocaleString('fr-FR')} · {h.createdBy} · {h.reason}
+          Version {h.version} · {fmtDate(h.createdAt)} · {h.createdBy} · {h.reason}
         </Text>
       ))}
     </Stack>
   );
   // Style « Verre », fenêtre d'un rôle : bouton principal plein (violet de verre.css) ; ailleurs, la variante du thème.
   const boutonEnregistrer = !readonly && (
-    <Button
+    <BoutonRaison
       variant={roleVerre ? 'filled' : undefined}
       loading={saving}
-      disabled={!name.trim()}
+      raison={!name.trim() && 'Saisissez l’intitulé de la fiche pour l’enregistrer.'}
       onClick={() => void save()}
     >
       Enregistrer
-    </Button>
+    </BoutonRaison>
   );
   if (roleVerre)
     return (
@@ -356,7 +346,7 @@ export function RecordEditor({
         object={object}
         opened={opened}
         onClose={onClose}
-        titre={object ? object.name : `Ajouter — ${GRC_LABELS[kind]}`}
+        titre={object ? object.name : GRC_LIBELLES_AJOUT[kind]}
         avertissements={
           <>
             {erreurFiche}
@@ -380,11 +370,15 @@ export function RecordEditor({
         enregistrer={boutonEnregistrer}
       />
     );
+  /* Critique Verre, constats F47, F48 et F51 (11/12/2026) : un seul niveau de navigation. Les anciens onglets
+     (Informations, Liens et justificatifs, Historique) deviennent des sections de la fiche ; une fiche trop haute se lit
+     en parties nommées d'après ces sections, avec Précédent et Suivant (FichesSansDefilement). Titre « Ajouter … »
+     identique au bouton qui ouvre la création ; pied commun [Annuler] [Enregistrer], l'archivage à gauche du pied. */
   return (
     <Modal
       opened={opened}
       onClose={onClose}
-      title={`${object ? (lectureDistincte ? 'Modifier' : 'Fiche') : 'Ajouter'} — ${GRC_LABELS[kind]}`}
+      title={object ? `${lectureDistincte ? 'Modifier' : 'Fiche'} — ${GRC_LABELS[kind]}` : GRC_LIBELLES_AJOUT[kind]}
       size="lg"
       closeButtonProps={{ 'aria-label': 'Fermer la fiche' }}
       classNames={{ content: 'fenetre-fiche', body: 'fenetre-fiche-corps' }}
@@ -393,76 +387,76 @@ export function RecordEditor({
         {erreurFiche}
         {alerteVerification}
         {noteLectureSeule}
-        <Tabs defaultValue="details" keepMounted>
-          <Tabs.List>
-            <Tabs.Tab value="details">Informations</Tabs.Tab>
-            <Tabs.Tab value="links">Liens et justificatifs</Tabs.Tab>
-            {object && <Tabs.Tab value="history">Historique</Tabs.Tab>}
-          </Tabs.List>
-          <Tabs.Panel value="details" pt="md">
-            <Stack className="fenetre-formulaire">
-              {champIntitule}
-              {champDescription}
-              {champRegistre}
-              {champResponsable}
-              {champsMetier}
-              {kind === 'risk_study' && object && !object.id.startsWith('legacy:') && (
-                <MigrationEtude smsi={smsi} study={object} readonly={readonly} onDone={onClose} />
-              )}
-              {['control', 'evidence', 'measure'].includes(kind) && (
-                <Select
-                  allowDeselect={false}
-                  label={
-                    kind === 'control'
-                      ? 'Type de contrôle'
-                      : kind === 'evidence'
-                        ? 'Catégorie de preuve'
-                        : 'Catégorie de mesure'
-                  }
-                  data={(kind === 'control'
-                    ? policy.catalogues.controlTypes
-                    : kind === 'evidence'
-                      ? policy.catalogues.proofCategories
-                      : policy.catalogues.measureCategories
-                  ).map((c) => ({ value: c.id, label: c.label }))}
-                  value={String(data.category ?? '')}
-                  onChange={(v) => set('category', v)}
-                  disabled={readonly}
-                />
-              )}
-              {kind === 'control' && (
-                <Select
-                  allowDeselect={false}
-                  label="Fréquence"
-                  data={policy.catalogues.frequencies.map((f) => ({ value: f.id, label: f.label }))}
-                  value={String(data.frequency ?? '')}
-                  onChange={(v) => set('frequency', v)}
-                  disabled={readonly}
-                />
-              )}
-            </Stack>
-          </Tabs.Panel>
-          <Tabs.Panel value="links" pt="md">
-            {ongletLiens}
-          </Tabs.Panel>
-          <Tabs.Panel value="history" pt="md">
-            {ongletHistorique}
-          </Tabs.Panel>
-        </Tabs>
-        {commandeArchivage}
-        <Group justify="flex-end" className="fenetre-actions">
-          {lectureDistincte ? (
-            // Retour à la présentation enregistrée, sans conserver le brouillon.
-            <Button variant="default" onClick={() => setModification(false)}>
-              Annuler
-            </Button>
-          ) : (
-            <Button variant="default" onClick={onClose}>
-              Fermer
-            </Button>
+        <Stack className="fenetre-formulaire grille-reguliere">
+          {champIntitule}
+          {champDescription}
+          {champRegistre}
+          {champResponsable}
+          {champsMetier}
+          {kind === 'risk_study' && object && !object.id.startsWith('legacy:') && (
+            <MigrationEtude smsi={smsi} study={object} readonly={readonly} onDone={onClose} />
           )}
-          {boutonEnregistrer}
-        </Group>
+          {['control', 'evidence', 'measure'].includes(kind) && (
+            <Select
+              allowDeselect={false}
+              label={
+                kind === 'control'
+                  ? 'Type de contrôle'
+                  : kind === 'evidence'
+                    ? 'Catégorie de preuve'
+                    : 'Catégorie de mesure'
+              }
+              data={(kind === 'control'
+                ? policy.catalogues.controlTypes
+                : kind === 'evidence'
+                  ? policy.catalogues.proofCategories
+                  : policy.catalogues.measureCategories
+              ).map((c) => ({ value: c.id, label: c.label }))}
+              value={String(data.category ?? '')}
+              onChange={(v) => set('category', v)}
+              disabled={readonly}
+            />
+          )}
+          {kind === 'control' && (
+            <Select
+              allowDeselect={false}
+              label="Fréquence"
+              data={policy.catalogues.frequencies.map((f) => ({ value: f.id, label: f.label }))}
+              value={String(data.frequency ?? '')}
+              onChange={(v) => set('frequency', v)}
+              disabled={readonly}
+            />
+          )}
+        </Stack>
+        <Text className="texte-titre" data-fiche-section="Liens et justificatifs">
+          Liens et justificatifs
+        </Text>
+        {ongletLiens}
+        {object && (
+          <>
+            <Text className="texte-titre" data-fiche-section="Historique">
+              Historique
+            </Text>
+            {ongletHistorique}
+          </>
+        )}
+        <PiedFenetre
+          // Fiche à lecture distincte : retour à la présentation enregistrée, sans conserver le brouillon.
+          onAnnuler={lectureDistincte ? () => setModification(false) : onClose}
+          annuler={readonly && !lectureDistincte ? 'Fermer' : 'Annuler'}
+          avecEnregistrer={!readonly}
+          onEnregistrer={() => void save()}
+          enCours={saving}
+          raisonDesactive={!name.trim() && 'Saisissez l’intitulé de la fiche pour l’enregistrer.'}
+          gauche={
+            archivable &&
+            (archivage ? (
+              <ConfirmationArchivage onConfirmer={() => void archiver()} onRenoncer={() => setArchivage(false)} />
+            ) : (
+              boutonArchiver
+            ))
+          }
+        />
       </Stack>
     </Modal>
   );

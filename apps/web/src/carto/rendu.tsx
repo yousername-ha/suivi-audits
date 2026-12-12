@@ -1,6 +1,7 @@
 /* Rendu SVG de la carte (CARTO-06) : portage de mbNodeSvg et du dessin des liens de la bêta, en composants React.
    Couleurs : classes et variables --carte-* (packages/ui), jamais d'attribut style ni de couleur codée en dur.
    Les tailles et positions sont des coordonnées du dessin (unités SVG), pas des espacements d'interface. */
+import { pluriel } from '@suivi/shared';
 import {
   RELATIONS,
   TYPE_ICONS,
@@ -572,7 +573,7 @@ function corps(
   const sc = scopeChip(c);
   if (sc) chips.push(sc);
   if (c.type === 'supplier' && c.hds) chips.push(['HDS', 'hds']);
-  if (c.nKo) chips.push([c.nKo + ' indicateur' + (c.nKo > 1 ? 's' : '') + ' KO', 'bad']);
+  if (c.nKo) chips.push([pluriel(c.nKo, 'indicateur non atteint', 'indicateurs non atteints'), 'bad']);
   const proc = c.type === 'process' || c.type === 'subprocess';
   const sub = proc
     ? st.view === 'process'

@@ -7,7 +7,7 @@ import { BarreFiltres } from './BarreFiltres';
    affichée. Le taux global est la moyenne simple des taux par référentiel (décision du RSSI du 28/10/2026, ADR 0069),
    affiché comme tel et distinct des taux par référentiel ; jamais une somme d'exigences de référentiels différents
    (ADR 0060). L'écran mural et le Pilotage gardent les cartes de Synthese.tsx. */
-import { ActionIcon, Button, Drawer, Group, Table, TextInput, Tooltip } from '@mantine/core';
+import { Button, Drawer, Group, Table, TextInput } from '@mantine/core';
 import {
   cleDalle,
   completerDisposition,
@@ -21,6 +21,9 @@ import {
   type IdDalle,
   type ReglagesDalle,
   type Synthese,
+  pluriel,
+  accord,
+  nombreFr,
 } from '@suivi/shared';
 import {
   Anneau,
@@ -96,7 +99,6 @@ export function tauxGlobal(c: Synthese['conformite']) {
   return taux.length ? { pourcent: taux.reduce((s, t) => s + t, 0) / taux.length, referentiels: taux.length } : null;
 }
 
-const pluriel = (n: number, un: string, plusieurs: string) => `${n} ${n > 1 ? plusieurs : un}`;
 const AVERTISSEMENT = 'Déclaration interne : ce n’est ni un taux de conformité certifié ni le résultat d’un audit.';
 
 function Note({ children }: { children: ReactNode }) {
@@ -522,7 +524,7 @@ export function dallesTableauDeBord(s: Synthese, donnees: DonneesNeon = SANS_DON
               libelle="Indicateurs atteints"
               valeur={i.atteints}
               max={i.total}
-              detail={`${i.atteints}/${i.total} atteints · ${i.nonAtteints} non atteints · ${i.nonMesures} non mesurés`}
+              detail={`${i.atteints}/${i.total} ${accord(i.atteints, 'atteint')} · ${pluriel(i.nonAtteints, 'non atteint', 'non atteints')} · ${pluriel(i.nonMesures, 'non mesuré', 'non mesurés')}`}
               reglages={p.reglages}
             />,
           ),
@@ -546,7 +548,7 @@ export function dallesTableauDeBord(s: Synthese, donnees: DonneesNeon = SANS_DON
               libelle="Actions des écarts réalisées"
               valeur={eo.actionsRealisees}
               max={eo.actionsTotal}
-              detail={`${eo.actionsRealisees}/${eo.actionsTotal} actions réalisées`}
+              detail={`${nombreFr(eo.actionsRealisees)}/${nombreFr(eo.actionsTotal)} ${accord(eo.actionsRealisees, 'action réalisée', 'actions réalisées')}`}
               reglages={p.reglages}
             />,
           ),
@@ -1026,7 +1028,7 @@ export function TableauDeBordConformite({
           <div>
             <h2>Vue d’ensemble · Gouvernance, risque et conformité</h2>
             <p>
-              {placees.length} visualisations · données de l’application · situation au{' '}
+              {pluriel(placees.length, 'visualisation')} · données de l’application · situation au{' '}
               <span className="horodatage">{new Date(s.genereLe).toLocaleDateString('fr-FR')}</span>
             </p>
           </div>
@@ -1052,31 +1054,27 @@ export function TableauDeBordConformite({
               />
             </BarreFiltres>
           ) : (
-            <Tooltip label="Rechercher une dalle" withArrow>
-              <ActionIcon
-                variant="default"
-                size="lg"
-                className="tdb-outil"
-                aria-label="Rechercher une dalle"
-                onClick={() => setRechercheOuverte(true)}
-              >
-                <IconeLoupe />
-              </ActionIcon>
-            </Tooltip>
+            // Libellés visibles à côté des pictogrammes (critique Verre, constat F57, 11/12/2026).
+            <Button
+              variant="default"
+              className="tdb-outil tdb-outil--libelle"
+              aria-label="Rechercher une dalle"
+              leftSection={<IconeLoupe />}
+              onClick={() => setRechercheOuverte(true)}
+            >
+              Rechercher
+            </Button>
           )}
           {can('import_export', 'lire') && (
-            <Tooltip label="Exports" withArrow>
-              <ActionIcon
-                component={Link}
-                to="/exports"
-                variant="filled"
-                size="lg"
-                className="tdb-outil"
-                aria-label="Exports"
-              >
-                <IconeExport />
-              </ActionIcon>
-            </Tooltip>
+            <Button
+              component={Link}
+              to="/exports"
+              variant="filled"
+              className="tdb-outil tdb-outil--libelle"
+              leftSection={<IconeExport />}
+            >
+              Exports
+            </Button>
           )}
         </Group>
       </div>

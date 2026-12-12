@@ -221,10 +221,18 @@ describe('menu épuré dans la coquille : rail fixe, info-bulles, aucune ouvertu
   it('aucune ouverture du menu au survol ni au focus : plus de gestionnaire de sortie, familles non dépliables', () => {
     expect(layout).not.toMatch(/onMouseLeave|onMouseEnter|replierAuRepos/);
     expect(layout).toContain('const depliable = !tablette && !rail;');
-    expect(layout).toContain('opened={depliable && ouvert === famille.id}');
-    expect(layout).toMatch(/\{depliable &&\s*destinations\.map/);
-    expect(layout).toContain('onChange={rail ? undefined : (o) => basculer(famille.id, o)}');
-    expect(layout).toContain('aria-expanded={rail ? undefined : !tablette && ouvert === famille.id}');
+    // Critique Verre, constat F81 (11/12/2026) : hors du menu complet (rail, tablette), la famille est un lien simple, sans
+    // destinations, sans état déplié ni gestionnaire d'ouverture ; dans le menu complet, un bouton qui déplie.
+    const branches = /const lien = !depliable \? \(([\s\S]*?)\) : \(([\s\S]*?)\n {10}\);/.exec(layout);
+    expect(branches).not.toBeNull();
+    const [, simple, deplie] = branches!;
+    expect(simple).toContain('component={Link}');
+    expect(simple).not.toMatch(/opened=|onChange=|aria-expanded=|destinations\.map/);
+    expect(deplie).toContain('component="button"');
+    expect(deplie).toContain('opened={ouvert === famille.id}');
+    expect(deplie).toMatch(/\{destinations\.map/);
+    expect(deplie).toContain('onChange={(o) => basculer(famille.id, o)}');
+    expect(deplie).toContain('aria-expanded={ouvert === famille.id}');
   });
 
   it('un clic sur une famille mène à sa dernière destination visitée, sinon à la première', () => {

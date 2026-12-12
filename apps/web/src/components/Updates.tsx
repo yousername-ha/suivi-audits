@@ -5,7 +5,7 @@ import { StatusChip, type Etat } from '@suivi/ui';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { api, download, get } from '../api';
-import { ConfirmButton, ErrorAlert } from './common';
+import { ConfirmButton, ErrorAlert, fmtDate } from './common';
 import { CLE_FLUX_EXTERNES, FluxFermeAlerte } from './FluxExternes';
 import { useValidationFlux } from './ValidationFlux';
 import { useCan, useMe } from '../session';
@@ -89,7 +89,7 @@ export function RecusInstallations() {
             <dl className="maj-recu__details">
               <div>
                 <dt>Fin</dt>
-                <dd className="horodatage">{new Date(r.fin).toLocaleString('fr-FR')}</dd>
+                <dd className="horodatage">{fmtDate(r.fin)}</dd>
               </div>
               <div>
                 <dt>Durée</dt>
@@ -285,7 +285,7 @@ export function UpdatesPanel() {
           <Group gap="xs" justify="center" className="maj-meta">
             {s?.checkedAt && (
               <Text size="xs" c="dimmed" className="horodatage">
-                Dernière vérification : {new Date(s.checkedAt).toLocaleString()}.
+                Dernière vérification : {fmtDate(s.checkedAt)}.
               </Text>
             )}
             {s?.notes && (

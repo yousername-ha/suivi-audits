@@ -12,7 +12,15 @@ import { NeonAnneau } from '@suivi/ui';
 import { TitreAide } from '../components/Explication';
 import { useStyleVerre } from '../session';
 import { formuleOuverts, ouvertsAccordes } from './resume-perimetre';
-import { libelleTypePerimetre, type CartePerimetre, type Couverture, type CouvertureReferentiel } from '@suivi/shared';
+import {
+  libelleTypePerimetre,
+  type CartePerimetre,
+  type Couverture,
+  type CouvertureReferentiel,
+  pourcentage as pourcentageFr,
+  pluriel,
+  accord,
+} from '@suivi/shared';
 import {
   cadrer,
   cheminFournisseur,
@@ -46,7 +54,8 @@ export interface FournisseurRattache {
 }
 
 const n = (v: number) => v.toLocaleString('fr-FR');
-const retard = (c: { ouverts: number; enRetard: number }) => `${n(c.ouverts)} ouverte(s) · ${n(c.enRetard)} en retard`;
+const retard = (c: { ouverts: number; enRetard: number }) =>
+  `${pluriel(c.ouverts, 'ouverte')} · ${n(c.enRetard)} en retard`;
 /** Page de pilotage du périmètre d'une carte : le périmètre est repris de l'adresse, la liste est celle du module. */
 const vers = (section: string, id: string, filtre = '') => `/pilotage/${section}?perimetre=${id}${filtre}`;
 const INDISPONIBLE = 'indisponible';
@@ -76,7 +85,7 @@ const MENTION_SYNTHESE =
 function ligneReferentiel(f: CouvertureReferentiel, agrege: boolean): string {
   const base = `${f.nom} v${f.version} : ${n(f.testees)} testées ou validées / ${n(f.applicables)} applicables`;
   const aDeterminer = f.aDeterminer ? ` · ${n(f.aDeterminer)} à déterminer` : '';
-  if (agrege) return `${base}${aDeterminer} · ${n(f.perimetres)} périmètre(s)`;
+  if (agrege) return `${base}${aDeterminer} · ${pluriel(f.perimetres, 'périmètre')}`;
   if (f.provenance === 'herite')
     return `${base}${aDeterminer} · hérité ${f.origine ? `de ${f.origine}` : 'd’un périmètre parent non accessible'}`;
   return `${base}${aDeterminer} · rattaché ici`;
@@ -87,8 +96,9 @@ function detailCouverture(c: Couverture): ReactNode {
     <Stack gap="2xs" role="group" aria-label="Couverture par référentiel">
       {agrege && (
         <Text size="xs">
-          Somme sur {n(c.perimetres)} périmètre(s) : une exigence compte une fois par périmètre où elle est évaluée
-          {c.nonLus ? ` · ${n(c.nonLus)} périmètre(s) non lisible(s), exclu(s)` : ''}
+          Somme sur {pluriel(c.perimetres, 'périmètre')} : une exigence compte une fois par périmètre où elle est
+          évaluée
+          {c.nonLus ? ` · ${pluriel(c.nonLus, 'périmètre non lisible, exclu', 'périmètres non lisibles, exclus')}` : ''}
         </Text>
       )}
       {c.parReferentiel.map((f) => (
@@ -139,17 +149,18 @@ function ClassesEcarts({
             size="xs"
             variant="light"
             color={couleur}
+            data-classe={cle}
           >
             {libelle} {n(ecarts.parClassification[cle])}
           </Badge>
         ) : (
-          <Badge key={cle} size="xs" variant="light" color={couleur}>
+          <Badge key={cle} size="xs" variant="light" color={couleur} data-classe={cle}>
             {libelle} {n(ecarts.parClassification[cle])}
           </Badge>
         ),
       )}
       {ecarts.parClassification.non_classe > 0 && (
-        <Badge size="xs" variant="outline" color="gray">
+        <Badge size="xs" variant="outline" color="gray" data-classe="non_classe">
           Non classés {n(ecarts.parClassification.non_classe)}
         </Badge>
       )}
@@ -186,8 +197,8 @@ function lignesCompteurs(c: CartePerimetre['compteurs'], id: string, liens = tru
       valeur: c.recurrentes
         ? lien(
             'recurrences',
-            `${n(c.recurrentes.series)} série(s) · ${retard(c.recurrentes.occurrences)}`,
-            `${n(c.recurrentes.series)} série(s) · ${n(c.recurrentes.occurrences.enRetard)} en retard`,
+            `${pluriel(c.recurrentes.series, 'série')} · ${retard(c.recurrentes.occurrences)}`,
+            `${pluriel(c.recurrentes.series, 'série')} · ${n(c.recurrentes.occurrences.enRetard)} en retard`,
           )
         : INDISPONIBLE,
       alerte: !!c.recurrentes && c.recurrentes.occurrences.enRetard > 0,
@@ -204,8 +215,8 @@ function lignesCompteurs(c: CartePerimetre['compteurs'], id: string, liens = tru
     {
       libelle: 'Continuité',
       chiffre: c.continuite?.plans,
-      sousTitre: 'plan(s)',
-      valeur: c.continuite ? lien('continuite', `${n(c.continuite.plans)} plan(s) de continuité`) : INDISPONIBLE,
+      sousTitre: accord(c.continuite?.plans ?? 0, 'plan'),
+      valeur: c.continuite ? lien('continuite', `${pluriel(c.continuite.plans, 'plan')} de continuité`) : INDISPONIBLE,
       alerte: false,
     },
     {
@@ -217,7 +228,7 @@ function lignesCompteurs(c: CartePerimetre['compteurs'], id: string, liens = tru
               c.couverture.aDeterminer ? ` · ${n(c.couverture.aDeterminer)} à déterminer (à revoir)` : ''
             }${
               c.couverture.obligatoiresNonConformes
-                ? ` · ${n(c.couverture.obligatoiresNonConformes)} clause(s) obligatoire(s) pas encore conforme(s)`
+                ? ` · ${pluriel(c.couverture.obligatoiresNonConformes, 'clause obligatoire', 'clauses obligatoires')} pas encore ${accord(c.couverture.obligatoiresNonConformes, 'conforme')}`
                 : ''
             }`,
           )
@@ -300,13 +311,13 @@ function CouvertureCarte({
           {n(couverture.testees)} testées ou validées / {n(couverture.applicables)} applicables
         </LienCompteur>
         <p>
-          {n(couverture.referentiels)} référentiel(s) · {n(couverture.exigences)} exigence(s)
+          {pluriel(couverture.referentiels, 'référentiel')} · {pluriel(couverture.exigences, 'exigence')}
         </p>
         <small>Évaluation renseignée, pas un taux de conformité.</small>
         {(couverture.aDeterminer > 0 || couverture.obligatoiresNonConformes > 0) && (
           <p className="graphe-alerte">
-            {n(couverture.aDeterminer)} à déterminer · {n(couverture.obligatoiresNonConformes)} clause(s) obligatoire(s)
-            à traiter
+            {n(couverture.aDeterminer)} à déterminer ·{' '}
+            {pluriel(couverture.obligatoiresNonConformes, 'clause obligatoire', 'clauses obligatoires')} à traiter
           </p>
         )}
       </div>
@@ -335,7 +346,10 @@ function ResumeCarte({ carte }: { carte: CartePerimetre }) {
       </LienCompteur>
     ) : (
       <LienCompteur to={vers(section, carte.id)} libelle={`${libelle} : ${retard(c)}`}>
-        <b>{n(c.ouverts)}</b> <small>ouverte(s) · {n(c.enRetard)} en retard</small>
+        <b>{n(c.ouverts)}</b>{' '}
+        <small>
+          {accord(c.ouverts, 'ouverte')} · {n(c.enRetard)} en retard
+        </small>
       </LienCompteur>
     );
   return (
@@ -350,7 +364,7 @@ function ResumeCarte({ carte }: { carte: CartePerimetre }) {
             >
               <b>
                 {pourcentage === null ? '—' : n(pourcentage)}
-                {pourcentage !== null && <small> %</small>}
+                {pourcentage !== null && <small>{'\u202f%'}</small>}
               </b>{' '}
               <small>
                 {n(couverture.testees)} / {n(couverture.applicables)} testées
@@ -435,7 +449,7 @@ function SousTotal({ carte }: { carte: CartePerimetre }) {
     >
       <details className="perimetre-sous-total">
         <summary>
-          Total avec {n(carte.sousPerimetres)} sous-périmètre(s)
+          Total avec {pluriel(carte.sousPerimetres, 'sous-périmètre')}
           <span>Sans doublon · voir les compteurs</span>
         </summary>
         <dl className="graphe-compteurs">
@@ -732,10 +746,11 @@ export function CartesPerimetres({
         <section className="perimetres-graphe-panneau" aria-label="Vue graphe des périmètres">
           <div className="perimetres-graphe-barre">
             <div className="perimetres-graphe-titre">
-              <strong>{n(places.length)} périmètre(s) dans le graphe</strong>
+              <strong>{pluriel(places.length, 'périmètre')} dans le graphe</strong>
               <small>
-                {n(liens.length)} lien(s) hiérarchique(s)
-                {placesFournisseurs.length > 0 && ` · ${n(placesFournisseurs.length)} fournisseur(s) extérieur(s)`}
+                {pluriel(liens.length, 'lien hiérarchique', 'liens hiérarchiques')}
+                {placesFournisseurs.length > 0 &&
+                  ` · ${pluriel(placesFournisseurs.length, 'fournisseur extérieur', 'fournisseurs extérieurs')}`}
               </small>
             </div>
             <Group gap="2xs" className="perimetres-graphe-commandes">
@@ -947,7 +962,12 @@ export function CartesPerimetres({
                           <p className="perimetre-vigilance">
                             <Vigilance />
                             <span>
-                              {n(couverture.obligatoiresNonConformes)} clause(s) obligatoire(s) à traiter
+                              {pluriel(
+                                couverture.obligatoiresNonConformes,
+                                'clause obligatoire',
+                                'clauses obligatoires',
+                              )}{' '}
+                              à traiter
                               {couverture.aDeterminer > 0 && ` · ${n(couverture.aDeterminer)} à déterminer`}
                             </span>
                           </p>
@@ -966,7 +986,7 @@ export function CartesPerimetres({
                             {deplie ? (
                               <small>
                                 {carte.sousPerimetres > 0
-                                  ? `${n(carte.sousPerimetres)} sous-périmètre(s)`
+                                  ? pluriel(carte.sousPerimetres, 'sous-périmètre')
                                   : 'Données propres au périmètre'}
                               </small>
                             ) : (
@@ -1050,7 +1070,7 @@ export function CartesPerimetres({
                   centrer();
                 }}
               >
-                {n(Math.round(echelle * 100))} %
+                {pourcentageFr(echelle * 100)}
               </Button>
               <Button
                 size="compact-xs"
@@ -1102,7 +1122,7 @@ export function CartesPerimetres({
             </dl>
             {detailCarte.sousPerimetres > 0 && (
               <section aria-label={`Total de ${detailCarte.name} avec ses sous-périmètres`}>
-                <Text className="texte-titre">Total avec {n(detailCarte.sousPerimetres)} sous-périmètre(s)</Text>
+                <Text className="texte-titre">Total avec {pluriel(detailCarte.sousPerimetres, 'sous-périmètre')}</Text>
                 <dl className="graphe-compteurs perimetre-detail-compteurs">
                   {lignesCompteurs(detailCarte.total, detailCarte.id, false).map((l) => (
                     <div key={l.libelle}>

@@ -91,7 +91,9 @@ describe('tuiles', () => {
       ['Séries actives', '3', 'dont 1 mensuelle', 'neutre'],
       ['Résultat attendu', '3', 'échues sans résultat, dont 2 en retard', 'orange'],
       ['En retard', '2', 'Revue fictive des accès · 22/11', 'rouge'],
-      ['Tenue des échéances', '67 %', '2 OK sur 3 résultats en 2026', 'vert'],
+      // critique Verre, constat F67 (11/12/2026) : avant « 67 % » (espace simple).
+      // critique Verre, constat F34 (11/12/2026) : avant « 2 OK sur 3 résultats en 2026 ».
+      ['Tenue des échéances', '67\u202f%', '2 réalisées sur 3 résultats en 2026', 'vert'],
     ]);
     const vide = tuilesRecurrences(
       { actives: 0, mensuelles: 0 },
@@ -101,7 +103,8 @@ describe('tuiles', () => {
       ['0', 'aucune mensuelle'],
       ['0', 'occurrences échues sans résultat'],
       ['0', 'aucune échéance dépassée'],
-      ['—', 'aucun résultat OK ou KO en 2026'],
+      // critique Verre, constat F34 (11/12/2026) : avant « aucun résultat OK ou KO en 2026 ».
+      ['—', 'aucune occurrence réalisée ou non réalisée en 2026'],
     ]);
   });
 
@@ -115,7 +118,10 @@ describe('tuiles', () => {
     const t = tuilesRecurrences(syntheseSeries(series), syntheseOccurrences(items, series, policy, MAINTENANT, 2026));
     const h = decode(html(<TuilesRecurrences tuiles={t} partiel />));
     expect(h).toContain('aria-label="Synthèse des tâches récurrentes"');
-    expect(h).toMatch(/data-tuile="tenue" data-sens="vert">.*Tenue des échéances.*67 %.*2 OK sur 3 résultats en 2026/);
+    // critique Verre, constat F67 (11/12/2026) : espace fine insécable avant « % » ; avant : « 67 % » (espace simple).
+    expect(h).toMatch(
+      /data-tuile="tenue" data-sens="vert">.*Tenue des échéances.*67\u202f%.*2 réalisées sur 3 résultats en 2026/,
+    );
     expect(h).toContain('Calculé sur les fiches chargées');
     expect(html(<TuilesRecurrences tuiles={t} />)).not.toContain('Calculé sur les fiches chargées');
   });
@@ -161,11 +167,12 @@ describe('total et résultats de la Timeline', () => {
   it('récapitulatif : total, faites (OK, KO, NA), à venir ou attendues, en retard', () => {
     const r = recapPeriode(visibles, policy, MAINTENANT);
     expect(r).toEqual({ total: 6, faites: 4, ok: 2, ko: 1, na: 1, retards: 1, aVenir: 1 });
+    // critique Verre, constat F34 (11/12/2026) : résultats en français (Réalisée, Non réalisée, Non applicable) ; avant : « (2 OK, 1 KO, 1 NA) ».
     expect(libelleRecap(r, true)).toBe(
-      '6 sur l’année · 4 faites (2 OK, 1 KO, 1 NA) · 1 à venir ou attendue · 1 en retard',
+      '6 sur l’année · 4 faites (2 réalisées, 1 non réalisée, 1 non applicable) · 1 à venir ou attendue · 1 en retard',
     );
     expect(libelleRecap({ ...r, retards: 0, aVenir: 8, faites: 1 }, false)).toBe(
-      '6 sur la période · 1 faite (2 OK, 1 KO, 1 NA) · 8 à venir ou attendues',
+      '6 sur la période · 1 faite (2 réalisées, 1 non réalisée, 1 non applicable) · 8 à venir ou attendues',
     );
   });
 
@@ -198,8 +205,9 @@ describe('total et résultats de la Timeline', () => {
         />,
       ),
     );
+    // critique Verre, constat F34 (11/12/2026) : résultats en français (Réalisée, Non réalisée, Non applicable) ; avant : « 6 OK, 1 KO ».
     expect(h).toContain(
-      'aria-label="Résultats du mois : oct. 26, 6 OK, 1 KO · nov. 26, 3 OK, 0 KO · déc. 26, aucun résultat"',
+      'aria-label="Résultats du mois : oct. 26, 6 réalisées, 1 non réalisée · nov. 26, 3 réalisées, 0 non réalisée · déc. 26, aucun résultat"',
     );
     expect(h).toContain('role="img"');
     expect(h).toMatch(

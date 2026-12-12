@@ -53,13 +53,14 @@ import {
   type Priorite,
   SOURCE_MACHINE_LIBELLES,
   STATUT_RAPPROCHEMENT_LIBELLES,
+  jourFr,
 } from '@suivi/shared';
 import { DataTable, ErrorAlert, Page, StatusChip } from '@suivi/ui';
 import { TitreExplique } from '../components/Explication';
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useState, type FormEvent } from 'react';
-import { Link, useLocation, useSearchParams } from 'react-router';
-import { ouvertureConstat } from './recherche';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useAdresseModule } from './adresse';
+import { ouvertureConstat, ouvertureDeclaree } from './recherche';
 import { EnteteVulnerabilites } from './EnteteVulnerabilites';
 import { get } from '../api';
 import { fmtDate } from '../components/common';
@@ -82,6 +83,7 @@ import {
   libelleMachine,
   lienVoirAussi,
   marquesConstat,
+  modifsFiltresConstats,
   raisonPriorite,
   resumeCves,
   urlConstats,
@@ -97,6 +99,7 @@ import { MarquesSources, SourcesFaille } from './SourcesFaille';
 import { MarquesSuivi, SuiviFaille } from './SuiviFaille';
 import { PictoSource } from './PictoSource';
 import { OPTIONS_FILTRE_SUIVI } from './suivi';
+import { langueSource } from './typographie';
 
 const CLE = ['vulnerabilites', 'failles'] as const;
 /** Boutons de pagination nommés (flèches comprises) : sans nom, l'axe `wcag2a` les refuse dès qu'il y a deux pages. */
@@ -180,16 +183,15 @@ export function DelaiCourt({ d, maintenant = new Date() }: { d: DelaiFailleDto; 
   );
 }
 
-/** Ligne allégée : pastille de la source et nom de l'instance ; le type de source reste lu par les lecteurs d'écran. */
+/** Ligne allégée : une seule étiquette de source, la pastille (critique Verre, constat F29, 11/12/2026 : la source était
+    dite trois fois). Le nom de l'instance et le type de source restent lus par les lecteurs d'écran et dans l'info-bulle ;
+    la fiche les écrit en entier. */
 export function SourceCourte({ origine }: { origine: OrigineConnecteurDto }) {
+  const texte = `${origine.nom} (${SOURCE_MACHINE_LIBELLES[origine.type]})`;
   return (
-    <span className="ps-source-connecteur vu-source" data-source-connecteur={origine.type}>
+    <span className="ps-source-connecteur vu-source" data-source-connecteur={origine.type} title={texte}>
       <PictoSource source="tenable" decoratif infobulle={false} />
-      <Text size="xs" c="dimmed" span>
-        <VisuallyHidden>Source : </VisuallyHidden>
-        {origine.nom}
-        <VisuallyHidden> ({SOURCE_MACHINE_LIBELLES[origine.type]})</VisuallyHidden>
-      </Text>
+      <VisuallyHidden>Source : {texte}</VisuallyHidden>
     </span>
   );
 }
@@ -205,7 +207,8 @@ export function ConstatsTable({
   const verre = useStyleVerre();
   return (
     <DataTable label="Failles détectées">
-      <Table>
+      {/* Critique Verre, constat F29 (11/12/2026) : lignes denses, numéro du contrôle, source et faits sur une ligne. */}
+      <Table className="vu-failles" verticalSpacing="2xs">
         <Table.Thead>
           <Table.Tr>
             <Table.Th>Priorité</Table.Th>
@@ -230,26 +233,22 @@ export function ConstatsTable({
                   type="button"
                   onClick={() => onOuvrir(c.id)}
                   className="veille-texte"
-                  lang="en"
+                  lang={langueSource(c.nom)}
                 >
                   {c.nom}
                 </Anchor>
-                <Text size="xs" c="dimmed" className="vu-meta">
+                <Text size="xs" c="dimmed" component="div" className="vu-meta">
                   <span>
                     Contrôle n° {c.plugin}
                     {c.famille ? ` · ${c.famille}` : ''}
                   </span>
                   <SourceCourte origine={c.integration} />
+                  {faitsListe(c).map((m) => (
+                    <StatusChip key={m.libelle} etat={m.etat}>
+                      {m.libelle}
+                    </StatusChip>
+                  ))}
                 </Text>
-                {faitsListe(c).length > 0 && (
-                  <Group gap="2xs">
-                    {faitsListe(c).map((m) => (
-                      <StatusChip key={m.libelle} etat={m.etat}>
-                        {m.libelle}
-                      </StatusChip>
-                    ))}
-                  </Group>
-                )}
               </Table.Td>
               <Table.Td>
                 <MarquesSuivi s={c.suivi} present={c.present} source="Tenable" />
@@ -272,7 +271,7 @@ export function ConstatsTable({
                 {c.finSupportLe && (
                   <Text size="xs" c="dimmed">
                     {c.finDeSupport ? 'Fin de support' : 'Fin de support annoncée'} :{' '}
-                    <span className="horodatage">{fmtDate(c.finSupportLe)}</span>
+                    <span className="horodatage">{jourFr(c.finSupportLe)}</span>
                   </Text>
                 )}
               </Table.Td>
@@ -432,7 +431,7 @@ export function FicheConstat({ c }: { c: ConstatDto }) {
         Contrôle n° {c.plugin} de « {c.integration.nom} »{c.famille ? ` · ${c.famille}` : ''}.
       </Text>
       {c.synopsis && (
-        <Text size="sm" className="veille-texte" lang="en">
+        <Text size="sm" className="veille-texte" lang={langueSource(c.synopsis)}>
           {c.synopsis}
         </Text>
       )}
@@ -449,18 +448,18 @@ export function FicheConstat({ c }: { c: ConstatDto }) {
           {c.cvss3Vecteur ?? 'Vecteur CVSS non publié.'}
         </Text>
         {c.exploitLibelle && (
-          <Text size="xs" c="dimmed" lang="en">
+          <Text size="xs" c="dimmed" lang={langueSource(c.exploitLibelle)}>
             {c.exploitLibelle}
           </Text>
         )}
         {c.failleLe && (
           <Text size="xs" c="dimmed">
-            Faille publiée le <span className="horodatage">{fmtDate(c.failleLe)}</span>
+            Faille publiée le <span className="horodatage">{jourFr(c.failleLe)}</span>
           </Text>
         )}
         {c.finSupportLe && (
           <Text size="xs" c="dimmed">
-            Fin de support : <span className="horodatage">{fmtDate(c.finSupportLe)}</span>
+            Fin de support : <span className="horodatage">{jourFr(c.finSupportLe)}</span>
           </Text>
         )}
       </Stack>
@@ -550,7 +549,7 @@ export function FicheDeclaree({ f }: { f: FicheDeclareeDto }) {
         {STATUT_RAPPROCHEMENT_LIBELLES[f.statut]}.
       </Text>
       {f.description && (
-        <Text size="sm" className="veille-texte" lang="en">
+        <Text size="sm" className="veille-texte" lang={langueSource(f.description)}>
           {f.description}
         </Text>
       )}
@@ -629,33 +628,30 @@ export function EtatSynchronisations({
 export function FaillesDetecteesPage() {
   const can = useCan();
   const lire = can('vulnerabilites', 'lire');
-  // Lot PC1 : les tuiles de la Vue d'ensemble ouvrent cette liste déjà filtrée (priorité, suivi, exploitation).
-  const [adresse] = useSearchParams();
-  const [vue, setVue] = useState<'failles' | 'machines' | 'correctifs'>(() =>
-    adresse.get('vue') === 'correctifs' ? 'correctifs' : adresse.get('vue') === 'machines' ? 'machines' : 'failles',
-  );
-  const [filtres, setFiltres] = useState<FiltresConstats>(() => filtresDepuisAdresse(adresse));
+  // Lot PC1 : les tuiles de la Vue d'ensemble ouvrent cette liste déjà filtrée (priorité, suivi, exploitation). Lot R1 : la
+  // barre de recherche du module l'ouvre filtrée (`?q=`) ou sur la fiche d'un contrôle (`?constat=`) ; la fiche répond 404
+  // pour l'illisible. Critique Verre, constat F27 (11/12/2026) : l'adresse est la seule source de la vue, des filtres et de
+  // la fiche ouverte ; chaque réglage l'écrit (adresse.ts), le retour arrière referme une fiche ouverte ici.
+  const { params: adresse, regler, ouvrir, fermer } = useAdresseModule();
+  const vueAdresse = adresse.get('vue');
+  const vue: 'failles' | 'machines' | 'correctifs' =
+    vueAdresse === 'correctifs' ? 'correctifs' : vueAdresse === 'machines' ? 'machines' : 'failles';
+  const filtres = useMemo(() => filtresDepuisAdresse(adresse), [adresse]);
   const [saisie, setSaisie] = useState(filtres.q);
   const [page, setPage] = useState(1);
   const [pageMachines, setPageMachines] = useState(1);
   const [pageDeclarees, setPageDeclarees] = useState(1);
-  const [ouvert, setOuvert] = useState<string | null>(() => ouvertureConstat(adresse));
-  // Lot R1 : la barre de recherche du module ouvre cette liste filtrée (`?q=`) ou la fiche d'un contrôle (`?constat=`), y
-  // compris quand la page est déjà affichée (chaque navigation a sa clé) ; la fiche répond 404 pour l'illisible.
-  const loc = useLocation();
+  const ouvert = ouvertureConstat(adresse);
+  const declareeOuverte = ouvertureDeclaree(adresse);
+  // Recherche reçue par l'adresse (lien, recherche du module, retour arrière) : le champ la reprend.
+  useEffect(() => setSaisie(filtres.q), [filtres.q]);
+  // Tout changement de filtre, d'où qu'il vienne, ramène à la première page.
+  const cleFiltres = JSON.stringify(filtres);
   useEffect(() => {
-    const p = new URLSearchParams(loc.search);
-    if (p.has('q')) {
-      const f = filtresDepuisAdresse(p);
-      setVue('failles');
-      setFiltres(f);
-      setSaisie(f.q);
-      setPage(1);
-    }
-    const c = ouvertureConstat(p);
-    if (c) setOuvert(c);
-  }, [loc.key, loc.search]);
-  const [declareeOuverte, setDeclareeOuverte] = useState<string | null>(null);
+    setPage(1);
+    setPageMachines(1);
+    setPageDeclarees(1);
+  }, [cleFiltres]);
   const etat = useQuery({
     queryKey: [...CLE, 'etat'],
     queryFn: () => get<EtatSynchronisationDto[]>('/api/vulnerabilites/synchronisation'),
@@ -702,12 +698,10 @@ export function FaillesDetecteesPage() {
     queryFn: () => get<FicheDeclareeDto>(`/api/vulnerabilites/declarees/${declareeOuverte}`),
     enabled: lire && !!declareeOuverte,
   });
-  const changer = (f: Partial<FiltresConstats>) => {
-    setFiltres({ ...filtres, ...f });
-    setPage(1);
-    setPageMachines(1);
-    setPageDeclarees(1);
-  };
+  const changer = (f: Partial<FiltresConstats>) => regler(modifsFiltresConstats({ ...filtres, ...f }));
+  const setVue = (v: 'failles' | 'machines' | 'correctifs') => regler({ vue: v === 'failles' ? null : v });
+  const setOuvert = (id: string) => ouvrir('constat', id);
+  const setDeclareeOuverte = (id: string) => ouvrir('declaree', id);
   const chercher = (e: FormEvent) => {
     e.preventDefault();
     changer({ q: saisie.trim() });
@@ -726,11 +720,7 @@ export function FaillesDetecteesPage() {
       <EnteteVulnerabilites
         title="Failles détectées"
         description="Failles rapportées par Tenable Security Center, ou importées d’un scan Nessus (carte « Intégrations » de la page Plateforme), sur les machines que vous pouvez lire (périmètre de chaque machine), puis failles déclarées : CVE rattachées à un produit surveillé relié à ces machines. Un constat par contrôle de Tenable ; « exploitation avérée » : une source le signale pour une de ses CVE (catalogue KEV, alerte du CERT-FR, fiche du CERT Santé) ; « exploitable » : selon Tenable ou la fiche du CERT Santé ; « non maintenu » : constat sans CVE. La priorité est calculée par la plateforme, avec les faits qui la fondent. Par défaut, seules les failles encore à traiter sont listées : le filtre « Suivi » montre les autres états et les failles à clore. Textes de Tenable en anglais, tels quels."
-        actions={
-          <Button component={Link} to="/vulnerabilites/machines" variant="default">
-            Machines
-          </Button>
-        }
+        // Critique Verre, constat F96 (11/12/2026) : plus de bouton « Machines », qui doublait l'onglet du même nom.
       />
       <Stack>
         <ErrorAlert error={etat.error ?? imports.error} />
@@ -895,7 +885,7 @@ export function FaillesDetecteesPage() {
       <Modal
         closeButtonProps={{ 'aria-label': 'Fermer la fenêtre' }}
         opened={!!ouvert}
-        onClose={() => setOuvert(null)}
+        onClose={() => fermer('constat')}
         title={fiche.data?.nom ?? 'Faille détectée'}
         size="xl"
         centered
@@ -913,7 +903,7 @@ export function FaillesDetecteesPage() {
       <Modal
         closeButtonProps={{ 'aria-label': 'Fermer la fenêtre' }}
         opened={!!declareeOuverte}
-        onClose={() => setDeclareeOuverte(null)}
+        onClose={() => fermer('declaree')}
         title={ficheDeclaree.data ? `${ficheDeclaree.data.cve} (faille déclarée)` : 'Faille déclarée'}
         size="xl"
         centered

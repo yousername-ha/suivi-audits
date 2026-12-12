@@ -21,12 +21,13 @@ import {
   SANS_CORRECTIF_LIBELLE,
   SITUATION_EXPLOITATION_LIBELLES,
   libelleMarqueExploitation,
+  jourFr,
+  pluriel,
 } from '@suivi/shared';
 import { DataTable, ErrorAlert, StatusChip } from '@suivi/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
 import { get } from '../api';
-import { fmtDate } from '../components/common';
 import { useCan } from '../session';
 import {
   CLE_CORRECTIFS,
@@ -45,6 +46,7 @@ import { ETAT_PRIORITE, libelleMachine, libelleRole } from './failles';
 import { DelaiFaille } from './FaillesDetectees';
 import { FicheMachine } from './Machines';
 import { MentionFinSupport, MarqueExploitable, MarqueZeroDay } from './ParcMachines';
+import { langueSource } from './typographie';
 
 /** Marques d'un groupe, en texte (jamais la seule couleur). */
 function MarquesGroupe({ g }: { g: CorrectifDto }) {
@@ -63,7 +65,7 @@ function MarquesGroupe({ g }: { g: CorrectifDto }) {
       {g.exploitables > 0 && (
         <Group gap="2xs" wrap="nowrap">
           <MarqueExploitable />
-          <Text size="xs">{g.exploitables} exploitable(s)</Text>
+          <Text size="xs">{pluriel(g.exploitables, 'exploitable')}</Text>
         </Group>
       )}
       {g.finDeSupport > 0 && (
@@ -109,7 +111,7 @@ export function CorrectifsTable({ groupes, onOuvrir }: { groupes: CorrectifDto[]
                   type="button"
                   onClick={() => onOuvrir(g.cle)}
                   className="veille-texte"
-                  lang={g.solution ? 'en' : 'fr'}
+                  lang={g.solution ? langueSource(g.solution) : 'fr'}
                 >
                   {g.solution ?? SANS_CORRECTIF_LIBELLE}
                 </Anchor>
@@ -137,7 +139,7 @@ export function CorrectifsTable({ groupes, onOuvrir }: { groupes: CorrectifDto[]
                 )}
                 {g.delai.echeance && (
                   <Text size="xs" c="dimmed">
-                    Échéance la plus proche : <span className="horodatage">{fmtDate(g.delai.echeance)}</span>
+                    Échéance la plus proche : <span className="horodatage">{jourFr(g.delai.echeance)}</span>
                   </Text>
                 )}
               </Table.Td>
@@ -185,7 +187,7 @@ export function FaillesCorrectifTable({
         </Table.Thead>
         <Table.Tbody>
           {failles.map((f) => {
-            const source = sourceEtatCorrectif(f.correctif, fmtDate);
+            const source = sourceEtatCorrectif(f.correctif, jourFr);
             return (
               <Table.Tr key={f.id}>
                 <Table.Td>
@@ -193,11 +195,11 @@ export function FaillesCorrectifTable({
                 </Table.Td>
                 <Table.Td>
                   {f.lisible ? (
-                    <Anchor component="button" type="button" onClick={() => onOuvrir(f.id)} lang="en">
+                    <Anchor component="button" type="button" onClick={() => onOuvrir(f.id)} lang={langueSource(f.nom)}>
                       {f.nom}
                     </Anchor>
                   ) : (
-                    <Text size="sm" lang="en">
+                    <Text size="sm" lang={langueSource(f.nom)}>
                       {f.nom}
                     </Text>
                   )}
@@ -386,7 +388,7 @@ export function CorrectifsVue({ onOuvrirConstat }: { onOuvrirConstat: (id: strin
         {g && detail.data && (
           <Stack>
             {g.solution && (
-              <Text size="sm" lang="en" className="veille-texte">
+              <Text size="sm" lang={langueSource(g.solution)} className="veille-texte">
                 {g.solution}
               </Text>
             )}

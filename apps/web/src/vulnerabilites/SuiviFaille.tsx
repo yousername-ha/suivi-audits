@@ -20,6 +20,7 @@ import {
   type PerimetreAffectableDto,
   type SuiviDto,
   type SuiviResumeDto,
+  jourFr,
 } from '@suivi/shared';
 import { DataTable, ErrorAlert, StatusChip } from '@suivi/ui';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -168,7 +169,7 @@ export function ActionsLiees({
                 <Table.Td>
                   <StatusChip etat={a.terminee ? 'succes' : 'info'}>{a.statutLibelle}</StatusChip>
                 </Table.Td>
-                <Table.Td>{a.echeance ? <span className="horodatage">{fmtDate(a.echeance)}</span> : '—'}</Table.Td>
+                <Table.Td>{a.echeance ? <span className="horodatage">{jourFr(a.echeance)}</span> : '—'}</Table.Td>
                 {peutDelier && (
                   <Table.Td>
                     <Button

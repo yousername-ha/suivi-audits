@@ -179,18 +179,18 @@ const issuesToText = (e: z.ZodError) =>
     sha256 : fonction d'empreinte (fournie par l'appelant) pour vérifier l'intégrité d'une enveloppe. */
 export function readLegacyFile(raw: unknown, sha256?: (s: string) => string): ReadLegacyResult {
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
-    throw new LegacyFileError("Le fichier n'est pas une sauvegarde de l'outil de suivi (objet JSON attendu).");
+    throw new LegacyFileError('Le fichier n’est pas une sauvegarde de l’outil de suivi (objet JSON attendu).');
   }
   let data: unknown = raw;
   let envelope: ReadLegacyResult['envelope'] = null;
   const r = raw as Record<string, unknown>;
   if ('format' in r) {
     const env = EnvelopeSchema.safeParse(raw);
-    if (!env.success) throw new LegacyFileError("Enveloppe d'export invalide.", issuesToText(env.error));
+    if (!env.success) throw new LegacyFileError('Enveloppe d’export invalide.', issuesToText(env.error));
     const { data: d, ...meta } = env.data;
     if (sha256 && sha256(JSON.stringify(d)) !== meta.sha256) {
       throw new LegacyFileError(
-        "L'empreinte SHA-256 de l'enveloppe ne correspond pas aux données : fichier modifié ou incomplet.",
+        'L’empreinte SHA-256 de l’enveloppe ne correspond pas aux données : fichier modifié ou incomplet.',
       );
     }
     data = d;
@@ -200,17 +200,17 @@ export function readLegacyFile(raw: unknown, sha256?: (s: string) => string): Re
   if (typeof schema !== 'number' || schema < MIN_SCHEMA) {
     throw new LegacyFileError(
       `Ce fichier est au schéma ${typeof schema === 'number' ? schema : 'inconnu (antérieur à 14)'}, trop ancien pour être importé. ` +
-        "Ouvrez ce fichier dans l'outil legacy, puis réexportez-le.",
+        'Ouvrez ce fichier dans l’outil historique, puis réexportez-le.',
     );
   }
   if (schema > MAX_SCHEMA) {
     throw new LegacyFileError(
-      `Ce fichier est au schéma ${schema}, plus récent que cette version de l'application (schéma ${MAX_SCHEMA} au plus). Mettez l'application à jour.`,
+      `Ce fichier est au schéma ${schema}, plus récent que cette version de l’application (schéma ${MAX_SCHEMA} au plus). Mettez l’application à jour.`,
     );
   }
   if (envelope && envelope.schema !== schema) {
     throw new LegacyFileError(
-      `Incohérence : l'enveloppe annonce le schéma ${envelope.schema}, les données sont au schéma ${schema}.`,
+      `Incohérence : l’enveloppe annonce le schéma ${envelope.schema}, les données sont au schéma ${schema}.`,
     );
   }
   const parsed = LegacyStateSchema.safeParse(data);

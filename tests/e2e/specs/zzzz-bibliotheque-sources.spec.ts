@@ -87,7 +87,8 @@ test('Bibliothèque de sources : choix par référence, dérive signalée, coupl
     await page.reload();
     await choisirPerimetre(page, s.name);
     await expect(page.getByRole('region', { name: 'Bibliothèque de sources de risque' })).toContainText(
-      '1 couple(s) dans 1 étude(s)',
+      // critique Verre, constat F36 (11/12/2026) : avant « 1 couple(s) dans 1 étude(s) ».
+      '1 couple dans 1 étude',
     );
     await page.getByRole('button', { name: 'Ouvrir l’étude' }).click();
     await page.getByRole('tab', { name: /2\. / }).click();

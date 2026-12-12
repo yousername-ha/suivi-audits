@@ -139,6 +139,41 @@ html
 .fiche-mini-menu-hote[hidden] {
   display: none;
 }
+/* Précédent et Suivant au bout du menu des parties (critique Verre, constat F48, 11/12/2026) : un seul niveau de
+   navigation, parcouru comme des étapes. */
+.fiche-mini-menu-hote:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+}
+.fiche-mini-menu-hote > .fiche-mini-menu {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+.fiche-pas {
+  flex: none;
+  display: inline-flex;
+  gap: var(--mantine-spacing-2xs);
+}
+.fiche-pas__bouton {
+  padding: var(--mantine-spacing-2xs) var(--mantine-spacing-sm);
+  border: var(--suivi-trait-l) solid var(--suivi-trait);
+  border-radius: var(--mantine-radius-sm);
+  background: transparent;
+  color: var(--mantine-color-text);
+  font: inherit;
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+.fiche-pas__bouton:is(:hover, :focus-visible):not([aria-disabled='true']) {
+  border-color: var(--menu-teinte-pilotage);
+  background: color-mix(in srgb, var(--menu-teinte-pilotage) 10%, transparent);
+}
+.fiche-pas__bouton[aria-disabled='true'] {
+  color: var(--mantine-color-dimmed);
+  cursor: default;
+}
 .fiche-mini-menu {
   display: flex;
   align-items: center;

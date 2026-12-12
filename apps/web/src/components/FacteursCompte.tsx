@@ -3,10 +3,12 @@
    journal d'audit. Pas de double validation (décision du RSSI). */
 import { Alert, Badge, Button, Group, Modal, Stack, Table, Text, Textarea } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
-import type { CleOut, FacteursOut } from '@suivi/shared';
+import { type CleOut, type FacteursOut, pluriel } from '@suivi/shared';
+import { StatusChip } from '@suivi/ui';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { errorMessage, get, post } from '../api';
+import { etatSecondFacteur } from '../second-facteur';
 import { libelleType } from './ClesSecurite';
 import { ErrorAlert, fmtDate } from './common';
 
@@ -34,13 +36,14 @@ export function FacteursCompte({
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const f = q.data;
+  // Critique Verre, constat F40 (11/12/2026) : colonne « État » en puces d'état, comme partout.
   const etat = (c: CleOut) =>
     c.revokedAt ? (
-      <Badge color="gray">révoquée le {fmtDate(c.revokedAt)}</Badge>
+      <StatusChip etat="neutre">révoquée le {fmtDate(c.revokedAt)}</StatusChip>
     ) : c.suspect ? (
-      <Badge color="red">suspendue (compteur)</Badge>
+      <StatusChip etat="erreur">suspendue (compteur)</StatusChip>
     ) : (
-      <Badge color="teal">active</Badge>
+      <StatusChip etat="succes">active</StatusChip>
     );
   return (
     <Stack>
@@ -48,8 +51,11 @@ export function FacteursCompte({
       {f && (
         <>
           <Group gap="xs">
-            <Badge color={f.totpEnabled ? 'teal' : 'orange'}>TOTP {f.totpEnabled ? 'actif' : 'à configurer'}</Badge>
-            <Badge variant="light">{f.codesRestants} code(s) de récupération</Badge>
+            {/* Même libellé que la liste des comptes et Mon compte (critique Verre, constat F74). */}
+            <Badge color={f.totpEnabled ? 'teal' : 'orange'}>
+              {etatSecondFacteur({ totp: f.totpEnabled }).libelle}
+            </Badge>
+            <Badge variant="light">{pluriel(f.codesRestants, 'code', 'codes')} de récupération</Badge>
             {f.obligatoire && (
               <Badge color="violet">clé obligatoire{f.echeance ? ` au ${fmtDate(f.echeance)}` : ''}</Badge>
             )}
@@ -138,7 +144,7 @@ export function FacteursCompte({
                 setAction({
                   titre: `Réinitialiser les clés de ${username}`,
                   message:
-                    'Toutes les clés sont révoquées, les codes de récupération effacés et les sessions fermées. Le compte devra enregistrer une nouvelle clé à sa prochaine connexion (après son mot de passe et son code TOTP).',
+                    'Toutes les clés sont révoquées, les codes de récupération effacés et les sessions fermées. Le compte devra enregistrer une nouvelle clé à sa prochaine connexion (après son mot de passe et le code de son application d’authentification).',
                   url: `/api/admin/users/${userId}/webauthn/reset`,
                   succes: 'Clés réinitialisées : ré-enrôlement imposé.',
                 })

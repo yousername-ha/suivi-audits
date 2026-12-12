@@ -11,6 +11,7 @@ export * from './exploitation.js';
 export * from './modules.js';
 export * from './updates.js';
 export * from './heure-paris.js';
+export * from './francais.js';
 export * from './remise-a-vide.js';
 export * from './mot-de-passe.js';
 export * from './poivre.js';

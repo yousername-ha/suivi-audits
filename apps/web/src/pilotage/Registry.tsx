@@ -1,5 +1,5 @@
 import { Badge, Box, Button, Card, Group, Menu, Modal, Stack, Table, Text, Title } from '@mantine/core';
-import { DataTable, ListeDefilante } from '@suivi/ui';
+import { DataTable, ListeDefilante, StatusChip } from '@suivi/ui';
 import {
   ECART_CLASSIFICATION_LABELS,
   GRC_LIBELLES_AJOUT,
@@ -13,6 +13,7 @@ import {
   type GrcObject,
   type PilotageRecord,
   jourParis,
+  pluriel,
 } from '@suivi/shared';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useRef, useState, type ReactElement, type ReactNode } from 'react';
@@ -23,7 +24,8 @@ import { AlerteLecture, ChargementLecture, lectureDe, type Lecture } from '../co
 import { ficheCliquable } from '../fiche-cliquable';
 import { BoiteOutils, Surligne, type CriterePuces } from '../components/BarreOutils';
 import { compterPuces, correspond, textesFiche } from '../components/recherche-liste';
-import { useCan } from '../session';
+import { useCan, useStyleVerre } from '../session';
+import { etatFiche } from '../registres/statut-element';
 import { OPERATION_LABELS } from './Decision';
 import { useFiltreUrl } from '../components/filtre-url';
 import { usePerimetres, useResponsables } from '../components/selecteurs';
@@ -34,6 +36,7 @@ import { ContexteDossier } from './ContexteDossier';
 import type { VueFiche } from './RecordEditor';
 import { libelleEtatFiche } from './etats-fiches';
 const stateLabel = libelleEtatFiche;
+const NON_RENSEIGNE = 'Non renseigné';
 type Page = { items: GrcObject[]; total: number; nextOffset: number | null };
 /** Rouge : majeure ; orange foncé : mineure ; violet : point sensible. Le libellé est toujours écrit : la couleur ne porte
     jamais seule l'information. */
@@ -189,10 +192,20 @@ export function BusinessRegistry({
   const date = (v: unknown) => (v ? String(v).slice(0, 10).split('-').reverse().join('/') : '—');
   const owner = (o: GrcObject) =>
     owners.data?.find((u) => u.id === o.data.ownerId)?.displayName || String(o.data.ownerLabel || 'Non attribué');
+  // Critique Verre, constat F37 (11/12/2026) : un état absent se dit « Non renseigné » (puce et cellule), pas « — ».
   const state = (o: GrcObject) =>
     kind === 'nonconformity' && o.data.effectiveness === 'effective' && o.data.status !== 'closed'
       ? 'Efficacité vérifiée'
-      : stateLabel(o.data.status ?? o.data.result);
+      : (o.data.status ?? o.data.result ?? '') === ''
+        ? NON_RENSEIGNE
+        : stateLabel(o.data.status ?? o.data.result);
+  // Critique Verre, constat F40 (11/12/2026) : en style « Verre », la colonne « État » est une puce d'état (StatusChip),
+  // comme partout ailleurs ; les autres styles gardent le texte de leur capture de référence (Contrôles du Pilotage).
+  const verre = useStyleVerre();
+  const celluleEtat = (o: GrcObject) => {
+    const libelle = state(o);
+    return verre && libelle !== NON_RENSEIGNE ? <StatusChip etat={etatFiche(o)}>{libelle}</StatusChip> : libelle;
+  };
   const echeanceDe = (o: GrcObject) =>
     String(o.data.dueAt ?? o.data.reviewAt ?? o.data.validUntil ?? o.data.plannedAt ?? '').slice(0, 10);
   const aujourdhui = jourParis();
@@ -216,6 +229,11 @@ export function BusinessRegistry({
         (fEcheance === 'avenir' && !!echeanceDe(o) && echeanceDe(o) >= aujourdhui)),
   );
   const filtresActifs = [fEtat, fResp, fEcheance, fOrigine, fClassif, fNature].filter((f) => f !== 'all').length;
+  // Colonnes vides pour toutes les fiches affichées (critique Verre, constat F37) : masquées plutôt que remplies de tirets.
+  const etatVide =
+    rows.length > 0 &&
+    rows.every((o) => state(o) === NON_RENSEIGNE && !(kind === 'control' && o.data.result !== undefined));
+  const echeanceVide = rows.length > 0 && rows.every((o) => !echeanceDe(o));
   const reinitialiserFiltres = () => {
     setFEtat('all');
     setFResp('all');
@@ -317,30 +335,33 @@ export function BusinessRegistry({
           : kind === 'nonconformity'
             ? 'effectiveness'
             : null;
-    return (
-      <Group gap="xs">
-        <Button variant="light" size="xs" onClick={() => onOpen(o)}>
-          {['context', 'stakeholder'].includes(kind) ? 'Afficher' : 'Ouvrir'}
-        </Button>
+    // Ligne cliquable (elle ouvre la fiche) et un seul menu d'actions : la décision usuelle de la fiche (examiner,
+    // réaliser, vérifier, valider) en tête du menu, au lieu de trois boutons par ligne (critique Verre, constat F58,
+    // 11/12/2026). Chaque commande reste joignable, avec son libellé inchangé.
+    const usuelles = (
+      <>
         {editable && primary && (
-          <Button variant="default" size="xs" onClick={() => onDecision(o, primary)}>
+          <Menu.Item onClick={() => onDecision(o, primary)}>
             {primary === 'proof_review'
               ? 'Examiner'
               : primary === 'control_execution'
                 ? 'Réaliser le contrôle'
                 : 'Vérifier l’efficacité'}
-          </Button>
+          </Menu.Item>
         )}
         {editable && ['continuity_plan', 'management_review'].includes(kind) && can('pilotage', 'administrer') && (
-          <Button variant="default" size="xs" onClick={() => onDecision(o, 'approval')}>
-            Valider
-          </Button>
+          <Menu.Item onClick={() => onDecision(o, 'approval')}>Valider</Menu.Item>
         )}
+      </>
+    );
+    return (
+      <Group gap="xs">
         {autresActions(
           o,
           <Button variant="subtle" size="xs" aria-label={'Autres actions pour ' + o.name}>
             Autres actions
           </Button>,
+          usuelles,
         )}
       </Group>
     );
@@ -466,7 +487,8 @@ export function BusinessRegistry({
                 ))}
                 {h.generatedRefs.length > 0 && (
                   <Text size="sm">
-                    {h.generatedRefs.length} action(s) ou constat(s) créé(s) dans les registres communs.
+                    {pluriel(h.generatedRefs.length, 'action ou constat créé', 'actions ou constats créés')} dans les
+                    registres communs.
                   </Text>
                 )}
               </Stack>
@@ -635,8 +657,9 @@ export function BusinessRegistry({
           </Text>
         </Card>
       )}
-      {/* Ni tableau vide ni liste mobile vide tant que les fiches ne sont pas lues. */}
-      {(fichesLues || rows.length > 0) && (
+      {/* Ni tableau vide ni liste mobile vide : sans fiche, le message ci-dessus reste seul, sans en-tête de tableau
+          (critique Verre, constat F62, 11/12/2026). */}
+      {rows.length > 0 && (
         <>
           <Box visibleFrom="sm">
             <DataTable label="Fiches du registre">
@@ -644,9 +667,9 @@ export function BusinessRegistry({
                 <Table.Thead>
                   <Table.Tr>
                     <Table.Th>Intitulé</Table.Th>
-                    <Table.Th>État</Table.Th>
+                    {!etatVide && <Table.Th>État</Table.Th>}
                     <Table.Th>Responsable</Table.Th>
-                    <Table.Th>Échéance</Table.Th>
+                    {!echeanceVide && <Table.Th>Échéance</Table.Th>}
                     <Table.Th>Actions</Table.Th>
                   </Table.Tr>
                 </Table.Thead>
@@ -679,16 +702,20 @@ export function BusinessRegistry({
                             </Badge>
                           )}
                       </Table.Td>
-                      <Table.Td>
-                        {state(o)}
-                        {kind === 'control' && o.data.result !== undefined && (
-                          <Text size="sm">Dernier résultat : {stateLabel(o.data.result)}</Text>
-                        )}
-                      </Table.Td>
+                      {!etatVide && (
+                        <Table.Td>
+                          {celluleEtat(o)}
+                          {kind === 'control' && o.data.result !== undefined && (
+                            <Text size="sm">Dernier résultat : {stateLabel(o.data.result)}</Text>
+                          )}
+                        </Table.Td>
+                      )}
                       <Table.Td>{owner(o)}</Table.Td>
-                      <Table.Td>
-                        {date(o.data.dueAt ?? o.data.reviewAt ?? o.data.validUntil ?? o.data.plannedAt)}
-                      </Table.Td>
+                      {!echeanceVide && (
+                        <Table.Td>
+                          {date(o.data.dueAt ?? o.data.reviewAt ?? o.data.validUntil ?? o.data.plannedAt)}
+                        </Table.Td>
+                      )}
                       <Table.Td>{actions(o)}</Table.Td>
                     </Table.Tr>
                   ))}

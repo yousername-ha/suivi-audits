@@ -11,7 +11,13 @@
    de la liste fermée) ; liens vers Tenable, cve.org, Cloudflare et tldrcve contrôlés (https sur l'hôte attendu), nouvel
    onglet sans référent. CSP stricte (ADR 0006) : classes de packages/ui/src/neon-veille.css, aucun style en ligne. */
 import { Alert, Button, Group, Loader, Stack, Table, Text } from '@mantine/core';
-import { type ComplementsCveDto, type FicheCveOrg, type FicheFailleDto, type OuvertureCveDto } from '@suivi/shared';
+import {
+  type ComplementsCveDto,
+  type FicheCveOrg,
+  type FicheFailleDto,
+  type OuvertureCveDto,
+  jourFr,
+} from '@suivi/shared';
 import { ErrorAlert, StatusChip } from '@suivi/ui';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
@@ -121,19 +127,19 @@ export function FicheCveOrgVue({ f }: { f: FicheCveOrg }) {
         {f.publieLe && (
           <div>
             <dt>Publiée le :</dt>
-            <dd className="horodatage">{fmtDate(f.publieLe)}</dd>
+            <dd className="horodatage">{jourFr(f.publieLe)}</dd>
           </div>
         )}
         {f.majLe && (
           <div>
             <dt>Mise à jour le :</dt>
-            <dd className="horodatage">{fmtDate(f.majLe)}</dd>
+            <dd className="horodatage">{jourFr(f.majLe)}</dd>
           </div>
         )}
         {f.kevAjoutLe && (
           <div>
             <dt>Catalogue KEV de la CISA :</dt>
-            <dd>ajoutée le {f.kevAjoutLe}</dd>
+            <dd>ajoutée le {jourFr(f.kevAjoutLe)}</dd>
           </div>
         )}
       </dl>

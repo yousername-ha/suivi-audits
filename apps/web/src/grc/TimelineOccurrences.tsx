@@ -12,7 +12,7 @@
    proposées par la norme. Les autres styles gardent la frise du 20/11/2026. */
 import { ActionIcon, Anchor, Button, Group, Select, Text } from '@mantine/core';
 import { useElementSize } from '@mantine/hooks';
-import type { BusinessPolicy, GrcObject } from '@suivi/shared';
+import { type BusinessPolicy, type GrcObject, pluriel } from '@suivi/shared';
 import { useState } from 'react';
 import { SERIES_PROPOSEES } from '@suivi/shared';
 import { Link } from 'react-router';
@@ -128,7 +128,9 @@ export function LigneResultats({
       aria-label={`Résultats ${PIED_TITRE[unite].replace('Occurrences ', '')} : ${colonnes
         .map((c, i) => {
           const r = resultats[i] ?? { ok: 0, ko: 0 };
-          return r.ok + r.ko ? `${c.libelle}, ${r.ok} OK, ${r.ko} KO` : `${c.libelle}, aucun résultat`;
+          return r.ok + r.ko
+            ? `${c.libelle}, ${pluriel(r.ok, 'réalisée')}, ${pluriel(r.ko, 'non réalisée', 'non réalisées')}`
+            : `${c.libelle}, aucun résultat`;
         })
         .join(' · ')}`}
     >
@@ -390,7 +392,7 @@ export function FriseOccurrences({
           nothingFoundMessage="Aucune série ne correspond."
         />
         <Segmente
-          label="Échelle de la Timeline"
+          label="Échelle de la frise"
           options={(['auto', ...Object.keys(ECHELLES)] as ChoixEchelle[]).map((k) => ({
             value: k,
             label: SEGMENTS[k],
@@ -423,13 +425,13 @@ export function FriseOccurrences({
           aria-label="Légende : résultat et échéance des occurrences"
         >
           <ElementLegende verre={verre} icone="ok">
-            OK
+            Réalisée
           </ElementLegende>
           <ElementLegende verre={verre} icone="ko">
-            KO
+            Non réalisée
           </ElementLegende>
           <ElementLegende verre={verre} icone="na">
-            NA
+            Non applicable
           </ElementLegende>
           <ElementLegende verre={verre} icone="attendu">
             Résultat attendu
@@ -462,19 +464,20 @@ export function FriseOccurrences({
         className="timeline-occurrences"
         role="region"
         tabIndex={0}
-        aria-label="Timeline des occurrences, défilement vertical possible"
+        aria-label="Frise des occurrences, défilement vertical possible"
       >
         <div className="timeline-occurrences__axe">
           <div className="timeline-occurrences__coin frise-cols-series">
             <span>Série</span>
             <span className="frise-col-rythme">Rythme</span>
-            <span className="frise-col-resp">Resp.</span>
-            {/* Style « Verre » : libellés courts du dessin, le libellé complet en infobulle. */}
-            <span className="frise-col-prochaine" title={verre ? 'Prochaine échéance' : undefined}>
-              {verre ? 'Proch.' : 'Prochaine'}
+            {/* Libellés écrits en entier, sans abréviation (critique Verre, constat F65, 11/12/2026) ; le libellé
+                complet de la colonne en infobulle. */}
+            <span className="frise-col-resp">Responsable</span>
+            <span className="frise-col-prochaine" title="Prochaine échéance">
+              Prochaine
             </span>
-            <span className="frise-col-dernier" title={verre ? 'Dernier résultat' : undefined}>
-              {verre ? 'Dern.' : 'Dernier'}
+            <span className="frise-col-dernier" title="Dernier résultat">
+              Dernier
             </span>
           </div>
           <div ref={regle.ref} className="timeline-occurrences__regle">
@@ -502,7 +505,7 @@ export function FriseOccurrences({
           const enAttente = entrees.filter((e) => !validationDe(e.objet)).length;
           const retard = entrees.some((e) => enRetard(e.objet, policy, maintenant));
           const ton = !entrees.length ? 'muted' : enAttente ? 'amber' : 'teal';
-          const resume = `${entrees.length} occurrence(s) dans la période · ${enAttente} en attente`;
+          const resume = `${pluriel(entrees.length, 'occurrence')} dans la période · ${enAttente} en attente`;
           const chargees = (parSerie.get(cle) ?? []).filter(datee);
           const prochaine = chargees.filter((o) => !validationDe(o)).sort(parEcheance)[0];
           const dernier = chargees
@@ -524,7 +527,7 @@ export function FriseOccurrences({
                 role="button"
                 className="timeline-occurrences__serie frise-cols-series"
                 aria-label={nom}
-                aria-description={`${rythme} ; ${resume}${retard ? ', en retard' : ''}${prochaine ? ` ; prochaine échéance le ${date(String(prochaine.data.dueAt))}` : ''}${dernier ? ` ; dernier résultat ${validationDe(dernier)}` : ''}, responsable : ${responsable} ; ouvre la fiche${serie ? ' de la série' : ''}`}
+                aria-description={`${rythme} ; ${resume}${retard ? ', en retard' : ''}${prochaine ? ` ; prochaine échéance le ${date(String(prochaine.data.dueAt))}` : ''}${dernier ? ` ; dernier résultat ${validationDe(dernier)?.toLowerCase()}` : ''}, responsable : ${responsable} ; ouvre la fiche${serie ? ' de la série' : ''}`}
                 title={nom}
               >
                 <span className="timeline-occurrences__nom">{nom}</span>
@@ -640,7 +643,8 @@ export function FriseOccurrences({
             <div className="timeline-occurrences__resultats">
               <div className="frise-resultats__titre">
                 Résultats {PIED_TITRE[unite].replace('Occurrences ', '')} ·{' '}
-                <span className="frise-resultats__nb-ok">OK</span> · <span className="frise-resultats__nb-ko">KO</span>
+                <span className="frise-resultats__nb-ok">réalisées</span> ·{' '}
+                <span className="frise-resultats__nb-ko">non réalisées</span>
               </div>
               <div className="timeline-occurrences__regle">
                 <LigneResultats

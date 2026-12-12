@@ -1,3 +1,4 @@
+import { pluriel } from '@suivi/shared';
 import { BarreFiltres } from '../components/BarreFiltres';
 /* Construire une carte de zéro (CARTO-15 à CARTO-19, ADR 0026) : palette en glisser-déposer, menu contextuel,
    fenêtre de création d'un objet de la plateforme (enregistré dans son module), renommage, notes et cadres libres,
@@ -639,7 +640,7 @@ export function SelectionMultiple({
     <Stack className="carte-fiche" gap="sm">
       <Group justify="space-between" wrap="nowrap">
         <Title order={3} size="h5">
-          {refs.length} objets sélectionnés
+          {pluriel(refs.length, 'objet sélectionné', 'objets sélectionnés')}
         </Title>
         <Button variant="subtle" size="compact-sm" onClick={onClose} aria-label="Fermer la sélection">
           ×

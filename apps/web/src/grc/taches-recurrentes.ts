@@ -2,7 +2,7 @@
    d'en-tête, du total de la Timeline (occurrences par période, récapitulatif) et de la ligne discrète « Résultats du
    mois · OK · KO ». Tout est calculé sur les fiches déjà chargées par la page : aucune occurrence, aucune date ni aucun
    résultat n'est créé ; une donnée absente reste absente (null, « — »). */
-import type { BusinessPolicy, GrcObject, StyleInstance } from '@suivi/shared';
+import { type BusinessPolicy, type GrcObject, type StyleInstance, pourcentage, pluriel } from '@suivi/shared';
 import { classeResultat, enRetard, estOccurrence, validationDe } from './etat-action';
 import { dateCourte } from './Timeline';
 import { jour, type Placement } from './timeline-calendrier';
@@ -13,8 +13,6 @@ import { jour, type Placement } from './timeline-calendrier';
 export function vueParDefaut(style: StyleInstance, defautPolitique: string): string {
   return style === 'verre' ? 'timeline' : defautPolitique;
 }
-
-const pluriel = (n: number, un: string, plusieurs: string) => `${n} ${n > 1 ? plusieurs : un}`;
 
 /* ---------- Séries ---------- */
 
@@ -140,11 +138,11 @@ export function tuilesRecurrences(
     {
       cle: 'tenue',
       titre: 'Tenue des échéances',
-      valeur: o.tenue === null ? '—' : `${o.tenue} %`,
+      valeur: o.tenue === null ? '—' : pourcentage(o.tenue),
       detail:
         o.tenue === null
-          ? `aucun résultat OK ou KO en ${o.annee}`
-          : `${o.ok} OK sur ${pluriel(o.ok + o.ko, 'résultat', 'résultats')} en ${o.annee}`,
+          ? `aucune occurrence réalisée ou non réalisée en ${o.annee}`
+          : `${pluriel(o.ok, 'réalisée')} sur ${pluriel(o.ok + o.ko, 'résultat', 'résultats')} en ${o.annee}`,
       ton: o.tenue === null ? 'neutre' : 'vert',
     },
   ];
@@ -175,11 +173,12 @@ export function recapPeriode(visibles: readonly Placement[], policy: BusinessPol
   }
   return r;
 }
-/** « 49 sur l'année · 40 faites (36 OK, 3 KO, 1 NA) · 8 à venir ou attendues », « · 1 en retard » s'il y a lieu. */
+/** « 49 sur l'année · 40 faites (36 réalisées, 3 non réalisées, 1 non applicable) · 8 à venir ou attendues », « · 1 en
+    retard » s'il y a lieu. */
 export function libelleRecap(r: RecapPeriode, surAnnee: boolean): string {
   return [
     `${r.total} sur ${surAnnee ? 'l’année' : 'la période'}`,
-    `${pluriel(r.faites, 'faite', 'faites')} (${r.ok} OK, ${r.ko} KO, ${r.na} NA)`,
+    `${pluriel(r.faites, 'faite', 'faites')} (${pluriel(r.ok, 'réalisée')}, ${pluriel(r.ko, 'non réalisée', 'non réalisées')}, ${pluriel(r.na, 'non applicable', 'non applicables')})`,
     `${r.aVenir} à venir ou attendue${r.aVenir > 1 ? 's' : ''}`,
     ...(r.retards ? [`${r.retards} en retard`] : []),
   ].join(' · ');

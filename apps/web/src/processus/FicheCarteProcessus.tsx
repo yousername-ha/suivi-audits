@@ -34,6 +34,7 @@ import { ErrorAlert } from '../components/common';
 import { CARTES_PROCESSUS_KEY } from './CartesProcessus';
 import { optionsTypesProcessus } from './types';
 import { parentsPossibles } from './processus-presentation';
+import { BoutonRaison } from '../components/PiedFenetre';
 
 const VIA: Record<'fiche' | 'objectif', string> = {
   fiche: 'Rattaché depuis la fiche d’origine : modifiez-la pour le détacher.',
@@ -313,9 +314,17 @@ export function FicheCarteProcessus({
                 Annuler
               </Button>
             )}
-            <Button loading={envoi} disabled={!modifie || !v.name.trim()} onClick={() => void enregistrer()}>
+            <BoutonRaison
+              loading={envoi}
+              raison={
+                !v.name.trim()
+                  ? 'Saisissez le nom du processus pour l’enregistrer.'
+                  : !modifie && 'Aucune modification à enregistrer.'
+              }
+              onClick={() => void enregistrer()}
+            >
               Enregistrer
-            </Button>
+            </BoutonRaison>
           </Group>
         )}
         <Rattachements smsi={smsi} carte={carte} donnees={donnees} modifiable={modifiable} />
@@ -398,9 +407,13 @@ export function NouveauProcessus({
           <Button variant="default" onClick={onClose}>
             Annuler
           </Button>
-          <Button loading={envoi} disabled={!v.name.trim()} onClick={() => void creer()}>
+          <BoutonRaison
+            loading={envoi}
+            raison={!v.name.trim() && 'Saisissez le nom du processus pour le créer.'}
+            onClick={() => void creer()}
+          >
             Créer
-          </Button>
+          </BoutonRaison>
         </Group>
       </Stack>
     </Modal>

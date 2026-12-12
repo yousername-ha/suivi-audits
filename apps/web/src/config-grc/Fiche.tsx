@@ -26,8 +26,9 @@ import {
   type ScaleDefinition,
   type ScaleDiff,
   type TaxonomyDefinition,
+  pluriel,
 } from '@suivi/shared';
-import { ConfirmDialog } from '@suivi/ui';
+import { Compteur, ConfirmDialog } from '@suivi/ui';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { api, get } from '../api';
@@ -234,8 +235,13 @@ function FicheChargee({ item, onClose }: { item: ElementDetail; onClose: () => v
         <Tabs defaultValue="definition" keepMounted={false}>
           <Tabs.List>
             <Tabs.Tab value="definition">Définition</Tabs.Tab>
-            <Tabs.Tab value="versions">Versions ({item.versions.length})</Tabs.Tab>
-            <Tabs.Tab value="dependances">Dépendances ({item.usages})</Tabs.Tab>
+            {/* Critique Verre, constat F39 (11/12/2026) : libellé et pastille numérique, une seule forme de compteur. */}
+            <Tabs.Tab value="versions" rightSection={<Compteur n={item.versions.length} />}>
+              Versions
+            </Tabs.Tab>
+            <Tabs.Tab value="dependances" rightSection={<Compteur n={item.usages} />}>
+              Dépendances
+            </Tabs.Tab>
           </Tabs.List>
           <Tabs.Panel value="definition" pt="md">
             <Stack>
@@ -378,7 +384,7 @@ function FicheChargee({ item, onClose }: { item: ElementDetail; onClose: () => v
           dialogue === 'supprimer'
             ? 'Ce brouillon, jamais publié, sera supprimé définitivement.'
             : dialogue === 'archiver'
-              ? `L’élément n’acceptera plus de nouvel usage ; ses ${item.usages} usage(s) actuel(s) et leurs versions sont conservés, et les évaluations passées gardent leurs niveaux et leurs libellés.`
+              ? `L’élément n’acceptera plus de nouvel usage ; ses ${pluriel(item.usages, 'usage actuel', 'usages actuels')} et leurs versions sont conservés, et les évaluations passées gardent leurs niveaux et leurs libellés.`
               : 'L’élément redevient utilisable.'
         }
         confirmLabel={dialogue === 'supprimer' ? 'Supprimer' : dialogue === 'archiver' ? 'Archiver' : 'Restaurer'}

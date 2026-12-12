@@ -27,7 +27,8 @@ for (const theme of ['light', 'dark'] as const) {
     try {
       await page.goto('/');
       const nav = page.getByRole('navigation', { name: 'Navigation principale' });
-      const famille = nav.getByRole('link', { name: /^Risques/ }).first();
+      // Critique Verre, constat F81 (11/12/2026) : une famille du menu complet est un bouton qui déplie, plus un lien.
+      const famille = nav.getByRole('button', { name: /^Risques/ }).first();
       await expect(famille).toHaveAttribute('aria-expanded', 'false');
       await famille.focus();
       await page.keyboard.press('Tab');
@@ -64,7 +65,7 @@ test('En-tête : « Mes rappels » au clavier par la cloche ; la configuration d
   try {
     await page.goto('/');
     const nav = page.getByRole('navigation', { name: 'Navigation principale' });
-    const famille = nav.getByRole('link', { name: /^Pilotage/ }).first();
+    const famille = nav.getByRole('button', { name: /^Pilotage/ }).first();
     await famille.focus();
     await page.keyboard.press('Enter');
     // 7.6.1 : « Mes rappels » quitte le menu du Pilotage pour une cloche dans l'en-tête, à gauche du compte.

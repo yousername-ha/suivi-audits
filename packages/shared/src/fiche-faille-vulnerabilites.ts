@@ -11,6 +11,7 @@
      versions touchées selon NVD, mentions du CERT Santé, avis du CERT-FR et du CERT Santé, recommandations de l'éditeur
      d'AlgoLightHouse ; toujours du texte. Rien n'est écrit par l'assistant.
    Fonctions pures, testées en table (packages/shared/test/fiche-faille-vulnerabilites.test.ts). */
+import { pluriel } from './francais.js';
 import type {
   EtatCorrectifDto,
   EtatFinSupport,
@@ -537,8 +538,6 @@ export interface PresenceFicheDto {
   actifs: number;
   horsLecture: boolean;
 }
-
-const pluriel = (n: number, un: string, plusieurs: string) => `${n} ${n > 1 ? plusieurs : un}`;
 
 /** Présence en clair, nombres lus seulement. */
 export function libellePresence(p: PresenceFicheDto): string {

@@ -8,7 +8,7 @@
    l'ajout au bout de la ligne. Les en-têtes de la liste compacte restent décoratifs (aria-hidden), sans filtre. */
 import { ActionIcon, Button } from '@mantine/core';
 import { useReducedMotion } from '@mantine/hooks';
-import { type GrcObject, jourParis } from '@suivi/shared';
+import { type GrcObject, jourParis, pluriel } from '@suivi/shared';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { BoiteOutils, Surligne, type CriterePuces } from '../components/BarreOutils';
 import { compterPuces } from '../components/recherche-liste';
@@ -507,7 +507,7 @@ export function PartiesInteresseesStudio({
           </span>
           <span>
             <i data-tone="teal" />
-            {objects.filter((o) => o.data.addressed === 'Oui').length} traitées
+            {pluriel(objects.filter((o) => o.data.addressed === 'Oui').length, 'traitée')}
           </span>
           <span>
             <i data-tone="amber" />
@@ -515,7 +515,7 @@ export function PartiesInteresseesStudio({
           </span>
           <span title="Date absente ou de plus de 365 jours">
             <i data-tone="red" />
-            {objects.filter((o) => revuePartie(o)).length} revues à vérifier
+            {pluriel(objects.filter((o) => revuePartie(o)).length, 'revue')} à vérifier
           </span>
         </div>
       </header>

@@ -47,11 +47,11 @@ export const PLANS: Record<TypePlan, DefinitionPlan> = {
   },
   audit: {
     libelle: 'Audit interne',
-    plan: "Programme d'audit interne",
+    plan: 'Programme d’audit interne',
     code: 'AUD',
     reference: 'ISO 27001 § 9.2 ; HDS EXI 16',
     genres: ['Audit SMSI', 'Audit HDS', 'Audit des traces d’accès', 'Audit technique'],
-    libelleGenre: "Type d'audit",
+    libelleGenre: 'Type d’audit',
     ajout: 'Planifier un audit',
   },
   exo: {
@@ -66,7 +66,7 @@ export const PLANS: Record<TypePlan, DefinitionPlan> = {
       'Exercice de crise sur table',
       'Exercice de crise grandeur nature',
     ],
-    libelleGenre: "Type d'exercice",
+    libelleGenre: 'Type d’exercice',
     ajout: 'Planifier un exercice',
   },
 };

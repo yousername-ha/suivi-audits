@@ -106,7 +106,7 @@ export const PILOTAGE_NAV = [
       { id: 'incidents-registre', label: 'Registre des incidents', module: 'incidents' },
       { id: 'crise-cellule', label: 'Cellule de crise', module: 'incidents' },
       { id: 'crise-contacts', label: 'Contacts de crise', module: 'incidents' },
-      { id: 'crise-scenarios', label: 'Scénarios et check-lists', module: 'incidents' },
+      { id: 'crise-scenarios', label: 'Scénarios et listes de contrôle', module: 'incidents' },
     ],
   },
   {

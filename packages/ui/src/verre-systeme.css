@@ -1,0 +1,254 @@
+/* ========================================================================
+   STYLE « VERRE » : COHÉRENCE DU SYSTÈME VISUEL (critique Verre du 11/12/2026, lot S)
+   Une seule forme par composant, en clair comme en sombre ; chaque sélecteur commence par
+   html[data-style='verre'][data-mantine-color-scheme] (test packages/ui/test/verre-systeme-css.test.ts), les autres
+   styles ne changent pas. Chargée après verre-clair.css, avant la gouvernance, la lisibilité et la typographie
+   (apps/web/src/main.tsx) : les règles propres à un écran, plus précises, gardent la main.
+   - F28 généralisé : en sombre, texte des variantes « light » de Mantine en nuance 3 de leur teinte (la nuance 0, presque
+     blanche, effaçait la couleur des pastilles, boutons et alertes légers) ; le gris neutre reste neutre ;
+   - F39 : compteurs accolés à un libellé (onglets, puces de filtre, bouton « Filtres ») en pastille numérique unique ;
+   - F41 : violet réservé à l'interaction. Puces d'état (StatusChip, data-etat) : succès en vert, information en bleu ;
+     pastilles sans couleur propre en gris neutre ; pastilles du calendrier des plans et compteurs « en cours » des risques
+     dans la teinte de leur état ;
+   - F43 : hiérarchie des boutons des pages : un bouton plein violet pour l'action principale (bouton plein de l'en-tête,
+     premier bouton d'ajout de la boîte d'outils), les commandes secondaires en gélule « default », les tertiaires en
+     « subtle » ; les fenêtres gardent leur pied [Annuler] [Enregistrer] (PiedFenetre) ;
+   - F44 : un seul modèle de tableau (pages et fenêtres) : marges des cellules et hauteur de ligne de la densité choisie,
+     en-têtes alignés en bas, filets et survol du verre ; les grilles (calendrier des plans, matrices, tableau de bord),
+     les tableaux empilés, la liste dessinée des fournisseurs et la liste dense des failles gardent leur dessin ;
+   - F75 : contrastes de 4,5:1 au moins (surtitre de l'alerte critique et accents rouge et orange en clair, priorité P1 en
+     sombre, étapes du parcours ISO et des fiches longues, textes indicatifs des champs, fond opaque des pastilles).
+   Couleurs codées ici : celles de VERRE_SYSTEME (tokens.ts), vérifiées par COUPLES_CONTRASTE.
+   ======================================================================== */
+
+/* ---------------------------------------------------------------- F28 généralisé : variantes « light » en sombre */
+html[data-style='verre'][data-mantine-color-scheme]:not([data-mantine-color-scheme='light']) {
+  --mantine-color-red-light-color: var(--mantine-color-red-3);
+  --mantine-color-pink-light-color: var(--mantine-color-pink-3);
+  --mantine-color-grape-light-color: var(--mantine-color-grape-3);
+  --mantine-color-violet-light-color: var(--mantine-color-violet-3);
+  --mantine-color-indigo-light-color: var(--mantine-color-indigo-3);
+  --mantine-color-blue-light-color: var(--mantine-color-blue-3);
+  --mantine-color-cyan-light-color: var(--mantine-color-cyan-3);
+  --mantine-color-teal-light-color: var(--mantine-color-teal-3);
+  --mantine-color-green-light-color: var(--mantine-color-green-3);
+  --mantine-color-lime-light-color: var(--mantine-color-lime-3);
+  --mantine-color-yellow-light-color: var(--mantine-color-yellow-3);
+  --mantine-color-orange-light-color: var(--mantine-color-orange-3);
+  --mantine-color-suivi-light-color: var(--mantine-color-suivi-3);
+  --mantine-color-encre-light-color: var(--mantine-color-encre-3);
+}
+
+/* ---------------------------------------------------------------- F75 : pastilles lisibles sur un fond opaque
+   La pastille légère du verre est sa teinte à 16 % sur ce qui est dessous (halos, lignes, survol) : le contraste variait
+   d'une page à l'autre (4,49:1 relevé en clair). Fond mêlé à la surface opaque du verre, contraste vérifié. */
+html[data-style='verre'][data-mantine-color-scheme] .mantine-Badge-root[data-variant='light'] {
+  background: color-mix(in srgb, var(--badge-color, currentColor) 16%, var(--verre-surface-opaque));
+}
+html[data-style='verre'][data-mantine-color-scheme='light'] .mantine-Badge-root[data-variant='light'] {
+  background: color-mix(in srgb, var(--badge-color, currentColor) 10%, var(--verre-surface-opaque));
+}
+
+/* ---------------------------------------------------------------- F41 : violet réservé à l'interaction */
+/* Puces d'état (StatusChip) : la teinte suit le sens, pas la couleur de la marque. */
+html[data-style='verre'][data-mantine-color-scheme] .mantine-Badge-root[data-etat='succes'] {
+  --mantine-color-suivi-light: var(--mantine-color-green-light);
+  --mantine-color-suivi-light-color: var(--mantine-color-green-light-color);
+  --mantine-color-suivi-filled: var(--mantine-color-green-filled);
+  --mantine-color-suivi-outline: var(--mantine-color-green-outline);
+}
+html[data-style='verre'][data-mantine-color-scheme] .mantine-Badge-root[data-etat='info'] {
+  --mantine-color-violet-light: var(--mantine-color-blue-light);
+  --mantine-color-violet-light-color: var(--mantine-color-blue-light-color);
+  --mantine-color-violet-filled: var(--mantine-color-blue-filled);
+  --mantine-color-violet-outline: var(--mantine-color-blue-outline);
+}
+/* Pastilles sans couleur propre (étiquette, rôle, version, « Existant ») : gris neutre, et non le violet des commandes.
+   Les teintes choisies par un écran (rouge, orange, catégories) sont gardées. */
+html[data-style='verre'][data-mantine-color-scheme]
+  .mantine-Badge-root:not([data-etat])[style*='--mantine-color-suivi-'] {
+  --mantine-color-suivi-light: var(--mantine-color-gray-light);
+  --mantine-color-suivi-light-color: var(--mantine-color-gray-light-color);
+  --mantine-color-suivi-filled: var(--mantine-color-gray-filled);
+  --mantine-color-suivi-outline: var(--mantine-color-gray-outline);
+}
+/* Calendrier des plans : chaque pastille dans la teinte de son état (réalisé, en préparation, reporté, en retard,
+   planifié), comme la légende ; le violet de la gélule commune ne dit plus « réalisé » ni « prévu ». */
+html[data-style='verre'][data-mantine-color-scheme] .plan-calendrier .plan-pastille {
+  --plan-ton: var(--verre-secondaire);
+  border: var(--suivi-trait-l) solid color-mix(in srgb, var(--plan-ton) 50%, transparent);
+  background: color-mix(in srgb, var(--plan-ton) 14%, var(--verre-surface-opaque));
+  box-shadow: none;
+  color: var(--plan-ton);
+}
+html[data-style='verre'][data-mantine-color-scheme] .plan-calendrier .plan-pastille.plan-pastille-ok {
+  --plan-ton: var(--verre-vert);
+}
+html[data-style='verre'][data-mantine-color-scheme] .plan-calendrier .plan-pastille.plan-pastille-mid {
+  --plan-ton: var(--verre-bleu);
+}
+html[data-style='verre'][data-mantine-color-scheme] .plan-calendrier .plan-pastille.plan-pastille-hi {
+  --plan-ton: var(--verre-orange);
+}
+html[data-style='verre'][data-mantine-color-scheme] .plan-calendrier .plan-pastille.plan-pastille-bad {
+  --plan-ton: var(--verre-rouge);
+}
+/* Registre des risques : compteur « en cours » en bleu (état), le violet restant aux commandes. */
+html[data-style='verre'][data-mantine-color-scheme] .ris-compteurs > li[data-ton='avance'] b {
+  color: var(--verre-bleu);
+}
+
+/* ---------------------------------------------------------------- F39 : compteurs en pastille numérique */
+html[data-style='verre'][data-mantine-color-scheme]
+  :is(.compteur, .liste-puce__nombre, .objectifs-filtre-nombre, .mantine-Badge-root.filtres-compteur):not(#_) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 1.75em;
+  block-size: auto;
+  min-block-size: 1.5em;
+  padding: 0 0.5em;
+  border: var(--suivi-trait-l) solid color-mix(in srgb, currentColor 35%, transparent);
+  border-radius: 999em;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  box-shadow: none;
+  color: inherit;
+  font-size: var(--verre-texte-min);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0;
+  text-transform: none;
+  opacity: 1;
+}
+html[data-style='verre'][data-mantine-color-scheme] .mantine-Badge-root.filtres-compteur .mantine-Badge-label:not(#_) {
+  overflow: visible;
+  font-size: inherit;
+}
+
+/* ---------------------------------------------------------------- F43 : hiérarchie des boutons des pages */
+/* Commandes secondaires : la gélule « default », que le bouton soit au contour (variante par défaut de la charte) ou
+   léger. Spécificité contenue (:where) ; un bouton enfoncé ou marqué courant (bascule, choix de fiche) garde le dessin
+   de son écran, son état sélectionné devant rester visible. */
+html[data-style='verre'][data-mantine-color-scheme]
+  :where(.app-main)
+  :where(.mantine-Button-root.commande-neon:not([aria-pressed='true'], [aria-current])):is(
+    [data-variant='outline'],
+    [data-variant='light']
+  ) {
+  border-color: var(--verre-gelule-bord);
+  background: var(--verre-gelule-fond);
+  box-shadow: var(--verre-gelule-reflet);
+  color: var(--verre-texte-fort);
+}
+/* Action principale de la liste : le premier bouton d'ajout de la boîte d'outils, plein violet comme le bouton plein de
+   l'en-tête de page ; un éventuel second bouton d'ajout reste secondaire. */
+html[data-style='verre'][data-mantine-color-scheme]
+  .barre-outils__ajout
+  > .mantine-Button-root.commande-neon:first-child:not(:disabled, [data-disabled]) {
+  border-color: var(--verre-primaire-bord);
+  background: var(--verre-primaire);
+  box-shadow: var(--verre-primaire-ombre);
+  color: var(--mantine-color-white);
+}
+
+/* ---------------------------------------------------------------- F44 : un seul modèle de tableau */
+html[data-style='verre'][data-mantine-color-scheme]
+  :where(.app-main, .mantine-Modal-body, .mantine-Drawer-body)
+  :where(
+    .mantine-Table-table:not(
+      .plan-calendrier,
+      .matrix,
+      .matrice-risques,
+      .tdb-tableau,
+      .tableau-empilable,
+      .fsv-table,
+      .vu-failles
+    )
+  )
+  :is(.mantine-Table-th, .mantine-Table-td):not(#_) {
+  padding-block: var(--suivi-cellule-py);
+  padding-inline: var(--mantine-spacing-sm);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  :where(.app-main, .mantine-Modal-body, .mantine-Drawer-body)
+  :where(
+    .mantine-Table-table:not(
+      .plan-calendrier,
+      .matrix,
+      .matrice-risques,
+      .tdb-tableau,
+      .tableau-empilable,
+      .fsv-table,
+      .vu-failles
+    )
+  )
+  > .mantine-Table-thead
+  .mantine-Table-th:not(#_) {
+  vertical-align: bottom;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  :where(.app-main, .mantine-Modal-body, .mantine-Drawer-body)
+  :where(
+    .mantine-Table-table:not(
+      .plan-calendrier,
+      .matrix,
+      .matrice-risques,
+      .tdb-tableau,
+      .tableau-empilable,
+      .fsv-table,
+      .vu-failles
+    )
+  )
+  > .mantine-Table-tbody
+  > .mantine-Table-tr:not(#_) {
+  block-size: var(--suivi-ligne-h);
+}
+/* Filets, zébrure et survol du verre pour les tableaux hors carte de liste, en clair comme en sombre (le sombre l'a reçu
+   avec le constat F5, verre-lisibilite.css). */
+html[data-style='verre'][data-mantine-color-scheme='light'] .mantine-Table-table {
+  --table-striped-color: var(--verre-survol);
+  --table-hover-color: color-mix(in srgb, var(--verre-violet) 6%, transparent);
+  --table-border-color: var(--verre-ligne-trait);
+}
+
+/* ---------------------------------------------------------------- F75 : contrastes d'au moins 4,5:1 */
+/* Mode clair : rouge et orange des accents d'un cran plus foncés (niveau « Maximale », puce « Exploitable », 4,3 à
+   4,5:1 sur les fonds teintés), surtitre de l'alerte critique (4:1 sur le fond rosé de la fenêtre), textes indicatifs des
+   champs (gris 5 de Mantine, 3,9:1). */
+html[data-style='verre'][data-mantine-color-scheme='light'] {
+  --carte-rouge-accent: #a82424;
+  --carte-orange-accent: #a03e08;
+  --mantine-color-placeholder: var(--verre-discret);
+}
+html[data-style='verre'][data-mantine-color-scheme='light'] .ac-kicker {
+  color: #a82424;
+}
+/* Mode sombre : rouge des accents d'un cran plus clair (priorité P1 sur sa ligne teintée, 3,7 à 4,4:1). */
+html[data-style='verre'][data-mantine-color-scheme]:not([data-mantine-color-scheme='light']) {
+  --carte-rouge-accent: #ffb3ad;
+}
+/* Étapes du parcours ISO en clair : texte de chaque branche dans la teinte foncée des variantes légères (la teinte pleine
+   tombait à 4,3:1 sur la toile claire), légende des présences de même. */
+html[data-style='verre'][data-mantine-color-scheme='light'] [data-branche='cadrer'] {
+  --teinte-texte: var(--mantine-color-teal-light-color);
+}
+html[data-style='verre'][data-mantine-color-scheme='light'] [data-branche='maitriser'] {
+  --teinte-texte: var(--mantine-color-yellow-light-color);
+}
+html[data-style='verre'][data-mantine-color-scheme='light'] [data-branche='evaluer'] {
+  --teinte-texte: var(--mantine-color-blue-light-color);
+}
+html[data-style='verre'][data-mantine-color-scheme='light'] [data-branche='hds'] {
+  --teinte-texte: var(--mantine-color-violet-light-color);
+}
+html[data-style='verre'][data-mantine-color-scheme='light'] .parcours-presence-legende[data-presence='presents'] {
+  color: var(--mantine-color-teal-light-color);
+}
+html[data-style='verre'][data-mantine-color-scheme='light'] .parcours-presence-legende[data-presence='indisponible'] {
+  color: var(--mantine-color-orange-light-color);
+}
+/* Numéros des parties d'une fiche longue : pleine opacité (le numéro estompé tombait à 3 à 4,1:1). */
+html[data-style='verre'][data-mantine-color-scheme] .fiche-mini-menu > button > span[aria-hidden='true'] {
+  opacity: 1;
+}

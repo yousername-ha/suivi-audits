@@ -82,7 +82,8 @@ test('RSSI-02 ouvert : le taux de mise en œuvre compte les mesures non examiné
   const attendu = tauxMiseEnOeuvreTotale((await lireInstantane(ctx.request)).dda.A);
   expect(attendu.examinees).toBeGreaterThan(0);
   await ouvrirDda(page);
-  expect(await indicateur(page, 'en mise en œuvre totale')).toBe(`${attendu.taux} %`);
+  // critique Verre, constat F67 (11/12/2026) : pourcentage avec espace fine insécable.
+  expect(await indicateur(page, 'en mise en œuvre totale')).toBe(`${attendu.taux}\u202f%`);
   await ctx.close();
 });
 

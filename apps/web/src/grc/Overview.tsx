@@ -73,6 +73,15 @@ export function ReferentielsVides() {
   );
 }
 
+/** Comptes déjà écrits par l'anneau (centre et légende) : ils ne sont pas répétés en lignes sous la carte (critique
+    Verre, constat F52, 11/12/2026). Restent les comptes que l'anneau ne montre pas (sans responsable, en retard). */
+const DANS_L_ANNEAU: Record<'Actions' | 'Risques' | 'Contrôles' | 'Preuves', string[]> = {
+  Actions: ['total', 'closed', 'overdue'],
+  Risques: ['total', 'awaitingReview'],
+  Contrôles: ['total', 'pending'],
+  Preuves: ['total', 'awaitingReview'],
+};
+
 export function Overview({ smsi }: { smsi: string }) {
   const data = useQuery({
     queryKey: ['grc', smsi, 'dashboard'],
@@ -122,6 +131,7 @@ export function Overview({ smsi }: { smsi: string }) {
                 {Object.entries(summary!)
                   .filter(
                     ([key]) =>
+                      !DANS_L_ANNEAU[title].includes(key) &&
                       (key !== 'overdue' || data.data?.display.showOverdue) &&
                       (key !== 'awaitingReview' || data.data?.display.showUnvalidated),
                   )

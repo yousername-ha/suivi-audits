@@ -4,7 +4,7 @@
    l'onglet Parties intéressées). SWOT par processus : analyses du registre, et processus du périmètre (cartes des
    processus) sans aucune analyse rattachée. PESTEL : enjeux externes (classés ou non) et, parmi eux, ceux du facteur
    « legal » de la nomenclature (réglementaires). Une tuile reste vide (null) tant qu'une de ses données manque. */
-import type { CarteProcessus, GrcObject, VuePestel } from '@suivi/shared';
+import { type CarteProcessus, type GrcObject, type VuePestel, pluriel } from '@suivi/shared';
 import { revuePartie } from './PartiesInteresseesStudio';
 
 /** Identifiant du facteur PESTEL des enjeux légaux et réglementaires (nomenclature par défaut, PESTEL_PAR_DEFAUT). */
@@ -50,8 +50,6 @@ export function chiffresContexte(e: {
       : null,
   };
 }
-
-const pluriel = (n: number, un: string, plusieurs: string) => `${n} ${n > 1 ? plusieurs : un}`;
 
 /** Ligne de détail de chaque tuile, en clair. */
 export function detailsContexte(c: ChiffresContexte) {

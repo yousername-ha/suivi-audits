@@ -9,7 +9,7 @@ import {
   type RiskRatings,
 } from '@suivi/shared';
 import { api, get } from '../api';
-import { ErrorAlert } from '../components/common';
+import { ErrorAlert, fmtDate } from '../components/common';
 import { useCan } from '../session';
 export interface MethodVersion {
   id: string;
@@ -242,8 +242,7 @@ export function RiskEvaluation({ smsi, risk, onClose }: { smsi: string; risk: Gr
         {history.data?.map((e) => (
           <Card withBorder key={String(e.id)}>
             <Text>
-              Révision {String(e.revision)} · {String(e.created_by)} ·{' '}
-              {new Date(String(e.created_at)).toLocaleString('fr-FR')}
+              Révision {String(e.revision)} · {String(e.created_by)} · {fmtDate(String(e.created_at))}
             </Text>
             <Text>{String(e.rationale)}</Text>
             <Text>{JSON.stringify(e.result)}</Text>

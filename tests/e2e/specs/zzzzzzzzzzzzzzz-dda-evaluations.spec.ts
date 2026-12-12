@@ -69,10 +69,11 @@ test('DdA et évaluation par le clausier : niveaux, fiche, chapitres, points, no
     await expect(page.getByText(/^\d+ points$/)).not.toHaveText(avant);
     await page.getByRole('combobox', { name: 'État du point O-1.1' }).click();
     await page.getByRole('option', { name: 'Conforme', exact: true }).click();
-    await expect(page.getByText('100 % conforme')).toBeVisible();
+    // critique Verre, constat F67 (11/12/2026) : pourcentage avec espace fine insécable.
+    await expect(page.getByText('100\u202f% conforme')).toBeVisible();
     await page.getByRole('combobox', { name: 'État du point O-1.2' }).click();
     await page.getByRole('option', { name: 'Non conforme', exact: true }).click();
-    await expect(page.getByText('50 % conforme')).toBeVisible();
+    await expect(page.getByText('50\u202f% conforme')).toBeVisible();
     await page.getByRole('button', { name: 'Créer les actions pour les écarts' }).click();
     await expect(page.getByText(/Action FOU-01 créée avec 1 point/)).toBeVisible();
     await page.getByText('← Toutes les évaluations').click();

@@ -1,10 +1,18 @@
 /* Composants communs : erreur, commande copiable, présence, secret affiché une fois, dates. */
 import { Alert, Avatar, Button, CopyButton, Group, Modal, Stack, Text, Tooltip } from '@mantine/core';
-import type { PresenceEntry } from '@suivi/shared';
+import { jourFr, type PresenceEntry } from '@suivi/shared';
 import { usePresenceOn } from '../realtime';
 
+/** Date et heure d'un instant, à l'heure de Paris (jj/mm/aaaa hh:mm, sans les secondes). Un jour sans heure (AAAA-MM-JJ) s'affiche seul, sans
+    l'heure par défaut de minuit UTC (critique Verre, constat F38) ; pour une échéance ou une date de publication, préférer
+    `jourFr` (date seule). */
 export const fmtDate = (d: string | null | undefined) =>
-  d ? new Date(d).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) : '';
+  !d
+    ? ''
+    : /^\d{4}-\d{2}-\d{2}$/.test(d)
+      ? jourFr(d)
+      : // Heure de Paris, comme la saisie des champs date et heure (revue de code du 11/12/2026).
+        new Date(d).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Paris' });
 export const fmtSize = (n: number | null | undefined) =>
   n == null ? '' : n < 1024 ? `${n} o` : n < 1048576 ? `${(n / 1024).toFixed(0)} Ko` : `${(n / 1048576).toFixed(1)} Mo`;
 

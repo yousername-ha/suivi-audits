@@ -7,7 +7,13 @@ import { Alert, Anchor, Button, Card, Group, Select, Stack, Text, TextInput } fr
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
-import { libelleAcceptabilite, libelleModeCalcul, type GrcObject, type RiskMethod } from '@suivi/shared';
+import {
+  finDuJourParis,
+  libelleAcceptabilite,
+  libelleModeCalcul,
+  type GrcObject,
+  type RiskMethod,
+} from '@suivi/shared';
 import { computeScene, emptyLayout, type CartoObject, type MapLayout, type ObjectLookup } from '@suivi/shared/carto';
 import { get } from '../api';
 import { BoiteOutils, type CritereActif } from '../components/BarreOutils';
@@ -101,8 +107,9 @@ export function RiskMap({ smsi, onOpen }: { smsi: string; onOpen: (o: GrcObject)
     ...(relatedRef ? { relatedRef } : {}),
     ...(methodId ? { methodId } : {}),
     ...(strategy ? { strategy } : {}),
-    ...(at ? { at: at + 'T23:59:59Z' } : {}),
-    ...(compareAt ? { compareAt: compareAt + 'T23:59:59Z' } : {}),
+    // Fin du jour choisi à Paris, et non en UTC (critique Verre, constat F7).
+    ...(at && finDuJourParis(at) ? { at: finDuJourParis(at)! } : {}),
+    ...(compareAt && finDuJourParis(compareAt) ? { compareAt: finDuJourParis(compareAt)! } : {}),
   });
   const data = useQuery({
     queryKey: ['grc', smsi, 'risk-map', filters.toString()],
@@ -258,10 +265,13 @@ export function RiskMap({ smsi, onOpen }: { smsi: string; onOpen: (o: GrcObject)
           de filtres », les critères actifs en puces retirables. */}
       <BoiteOutils
         label="Outils de la cartographie des risques"
+        // Vues écrites à côté de leur pictogramme (critique Verre, constat F57, 11/12/2026).
         vues={[
-          { value: 'matrix', label: 'Matrices et niveaux par méthode', icone: <IconeMatrice /> },
-          { value: 'graph', label: 'Cartographie des liens', icone: <IconeLiens /> },
-          ...(verre ? [{ value: 'scenarios', label: 'Scénarios EBIOS RM', icone: <IconeScenarios /> }] : []),
+          { value: 'matrix', label: 'Matrices et niveaux par méthode', icone: <IconeMatrice />, court: 'Matrices' },
+          { value: 'graph', label: 'Cartographie des liens', icone: <IconeLiens />, court: 'Liens' },
+          ...(verre
+            ? [{ value: 'scenarios', label: 'Scénarios EBIOS RM', icone: <IconeScenarios />, court: 'Scénarios' }]
+            : []),
         ]}
         nomVues="Représentation"
         vue={mode}
@@ -277,8 +287,10 @@ export function RiskMap({ smsi, onOpen }: { smsi: string; onOpen: (o: GrcObject)
           onReinitialiser: reinitialiser,
           contenu: (
             <>
+              {/* Champs vides de « Plus de filtres » : texte d'invite « Tous… » (critique Verre, constat F63, 11/12/2026). */}
               <Select
                 label="Méthode"
+                placeholder="Toutes les méthodes"
                 clearable
                 value={methodId}
                 onChange={(id) => {
@@ -289,10 +301,21 @@ export function RiskMap({ smsi, onOpen }: { smsi: string; onOpen: (o: GrcObject)
                 data={optionsMethode}
                 comboboxProps={{ withinPortal: false }}
               />
-              <TextInput label="Domaine" value={domain} onChange={(e) => setDomain(e.currentTarget.value)} />
-              <TextInput label="Périmètre" value={scope} onChange={(e) => setScope(e.currentTarget.value)} />
+              <TextInput
+                label="Domaine"
+                placeholder="Tous les domaines"
+                value={domain}
+                onChange={(e) => setDomain(e.currentTarget.value)}
+              />
+              <TextInput
+                label="Périmètre"
+                placeholder="Tous les périmètres"
+                value={scope}
+                onChange={(e) => setScope(e.currentTarget.value)}
+              />
               <Select
                 label="Objet lié"
+                placeholder="Tous les objets"
                 searchable
                 clearable
                 value={relatedRef}
@@ -300,9 +323,15 @@ export function RiskMap({ smsi, onOpen }: { smsi: string; onOpen: (o: GrcObject)
                 data={optionsObjetLie}
                 comboboxProps={{ withinPortal: false }}
               />
-              <TextInput label="Entité" value={entity} onChange={(e) => setEntity(e.currentTarget.value)} />
+              <TextInput
+                label="Entité"
+                placeholder="Toutes les entités"
+                value={entity}
+                onChange={(e) => setEntity(e.currentTarget.value)}
+              />
               <Select
                 label="Stratégie de traitement"
+                placeholder="Toutes les stratégies"
                 clearable
                 value={strategy}
                 onChange={setStrategy}
@@ -406,8 +435,10 @@ export function RiskMap({ smsi, onOpen }: { smsi: string; onOpen: (o: GrcObject)
             ).values(),
           ].map((m) => (
             <Card key={m.publicationId} withBorder>
-              <Text className="texte-titre">
-                {m.name} · publication {m.publicationId.slice(0, 8)}
+              {/* Critique Verre, constat F35 (11/12/2026) : nom de la méthode ; l'identifiant de la publication en
+                  info-bulle. */}
+              <Text className="texte-titre" title={`Publication ${m.publicationId}`}>
+                {m.name}
               </Text>
               {m.levels.map((l) => (
                 <Group key={l.id}>
@@ -536,8 +567,8 @@ export function RiskMap({ smsi, onOpen }: { smsi: string; onOpen: (o: GrcObject)
                   <h2 className="ris-carte__titre" id={`ris-carte-${m.publicationId}`}>
                     {basis === 'gross' ? 'Risques bruts placés' : 'Risques résiduels placés'}
                   </h2>
-                  <Text className="ris-carte__methode">
-                    {m.name} · publication {m.publicationId.slice(0, 8)}
+                  <Text className="ris-carte__methode" title={`Publication ${m.publicationId}`}>
+                    {m.name}
                   </Text>
                 </div>
                 {m.calculation.kind === 'matrix' ? (
@@ -583,15 +614,17 @@ export function RiskMap({ smsi, onOpen }: { smsi: string; onOpen: (o: GrcObject)
                           <BarreRepartition
                             className="ris-barre ris-barre--brut"
                             parts={[
-                              { id: 'n', color: n.color, nombre: n.brut },
+                              { id: 'n', color: n.color, nombre: n.brut, rang: k },
                               { id: 'reste', color: 'transparent', nombre: max - n.brut },
                             ]}
+                            niveaux={placement.niveaux.length}
                           />
                           <BarreRepartition
                             parts={[
-                              { id: 'n', color: n.color, nombre: n.residuel },
+                              { id: 'n', color: n.color, nombre: n.residuel, rang: k },
                               { id: 'reste', color: 'transparent', nombre: max - n.residuel },
                             ]}
+                            niveaux={placement.niveaux.length}
                           />
                         </span>
                         <span className="ris-repartition__nombres chiffres" aria-hidden="true">

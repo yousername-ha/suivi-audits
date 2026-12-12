@@ -1,3 +1,4 @@
+import { pluriel } from '@suivi/shared';
 import { Alert, Anchor, Button, Card, Stack, Text } from '@mantine/core';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -44,7 +45,7 @@ export function LegacyFrameworks({ smsi }: { smsi: string }) {
           </Text>
           <Text>
             {f.id === state.data?.activeFw ? 'Actif dans le socle historique' : 'Conservé dans le socle historique'} ·{' '}
-            {f.requirements?.length ?? 0} exigences
+            {pluriel(f.requirements?.length ?? 0, 'exigence')}
           </Text>
           <Text size="sm">{f.source}</Text>
           <Anchor href="/legacy/">Consulter le référentiel historique</Anchor>

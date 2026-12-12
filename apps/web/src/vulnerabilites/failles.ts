@@ -49,6 +49,7 @@ import {
   ROLE_MACHINE_LIBELLES,
   type RoleMachine,
   VOIR_AUSSI,
+  pourcentage,
 } from '@suivi/shared';
 import type { Etat } from '@suivi/ui';
 
@@ -93,9 +94,27 @@ export function filtresDepuisAdresse(p: URLSearchParams): FiltresConstats {
     gravite: dans(GRAVITES_TENABLE, p.get('gravite')),
     exploite: p.get('exploite') === 'oui',
     exploitable: p.get('exploitable') === 'oui',
+    nonMaintenu: p.get('nonMaintenu') === 'oui',
     finSupport: p.get('finSupport') === 'oui',
     delai: dans(ETATS_DELAI, p.get('delai')),
     tri: dans(TRIS_FAILLES, p.get('tri')),
+  };
+}
+
+/** Critique Verre, constat F27 (11/12/2026) : filtres écrits dans l'adresse de l'écran, relus par filtresDepuisAdresse ;
+    un filtre vide retire son paramètre. */
+export function modifsFiltresConstats(f: FiltresConstats): Record<string, string | null> {
+  return {
+    q: f.q.trim() || null,
+    priorite: f.priorite || null,
+    etat: f.etat || null,
+    gravite: f.gravite || null,
+    exploite: f.exploite ? 'oui' : null,
+    exploitable: f.exploitable ? 'oui' : null,
+    nonMaintenu: f.nonMaintenu ? 'oui' : null,
+    finSupport: f.finSupport ? 'oui' : null,
+    delai: f.delai || null,
+    tri: f.tri || null,
   };
 }
 
@@ -176,6 +195,32 @@ export function parametresMachines(f: FiltresMachines): URLSearchParams {
   if (f.aes) p.set('aes', f.aes);
   if (f.groupe) p.set('groupe', f.groupe);
   return p;
+}
+
+/** Critique Verre, constat F27 (11/12/2026) : filtres de « Machines » écrits dans l'adresse de l'écran (mêmes noms que
+    ceux de l'API) ; un filtre vide retire son paramètre. */
+export function modifsFiltresMachines(f: FiltresMachines): Record<string, string | null> {
+  const p = parametresMachines(f);
+  return Object.fromEntries(
+    (['q', 'role', 'perimetre', 'finSupport', 'acr', 'aes', 'groupe'] as const).map((k) => [k, p.get(k)]),
+  );
+}
+/** Filtres de « Machines » relus dans l'adresse : `q`, `role`, `perimetre`, `groupe` (lus par `rolePerimetreGroupe`, qui
+    écarte les valeurs mal formées), `finSupport=oui`, `acr`, `aes` ; une valeur inconnue est ignorée. */
+export function filtresMachinesDepuisAdresse(
+  p: URLSearchParams,
+  rolePerimetreGroupe: (p: URLSearchParams) => Pick<FiltresMachines, 'role' | 'perimetre' | 'groupe'>,
+): FiltresMachines {
+  const acr = p.get('acr') ?? '';
+  const aes = p.get('aes') ?? '';
+  return {
+    ...FILTRES_MACHINES_VIDES,
+    ...rolePerimetreGroupe(p),
+    q: (p.get('q') ?? '').trim().slice(0, 100),
+    finSupport: p.get('finSupport') === 'oui',
+    acr: (FILTRES_ACR as readonly string[]).includes(acr) ? (acr as FiltreAcr) : '',
+    aes: (FILTRES_AES as readonly string[]).includes(aes) ? (aes as FiltreAes) : '',
+  };
 }
 
 /** Adresse de la liste des machines (recherche par nom, rôle, périmètre, fin de support, ACR, AES, groupe, page). */
@@ -294,8 +339,14 @@ export function faitsListe(
   return out;
 }
 
-/** Raison courte d'une priorité dans la liste : premier fait, sans sa précision entre parenthèses (la fiche la donne). */
-export const raisonPriorite = (p: Priorite) => (faitsPriorite(p)[0] ?? '').replace(/\s*\(.*$/, '');
+/** Raison courte d'une priorité dans la liste : premier fait, sans sa précision entre parenthèses (la fiche la donne).
+    Critique Verre, constat F29 (11/12/2026) : « Détectée par Tenable » n'est pas une raison dans la liste des failles
+    détectées (la pastille de la source le dit déjà) ; le fait suivant est retenu. */
+export const raisonPriorite = (p: Priorite) =>
+  (
+    faitsPriorite({ ...p, faits: p.faits.filter((f) => !(f.fait === 'presence' && f.presence === 'detectee')) })[0] ??
+    ''
+  ).replace(/\s*\(.*$/, '');
 
 /** Lot PRIO-1 : marques courtes des listes. */
 export const MARQUE_RANCONGICIEL = 'Rançongiciels (KEV)';
@@ -312,8 +363,7 @@ export function resumeCves(c: Pick<ConstatResumeDto, 'cves' | 'nombreCves'>): st
 }
 
 /** Score EPSS (probabilité entre 0 et 1) en pourcentage. */
-export const libelleEpssTenable = (e: number | null) =>
-  e === null ? '—' : `${(e * 100).toLocaleString('fr-FR', { maximumFractionDigits: 2 })} %`;
+export const libelleEpssTenable = (e: number | null) => (e === null ? '—' : pourcentage(e * 100, 2));
 
 /** Lien « voir aussi » seulement s'il a la forme contrôlée (https). */
 export const lienVoirAussi = (c: Pick<ConstatDto, 'voirAussi'>) =>

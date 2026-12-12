@@ -505,7 +505,8 @@
 }
 .frise-cols-series {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 5.2rem 2rem 4.6rem 3.8rem;
+  /* Colonne « Responsable » assez large pour son libellé écrit en entier (critique Verre, constat F65, 11/12/2026). */
+  grid-template-columns: minmax(0, 1fr) 5.2rem 6.25rem 4.6rem 3.8rem;
   align-items: center;
   gap: 0.6rem;
   padding: 0 0.8rem 0 1rem;
@@ -1287,7 +1288,7 @@ div.frise-infobulle {
 /* ---------- Petites largeurs : colonnes de gauche réduites, la frise défile dans sa région ---------- */
 @media (max-width: 75em) {
   .frise-cols-series {
-    grid-template-columns: minmax(0, 1fr) 2rem 4.6rem 3.8rem;
+    grid-template-columns: minmax(0, 1fr) 6.25rem 4.6rem 3.8rem;
   }
   .frise-cols-series .frise-col-rythme {
     display: none;

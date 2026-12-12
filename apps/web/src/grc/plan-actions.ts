@@ -2,13 +2,12 @@
    logique, épuré, propre ») : calculs purs de la fenêtre de temps, des lignes (une par action, triées par échéance), du
    retard, des tuiles et du total. Tout vient des fiches chargées : aucune date n'est écrite ni corrigée. Le début d'une
    action est sa date de début ; à défaut, la création de sa fiche (choix par défaut accepté par le RSSI). */
-import type { BusinessPolicy, GrcObject } from '@suivi/shared';
+import { type BusinessPolicy, type GrcObject, pluriel } from '@suivi/shared';
 import { enRetard } from './etat-action';
 import { dateCourte, debutUnite, type ColonneFrise, type UniteFrise, uniteSuivante } from './Timeline';
 import { numeroSemaine } from './timeline-calendrier';
 
 const JOUR = 86_400_000;
-const pluriel = (n: number, un: string, plusieurs: string) => `${n} ${n > 1 ? plusieurs : un}`;
 const jourIso = (s: unknown) => {
   if (typeof s !== 'string' || !s) return Number.NaN;
   const t = Date.parse(s);

@@ -79,6 +79,23 @@
 .vt-graphique .neon-axe {
   fill: var(--mantine-color-dimmed);
 }
+/* Critique Verre, constat F84 (11/12/2026) : graphique et tableau d'une courbe à la même largeur. */
+.vt-bloc {
+  max-inline-size: 60em;
+}
+.vt-bloc > .vt-graphique {
+  max-inline-size: none;
+}
+/* Critique Verre, constat F32 (11/12/2026) : état vide unique, sans deux instantanés sur la période. */
+.vt-vide {
+  display: grid;
+  gap: var(--mantine-spacing-xs);
+  max-inline-size: 60em;
+  padding: var(--mantine-spacing-md);
+  border: var(--suivi-trait-l) dashed var(--suivi-trait);
+  border-radius: var(--mantine-radius-md);
+  background: var(--suivi-surface);
+}
 
 /* ------------------------------------------------------------------ Vue d'ensemble : variation sur sept jours */
 .pc-variation {

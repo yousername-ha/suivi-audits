@@ -1,7 +1,7 @@
 /* État d'une action tel que l'écran le dit en toutes lettres : jamais par la couleur seule. Le retard est dérivé de
    l'échéance, du statut terminal de la politique publiée et de la validation d'une occurrence récurrente (une occurrence
    validée n'est pas en retard) ; il ne change jamais le statut. Même règle que les compteurs du serveur. */
-import { avancementTaches, type BusinessPolicy, type GrcObject, type TacheAction } from '@suivi/shared';
+import { avancementTaches, type BusinessPolicy, type GrcObject, type TacheAction, pourcentage } from '@suivi/shared';
 
 const SYMBOLES: Record<string, string> = { todo: '○', progress: '▶', blocked: '⏸', done: '✓', cancelled: '✕' };
 
@@ -29,13 +29,25 @@ export function enRetard(o: GrcObject, policy: BusinessPolicy, maintenant = Date
   return !validation;
 }
 
-const RESULTATS: Record<string, string> = { ok: 'OK', ko: 'KO', na: 'NA' };
-/** Résultat de la dernière validation d'une occurrence récurrente (OK, KO ou NA), ou null : la carte dit ce que le
-    statut d'action ne dit pas. */
+/** Libellés des résultats (valeurs enregistrées « ok », « ko », « na »), en français (critique Verre, constat F34). */
+const RESULTATS: Record<string, string> = { ok: 'Réalisée', ko: 'Non réalisée', na: 'Non applicable' };
+/** Valeur enregistrée du résultat de la dernière validation (« ok », « ko », « na » ou autre), en minuscules. */
+const cleValidation = (o: GrcObject): string | null => {
+  const r = (o as GrcObject & { validation?: { result?: string } | null }).validation?.result;
+  return r ? r.toLowerCase() : null;
+};
+/** Résultat de la dernière validation d'une occurrence récurrente (Réalisée, Non réalisée ou Non applicable), ou null :
+    la carte dit ce que le statut d'action ne dit pas. */
 export function validationDe(o: GrcObject): string | null {
-  const validation = (o as GrcObject & { validation?: { result?: string } | null }).validation;
-  const r = validation?.result;
-  return r ? (RESULTATS[r.toLowerCase()] ?? r.toUpperCase()) : null;
+  const r = cleValidation(o);
+  return r ? (RESULTATS[r] ?? r.toUpperCase()) : null;
+}
+
+/** Ton de la puce d'une validation : réalisée en succès, non réalisée en erreur, non applicable neutre (revue de code
+    du 11/12/2026 : une occurrence non réalisée ne s'affiche plus en vert). */
+export function tonValidation(o: GrcObject): 'succes' | 'erreur' | 'neutre' {
+  const r = cleValidation(o);
+  return r === 'ok' ? 'succes' : r === 'ko' ? 'erreur' : 'neutre';
 }
 
 /** Occurrence d'une série (seule à porter un résultat OK, KO ou NA dans la version actuelle de l'API). */
@@ -69,15 +81,15 @@ export function tonStatut(policy: BusinessPolicy, statusId: unknown): TonTache {
 
 /** Teinte d'une fiche : le résultat d'une occurrence validée prime (OK vert, KO rouge, NA gris), sinon son statut. */
 export function tonTache(o: GrcObject, policy: BusinessPolicy): TonTache {
-  const v = validationDe(o);
-  if (v) return v === 'OK' ? 'teal' : v === 'KO' ? 'red' : 'muted';
+  const v = cleValidation(o);
+  if (v) return v === 'ok' ? 'teal' : v === 'ko' ? 'red' : 'muted';
   return tonStatut(policy, o.data.status);
 }
 
 /** Classe du repère d'une occurrence : en attente tant qu'aucun résultat n'est enregistré. */
 export function classeResultat(o: GrcObject): 'attente' | 'ok' | 'ko' | 'na' {
-  const v = validationDe(o);
-  return v === 'OK' ? 'ok' : v === 'KO' ? 'ko' : v === 'NA' ? 'na' : 'attente';
+  const v = cleValidation(o);
+  return v === 'ok' ? 'ok' : v === 'ko' ? 'ko' : v === 'na' ? 'na' : 'attente';
 }
 
 /** Commande d'un repère : résultat d'une occurrence, réalisation d'une tâche historique (dans sa source, par sa fiche)
@@ -120,7 +132,7 @@ export function infobulleRepere(
   lignes.push(enRetard(o, policy, maintenant) ? `${derniere} · En retard` : derniere);
   // Avancement des tâches de l'action (ADR 0111), pour un tube ou un losange.
   const av = carre ? null : avancementTaches(Array.isArray(o.data.taches) ? (o.data.taches as TacheAction[]) : null);
-  if (av) lignes.push(`Tâches : ${av.faites}/${av.total} (${av.pourcentage} %)`);
+  if (av) lignes.push(`Tâches : ${av.faites}/${av.total} (${pourcentage(av.pourcentage)})`);
   return lignes;
 }
 
@@ -148,7 +160,7 @@ export function descriptionRepere(
   const echeance = typeof o.data.dueAt === 'string' && o.data.dueAt ? `échéance le ${date(o.data.dueAt)}` : '';
   return [
     libelleStatut(policy, o).toLowerCase(),
-    estOccurrence(o) ? (v ? `validée (${v})` : 'résultat en attente') : '',
+    estOccurrence(o) ? (v ? `validée (${v.toLowerCase()})` : 'résultat en attente') : '',
     enRetard(o, policy, maintenant) ? 'en retard' : '',
     debut,
     echeance,

@@ -12,6 +12,7 @@ import {
   Button,
   Drawer,
   Group,
+  Menu,
   NavLink,
   Stack,
   Text,
@@ -23,7 +24,7 @@ import {
 import { useDisclosure, useMediaQuery } from '@mantine/hooks';
 import { IconeAdministration, IconeMenu, IconeTheme, type IdentiteMenu } from '@suivi/ui';
 import { useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { errorMessage } from '../api';
 import { AssistantGlobal } from '../assistant/AssistantGlobal';
@@ -51,7 +52,9 @@ import { canReadBusiness, useCan, useMe, usePreferences } from '../session';
 import { ClocheRappels } from './ClocheRappels';
 import { MarqueOrganisation } from './MarqueOrganisation';
 import { RechercheMenu } from './RechercheMenu';
-import type { PageMenu } from './recherche-menu';
+import { pagesDuMenu } from './recherche-menu';
+import { focaliserTitre } from './focus-titre';
+import { COTES, cartesDuCote } from '../pages/Administration';
 import { useOngletVisible } from '../parcours-iso/mouvement';
 import { FenetreAlerteCritique } from '../vulnerabilites/FenetreAlerteCritique';
 import { RappelAlertesCritiques } from '../vulnerabilites/Alertes';
@@ -73,8 +76,16 @@ const IDENTITE_FAMILLE: Record<FamilleId, IdentiteMenu> = {
   documents: 'documents',
 };
 const SCHEME = { auto: 'auto', clair: 'light', sombre: 'dark' } as const;
-const THEME_SUIVANT = { clair: 'sombre', sombre: 'auto', auto: 'clair' } as const;
-const THEME_LIBELLE = { clair: 'clair', sombre: 'sombre', auto: 'automatique' } as const;
+/* Critique Verre, constat F22 (11/12/2026) : un seul contrôle du thème, dans l'en-tête, avec les trois choix de Mon compte
+   (Clair, Sombre, Système) ; la bascule du pied du menu, qui suivait un autre cycle, est retirée. */
+const THEMES = [
+  ['clair', 'Clair'],
+  ['sombre', 'Sombre'],
+  ['auto', 'Système'],
+] as const;
+/** Pages hors menu rattachées à une entrée du menu pour sa surbrillance (critique Verre, constat F95, 11/12/2026) : le
+    suivi de l'assistant RSSI, rangé dans « Espace de travail » (surtitre), allume le tableau de bord. */
+const RATTACHEMENT_MENU: Record<string, RegExp> = { '/': /^\/assistant(?:\/|$)/ };
 /* Écart (en pixels, mesuré depuis l'entrée) entre une entrée du rail du menu épuré et son info-bulle : la bulle se pose
    au-delà du bord du rail au lieu de le chevaucher (lot typographie et menus du style « Verre », 06/12/2026). */
 const BULLE_RAIL_ECART = 26;
@@ -96,8 +107,9 @@ function useAffichage() {
     appliquerStyleFenetres(html, me.appearance.fenetres);
     // Police : à l'essai pour toute l'instance (Plateforme > Apparence, Lexend par défaut).
     appliquerPolice(html, me.appearance.police);
-    // Onglets de page : forme à l'essai (préférence « onglets », barre bleu nuit par défaut).
-    html.dataset.onglets = prefs.onglets ?? 'barre';
+    // Onglets de page : une seule forme, la barre. Le réglage est retiré de Mon compte (critique Verre, constat F89,
+    // 11/12/2026) ; une préférence « pastilles » déjà enregistrée n'est plus appliquée, faute de moyen d'en revenir.
+    html.dataset.onglets = 'barre';
     if (colorScheme !== SCHEME[theme]) setColorScheme(SCHEME[theme]);
   }, [
     prefs.taille,
@@ -105,7 +117,6 @@ function useAffichage() {
     me.appearance.style,
     me.appearance.fenetres,
     me.appearance.police,
-    prefs.onglets,
     theme,
     colorScheme,
     setColorScheme,
@@ -161,37 +172,81 @@ export function Layout({ children }: { children: ReactNode }) {
   // réduit du système et l'impression les arrêtent par neon-menu.css.
   const ongletVisible = useOngletVisible();
 
-  type Item = [string, string, IdentiteMenu | 'retex'];
-  const accueil: Item[] = [['/', 'Tableau de bord', 'dashboard']];
+  /** Adresse, libellé, pictogramme, libellé court (rangée « Compte et administration » du style « Verre », sous le
+      bouton rond : critique Verre, constat F23, 11/12/2026) et mots trouvés aussi par la recherche du menu (F24). */
+  type Item = [string, string, IdentiteMenu | 'retex', string, string?];
+  const accueil: Item[] = [['/', 'Tableau de bord', 'dashboard', 'Accueil']];
   const administration: Item[] = [];
-  if (cartesVisibles(can, 'plateforme').length > 0) administration.push(['/plateforme', 'Plateforme', 'plateforme']);
+  // « Paramètres » et « Administration » : anciens noms des deux pages de cartes, trouvés par la recherche du menu.
+  if (cartesVisibles(can, 'plateforme').length > 0)
+    administration.push(['/plateforme', 'Plateforme', 'plateforme', 'Plateforme', 'Paramètres Administration']);
   if (cartesVisibles(can, 'systeme').length > 0)
-    administration.push(['/systeme', 'Configuration système', 'parametres']);
+    administration.push(['/systeme', 'Configuration système', 'parametres', 'Système', 'Administration Paramètres']);
   const invitationsRetex = useInvitationsRetex();
-  const outils: Item[] = [['/account', 'Mon compte', 'compte']];
-  outils.push(['/aide', 'Guide d’utilisation', 'aide']);
-  if (canReadBusiness(can)) outils.push(['/mur', 'Écran mural', 'mur']);
+  const outils: Item[] = [['/account', 'Mon compte', 'compte', 'Compte', 'Préférences Thème Mot de passe']];
+  outils.push(['/aide', 'Guide d’utilisation', 'aide', 'Aide']);
+  if (canReadBusiness(can)) outils.push(['/mur', 'Écran mural', 'mur', 'Mural']);
   // Demandes de contribution à un RETEX : visibles pour toute personne invitée, même sans droit sur les incidents.
-  if (invitationsRetex.data?.length) outils.push(['/retex', 'Mes contributions RETEX', 'retex']);
+  if (invitationsRetex.data?.length) outils.push(['/retex', 'Mes contributions RETEX', 'retex', 'RETEX']);
   // Assistant RSSI (ADR 0086) : présence flottante (AssistantGlobal), pas une entrée du menu.
   const active = (to: string) =>
-    to === '/'
+    (to === '/'
       ? loc.pathname === '/'
       : ALIAS_ADMINISTRATION[to]
         ? ALIAS_ADMINISTRATION[to].test(loc.pathname)
-        : loc.pathname.startsWith(to);
+        : loc.pathname.startsWith(to)) || !!RATTACHEMENT_MENU[to]?.test(loc.pathname);
+  // La page affichée elle-même (aria-current) : pas une page rattachée à l'entrée pour sa seule surbrillance.
+  const courante = (to: string) => active(to) && !RATTACHEMENT_MENU[to]?.test(loc.pathname);
   const alertes = useAlertesMenu();
   const tri = useTriMenu();
   const familles = famillesVisibles(can, tri.ordre);
   const idsFamilles = familles.map((f) => f.famille.id);
-  // Pages proposées par la recherche du menu : les mêmes destinations que le menu, avec les droits de la personne.
-  const pagesMenu: PageMenu[] = [
-    ...accueil.map(([to, label]) => ({ to, label, groupe: ESPACE_DE_TRAVAIL.label })),
-    ...familles.flatMap(({ famille, destinations }) =>
-      destinations.map((d) => ({ to: d.to, label: d.label, groupe: famille.label })),
+  // Pages proposées par la recherche du menu : les mêmes destinations que le menu, leurs rubriques (onglets) et les
+  // cartes de Plateforme et de Configuration système, avec les droits de la personne (critique Verre, constat F24).
+  const pagesMenu = pagesDuMenu({
+    accueil: accueil.map(([to, label]) => ({ to, label, groupe: ESPACE_DE_TRAVAIL.label })),
+    familles,
+    compte: [...administration, ...outils].map(([to, label, , , motsCles]) => ({
+      to,
+      label,
+      groupe: COMPTE_ET_ADMINISTRATION.label,
+      motsCles,
+    })),
+    cartes: (['plateforme', 'systeme'] as const).flatMap((cote) =>
+      cartesDuCote(can, cote).map((c) => ({
+        to: c.lien ?? `${COTES[cote].route}/${c.id}`,
+        label: c.titre,
+        groupe: COTES[cote].titre,
+      })),
     ),
-    ...[...administration, ...outils].map(([to, label]) => ({ to, label, groupe: COMPTE_ET_ADMINISTRATION.label })),
-  ];
+  });
+  // Après une page ouverte par la recherche du menu (Entrée ou clic), le focus va sur le titre de la nouvelle page ; la
+  // recherche fermée, il ne reste pas sur un champ vidé (critique Verre, constat F24).
+  const titreApresNavigation = useRef<string | null>(null);
+  const annulerFocusTitre = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    if (titreApresNavigation.current === null || titreApresNavigation.current === loc.pathname) return;
+    titreApresNavigation.current = null;
+    annulerFocusTitre.current?.();
+    annulerFocusTitre.current = focaliserTitre(document.getElementById('contenu'));
+  }, [loc.pathname]);
+  useEffect(() => () => annulerFocusTitre.current?.(), []);
+  const allerDepuisRecherche = (to: string) => {
+    close();
+    annulerFocusTitre.current?.();
+    if (to === loc.pathname) {
+      annulerFocusTitre.current = focaliserTitre(document.getElementById('contenu'));
+      return;
+    }
+    const depuis = loc.pathname;
+    titreApresNavigation.current = depuis;
+    // Une navigation bloquée (modifications non enregistrées) ne change pas d'adresse : la demande expire, pour ne pas
+    // déplacer le focus lors d'une navigation ordinaire plus tard (revue de code du 11/12/2026).
+    setTimeout(() => {
+      if (titreApresNavigation.current === depuis) titreApresNavigation.current = null;
+    }, 2000);
+    void nav(to);
+  };
   // Une seule famille dépliée à la fois : ouvrir une famille referme la précédente. La page affichée déplie la sienne.
   const familleDeLaPage = localiser(loc.pathname)?.famille.id;
   const [ouvert, setOuvert] = useState<string | null>(familleDeLaPage ?? null);
@@ -228,25 +283,35 @@ export function Layout({ children }: { children: ReactNode }) {
       disabled={!tablette && !rangee && !rail}
       events={rangee || rail ? { hover: true, focus: true, touch: false } : undefined}
     >
-      <div>{node}</div>
+      <div className={rangee && !rail ? 'nav-rangee__entree' : undefined}>{node}</div>
     </Tooltip>
   );
 
   const navigationItems = (entries: Item[], rangee = false) =>
-    entries.map(([to, label, identite]) =>
+    entries.map(([to, label, identite, court]) =>
       withTip(
         label,
-        <NavLink
-          component={Link}
-          to={to}
-          label={<span className="nav-libelle">{label}</span>}
-          leftSection={<IconeMenu identite={identite} />}
-          active={active(to)}
-          // Entrée de la page affichée : annoncée aux lecteurs d'écran (sans effet visuel, data-active garde le rendu).
-          aria-current={active(to) ? 'page' : undefined}
-          onClick={close}
-          data-identite={identite}
-        />,
+        <>
+          <NavLink
+            component={Link}
+            to={to}
+            label={<span className="nav-libelle">{label}</span>}
+            leftSection={<IconeMenu identite={identite} />}
+            active={active(to)}
+            // Entrée de la page affichée : annoncée aux lecteurs d'écran (sans effet visuel, data-active garde le rendu).
+            aria-current={courante(to) ? 'page' : undefined}
+            onClick={close}
+            data-identite={identite}
+          />
+          {/* Rangée du style « Verre » (hors rail) : libellé court visible sous le bouton rond (critique Verre, constat
+              F23). Le nom complet reste celui du lien ; ce double du lien est masqué aux lecteurs d'écran et hors de
+              l'ordre du clavier. */}
+          {rangee && !rail && (
+            <Link to={to} className="nav-rangee__libelle" aria-hidden="true" tabIndex={-1} onClick={close}>
+              {court}
+            </Link>
+          )}
+        </>,
         rangee,
       ),
     );
@@ -270,17 +335,11 @@ export function Layout({ children }: { children: ReactNode }) {
           <small>Qualité, sécurité et référentiels</small>
         </span>
       </Link>
-      {!tablette && (
-        <RechercheMenu
-          pages={pagesMenu}
-          onAller={(to) => {
-            void nav(to);
-            close();
-          }}
-        />
-      )}
+      {!tablette && <RechercheMenu pages={pagesMenu} onAller={allerDepuisRecherche} />}
       <Text className="nav-caption nav-annexe">Espace de travail</Text>
-      <Stack gap="2xs">
+      {/* Zone des familles : sur ordinateur, elle défile seule quand une famille dépliée ne tient pas ; « Compte et
+          administration » et le pied restent visibles (critique Verre, constat F76, styles.css). */}
+      <Stack gap="2xs" className="nav-familles">
         {navigationItems(accueil)}
         {familles.map(({ famille, destinations }) => {
           const identite = IDENTITE_FAMILLE[famille.id];
@@ -288,51 +347,63 @@ export function Layout({ children }: { children: ReactNode }) {
           // Menu épuré : un lien simple vers la dernière destination visitée (ou la première), sans destinations
           // dépliables ; ses destinations sont les onglets de la barre de sous-pages.
           const depliable = !tablette && !rail;
-          const lien = (
+          const commun = {
+            className: 'nav-famille',
+            'data-famille': famille.id,
+            'data-identite': identite,
+            label: (
+              <span className="nav-famille__libelle">
+                <LibelleAlerte libelle={famille.label} alerte={alerteDeFamille(alertes, destinations)} />
+                {/* Nombre de destinations lisibles avec les droits de la personne (même source que le menu). */}
+                <small className="nav-compte nav-annexe" aria-hidden="true">
+                  {destinations.length}
+                </small>
+              </span>
+            ),
+            leftSection: <IconeMenu identite={identite} />,
+            active: dansLaFamille,
+            ...tri.deplacable({ id: famille.id }, idsFamilles, famille.label),
+          };
+          // Rail et tablette : un lien vers une destination de la famille. Menu complet : la famille ne mène nulle part,
+          // elle déplie ses destinations ; c'est un bouton qui annonce son état (aria-expanded), pas un lien (critique
+          // Verre, constat F81, 11/12/2026).
+          const lien = !depliable ? (
             <NavLink
               key={famille.id}
               component={Link}
               to={rail ? adresseDeFamille(destinations, dernieres[famille.id])! : destinations[0]!.to}
-              className="nav-famille"
-              data-famille={famille.id}
-              data-identite={identite}
-              label={
-                <span className="nav-famille__libelle">
-                  <LibelleAlerte libelle={famille.label} alerte={alerteDeFamille(alertes, destinations)} />
-                  {/* Nombre de destinations lisibles avec les droits de la personne (même source que le menu). */}
-                  <small className="nav-compte nav-annexe" aria-hidden="true">
-                    {destinations.length}
-                  </small>
-                </span>
-              }
-              leftSection={<IconeMenu identite={identite} />}
-              active={dansLaFamille}
-              aria-expanded={rail ? undefined : !tablette && ouvert === famille.id}
-              opened={depliable && ouvert === famille.id}
-              onChange={rail ? undefined : (o) => basculer(famille.id, o)}
+              {...commun}
               // Tablette : le menu est replié en icônes, un clic mène à la première destination de la famille.
               onClick={tablette ? () => close() : undefined}
-              {...tri.deplacable({ id: famille.id }, idsFamilles, famille.label)}
+            />
+          ) : (
+            <NavLink
+              key={famille.id}
+              component="button"
+              type="button"
+              {...commun}
+              aria-expanded={ouvert === famille.id}
+              opened={ouvert === famille.id}
+              onChange={(o) => basculer(famille.id, o)}
             >
-              {depliable &&
-                destinations.map((d) => (
-                  <NavLink
-                    key={d.id}
-                    component={Link}
-                    to={d.to}
-                    className="nav-destination"
-                    data-identite={identite}
-                    label={<LibelleAlerte libelle={d.label} alerte={alertes[d.id]} />}
-                    active={localiser(loc.pathname)?.destination.id === d.id}
-                    aria-current={localiser(loc.pathname)?.destination.id === d.id ? 'page' : undefined}
-                    onClick={close}
-                    {...tri.deplacable(
-                      { famille: famille.id, id: d.id },
-                      destinations.map((x) => x.id),
-                      d.label,
-                    )}
-                  />
-                ))}
+              {destinations.map((d) => (
+                <NavLink
+                  key={d.id}
+                  component={Link}
+                  to={d.to}
+                  className="nav-destination"
+                  data-identite={identite}
+                  label={<LibelleAlerte libelle={d.label} alerte={alertes[d.id]} />}
+                  active={localiser(loc.pathname)?.destination.id === d.id}
+                  aria-current={localiser(loc.pathname)?.destination.id === d.id ? 'page' : undefined}
+                  onClick={close}
+                  {...tri.deplacable(
+                    { famille: famille.id, id: d.id },
+                    destinations.map((x) => x.id),
+                    d.label,
+                  )}
+                />
+              ))}
             </NavLink>
           );
           if (!rail) return lien;
@@ -368,21 +439,6 @@ export function Layout({ children }: { children: ReactNode }) {
             <Text size="xs">Pilotage de l’organisation</Text>
           </div>
         </div>
-        <div className="nav-commandes">
-          <Tooltip
-            label={`Thème ${THEME_LIBELLE[theme]} · passer en mode ${THEME_LIBELLE[THEME_SUIVANT[theme]]}`}
-            events={{ hover: true, focus: true, touch: false }}
-          >
-            <ActionIcon
-              variant="subtle"
-              className="theme-bascule"
-              aria-label={`Activer le mode ${THEME_LIBELLE[THEME_SUIVANT[theme]]}`}
-              onClick={() => void save({ theme: THEME_SUIVANT[theme] })}
-            >
-              <IconeTheme />
-            </ActionIcon>
-          </Tooltip>
-        </div>
         <Text size="xs" c="dimmed" ta="center" className="app-version nav-annexe">
           Version {me.version}
         </Text>
@@ -398,6 +454,18 @@ export function Layout({ children }: { children: ReactNode }) {
     destination === 'vulnerabilites' || destination === 'veille-reglementaire' ? destination : undefined;
   return (
     <div className="shell" data-assistant-pinned={assistantPinned || undefined}>
+      {/* Lien d'évitement (critique Verre, constat F81) : premier arrêt du clavier, visible au focus, il mène à la zone
+          principale sans parcourir l'en-tête ni le menu. */}
+      <a
+        href="#contenu"
+        className="lien-evitement"
+        onClick={(e) => {
+          e.preventDefault();
+          document.getElementById('contenu')?.focus();
+        }}
+      >
+        Aller au contenu
+      </a>
       <div className="shell-top">
         <UpdateNotice />
         <CleSecoursNotice />
@@ -436,19 +504,38 @@ export function Layout({ children }: { children: ReactNode }) {
                   </Badge>
                 </Tooltip>
               )}
-              <Tooltip
-                label={schema === 'dark' ? 'Activer le mode clair' : 'Activer le mode sombre'}
-                events={{ hover: true, focus: true, touch: false }}
-              >
-                <ActionIcon
-                  variant="default"
-                  className="theme-bascule"
-                  aria-label={schema === 'dark' ? 'Activer le mode clair' : 'Activer le mode sombre'}
-                  onClick={() => void save({ theme: schema === 'dark' ? 'clair' : 'sombre' })}
-                >
-                  <IconeTheme />
-                </ActionIcon>
-              </Tooltip>
+              {/* Thème : Clair, Sombre ou Système, la même préférence que Mon compte > Affichage (critique Verre, constat
+                  F22). « Organisation » (valeur par défaut) reste choisie tant que la personne n'a rien coché ici. */}
+              <Menu position="bottom-end" withinPortal>
+                <Menu.Target>
+                  <ActionIcon
+                    variant="default"
+                    className="theme-bascule"
+                    aria-label={`Thème : ${THEMES.find(([v]) => v === theme)?.[1] ?? 'Clair'}`}
+                  >
+                    <IconeTheme />
+                  </ActionIcon>
+                </Menu.Target>
+                <Menu.Dropdown>
+                  <Menu.Label>Thème</Menu.Label>
+                  {THEMES.map(([valeur, libelle]) => (
+                    <Menu.Item
+                      key={valeur}
+                      className="theme-choix"
+                      data-choisi={theme === valeur || undefined}
+                      leftSection={
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                          {theme === valeur && <path d="m5 12 5 5 9-10" />}
+                        </svg>
+                      }
+                      onClick={() => void save({ theme: valeur })}
+                    >
+                      {libelle}
+                      {theme === valeur && <VisuallyHidden> (choix actuel)</VisuallyHidden>}
+                    </Menu.Item>
+                  ))}
+                </Menu.Dropdown>
+              </Menu>
               {essaiFenetres && (
                 <Tooltip
                   label={
@@ -515,6 +602,8 @@ export function Layout({ children }: { children: ReactNode }) {
         {/* Famille de la page (refonte « Verre », lot 2 ; pages hors menu depuis le 08/12/2026) : surtitre de l'en-tête et
             habillage par famille. */}
         <main
+          id="contenu"
+          tabIndex={-1}
           className="shell-main app-main"
           data-module={moduleMaintenance}
           data-famille={surtitre?.id}

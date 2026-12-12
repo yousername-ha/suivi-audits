@@ -14,6 +14,8 @@ import {
   type EvaluationClausier,
   type PointClausier,
   type ScoreEvaluation,
+  pourcentage,
+  pluriel,
 } from '@suivi/shared';
 import { ConfirmButton, DataTable, StatusChip, type Etat } from '@suivi/ui';
 import { get } from '../api';
@@ -131,12 +133,12 @@ export function EvaluationsClausier() {
                       <Table.Td>
                         <Note n={e.score.note} />
                       </Table.Td>
-                      <Table.Td>{e.score.pc == null ? '–' : `${e.score.pc} %`}</Table.Td>
+                      <Table.Td>{e.score.pc == null ? '–' : pourcentage(e.score.pc)}</Table.Td>
                       <Table.Td>
                         {e.score.done}/{e.score.n}
                       </Table.Td>
                       <Table.Td>
-                        {e.score.nc} NC, {e.score.pa} partiel(s)
+                        {e.score.nc} NC, {pluriel(e.score.pa, 'partiel')}
                       </Table.Td>
                     </Table.Tr>
                   ))}
@@ -207,11 +209,11 @@ function DetailEvaluation({
       <Chiffres
         items={[
           { valeur: e.score.note, libelle: 'Note indicative de l’outil' },
-          { valeur: e.score.pc == null ? 'Non évalué' : `${e.score.pc} % conforme`, libelle: 'conformité' },
+          { valeur: e.score.pc == null ? 'Non évalué' : `${pourcentage(e.score.pc)} conforme`, libelle: 'conformité' },
           {
             valeur: `${e.score.done}/${e.score.n}`,
             libelle: 'points évalués',
-            detail: `${e.score.nc} non conforme(s) · ${e.score.pa} partiel(s)`,
+            detail: `${pluriel(e.score.nc, 'non conforme', 'non conformes')} · ${pluriel(e.score.pa, 'partiel')}`,
           },
         ]}
       />
@@ -289,7 +291,7 @@ function DetailEvaluation({
             ]}
           />
           <Text size="sm" c="dimmed">
-            {points.length} points
+            {pluriel(points.length, 'point')}
           </Text>
         </BarreFiltres>
         {modifiable && (
@@ -300,7 +302,7 @@ function DetailEvaluation({
                 onClick={async () => {
                   setMessage('');
                   const r = await agir<{ action: string; taches: number }>('POST', `${base}/action`);
-                  if (r) setMessage(`Action ${r.action} créée avec ${r.taches} point(s) à traiter.`);
+                  if (r) setMessage(`Action ${r.action} créée avec ${pluriel(r.taches, 'point')} à traiter.`);
                 }}
               >
                 Créer les actions pour les écarts

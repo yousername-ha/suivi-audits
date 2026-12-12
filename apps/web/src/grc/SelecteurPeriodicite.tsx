@@ -11,6 +11,7 @@ import {
   periodiciteDe,
   UNITES_LABELS,
   type Recurrence,
+  libelleUnite,
 } from '@suivi/shared';
 
 const jourFr = (iso: string) => iso.split('-').reverse().join('/');
@@ -64,7 +65,7 @@ export function SelecteurPeriodicite({
               allowDeselect={false}
               data={(Object.keys(UNITES_LABELS) as Recurrence['unit'][]).map((u) => ({
                 value: u,
-                label: UNITES_LABELS[u],
+                label: libelleUnite(u, value.interval),
               }))}
               value={value.unit}
               onChange={(v) => v && onChange({ ...value, unit: v as Recurrence['unit'] })}

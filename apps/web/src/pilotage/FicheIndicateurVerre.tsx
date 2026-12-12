@@ -320,7 +320,7 @@ export function FicheIndicateurVerre({
                   />
                   <TextInput
                     label="Valeur"
-                    placeholder={dir === '=' ? 'Oui ou Non' : 'ex. 88 %'}
+                    placeholder={dir === '=' ? 'Oui ou Non' : 'ex. 88\u202f%'}
                     value={saisie.valeur}
                     onChange={(e) => saisie.setValeur(e.currentTarget.value)}
                   />

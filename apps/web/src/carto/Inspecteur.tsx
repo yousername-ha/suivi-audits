@@ -1,6 +1,7 @@
 /* Fiche détaillée (CARTO-10) : objet, cadre, objet indisponible ou non accessible, relation, informations de la carte.
    Les informations proviennent de la plateforme ; les liens ouvrent l'outil de suivi tant que le module n'est pas
    repris dans la nouvelle interface. */
+import { pluriel } from '@suivi/shared';
 import { ActionIcon, Anchor, Badge, Button, Group, Select, Stack, Text, Textarea, Title } from '@mantine/core';
 import {
   GRAPHIC_RELATION_TYPES,
@@ -354,9 +355,11 @@ export function Inspecteur(p: InspecteurProps) {
               )}
             </Ligne>
             {d.hdsCount !== undefined && (
-              <Ligne l="Activités HDS">{d.hdsCount ? `${d.hdsCount} activité(s)` : '—'}</Ligne>
+              <Ligne l="Activités HDS">{d.hdsCount ? pluriel(d.hdsCount, 'activité') : '—'}</Ligne>
             )}
-            {!!d.exclCount && <Ligne l="Exclusions">{d.exclCount} exclusion(s) justifiée(s)</Ligne>}
+            {!!d.exclCount && (
+              <Ligne l="Exclusions">{pluriel(d.exclCount, 'exclusion justifiée', 'exclusions justifiées')}</Ligne>
+            )}
             {d.validatedOn && (
               <Ligne l="Validé le">
                 {dateFr(d.validatedOn)}
@@ -410,7 +413,7 @@ export function Inspecteur(p: InspecteurProps) {
               ))}
               {d.indicators.length > 8 && (
                 <Text size="sm" c="dimmed">
-                  … et {d.indicators.length - 8} autre(s)
+                  … et {pluriel(d.indicators.length - 8, 'autre')}
                 </Text>
               )}
             </Section>
@@ -418,7 +421,7 @@ export function Inspecteur(p: InspecteurProps) {
           <Section titre="SWOT">
             <Text size="sm" c={d.swot ? undefined : 'dimmed'}>
               {d.swot
-                ? `Dernière analyse du ${dateFr(d.swot.date)} : ${d.swot.S} force(s), ${d.swot.W} faiblesse(s), ${d.swot.O} opportunité(s), ${d.swot.T} menace(s).`
+                ? `Dernière analyse du ${dateFr(d.swot.date)} : ${pluriel(Number(d.swot.S), 'force')}, ${pluriel(Number(d.swot.W), 'faiblesse')}, ${pluriel(Number(d.swot.O), 'opportunité')}, ${pluriel(Number(d.swot.T), 'menace')}.`
                 : 'Aucun SWOT pour ce processus.'}
             </Text>
           </Section>
@@ -508,7 +511,7 @@ export function Inspecteur(p: InspecteurProps) {
           })}
           {rel.length > 14 && (
             <Text size="sm" c="dimmed">
-              … et {rel.length - 14} autre(s)
+              … et {pluriel(rel.length - 14, 'autre')}
             </Text>
           )}
         </Section>
@@ -649,7 +652,7 @@ function Infos(p: InspecteurProps & { fermer: ReactNode }) {
       </Ligne>
       <Ligne l="Synchronisation">
         <Etiquette color={a || n ? 'orange' : 'green'}>
-          {a || n ? `${a} indisponible(s), ${n} nouveau(x)` : 'À jour'}
+          {a || n ? `${pluriel(a, 'indisponible')}, ${pluriel(n, 'nouveau', 'nouveaux')}` : 'À jour'}
         </Etiquette>
       </Ligne>
       <Ligne l="Versions">{p.carte?.versions ?? 0}</Ligne>

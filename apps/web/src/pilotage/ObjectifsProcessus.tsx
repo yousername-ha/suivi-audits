@@ -15,6 +15,8 @@ import {
   type EtatIndicateur,
   type IndicateurObjectif,
   type ObjectifPilotage,
+  pluriel,
+  accord,
 } from '@suivi/shared';
 import { DataTable, NeonAnneau } from '@suivi/ui';
 import { get } from '../api';
@@ -29,6 +31,7 @@ import { useSearchParams } from 'react-router';
 import { FicheIndicateur, FicheObjectif, FicheProcessus, texte, useEcriture, type Ligne } from './FichesObjectifs';
 import { etatDePerimetre } from './perimetre-etat';
 import {
+  cibleLisible,
   compterParEtat,
   EXPLICATIONS_ETAT,
   FILTRES_ETAT,
@@ -37,10 +40,10 @@ import {
   LIBELLES_TENDANCE,
   pireEtat,
   sensTendance,
+  valeurLisible,
 } from './objectifs-presentation';
 
 const COULEURS_ETAT: Record<EtatIndicateur, string> = { ok: 'green', ko: 'red', na: 'gray', undef: 'orange' };
-const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
 const rows = (v: unknown): Ligne[] =>
   Array.isArray(v) ? (v.filter((x) => x && typeof x === 'object') as Ligne[]) : [];
 type Vue = 'processus' | 'objectif' | 'compacte' | 'boites';
@@ -165,7 +168,9 @@ function CibleIndicateur({ indicateur: i, compacte = false }: { indicateur: Indi
   return (
     <div className="objectifs-donnee objectifs-donnee--cible" data-compacte={compacte || undefined}>
       <span className="objectifs-donnee-label">Cible à atteindre</span>
-      <strong>{i.cible}</strong>
+      {/* Critique Verre, constat F37 (11/12/2026) : une cible sans opérateur ni valeur se dit « Non renseignée » au lieu
+          de « ? – ». */}
+      <strong>{cibleLisible(i.cible)}</strong>
       {!compacte && <span className="objectifs-source">Valeur attendue</span>}
     </div>
   );
@@ -177,7 +182,7 @@ function MesureIndicateur({ indicateur: i, compacte = false }: { indicateur: Ind
       <span className="objectifs-donnee-label">Valeur mesurée</span>
       <span className="objectifs-mesure-chiffre">
         <strong className="objectifs-valeur" data-etat={i.etat}>
-          {i.valeur}
+          {valeurLisible(i.valeur)}
         </strong>
         <Tendance valeur={i.tendance} />
       </span>
@@ -222,6 +227,10 @@ export function ObjectifsProcessus({ smsi, vue = 'processus' }: { smsi: string; 
     rObjectifs = rows(donnees?.objectives),
     rIndicateurs = rows(donnees?.indicators);
   const ligne = (liste: Ligne[], id: string) => liste.find((x) => texte(x.id) === id);
+  // Critique Verre, constats F35 et F37 (11/12/2026) : processus nommés (code en info-bulle), colonne « Relevé / source »
+  // masquée quand aucun indicateur n'en a.
+  const nomProcessus = (code: string) => texte(ligne(rProcessus, code)?.name) || code;
+  const sourceVide = objectifs.every((o) => o.indicateurs.every((i) => !i.source && !i.historique));
   const garde = (i: IndicateurObjectif) => etat === 'all' || i.etat === etat;
   const comptes = compterParEtat(objectifs.flatMap((o) => o.indicateurs));
   const ajouter = async (cle: 'processes' | 'objectives' | 'indicators', corps: unknown = {}) => {
@@ -413,7 +422,7 @@ export function ObjectifsProcessus({ smsi, vue = 'processus' }: { smsi: string; 
             <div className="objectifs-kpi-pied">
               <Progress
                 value={synthese.total ? (synthese.nonAtteints * 100) / synthese.total : 0}
-                aria-label={`${synthese.nonAtteints} indicateur(s) non atteint(s) sur ${synthese.total}`}
+                aria-label={`${pluriel(synthese.nonAtteints, 'indicateur non atteint', 'indicateurs non atteints')} sur ${synthese.total}`}
               />
             </div>
           </Card>
@@ -423,7 +432,9 @@ export function ObjectifsProcessus({ smsi, vue = 'processus' }: { smsi: string; 
               <h3>À mesurer ou définir</h3>
               <p className="objectifs-kpi-nombre">
                 <strong>{synthese.nonMesures}</strong>
-                <span>non mesurés ou cible à définir</span>
+                <span>
+                  {accord(synthese.nonMesures, 'non mesuré ou cible à définir', 'non mesurés ou cible à définir')}
+                </span>
               </p>
               <small>À compléter pour évaluer le résultat</small>
             </div>
@@ -470,14 +481,10 @@ export function ObjectifsProcessus({ smsi, vue = 'processus' }: { smsi: string; 
                 ))}
               </Group>
               <Group gap="xs" className="objectifs-outils-droite">
-                <Group gap="2xs" role="group" aria-label="Légende des états" className="objectifs-legende-etats">
-                  {(Object.keys(LIBELLES_ETAT) as EtatIndicateur[]).map((k) => (
-                    <EtatObjectifs key={k} etat={k} />
-                  ))}
-                </Group>
                 {/* Boîte d'outils commune (7.3.0) : l'état se choisit aussi dans les filtres avancés ; les vues restent
                     des onglets (panneaux associés) et les filtres rapides restent visibles. Les ajouts sont au bout de
-                    la barre, après la légende (décision du RSSI du 08/12/2026, « Au bout de la barre »). */}
+                    la barre (décision du RSSI du 08/12/2026, « Au bout de la barre ») ; la légende des états est passée
+                    en pied de tableau, où elle ne ressemble plus aux filtres (critique Verre, constat F69, 11/12/2026). */}
                 <BoiteOutils
                   label="Outils des indicateurs"
                   ajout={
@@ -652,7 +659,8 @@ export function ObjectifsProcessus({ smsi, vue = 'processus' }: { smsi: string; 
                           </Group>
                           <Text size="sm" className="objectifs-processus-meta">
                             Pilote : {p.pilote || 'à définir'} · {pluriel(p.objectifs.length, 'objectif')} ·{' '}
-                            {p.atteints} atteint(s), {p.nonAtteints} non atteint(s), {p.aMesurer} à mesurer ou définir
+                            {pluriel(p.atteints, 'atteint')}, {pluriel(p.nonAtteints, 'non atteint', 'non atteints')},{' '}
+                            {p.aMesurer} à mesurer ou définir
                           </Text>
                           {p.objectifs.map(blocObjectif)}
                         </Stack>
@@ -729,9 +737,11 @@ export function ObjectifsProcessus({ smsi, vue = 'processus' }: { smsi: string; 
                         <Table.Th className="objectifs-colonne-donnee objectifs-colonne-etat">
                           <EnteteColonne type="etat" libelle="État" />
                         </Table.Th>
-                        <Table.Th className="objectifs-colonne-source">
-                          <EnteteColonne type="source" libelle="Relevé / source" />
-                        </Table.Th>
+                        {!sourceVide && (
+                          <Table.Th className="objectifs-colonne-source">
+                            <EnteteColonne type="source" libelle="Relevé / source" />
+                          </Table.Th>
+                        )}
                       </Table.Tr>
                     </Table.Thead>
                     {objectifs.map((o) => {
@@ -742,7 +752,7 @@ export function ObjectifsProcessus({ smsi, vue = 'processus' }: { smsi: string; 
                             className="objectifs-compact-groupe"
                             {...ficheCliquable(() => ouvrirObjectif(o.id), `Afficher l’objectif ${o.id}`)}
                           >
-                            <Table.Th colSpan={5} scope="rowgroup">
+                            <Table.Th colSpan={sourceVide ? 4 : 5} scope="rowgroup">
                               <div className="objectifs-compact-entete">
                                 <div>
                                   <Button
@@ -755,8 +765,10 @@ export function ObjectifsProcessus({ smsi, vue = 'processus' }: { smsi: string; 
                                     <span>{o.nom}</span>
                                   </Button>
                                   <div className="objectifs-compact-meta">
-                                    <span>Processus : {o.processus.join(', ') || '–'}</span>
-                                    <span>Responsable : {o.responsable || '–'}</span>
+                                    <span title={o.processus.length ? o.processus.join(', ') : undefined}>
+                                      Processus : {o.processus.map(nomProcessus).join(', ') || 'non renseigné'}
+                                    </span>
+                                    <span>Responsable : {o.responsable || 'non renseigné'}</span>
                                     <span>Échéance : {jour(o.echeance)}</span>
                                     {!visibles.length && (
                                       <span>
@@ -768,7 +780,7 @@ export function ObjectifsProcessus({ smsi, vue = 'processus' }: { smsi: string; 
                                 <div className="objectifs-compact-avancement">
                                   <Progress
                                     value={o.indicateurs.length ? (o.atteints * 100) / o.indicateurs.length : 0}
-                                    aria-label={`${o.atteints} indicateur(s) atteint(s) sur ${o.indicateurs.length}`}
+                                    aria-label={`${pluriel(o.atteints, 'indicateur atteint', 'indicateurs atteints')} sur ${o.indicateurs.length}`}
                                   />
                                   <span>
                                     {o.atteints}/{o.indicateurs.length} atteints
@@ -806,9 +818,11 @@ export function ObjectifsProcessus({ smsi, vue = 'processus' }: { smsi: string; 
                               <Table.Td data-label="État" className="objectifs-cellule-donnee objectifs-cellule-etat">
                                 <EtatIndicateurBloc etat={i.etat} compacte />
                               </Table.Td>
-                              <Table.Td data-label="Relevé / source" className="objectifs-cellule-source">
-                                <SourceIndicateur indicateur={i} />
-                              </Table.Td>
+                              {!sourceVide && (
+                                <Table.Td data-label="Relevé / source" className="objectifs-cellule-source">
+                                  <SourceIndicateur indicateur={i} />
+                                </Table.Td>
+                              )}
                             </Table.Tr>
                           ))}
                         </Table.Tbody>
@@ -819,10 +833,21 @@ export function ObjectifsProcessus({ smsi, vue = 'processus' }: { smsi: string; 
               </div>
             </Tabs.Panel>
           </Tabs>
-          <p className="objectifs-legende">
-            Flèches : évolution de la valeur depuis la mesure précédente · Couleur de la valeur et état : comparaison à
-            la cible selon son opérateur (≥, ≤ ou =).
-          </p>
+          <div className="objectifs-legende">
+            <p className="objectifs-legende-etats">
+              <span>États :</span>
+              {(Object.keys(LIBELLES_ETAT) as EtatIndicateur[]).map((k) => (
+                <span key={k} className="objectifs-legende-etat" data-etat={k}>
+                  <span className="objectifs-point" aria-hidden="true" />
+                  {LIBELLES_ETAT[k]}
+                </span>
+              ))}
+            </p>
+            <p>
+              Flèches : évolution de la valeur depuis la mesure précédente · Couleur de la valeur et état : comparaison
+              à la cible selon son opérateur (≥, ≤ ou =).
+            </p>
+          </div>
         </section>
       )}
       {ouvert?.type === 'processus' && ligne(rProcessus, ouvert.id) && (

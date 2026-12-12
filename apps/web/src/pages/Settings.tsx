@@ -35,6 +35,7 @@ import {
   type TestCourrielDto,
   type SettingsSection,
   type SettingsSectionOut,
+  pluriel,
 } from '@suivi/shared';
 import { ConfirmDialog, FormSection, Page, PageHeader, StatusChip } from '@suivi/ui';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -480,7 +481,7 @@ function CourrielForm({ p }: { p: P }) {
               )}
               {test.steps.map((e, i) => (
                 <Text key={i} size="sm">
-                  {e.ok ? 'OK' : 'Échec'} · {e.step} : {e.detail}
+                  {e.ok ? 'Réussite' : 'Échec'} · {e.step} : {e.detail}
                 </Text>
               ))}
             </Stack>
@@ -575,7 +576,7 @@ function ApercuConservationPanel() {
                     </Text>
                   )}
                 </Table.Td>
-                <Table.Td>{c.days === null ? 'Sans limite' : `${c.days} jours`}</Table.Td>
+                <Table.Td>{c.days === null ? 'Sans limite' : pluriel(c.days, 'jour')}</Table.Td>
                 <Table.Td>{c.candidates === null ? '—' : c.candidates}</Table.Td>
                 <Table.Td>{c.candidates === null ? '—' : c.protectedCount}</Table.Td>
                 <Table.Td>{c.oldest ? new Date(c.oldest).toLocaleDateString('fr-FR') : '—'}</Table.Td>

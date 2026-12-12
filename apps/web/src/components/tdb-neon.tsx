@@ -4,7 +4,7 @@
    serveur ; une carte sans donnée lisible n'est pas proposée, et une donnée en cours de chargement le dit, sans valeur
    inventée. La carte « Sauvegardes & résilience » de la référence, alimentée par le module CRRC retiré (ADR 0084), n'est
    pas reprise. RETEX exclu. */
-import type { IdDalle, Incident, Synthese } from '@suivi/shared';
+import { accord, type IdDalle, type Incident, jourFr, type Synthese, pourcentage } from '@suivi/shared';
 import { Dalle, NeonAnneau, NeonColonnes, NeonCourbes, NeonEcheances, NeonMotif, NeonRadar } from '@suivi/ui';
 import type { ReactNode } from 'react';
 import { ADRESSE_REGISTRE_INCIDENTS } from '../incidents/anciennes-adresses';
@@ -229,12 +229,12 @@ export function dallesNeon(
               valeurs={[
                 ['Applicables', refs.reduce((n, r) => n + r.applicables, 0)],
                 ['Niveau total', total],
-                ['Moyenne des référentiels', global ? `${Math.round(global.pourcent)} %` : '—'],
+                ['Moyenne des référentiels', global ? pourcentage(global.pourcent) : '—'],
               ]}
             />
             <p className="na-note">
               Moyenne simple des référentiels, non certifiante.{' '}
-              {s.prochainAudit?.date && `Prochain audit : ${s.prochainAudit.date}`}
+              {s.prochainAudit?.date && `Prochain audit : ${jourFr(s.prochainAudit.date)}`}
             </p>
           </>,
         ),
@@ -285,7 +285,7 @@ export function dallesNeon(
               <NeonMotif type="risques" />
               <div className="na-compteur">
                 <strong>{risques.total}</strong>
-                <span>risques enregistrés</span>
+                <span>{accord(risques.total, 'risque enregistré', 'risques enregistrés')}</span>
                 <small>Motif décoratif</small>
               </div>
             </div>

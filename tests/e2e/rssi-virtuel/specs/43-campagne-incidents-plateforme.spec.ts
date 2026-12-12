@@ -256,7 +256,8 @@ test('CAMP-C5-03 corrigé : une fiche d’exercice saisie par erreur peut être 
     // La PR #269 place la commande dans la fiche (« Archiver la fiche » de l'éditeur commun, comme pour CAMP-C1-03), pas
     // dans le menu « Autres actions » de la ligne : le test ouvre la fiche, archive et vérifie l'archivage.
     const ligne = page.getByRole('row').filter({ hasText: nom });
-    await ligne.getByRole('button', { name: 'Ouvrir', exact: true }).click();
+    // Critique Verre, constat F58 (11/12/2026) : la ligne du registre ouvre la fiche ; plus de bouton « Ouvrir ».
+    await ligne.getByRole('cell').first().click();
     const dialogue = page.getByRole('dialog', { name: 'Fiche — Exercice et retour d’expérience' });
     await expect(dialogue.getByRole('textbox', { name: 'Intitulé' })).toHaveValue(nom);
     await dialogue.getByRole('button', { name: 'Archiver la fiche' }).click();

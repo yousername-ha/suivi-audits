@@ -28,7 +28,7 @@ import {
   initiales,
   ligneControle,
   ligneEvaluee,
-  moisAnnee,
+  prochainControleLisible,
   signeAcces,
   teinteInitiales,
 } from './fournisseurs-verre';
@@ -43,10 +43,27 @@ function Puce({ children, ton = 'neutral' }: { children: ReactNode; ton?: TonFou
 
 /** « SSO ✓ · MFA ✕ · HDS — » : signe coloré, valeur dite en toutes lettres aux lecteurs d'écran. */
 export function AccesFournisseur({ champs }: { champs: readonly (readonly [string, string])[] }) {
+  // Critique Verre, constat F37 (11/12/2026) : une valeur inconnue se dit « non renseigné » au lieu de « ? » ; aucune
+  // valeur connue : « Non renseigné » seul.
+  const inconnu = (valeur: string) => signeAcces(valeur).signe === '?';
+  if (champs.length && champs.every(([, v]) => inconnu(v)))
+    return (
+      <span className="fsv-acces fsv-vide">
+        Non renseigné
+        <span className="fs-visually-hidden"> ({champs.map(([nom]) => nom).join(', ')})</span>
+      </span>
+    );
   return (
     <span className="fsv-acces">
       {champs.map(([nom, valeur], i) => {
         const s = signeAcces(valeur);
+        if (inconnu(valeur))
+          return (
+            <Fragment key={nom}>
+              {i > 0 && <span aria-hidden="true"> · </span>}
+              <span className="fsv-acces__champ fsv-vide">{nom} non renseigné</span>
+            </Fragment>
+          );
         return (
           <Fragment key={nom}>
             {i > 0 && <span aria-hidden="true"> · </span>}
@@ -329,8 +346,21 @@ export function ListeFournisseursVerre(p: ListeFournisseursVerreProps) {
                     <Puce ton={evaluation.ton}>{evaluation.libelle}</Puce>
                   </Table.Td>
                   <Table.Td>
-                    <span className="fsv-prochain">{moisAnnee(c.prochain)}</span>
-                    {c.enRetard > 0 && <small className="fsv-retard">{c.enRetard} en retard</small>}
+                    {(() => {
+                      const pc = prochainControleLisible(c, p.aujourdhui);
+                      return (
+                        <>
+                          <span
+                            className="fsv-prochain"
+                            data-retard={pc.texte.startsWith('En retard') || undefined}
+                            title={pc.titre ?? undefined}
+                          >
+                            {pc.texte}
+                          </span>
+                          {pc.retard && <small className="fsv-retard">{pc.retard}</small>}
+                        </>
+                      );
+                    })()}
                   </Table.Td>
                   <Table.Td className="fsv-col-chevron">
                     <ActionIcon

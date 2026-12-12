@@ -4,15 +4,17 @@ import {
   Button,
   Card,
   Group,
+  Menu,
   Modal,
   NumberInput,
   Select,
   Stack,
+  Table,
   Text,
   TextInput,
   Textarea,
 } from '@mantine/core';
-import { APropos, Page, PageHeader } from '@suivi/ui';
+import { APropos, DataTable, Page, PageHeader } from '@suivi/ui';
 import {
   GRC_MODULES,
   type BusinessPolicy,
@@ -21,6 +23,7 @@ import {
   type PilotageRecord,
   type Module,
   REPONSE_QUESTION_MAX,
+  pluriel,
 } from '@suivi/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { notifications } from '@mantine/notifications';
@@ -29,10 +32,13 @@ import { Link, useParams, useNavigate, useSearchParams } from 'react-router';
 import { api, get } from '../api';
 import { ErrorAlert } from '../components/common';
 import { lectureDe } from '../components/lecture';
+import { listePyramide } from '../components/selecteurs';
 import { ObjectifsPerimetre } from '../pilotage/ObjectifsPerimetre';
 import { useCan, useMe, useStyleVerre } from '../session';
 import { Icone } from '../pilotage/swot-icones';
 import { PILOTAGE_LABELS } from '../pilotage-navigation';
+import { localiser } from '../navigation';
+import { AideGuide } from '../components/AideGuide';
 import { Overview } from '../grc/Overview';
 import { Tasks } from '../grc/Tasks';
 import { ObjectEditor } from '../grc/ObjectEditor';
@@ -88,6 +94,35 @@ const RUBRIQUES_COMMUNES = new Set([
   'fournisseurs',
   'criteres-fournisseurs',
 ]);
+/** Rubriques dont le contenu pose déjà l'aide « ? » de la page (AideDePage ou Explication en en-tête) : sous le style
+    « Verre », les autres reçoivent l'aide qui renvoie au guide (AideGuide, critique Verre, constat F70, 11/12/2026). */
+const RUBRIQUES_AVEC_AIDE = new Set([
+  'perimetres',
+  'parcours-iso',
+  'processus',
+  'objectifs',
+  'indicateurs',
+  'boites',
+  'plans-calendrier',
+  'plans-planning',
+  'plans-formation',
+  'plans-sensibilisation',
+  'dda-iso',
+  'dda-annexe-a',
+  'dda-hds',
+  'fournisseurs',
+  'fournisseurs-perimetre',
+  'imports',
+  'configuration',
+]);
+/** Titre de la page : le libellé du menu (critique Verre, constat F56, 11/12/2026). Une rubrique qui est une vue d'une
+    même page (onglet court : « Vue compacte », « Par processus »…) prend le nom de la destination du menu (« Objectifs et
+    indicateurs ») ; les autres gardent leur libellé, qui est aussi celui de leur onglet. */
+export function titreRubrique(section: string): string {
+  const lieu = localiser('/pilotage/' + section);
+  if (lieu?.rubrique.onglet) return lieu.destination.label;
+  return PILOTAGE_LABELS[section] ?? 'Pilotage';
+}
 /** Description des rubriques de la gestion des risques (dessins validés par le RSSI le 27/11/2026), sous le titre. */
 const DESCRIPTIONS_RISQUES: Record<string, string> = {
   risques: 'Risques du périmètre, appréciation, traitement et revues périodiques.',
@@ -207,7 +242,7 @@ export function PilotagePage() {
   }, [perimetreUrl]);
   const scopes = useQuery({
     queryKey: ['grc', 'smsis'],
-    queryFn: () => get<{ id: string; name: string }[]>('/api/grc/smsis'),
+    queryFn: () => get<{ id: string; name: string; parentId: string | null }[]>('/api/grc/smsis'),
   });
   const smsi =
     scopes.data?.find((s) => s.id === selected)?.id ??
@@ -301,12 +336,13 @@ export function PilotagePage() {
       )[config.kind] ?? 'pilotage',
       'lire',
     );
+  // Pyramide des périmètres : retrait par niveau (critique Verre, constat F64, 11/12/2026).
   const selecteurPerimetre = (scopes.data?.length ?? 0) > 1 && (
     <Select
       className="selecteur-perimetre"
       allowDeselect={false}
       label="Périmètre affiché"
-      data={scopes.data!.map((s) => ({ value: s.id, label: s.name }))}
+      {...listePyramide(scopes.data!)}
       value={smsi ?? null}
       onChange={chooseScope}
     />
@@ -342,7 +378,7 @@ export function PilotagePage() {
   return (
     <Page>
       <PageHeader
-        title={PILOTAGE_LABELS[section] ?? 'Pilotage'}
+        title={titreRubrique(section)}
         description={config?.description ?? DESCRIPTIONS_RISQUES[section]}
         actions={
           (selecteurPerimetre || nouvelleAnalyse) && (
@@ -353,6 +389,7 @@ export function PilotagePage() {
           )
         }
       />
+      {verre && !RUBRIQUES_AVEC_AIDE.has(section) && <AideGuide chemin={'/pilotage/' + section} />}
       <Stack>
         {retour && (
           <Anchor component={Link} to={retour}>
@@ -434,8 +471,13 @@ export function PilotagePage() {
                     </Group>
                   </Stack>
                 </Card>
-                {smsi === '00000000-0000-4000-8000-000000000001' && <TableauPilotage />}
-                <ObjectifsPerimetre smsi={smsi} />
+                {/* Périmètre de l'instance : les objectifs entrent dans la carte « Objectifs et indicateurs » du
+                    tableau ; ailleurs, leur carte seule (une seule carte d'objectifs, constat F52). */}
+                {smsi === '00000000-0000-4000-8000-000000000001' ? (
+                  <TableauPilotage smsi={smsi} />
+                ) : (
+                  <ObjectifsPerimetre smsi={smsi} />
+                )}
                 <Overview smsi={smsi} />
               </>
             )}
@@ -452,12 +494,21 @@ export function PilotagePage() {
                 <Tasks
                   outils={
                     can('ecarts', 'modifier') && (
-                      <>
-                        <Button onClick={() => create('action')}>Ajouter une action</Button>
-                        <Button variant="light" onClick={() => create('task_series')}>
-                          Ajouter une tâche récurrente
-                        </Button>
-                      </>
+                      // Un seul bouton « Ajouter » au bout de la barre, qui propose l'action ou la tâche récurrente
+                      // (critique Verre, constat F71, 11/12/2026) ; libellés verbe et objet dans le menu.
+                      <Menu position="bottom-end">
+                        <Menu.Target>
+                          <Button rightSection={<span aria-hidden="true">▾</span>}>Ajouter</Button>
+                        </Menu.Target>
+                        <Menu.Dropdown>
+                          <Menu.Item onClick={() => create(section === 'recurrences' ? 'task_series' : 'action')}>
+                            {section === 'recurrences' ? 'Ajouter une tâche récurrente' : 'Ajouter une action'}
+                          </Menu.Item>
+                          <Menu.Item onClick={() => create(section === 'recurrences' ? 'action' : 'task_series')}>
+                            {section === 'recurrences' ? 'Ajouter une action' : 'Ajouter une tâche récurrente'}
+                          </Menu.Item>
+                        </Menu.Dropdown>
+                      </Menu>
                     )
                   }
                   key={smsi + section}
@@ -612,12 +663,14 @@ export function PilotagePage() {
   );
 }
 /** Indicateurs, écarts, conformité et plans de l'outil de suivi (périmètre de l'instance), selon les droits. */
-function TableauPilotage() {
+function TableauPilotage({ smsi }: { smsi: string }) {
   const q = useQuery({ queryKey: ['synthese'], queryFn: () => get<SyntheseApi>('/api/mur/synthese') });
   return (
     <>
       <ErrorAlert error={q.error} />
-      {q.data && <CartesPilotage s={q.data} />}
+      {q.data && <CartesPilotage s={q.data} objectifs={<ObjectifsPerimetre smsi={smsi} integre />} />}
+      {/* Sans carte d'indicateurs (droits, lecture en échec), les objectifs gardent leur propre carte. */}
+      {!q.isPending && !q.data?.indicateurs && <ObjectifsPerimetre smsi={smsi} />}
     </>
   );
 }
@@ -666,7 +719,8 @@ function ImprovementIndicators({ smsi }: { smsi: string }) {
             <Card withBorder>
               <Text className="texte-fort">Efficacité vérifiée</Text>
               <Text>
-                {q.data.effective} résultats positifs sur {q.data.verified} vérifications renseignées
+                {pluriel(q.data.effective, 'résultat positif', 'résultats positifs')} sur{' '}
+                {pluriel(q.data.verified, 'vérification renseignée', 'vérifications renseignées')}
               </Text>
             </Card>
             <Card withBorder>
@@ -687,7 +741,7 @@ function ImprovementIndicators({ smsi }: { smsi: string }) {
           </div>
           {q.data.repeatedCauses.map((c) => (
             <Text key={c.cause}>
-              Cause récurrente : {c.cause} · {c.count} constats
+              Cause récurrente : {c.cause} · {pluriel(c.count, 'constat')}
             </Text>
           ))}
           {!verre && <Text size="sm">{q.data.note}</Text>}
@@ -794,99 +848,123 @@ function Reminders({ smsi, onOpen }: { smsi: string; onOpen: (o: GrcObject) => v
   // Alertes du module Vulnérabilités et rappels de déclaration d'un incident (ADR 0105) : sans périmètre du socle, listés quel
   // que soit le SMSI choisi, avec leur lien.
   const alertes = q.data?.filter((n) => !n.smsiId && n.lien) ?? [];
+  const duPerimetre = q.data?.filter((n) => n.smsiId === smsi) ?? [];
+  const marquerLu = async (id: string, cle: string[]) => {
+    try {
+      await api('PUT', `/api/grc/notifications/${id}/read`);
+      await qc.invalidateQueries({ queryKey: cle });
+    } catch (e) {
+      setError(e);
+    }
+  };
+  /* Rappels en lignes de tableau, comme les registres : intitulé en titre de ligne, message en texte secondaire, commandes
+     compactes à droite (critique Verre, constat F98, 11/12/2026). */
+  const texte = (n: { title: string; message: string; readAt: string | null }) => (
+    <>
+      <Text className="texte-titre">
+        {n.title}
+        {n.readAt && <span className="sr-only"> (lu)</span>}
+      </Text>
+      <Text size="sm" c="dimmed">
+        {n.message}
+      </Text>
+    </>
+  );
   return (
     <Stack>
       <ErrorAlert error={error ?? q.error} />
-      {alertes.map((n) => (
-        <Card key={n.id} withBorder>
-          <Text className="texte-titre">{n.title}</Text>
-          <Text>{n.message}</Text>
-          <Group>
-            <Button variant="light" component={Link} to={n.lien!}>
-              {n.kind === 'incident_declaration' ? 'Ouvrir l’incident' : 'Ouvrir l’alerte'}
-            </Button>
-            {!n.readAt && (
-              <Button
-                variant="subtle"
-                onClick={async () => {
-                  try {
-                    await api('PUT', `/api/grc/notifications/${n.id}/read`);
-                    await qc.invalidateQueries({ queryKey: ['grc', 'notifications'] });
-                  } catch (e) {
-                    setError(e);
-                  }
-                }}
-              >
-                Marquer comme lu
-              </Button>
-            )}
-          </Group>
-        </Card>
-      ))}
-      {q.data
-        ?.filter((n) => n.smsiId === smsi)
-        .map((n) => (
-          <Card key={n.id} withBorder>
-            <Text className="texte-titre">{n.title}</Text>
-            <Text>{n.message}</Text>
-            {n.kind === 'assistant_question' && (
-              <ReponseQuestion id={n.id} reponse={n.reponse ?? null} onError={setError} />
-            )}
-            <Group>
-              <Button
-                variant="light"
-                onClick={async () => {
-                  try {
-                    onOpen(await get<GrcObject>(`/api/grc/${smsi}/objects/${n.objectId}`));
-                  } catch (e) {
-                    setError(e);
-                  }
-                }}
-              >
-                Ouvrir
-              </Button>
-              {!n.readAt && (
-                <Button
-                  variant="subtle"
-                  onClick={async () => {
-                    try {
-                      await api('PUT', `/api/grc/notifications/${n.id}/read`);
-                      await qc.invalidateQueries({ queryKey: ['grc'] });
-                    } catch (e) {
-                      setError(e);
-                    }
-                  }}
-                >
-                  Marquer comme lu
-                </Button>
-              )}
-              {n.kind === 'assistant_rappel' &&
-                (n.avis ? (
-                  <Text size="sm" c="dimmed">
-                    Votre avis : {n.avis === 'utile' ? 'utile' : 'pas utile'}.
-                  </Text>
-                ) : (
-                  (['utile', 'inutile'] as const).map((avis) => (
-                    <Button
-                      key={avis}
-                      variant="subtle"
-                      onClick={async () => {
-                        try {
-                          await api('PUT', `/api/grc/notifications/${n.id}/avis`, { body: { avis } });
-                          await qc.invalidateQueries({ queryKey: ['grc', 'notifications'] });
-                        } catch (e) {
-                          setError(e);
-                        }
-                      }}
-                    >
-                      {avis === 'utile' ? 'Rappel utile' : 'Rappel pas utile'}
-                    </Button>
-                  ))
-                ))}
-            </Group>
-          </Card>
-        ))}
-      {q.data && !alertes.length && !q.data.some((n) => n.smsiId === smsi) && <Text>Aucun rappel pour le moment.</Text>}
+      {(alertes.length > 0 || duPerimetre.length > 0) && (
+        <DataTable label="Mes rappels">
+          <Table className="rappels-liste">
+            <Table.Thead>
+              <Table.Tr>
+                <Table.Th>Rappel</Table.Th>
+                <Table.Th>Actions</Table.Th>
+              </Table.Tr>
+            </Table.Thead>
+            <Table.Tbody>
+              {alertes.map((n) => (
+                <Table.Tr key={n.id} data-lu={n.readAt ? 'oui' : undefined}>
+                  <Table.Td>{texte(n)}</Table.Td>
+                  <Table.Td>
+                    <Group gap="xs" wrap="nowrap">
+                      <Button size="xs" variant="light" component={Link} to={n.lien!}>
+                        {n.kind === 'incident_declaration' ? 'Ouvrir l’incident' : 'Ouvrir l’alerte'}
+                      </Button>
+                      {!n.readAt && (
+                        <Button
+                          size="xs"
+                          variant="subtle"
+                          onClick={() => void marquerLu(n.id, ['grc', 'notifications'])}
+                        >
+                          Marquer comme lu
+                        </Button>
+                      )}
+                    </Group>
+                  </Table.Td>
+                </Table.Tr>
+              ))}
+              {duPerimetre.map((n) => (
+                <Table.Tr key={n.id} data-lu={n.readAt ? 'oui' : undefined}>
+                  <Table.Td>
+                    {texte(n)}
+                    {n.kind === 'assistant_question' && (
+                      <ReponseQuestion id={n.id} reponse={n.reponse ?? null} onError={setError} />
+                    )}
+                  </Table.Td>
+                  <Table.Td>
+                    <Group gap="xs">
+                      <Button
+                        size="xs"
+                        variant="light"
+                        onClick={async () => {
+                          try {
+                            onOpen(await get<GrcObject>(`/api/grc/${smsi}/objects/${n.objectId}`));
+                          } catch (e) {
+                            setError(e);
+                          }
+                        }}
+                      >
+                        Ouvrir
+                      </Button>
+                      {!n.readAt && (
+                        <Button size="xs" variant="subtle" onClick={() => void marquerLu(n.id, ['grc'])}>
+                          Marquer comme lu
+                        </Button>
+                      )}
+                      {n.kind === 'assistant_rappel' &&
+                        (n.avis ? (
+                          <Text size="sm" c="dimmed">
+                            Votre avis : {n.avis === 'utile' ? 'utile' : 'pas utile'}.
+                          </Text>
+                        ) : (
+                          (['utile', 'inutile'] as const).map((avis) => (
+                            <Button
+                              key={avis}
+                              size="xs"
+                              variant="subtle"
+                              onClick={async () => {
+                                try {
+                                  await api('PUT', `/api/grc/notifications/${n.id}/avis`, { body: { avis } });
+                                  await qc.invalidateQueries({ queryKey: ['grc', 'notifications'] });
+                                } catch (e) {
+                                  setError(e);
+                                }
+                              }}
+                            >
+                              {avis === 'utile' ? 'Rappel utile' : 'Rappel pas utile'}
+                            </Button>
+                          ))
+                        ))}
+                    </Group>
+                  </Table.Td>
+                </Table.Tr>
+              ))}
+            </Table.Tbody>
+          </Table>
+        </DataTable>
+      )}
+      {q.data && !alertes.length && !duPerimetre.length && <Text>Aucun rappel pour le moment.</Text>}
     </Stack>
   );
 }

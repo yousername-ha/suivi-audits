@@ -3,6 +3,7 @@
    suivent `peut`, mais l'API refuse tout ce que la personne n'a pas le droit de faire. */
 import {
   Alert,
+  Anchor,
   Button,
   Checkbox,
   Group,
@@ -31,19 +32,22 @@ import {
   type RegistreDto,
   type ResponsableRef,
   type StatutPlanRegistre,
+  pluriel,
 } from '@suivi/shared';
-import { ConfirmButton, DataTable, Page, PageHeader, StatusChip } from '@suivi/ui';
+import { Compteur, ConfirmButton, DataTable, Page, PageHeader, StatusChip } from '@suivi/ui';
 import { api, get } from '../api';
 import { BoiteOutils, Surligne, type CriterePuces } from '../components/BarreOutils';
 import { compterPuces } from '../components/recherche-liste';
 import { ErrorAlert, fmtDate } from '../components/common';
 import { ficheCliquable } from '../fiche-cliquable';
-import { useCan } from '../session';
+import { useCan, useStyleVerre } from '../session';
+import { AideDePage } from '../components/Explication';
 import { libelleDesignation, SelecteurResponsableTypé, useProposables } from '../components/selecteurs';
 import { AccesSujets } from './AccesSujets';
 import { Droits } from './Droits';
 import { ElementsFiltres } from './ElementsFiltres';
 import { statutElement } from './statut-element';
+import { BoutonRaison } from '../components/PiedFenetre';
 
 interface Perimetre {
   id: string;
@@ -84,7 +88,9 @@ function Puces({ r }: { r: RegistreDto }) {
 const perimetresTexte = (r: RegistreDto) =>
   [
     ...r.perimetres.map((p) => p.name),
-    ...(r.autresPerimetres ? [`${r.autresPerimetres} autre(s) périmètre(s) non accessible(s)`] : []),
+    ...(r.autresPerimetres
+      ? [`${pluriel(r.autresPerimetres, 'autre périmètre non accessible', 'autres périmètres non accessibles')}`]
+      : []),
   ].join(', ');
 const roleTexte = (r: RegistreDto) =>
   r.role ? ROLE_LABELS[r.role] : r.peut.gerer ? 'Droits du module' : r.peut.contribuer ? 'Contribution' : 'Lecture';
@@ -95,8 +101,12 @@ export function RegistresPage() {
 }
 
 /* ------------------------------------------------------------------------------------------------------- liste */
+const AIDE_REGISTRES =
+  'Un registre rassemble des actions, des écarts ou des tâches récurrentes et porte leurs périmètres : les éléments les héritent sans copie. Les droits se donnent à une personne ou à un groupe sur un registre entier.';
+
 function ListeRegistres() {
   const can = useCan();
+  const verre = useStyleVerre();
   const nav = useNavigate();
   const qc = useQueryClient();
   const [kind, setKind] = useState<string | null>(null);
@@ -126,11 +136,20 @@ function ListeRegistres() {
   ];
   return (
     <Page>
+      {/* Critique Verre, constat F54 (11/12/2026) : sous le style « Verre », l'explication passe dans l'aide « ? » de
+          l'en-tête ; ailleurs, elle reste la description de la page. */}
       <PageHeader
-        title="Registres"
-        description="Un registre rassemble des actions, des écarts ou des tâches récurrentes et porte leurs périmètres : les éléments les héritent sans copie. Les droits se donnent à une personne ou à un groupe sur un registre entier."
-        actions={<Button onClick={() => setCreation(true)}>Nouveau registre</Button>}
+        // Libellé du menu (critique Verre, constat F56, 11/12/2026).
+        title="Registres et droits"
+        description={verre ? undefined : AIDE_REGISTRES}
+        actions={
+          // Critique Verre, constat F43 (11/12/2026) : l'action principale de la page est le bouton plein.
+          <Button variant="filled" onClick={() => setCreation(true)}>
+            Nouveau registre
+          </Button>
+        }
       />
+      {verre && <AideDePage libelle="À propos des registres">{AIDE_REGISTRES}</AideDePage>}
       <Tabs defaultValue="registres" keepMounted={false}>
         <Tabs.List>
           <Tabs.Tab value="registres">Registres</Tabs.Tab>
@@ -180,9 +199,10 @@ function ListeRegistres() {
                       {...ficheCliquable(() => void nav(`/registres/${r.id}`), `Afficher ${r.name}`)}
                     >
                       <Table.Td>
-                        <Text className="texte-fort" component={Link} to={`/registres/${r.id}`}>
+                        {/* Critique Verre, constat F42 (11/12/2026) : lien de la charte, pas le bleu du navigateur. */}
+                        <Anchor className="texte-fort" component={Link} to={`/registres/${r.id}`}>
                           {r.name}
-                        </Text>
+                        </Anchor>
                         <Puces r={r} />
                       </Table.Td>
                       <Table.Td>{REGISTRE_LABELS[r.kind]}</Table.Td>
@@ -235,7 +255,7 @@ function ResumePlan({ r }: { r: RegistreDto }) {
         {r.responsable ? libelleDesignation({ responsable: r.responsable }, proposables.data) : 'Non attribué'}
       </Text>
       <Text size="sm">
-        Avancement : {r.avancement.terminees} action(s) terminée(s) sur {r.avancement.total}
+        Avancement : {pluriel(r.avancement.terminees, 'action terminée', 'actions terminées')} sur {r.avancement.total}
       </Text>
     </Group>
   );
@@ -316,9 +336,13 @@ function NouveauRegistre({
           <Button variant="default" onClick={onClose}>
             Annuler
           </Button>
-          <Button loading={envoi} disabled={!valide} onClick={() => void creer()}>
+          <BoutonRaison
+            loading={envoi}
+            raison={!valide && 'Renseignez la famille, le nom et le périmètre de référence pour créer le registre.'}
+            onClick={() => void creer()}
+          >
             Créer
-          </Button>
+          </BoutonRaison>
         </Group>
       </Stack>
     </Modal>
@@ -348,7 +372,10 @@ function FicheRegistre({ id }: { id: string }) {
           {r.kind === 'plan_actions' && <ResumePlan r={r} />}
           <Tabs defaultValue="elements" keepMounted={false}>
             <Tabs.List>
-              <Tabs.Tab value="elements">Éléments ({r.elements})</Tabs.Tab>
+              {/* Critique Verre, constat F39 (11/12/2026) : libellé et pastille numérique, une seule forme de compteur. */}
+              <Tabs.Tab value="elements" rightSection={<Compteur n={r.elements} />}>
+                Éléments
+              </Tabs.Tab>
               <Tabs.Tab value="perimetres">Périmètres</Tabs.Tab>
               {r.peut.gerer && <Tabs.Tab value="droits">Droits</Tabs.Tab>}
               {r.peut.gerer && <Tabs.Tab value="parametres">Paramètres</Tabs.Tab>}
@@ -552,7 +579,8 @@ function PerimetresRegistre({ r }: { r: RegistreDto }) {
       </ul>
       {r.autresPerimetres > 0 && (
         <Text size="sm">
-          {r.autresPerimetres} autre(s) périmètre(s) rattaché(s) auquel(s) vous n’avez pas accès ne sont pas nommés.
+          {pluriel(r.autresPerimetres, 'autre périmètre rattaché auquel', 'autres périmètres rattachés auxquels')} vous
+          n’avez pas accès {r.autresPerimetres > 1 ? 'ne sont pas nommés' : 'n’est pas nommé'}.
         </Text>
       )}
       {r.peut.gerer && !r.archived && (
@@ -580,12 +608,14 @@ function PerimetresRegistre({ r }: { r: RegistreDto }) {
               <Text size="sm">
                 {impact.ajoutes.length ? `Ajoutés : ${impact.ajoutes.map((p) => p.name).join(', ')}. ` : ''}
                 {impact.retires.length ? `Retirés : ${impact.retires.map((p) => p.name).join(', ')}. ` : ''}
-                {impact.autresPerimetres ? `${impact.autresPerimetres} autre(s) périmètre(s) non accessible(s). ` : ''}
+                {impact.autresPerimetres
+                  ? `${pluriel(impact.autresPerimetres, 'autre périmètre non accessible', 'autres périmètres non accessibles')}. `
+                  : ''}
                 {!impact.ajoutes.length && !impact.retires.length && !impact.autresPerimetres
                   ? 'Aucun changement. '
                   : ''}
-                Éléments concernés : {impact.elements} (dont {impact.series} série(s) de tâches), liens : {impact.liens}
-                , droits attribués au registre : {impact.droits}.
+                Éléments concernés : {impact.elements} (dont {pluriel(impact.series, 'série')} de tâches), liens :{' '}
+                {impact.liens}, droits attribués au registre : {impact.droits}.
               </Text>
             </Alert>
           )}

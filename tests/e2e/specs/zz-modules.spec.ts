@@ -16,7 +16,8 @@ async function open(browser: Browser, width = 1366) {
 async function destinationDocuments(page: Page) {
   const nav = page.getByRole('navigation', { name: 'Navigation principale' });
   const lien = nav.getByRole('link', { name: 'Documents et liens', exact: true });
-  if (!(await lien.isVisible())) await nav.getByRole('link', { name: 'Documents', exact: true }).click();
+  // Critique Verre, constat F81 (11/12/2026) : une famille du menu complet est un bouton qui déplie, plus un lien.
+  if (!(await lien.isVisible())) await nav.getByRole('button', { name: 'Documents', exact: true }).click();
   return lien;
 }
 
@@ -88,7 +89,8 @@ test('B1 : prévisualisation mobile, socle protégé et dépendance obligatoire'
     await expect(card.getByText(/nécessite Audit/)).toBeVisible();
     await card.getByRole('checkbox', { name: /cascade contrôlée/ }).check();
     await card.getByRole('button', { name: 'Prévisualiser les conséquences' }).click();
-    await expect(card.getByText(/Désactivation.*Plan d'audit.*dépendance incluse/)).toBeVisible();
+    // critique Verre, constat F101 (11/12/2026) : apostrophe typographique ; avant « Plan d'audit ».
+    await expect(card.getByText(/Désactivation.*Plan d’audit.*dépendance incluse/)).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
     expect(problems).toEqual([]);
   } finally {

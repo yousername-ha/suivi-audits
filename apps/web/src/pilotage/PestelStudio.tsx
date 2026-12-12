@@ -14,7 +14,7 @@
 import { Modal, Select, Tooltip, VisuallyHidden } from '@mantine/core';
 import { BoiteOutils, Surligne } from '../components/BarreOutils';
 import { useReducedMotion } from '@mantine/hooks';
-import type { EnjeuPestel, FacteurPestel, VuePestel } from '@suivi/shared';
+import { type EnjeuPestel, type FacteurPestel, type VuePestel, pluriel } from '@suivi/shared';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
 import { useMe } from '../session';
@@ -416,7 +416,11 @@ export function PestelStudio({
           })}
         </svg>
       )}
-      <div className="pestel-context-hub" role="img" aria-label={`${externes.length} enjeux externes`}>
+      <div
+        className="pestel-context-hub"
+        role="img"
+        aria-label={pluriel(externes.length, 'enjeu externe', 'enjeux externes')}
+      >
         <span>
           <Icone nom="globe" />
         </span>

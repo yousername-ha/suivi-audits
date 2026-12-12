@@ -104,29 +104,32 @@ export function descriptifTableau(t: TableauResume): string {
   return `${t.public ? 'Tableau public' : 'Tableau partagé'} de ${t.auteur ?? 'un autre compte'}, en lecture seule`;
 }
 
-/** « + » de la barre d'outils : créer un tableau (droit tableau_de_bord:modifier). */
+/** « + Créer » de la barre d'outils : créer un tableau (droit tableau_de_bord:modifier). Libellé visible à côté du
+    pictogramme (critique Verre, constat F57, 11/12/2026). */
 export function BoutonCreer({ onCreer }: { onCreer: () => void }) {
   return (
     <Tooltip label="Créer un tableau de bord" withArrow>
-      <ActionIcon
+      <Button
         variant="default"
-        size="lg"
-        className="tdb-outil"
+        className="tdb-outil tdb-outil--libelle"
         aria-label="Créer un tableau de bord"
+        leftSection={
+          <svg
+            viewBox="0 0 16 16"
+            width="16"
+            height="16"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            aria-hidden="true"
+          >
+            <path d="M8 3v10M3 8h10" />
+          </svg>
+        }
         onClick={onCreer}
       >
-        <svg
-          viewBox="0 0 16 16"
-          width="16"
-          height="16"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          aria-hidden="true"
-        >
-          <path d="M8 3v10M3 8h10" />
-        </svg>
-      </ActionIcon>
+        Créer
+      </Button>
     </Tooltip>
   );
 }
@@ -166,26 +169,28 @@ export function MenuTableaux({
     <Popover opened={ouvert} onChange={setOuvert} position="bottom-start" shadow="md" withinPortal={false}>
       <Popover.Target>
         <Tooltip label="Mes tableaux de bord" withArrow disabled={ouvert}>
-          <ActionIcon
+          <Button
             variant="default"
-            size="lg"
-            className="tdb-outil"
+            className="tdb-outil tdb-outil--libelle"
             aria-label="Mes tableaux de bord"
             aria-expanded={ouvert}
+            rightSection={
+              <svg
+                viewBox="0 0 16 16"
+                width="16"
+                height="16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                aria-hidden="true"
+              >
+                <path d="M4 6l4 4 4-4" />
+              </svg>
+            }
             onClick={() => setOuvert((o) => !o)}
           >
-            <svg
-              viewBox="0 0 16 16"
-              width="16"
-              height="16"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              aria-hidden="true"
-            >
-              <path d="M4 6l4 4 4-4" />
-            </svg>
-          </ActionIcon>
+            Mes tableaux
+          </Button>
         </Tooltip>
       </Popover.Target>
       <Popover.Dropdown className="tdb-liste-tableaux">
