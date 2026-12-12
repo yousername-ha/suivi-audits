@@ -411,7 +411,9 @@ export function PartiesInteresseesStudio({
   registreOuvert: boolean;
   pagination: ReactNode;
 }) {
-  const [mode, setMode] = useState<'panorama' | 'list'>(verre ? 'list' : 'panorama');
+  // Style « Verre » : le panorama est la seule vue (décision du RSSI du 12/12/2026) ; la liste compacte n'y est plus
+  // proposée, le registre détaillé reste accessible par « … ».
+  const [mode, setMode] = useState<'panorama' | 'list'>('panorama');
   const [query, setQuery] = useState(''),
     [nature, setNature] = useState('all'),
     [addressed, setAddressed] = useState('all'),
@@ -527,10 +529,14 @@ export function PartiesInteresseesStudio({
           titre={`${total} partie${total > 1 ? 's' : ''} intéressée${total > 1 ? 's' : ''}`}
           total={Math.max(total, objects.length)}
           affiches={items.length}
-          vues={[
-            { value: 'panorama', label: 'Vue panorama', icone: <IconePartie name="network" /> },
-            { value: 'list', label: 'Vue liste compacte', icone: <IconePartie name="list" /> },
-          ]}
+          vues={
+            verre
+              ? undefined
+              : [
+                  { value: 'panorama', label: 'Vue panorama', icone: <IconePartie name="network" /> },
+                  { value: 'list', label: 'Vue liste compacte', icone: <IconePartie name="list" /> },
+                ]
+          }
           vue={mode}
           onVue={(v) => setMode(v === 'list' ? 'list' : 'panorama')}
           recherche={{
