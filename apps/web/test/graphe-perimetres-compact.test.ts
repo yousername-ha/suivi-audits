@@ -4,8 +4,10 @@
 import { describe, expect, it } from 'vitest';
 import type { CartePerimetre } from '@suivi/shared';
 import {
+  cablerFournisseurs,
   cadrer,
   cheminLien,
+  decalageFournisseurs,
   disposer,
   ECART_X,
   ECART_Y,
@@ -14,6 +16,7 @@ import {
   LARGEUR_CARTE_DEPLIEE,
   LARGEUR_FOURNISSEUR,
   MARGE_GRAPHE,
+  PAS_VOIE,
   partEnRetard,
   placerFournisseurs,
   pourcentageCouverture,
@@ -237,5 +240,85 @@ describe('Cadrage du bureau Verre', () => {
     expect(vue.origineX * 2 + options.largeur * vue.echelle).toBeCloseTo(options.largeurZone);
     expect(cadrer({ ...options, hauteur: 2000 }).echelle).toBe(0.8);
     expect(cadrer({ ...options, zoom: 1.25 }).echelle).toBe(1.25);
+  });
+});
+
+describe('câblage des fournisseurs par voies (style « Verre »)', () => {
+  // Racine « p » et deux enfants « a » (à gauche) et « b » (à droite) ; f1 et f2 sur p, f2 aussi sur b, f3 sur a.
+  const cartes = [carte('p', null), carte('a', 'p'), carte('b', 'p')];
+  const { places, largeur, hauteur } = disposer(cartes, { p: 200, a: 200, b: 200 });
+  const fournisseurs = [
+    { id: 'f1', scopes: ['p'] },
+    { id: 'f2', scopes: ['p', 'b'] },
+    { id: 'f3', scopes: ['a'] },
+  ];
+  const { placees, colonneX } = placerFournisseurs(fournisseurs, places, {
+    vertical: false,
+    largeurArbre: largeur,
+    hauteurArbre: hauteur,
+    centrer: true,
+    voies: 3,
+  });
+  const cables = cablerFournisseurs(places, placees, colonneX);
+  const verticales = (d: string) => [...d.matchAll(/Q(\d+(?:\.\d+)?) /g)].map((m) => Number(m[1]));
+
+  it('un tracé par périmètre porteur, chacun sur sa voie, entre l’arbre et la colonne', () => {
+    expect(cables.map((c) => c.id)).toEqual(['p', 'a', 'b']);
+    const voies = cables.map((c) => verticales(c.d)[0]!);
+    expect(new Set(voies).size).toBe(3);
+    expect(voies[0]! - voies[1]!).toBe(PAS_VOIE);
+    for (const x of voies) {
+      expect(x).toBeGreaterThan(largeur);
+      expect(x).toBeLessThan(colonneX);
+    }
+  });
+  it('part du flanc droit de la carte et arrive sur le flanc gauche de chaque fournisseur', () => {
+    const p = place(places, 'p');
+    expect(cables[0]!.noeuds[0]).toEqual({ x: p.x + p.largeur, y: p.y + p.hauteur / 2 });
+    expect(cables[0]!.noeuds.filter((n) => n.x === colonneX)).toHaveLength(2);
+    expect(cables[0]!.d).toContain(`H${colonneX}`);
+  });
+  it('deux périmètres sur un même fournisseur : deux arrivées distinctes sur son flanc', () => {
+    const f2 = placees.find((f) => f.fournisseur.id === 'f2')!;
+    const arrivees = cables
+      .flatMap((c) => c.noeuds)
+      .filter((n) => n.x === colonneX && n.y > f2.y && n.y < f2.y + HAUTEUR_FOURNISSEUR);
+    expect(arrivees).toHaveLength(2);
+    expect(arrivees[0]!.y).not.toBe(arrivees[1]!.y);
+  });
+  it('une carte suivie d’une voisine sur sa rangée sort par le dessus de la rangée', () => {
+    const a = place(places, 'a');
+    expect(
+      cables[1]!.d.startsWith(`M${a.x + a.largeur} ${a.y + a.hauteur / 2} H${a.x + a.largeur + 13} V${a.y - 22}`),
+    ).toBe(true);
+    const b = place(places, 'b');
+    expect(cables[2]!.noeuds[0]).toEqual({ x: b.x + b.largeur, y: b.y + b.hauteur / 2 });
+    expect(cables[2]!.d).not.toContain(`V${b.y - 22}`);
+  });
+  it('un seul fournisseur à hauteur de la carte : un trait droit', () => {
+    const seule = disposer([carte('p', null)], { p: 200 });
+    const pose = placerFournisseurs([{ scopes: ['p'] }], seule.places, {
+      vertical: false,
+      largeurArbre: seule.largeur,
+      hauteurArbre: seule.hauteur,
+      centrer: true,
+      voies: 1,
+    });
+    expect(cablerFournisseurs(seule.places, pose.placees, pose.colonneX)[0]!.d).toBe(
+      `M${LARGEUR_CARTE} 100 H${pose.colonneX}`,
+    );
+  });
+  it('l’écart avec la colonne s’élargit quand les voies sont nombreuses', () => {
+    expect(decalageFournisseurs(0)).toBe(decalageFournisseurs(2));
+    expect(decalageFournisseurs(8)).toBeGreaterThan(decalageFournisseurs(2));
+    expect(decalageFournisseurs(8) - decalageFournisseurs(7)).toBe(PAS_VOIE);
+  });
+  it('liaison parent → enfant : coude arrondi vers l’enfant, départ et arrivée inchangés', () => {
+    const d = cheminLien(place(places, 'p'), place(places, 'a'), false, 10);
+    const p = place(places, 'p');
+    expect(d.startsWith(`M${p.x + p.largeur / 2} 200`)).toBe(true);
+    expect(d).toContain(' Q');
+    expect(d.endsWith(`V${200 + ECART_Y}`)).toBe(true);
+    expect(cheminLien(place(places, 'p'), place(places, 'a'), false)).not.toContain('Q');
   });
 });
