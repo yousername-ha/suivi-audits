@@ -4,6 +4,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+- En style Verre, « Qui décide quoi » (Rôles et responsabilités) devient une matrice RACI visuelle : une pastille colorée par case, qui change d’un clic, le contrôle de chaque décision et la charge de chaque rôle. « Modifier les décisions » ouvre la grille de saisie pour nommer, ordonner ou retirer les lignes.
+
 - En style Verre, le registre détaillé des parties intéressées s’ouvre dans un volet à gauche, par un bouton rond discret placé à gauche du titre. Il ne s’ajoute plus sous le panorama.
 
 - En style Verre, l’accueil gagne de la hauteur : le « Bonjour » passe dans la barre du haut, à droite, et « Modifier la disposition » et « Partager » deviennent deux boutons ronds à côté des outils du tableau de bord.
