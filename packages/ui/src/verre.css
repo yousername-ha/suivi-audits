@@ -6996,3 +6996,8 @@ html[data-style='verre'] .parties-studio .pi-registre-rond[aria-expanded='true']
   box-shadow: var(--verre-primaire-ombre);
   color: #ffffff;
 }
+
+/* Volet du registre détaillé des parties intéressées : large, à gauche. */
+html[data-style='verre'] .pi-registre-volet {
+  flex-basis: min(78rem, 94vw);
+}
