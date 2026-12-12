@@ -4206,7 +4206,7 @@ html[data-style='verre'] .timeline-studio:is([data-mode='occurrences'], [data-mo
 html[data-style='verre']
   .timeline-studio:is([data-mode='occurrences'], [data-mode='plan'])
   .timeline-occurrences__rang {
-  margin-block: 0.375rem;
+  margin-block: 0.625rem;
   overflow: hidden;
   border: 1px solid var(--verre-ligne-trait);
   border-radius: var(--verre-rayon-ligne);
@@ -7000,4 +7000,9 @@ html[data-style='verre'] .parties-studio .pi-registre-rond[aria-expanded='true']
 /* Volet du registre détaillé des parties intéressées : large, à gauche. */
 html[data-style='verre'] .pi-registre-volet {
   flex-basis: min(78rem, 94vw);
+}
+
+/* Volet des compléments de la Timeline des tâches récurrentes, et bouton discret qui l'ouvre. */
+html[data-style='verre'] .frise-complements {
+  border-radius: 50%;
 }

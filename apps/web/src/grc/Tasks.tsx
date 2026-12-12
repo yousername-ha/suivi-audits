@@ -114,7 +114,14 @@ export function Tasks({
     [clos, setClos] = useFiltreUrl('tclos', policy.display.showClosed ? '1' : '0'),
     [feries, setFeries] = useFiltreUrl('tferies', '0'),
     [fermetures, setFermetures] = useFiltreUrl('tfermetures', '0');
-  const view: Vue = views.some((v) => v.value === vue) ? (vue as Vue) : 'list',
+  // Tâches récurrentes en style « Verre » : trois vues seulement (Timeline, Liste, Calendrier).
+  const vuesOffertes =
+    verre && occurrences ? views.filter((v) => ['timeline', 'list', 'calendar'].includes(v.value)) : views;
+  const view: Vue = vuesOffertes.some((v) => v.value === vue)
+      ? (vue as Vue)
+      : verre && occurrences
+        ? 'timeline'
+        : 'list',
     setView = setVue,
     owner = responsable || null,
     setOwner = (v: string | null) => setResponsable(v ?? ''),
@@ -407,7 +414,7 @@ export function Tasks({
       )}
       <BoiteOutils
         label={occurrences ? 'Outils des occurrences' : 'Outils des actions'}
-        vues={views.map((v) => ({ value: v.value, label: v.label, icone: <IconeVue vue={v.value} /> }))}
+        vues={vuesOffertes.map((v) => ({ value: v.value, label: v.label, icone: <IconeVue vue={v.value} /> }))}
         vue={view}
         onVue={(v) => setView(v as Vue)}
         total={totalActions}
