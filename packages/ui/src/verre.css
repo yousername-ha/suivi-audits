@@ -7041,3 +7041,15 @@ html[data-style='verre'] .taches-studio .liste-plus > span:not(.liste-puce__nomb
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* Tâches récurrentes : le planning repose directement sur la page, sans dalle ni flou autour (décision du 12/12/2026). Les
+   lignes des séries gardent leur propre fond. */
+html[data-style='verre'] .timeline-studio[data-mode='occurrences'] {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}

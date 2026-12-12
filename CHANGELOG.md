@@ -4,6 +4,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+- En style Verre, le planning des tâches récurrentes repose directement sur la page, sans dalle autour.
+
 - En style Verre, la barre d’outils des actions et des tâches récurrentes est épurée : un bouton rond « + » propose les deux ajouts, les actions closes s’affichent par un bouton rond (œil), « Plus de filtres » et « Tout afficher » deviennent des icônes, et la mention « adapté au rythme affiché » disparaît.
 
 - En style Verre, « Tâches récurrentes » n’offre plus que trois vues (Timeline, Liste, Calendrier) et des lignes plus aérées. Les échéances hors période, les actions hors série et les séries proposées par la norme quittent le bas de la page : elles s’ouvrent dans un volet, par le bouton « … » du planning.
