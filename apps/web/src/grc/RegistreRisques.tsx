@@ -1,3 +1,4 @@
+import { niveauxAffiches, useRampeVerre } from './rampe-verre';
 /* Registre des risques (lot U3, ADR 0027) : niveaux brut et résiduel de la dernière appréciation, option de
    traitement, état d'acceptation (décision formelle), prochaine revue ; filtres appliqués par le serveur. Recherche et
    filtres des listes (refonte Verre, 27/11/2026) : recherche par intitulé ou code, puces Démarche, Option, Acceptation,
@@ -66,7 +67,9 @@ export function RegistreRisques({
   ajout?: ReactNode;
 }) {
   const can = useCan();
-  const { methode } = useMethodePerimetre(smsi);
+  const { methode: publiee } = useMethodePerimetre(smsi);
+  const rampe = useRampeVerre();
+  const methode = publiee && rampe ? { ...publiee, levels: niveauxAffiches(publiee.levels, rampe) } : publiee;
   const responsables = useResponsables(smsi);
   const [demarche, setDemarche] = useState<string | null>(null),
     [strategie, setStrategie] = useState<string | null>(null),
@@ -332,7 +335,7 @@ export function RegistreRisques({
             </Table>
           </DataTable>
         )}
-        {methode && <LegendeEchelle methode={methode} />}
+        {publiee && <LegendeEchelle methode={publiee} />}
       </section>
       <PlanTraitementRisque
         smsi={smsi}

@@ -15,6 +15,7 @@ import { ErrorAlert } from '../components/common';
 import { Canevas, fitViewport, type Viewport, type Selection } from '../carto/Canevas';
 import { exporter } from '../carto/exports';
 import type { MethodVersion } from './Risks';
+import { niveauxAffiches, useRampeVerre } from './rampe-verre';
 import { MatriceRisques } from './MatriceRisques';
 import { useCan, useMe } from '../session';
 import { BarreRepartition, LegendeEchelle, Pastille } from './EchelleRisques';
@@ -72,6 +73,7 @@ export function AnnonceMatricesVides({
 }
 
 export function RiskMap({ smsi, onOpen }: { smsi: string; onOpen: (o: GrcObject) => void }) {
+  const rampe = useRampeVerre();
   const can = useCan(),
     verre = useMe().appearance.style === 'verre',
     [basis, setBasis] = useState<'gross' | 'residual'>('residual'),
@@ -573,10 +575,10 @@ export function RiskMap({ smsi, onOpen }: { smsi: string; onOpen: (o: GrcObject)
                     Du brut au résiduel
                   </h3>
                   <ul className="ris-repartition">
-                    {placement.niveaux.map((n, k) => (
+                    {niveauxAffiches(placement.niveaux, rampe).map((n) => (
                       <li key={n.id} aria-label={`${n.label} : ${n.brut} en brut, ${n.residuel} en résiduel`}>
                         <span className="ris-repartition__niveau" aria-hidden="true">
-                          <Pastille couleur={n.color} rang={k} niveaux={placement.niveaux.length} />
+                          <Pastille couleur={n.color} />
                           {n.label}
                         </span>
                         <span className="ris-repartition__barres" aria-hidden="true">

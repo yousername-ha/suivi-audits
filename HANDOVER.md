@@ -1,5 +1,7 @@
 # Reprendre Suivi des audits
 
+> **12/12/2026 — Verre**. Palette des risques commune aux dalles, matrices et pastilles jusqu’à quatre niveaux. Les seuils restent ceux de chaque méthode.
+
 > **12/12/2026, Paris — Bureau Verre**. Tableau de bord et boîtes de pilotage à hauteur variable, contexte en trois colonnes, registre SWOT à la demande. Fournisseurs, responsabilités et indicateurs en dalles. Agenda des plans avec coche de réalisation.
 > Recette sur données fictives avec Docker et Chromium sous Linux. Les deux parcours du clausier, le dépliage des processus, la création et la réalisation d’une action ont été essayés. Vérifier les lanceurs sur un poste Windows.
 

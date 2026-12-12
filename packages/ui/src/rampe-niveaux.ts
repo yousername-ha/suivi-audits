@@ -1,12 +1,5 @@
-/* Rampe graduée des niveaux de risque du style « Verre » (critique Impeccable du 05/12/2026, constat F3) : deux niveaux
-   voisins d'une matrice, d'une dalle ou d'une pastille se distinguent par leur clarté, pas seulement par leur teinte.
-   La teinte de chaque niveau reste celle de la méthode (champ `color`, donnée de l'organisation) ; seule sa luminance est
-   imposée par le rang du niveau dans l'échelle : contraste d'au moins 1,5:1 entre deux niveaux voisins (jusqu'à six
-   niveaux) et d'au moins 3:1 entre le niveau le plus élevé et le fond, en mode sombre comme en mode clair. En sombre, le
-   niveau monte du foncé vers le clair ; en clair, du clair vers le foncé. Le texte posé sur une case est blanc ou encre
-   selon le meilleur contraste (4,5:1 au moins). Fonctions pures (aucun style en ligne : la
-   couleur passe par un attribut SVG ou une classe, ADR 0006). */
-
+/* Palette commune du style Verre jusqu’à quatre niveaux. Les échelles plus longues
+   conservent les teintes publiées avec une luminance graduée par rang. */
 import { contrast, luminance } from './tokens.ts';
 
 export type ModeRampe = 'sombre' | 'clair';
@@ -17,6 +10,7 @@ const canaux = (hex: string): [number, number, number] =>
 /** Encre posée sur une case claire (contraste 4,5:1 au moins sur toute case dont la luminance dépasse 0,183). */
 export const ENCRE_RAMPE = '#0b0d14';
 export const BLANC_RAMPE = '#ffffff';
+export const COULEURS_RISQUE = ['#18c34b', '#ffdb32', '#ff8a14', '#ff2a19'] as const;
 
 /** Bornes de la rampe, en luminance + 0,05 (l'unité du contraste) : jusqu'à quatre niveaux, puis jusqu'à six. Au-delà de
     six niveaux, l'écart entre voisins descend sous 1,5:1 (aucune rampe lisible ne tient : l'étiquette du niveau reste
@@ -105,6 +99,7 @@ export function couleurRampe(
   niveaux: number,
   mode: ModeRampe,
 ): { fond: string; texte: 'clair' | 'fonce' } {
-  const fond = aLuminance(couleur, cibleRampe(rang, niveaux, mode));
+  const fond =
+    niveaux <= 4 ? COULEURS_RISQUE[cranRampe(rang, niveaux)] : aLuminance(couleur, cibleRampe(rang, niveaux, mode));
   return { fond, texte: contrast(fond, BLANC_RAMPE) >= contrast(fond, ENCRE_RAMPE) ? 'clair' : 'fonce' };
 }

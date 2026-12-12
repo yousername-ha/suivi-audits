@@ -670,6 +670,14 @@ export function RisquesVerre({ p, s }: { p: RenduDalle; s: Synthese }) {
                 <span>{g.axe} ↑</span>
                 <span>Vraisemblance →</span>
               </p>
+              <div className="tdbv-legende-risque">
+                {g.niveaux.map((nom, rang) => (
+                  <span key={rang}>
+                    <i aria-hidden="true" className={`tdbv-chaleur-${teinteNiveau(rang, g.niveaux.length)}`} />
+                    {nom}
+                  </span>
+                ))}
+              </div>
             </div>
           ) : (
             <Vide>

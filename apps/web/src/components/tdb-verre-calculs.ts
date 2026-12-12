@@ -153,7 +153,7 @@ export function detailAction(c: Pick<CaseAction, 'etat' | 'echeance' | 'retard' 
 
 /* ---------------------------------------------------------------- Grille des risques */
 
-/** Quatre teintes de chaleur (vert, ambre, rose, rouge) ; le niveau le plus faible est vert, le plus fort rouge. */
+/** Quatre teintes de chaleur (vert, jaune, orange, rouge) ; le niveau le plus faible est vert, le plus fort rouge. */
 export function teinteNiveau(niveau: number | null, niveaux: number): 'neutre' | 0 | 1 | 2 | 3 {
   if (niveau === null || niveaux <= 0) return 'neutre';
   if (niveaux === 1 || niveau >= niveaux - 1) return 3;

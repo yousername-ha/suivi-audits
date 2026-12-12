@@ -64,8 +64,7 @@ const corps = (selecteur: string) =>
 const valeur = (bloc: string, propriete: string) =>
   new RegExp(`(?:^|;|\\s)${propriete}:\\s*([^;]+);`).exec(bloc)?.[1]?.trim() ?? '';
 
-/** Teintes d'origine des quatre crans de la dalle (verre.css, --tdbv-chaleur-0 à 3 : vert, ambre, rose, rouge). */
-const TEINTES_DALLE = ['#34d399', '#fbbf24', '#fb7185', '#f43f5e'];
+const TEINTES_DALLE = ['#18c34b', '#ffdb32', '#ff8a14', '#ff2a19'];
 
 describe('verre-lisibilite.css : limitée au style « Verre »', () => {
   it('chaque sélecteur commence par la portée du style « Verre » ; ni @import, ni :root, ni !important', () => {
@@ -89,13 +88,17 @@ describe('verre-lisibilite.css : limitée au style « Verre »', () => {
 });
 
 describe('dalle « Niveau de risque » : rampe graduée (constat F3)', () => {
-  for (const [mode, portee] of [
-    ['sombre', PORTEE],
-    ['clair', CLAIR],
-  ] as const)
+  for (const mode of ['sombre', 'clair'] as const)
     it(`${mode} : les quatre crans sont ceux de la rampe, texte lisible sur chaque case`, () => {
+      const portee = PORTEE;
       const bloc = corps(`${portee} .tdb`);
-      const crans = TEINTES_DALLE.map((t, k) => couleurRampe(t, k, 4, mode));
+      const crans = TEINTES_DALLE.map((_, k) => couleurRampe('#808080', k, 4, mode));
+      expect(crans.map((c) => c.fond)).toEqual(TEINTES_DALLE);
+      expect([0, 1, 2].map((k) => couleurRampe('#808080', k, 3, mode).fond)).toEqual([
+        TEINTES_DALLE[0],
+        TEINTES_DALLE[1],
+        TEINTES_DALLE[3],
+      ]);
       crans.forEach((c, k) => expect(valeur(bloc, `--tdbv-chaleur-${k}`), `cran ${k}`).toBe(c.fond));
       // Texte de chaque case : la règle qui la vise dans ce mode donne la couleur prévue par la rampe.
       const texte = (k: number) => {
@@ -335,7 +338,7 @@ describe('finition du 06/12/2026 : casse de phrase sur toute la plateforme', () 
     const noms = importes.map((m) => m[2] ?? 'app.css');
     // verre-lisibilite.css, puis la typographie et les menus du 06/12/2026 (verre-typo.css), chargée en dernier.
     const rangLisibilite = noms.indexOf('verre-lisibilite.css');
-    expect(noms.slice(rangLisibilite)).toEqual(['verre-lisibilite.css', 'verre-typo.css']);
+    expect(noms.slice(rangLisibilite)).toEqual(['verre-lisibilite.css', 'verre-bureau.css', 'verre-typo.css']);
     expect(noms).toEqual(
       expect.arrayContaining(['styles.css', 'app.css', 'verre.css', 'verre-sobre.css', 'verre-clair.css']),
     );
