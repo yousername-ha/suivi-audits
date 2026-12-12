@@ -65,7 +65,7 @@
         "apps/web/src/pages/AdminAccess.tsx"
       ],
       "tests": ["apps/api/test/rbac.test.ts", "tests/e2e/specs/parcours.spec.ts"],
-      "route": "/admin/users ; /admin/groups ; /admin/roles",
+      "route": "/plateforme/utilisateurs ; /plateforme/groupes ; /plateforme/roles",
       "verified_scope": "Droits effectifs, périmètres auditeur, expiration, dernier administrateur et exports de revue.",
       "validation": "VALIDÉ AUTOMATIQUEMENT",
       "migration": "REPRISE ET VALIDÉE",
@@ -87,7 +87,7 @@
         "apps/api/test/security.test.ts",
         "tests/e2e/specs/z-fiabilisation.spec.ts"
       ],
-      "route": "/account ; /admin/sessions",
+      "route": "/account ; /systeme/sessions",
       "verified_scope": "Révocation serveur, purge privée, erreurs visibles, onglets et session murale indépendante.",
       "validation": "VALIDÉ AUTOMATIQUEMENT",
       "migration": "REPRISE ET VALIDÉE",
@@ -132,7 +132,7 @@
         "tests/e2e/specs/visuel.spec.ts",
         "tests/e2e/specs/zzzzz-accessibilite.spec.ts"
       ],
-      "route": "/parametres",
+      "route": "/plateforme",
       "verified_scope": "Jetons, clair/sombre, paramètres par section, captures et contraste des combinaisons testées. Contrôle automatique d’accessibilité axe-core (WCAG 2.0/2.1 A et AA) sur 14 écrans, clair/sombre, ordinateur/téléphone : voir TEST-051.",
       "validation": "VALIDÉ AUTOMATIQUEMENT",
       "migration": "REPRISE ET VALIDÉE",
@@ -168,7 +168,7 @@
       "historical_source": "Pas d’équivalent historique établi pour cette extension.",
       "implementation": ["apps/api/src/routes/affichage.ts", "apps/web/src/pages/Mur.tsx", "apps/api/src/walls.ts"],
       "tests": ["apps/api/test/affichage.test.ts", "tests/e2e/specs/tous-ecrans.spec.ts"],
-      "route": "/mur ; /admin/murs",
+      "route": "/mur ; /plateforme/murs",
       "verified_scope": "Activation, cookie mural distinct, révocation et affichage aux tailles testées.",
       "validation": "VALIDÉ AUTOMATIQUEMENT",
       "migration": "MODIFIÉE VOLONTAIREMENT",
@@ -220,7 +220,7 @@
         "packages/shared/test/legacy.test.ts",
         "tests/e2e/specs/parcours.spec.ts"
       ],
-      "route": "/admin/import",
+      "route": "/plateforme/import",
       "verified_scope": "Simulation et empreinte du contenu, initialisation/fusion/remplacement, aller-retour normalisé et annulation protégée.",
       "validation": "VALIDÉ AUTOMATIQUEMENT",
       "migration": "REPRISE ET VALIDÉE",

@@ -149,6 +149,18 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ### Modifié
 
+- **Anciennes adresses de l'Administration redirigées vers les cartes** (critique « Verre » du 11/12/2026, constat F86 ;
+  décision du RSSI du 12/12/2026). `/admin/<onglet>` et `/parametres/<section>` n'affichent plus les écrans historiques :
+  ils ouvrent la carte correspondante de « Plateforme » ou « Configuration système » (par exemple `/admin/audit` ouvre
+  « Journal d'audit », `/parametres/securite` « Sécurité », `/admin/versions` « Sauvegardes et restauration »), recherche
+  et fragment compris ; `/admin` ouvre « Utilisateurs », `/parametres` la page « Plateforme ». Restent des pages :
+  `/parametres/configuration-grc` (cible de la carte « Échelles et matrices ») et `/admin/system`, dont la synthèse
+  d'exploitation n'a pas encore de carte. Aucun droit nouveau : `/admin` garde sa garde d'administration et la page à
+  cartes n'ouvre qu'une carte lisible par la personne. Les liens internes (journal d'audit du tableau de bord, alertes de
+  sécurité, import) visent directement la carte. Dans une fenêtre, un tableau dans son cadre défilant ne coupe plus ses
+  mots à n'importe quelle lettre : sur un téléphone, « Rôles et droits » gardait une colonne « Rôle » d'une lettre de
+  large ; le tableau défile désormais dans son cadre, comme sur les pages. Sans changement d'API ni migration.
+  (session « Projet audit_suivi Coeur »)
 - **Verre, lot S : cohérence du système visuel** (critique de la refonte « Verre » du 11/12/2026, constats F28 étendu,
   F39, F40, F41, F43, F44 et F75 ; nouvelle feuille `verre-systeme.css`, clair et sombre). Couleurs : en sombre, les
   pastilles, boutons et alertes légers gardent leur teinte dans toute l'application (nuance 3, comme le module

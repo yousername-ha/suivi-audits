@@ -10,11 +10,13 @@ test('Configuration GRC : modèle adopté, échelle créée et publiée, mêmes 
   const page = await ctx.newPage(),
     problems = watchPage(page);
   try {
+    // Critique Verre, constat F86 (12/12/2026) : avant, /parametres affichait l'écran Paramètres et le lien « Configuration
+    // GRC » de sa navigation des sections ; l'adresse ouvre désormais la page « Plateforme » et sa carte « Échelles et
+    // matrices (GRC) », qui mène à la même page.
     await page.goto('/parametres');
-    await page
-      .getByRole('navigation', { name: 'Sections des paramètres' })
-      .getByRole('link', { name: 'Configuration GRC' })
-      .click();
+    await expect(page).toHaveURL(/\/plateforme$/);
+    await page.getByRole('link', { name: /^Échelles et matrices \(GRC\)/ }).click();
+    await expect(page).toHaveURL(/\/parametres\/configuration-grc$/);
     await expect(page.getByRole('heading', { name: 'Configuration GRC' })).toBeVisible();
     await expect(page.getByText('Le catalogue est vide à l’installation')).toBeVisible();
 

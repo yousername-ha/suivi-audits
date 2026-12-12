@@ -12,7 +12,11 @@ test('Journal d’audit : filtres, export JSON, détails techniques datés', asy
   const page = await ctx.newPage(),
     problems = watchPage(page);
   try {
+    // Critique Verre, constat F86 (12/12/2026) : avant, /admin/audit affichait l'onglet « Journal » de l'écran
+    // Administration ; l'adresse ouvre désormais la carte « Journal d’audit » de la page « Configuration système ».
     await page.goto('/admin/audit');
+    await expect(page).toHaveURL(/\/systeme\/journal$/);
+    await expect(page.getByRole('dialog', { name: 'Journal d’audit' })).toBeVisible();
     // critique Verre, constat F36 (11/12/2026) : pluriel accordé ; avant : « N entrée(s) affichée(s) ».
     const entrees = page.getByText(/entrées? affichées?/);
     await expect(entrees).toBeVisible();

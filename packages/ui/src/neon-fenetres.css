@@ -106,6 +106,13 @@
   /* Couleurs de barre héritées de la racine (styles.css), contraste renforcé compris. */
   overflow-wrap: anywhere;
 }
+/* Un tableau dans son cadre défilant (.table-wrap) ne coupe pas ses mots à n'importe quelle lettre : hérité du corps,
+   « anywhere » réduisait sa largeur minimale à une lettre et écrasait ses colonnes sur un téléphone (« Rôles et droits »
+   à 390 px, critique Verre, constat F86, 12/12/2026). « break-word » ne coupe qu'un mot plus long que sa colonne ; le
+   tableau garde ses colonnes lisibles et défile dans son cadre, comme sur les pages. */
+:is(.mantine-Modal-body, .mantine-Drawer-body) .table-wrap {
+  overflow-wrap: break-word;
+}
 /* Page immobile sous une fenêtre ou un panneau ouvert, sans script (lot « charte CSS » du 24/11/2026, guide
    « prevent-page-scroll-under-modal-dialog ») : le verrou de Mantine reste coupé (lockScroll: false, son outil injecte une
    balise <style> interdite par la CSP, ADR 0006) et la page n'est jamais figée par overflow: hidden sur html ou body.

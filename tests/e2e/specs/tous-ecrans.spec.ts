@@ -104,8 +104,11 @@ const PAGES = [
     titre: 'Documents et liens',
     contenu: 'Télécharger',
   },
-  { nom: 'administration', url: () => '/admin/roles', titre: 'Administration', contenu: 'Lecteur et liens' },
-  { nom: 'parametres', url: () => '/parametres/general', titre: 'Paramètres', contenu: 'Nom de l’application' },
+  // Critique Verre, constat F86 (12/12/2026) : avant, /admin/roles et /parametres/general affichaient les écrans historiques
+  // « Administration » et « Paramètres » (titre de niveau 1) ; ces adresses ouvrent désormais la carte « Rôles et droits »
+  // ou « Général » de la page « Plateforme ». Les captures ecrans-administration-* et ecrans-parametres-* sont à régénérer.
+  { nom: 'administration', url: () => '/plateforme/roles', titre: 'Plateforme', contenu: 'Lecteur et liens' },
+  { nom: 'parametres', url: () => '/plateforme/general', titre: 'Plateforme', contenu: 'Nom de l’application' },
 ] as const;
 
 async function pret(page: Page, titre: string | RegExp, contenu: string | RegExp) {

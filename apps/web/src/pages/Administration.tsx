@@ -1,7 +1,9 @@
 /* Administration en deux entrées, chacune une page de cartes (icône, nom, synthèse) : « Plateforme » (organisation,
    comptes, référentiels, échelles, configuration du pilotage, affichage, intégrations) et « Configuration système » (exploitation du serveur). Le détail d'une carte
    s'ouvre dans une fenêtre centrée à bordure visible ; la fermer ramène à la page de cartes. Les anciennes adresses
-   /parametres/… et /admin/… restent valables. Aucune API nouvelle : les panneaux sont ceux des écrans historiques. */
+   /parametres/… et /admin/… redirigent vers la carte correspondante (critique Verre, constat F86, décision du RSSI du
+   12/12/2026, anciennes-adresses.tsx) ; /parametres/configuration-grc et /admin/system (synthèse d'exploitation sans
+   carte) restent des pages. Aucune API nouvelle : les panneaux sont ceux des écrans historiques. */
 import { Badge, Card, Group, Modal, Stack, Text, Title } from '@mantine/core';
 import { ConfirmDialog, Page, PageHeader } from '@suivi/ui';
 import type { SystemeOut } from '@suivi/shared';

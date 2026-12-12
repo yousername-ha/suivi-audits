@@ -82,6 +82,7 @@ import { ApiError } from './api';
 import { MesContributionsRetexPage } from './incidents/MesContributionsRetex';
 import { RedirectionQualifier, RedirectionRetex } from './incidents/anciennes-adresses';
 import { Layout } from './components/Layout';
+import { RedirectionAncienneAdresse } from './anciennes-adresses';
 import { AccountPage } from './pages/Account';
 import { AdminPage } from './pages/Admin';
 import { PageCartes } from './pages/Administration';
@@ -113,7 +114,6 @@ import { HelpPage } from './pages/Help';
 import { LoginPage } from './pages/Login';
 import { MurActiverPage, MurPage } from './pages/Mur';
 import { ErrorPage, NotFoundPage } from './pages/NotFound';
-import { SettingsPage } from './pages/Settings';
 import { SetupPage } from './pages/Setup';
 import { QuestionsFluxPage } from './pages/QuestionsFlux';
 import { RealtimeProvider } from './realtime';
@@ -216,9 +216,18 @@ const router = createBrowserRouter([
       { path: '/retex/:incident?', element: <MesContributionsRetexPage /> },
       { path: '/plateforme/:carte?', element: <PageCartes cote="plateforme" /> },
       { path: '/systeme/:carte?', element: <PageCartes cote="systeme" /> },
+      // Configuration GRC : reste une page (cible de la carte « Échelles et matrices »).
       { path: '/parametres/configuration-grc/:kind?', element: <ConfigurationGrcPage /> },
-      { path: '/parametres/:section?', element: <SettingsPage /> },
-      { element: <RequireAdministration />, children: [{ path: '/admin/:tab?', element: <AdminPage /> }] },
+      // Anciennes adresses des écrans Paramètres et Administration (critique Verre, constat F86, décision du RSSI du
+      // 12/12/2026) : elles ouvrent la carte correspondante de « Plateforme » ou « Configuration système »
+      // (anciennes-adresses.tsx). /admin reste sous la garde d'administration, comme avant ; la page à cartes applique
+      // ensuite les droits de chaque carte. /admin/system reste servi par l'écran historique : aucune carte n'en reprend
+      // la synthèse d'exploitation.
+      { path: '/parametres/:section?', element: <RedirectionAncienneAdresse /> },
+      {
+        element: <RequireAdministration />,
+        children: [{ path: '/admin/:tab?', element: <RedirectionAncienneAdresse sinon={<AdminPage />} /> }],
+      },
     ],
   },
   { path: '*', element: <NotFoundPage /> },

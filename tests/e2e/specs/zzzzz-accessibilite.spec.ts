@@ -28,10 +28,13 @@ const ECRANS = [
   ['pilotage-audits', '/pilotage/audits'],
   ['pilotage-exercices', '/pilotage/exercices'],
   ['aide', '/aide'],
-  ['parametres', '/parametres'],
+  // Critique Verre, constat F86 (12/12/2026) : avant, /parametres et /admin/users affichaient les écrans historiques
+  // « Paramètres » (section Général) et « Administration » (onglet Utilisateurs) ; ces adresses redirigent désormais vers les
+  // cartes « Général » et « Utilisateurs » de la page « Plateforme », contrôlées ici fenêtre ouverte.
+  ['parametres', '/plateforme/general'],
   ['admin-plateforme', '/plateforme'],
   ['admin-systeme-cartes', '/systeme'],
-  ['admin-utilisateurs', '/admin/users'],
+  ['admin-utilisateurs', '/plateforme/utilisateurs'],
   ['admin-systeme', '/admin/system'],
 ] as const;
 const AFFICHAGES = [

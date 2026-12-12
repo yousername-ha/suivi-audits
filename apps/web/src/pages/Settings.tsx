@@ -71,6 +71,9 @@ const DESCRIPTIONS: Record<SettingsSection, string> = {
     'Identité reprise dans les déclarations réglementaires des incidents (santé, NIS 2). Vide au départ : à remplir par l’établissement. La catégorie d’entité NIS 2 se règle dans « Référentiels ».',
 };
 
+/** Ancien écran Paramètres en sections : plus servi par aucune route depuis la critique Verre (constat F86, 12/12/2026),
+    /parametres/<section> ouvre la carte correspondante (anciennes-adresses.tsx). Ses sections restent affichées par les
+    cartes (SectionLoader). */
 export function SettingsPage() {
   const can = useCan();
   const visible = SETTINGS_SECTIONS.filter((s) => s !== 'cycle' || can('audit', 'lire'))
@@ -1132,7 +1135,7 @@ function ImportExport({ p }: { p: P }) {
       </Text>
       <Group gap="xs">
         {can('import_export', 'lire') && (
-          <Anchor component={Link} to="/admin/import">
+          <Anchor component={Link} to="/plateforme/import">
             Ouvrir l’import des données de l’ancien outil
           </Anchor>
         )}

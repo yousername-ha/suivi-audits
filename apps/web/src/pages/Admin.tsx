@@ -8,6 +8,7 @@ import { notifications } from '@mantine/notifications';
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
+import { adresseActuelle } from '../anciennes-adresses';
 import { api, download, errorMessage, get } from '../api';
 import { ConfirmButton, ErrorAlert, fmtDate, fmtOctets, PresenceBar } from '../components/common';
 import { repartitionLignes } from '../components/repartition';
@@ -38,6 +39,9 @@ const TABS = [
   ['system', 'Système', 'administration'],
 ] as const;
 
+/** Ancien écran Administration en onglets. Depuis la critique Verre (constat F86, 12/12/2026), il n'est plus servi qu'à
+    /admin/system, dont la synthèse d'exploitation n'a pas de carte ; les autres onglets ouvrent la carte correspondante
+    (anciennes-adresses.tsx), directement depuis la barre d'onglets. */
 export function AdminPage() {
   const can = useCan();
   const tabs = TABS.filter(([, , m]) => can(m, 'lire'));
@@ -48,7 +52,7 @@ export function AdminPage() {
   return (
     <Stack className="page">
       <PageHeader title="Administration" actions={<PresenceBar resource="admin" />} />
-      <Tabs value={tab} onChange={(v) => nav(`/admin/${v}`)} keepMounted={false}>
+      <Tabs value={tab} onChange={(v) => v && nav(adresseActuelle(`/admin/${v}`))} keepMounted={false}>
         <Tabs.List>
           {tabs.map(([k, l]) => (
             <Tabs.Tab key={k} value={k}>

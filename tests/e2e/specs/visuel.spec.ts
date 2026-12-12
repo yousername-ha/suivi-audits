@@ -7,8 +7,11 @@ import { sessionAdmin, watchPage } from '../helpers';
 test.describe.configure({ mode: 'serial' });
 
 const PAGES = [
-  { nom: 'parametres', url: '/parametres/general', titre: 'Paramètres', contenu: 'Nom de l’application' },
-  { nom: 'administration', url: '/admin/roles', titre: 'Administration', contenu: 'Lecteur et liens' },
+  // Critique Verre, constat F86 (12/12/2026) : avant, /parametres/general et /admin/roles affichaient les écrans historiques
+  // « Paramètres » et « Administration » (titre de niveau 1) ; ces adresses ouvrent désormais la carte « Général » ou
+  // « Rôles et droits » de la page « Plateforme ». Les captures parametres-* et administration-* sont à régénérer.
+  { nom: 'parametres', url: '/plateforme/general', titre: 'Plateforme', contenu: 'Nom de l’application' },
+  { nom: 'administration', url: '/plateforme/roles', titre: 'Plateforme', contenu: 'Lecteur et liens' },
 ] as const;
 const LARGEURS = [
   [1440, 900],

@@ -461,7 +461,7 @@ export function dallesNeon(
       description: 'Répartition des derniers événements du journal, en courbes',
       groupe: 'Pilotage',
       largeur: 3,
-      route: '/admin/audit',
+      route: '/systeme/journal',
       droit: ['administration', 'lire'],
       rendu: (p) =>
         carte(

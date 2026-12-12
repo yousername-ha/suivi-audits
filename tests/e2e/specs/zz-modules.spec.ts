@@ -113,11 +113,18 @@ test('B1 : désactiver le fournisseur facultatif audit conserve les paramètres 
   };
   try {
     await apply([{ id: 'audit', enabled: false }]);
+    // Critique Verre, constat F86 (12/12/2026) : avant, /parametres/referentiels affichait l'écran Paramètres, dont la
+    // navigation des sections perdait « Cycle d’audit et années » ; l'adresse ouvre désormais la carte « Référentiels » de
+    // la page « Plateforme », qui perd de même sa carte « Cycle de certification » (même droit : lecture de l'audit).
     await page.goto('/parametres/referentiels');
-    await expect(page.getByRole('combobox', { name: 'Référentiel complémentaire actif', exact: true })).toBeEnabled();
+    await expect(page).toHaveURL(/\/plateforme\/referentiels$/);
     await expect(
-      page.getByRole('navigation', { name: 'Sections des paramètres' }).getByText('Cycle d’audit et années'),
-    ).toHaveCount(0);
+      page
+        .getByRole('dialog', { name: 'Référentiels' })
+        .getByRole('combobox', { name: 'Référentiel complémentaire actif', exact: true }),
+    ).toBeEnabled();
+    await expect(page.getByRole('link', { name: /^Cycle de certification/ })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: /^Général/ })).toBeVisible();
     const r = await ctx.request.get('/api/settings/referentiels');
     expect(r.status()).toBe(200);
     expect((await r.json()).info.referentiels).toEqual([]);
