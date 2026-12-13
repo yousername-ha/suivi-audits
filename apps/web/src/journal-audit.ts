@@ -414,6 +414,7 @@ const LIBELLES_EXACTS: Record<string, string> = {
   'admin.type_processus_ordered': 'Administration : types de processus réordonnés',
   'cli.user_unlock': 'Ligne de commande : compte déverrouillé',
   'cli.user_password_reset': 'Ligne de commande : mot de passe réinitialisé',
+  'cli.recette_mot_de_passe': 'Ligne de commande : mot de passe fixe du compte de recette locale (poste de test)',
   'cli.user_mfa_reset': 'Ligne de commande : second facteur réinitialisé',
   'cli.sessions_purge': 'Ligne de commande : sessions purgées',
   'settings.update': 'Paramètres modifiés',

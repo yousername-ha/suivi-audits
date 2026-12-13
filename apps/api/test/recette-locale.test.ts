@@ -15,13 +15,30 @@ describe('recette locale', () => {
     apps.push(t);
     const c = await installerRecetteLocale(t.svc, t.app);
     expect(c.identifiant).toBe('recette');
+    expect(c.motDePasse).toBe('recette');
     const a = new Agent(t);
     const r = await a.post('/api/auth/login', { username: c.identifiant, password: c.motDePasse });
     expect(r.statusCode, r.body).toBe(200);
     expect((await a.me()).stage).toBe('ok');
     expect((await a.get('/api/assistant/reglages')).statusCode).toBe(200);
-    // Une seconde fois : refusée, un administrateur existe.
-    await expect(installerRecetteLocale(t.svc, t.app)).rejects.toThrow('Un administrateur existe déjà');
+    // Une seconde fois : le compte existe, son mot de passe fixe est remis et le compte déverrouillé.
+    await t.svc.db.k
+      .updateTable('users')
+      .set({ locked_until: new Date(Date.now() + 3600e3), failed_logins: 9 })
+      .where('username', '=', 'recette')
+      .execute();
+    const bis = await installerRecetteLocale(t.svc, t.app);
+    expect(bis).toMatchObject({ identifiant: 'recette', motDePasse: 'recette', dejaCree: true });
+    const b = new Agent(t);
+    expect((await b.post('/api/auth/login', { username: 'recette', password: 'recette' })).statusCode).toBe(200);
+    expect((await b.me()).stage).toBe('ok');
+  });
+
+  it('est refusée quand la double authentification est exigée, même sur localhost', async () => {
+    const t = await createTestApp({ PUBLIC_URL: 'https://localhost', MFA_REQUIRED: 'true' });
+    apps.push(t);
+    await expect(installerRecetteLocale(t.svc, t.app)).rejects.toThrow('double authentification');
+    expect(await t.svc.auth.adminExists()).toBe(false);
   });
 
   it('est refusée hors de localhost, sans rien créer', async () => {
