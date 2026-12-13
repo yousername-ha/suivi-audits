@@ -4,6 +4,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+- En style Verre, la fiche d’un fournisseur garde sa place et sa hauteur d’un onglet à l’autre : la fenêtre est ancrée en haut, seul son contenu défile, l’en-tête, les onglets et le pied restent visibles. Le pied devient plat, sous un simple filet. L’onglet « Fiche » aligne ses champs sur deux colonnes, l’avertissement MFA passe en ton d’attention discret, les titres de section partagent une seule taille, la matrice RACI perd son cadre et « Nouvelle évaluation » devient « Évaluer le fournisseur ». Les boutons réagissent au survol et à l’appui, la croix de fermeture est agrandie. (session « Version de test GitHub Codex/Verre-bleu »)
+
 - En style Verre, la fiche d’un fournisseur gagne un onglet « Contacts » : plusieurs interlocuteurs typés (technique, commercial, contractuel, sécurité, facturation, autre), avec nom, rôle, e-mail et téléphone cliquables, ajoutés par un bouton rond « + », modifiables et retirables. Le champ « Contact » de la fiche reste.
 
 - En style Verre, la page des fournisseurs remplace ses liens et sa ligne de résumé par une rangée d’indicateurs (fournisseurs, non évalués, à réévaluer, critiques, SaaS sans MFA confirmée, contrôles en retard), qui filtrent la liste d’un clic, sauf « Contrôles en retard ». L’ajout devient un bouton rond « + » ; un bouton « … » mène aux critères personnalisés, aux évaluations de sécurité et aux fournisseurs par périmètre.

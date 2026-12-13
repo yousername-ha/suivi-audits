@@ -94,15 +94,18 @@ function ChampBastion({
   valeur,
   modifier,
   disabled,
+  pleineLargeur = false,
 }: {
   valeur: string;
   modifier: (v: string) => void;
   disabled?: boolean;
+  /** Occupe toute sa colonne (grille de la fiche « Verre ») au lieu de 17rem au plus. */
+  pleineLargeur?: boolean;
 }) {
   return (
     <Select
       label="Accès via un bastion"
-      maw="17rem"
+      maw={pleineLargeur ? undefined : '17rem'}
       disabled={disabled}
       data={OPTIONS_SSO_MFA.map((o) => ({ value: o.value, label: o.value || 'Non renseigné' }))}
       allowDeselect={false}
@@ -323,6 +326,8 @@ export function Fournisseurs() {
         opened={!!ficheOuverte}
         onClose={fermerFiche}
         size="xl"
+        /* Style « Verre » : fenêtre ancrée en haut (même place quel que soit l'onglet), corps de hauteur stable. */
+        centered={!verre}
         classNames={verre ? { content: 'fsv-fiche-fenetre fiche-defilement' } : undefined}
         title={
           !ficheOuverte ? (
@@ -464,60 +469,103 @@ function FicheFournisseur({
       setEnvoi(false);
     }
   };
+  const champNom = (
+    <TextInput label="Nom" disabled={!modifiable} value={nom} onChange={(e) => setNom(e.currentTarget.value)} />
+  );
+  const caseSaas = (
+    <Checkbox
+      label="Service SaaS"
+      disabled={!modifiable}
+      checked={saas}
+      onChange={(e) => setSaas(e.currentTarget.checked)}
+    />
+  );
+  const caseCritique = (
+    <Checkbox
+      label="Fournisseur critique"
+      description="Affiché aussi sur le périmètre fournisseur relié à cette fiche."
+      disabled={!modifiable}
+      checked={critique}
+      onChange={(e) => setCritique(e.currentTarget.checked)}
+    />
+  );
+  const champRattachement = (
+    <TextInput
+      label="Rattachement (annuaire)"
+      disabled={!modifiable}
+      value={rattachement}
+      onChange={(e) => setRattachement(e.currentTarget.value)}
+    />
+  );
+  const champContact = (
+    <TextInput
+      label="Contact"
+      disabled={!modifiable}
+      value={contact}
+      onChange={(e) => setContact(e.currentTarget.value)}
+    />
+  );
+  const champBastion = (
+    <ChampBastion valeur={bastion} modifier={setBastion} disabled={!modifiable} pleineLargeur={verre} />
+  );
+  const champNotes = (
+    <Textarea
+      label="Notes"
+      autosize
+      minRows={2}
+      disabled={!modifiable}
+      value={notes}
+      onChange={(e) => setNotes(e.currentTarget.value)}
+    />
+  );
+  const messageMfa = fournisseur.mfa !== 'Oui' && (
+    <>
+      {fournisseur.mfa === 'Non' ? 'MFA non activée.' : 'MFA non confirmée.'} Activer la MFA ou documenter une mesure de
+      réduction du risque.
+    </>
+  );
   const identite = (
     <>
       <Group grow align="flex-start">
-        <TextInput label="Nom" disabled={!modifiable} value={nom} onChange={(e) => setNom(e.currentTarget.value)} />
+        {champNom}
         <Stack gap="xs">
-          <Checkbox
-            label="Service SaaS"
-            disabled={!modifiable}
-            checked={saas}
-            onChange={(e) => setSaas(e.currentTarget.checked)}
-          />
-          <Checkbox
-            label="Fournisseur critique"
-            description="Affiché aussi sur le périmètre fournisseur relié à cette fiche."
-            disabled={!modifiable}
-            checked={critique}
-            onChange={(e) => setCritique(e.currentTarget.checked)}
-          />
+          {caseSaas}
+          {caseCritique}
         </Stack>
       </Group>
       <Group grow align="flex-start">
-        <TextInput
-          label="Rattachement (annuaire)"
-          disabled={!modifiable}
-          value={rattachement}
-          onChange={(e) => setRattachement(e.currentTarget.value)}
-        />
-        <TextInput
-          label="Contact"
-          disabled={!modifiable}
-          value={contact}
-          onChange={(e) => setContact(e.currentTarget.value)}
-        />
+        {champRattachement}
+        {champContact}
       </Group>
-      <ChampBastion valeur={bastion} modifier={setBastion} disabled={!modifiable} />
-      <Textarea
-        label="Notes"
-        autosize
-        minRows={2}
-        disabled={!modifiable}
-        value={notes}
-        onChange={(e) => setNotes(e.currentTarget.value)}
-      />
-      {fournisseur.mfa !== 'Oui' && (
-        <Alert>
-          {fournisseur.mfa === 'Non' ? 'MFA non activée.' : 'MFA non confirmée.'} Activer la MFA ou documenter une
-          mesure de réduction du risque.
-        </Alert>
-      )}
+      {champBastion}
+      {champNotes}
+      {messageMfa && <Alert>{messageMfa}</Alert>}
     </>
   );
+  /* Style « Verre » : grille à deux colonnes égales, lignes alignées (Nom ; Rattachement | Contact ; Bastion | cases ;
+     Notes), bandeau MFA au ton « attention » de la charte, filet à gauche. */
+  const identiteVerre = (
+    <div className="fsv-identite">
+      <div className="fsv-identite__large">{champNom}</div>
+      {champRattachement}
+      {champContact}
+      {champBastion}
+      <div className="fsv-identite__cases">
+        {caseSaas}
+        {caseCritique}
+      </div>
+      <div className="fsv-identite__large">{champNotes}</div>
+      {messageMfa && <Alert className="fsv-identite__large fsv-alerte-mfa">{messageMfa}</Alert>}
+    </div>
+  );
+  /** Titre de section : étiquette de section Verre (une seule échelle dans la fiche), texte-titre ailleurs. */
+  const titreSection = (titre: string) =>
+    verre ? <h3 className="fsv-etiquette">{titre}</h3> : <Text className="texte-titre">{titre}</Text>;
+  /** Boutons secondaires de la fiche (ajouts) : un seul style en Verre (classe fsv-action, sans effet ailleurs). */
+  const action = verre ? 'fsv-action' : undefined;
   const certificats = (
     <>
-      <Text className="texte-titre">Certificats</Text>
+      {titreSection('Certificats')}
       {!certs.length && (
         <Text size="sm">
           {fournisseur.hds === 'Oui' || fournisseur.critical === 'Oui'
@@ -570,7 +618,7 @@ function FicheFournisseur({
       ))}
       {modifiable && (
         <Group>
-          <Button variant="default" onClick={() => setCerts((l) => [...l, { type: 'ISO 27001' }])}>
+          <Button variant="default" className={action} onClick={() => setCerts((l) => [...l, { type: 'ISO 27001' }])}>
             Ajouter un certificat
           </Button>
         </Group>
@@ -579,7 +627,7 @@ function FicheFournisseur({
   );
   const controlesFiche = (
     <>
-      <Text className="texte-titre">Contrôles à effectuer</Text>
+      {titreSection('Contrôles à effectuer')}
       {!controles.length && <Text size="sm">Aucun contrôle.</Text>}
       {controles.map((c, i) => (
         <Group key={c.id ?? i} align="flex-end" wrap="wrap">
@@ -637,11 +685,16 @@ function FicheFournisseur({
       ))}
       {modifiable && (
         <Group>
-          <Button variant="default" onClick={() => setControles((l) => [...l, { t: 'Nouveau contrôle', freq: 12 }])}>
+          <Button
+            variant="default"
+            className={action}
+            onClick={() => setControles((l) => [...l, { t: 'Nouveau contrôle', freq: 12 }])}
+          >
             Ajouter un contrôle
           </Button>
           <Button
             variant="default"
+            className={action}
             onClick={() => setControles((l) => [...l, ...controlesTypes(fournisseur.hds === 'Oui')])}
           >
             Ajouter les contrôles types
@@ -662,10 +715,10 @@ function FicheFournisseur({
         modifiable={modifiable}
         ongletInitial={ongletInitial}
         erreur={<ErrorAlert error={erreur} />}
-        identite={identite}
+        identite={identiteVerre}
         certificats={certificats}
         controles={controlesFiche}
-        criteres={<CriteresDuFournisseur fournisseur={fournisseur} />}
+        criteres={<CriteresDuFournisseur fournisseur={fournisseur} verre />}
         historique={<HistoriqueEvaluations fournisseur={fournisseur} />}
         enregistrer={enregistrerFiche}
         onEvaluer={onEvaluer}
@@ -708,7 +761,7 @@ function FicheFournisseur({
 
 /** Critères rattachés au fournisseur (ADR 0098), avec la dernière réponse donnée et sa date. Rattacher ou détacher
     s'enregistre aussitôt (même droit que la définition des critères) ; un critère retiré reste affiché, il n'est plus proposé. */
-function CriteresDuFournisseur({ fournisseur }: { fournisseur: Fournisseur }) {
+function CriteresDuFournisseur({ fournisseur, verre = false }: { fournisseur: Fournisseur; verre?: boolean }) {
   const can = useCan(),
     qc = useQueryClient(),
     modifier = can('fournisseurs', 'modifier'),
@@ -738,7 +791,11 @@ function CriteresDuFournisseur({ fournisseur }: { fournisseur: Fournisseur }) {
   };
   return (
     <Stack gap="xs">
-      <Text className="texte-titre">Critères d’évaluation rattachés</Text>
+      {verre ? (
+        <h3 className="fsv-etiquette">Critères d’évaluation rattachés</h3>
+      ) : (
+        <Text className="texte-titre">Critères d’évaluation rattachés</Text>
+      )}
       <ErrorAlert error={erreur ?? liste.error} />
       {!rattaches.length ? (
         <Text size="sm">

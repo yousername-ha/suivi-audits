@@ -5,7 +5,10 @@
    décide quoi »). Fenêtre compacte (demande du RSSI du 12/12/2026).
    Les champs, l'enregistrement et les droits sont ceux de la fiche existante (Fournisseurs.tsx), passés tels quels ;
    cette vue ne fait que les répartir. Pied : dernière modification de la matrice RACI (seule donnée signée disponible),
-   « Fermer » et « Enregistrer la fiche » sur les onglets qui portent des champs de la fiche. */
+   « Fermer » et « Enregistrer la fiche » sur les onglets qui portent des champs de la fiche.
+   Revue de goût visuel (demande du RSSI du 13/12/2026) : fenêtre ancrée en haut, corps de hauteur stable qui défile seul
+   (en-tête et onglets fixes), pied plat sous un filet, une seule échelle de titres de section (h3.fsv-etiquette), boutons
+   secondaires d'un seul style (fsv-action), matrice RACI sans cadre imbriqué. */
 import { Button, Group, Stack, Tabs, Text, VisuallyHidden } from '@mantine/core';
 import { useQuery } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
@@ -98,7 +101,7 @@ export function FicheFournisseurVerre({
         </p>
       )}
       {erreur}
-      <Tabs value={onglet} onChange={(v) => estOnglet(v) && setOnglet(v)} keepMounted>
+      <Tabs className="fsv-fiche__onglets" value={onglet} onChange={(v) => estOnglet(v) && setOnglet(v)} keepMounted>
         <Tabs.List aria-label="Rubriques de la fiche">
           {ONGLETS.map(([valeur, libelle]) => (
             <Tabs.Tab key={valeur} value={valeur}>
@@ -107,42 +110,46 @@ export function FicheFournisseurVerre({
           ))}
         </Tabs.List>
         {/* Contenu des onglets dans un simple bloc : une rangée de boutons en fin d'onglet (« Ajouter un contrôle »)
-            n'est pas prise pour le pied de la fenêtre. */}
-        <Tabs.Panel value="fiche" pt="md">
+            n'est pas prise pour le pied de la fenêtre. Chaque panneau est la zone qui défile (en-tête, onglets et pied
+            restent en place) : il reçoit le focus pour défiler au clavier (WCAG 2.1.1). */}
+        <Tabs.Panel value="fiche" tabIndex={0}>
           <div className="fsv-onglet">{identite}</div>
         </Tabs.Panel>
         {/* Contacts (ADR 0120) : le champ texte « Contact » de l'onglet « Fiche » reste inchangé. */}
-        <Tabs.Panel value="contacts" pt="md">
+        <Tabs.Panel value="contacts" tabIndex={0}>
           <div className="fsv-onglet">
             <ContactsFournisseur fournisseurId={fournisseur.id} nom={fournisseur.name} />
           </div>
         </Tabs.Panel>
-        <Tabs.Panel value="contrats" pt="md">
+        <Tabs.Panel value="contrats" tabIndex={0}>
           <div className="fsv-onglet">
-            {certificats}
-            {controles}
+            <section className="fsv-section">{certificats}</section>
+            <section className="fsv-section">{controles}</section>
           </div>
         </Tabs.Panel>
-        <Tabs.Panel value="evaluations" pt="md">
+        <Tabs.Panel value="evaluations" tabIndex={0}>
           <div className="fsv-onglet">
-            {criteres}
-            {peutEvaluer && (
-              <Group>
-                <Button variant="default" onClick={onEvaluer}>
-                  Nouvelle évaluation
-                </Button>
-              </Group>
-            )}
-            <Text className="texte-titre">Historique des évaluations</Text>
-            {historique}
+            <section className="fsv-section">{criteres}</section>
+            <section className="fsv-section">
+              <div className="fsv-section__entete">
+                <h3 className="fsv-etiquette">Historique des évaluations</h3>
+                {peutEvaluer && (
+                  <Button variant="default" className="fsv-action" onClick={onEvaluer}>
+                    Évaluer le fournisseur
+                  </Button>
+                )}
+              </div>
+              {historique}
+            </section>
           </div>
         </Tabs.Panel>
-        {/* Dessin validé par le RSSI le 27/11/2026 : groupes de machines maintenus en cartes, puis « Qui décide quoi ». */}
-        <Tabs.Panel value="responsabilites" pt="md">
+        {/* Dessin validé par le RSSI le 27/11/2026 : groupes de machines maintenus en cartes, puis « Qui décide quoi »
+            (section sans cadre, séparée par l'espacement des sections). */}
+        <Tabs.Panel value="responsabilites" tabIndex={0}>
           <div className="fsv-onglet">
             <GroupesDuFournisseurSection fournisseurId={fournisseur.id} cartes />
             <section className="fsv-raci" aria-label="Qui décide quoi">
-              <MatriceRaciFournisseur fournisseurId={fournisseur.id} nomFournisseur={fournisseur.name} />
+              <MatriceRaciFournisseur fournisseurId={fournisseur.id} nomFournisseur={fournisseur.name} verre />
             </section>
           </div>
         </Tabs.Panel>

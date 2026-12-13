@@ -50,12 +50,23 @@ export function GroupesDuFournisseurSection({
   const groupes = q.data?.groupes ?? [];
   return (
     <Stack gap="xs">
-      <Title order={3} size="h5">
-        Groupes de machines maintenus
-      </Title>
-      <Text size="sm" c="dimmed">
-        Le rattachement d’un groupe à ce fournisseur se fait depuis la fenêtre du groupe (Vulnérabilités › Machines).
-      </Text>
+      {cartes ? (
+        /* Style « Verre » : étiquette de section de la fiche (même échelle que les autres onglets), aide raccourcie. */
+        <>
+          <h3 className="fsv-etiquette">Groupes de machines maintenus</h3>
+          <p className="fsv-texte">Rattachez un groupe depuis Vulnérabilités › Machines.</p>
+        </>
+      ) : (
+        <>
+          <Title order={3} size="h5">
+            Groupes de machines maintenus
+          </Title>
+          <Text size="sm" c="dimmed">
+            Le rattachement d’un groupe à ce fournisseur se fait depuis la fenêtre du groupe (Vulnérabilités ›
+            Machines).
+          </Text>
+        </>
+      )}
       <ErrorAlert error={q.isError ? q.error : null} />
       {q.isSuccess && !groupes.length && (
         <Text size="sm">Aucun groupe de machines n’est rattaché à ce fournisseur.</Text>

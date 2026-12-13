@@ -318,9 +318,12 @@ export function GrilleRaci({
 export function MatriceRaciFournisseur({
   fournisseurId,
   nomFournisseur,
+  verre = false,
 }: {
   fournisseurId: string;
   nomFournisseur: string;
+  /** Fiche « Verre » : étiquette de section de la fiche, aide raccourcie, bouton de création au style secondaire. */
+  verre?: boolean;
 }) {
   const can = useCan(),
     qc = useQueryClient(),
@@ -376,9 +379,15 @@ export function MatriceRaciFournisseur({
   const conflit = erreur instanceof ApiError && erreur.status === 412;
   return (
     <Stack gap="sm">
-      <Text className="texte-titre" data-fiche-section="Matrice RACI">
-        Matrice RACI
-      </Text>
+      {verre ? (
+        <h3 className="fsv-etiquette" data-fiche-section="Matrice RACI">
+          Matrice RACI
+        </h3>
+      ) : (
+        <Text className="texte-titre" data-fiche-section="Matrice RACI">
+          Matrice RACI
+        </Text>
+      )}
       <ErrorAlert error={erreur ?? lue.error} />
       {conflit && (
         <Group>
@@ -394,11 +403,18 @@ export function MatriceRaciFournisseur({
           <Text size="sm">
             Aucune matrice RACI pour ce fournisseur.
             {modifiable &&
-              ' « Créer la matrice RACI » part du modèle (sept activités ; le fournisseur, RSSI, DSI et Référent métier), modifiable ensuite.'}
+              (verre
+                ? ' Créer la matrice RACI part d’un modèle de sept activités, modifiable ensuite.'
+                : ' « Créer la matrice RACI » part du modèle (sept activités ; le fournisseur, RSSI, DSI et Référent métier), modifiable ensuite.')}
           </Text>
           {modifiable && (
             <Group>
-              <Button loading={envoi} onClick={() => enregistrer(matriceRaciModele(), 0)}>
+              <Button
+                loading={envoi}
+                variant={verre ? 'default' : undefined}
+                className={verre ? 'fsv-action' : undefined}
+                onClick={() => enregistrer(matriceRaciModele(), 0)}
+              >
                 Créer la matrice RACI
               </Button>
             </Group>

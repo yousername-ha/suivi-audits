@@ -384,6 +384,63 @@ describe('branchement sur le style d’instance', () => {
   });
 });
 
+describe('fiche du fournisseur « Verre » : revue de goût visuel (demande du RSSI du 13/12/2026)', () => {
+  const lire = (f: string) => readFileSync(new URL(`../src/pilotage/${f}`, import.meta.url), 'utf8');
+  it('fenêtre ancrée en haut en Verre seulement, panneaux qui défilent atteignables au clavier', () => {
+    const src = lire('Fournisseurs.tsx');
+    expect(src).toContain('centered={!verre}');
+    const fiche = lire('FicheFournisseurVerre.tsx');
+    expect(fiche.match(/<Tabs\.Panel value="[a-z]+" tabIndex=\{0\}>/g)).toHaveLength(5);
+    expect(fiche).toContain('className="fsv-fiche__onglets"');
+  });
+  it('« Évaluer le fournisseur » remplace « Nouvelle évaluation » dans la fiche, même action', () => {
+    const fiche = lire('FicheFournisseurVerre.tsx');
+    expect(fiche).toMatch(/className="fsv-action" onClick=\{onEvaluer\}>\s*Évaluer le fournisseur/);
+    expect(fiche).not.toContain('Nouvelle évaluation');
+  });
+  it('une seule échelle de titres de section : h3.fsv-etiquette dans la fiche Verre, texte-titre ailleurs', () => {
+    const src = lire('Fournisseurs.tsx');
+    expect(src).toContain(
+      'verre ? <h3 className="fsv-etiquette">{titre}</h3> : <Text className="texte-titre">{titre}</Text>',
+    );
+    for (const t of ["titreSection('Certificats')", "titreSection('Contrôles à effectuer')"]) expect(src).toContain(t);
+    expect(src).toContain('<h3 className="fsv-etiquette">Critères d’évaluation rattachés</h3>');
+    expect(lire('FicheFournisseurVerre.tsx')).toContain(
+      '<h3 className="fsv-etiquette">Historique des évaluations</h3>',
+    );
+    expect(lire('GroupesDuFournisseur.tsx')).toContain(
+      '<h3 className="fsv-etiquette">Groupes de machines maintenus</h3>',
+    );
+    expect(lire('MatriceRaci.tsx')).toContain('<h3 className="fsv-etiquette" data-fiche-section="Matrice RACI">');
+  });
+  it('aides raccourcies en Verre, libellés d’origine gardés dans les autres styles', () => {
+    const groupes = lire('GroupesDuFournisseur.tsx');
+    expect(groupes).toContain('Rattachez un groupe depuis Vulnérabilités › Machines.');
+    expect(groupes).toMatch(/se fait depuis la fenêtre du groupe \(Vulnérabilités ›\s+Machines\)\./);
+    const raci = lire('MatriceRaci.tsx');
+    expect(raci).toContain('Créer la matrice RACI part d’un modèle de sept activités, modifiable ensuite.');
+    expect(raci).toContain('(sept activités ; le fournisseur, RSSI, DSI et Référent métier), modifiable ensuite.');
+  });
+  it('onglet « Fiche » : grille à deux colonnes, Nom et Notes en pleine largeur, cases sur la ligne du bastion', () => {
+    const src = lire('Fournisseurs.tsx');
+    const grille = src.slice(src.indexOf('const identiteVerre'), src.indexOf('const titreSection'));
+    const ordre = [
+      '<div className="fsv-identite__large">{champNom}</div>',
+      '{champRattachement}',
+      '{champContact}',
+      '{champBastion}',
+      '<div className="fsv-identite__cases">',
+      '{caseSaas}',
+      '{caseCritique}',
+      '<div className="fsv-identite__large">{champNotes}</div>',
+      '<Alert className="fsv-identite__large fsv-alerte-mfa">{messageMfa}</Alert>',
+    ].map((x) => grille.indexOf(x));
+    expect(ordre.every((x) => x >= 0)).toBe(true);
+    expect([...ordre].sort((a, b) => a - b)).toEqual(ordre);
+    expect(src).toContain('identite={identiteVerre}');
+  });
+});
+
 describe('indicateurs, ajout et pages voisines (demandes du RSSI du 12/12/2026)', () => {
   const tous = [
     fournisseur({ id: 'A', current: null, critical: 'Oui', saas: true, mfa: 'Non' }),
