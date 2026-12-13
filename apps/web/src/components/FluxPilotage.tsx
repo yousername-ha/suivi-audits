@@ -73,9 +73,10 @@ export function referentielsActifs(cartes: SyntheseCartes['cartes']) {
 type Lignes = ReturnType<typeof fluxPilotage>;
 
 /** Géométrie du dessin (unités du viewBox, étiré à la taille du bandeau : la hauteur suit les lignes de la liste). Pile et
-    bouclier réduits, flux fins qui s'effacent avant la liste, un nœud lumineux discret par flux (demande du RSSI du
-    13/12/2026 : bandeau moins haut, objets plus petits, de l'air avant la liste). */
-export const CIRCUIT = { largeur: 1200, hauteur: 240, pile: 110, bouclier: 300, noeud: 930, fin: 1170 } as const;
+    bouclier réduits, un nœud lumineux discret par flux (demande du RSSI du 13/12/2026 : bandeau moins haut, objets plus
+    petits). Chaque flux va jusqu'au bord du dessin et rejoint le signe de son chiffre dans la liste : le lien entre le
+    dessin et les chiffres est gardé (seconde demande du même jour). */
+export const CIRCUIT = { largeur: 1200, hauteur: 240, pile: 110, bouclier: 300, noeud: 930, fin: 1200 } as const;
 
 export function Circuit({ lignes }: { lignes: Lignes }) {
   const id = useId();
@@ -112,7 +113,7 @@ export function Circuit({ lignes }: { lignes: Lignes }) {
           >
             <stop stopColor="currentColor" stopOpacity=".3" />
             <stop offset=".7" stopColor="currentColor" stopOpacity=".9" />
-            <stop offset="1" stopColor="currentColor" stopOpacity="0" />
+            <stop offset="1" stopColor="currentColor" stopOpacity=".75" />
           </linearGradient>
         ))}
         <filter id={id + 'halo'} filterUnits="userSpaceOnUse" x="0" y="0" width={largeur} height={hauteur}>

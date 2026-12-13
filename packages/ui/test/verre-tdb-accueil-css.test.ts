@@ -30,15 +30,15 @@ const valeur = (corps: string, prop: string) =>
   new RegExp(`(?:^|[;{\\s])${prop.replace(/[-]/g, '\\-')}:\\s*([^;{}]+);`).exec(corps)?.[1]?.trim() ?? '';
 const rem = (v: string) => [...v.matchAll(/([\d.]+)rem/g)].map((m) => Number(m[1]));
 
-describe('bandeau des flux : moins haut, objets réduits, de l’air avant la liste', () => {
+describe('bandeau des flux : moins haut, objets réduits, flux reliés à la liste', () => {
   const flux = bloc(`${PORTEE} .tdb .tdb-grille .flux-pilotage`);
 
-  it('hauteur plafonnée sous l’ancienne (26 rem), écart entre le dessin et la liste, liste séparée par un filet', () => {
+  it('hauteur plafonnée sous l’ancienne (26 rem), flux collés à la liste : ni écart ni filet', () => {
     const haut = valeur(flux, 'min-height');
     expect(haut).toMatch(/^clamp\(/);
     expect(Math.max(...rem(haut))).toBeLessThanOrEqual(17);
-    expect(valeur(flux, 'column-gap')).toMatch(/^clamp\(/);
-    expect(flux).toMatch(/\.flux-comptes \{[^}]*border-left: 1px solid var\(--vb-bord\);/);
+    expect(valeur(flux, 'column-gap')).toBe('0');
+    expect(flux).not.toMatch(/\.flux-comptes \{[^}]*border-left/);
   });
 
   it('teintes de sens adoucies, lues dans des jetons, en sombre comme en clair', () => {

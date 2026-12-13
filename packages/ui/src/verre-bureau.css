@@ -818,14 +818,15 @@ html[data-style='verre'][data-mantine-color-scheme] .app-main .perimetres-graphe
 
 /* Synthèse du pilotage. Les chiffres restent des liens HTML, indépendants du dessin. Demande du RSSI du 13/12/2026 (« un
    peu tassé et gros pour le haut ») : bandeau moins haut, pile et bouclier réduits, flux fins ponctués d'un nœud lumineux
-   discret au lieu des cylindres, teintes d'alerte et de bon état adoucies, de l'air entre le dessin et la liste. */
+   discret au lieu des cylindres, teintes d'alerte et de bon état adoucies. Les flux rejoignent le signe de chaque chiffre :
+   ni écart ni filet entre le dessin et la liste (le lien visuel est gardé). */
 html[data-style='verre'][data-mantine-color-scheme] .tdb .tdb-grille .flux-pilotage {
   --flux-ok: #5fd0b3;
   --flux-inconnu: #a9bed8;
   grid-column: 1 / -1;
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(18rem, 26%, 28rem);
-  column-gap: clamp(1rem, 2.5vw, 3rem);
+  column-gap: 0;
   align-items: stretch;
   min-height: clamp(12.5rem, 23vh, 16.5rem);
   padding: 0.75rem clamp(1rem, 2vw, 2rem) 0.75rem 0;
@@ -874,8 +875,6 @@ html[data-style='verre'][data-mantine-color-scheme] .tdb .tdb-grille .flux-pilot
   .flux-comptes {
     display: grid;
     grid-auto-rows: 1fr;
-    padding-left: clamp(0.75rem, 1.5vw, 1.75rem);
-    border-left: 1px solid var(--vb-bord);
   }
   .flux-comptes > * {
     display: grid;

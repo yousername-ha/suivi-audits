@@ -65,9 +65,9 @@ describe('Flux du tableau de bord', () => {
     expect([...h.matchAll(/<g data-flux="(\w+)">/g)].map((m) => m[1])).toEqual(lignes.map((l) => l.etat));
     expect(h.match(/class="flux-noeud"/g)).toHaveLength(lignes.length);
     expect(h).not.toContain('M-15 -15V6');
-    // Nœuds avant la fin des flux, flux arrêtés avant le bord du dessin (air avant la liste des chiffres).
+    // Nœuds avant la fin des flux ; les flux vont jusqu'au bord du dessin et rejoignent la liste des chiffres.
     expect(CIRCUIT.noeud).toBeLessThan(CIRCUIT.fin);
-    expect(CIRCUIT.fin).toBeLessThan(CIRCUIT.largeur);
+    expect(CIRCUIT.fin).toBe(CIRCUIT.largeur);
     expect(h).toContain(`translate(${CIRCUIT.noeud} `);
     // Pile et bouclier réduits.
     expect(h.match(/scale\(\.68\)/g)).toHaveLength(2);
