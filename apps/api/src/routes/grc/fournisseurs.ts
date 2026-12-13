@@ -18,7 +18,7 @@ import {
 } from '@suivi/shared';
 import type { Session } from '../../auth.js';
 import { route } from '../../http/route.js';
-import { requireIfMatch, setEtag } from '../../http/concurrency.js';
+import { empreinteIfMatch, requireIfMatch, setEtag } from '../../http/concurrency.js';
 import { base, scope, supplierParam, criterionParam } from './commun.js';
 
 const contactParam = supplierParam.extend({ contactId: z.uuid() });
@@ -46,10 +46,15 @@ export const fournisseursRoutes = [
     access: 'fournisseurs:modifier' as const,
     method: 'PATCH',
     url: '/api/suppliers/:id',
-    summary: 'Modifier un fournisseur du registre (MFA, SSO, criticité, HDS, certificats, contrôles…)',
+    summary:
+      'Modifier un fournisseur du registre (MFA, SSO, criticité, HDS, certificats, contrôles…) ; If-Match facultatif = sourceSha de la fiche lue',
     params: z.object({ id: z.string().min(1).max(60) }),
     body: SupplierUpdateBody,
-    handler: async ({ svc, s, params, body, ip }) => svc.grc.suppliers.update(params.id, body, (s as Session).user, ip),
+    handler: async ({ svc, s, params, body, req, reply, ip }) => {
+      const r = await svc.grc.suppliers.update(params.id, body, (s as Session).user, ip, empreinteIfMatch(req));
+      setEtag(reply, r.sourceSha);
+      return r;
+    },
   }),
   route({
     ...base,

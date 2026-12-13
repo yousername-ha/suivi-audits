@@ -3852,13 +3852,15 @@ html[data-style='verre'] .fsv-groupe > a {
   font-size: var(--verre-texte-min);
   font-weight: 600;
 }
-/* Fenêtre compacte (demande du RSSI du 12/12/2026) : 44rem au plus, jamais plus large que l'écran. */
+/* Fenêtre agrandie (critique de la fiche, lot 1, décision du RSSI du 13/12/2026 ; 44rem auparavant) : 72rem (48 cibles
+   de 24 px) au plus, jamais plus large que l'écran moins une marge de 2rem. */
 html[data-style='verre'] .mantine-Modal-content.fsv-fiche-fenetre {
-  --modal-size: min(44rem, 100%);
+  --modal-size: min(calc(var(--verre-cible-min) * 48), calc(100vw - var(--verre-cible-min) * 4 / 3));
 }
-/* Matrice RACI : la matrice défile dans son cadre plutôt que d'écraser ses cases ; contrôle sur une ligne. */
+/* Matrice RACI : la grille de saisie occupe la largeur de la fenêtre et défile dans son cadre (avec un indice) plutôt
+   que d'écraser ses cases ; contrôle sur une ligne. */
 html[data-style='verre'] .fsv-raci .mantine-Table-table {
-  min-width: 60rem;
+  min-width: 100%;
 }
 html[data-style='verre'] .fsv-raci :is(.mantine-Badge-root, .mantine-Badge-label) {
   width: max-content;
@@ -7444,8 +7446,8 @@ html[data-style='verre']
   :is(.fsv-onglet, .fsv-section)
   > .mantine-Group-root:has(> .mantine-InputWrapper-root) {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--mantine-spacing-sm) var(--mantine-spacing-md);
   align-items: end;
 }
 html[data-style='verre']
@@ -7472,7 +7474,8 @@ html[data-style='verre'] .fsv-fiche-fenetre .fsv-fiche__pied > span:empty:first-
    - Pied plat : filet fin en haut, fond de la fenêtre, boutons à droite sur le bord du contenu ; ni plaque ni cadre. */
 html[data-style='verre'] .mantine-Modal-content.fsv-fiche-fenetre:not([data-full-screen]) {
   --fsv-cible: calc(var(--verre-cible-min) * 1.5);
-  --fsv-corps-min: calc(var(--verre-cible-min) * 20);
+  /* 36rem (lot 1 ; 30rem auparavant), réduits par la hauteur maximale de la fenêtre sur un écran plus bas. */
+  --fsv-corps-min: calc(var(--verre-cible-min) * 24);
   width: min(var(--modal-size), 100%);
   min-width: 0;
 }
@@ -7576,7 +7579,7 @@ html[data-style='verre'] .fsv-fiche-fenetre .fsv-texte {
 html[data-style='verre'] .fsv-identite {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--mantine-spacing-sm) var(--mantine-spacing-md);
+  gap: var(--mantine-spacing-md) var(--mantine-spacing-xl);
   align-items: start;
 }
 html[data-style='verre'] .fsv-identite > * {
@@ -7736,4 +7739,109 @@ html[data-style='verre'] .fsv-fiche-fenetre .mantine-ActionIcon-root.fsv-logo-re
 html[data-style='verre'] .fsv-fiche-fenetre .mantine-ActionIcon-root.fsv-logo-retirer:is(:hover, :focus-visible) {
   color: var(--verre-rouge);
   border-color: currentcolor;
+}
+
+/* ---------------------------------------------------------------- Fiche du fournisseur : critique de la fenêtre, lot 1
+   Décision du RSSI du 13/12/2026. Pied : repère discret « Modifications non enregistrées » (ton « attention ») à gauche,
+   avec l'auteur de la dernière modification de la matrice. Matrice RACI : lecture « qui décide quoi » par activité
+   (acteurs précédés de leur pastille, alerte au ton « attention »), grille de saisie au nom d'activité lisible, flèches
+   désactivées atténuées, bord estompé et phrase d'indice tant que la grille cache des colonnes à droite. */
+/* Repère et auteur de la dernière modification sur une même ligne : le pied garde la hauteur de ses boutons. */
+html[data-style='verre'] .fsv-fiche-fenetre .fsv-fiche__etat {
+  display: flex;
+  flex: 1 1 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mantine-spacing-2xs) var(--mantine-spacing-md);
+  min-width: 0;
+}
+/* Message d'erreur ou de conflit au-dessus des onglets : jamais écrasé par le corps de hauteur stable. */
+html[data-style='verre'] .fsv-fiche-fenetre .fsv-fiche > .mantine-Alert-root {
+  flex: none;
+}
+html[data-style='verre'] .fsv-fiche-fenetre .fsv-fiche__non-enregistre {
+  color: var(--verre-ambre);
+  font-size: var(--verre-texte-min);
+  font-weight: 600;
+}
+html[data-style='verre'] .fsv-fiche-fenetre .fsv-fiche__non-enregistre:empty {
+  display: none;
+}
+html[data-style='verre'] .fsv-raci-lecture {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+html[data-style='verre'] .fsv-raci-lecture__ligne {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) calc(var(--verre-cible-min) * 7);
+  gap: var(--mantine-spacing-xs) var(--mantine-spacing-md);
+  align-items: center;
+  padding-block: var(--mantine-spacing-xs);
+  border-block-end: var(--suivi-trait-l) solid var(--verre-ligne-trait);
+}
+html[data-style='verre'] .fsv-raci-lecture__ligne:last-child {
+  border-block-end: 0;
+}
+html[data-style='verre'] .fsv-raci-lecture__activite {
+  color: var(--verre-texte-fort);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+html[data-style='verre'] .fsv-raci-lecture__acteurs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mantine-spacing-2xs) var(--mantine-spacing-md);
+  color: var(--verre-texte);
+  font-weight: 500;
+}
+html[data-style='verre'] .fsv-raci-lecture__acteur {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mantine-spacing-2xs);
+}
+html[data-style='verre'] .fsv-raci-lecture .fsv-puce {
+  gap: var(--mantine-spacing-2xs);
+  justify-self: end;
+}
+html[data-style='verre'] .fsv-raci-lecture .raci-v-pastille {
+  width: var(--verre-cible-min);
+  height: var(--verre-cible-min);
+  font-size: var(--verre-texte-min);
+}
+@media (max-width: 36em) {
+  html[data-style='verre'] .fsv-raci-lecture__ligne {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Grille de saisie : le nom de l'activité passe à la ligne dans sa zone (jamais coupé) ; noms des acteurs assez larges
+   pour « Référent métier ». Avec le fournisseur et trois fonctions, la grille tient dans la fenêtre. */
+html[data-style='verre'] .fsv-raci .mantine-Table-tbody th[scope='row'] .mantine-InputWrapper-root {
+  flex: 1 1 auto;
+  min-inline-size: calc(var(--suivi-champ-s) * 1.15);
+}
+html[data-style='verre'] .fsv-raci .mantine-Table-thead th .mantine-InputWrapper-root {
+  min-inline-size: calc(var(--suivi-champ-s) * 0.66);
+  max-inline-size: calc(var(--suivi-champ-s) * 0.66);
+}
+/* Flèches désactivées (première et dernière activité) : atténuées, sans fond ni cadre, jamais plus marquées que les
+   flèches actives. */
+html[data-style='verre'][data-mantine-color-scheme]
+  .fsv-fiche-fenetre
+  .fsv-raci
+  .mantine-ActionIcon-root:is(:disabled, [data-disabled]):not(#_) {
+  border-color: transparent;
+  background: none;
+  color: var(--verre-secondaire-2);
+  opacity: 0.35;
+  cursor: default;
+}
+html[data-style='verre'] .fsv-raci-saisie .table-wrap[data-suite-droite] {
+  -webkit-mask-image: linear-gradient(to right, black calc(100% - var(--verre-cible-min) * 2), transparent);
+  mask-image: linear-gradient(to right, black calc(100% - var(--verre-cible-min) * 2), transparent);
+}
+html[data-style='verre'] .fsv-raci-saisie__indice {
+  margin: 0 0 var(--mantine-spacing-xs);
 }

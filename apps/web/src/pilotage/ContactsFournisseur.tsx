@@ -2,8 +2,11 @@
    Liste des contacts (type en puce, prénom et nom, rôle, e-mail en lien mailto:, téléphone en lien tel:) ; bouton rond « + »
    qui ouvre un petit formulaire (type, nom, prénom, rôle, e-mail, téléphone) ; modification (If-Match sur la version du
    contact) avec le droit de modifier, retrait confirmé avec le droit de supprimer (ADR 0068). Le champ texte « Contact » de
-   la fiche reste à sa place, inchangé. Aucun style en ligne (ADR 0006) : classes de verre.css. */
+   la fiche reste à sa place, inchangé. Aucun style en ligne (ADR 0006) : classes de verre.css.
+   Chaque contact s'enregistre immédiatement, ce que l'onglet dit et qu'une notification confirme ; un formulaire en cours
+   compte comme une modification non enregistrée de la fiche (critique de la fiche, lot 1, edition-fiche.ts). */
 import { ActionIcon, Anchor, Button, Group, Select, TextInput, Tooltip } from '@mantine/core';
+import { notifications } from '@mantine/notifications';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
 import { ConfirmDialog, ErrorAlert } from '@suivi/ui';
@@ -19,6 +22,7 @@ import {
 } from '@suivi/shared';
 import { api, get } from '../api';
 import { useCan } from '../session';
+import { useSignalerModification } from './edition-fiche';
 
 export const cleContacts = (fournisseurId: string) => ['suppliers', fournisseurId, 'contacts'] as const;
 const urlContacts = (fournisseurId: string, contactId?: string) =>
@@ -44,6 +48,11 @@ function FormulaireContact({
   const [envoi, setEnvoi] = useState(false);
   const maj = (p: Partial<Saisie>) => setS((x) => ({ ...x, ...p }));
   const vide = !s.nom.trim() && !s.email.trim();
+  // Saisie en cours, enregistrée par son propre bouton : elle ne compte que pour la confirmation de sortie de la fiche.
+  useSignalerModification(
+    'contact',
+    (Object.keys(initial) as (keyof Saisie)[]).some((k) => s[k] !== initial[k]),
+  );
   const soumettre = async (e: FormEvent) => {
     e.preventDefault();
     if (vide || envoi) return;
@@ -133,6 +142,7 @@ export function ContactsFournisseur({ fournisseurId, nom }: { fournisseurId: str
         await api('PATCH', urlContacts(fournisseurId, edition.id), { body: s, ifMatch: edition.version });
       setEdition(null);
       await recharger();
+      notifications.show({ color: 'teal', message: 'Contact enregistré.' });
     } catch (e) {
       setErreur(e);
     }
@@ -142,6 +152,7 @@ export function ContactsFournisseur({ fournisseurId, nom }: { fournisseurId: str
     try {
       await api('DELETE', urlContacts(fournisseurId, c.id), { ifMatch: c.version });
       await recharger();
+      notifications.show({ color: 'teal', message: 'Contact retiré.' });
     } catch (e) {
       setErreur(e);
     }
@@ -165,6 +176,7 @@ export function ContactsFournisseur({ fournisseurId, nom }: { fournisseurId: str
           </Tooltip>
         )}
       </div>
+      {peutModifier && <p className="fsv-texte fsv-texte--discret">Chaque contact s’enregistre immédiatement.</p>}
       <ErrorAlert error={erreur ?? q.error} />
       {edition === 'nouveau' && (
         <FormulaireContact

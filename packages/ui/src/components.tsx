@@ -182,6 +182,7 @@ export function ConfirmDialog({
   title = 'Confirmation',
   message,
   confirmLabel = 'Confirmer',
+  cancelLabel = 'Annuler',
   color = 'red',
   onConfirm,
   onClose,
@@ -190,6 +191,8 @@ export function ConfirmDialog({
   title?: string;
   message: ReactNode;
   confirmLabel?: string;
+  /** Libellé du bouton qui renonce (« Rester » quand la confirmation porte sur une sortie). */
+  cancelLabel?: string;
   color?: string;
   onConfirm: () => unknown;
   onClose: () => void;
@@ -200,7 +203,7 @@ export function ConfirmDialog({
         <Text>{message}</Text>
         <Group justify="flex-end">
           <Button variant="default" onClick={onClose}>
-            Annuler
+            {cancelLabel}
           </Button>
           <Button
             color={color}

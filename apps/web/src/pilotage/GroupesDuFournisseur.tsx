@@ -3,15 +3,18 @@
    du groupe, machines que la personne lit, mention quand d'autres lui échappent, failles critiques ouvertes de ces seules
    machines (décision du RSSI du 23/11/2026), lien vers le parc filtré sur le groupe. Section affichée seulement avec le droit
    de lire le module Vulnérabilités ; le rattachement se fait depuis la fenêtre du groupe. Style « Verre » (dessin validé
-   par le RSSI le 27/11/2026) : mêmes informations en cartes (nom, machines, failles critiques ouvertes, « Voir le parc »). */
+   par le RSSI le 27/11/2026) : mêmes informations en cartes (nom, machines, failles critiques ouvertes, « Voir le parc »).
+   « Voir le parc » quitte la fiche : avec des modifications non enregistrées, il demande d'abord confirmation (critique de la
+   fiche « Verre », lot 1). */
 import { Stack, Table, Text, Title, VisuallyHidden } from '@mantine/core';
 import { useQuery } from '@tanstack/react-query';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import type { GroupesDuFournisseur } from '@suivi/shared';
 import { DataTable } from '@suivi/ui';
 import { ApiError, get } from '../api';
 import { ErrorAlert } from '../components/common';
 import { useCan } from '../session';
+import { useEditionFiche } from './edition-fiche';
 
 export const urlGroupesDuFournisseur = (id: string) =>
   `/api/vulnerabilites/fournisseurs/${encodeURIComponent(id)}/groupes`;
@@ -39,6 +42,8 @@ export function GroupesDuFournisseurSection({
   cartes?: boolean;
 }) {
   const can = useCan();
+  const edition = useEditionFiche();
+  const navigate = useNavigate();
   const visible = can('vulnerabilites', 'lire') && can('fournisseurs', 'lire');
   const q = useQuery({
     queryKey: ['vulnerabilites', 'groupes', 'fournisseur', fournisseurId],
@@ -84,7 +89,16 @@ export function GroupesDuFournisseurSection({
                 <span className="fsv-groupe__nombre">{g.faillesCritiquesOuvertes}</span>
                 <span>{libelleFaillesCritiques(g.faillesCritiquesOuvertes)}</span>
               </p>
-              <Link to={lienParcDuGroupe(g.id)} aria-label={`Voir le parc du groupe « ${g.nom} »`}>
+              <Link
+                to={lienParcDuGroupe(g.id)}
+                aria-label={`Voir le parc du groupe « ${g.nom} »`}
+                onClick={(e) => {
+                  // Ouverture dans un nouvel onglet (touche ou clic du milieu) : la fiche reste ouverte, rien à confirmer.
+                  if (!edition?.modifiee || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+                  e.preventDefault();
+                  edition.quitter(() => void navigate(lienParcDuGroupe(g.id)));
+                }}
+              >
                 Voir le parc
               </Link>
             </li>

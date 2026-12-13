@@ -52,6 +52,8 @@ export interface Fournisseur {
   scopes: string[];
   /** Critères rattachés (ADR 0098), retirés compris, avec la dernière réponse donnée pour chacun. */
   criteria: CritereRattache[];
+  /** Empreinte de la fiche lue (If-Match de sa modification) ; absente d'un serveur antérieur. */
+  sourceSha?: string;
 }
 
 export type ChampFournisseur = 'sso' | 'mfa' | 'bastion' | 'critical' | 'hds';

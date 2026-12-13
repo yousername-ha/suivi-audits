@@ -22,7 +22,7 @@ import { sql, type ExpressionBuilder } from 'kysely';
 import { surConnexion, type Client, type Kdb } from '../db/db.js';
 import type { DB } from '../db/types.generated.js';
 import { HttpError } from '../http/errors.js';
-import { DEFAULT_SMSI, type Grc } from './core.js';
+import { DEFAULT_SMSI, hash, type Grc } from './core.js';
 import { parseRequirementRef } from './couverture.js';
 
 export interface SupplierCriterion {
@@ -70,6 +70,9 @@ export interface SupplierRow {
   scopes: string[];
   /** Critères rattachés au fournisseur (ADR 0098), retirés compris, avec la dernière réponse donnée pour chacun. */
   criteria: CritereRattache[];
+  /** Empreinte de l'enregistrement dans le registre historique (même calcul que les autres fiches historiques) : la fiche
+      la renvoie dans If-Match pour qu'une modification faite entre-temps par quelqu'un d'autre ne soit pas écrasée. */
+  sourceSha: string;
 }
 /** Colonnes d'un critère ; la date de mise à jour est rendue en ISO, comme sa sérialisation JSON d'origine. */
 const criteres = (k: Kdb) =>
@@ -225,6 +228,7 @@ export class GrcSuppliers {
       toReview: !!current?.nextReviewAt && current.nextReviewAt < day,
       scopes,
       criteria,
+      sourceSha: hash(s),
     } satisfies SupplierRow;
   }
 
@@ -291,8 +295,9 @@ export class GrcSuppliers {
   }
 
   /** Modifie les champs d'un fournisseur du registre historique (sous verrou, sans copie). Contrôles et certificats sont
-      remplacés tels quels ; un contrôle sans identifiant en reçoit un. */
-  async update(id: string, input: unknown, user: SessionUser, ip: string) {
+      remplacés tels quels ; un contrôle sans identifiant en reçoit un. `attendu` : empreinte de la fiche lue par le client
+      (If-Match) ; si l'enregistrement a changé depuis, 412 et rien n'est écrit. */
+  async update(id: string, input: unknown, user: SessionUser, ip: string, attendu: string | null = null) {
     await this.g.permission(user, 'fournisseurs', 'modifier');
     const body = SupplierUpdateBody.parse(input);
     return this.g.db.tx(async (c) => {
@@ -301,6 +306,12 @@ export class GrcSuppliers {
       if (!state) throw new HttpError(409, 'Registre historique indisponible.');
       const before = suppliers.find((s) => s.id === id);
       if (!before) throw new HttpError(404, 'Fournisseur absent du registre.');
+      if (attendu && hash(before) !== attendu)
+        throw new HttpError(
+          412,
+          'La fiche a été modifiée par quelqu’un d’autre depuis son ouverture. Rechargez-la pour voir la version actuelle.',
+          { reason: 'conflict', current: { sourceSha: hash(before) } },
+        );
       if (
         body.name &&
         suppliers.some((s) => s.id !== id && str(s.name).trim().toLowerCase() === body.name!.toLowerCase())
@@ -324,7 +335,8 @@ export class GrcSuppliers {
       if (r.conflict) throw new HttpError(412, 'Le registre a changé. Rechargez avant de modifier.');
       await this.g.db.audit(user, ip, 'supplier.updated', `legacy:suppliers:${id}`, { fields: Object.keys(body) }, c);
       await this.g.notify(c, `legacy:suppliers:${id}`, r.version, DEFAULT_SMSI, 'fournisseurs', user.username);
-      return this.row(next as JsonObject & { id: string }, null, [], today('UTC'));
+      // Relu comme le stocke le registre (JSON) : l'empreinte rendue est celle que donnera la prochaine lecture.
+      return this.row(JSON.parse(JSON.stringify(next)) as JsonObject & { id: string }, null, [], today('UTC'));
     }, user.username);
   }
 

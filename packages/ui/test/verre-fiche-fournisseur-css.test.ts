@@ -88,6 +88,39 @@ describe('fiche du fournisseur « Verre »', () => {
     expect(mfa).toContain('border-inline-start: calc(var(--suivi-trait-l) * 3) solid var(--verre-ambre);');
     expect(mfa).toContain('background: color-mix(in srgb, var(--verre-ambre) 8%, transparent);');
   });
+  it('fenêtre agrandie (lot 1) : 72rem au plus, plafonnée à l’écran moins 2rem, corps stable de 36rem', () => {
+    expect(verre).toContain(
+      "html[data-style='verre'] .mantine-Modal-content.fsv-fiche-fenetre { --modal-size: min(calc(var(--verre-cible-min) * 48), calc(100vw - var(--verre-cible-min) * 4 / 3)); }",
+    );
+    expect(verre).not.toContain('min(44rem, 100%)');
+    expect(bloc).toContain('--fsv-corps-min: calc(var(--verre-cible-min) * 24);');
+    expect(corps("html[data-style='verre'] .fsv-identite")).toContain(
+      'gap: var(--mantine-spacing-md) var(--mantine-spacing-xl);',
+    );
+  });
+  it('lot 1 : repère « Modifications non enregistrées » au ton « attention », masqué s’il est vide', () => {
+    expect(corps("html[data-style='verre'] .fsv-fiche-fenetre .fsv-fiche__non-enregistre")).toContain(
+      'color: var(--verre-ambre);',
+    );
+    expect(corps("html[data-style='verre'] .fsv-fiche-fenetre .fsv-fiche__non-enregistre:empty")).toContain(
+      'display: none;',
+    );
+  });
+  it('lot 1 : lecture RACI en lignes lisibles, flèches désactivées atténuées, indice de défilement de la grille', () => {
+    expect(corps("html[data-style='verre'] .fsv-raci-lecture__ligne")).toContain(
+      'grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) calc(var(--verre-cible-min) * 7);',
+    );
+    const fleches = corps(
+      "html[data-style='verre'][data-mantine-color-scheme] .fsv-fiche-fenetre .fsv-raci .mantine-ActionIcon-root:is(:disabled, [data-disabled]):not(#_)",
+    );
+    for (const d of ['background: none;', 'border-color: transparent;', 'opacity: 0.35;'])
+      expect(fleches, d).toContain(d);
+    expect(
+      corps("html[data-style='verre'] .fsv-raci .mantine-Table-tbody th[scope='row'] .mantine-InputWrapper-root"),
+    ).toContain('min-inline-size: calc(var(--suivi-champ-s) * 1.15);');
+    expect(corps("html[data-style='verre'] .fsv-raci-saisie .table-wrap[data-suite-droite]")).toContain('mask-image:');
+    expect(verre).not.toMatch(/\.fsv-raci \.mantine-Table-table \{ min-width: 60rem;/);
+  });
   it('matrice RACI sans cadre imbriqué et aucun violet dans la fiche', () => {
     expect(verre).not.toMatch(/html\[data-style='verre'\] \.fsv-raci \{[^}]*border:/);
     expect(bloc).not.toMatch(/violet|lavande/);

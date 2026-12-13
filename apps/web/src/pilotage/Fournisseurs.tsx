@@ -18,18 +18,20 @@ import {
   Textarea,
   TextInput,
 } from '@mantine/core';
+import { notifications } from '@mantine/notifications';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { FREQUENCES_CONTROLE, TYPES_CERTIFICAT, jourParis, partSaas, libelleUnite } from '@suivi/shared';
-import { DataTable, StatusChip } from '@suivi/ui';
-import { api, get, post } from '../api';
-import { ErrorAlert } from '../components/common';
+import { ConfirmDialog, DataTable, StatusChip } from '@suivi/ui';
+import { api, ApiError, get, post } from '../api';
+import { ErrorAlert, fenetreAuDessus } from '../components/common';
 import { useCan, useMe } from '../session';
 import { FicheFournisseurVerre, TitreFicheVerre, type OngletFiche } from './FicheFournisseurVerre';
 import { FournisseursStudio, PuceFournisseur } from './FournisseursStudio';
 import { GroupesDuFournisseurSection } from './GroupesDuFournisseur';
 import { MatriceRaciFournisseur } from './MatriceRaci';
+import { corpsFiche, ficheModifiee, ifMatchFiche, saisieDe, type SaisieFiche } from './fiche-fournisseur-saisie';
 import {
   filtrerFournisseurs,
   jourFr,
@@ -136,6 +138,10 @@ export function Fournisseurs() {
     [perimetres, setPerimetres] = useState<Fournisseur | null>(null),
     [fiche, setFiche] = useState<Fournisseur | null>(null),
     [ongletFiche, setOngletFiche] = useState<OngletFiche>('fiche'),
+    // Style « Verre » : modifications non enregistrées dans la fiche ouverte, et sortie en attente de confirmation.
+    [ficheEnCours, setFicheEnCours] = useState(false),
+    [sortie, setSortie] = useState<{ action: () => void } | null>(null),
+    [rechargement, setRechargement] = useState(0),
     [filtre, setFiltre] = useState('all'),
     [type, setType] = useState('all'),
     [recherche, setRecherche] = useState(''),
@@ -206,12 +212,33 @@ export function Fournisseurs() {
   };
   const fermerFiche = () => {
     setFiche(null);
+    setFicheEnCours(false);
     if (params.has('fiche') || params.has('onglet')) {
       const suite = new URLSearchParams(params);
       suite.delete('fiche');
       suite.delete('onglet');
       setParams(suite, { replace: true });
     }
+  };
+  /** Style « Verre » : toute sortie de la fiche (Échap, voile, croix, Fermer, « Évaluer le fournisseur », « Voir le parc »)
+      demande confirmation s'il reste des modifications non enregistrées (critique de la fiche, lot 1). */
+  const demanderSortie = (action: () => void) => {
+    if (verre && ficheEnCours) setSortie({ action });
+    else action();
+  };
+  /** Conflit d'écriture : la fiche est relue telle qu'enregistrée par l'autre personne, la saisie en cours est abandonnée. */
+  const rechargerFiche = async (id: string) => {
+    // staleTime 0 : relue au serveur même si la liste en cache paraît fraîche.
+    const l = await qc.fetchQuery({
+      queryKey: ['suppliers'],
+      queryFn: () => get<Fournisseur[]>('/api/suppliers'),
+      staleTime: 0,
+    });
+    const f = l.find((x) => x.id === id);
+    if (!f) return fermerFiche();
+    setFicheEnCours(false);
+    setFiche(f);
+    setRechargement((n) => n + 1);
   };
   const affiches = filtrerFournisseurs(tous, filtre, type, recherche);
   const mfa = partSaas(tous, 'mfa'),
@@ -324,7 +351,14 @@ export function Fournisseurs() {
       </Modal>
       <Modal
         opened={!!ficheOuverte}
-        onClose={fermerFiche}
+        onClose={() => {
+          // Une confirmation (sortie, retrait d'un contact, suppression de la matrice) est au-dessus : Échap la ferme seule.
+          if (verre && fenetreAuDessus()) return;
+          // Confirmation ouverte après l'évènement (Échap, clic sur le voile) : sinon le même évènement, encore en cours de
+          // diffusion, la refermerait aussitôt.
+          if (verre) window.setTimeout(() => demanderSortie(fermerFiche));
+          else fermerFiche();
+        }}
         size="xl"
         /* Style « Verre » : fenêtre ancrée en haut (même place quel que soit l'onglet), corps de hauteur stable. */
         centered={!verre}
@@ -341,20 +375,36 @@ export function Fournisseurs() {
       >
         {ficheOuverte && (
           <FicheFournisseur
-            key={ficheOuverte.id}
+            key={`${ficheOuverte.id}-${rechargement}`}
             fournisseur={ficheOuverte}
             modifiable={modifier}
             ongletInitial={ongletInitial}
             verre={verre}
             onEvaluer={() => {
               const f = ficheOuverte;
-              fermerFiche();
-              setEvaluer(f);
+              demanderSortie(() => {
+                fermerFiche();
+                setEvaluer(f);
+              });
             }}
-            onDone={fermerFiche}
+            onDone={() => demanderSortie(fermerFiche)}
+            onEnregistre={fermerFiche}
+            onModifiee={setFicheEnCours}
+            onQuitter={demanderSortie}
+            onRecharger={() => void rechargerFiche(ficheOuverte.id)}
           />
         )}
       </Modal>
+      <ConfirmDialog
+        opened={sortie !== null}
+        title="Quitter sans enregistrer ?"
+        message="Les modifications de cette fiche n’ont pas été enregistrées. Elles seront perdues si vous quittez."
+        confirmLabel="Quitter sans enregistrer"
+        cancelLabel="Rester"
+        color="orange"
+        onClose={() => setSortie(null)}
+        onConfirm={() => sortie?.action()}
+      />
       <Modal
         opened={!!evaluer}
         onClose={() => setEvaluer(null)}
@@ -404,15 +454,30 @@ function FicheFournisseur({
   verre = false,
   onEvaluer,
   onDone,
+  onEnregistre = onDone,
+  onModifiee,
+  onQuitter,
+  onRecharger,
 }: {
   fournisseur: Fournisseur;
   modifiable: boolean;
   ongletInitial?: OngletFiche;
   verre?: boolean;
   onEvaluer: () => void;
+  /** Fermer (après confirmation s'il reste des modifications, style « Verre »). */
   onDone: () => void;
+  /** Fermeture après enregistrement réussi, sans confirmation. */
+  onEnregistre?: () => void;
+  /** Style « Verre » : modifications non enregistrées dans la fiche (champs, brouillon RACI, contact en cours). */
+  onModifiee?: (modifiee: boolean) => void;
+  /** Style « Verre » : action qui quitte la fenêtre (« Voir le parc »), après confirmation si besoin. */
+  onQuitter?: (action: () => void) => void;
+  /** Conflit d'écriture : relire la fiche enregistrée. */
+  onRecharger?: () => void;
 }) {
   const qc = useQueryClient(),
+    // Valeurs enregistrées : la fiche ouverte, puis la réponse du dernier enregistrement (empreinte comprise).
+    [base, setBase] = useState(fournisseur),
     [nom, setNom] = useState(fournisseur.name),
     [saas, setSaas] = useState(fournisseur.saas),
     [bastion, setBastion] = useState(fournisseur.bastion ?? ''),
@@ -428,43 +493,41 @@ function FicheFournisseur({
     setCerts((l) => l.map((c, k) => (k === i ? { ...c, ...p } : c)));
   const majCtl = (i: number, p: Partial<ControleFournisseur>) =>
     setControles((l) => l.map((c, k) => (k === i ? { ...c, ...p } : c)));
+  const saisie: SaisieFiche = { nom, saas, bastion, critique, rattachement, contact, notes, certs, controles };
+  const appliquer = (f: Fournisseur) => {
+    const s = saisieDe(f);
+    setBase(f);
+    setNom(s.nom);
+    setSaas(s.saas);
+    setBastion(s.bastion);
+    setCritique(s.critique);
+    setRattachement(s.rattachement);
+    setContact(s.contact);
+    setNotes(s.notes);
+    setCerts(s.certs);
+    setControles(s.controles);
+  };
+  /** Écrit la fiche (If-Match : empreinte de la fiche lue ; 412 si quelqu'un l'a modifiée entre-temps). Vrai si réussi. */
+  const ecrire = async (): Promise<boolean> => {
+    try {
+      setErreur(null);
+      const f = await api<Fournisseur>('PATCH', `/api/suppliers/${encodeURIComponent(fournisseur.id)}`, {
+        body: corpsFiche(saisie, base),
+        ...ifMatchFiche(base),
+      });
+      appliquer({ ...base, ...f, current: base.current, scopes: base.scopes, criteria: base.criteria });
+      await qc.invalidateQueries({ queryKey: ['suppliers'] });
+      await qc.invalidateQueries({ queryKey: ['grc'] });
+      return true;
+    } catch (e) {
+      setErreur(e);
+      return false;
+    }
+  };
   const enregistrer = async () => {
     setEnvoi(true);
     try {
-      setErreur(null);
-      await api('PATCH', `/api/suppliers/${encodeURIComponent(fournisseur.id)}`, {
-        body: {
-          name: nom,
-          saas,
-          ...(bastion !== (fournisseur.bastion ?? '') && { bastion }),
-          // Case cochée : « Oui ». Décochée : « Non », sauf si la valeur n'a pas changé (« N/A » ou vide conservés).
-          critical: critique ? 'Oui' : fournisseur.critical === 'Oui' ? 'Non' : fournisseur.critical,
-          rattachement,
-          contact,
-          notes,
-          certs: certs.map((c) => ({
-            type: c.type,
-            validUntil: c.validUntil ?? '',
-            received: c.received ?? '',
-            scope: c.scope ?? '',
-            location: c.location ?? '',
-          })),
-          controls: controles.map((c) => ({
-            ...(c.id ? { id: c.id } : {}),
-            t: c.t,
-            ref: c.ref ?? '',
-            freq: c.freq ?? 12,
-            last: c.last ?? '',
-            result: c.result ?? '',
-            comment: c.comment ?? '',
-          })),
-        },
-      });
-      await qc.invalidateQueries({ queryKey: ['suppliers'] });
-      await qc.invalidateQueries({ queryKey: ['grc'] });
-      onDone();
-    } catch (e) {
-      setErreur(e);
+      if (await ecrire()) onEnregistre();
     } finally {
       setEnvoi(false);
     }
@@ -708,23 +771,49 @@ function FicheFournisseur({
       Enregistrer la fiche
     </Button>
   );
-  if (verre)
+  if (verre) {
+    // Conflit d'écriture (412) : message clair et relecture de la fiche enregistrée, au lieu du texte brut du serveur.
+    const conflit = erreur instanceof ApiError && erreur.status === 412;
     return (
       <FicheFournisseurVerre
         fournisseur={fournisseur}
         modifiable={modifiable}
         ongletInitial={ongletInitial}
-        erreur={<ErrorAlert error={erreur} />}
+        erreur={
+          conflit ? (
+            <Alert color="orange" role="alert" title="Fiche modifiée entre-temps" data-alerte-erreur="">
+              <Stack gap="xs" align="flex-start">
+                <span>
+                  La fiche a été modifiée par quelqu’un d’autre depuis son ouverture ; vos modifications n’ont pas été
+                  enregistrées. Rechargez la fiche, puis refaites-les.
+                </span>
+                {onRecharger && (
+                  <Button variant="default" className="fsv-action" onClick={onRecharger}>
+                    Recharger la fiche
+                  </Button>
+                )}
+              </Stack>
+            </Alert>
+          ) : (
+            <ErrorAlert error={erreur} />
+          )
+        }
         identite={identiteVerre}
         certificats={certificats}
         controles={controlesFiche}
         criteres={<CriteresDuFournisseur fournisseur={fournisseur} verre />}
         historique={<HistoriqueEvaluations fournisseur={fournisseur} />}
-        enregistrer={enregistrerFiche}
+        ficheModifiee={modifiable && ficheModifiee(base, saisie)}
+        ficheValide={nom.trim().length >= 2}
+        enregistrerFiche={ecrire}
         onEvaluer={onEvaluer}
         onDone={onDone}
+        onEnregistre={onEnregistre}
+        onModifiee={onModifiee}
+        onQuitter={onQuitter}
       />
     );
+  }
   return (
     <Tabs defaultValue={ongletInitial === 'responsabilites' ? 'responsabilites' : 'fiche'}>
       <Tabs.List>
@@ -785,6 +874,8 @@ function CriteresDuFournisseur({ fournisseur, verre = false }: { fournisseur: Fo
       );
       await qc.invalidateQueries({ queryKey: ['suppliers'] });
       setChoisi(null);
+      // Style « Verre » : l'enregistrement immédiat est annoncé (critique de la fiche, lot 1).
+      if (verre) notifications.show({ color: 'teal', message: rattacher ? 'Critère rattaché.' : 'Critère détaché.' });
     } catch (e) {
       setErreur(e);
     }
@@ -792,7 +883,12 @@ function CriteresDuFournisseur({ fournisseur, verre = false }: { fournisseur: Fo
   return (
     <Stack gap="xs">
       {verre ? (
-        <h3 className="fsv-etiquette">Critères d’évaluation rattachés</h3>
+        <>
+          <h3 className="fsv-etiquette">Critères d’évaluation rattachés</h3>
+          {modifier && (
+            <p className="fsv-texte fsv-texte--discret">Rattacher ou détacher un critère s’enregistre immédiatement.</p>
+          )}
+        </>
       ) : (
         <Text className="texte-titre">Critères d’évaluation rattachés</Text>
       )}
