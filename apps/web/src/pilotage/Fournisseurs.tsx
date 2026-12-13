@@ -26,8 +26,17 @@ import { FREQUENCES_CONTROLE, TYPES_CERTIFICAT, jourParis, partSaas, libelleUnit
 import { ConfirmDialog, DataTable, StatusChip } from '@suivi/ui';
 import { api, ApiError, get, post } from '../api';
 import { ErrorAlert, fenetreAuDessus } from '../components/common';
+import { AIDES_FICHE_FOURNISSEUR as AIDES } from '../help';
 import { useCan, useMe } from '../session';
-import { FicheFournisseurVerre, TitreFicheVerre, type OngletFiche } from './FicheFournisseurVerre';
+import {
+  FenetreFicheVerre,
+  FicheFournisseurVerre,
+  RappelContactVerre,
+  type OngletFiche,
+} from './FicheFournisseurVerre';
+import { champErreurFiche, controlesTypesManquants, dateFr } from './fiche-fournisseur-synthese';
+import { ligneControle } from './fournisseurs-verre';
+import { IconeChevron, IconeCorbeille } from './icones-fiche';
 import { FournisseursStudio, PuceFournisseur } from './FournisseursStudio';
 import { GroupesDuFournisseurSection } from './GroupesDuFournisseur';
 import { MatriceRaciFournisseur } from './MatriceRaci';
@@ -97,16 +106,20 @@ function ChampBastion({
   modifier,
   disabled,
   pleineLargeur = false,
+  description,
 }: {
   valeur: string;
   modifier: (v: string) => void;
   disabled?: boolean;
   /** Occupe toute sa colonne (grille de la fiche « Verre ») au lieu de 17rem au plus. */
   pleineLargeur?: boolean;
+  /** Aide courte sous le champ (fiche « Verre », lot 2). */
+  description?: string;
 }) {
   return (
     <Select
       label="Accès via un bastion"
+      description={description}
       maw={pleineLargeur ? undefined : '17rem'}
       disabled={disabled}
       data={OPTIONS_SSO_MFA.map((o) => ({ value: o.value, label: o.value || 'Non renseigné' }))}
@@ -141,6 +154,8 @@ export function Fournisseurs() {
     // Style « Verre » : modifications non enregistrées dans la fiche ouverte, et sortie en attente de confirmation.
     [ficheEnCours, setFicheEnCours] = useState(false),
     [sortie, setSortie] = useState<{ action: () => void } | null>(null),
+    // Style « Verre » : fiche à rouvrir (onglet « Évaluations ») après « Évaluer le fournisseur » (lot 2, constat F14).
+    [retourFiche, setRetourFiche] = useState<string | null>(null),
     [rechargement, setRechargement] = useState(0),
     [filtre, setFiltre] = useState('all'),
     [type, setType] = useState('all'),
@@ -282,6 +297,43 @@ export function Fournisseurs() {
       <PuceFournisseur ton={tonChamp(champ, f[champ])}>{f[champ] || '–'}</PuceFournisseur>
     );
   };
+  /** Rouvre la fiche, onglet « Évaluations », après l'évaluation lancée depuis elle (style « Verre »), avec la ligne
+      relue après l'enregistrement. */
+  const fermerEvaluation = () => {
+    const f = evaluer;
+    setEvaluer(null);
+    if (verre && f && retourFiche === f.id) {
+      setRetourFiche(null);
+      ouvrirFiche(qc.getQueryData<Fournisseur[]>(['suppliers'])?.find((x) => x.id === f.id) ?? f, 'evaluations');
+    }
+  };
+  const fiche_ = (f: Fournisseur) => (
+    <FicheFournisseur
+      key={`${f.id}-${rechargement}`}
+      fournisseur={f}
+      modifiable={modifier}
+      ongletInitial={ongletInitial}
+      verre={verre}
+      onEvaluer={() => {
+        demanderSortie(() => {
+          fermerFiche();
+          setEvaluer(f);
+          if (verre) setRetourFiche(f.id);
+        });
+      }}
+      onOuvrirClausier={(id) =>
+        demanderSortie(() => {
+          fermerFiche();
+          navigate('/pilotage/evaluations-clausier?evaluation=' + encodeURIComponent(id));
+        })
+      }
+      onDone={() => demanderSortie(fermerFiche)}
+      onEnregistre={fermerFiche}
+      onModifiee={setFicheEnCours}
+      onQuitter={demanderSortie}
+      onRecharger={() => void rechargerFiche(f.id)}
+    />
+  );
   return (
     <Stack className="fs-host">
       <ErrorAlert error={erreur ?? liste.error} />
@@ -349,52 +401,32 @@ export function Fournisseurs() {
           </Group>
         </Stack>
       </Modal>
-      <Modal
-        opened={!!ficheOuverte}
-        onClose={() => {
-          // Une confirmation (sortie, retrait d'un contact, suppression de la matrice) est au-dessus : Échap la ferme seule.
-          if (verre && fenetreAuDessus()) return;
-          // Confirmation ouverte après l'évènement (Échap, clic sur le voile) : sinon le même évènement, encore en cours de
-          // diffusion, la refermerait aussitôt.
-          if (verre) window.setTimeout(() => demanderSortie(fermerFiche));
-          else fermerFiche();
-        }}
-        size="xl"
-        /* Style « Verre » : fenêtre ancrée en haut (même place quel que soit l'onglet), corps de hauteur stable. */
-        centered={!verre}
-        classNames={verre ? { content: 'fsv-fiche-fenetre fiche-defilement' } : undefined}
-        title={
-          !ficheOuverte ? (
-            ''
-          ) : verre ? (
-            <TitreFicheVerre nom={ficheOuverte.name} id={ficheOuverte.id} />
-          ) : (
-            `Fiche de ${ficheOuverte.name}`
-          )
-        }
-      >
-        {ficheOuverte && (
-          <FicheFournisseur
-            key={`${ficheOuverte.id}-${rechargement}`}
-            fournisseur={ficheOuverte}
-            modifiable={modifier}
-            ongletInitial={ongletInitial}
-            verre={verre}
-            onEvaluer={() => {
-              const f = ficheOuverte;
-              demanderSortie(() => {
-                fermerFiche();
-                setEvaluer(f);
-              });
-            }}
-            onDone={() => demanderSortie(fermerFiche)}
-            onEnregistre={fermerFiche}
-            onModifiee={setFicheEnCours}
-            onQuitter={demanderSortie}
-            onRecharger={() => void rechargerFiche(ficheOuverte.id)}
-          />
-        )}
-      </Modal>
+      {verre ? (
+        <FenetreFicheVerre
+          opened={!!ficheOuverte}
+          onClose={() => {
+            // Une confirmation (sortie, retrait d'un contact, suppression de la matrice) est au-dessus : Échap la ferme seule.
+            if (fenetreAuDessus()) return;
+            // Confirmation ouverte après l'évènement (Échap, clic sur le voile) : sinon le même évènement, encore en cours
+            // de diffusion, la refermerait aussitôt.
+            window.setTimeout(() => demanderSortie(fermerFiche));
+          }}
+          nom={ficheOuverte?.name ?? ''}
+          id={ficheOuverte?.id ?? ''}
+        >
+          {ficheOuverte && fiche_(ficheOuverte)}
+        </FenetreFicheVerre>
+      ) : (
+        <Modal
+          opened={!!ficheOuverte}
+          onClose={fermerFiche}
+          size="xl"
+          centered
+          title={ficheOuverte ? `Fiche de ${ficheOuverte.name}` : ''}
+        >
+          {ficheOuverte && fiche_(ficheOuverte)}
+        </Modal>
+      )}
       <ConfirmDialog
         opened={sortie !== null}
         title="Quitter sans enregistrer ?"
@@ -405,13 +437,8 @@ export function Fournisseurs() {
         onClose={() => setSortie(null)}
         onConfirm={() => sortie?.action()}
       />
-      <Modal
-        opened={!!evaluer}
-        onClose={() => setEvaluer(null)}
-        size="xl"
-        title={evaluer ? `Évaluer ${evaluer.name}` : ''}
-      >
-        {evaluer && <EvaluationForm fournisseur={evaluer} onDone={() => setEvaluer(null)} />}
+      <Modal opened={!!evaluer} onClose={fermerEvaluation} size="xl" title={evaluer ? `Évaluer ${evaluer.name}` : ''}>
+        {evaluer && <EvaluationForm fournisseur={evaluer} onDone={fermerEvaluation} />}
       </Modal>
       <Modal
         opened={!!historique}
@@ -419,7 +446,7 @@ export function Fournisseurs() {
         size="xl"
         title={historique ? `Évaluations de ${historique.name}` : ''}
       >
-        {historique && <HistoriqueEvaluations fournisseur={historique} />}
+        {historique && <HistoriqueEvaluations fournisseur={historique} verre={verre} />}
       </Modal>
       <Modal
         opened={!!perimetres}
@@ -453,6 +480,7 @@ function FicheFournisseur({
   ongletInitial = 'fiche',
   verre = false,
   onEvaluer,
+  onOuvrirClausier,
   onDone,
   onEnregistre = onDone,
   onModifiee,
@@ -464,6 +492,8 @@ function FicheFournisseur({
   ongletInitial?: OngletFiche;
   verre?: boolean;
   onEvaluer: () => void;
+  /** Style « Verre » : ouvrir une évaluation par le clausier dans sa page. */
+  onOuvrirClausier?: (id: string) => void;
   /** Fermer (après confirmation s'il reste des modifications, style « Verre »). */
   onDone: () => void;
   /** Fermeture après enregistrement réussi, sans confirmation. */
@@ -481,6 +511,9 @@ function FicheFournisseur({
     [nom, setNom] = useState(fournisseur.name),
     [saas, setSaas] = useState(fournisseur.saas),
     [bastion, setBastion] = useState(fournisseur.bastion ?? ''),
+    [sso, setSso] = useState(fournisseur.sso ?? ''),
+    [mfa, setMfa] = useState(fournisseur.mfa ?? ''),
+    [hds, setHds] = useState(fournisseur.hds ?? ''),
     [critique, setCritique] = useState(fournisseur.critical === 'Oui'),
     [rattachement, setRattachement] = useState(fournisseur.rattachement),
     [contact, setContact] = useState(fournisseur.contact),
@@ -488,18 +521,37 @@ function FicheFournisseur({
     [certs, setCerts] = useState<CertificatFournisseur[]>(fournisseur.certs),
     [controles, setControles] = useState<ControleFournisseur[]>(fournisseur.controls),
     [erreur, setErreur] = useState<unknown>(null),
-    [envoi, setEnvoi] = useState(false);
+    [envoi, setEnvoi] = useState(false),
+    // Style « Verre » : contrôle déplié pour la saisie (un à la fois), onglet demandé après une erreur sur un champ.
+    [controleOuvert, setControleOuvert] = useState<number | null>(null),
+    [ongletDemande, setOngletDemande] = useState<{ onglet: OngletFiche; n: number } | undefined>(undefined);
   const majCert = (i: number, p: Partial<CertificatFournisseur>) =>
     setCerts((l) => l.map((c, k) => (k === i ? { ...c, ...p } : c)));
   const majCtl = (i: number, p: Partial<ControleFournisseur>) =>
     setControles((l) => l.map((c, k) => (k === i ? { ...c, ...p } : c)));
-  const saisie: SaisieFiche = { nom, saas, bastion, critique, rattachement, contact, notes, certs, controles };
+  const saisie: SaisieFiche = {
+    nom,
+    saas,
+    bastion,
+    sso,
+    mfa,
+    hds,
+    critique,
+    rattachement,
+    contact,
+    notes,
+    certs,
+    controles,
+  };
   const appliquer = (f: Fournisseur) => {
     const s = saisieDe(f);
     setBase(f);
     setNom(s.nom);
     setSaas(s.saas);
     setBastion(s.bastion);
+    setSso(s.sso);
+    setMfa(s.mfa);
+    setHds(s.hds);
     setCritique(s.critique);
     setRattachement(s.rattachement);
     setContact(s.contact);
@@ -521,6 +573,8 @@ function FicheFournisseur({
       return true;
     } catch (e) {
       setErreur(e);
+      // Erreur portée par un champ de l'onglet « Fiche » (nom déjà pris…) : l'onglet s'ouvre sur le champ (lot 2, F27).
+      if (verre && champErreurFiche(e)) setOngletDemande((d) => ({ onglet: 'fiche', n: (d?.n ?? 0) + 1 }));
       return false;
     }
   };
@@ -532,12 +586,29 @@ function FicheFournisseur({
       setEnvoi(false);
     }
   };
+  // Style « Verre » (lot 2, constats F23 et F27) : le nom dit pourquoi il bloque l'enregistrement, et porte l'erreur du
+  // serveur qui le vise (nom déjà pris) ; les autres erreurs restent en tête de la fiche.
+  const erreurNom =
+    verre && modifiable
+      ? nom.trim().length < 2
+        ? 'Au moins 2 caractères.'
+        : champErreurFiche(erreur) === 'nom' && erreur instanceof Error
+          ? erreur.message
+          : undefined
+      : undefined;
   const champNom = (
-    <TextInput label="Nom" disabled={!modifiable} value={nom} onChange={(e) => setNom(e.currentTarget.value)} />
+    <TextInput
+      label="Nom"
+      disabled={!modifiable}
+      value={nom}
+      error={erreurNom}
+      onChange={(e) => setNom(e.currentTarget.value)}
+    />
   );
   const caseSaas = (
     <Checkbox
       label="Service SaaS"
+      description={verre ? AIDES.saas : undefined}
       disabled={!modifiable}
       checked={saas}
       onChange={(e) => setSaas(e.currentTarget.checked)}
@@ -546,7 +617,11 @@ function FicheFournisseur({
   const caseCritique = (
     <Checkbox
       label="Fournisseur critique"
-      description="Affiché aussi sur le périmètre fournisseur relié à cette fiche."
+      description={
+        verre
+          ? `${AIDES.critique} Affiché aussi sur le périmètre relié.`
+          : 'Affiché aussi sur le périmètre fournisseur relié à cette fiche.'
+      }
       disabled={!modifiable}
       checked={critique}
       onChange={(e) => setCritique(e.currentTarget.checked)}
@@ -569,7 +644,29 @@ function FicheFournisseur({
     />
   );
   const champBastion = (
-    <ChampBastion valeur={bastion} modifier={setBastion} disabled={!modifiable} pleineLargeur={verre} />
+    <ChampBastion
+      valeur={bastion}
+      modifier={setBastion}
+      disabled={!modifiable}
+      pleineLargeur={verre}
+      description={verre ? AIDES.bastion : undefined}
+    />
+  );
+  /** Style « Verre » (lot 2, constat F10) : SSO, MFA et hébergeur HDS réglables dans la fiche (PATCH /api/suppliers/:id
+      les accepte), avec les mêmes valeurs que les sélecteurs de la liste. */
+  const choix = (label: string, description: string, valeur: string, modifier: (v: string) => void, oui: boolean) => (
+    <Select
+      label={label}
+      description={description}
+      disabled={!modifiable}
+      data={(oui ? OPTIONS_OUI_NON : OPTIONS_SSO_MFA).map((o) => ({
+        value: o.value,
+        label: o.value || 'Non renseigné',
+      }))}
+      allowDeselect={false}
+      value={valeur}
+      onChange={(v) => modifier(v ?? '')}
+    />
   );
   const champNotes = (
     <Textarea
@@ -581,9 +678,13 @@ function FicheFournisseur({
       onChange={(e) => setNotes(e.currentTarget.value)}
     />
   );
-  const messageMfa = fournisseur.mfa !== 'Oui' && (
+  /* Style « Verre » (lot 2, constat F11) : le bandeau ne vise qu'un service SaaS dont la MFA n'est ni confirmée ni sans
+     objet, d'après la saisie en cours ; autres styles inchangés. */
+  const mfaAlerte = verre ? saas && mfa !== 'Oui' && mfa !== 'N/A' : fournisseur.mfa !== 'Oui';
+  const mfaLue = verre ? mfa : fournisseur.mfa;
+  const messageMfa = mfaAlerte && (
     <>
-      {fournisseur.mfa === 'Non' ? 'MFA non activée.' : 'MFA non confirmée.'} Activer la MFA ou documenter une mesure de
+      {mfaLue === 'Non' ? 'MFA non activée.' : 'MFA non confirmée.'} Activer la MFA ou documenter une mesure de
       réduction du risque.
     </>
   );
@@ -605,15 +706,20 @@ function FicheFournisseur({
       {messageMfa && <Alert>{messageMfa}</Alert>}
     </>
   );
-  /* Style « Verre » : grille à deux colonnes égales, lignes alignées (Nom ; Rattachement | Contact ; Bastion | cases ;
-     Notes), bandeau MFA au ton « attention » de la charte, filet à gauche. */
+  /* Style « Verre » : grille à deux colonnes égales, lignes alignées (Nom ; Rattachement | contact principal ; Bastion |
+     HDS ; MFA | SSO ; cases ; Notes), bandeau MFA au ton « attention » de la charte, filet à gauche. Lot 2 (constat F12) :
+     le contact se gère dans l'onglet « Contacts » ; la fiche en rappelle le principal, le champ texte du registre est
+     gardé tel quel (envoyé inchangé). */
   const identiteVerre = (
     <div className="fsv-identite">
       <div className="fsv-identite__large">{champNom}</div>
       {champRattachement}
-      {champContact}
+      <RappelContactVerre fournisseurId={fournisseur.id} contactRegistre={contact} />
       {champBastion}
-      <div className="fsv-identite__cases">
+      {choix('Hébergeur HDS', AIDES.hds, hds, setHds, true)}
+      {choix('MFA', AIDES.mfa, mfa, setMfa, false)}
+      {choix('SSO', AIDES.sso, sso, setSso, false)}
+      <div className="fsv-identite__large fsv-identite__cases">
         {caseSaas}
         {caseCritique}
       </div>
@@ -672,11 +778,22 @@ function FicheFournisseur({
             value={c.location ?? ''}
             onChange={(e) => majCert(i, { location: e.currentTarget.value })}
           />
-          {modifiable && (
-            <Button variant="subtle" onClick={() => setCerts((l) => l.filter((_, k) => k !== i))}>
-              Retirer le certificat
-            </Button>
-          )}
+          {modifiable &&
+            (verre ? (
+              /* Vrai bouton discret (lot 2, constat F9) : corbeille et texte, rouge au survol. */
+              <Button
+                variant="subtle"
+                className="fsv-retirer"
+                leftSection={<IconeCorbeille />}
+                onClick={() => setCerts((l) => l.filter((_, k) => k !== i))}
+              >
+                Retirer le certificat
+              </Button>
+            ) : (
+              <Button variant="subtle" onClick={() => setCerts((l) => l.filter((_, k) => k !== i))}>
+                Retirer le certificat
+              </Button>
+            ))}
         </Group>
       ))}
       {modifiable && (
@@ -692,73 +809,197 @@ function FicheFournisseur({
     <>
       {titreSection('Contrôles à effectuer')}
       {!controles.length && <Text size="sm">Aucun contrôle.</Text>}
-      {controles.map((c, i) => (
-        <Group key={c.id ?? i} align="flex-end" wrap="wrap">
-          <TextInput
-            label="Contrôle"
-            disabled={!modifiable}
-            value={c.t}
-            onChange={(e) => majCtl(i, { t: e.currentTarget.value })}
-          />
-          <TextInput
-            label="Référence"
-            disabled={!modifiable}
-            value={c.ref ?? ''}
-            onChange={(e) => majCtl(i, { ref: e.currentTarget.value })}
-          />
-          <Select
-            label="Fréquence"
-            allowDeselect={false}
-            disabled={!modifiable}
-            data={Object.entries(FREQUENCES_CONTROLE).map(([m, l]) => ({ value: m, label: l }))}
-            value={String(c.freq ?? 12)}
-            onChange={(v) => majCtl(i, { freq: Number(v ?? 12) })}
-          />
-          <TextInput
-            label="Dernier contrôle"
-            type="date"
-            disabled={!modifiable}
-            value={c.last ?? ''}
-            onChange={(e) => majCtl(i, { last: e.currentTarget.value })}
-          />
-          <Select
-            label="Résultat"
-            allowDeselect={false}
-            disabled={!modifiable}
-            data={[
-              { value: '', label: '–' },
-              { value: 'Conforme', label: 'Conforme' },
-              { value: 'Non conforme', label: 'Non conforme' },
-            ]}
-            value={c.result ?? ''}
-            onChange={(v) => majCtl(i, { result: v ?? '' })}
-          />
-          <TextInput
-            label="Commentaire"
-            disabled={!modifiable}
-            value={c.comment ?? ''}
-            onChange={(e) => majCtl(i, { comment: e.currentTarget.value })}
-          />
-          {modifiable && (
-            <Button variant="subtle" onClick={() => setControles((l) => l.filter((_, k) => k !== i))}>
-              Retirer le contrôle
-            </Button>
-          )}
-        </Group>
-      ))}
+      {verre ? (
+        controles.length > 0 && (
+          /* Lot 2 (constat F7) : une ligne de résumé par contrôle (intitulé, référence, fréquence, état) ; « Modifier »
+             déplie ses champs, un contrôle à la fois. */
+          <ul className="fsv-fiche-controles">
+            {controles.map((c, i) => {
+              const ligne = ligneControle(c, jourParis());
+              const ouvert = controleOuvert === i;
+              const idChamps = `controle-${fournisseur.id}-${i}`;
+              return (
+                <li key={c.id ?? i} className="fsv-fiche-controle" data-ouvert={ouvert || undefined}>
+                  <div className="fsv-fiche-controle__resume">
+                    <span className="fsv-fiche-controle__texte">
+                      <span className="fsv-fiche-controle__intitule">{c.t || 'Contrôle sans intitulé'}</span>
+                      <span className="fsv-texte--discret">
+                        {[
+                          c.ref,
+                          FREQUENCES_CONTROLE[c.freq ?? 12] ?? `${c.freq ?? 12} mois`,
+                          c.last ? `dernier le ${dateFr(c.last)}` : 'jamais réalisé',
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </span>
+                    </span>
+                    <span className="fsv-puce" data-tone={ligne.ton ?? 'neutral'}>
+                      {ligne.etat}
+                    </span>
+                    <Button
+                      variant="subtle"
+                      className="fsv-fiche-deplier"
+                      aria-expanded={ouvert}
+                      aria-controls={ouvert ? idChamps : undefined}
+                      aria-label={`${ouvert ? 'Replier le' : modifiable ? 'Modifier le' : 'Détails du'} contrôle ${c.t}`}
+                      rightSection={<IconeChevron />}
+                      onClick={() => setControleOuvert(ouvert ? null : i)}
+                    >
+                      {ouvert ? 'Replier' : modifiable ? 'Modifier' : 'Détails'}
+                    </Button>
+                  </div>
+                  {ouvert && (
+                    <div id={idChamps} className="fsv-fiche-controle__champs">
+                      <TextInput
+                        label="Contrôle"
+                        disabled={!modifiable}
+                        value={c.t}
+                        onChange={(e) => majCtl(i, { t: e.currentTarget.value })}
+                      />
+                      <TextInput
+                        label="Référence"
+                        disabled={!modifiable}
+                        value={c.ref ?? ''}
+                        onChange={(e) => majCtl(i, { ref: e.currentTarget.value })}
+                      />
+                      <Select
+                        label="Fréquence"
+                        allowDeselect={false}
+                        disabled={!modifiable}
+                        data={Object.entries(FREQUENCES_CONTROLE).map(([m, l]) => ({ value: m, label: l }))}
+                        value={String(c.freq ?? 12)}
+                        onChange={(v) => majCtl(i, { freq: Number(v ?? 12) })}
+                      />
+                      <TextInput
+                        label="Dernier contrôle"
+                        type="date"
+                        disabled={!modifiable}
+                        value={c.last ?? ''}
+                        onChange={(e) => majCtl(i, { last: e.currentTarget.value })}
+                      />
+                      <Select
+                        label="Résultat"
+                        allowDeselect={false}
+                        disabled={!modifiable}
+                        data={[
+                          { value: '', label: '–' },
+                          { value: 'Conforme', label: 'Conforme' },
+                          { value: 'Non conforme', label: 'Non conforme' },
+                        ]}
+                        value={c.result ?? ''}
+                        onChange={(v) => majCtl(i, { result: v ?? '' })}
+                      />
+                      <TextInput
+                        label="Commentaire"
+                        disabled={!modifiable}
+                        value={c.comment ?? ''}
+                        onChange={(e) => majCtl(i, { comment: e.currentTarget.value })}
+                      />
+                      {modifiable && (
+                        <Button
+                          variant="subtle"
+                          className="fsv-retirer"
+                          leftSection={<IconeCorbeille />}
+                          onClick={() => {
+                            setControleOuvert(null);
+                            setControles((l) => l.filter((_, k) => k !== i));
+                          }}
+                        >
+                          Retirer le contrôle
+                        </Button>
+                      )}
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )
+      ) : (
+        <>
+          {controles.map((c, i) => (
+            <Group key={c.id ?? i} align="flex-end" wrap="wrap">
+              <TextInput
+                label="Contrôle"
+                disabled={!modifiable}
+                value={c.t}
+                onChange={(e) => majCtl(i, { t: e.currentTarget.value })}
+              />
+              <TextInput
+                label="Référence"
+                disabled={!modifiable}
+                value={c.ref ?? ''}
+                onChange={(e) => majCtl(i, { ref: e.currentTarget.value })}
+              />
+              <Select
+                label="Fréquence"
+                allowDeselect={false}
+                disabled={!modifiable}
+                data={Object.entries(FREQUENCES_CONTROLE).map(([m, l]) => ({ value: m, label: l }))}
+                value={String(c.freq ?? 12)}
+                onChange={(v) => majCtl(i, { freq: Number(v ?? 12) })}
+              />
+              <TextInput
+                label="Dernier contrôle"
+                type="date"
+                disabled={!modifiable}
+                value={c.last ?? ''}
+                onChange={(e) => majCtl(i, { last: e.currentTarget.value })}
+              />
+              <Select
+                label="Résultat"
+                allowDeselect={false}
+                disabled={!modifiable}
+                data={[
+                  { value: '', label: '–' },
+                  { value: 'Conforme', label: 'Conforme' },
+                  { value: 'Non conforme', label: 'Non conforme' },
+                ]}
+                value={c.result ?? ''}
+                onChange={(v) => majCtl(i, { result: v ?? '' })}
+              />
+              <TextInput
+                label="Commentaire"
+                disabled={!modifiable}
+                value={c.comment ?? ''}
+                onChange={(e) => majCtl(i, { comment: e.currentTarget.value })}
+              />
+              {modifiable && (
+                <Button variant="subtle" onClick={() => setControles((l) => l.filter((_, k) => k !== i))}>
+                  Retirer le contrôle
+                </Button>
+              )}
+            </Group>
+          ))}
+        </>
+      )}
       {modifiable && (
         <Group>
           <Button
             variant="default"
             className={action}
-            onClick={() => setControles((l) => [...l, { t: 'Nouveau contrôle', freq: 12 }])}
+            onClick={() => {
+              if (verre) setControleOuvert(controles.length);
+              setControles((l) => [...l, { t: 'Nouveau contrôle', freq: 12 }]);
+            }}
           >
             Ajouter un contrôle
           </Button>
           <Button
             variant="default"
             className={action}
-            onClick={() => setControles((l) => [...l, ...controlesTypes(fournisseur.hds === 'Oui')])}
+            onClick={() => {
+              if (!verre) return setControles((l) => [...l, ...controlesTypes(fournisseur.hds === 'Oui')]);
+              // Style « Verre » (lot 2, constat F8) : seuls les contrôles types absents sont ajoutés, et la fiche le dit.
+              const manquants = controlesTypesManquants(controles, controlesTypes(hds === 'Oui'));
+              if (manquants.length) setControles((l) => [...l, ...manquants]);
+              notifications.show({
+                color: manquants.length ? 'teal' : 'gray',
+                message: manquants.length
+                  ? `${manquants.length} contrôle${manquants.length > 1 ? 's' : ''} type${manquants.length > 1 ? 's' : ''} ajouté${manquants.length > 1 ? 's' : ''} (à enregistrer avec la fiche).`
+                  : 'Les contrôles types sont déjà tous dans la fiche : rien à ajouter.',
+              });
+            }}
           >
             Ajouter les contrôles types
           </Button>
@@ -794,19 +1035,23 @@ function FicheFournisseur({
                 )}
               </Stack>
             </Alert>
-          ) : (
+          ) : champErreurFiche(erreur) ? null : (
             <ErrorAlert error={erreur} />
           )
         }
         identite={identiteVerre}
         certificats={certificats}
         controles={controlesFiche}
+        nombreCertificats={certs.length}
+        nombreControles={controles.length}
         criteres={<CriteresDuFournisseur fournisseur={fournisseur} verre />}
-        historique={<HistoriqueEvaluations fournisseur={fournisseur} />}
+        historique={<HistoriqueEvaluations fournisseur={fournisseur} verre />}
         ficheModifiee={modifiable && ficheModifiee(base, saisie)}
         ficheValide={nom.trim().length >= 2}
         enregistrerFiche={ecrire}
         onEvaluer={onEvaluer}
+        onOuvrirClausier={onOuvrirClausier}
+        ongletDemande={ongletDemande}
         onDone={onDone}
         onEnregistre={onEnregistre}
         onModifiee={onModifiee}
@@ -855,6 +1100,8 @@ function CriteresDuFournisseur({ fournisseur, verre = false }: { fournisseur: Fo
     qc = useQueryClient(),
     modifier = can('fournisseurs', 'modifier'),
     [choisi, setChoisi] = useState<string | null>(null),
+    // Style « Verre » (lot 2, constat F15) : critère à détacher, en attente de confirmation.
+    [aDetacher, setADetacher] = useState<{ id: string; label: string } | null>(null),
     [erreur, setErreur] = useState<unknown>(null);
   // La fiche reçoit une ligne figée : la liste du registre donne l'état à jour après un rattachement.
   const liste = useQuery({ queryKey: ['suppliers'], queryFn: () => get<Fournisseur[]>('/api/suppliers') });
@@ -924,7 +1171,7 @@ function CriteresDuFournisseur({ fournisseur, verre = false }: { fournisseur: Fo
                         size="xs"
                         variant="default"
                         aria-label={`Détacher le critère ${k.label}`}
-                        onClick={() => changer(k.id, false)}
+                        onClick={() => (verre ? setADetacher(k) : changer(k.id, false))}
                       >
                         Détacher
                       </Button>
@@ -951,6 +1198,20 @@ function CriteresDuFournisseur({ fournisseur, verre = false }: { fournisseur: Fo
             Rattacher
           </Button>
         </Group>
+      )}
+      {verre && (
+        <ConfirmDialog
+          opened={aDetacher !== null}
+          title="Détacher le critère ?"
+          message={
+            aDetacher
+              ? `Détacher le critère « ${aDetacher.label} » de ${fournisseur.name} ? Ses évaluations passées sont conservées ; il ne sera plus proposé d’office.`
+              : ''
+          }
+          confirmLabel="Détacher"
+          onConfirm={() => aDetacher && changer(aDetacher.id, false)}
+          onClose={() => setADetacher(null)}
+        />
       )}
     </Stack>
   );
@@ -1097,7 +1358,9 @@ function EvaluationForm({ fournisseur, onDone }: { fournisseur: Fournisseur; onD
   );
 }
 
-function HistoriqueEvaluations({ fournisseur }: { fournisseur: Fournisseur }) {
+/** Historique des évaluations ; style « Verre » (lot 2, constat F18) : dates au format français. */
+function HistoriqueEvaluations({ fournisseur, verre = false }: { fournisseur: Fournisseur; verre?: boolean }) {
+  const jour = (d: string) => (verre ? dateFr(d) : d);
   const modifier = useCan()('fournisseurs', 'modifier'),
     [suite, setSuite] = useState<string | null>(null);
   const q = useQuery({
@@ -1112,10 +1375,10 @@ function HistoriqueEvaluations({ fournisseur }: { fournisseur: Fournisseur }) {
         <Stack key={e.id} gap="xs">
           <Group>
             <Text className="texte-titre">
-              Évaluation du {e.evaluatedAt} · {e.evaluator}
+              Évaluation du {jour(e.evaluatedAt)} · {e.evaluator}
             </Text>
             {i === 0 && <StatusChip etat="succes">Courante</StatusChip>}
-            {e.nextReviewAt && <Text size="sm">Réévaluation prévue le {e.nextReviewAt}</Text>}
+            {e.nextReviewAt && <Text size="sm">Réévaluation prévue le {jour(e.nextReviewAt)}</Text>}
           </Group>
           {e.conclusion && <Text>{e.conclusion}</Text>}
           {modifier &&
@@ -1126,14 +1389,14 @@ function HistoriqueEvaluations({ fournisseur }: { fournisseur: Fournisseur }) {
                 <Button
                   size="xs"
                   variant="default"
-                  aria-label={`Donner suite à l’évaluation du ${e.evaluatedAt}`}
+                  aria-label={`Donner suite à l’évaluation du ${jour(e.evaluatedAt)}`}
                   onClick={() => setSuite(e.id)}
                 >
                   Donner suite
                 </Button>
               </div>
             ))}
-          <DataTable label={`Critères de l’évaluation du ${e.evaluatedAt}`}>
+          <DataTable label={`Critères de l’évaluation du ${jour(e.evaluatedAt)}`}>
             <Table>
               <Table.Thead>
                 <Table.Tr>

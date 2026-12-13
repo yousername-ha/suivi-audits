@@ -56,16 +56,21 @@ describe('fiche du fournisseur « Verre »', () => {
     // L'ancienne règle « verre presque opaque » ne vise plus que la fenêtre de l'indicateur.
     expect(verre).not.toMatch(/fenetre-actions:is\(\.fsv-fiche__pied, \.indv-pied\)/);
   });
-  it('fermeture et retrait du logo : 36 px au moins', () => {
+  it('fermeture : 36 px au moins ; retrait du logo (lot 2) : 24 px visibles, zone d’appui étendue', () => {
     expect(bloc).toContain('--fsv-cible: calc(var(--verre-cible-min) * 1.5);');
     const fermer = corps(
       "html[data-style='verre'][data-mantine-color-scheme] .mantine-Modal-content.fsv-fiche-fenetre .mantine-Modal-close:not(#_)",
     );
     expect(fermer).toContain('width: var(--fsv-cible);');
     expect(fermer).toContain('height: var(--fsv-cible);');
-    expect(corps("html[data-style='verre'] .fsv-fiche-fenetre .mantine-ActionIcon-root.fsv-logo-retirer")).toContain(
-      'min-height: var(--fsv-cible);',
+    const retrait = corps(
+      "html[data-style='verre'][data-mantine-color-scheme] .fsv-fiche-fenetre .mantine-ActionIcon-root.fsv-logo-retirer:not(#_)",
     );
+    expect(retrait).toContain('min-inline-size: var(--verre-cible-min);');
+    expect(retrait).toContain('min-block-size: var(--verre-cible-min);');
+    expect(
+      corps("html[data-style='verre'] .fsv-fiche-fenetre .mantine-ActionIcon-root.fsv-logo-retirer::before"),
+    ).toContain('inset: calc(var(--verre-cible-min) / -4);');
   });
   it('une échelle de titres de section, celle de la carte', () => {
     const titre = corps(

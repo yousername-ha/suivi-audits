@@ -27,6 +27,8 @@ import {
 import { ConfirmButton, DataTable, ErrorAlert, StatusChip } from '@suivi/ui';
 import { api, ApiError, get } from '../api';
 import { useCan } from '../session';
+import { TitreAide } from '../components/Explication';
+import { AIDES_FICHE_FOURNISSEUR } from '../help';
 import { useSignalerModification } from './edition-fiche';
 import { CadreDefilementRaci, LectureRaci } from './MatriceRaciLecture';
 import { LegendeRaciVisuelle } from './MatriceRaciVisuelle';
@@ -426,9 +428,17 @@ export function MatriceRaciFournisseur({
       {verre ? (
         /* Bascule lecture / saisie à côté du titre : visible sans faire défiler l'onglet. */
         <div className="fsv-section__entete">
-          <h3 className="fsv-etiquette" data-fiche-section="Matrice RACI">
-            Matrice RACI
-          </h3>
+          {/* Aide courte du terme (critique de la fiche, lot 2, constat F24). */}
+          <TitreAide
+            titre={
+              <h3 className="fsv-etiquette" data-fiche-section="Matrice RACI">
+                Matrice RACI
+              </h3>
+            }
+            libelle="Qu’est-ce que la matrice RACI ?"
+          >
+            {AIDES_FICHE_FOURNISSEUR.raci}
+          </TitreAide>
           {modifiable && contenu && (
             <Button variant="default" className="fsv-action" onClick={() => setSaisie((x) => !x)}>
               {saisie ? 'Revenir à la lecture' : 'Modifier la matrice'}

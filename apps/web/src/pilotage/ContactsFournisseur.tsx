@@ -4,7 +4,8 @@
    contact) avec le droit de modifier, retrait confirmé avec le droit de supprimer (ADR 0068). Le champ texte « Contact » de
    la fiche reste à sa place, inchangé. Aucun style en ligne (ADR 0006) : classes de verre.css.
    Chaque contact s'enregistre immédiatement, ce que l'onglet dit et qu'une notification confirme ; un formulaire en cours
-   compte comme une modification non enregistrée de la fiche (critique de la fiche, lot 1, edition-fiche.ts). */
+   compte comme une modification non enregistrée de la fiche (critique de la fiche, lot 1, edition-fiche.ts).
+   Lot 2 : formulaire dans l'ordre type, nom, prénom, fonction, e-mail, téléphone ; icônes du jeu de la fiche. */
 import { ActionIcon, Anchor, Button, Group, Select, TextInput, Tooltip } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -23,6 +24,7 @@ import {
 import { api, get } from '../api';
 import { useCan } from '../session';
 import { useSignalerModification } from './edition-fiche';
+import { IconeCorbeille, IconeCrayon, IconePlus } from './icones-fiche';
 
 export const cleContacts = (fournisseurId: string) => ['suppliers', fournisseurId, 'contacts'] as const;
 const urlContacts = (fournisseurId: string, contactId?: string) =>
@@ -52,6 +54,7 @@ function FormulaireContact({
   useSignalerModification(
     'contact',
     (Object.keys(initial) as (keyof Saisie)[]).some((k) => s[k] !== initial[k]),
+    { repere: 'Contact en cours de saisie' },
   );
   const soumettre = async (e: FormEvent) => {
     e.preventDefault();
@@ -74,12 +77,6 @@ function FormulaireContact({
           onChange={(v) => v && maj({ type: v as TypeContact })}
         />
         <TextInput
-          label="Rôle"
-          maxLength={CONTACT_BORNES.role}
-          value={s.role}
-          onChange={(e) => maj({ role: e.currentTarget.value })}
-        />
-        <TextInput
           label="Nom"
           maxLength={CONTACT_BORNES.nom}
           value={s.nom}
@@ -90,6 +87,13 @@ function FormulaireContact({
           maxLength={CONTACT_BORNES.prenom}
           value={s.prenom}
           onChange={(e) => maj({ prenom: e.currentTarget.value })}
+        />
+        {/* Ordre de lecture (lot 2, constat F22) : type, identité, fonction, puis coordonnées. */}
+        <TextInput
+          label="Fonction"
+          maxLength={CONTACT_BORNES.role}
+          value={s.role}
+          onChange={(e) => maj({ role: e.currentTarget.value })}
         />
         <TextInput
           label="E-mail"
@@ -171,7 +175,7 @@ export function ContactsFournisseur({ fournisseurId, nom }: { fournisseurId: str
               aria-label="Ajouter un contact"
               onClick={() => setEdition('nouveau')}
             >
-              <span aria-hidden="true">+</span>
+              <IconePlus />
             </ActionIcon>
           </Tooltip>
         )}
@@ -236,7 +240,7 @@ export function ContactsFournisseur({ fournisseurId, nom }: { fournisseurId: str
                           aria-label={`Modifier le contact ${nomContact(c)}`}
                           onClick={() => setEdition(c)}
                         >
-                          <span aria-hidden="true">✎</span>
+                          <IconeCrayon />
                         </ActionIcon>
                       </Tooltip>
                     )}
@@ -248,7 +252,7 @@ export function ContactsFournisseur({ fournisseurId, nom }: { fournisseurId: str
                           aria-label={`Retirer le contact ${nomContact(c)}`}
                           onClick={() => setARetirer(c)}
                         >
-                          <span aria-hidden="true">✕</span>
+                          <IconeCorbeille />
                         </ActionIcon>
                       </Tooltip>
                     )}

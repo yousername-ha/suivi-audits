@@ -4,6 +4,7 @@
    de la fiche) ; il est décoratif (alt vide), le nom suit. Dépôt (PNG ou JPEG, 256 Ko au plus) avec le droit de modifier,
    d'un clic sur le carré du logo en tête de fiche ; retrait avec le droit de supprimer (ADR 0068). Aucun style en ligne (ADR 0006) : classes de verre.css. */
 import { ActionIcon, FileButton, Tooltip } from '@mantine/core';
+import { notifications } from '@mantine/notifications';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { ConfirmDialog } from '@suivi/ui';
@@ -11,6 +12,7 @@ import { LOGO_OCTETS_MAX, urlLogoFournisseur, type LogosFournisseursReponse } fr
 import { api, errorMessage, get } from '../api';
 import { useCan } from '../session';
 import { initiales, libelleDepotLogo, refusLogo, teinteInitiales } from './fournisseurs-verre';
+import { IconeCorbeille, IconeCrayon } from './icones-fiche';
 
 export const CLE_LOGOS_FOURNISSEURS = ['suppliers', 'logos'] as const;
 const urlDepot = (id: string) => `/api/suppliers/${encodeURIComponent(id)}/logo`;
@@ -41,13 +43,17 @@ export function PastilleFournisseur({ id, nom, grand = false }: { id: string; no
 
 /** Logo en tête de la fiche (demande du RSSI du 12/12/2026) : avec le droit de modifier, le carré du logo (ou la pastille
     aux initiales) est lui-même le bouton qui ouvre le sélecteur de fichier, signalé par un petit crayon en surimpression ;
-    avec le droit de supprimer et un logo présent, une petite croix discrète le retire (confirmé). Sans droit, le carré
-    seul. Messages de refus (format, taille) sous le nom. */
+    avec le droit de supprimer et un logo présent, une petite corbeille le retire (confirmé) : elle n'apparaît qu'au survol
+    ou au focus du logo sur un écran à pointeur (lot 2, constat F19 : plus de seconde croix à côté de la fermeture). Sans
+    droit, le carré seul. Messages de refus (format, taille) annoncés par une notification : l'en-tête garde sa hauteur
+    (constat F21). */
 export function LogoFicheVerre({ fournisseurId, nom }: { fournisseurId: string; nom: string }) {
   const can = useCan();
   const qc = useQueryClient();
   const existe = useLogosFournisseurs().has(fournisseurId);
-  const [erreur, setErreur] = useState<string | null>(null);
+  const signalerRefus = (message: string | null, title = 'Logo refusé') => {
+    if (message) notifications.show({ color: 'red', title, message });
+  };
   const [envoi, setEnvoi] = useState(false);
   const [confirmer, setConfirmer] = useState(false);
   const peutDeposer = can('fournisseurs', 'modifier');
@@ -55,29 +61,27 @@ export function LogoFicheVerre({ fournisseurId, nom }: { fournisseurId: string; 
   const recharger = () => qc.invalidateQueries({ queryKey: CLE_LOGOS_FOURNISSEURS });
   const deposer = async (f: File | null) => {
     if (!f) return;
-    setErreur(null);
     // Taille contrôlée avant toute lecture ; puis signature PNG ou JPEG (le serveur refait les deux contrôles).
-    if (f.size > LOGO_OCTETS_MAX) return setErreur(refusLogo(f.size, new Uint8Array()));
+    if (f.size > LOGO_OCTETS_MAX) return signalerRefus(refusLogo(f.size, new Uint8Array()));
     const octets = await f.arrayBuffer();
     const refus = refusLogo(f.size, new Uint8Array(octets, 0, Math.min(16, octets.byteLength)));
-    if (refus) return setErreur(refus);
+    if (refus) return signalerRefus(refus);
     setEnvoi(true);
     try {
       await api('PUT', urlDepot(fournisseurId), { raw: octets });
       await recharger();
     } catch (e) {
-      setErreur(errorMessage(e));
+      signalerRefus(errorMessage(e));
     } finally {
       setEnvoi(false);
     }
   };
   const retirer = async () => {
-    setErreur(null);
     try {
       await api('DELETE', urlDepot(fournisseurId));
       await recharger();
     } catch (e) {
-      setErreur(errorMessage(e));
+      signalerRefus(errorMessage(e), 'Retrait du logo impossible');
     }
   };
   const pastille = <PastilleFournisseur id={fournisseurId} nom={nom} grand />;
@@ -97,17 +101,7 @@ export function LogoFicheVerre({ fournisseurId, nom }: { fournisseurId: string; 
               >
                 {pastille}
                 <span className="fsv-logo-bouton__crayon" aria-hidden="true">
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    focusable="false"
-                  >
-                    <path d="M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4" />
-                  </svg>
+                  <IconeCrayon />
                 </span>
               </button>
             </Tooltip>
@@ -120,19 +114,14 @@ export function LogoFicheVerre({ fournisseurId, nom }: { fournisseurId: string; 
         <Tooltip label="Retirer le logo" withArrow>
           <ActionIcon
             variant="subtle"
-            size="sm"
+            size="md"
             className="fsv-logo-retirer"
             aria-label={`Retirer le logo de ${nom}`}
             onClick={() => setConfirmer(true)}
           >
-            <span aria-hidden="true">✕</span>
+            <IconeCorbeille />
           </ActionIcon>
         </Tooltip>
-      )}
-      {erreur && (
-        <span className="fsv-logo-erreur" role="alert">
-          {erreur}
-        </span>
       )}
       <ConfirmDialog
         opened={confirmer}

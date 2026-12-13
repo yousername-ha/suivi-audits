@@ -85,7 +85,7 @@ describe('modifications non enregistrées de la fiche', () => {
   });
   it('parties signalées : modifiées, enregistrables par le pied, toutes valides', () => {
     const enregistrer = () => Promise.resolve(true);
-    expect(etatParties({})).toEqual({ modifiee: false, aEnregistrer: [], valides: true });
+    expect(etatParties({})).toEqual({ modifiee: false, aEnregistrer: [], valides: true, reperes: [] });
     const e = etatParties({
       raci: { modifie: true, valide: false, enregistrer },
       contact: { modifie: true, valide: true },
@@ -113,6 +113,8 @@ describe('pied de la fiche : repère et bouton « Enregistrer la fiche » sur to
         identite={<span>Identité fictive</span>}
         certificats={null}
         controles={null}
+        nombreCertificats={0}
+        nombreControles={0}
         criteres={null}
         historique={null}
         ficheModifiee={p.ficheModifiee}
@@ -151,6 +153,8 @@ describe('pied de la fiche : repère et bouton « Enregistrer la fiche » sur to
         identite={null}
         certificats={null}
         controles={null}
+        nombreCertificats={0}
+        nombreControles={0}
         criteres={null}
         historique={null}
         ficheModifiee={false}
@@ -172,10 +176,12 @@ describe('sorties de la fiche et enregistrement (sources)', () => {
     expect(src).toContain('title="Quitter sans enregistrer ?"');
     expect(src).toContain('confirmLabel="Quitter sans enregistrer"');
     expect(src).toContain('cancelLabel="Rester"');
-    // Échap, voile et croix (onClose de la fenêtre), Fermer, « Évaluer le fournisseur ».
+    // Échap, voile et croix (onClose de la fenêtre « Verre »), Fermer, « Évaluer le fournisseur ». Lot 2 : la fenêtre
+    // « Verre » est composée à part (FenetreFicheVerre) ; les autres styles ferment directement.
     expect(src).toMatch(
-      /if \(verre && fenetreAuDessus\(\)\) return;[\s\S]{0,200}if \(verre\) window\.setTimeout\(\(\) => demanderSortie\(fermerFiche\)\);\s*else fermerFiche\(\);/,
+      /<FenetreFicheVerre[\s\S]{0,400}if \(fenetreAuDessus\(\)\) return;[\s\S]{0,200}window\.setTimeout\(\(\) => demanderSortie\(fermerFiche\)\);/,
     );
+    expect(src).toMatch(/<Modal\s+opened=\{!!ficheOuverte\}\s+onClose=\{fermerFiche\}/);
     expect(src).toContain('onDone={() => demanderSortie(fermerFiche)}');
     expect(src).toMatch(/demanderSortie\(\(\) => \{\s*fermerFiche\(\);\s*setEvaluer\(f\);/);
     expect(src).toContain('if (verre && ficheEnCours) setSortie({ action });');
