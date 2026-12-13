@@ -2,6 +2,7 @@
    de codes et de tirets (F35, F37, F105), second facteur dit d'une seule façon (F74), décision des flux en clair (F93),
    plateforme rangée en sections aux icônes distinctes (F73), et branchements dans les pages (F42, F54, F60, F66, F82,
    F87, F102). Données fictives, rendu statique sans réseau. */
+import { texteRendu } from './rendu-statique';
 import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
@@ -14,8 +15,7 @@ import { etatSecondFacteur, LIBELLE_TOTP_A_CONFIGURER } from '../src/second-fact
 
 const source = (f: string) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8');
 const texte = (h: string) =>
-  h
-    .replace(/<[^>]+>/g, '')
+  texteRendu(h)
     .replace(/&#x27;/g, '’')
     .replace(/\s+/g, ' ')
     .trim();

@@ -3,6 +3,7 @@
    style « Verre » : calendrier des plans (F8), cases du résumé des cartes de périmètre (F9), noms de la cartographie sur
    plusieurs lignes et aperçu replié (F10), repères des colonnes des incidents et de la veille (F12, F13). Objets fictifs,
    rendu statique sans réseau. */
+import { texteRendu } from './rendu-statique';
 import { MantineProvider } from '@mantine/core';
 import { businessDefaults, type BusinessPolicy, type GrcObject } from '@suivi/shared';
 import type { CartoObject, MapNode } from '@suivi/shared/carto';
@@ -31,12 +32,7 @@ const html = (n: ReactNode) =>
   renderToStaticMarkup(createElement(MantineProvider, null, createElement(MemoryRouter, null, n)))
     .replace(/&#x27;/g, '’')
     .replace(/&amp;/g, '&');
-const texte = (h: string) =>
-  h
-    .replace(/<style[\s\S]*?<\/style>/g, '')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
+const texte = (h: string) => texteRendu(h, ' ').replace(/\s+/g, ' ').trim();
 
 const element = (kind: GrcObject['kind'], data: Record<string, unknown>) =>
   ({ id: `fictif-${kind}`, smsiId: 'perimetre-fictif', kind, name: 'Élément fictif', data }) as unknown as GrcObject;

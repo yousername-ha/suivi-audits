@@ -44,7 +44,7 @@ const toutes = regles(typo);
 /** Corps de la règle dont le prélude est exactement celui-ci (espaces normalisés). */
 const regle = (prelude: string) => toutes.find((r) => r.prelude === prelude.replace(/\s+/g, ' '));
 const valeur = (corps: string | undefined, p: string) =>
-  new RegExp(`(?:^|[;{\\s])${p.replace(/[-]/g, '\\-')}:\\s*([^;]+);`).exec(corps ?? '')?.[1]?.trim();
+  new RegExp(`(?:^|[;{\\s])${p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}:\\s*([^;]+);`).exec(corps ?? '')?.[1]?.trim();
 
 describe('F8 : calendrier des plans', () => {
   it('table fixe, colonne « Plan » de 9 rem et douze mois égaux', () => {

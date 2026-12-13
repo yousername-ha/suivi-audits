@@ -39,7 +39,13 @@ const LOGOS: LogosFournisseursReponse = [
 const html = (n: ReactNode, logos: LogosFournisseursReponse = LOGOS) => {
   const client = new QueryClient();
   client.setQueryData(CLE_LOGOS_FOURNISSEURS, logos);
-  return renderToStaticMarkup(createElement(QueryClientProvider, { client }, createElement(MantineProvider, null, n)));
+  return renderToStaticMarkup(
+    createElement(
+      QueryClientProvider,
+      { client },
+      createElement(MantineProvider, { withCssVariables: false, withGlobalClasses: false, children: n }),
+    ),
+  );
 };
 const URL_LOGO = `/api/suppliers/SUP-001/logo?v=2-${Date.parse('2026-12-12T09:00:00.000Z')}`;
 
@@ -161,8 +167,7 @@ describe('logo près du nom', () => {
 
 describe('logo cliquable en tête de la fiche (demande du RSSI du 12/12/2026)', () => {
   // Feuille de style injectée par MantineProvider retirée : seul le rendu du logo compte.
-  const logo = (id = 'SUP-001') =>
-    html(<LogoFicheVerre fournisseurId={id} nom="Éditeur fictif" />).replace(/<style[^>]*>[\s\S]*?<\/style>/g, '');
+  const logo = (id = 'SUP-001') => html(<LogoFicheVerre fournisseurId={id} nom="Éditeur fictif" />);
   it('lecture seule : le carré seul, sans bouton, sans crayon ni retrait', () => {
     for (const h of [logo(), logo('SUP-002')]) {
       expect(h).not.toContain('<button');
