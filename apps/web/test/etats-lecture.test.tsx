@@ -29,8 +29,8 @@ const PANNE = new ApiError(500, 'Erreur interne du serveur.', null);
 const decode = (h: string) =>
   h
     .replace(/&#x27;/g, '’')
-    .replace(/&amp;/g, '&')
-    .replace(/&quot;/g, '"');
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, '&');
 const compter = (h: string, motif: RegExp) => (h.match(motif) ?? []).length;
 const alertes = (h: string) => compter(h, /role="alert"/g);
 const reessayer = (h: string) => compter(h, />Réessayer</g);

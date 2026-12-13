@@ -16,8 +16,8 @@ import { ImportsVerre, type ImportsVerreProps } from '../src/grc/ImportsVerre';
 const html = (n: ReactNode) =>
   renderToStaticMarkup(createElement(MantineProvider, null, n))
     .replace(/&#x27;/g, '’')
-    .replace(/&amp;/g, '&')
-    .replace(/&quot;/g, '"');
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, '&');
 const texte = (h: string) => texteRendu(h, ' ').replace(/\s+/g, ' ').trim();
 const rien = () => undefined;
 

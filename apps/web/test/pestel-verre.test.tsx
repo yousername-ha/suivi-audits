@@ -18,9 +18,9 @@ import { NON_CLASSE, optionsClassement } from '../src/pilotage/pestel-presentati
 const lire = (p: string) => readFileSync(new URL(p, import.meta.url), 'utf8');
 const decode = (h: string) =>
   h
-    .replace(/&amp;/g, '&')
     .replace(/&#x27;/g, '’')
-    .replace(/&quot;/g, '"');
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, '&');
 const texte = (h: string) =>
   decode(h)
     .replace(/<[^>]+>/g, ' ')

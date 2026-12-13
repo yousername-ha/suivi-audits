@@ -18,8 +18,8 @@ import {
 const html = (n: ReactNode) =>
   renderToStaticMarkup(createElement(MantineProvider, null, n))
     .replace(/&#x27;/g, '’')
-    .replace(/&amp;/g, '&')
-    .replace(/&quot;/g, '"');
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, '&');
 const rien = () => undefined;
 
 const publication = (p: Partial<PublicationReglementaireDto> = {}): PublicationReglementaireDto => ({

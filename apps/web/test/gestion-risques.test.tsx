@@ -30,9 +30,9 @@ import { MatriceRisques } from '../src/grc/MatriceRisques';
 const html = (n: ReactNode) => renderToStaticMarkup(createElement(MantineProvider, null, n));
 const decode = (h: string) =>
   h
-    .replace(/&amp;/g, '&')
     .replace(/&#x27;/g, '’')
-    .replace(/&quot;/g, '"');
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, '&');
 
 /* Méthode fictive à trois niveaux aux libellés et couleurs inhabituels : rien ne doit venir d'une échelle codée en dur. */
 const methode = {

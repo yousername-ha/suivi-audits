@@ -32,8 +32,8 @@ const SOCLE = '00000000-0000-4000-8000-000000000001';
 const decode = (h: string) =>
   h
     .replace(/&#x27;/g, '’')
-    .replace(/&amp;/g, '&')
-    .replace(/&quot;/g, '"');
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, '&');
 
 /** Rendu sous la CSP (aucune balise <style>), avec routeur et cache de requêtes ; `prepare` remplit le cache. */
 function rendre(n: ReactNode, prepare?: (qc: QueryClient) => void) {
