@@ -928,3 +928,84 @@ html[data-style='verre'][data-mantine-color-scheme='light'] .tdb .tdb-grille .fl
     stroke-dashoffset: -79;
   }
 }
+
+/* Teintes de l'illustration des flux du tableau de bord (FluxPilotage.tsx), portées par des classes : la charte interdit
+   les couleurs écrites dans les composants. Le suffixe est la teinte d'origine du dessin. */
+.flux-circuit .flux-arret-073462 {
+  stop-color: #073462;
+}
+.flux-circuit .flux-arret-13638f {
+  stop-color: #13638f;
+}
+.flux-circuit .flux-arret-249fbe {
+  stop-color: #249fbe;
+}
+.flux-circuit .flux-arret-2b9bc7 {
+  stop-color: #2b9bc7;
+}
+.flux-circuit .flux-arret-a5ecff {
+  stop-color: #a5ecff;
+}
+.flux-circuit .flux-arret-f4ffff {
+  stop-color: #f4ffff;
+}
+.flux-circuit .flux-fond-062c58 {
+  fill: #062c58;
+}
+.flux-circuit .flux-fond-072e57 {
+  fill: #072e57;
+}
+.flux-circuit .flux-fond-09375f {
+  fill: #09375f;
+}
+.flux-circuit .flux-fond-09395e {
+  fill: #09395e;
+}
+.flux-circuit .flux-fond-0a4166 {
+  fill: #0a4166;
+}
+.flux-circuit .flux-fond-0c537a {
+  fill: #0c537a;
+}
+.flux-circuit .flux-fond-117d9e {
+  fill: #117d9e;
+}
+.flux-circuit .flux-trait-258fb3 {
+  stroke: #258fb3;
+}
+.flux-circuit .flux-trait-317ba6 {
+  stroke: #317ba6;
+}
+.flux-circuit .flux-trait-38d7eb {
+  stroke: #38d7eb;
+}
+.flux-circuit .flux-trait-55d5ea {
+  stroke: #55d5ea;
+}
+.flux-circuit .flux-trait-56dde8 {
+  stroke: #56dde8;
+}
+.flux-circuit .flux-trait-5dffda {
+  stroke: #5dffda;
+}
+.flux-circuit .flux-trait-6ad9e7 {
+  stroke: #6ad9e7;
+}
+.flux-circuit .flux-trait-75eaff {
+  stroke: #75eaff;
+}
+.flux-circuit .flux-trait-78ffe4 {
+  stroke: #78ffe4;
+}
+.flux-circuit .flux-trait-9fe7ff {
+  stroke: #9fe7ff;
+}
+.flux-circuit .flux-trait-e1ffff {
+  stroke: #e1ffff;
+}
+.flux-circuit .flux-trait-f1ffff {
+  stroke: #f1ffff;
+}
+.flux-circuit .flux-trait-ffffff {
+  stroke: #ffffff;
+}
