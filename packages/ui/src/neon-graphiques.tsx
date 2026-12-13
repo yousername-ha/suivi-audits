@@ -86,7 +86,7 @@ export function NeonAnneau({
           className="neon-ring-valeur"
         />
         <text x="80" y="82" textAnchor="middle" className="neon-ring-centre">
-          {centre ?? (t ? `${Math.round(fraction * 100)}%` : '—')}
+          {centre ?? (t ? `${Math.round(fraction * 100)}\u202f%` : '—')}
         </text>
         {!detailHors && (
           <text x="80" y="101" textAnchor="middle" className="neon-axe">
@@ -196,7 +196,7 @@ export function NeonRadar({ titre, axes }: { titre: string; axes: readonly AxeNe
       </svg>
       <Alternative>
         {axes
-          .map((a) => `${a.libelle} : ${a.valeur === null ? 'non renseigné' : `${Math.round(a.valeur)} %`}`)
+          .map((a) => `${a.libelle} : ${a.valeur === null ? 'non renseigné' : `${Math.round(a.valeur)}\u202f%`}`)
           .join(' ; ')}
       </Alternative>
     </figure>

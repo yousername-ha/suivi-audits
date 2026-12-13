@@ -52,7 +52,8 @@ export function PolitiqueClesPanel({ ecriture }: { ecriture: boolean }) {
               {d.serveur.origines.map((o) => (
                 <Code key={o}>{o}</Code>
               ))}
-              . Changer l’adresse du site rend les clés déjà enregistrées inutilisables (le code TOTP reste valable).
+              . Changer l’adresse du site rend les clés déjà enregistrées inutilisables (le code de l’application
+              d’authentification reste valable).
             </Text>
           ) : (
             <Alert color="orange">
@@ -62,7 +63,7 @@ export function PolitiqueClesPanel({ ecriture }: { ecriture: boolean }) {
           )}
           <Switch
             label="Clé obligatoire pour les administrateurs"
-            description="Comptes qui détiennent le droit « Administration : administrer ». Le code TOTP reste accepté en secours ; chaque usage déclenche une alerte."
+            description="Comptes qui détiennent le droit « Administration : administrer ». Le code de l’application d’authentification reste accepté en secours ; chaque usage déclenche une alerte."
             checked={p.obligatoireAdmins}
             disabled={ro}
             onChange={(e) => setP({ ...p, obligatoireAdmins: e.currentTarget.checked })}

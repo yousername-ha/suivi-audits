@@ -1577,6 +1577,43 @@ button.audit-marque {
   stroke: var(--carte-texte);
   stroke-width: 2;
 }
+/* Intitulé d'un créneau du planning (SVG, bloc HTML dans un foreignObject) : retour à la ligne et coupe propre à 1 à
+   4 lignes selon la hauteur du créneau (critique Verre, constat F55, 11/12/2026). */
+.audit-evenement-texte {
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+  overflow: hidden;
+  color: var(--carte-texte);
+  font-size: var(--mantine-font-size-xs);
+  line-height: 1.2;
+  pointer-events: none;
+}
+.audit-evenement-titre {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.audit-evenement-titre--1 {
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+}
+.audit-evenement-titre--2 {
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+.audit-evenement-titre--3 {
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+.audit-evenement-titre--4 {
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+}
+.audit-evenement-mesures {
+  color: var(--carte-secondaire);
+}
 .audit-evenement-fond {
   fill: var(--carte-boite);
   stroke: var(--carte-gris-trait);
@@ -1740,6 +1777,31 @@ rect.audit-niv-faible {
 }
 .hier-n8 {
   padding-inline-start: calc(var(--mantine-spacing-md) * 8 + var(--mantine-spacing-xs));
+}
+/* Liste « Périmètre affiché » en pyramide (critique Verre, constat F64, 11/12/2026) : retrait de l'option par niveau. */
+.option-pyramide--n1 {
+  padding-inline-start: calc(var(--mantine-spacing-md) * 1);
+}
+.option-pyramide--n2 {
+  padding-inline-start: calc(var(--mantine-spacing-md) * 2);
+}
+.option-pyramide--n3 {
+  padding-inline-start: calc(var(--mantine-spacing-md) * 3);
+}
+.option-pyramide--n4 {
+  padding-inline-start: calc(var(--mantine-spacing-md) * 4);
+}
+.option-pyramide--n5 {
+  padding-inline-start: calc(var(--mantine-spacing-md) * 5);
+}
+.option-pyramide--n6 {
+  padding-inline-start: calc(var(--mantine-spacing-md) * 6);
+}
+.option-pyramide--n7 {
+  padding-inline-start: calc(var(--mantine-spacing-md) * 7);
+}
+.option-pyramide--n8 {
+  padding-inline-start: calc(var(--mantine-spacing-md) * 8);
 }
 
 /* Graphe des périmètres : cartes de synthèse dans un SVG (positions en attributs, aucun style en ligne). */

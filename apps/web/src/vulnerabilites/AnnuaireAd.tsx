@@ -41,6 +41,8 @@ import {
   TYPES_POINT_ADS,
   TYPE_POINT_ADS_LIBELLES,
   variationAds,
+  pourcentage,
+  pluriel,
 } from '@suivi/shared';
 import { ErrorAlert, Page } from '@suivi/ui';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -63,7 +65,6 @@ import {
 
 const CLE = ['vulnerabilites', 'annuaire'] as const;
 const URL = '/api/vulnerabilites/annuaire';
-const pluriel = (n: number, un: string, plusieurs: string) => `${n.toLocaleString('fr-FR')} ${n > 1 ? plusieurs : un}`;
 const jour = (d: string | null) => (d ? d.split('-').reverse().join('/') : 'date non indiquée');
 const horodatage = (iso: string) =>
   new Date(iso).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Paris' });
@@ -143,7 +144,7 @@ export function ProgressionAds({
                   ) : (
                     <Stack gap="2xs">
                       <Progress value={pct} aria-label={`Progression du niveau ${p.niveau}`} />
-                      <Text size="sm">{pct.toLocaleString('fr-FR')} %</Text>
+                      <Text size="sm">{pourcentage(pct, 1)}</Text>
                     </Stack>
                   )}
                 </Table.Td>

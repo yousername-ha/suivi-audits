@@ -1,6 +1,7 @@
 /* Organisation de l'audit (reprise de « Déroulé », « Planning » et « Participants ») : jours, créneaux, personnes,
    mesures abordées, preuves à préparer et questions probables. Les données restent dans le plan d'audit de l'état
    historique. Le planning est un SVG (aucun style en ligne : CSP stricte, ADR 0006). */
+import { pluriel } from '@suivi/shared';
 import {
   Alert,
   Anchor,
@@ -15,7 +16,7 @@ import {
   Textarea,
   TextInput,
 } from '@mantine/core';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   PLAN_STATUSES,
   SLOT_KINDS,
@@ -34,6 +35,7 @@ import { Table } from '@mantine/core';
 import { BoiteOutils } from '../components/BarreOutils';
 import { ErrorAlert } from '../components/common';
 import { useCan } from '../session';
+import { BoutonRaison } from '../components/PiedFenetre';
 import { heureFr, jourFr, minutes, useActionAudit, useAudit, type DonneesAudit } from './commun';
 
 export type VueOrganisation = 'deroule' | 'planning' | 'participants';
@@ -56,7 +58,12 @@ export function Organisation({ vue }: { vue: VueOrganisation }) {
     agir = useActionAudit(),
     [erreur, setErreur] = useState<unknown>(null),
     [recherche, setRecherche] = useState(''),
-    [creneau, setCreneau] = useState<string | null>(null);
+    [creneau, setCreneau] = useState<string | null>(null),
+    // Note du plan en cours de saisie ; null : la note enregistrée (critique Verre, constat F103, 11/12/2026).
+    [note, setNote] = useState<string | null>(null),
+    [noteEnCours, setNoteEnCours] = useState(false),
+    verrouNote = useRef(false),
+    [listeSansCreneau, setListeSansCreneau] = useState(false);
   if (!d) return <ErrorAlert error={q.error} />;
   if (!d.plan) return <Text>Vous ne disposez pas du droit de consulter l’organisation de l’audit.</Text>;
   const plan = d.plan;
@@ -76,6 +83,23 @@ export function Organisation({ vue }: { vue: VueOrganisation }) {
       /* erreur affichée */
     }
   };
+  const enregistrerNote = async () => {
+    // Quitter le champ par un clic sur le bouton déclencherait deux enregistrements : le verrou n'en garde qu'un.
+    if (note === null || note === plan.note || verrouNote.current) return;
+    verrouNote.current = true;
+    setNoteEnCours(true);
+    const envoyee = note;
+    try {
+      await lancer('PATCH', '/plan', { note: envoyee });
+      // Une saisie reprise pendant l'enregistrement est gardée : le brouillon n'est vidé que s'il n'a pas changé.
+      setNote((n) => (n === envoyee ? null : n));
+    } catch {
+      /* erreur affichée ; la saisie est conservée */
+    } finally {
+      verrouNote.current = false;
+      setNoteEnCours(false);
+    }
+  };
   const ouvert = plan.slots.find((s) => s.id === creneau) ?? null;
   const ajouts = modifiable ? (
     vue === 'participants' ? (
@@ -87,9 +111,12 @@ export function Organisation({ vue }: { vue: VueOrganisation }) {
         <Button variant="default" onClick={() => void lancer('POST', '/plan/jours', {})}>
           Ajouter un jour
         </Button>
-        <Button onClick={() => void ajouterCreneau()} disabled={!plan.days.length}>
+        <BoutonRaison
+          onClick={() => void ajouterCreneau()}
+          raison={!plan.days.length && 'Ajoutez d’abord un jour au plan : un créneau se place dans un jour.'}
+        >
           Ajouter un créneau
-        </Button>
+        </BoutonRaison>
       </>
     )
   ) : null;
@@ -99,14 +126,31 @@ export function Organisation({ vue }: { vue: VueOrganisation }) {
       <Group justify="space-between" align="flex-end">
         <div className="audit-plan-note">
           <Text className="texte-titre">Organisation de l’audit {d.nextYear}</Text>
-          <TextInput
-            label="Note"
-            disabled={!modifiable}
-            defaultValue={plan.note}
-            onBlur={(e) => {
-              if (e.currentTarget.value !== plan.note) void lancer('PATCH', '/plan', { note: e.currentTarget.value });
-            }}
-          />
+          {/* Note du plan (F103) : un bouton « Enregistrer la note » (ou Entrée) rend l'enregistrement visible ; quitter le
+              champ enregistre aussi, pour ne pas perdre une saisie en changeant de page. */}
+          <Group align="flex-end" gap="xs" wrap="nowrap">
+            <TextInput
+              className="audit-plan-note__champ"
+              label="Note"
+              disabled={!modifiable}
+              value={note ?? plan.note}
+              onChange={(e) => setNote(e.currentTarget.value)}
+              onBlur={() => void enregistrerNote()}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') void enregistrerNote();
+              }}
+            />
+            {modifiable && (
+              <BoutonRaison
+                variant="filled"
+                loading={noteEnCours}
+                raison={(note === null || note === plan.note) && 'Aucune modification de la note à enregistrer.'}
+                onClick={() => void enregistrerNote()}
+              >
+                Enregistrer la note
+              </BoutonRaison>
+            )}
+          </Group>
         </div>
         <Select
           label="État du plan"
@@ -123,8 +167,22 @@ export function Organisation({ vue }: { vue: VueOrganisation }) {
             color="red"
             title={`${couverture.miss.length} mesure${couverture.miss.length > 1 ? 's' : ''} ciblée${couverture.miss.length > 1 ? 's' : ''} sans créneau`}
           >
-            Placez-les dans le plan pour que l’auditeur trouve un interlocuteur préparé :{' '}
-            {couverture.miss.map((i) => itemCode(i)).join(', ')}.
+            {/* Résumé et liste repliée : les identifiants (souvent plus d'une centaine) ne s'affichent qu'à la demande
+                (critique Verre, constat F55, 11/12/2026). */}
+            <Stack gap="xs" align="flex-start">
+              <Text size="sm">Placez-les dans le plan pour que l’auditeur trouve un interlocuteur préparé.</Text>
+              <Button
+                size="xs"
+                variant="default"
+                aria-expanded={listeSansCreneau}
+                onClick={() => setListeSansCreneau((v) => !v)}
+              >
+                {listeSansCreneau
+                  ? 'Masquer la liste des mesures'
+                  : `Afficher la liste des ${couverture.miss.length} mesure${couverture.miss.length > 1 ? 's' : ''}`}
+              </Button>
+              {listeSansCreneau && <Text size="sm">{couverture.miss.map((i) => itemCode(i)).join(', ')}.</Text>}
+            </Stack>
           </Alert>
         ) : (
           <Alert color="green">
@@ -369,7 +427,12 @@ function LigneCreneau({
 const ECHELLE = 1.3,
   COLONNE = 220,
   AXE = 48,
-  ENTETE_J = 38;
+  ENTETE_J = 38,
+  LIGNE = 15;
+/** Nombre de lignes de l'intitulé d'un créneau de hauteur `h` (1 à 4), la ligne « N mesures » réservée quand elle
+    s'affiche. */
+const lignesTitre = (h: number, s: AuditPlanSlot) =>
+  Math.min(4, Math.max(1, Math.floor((h - 6 - (h > 34 && s.items.length > 0 ? LIGNE : 0)) / LIGNE)));
 function Planning({
   plan,
   analyses,
@@ -386,8 +449,9 @@ function Planning({
   // Largeur de référence 1000 : avec peu de jours les colonnes s'élargissent, la taille du texte reste constante.
   const colonne = Math.max(COLONNE, Math.floor((1000 - AXE) / Math.max(plan.days.length, 1)));
   const largeur = AXE + plan.days.length * colonne;
+  // Toutes les heures pleines de la journée, première comprise (« 9 h » sur l'axe, critique Verre, constat F55).
   const heures: number[] = [];
-  for (let m = debut + 60; m < fin; m += 60) heures.push(m);
+  for (let m = debut; m < fin; m += 60) heures.push(m);
   return (
     <Stack>
       <div className="plan-planning">
@@ -407,7 +471,7 @@ function Planning({
                 className="plan-grille"
               />
               <text x={AXE - 6} y={ENTETE_J + (m - debut) * ECHELLE + 4} textAnchor="end" className="plan-mois">
-                {m / 60}h
+                {m / 60}&nbsp;h
               </text>
             </g>
           ))}
@@ -451,14 +515,21 @@ function Planning({
                           height={h}
                           className={niveau ? `audit-niv-${niveau}` : 'audit-niv-faible'}
                         />
-                        <text x={10} y={13} className="plan-etiquette">
-                          {heureFr(s.start)} {s.title}
-                        </text>
-                        {h > 34 && s.items.length > 0 && (
-                          <text x={10} y={27} className="plan-mois">
-                            {s.items.length} mesures
-                          </text>
-                        )}
+                        {/* Intitulé sur plusieurs lignes, coupé proprement (line-clamp) selon la hauteur du créneau,
+                            au lieu d'un texte tronqué au bord droit (constat F55) ; l'intitulé complet reste dans le nom
+                            accessible et l'info-bulle. */}
+                        <foreignObject x={10} y={2} width={Math.max(0, colonne - 22)} height={Math.max(0, h - 4)}>
+                          <div className="audit-evenement-texte">
+                            <span className={`audit-evenement-titre audit-evenement-titre--${lignesTitre(h, s)}`}>
+                              {heureFr(s.start)} {s.title}
+                            </span>
+                            {h > 34 && s.items.length > 0 && (
+                              <span className="audit-evenement-mesures">
+                                {s.items.length} mesure{s.items.length > 1 ? 's' : ''}
+                              </span>
+                            )}
+                          </div>
+                        </foreignObject>
                       </g>
                     </svg>
                   );
@@ -841,7 +912,7 @@ function FicheCreneau({
                 </Button>
                 {avecGuide > 0 && (
                   <Button variant="subtle" onClick={ajouterGuide}>
-                    Ajouter les preuves types des {avecGuide} mesures
+                    Ajouter les preuves types {avecGuide > 1 ? `des ${pluriel(avecGuide, 'mesure')}` : 'de la mesure'}
                   </Button>
                 )}
               </Group>
@@ -928,9 +999,13 @@ function FicheCreneau({
             Fermer
           </Button>
           {modifiable && (
-            <Button disabled={!modifie} onClick={() => void enregistrer()}>
+            <BoutonRaison
+              variant="filled"
+              raison={!modifie && 'Aucune modification du créneau à enregistrer.'}
+              onClick={() => void enregistrer()}
+            >
               Enregistrer
-            </Button>
+            </BoutonRaison>
           )}
         </Group>
       </Group>

@@ -1,5 +1,23 @@
 # Reprendre Suivi des audits
 
+> **13/12/2026, Paris — Bastion**. Depuis `df877bac`, le registre conserve `bastion` avec les mêmes choix que SSO et MFA. Une absence reste non renseignée. Les modifications depuis Détails sont immédiates. La fiche utilise son bouton d’enregistrement. Vérifications réussies sur 43 tests web et 25 API avec PostgreSQL 18, TypeScript, ESLint et Chromium Linux à 1 366 et 1 920 pixels. Windows natif non testé.
+
+> **13/12/2026, Paris — Dalles fournisseurs**. Depuis `f9590383`, les dalles de Verre séparent l’ouverture de la fiche du bouton Détails. Le compteur MFA suit la sélection visible. Aucun changement de données ou de droits. Vérifications réussies sur 43 tests fournisseurs, TypeScript, ESLint et Chromium Linux à 1 366 et 1 920 pixels (souris et clavier). Windows natif non testé.
+
+> **13/12/2026, Paris — Vulnérabilités critiques**. Depuis `c5444599`, le sixième flux reprend `enCours` des dalles Verre avec le droit de lecture du module. Les alertes prises en compte restent incluses jusqu’à clôture. Vérifications réussies sur 58 tests web ciblés, TypeScript, ESLint et Chromium Linux (lien filtré et états rouge et vert sur données fictives). Windows natif non testé.
+
+> **13/12/2026, Paris — Revue documentaire**. Depuis `69323e67`, le cinquième flux reprend le critère d’ancienneté du registre accessible et ouvre `/documents?revue=1`. Une modification ne prouve pas une revue formelle. Le flux reste gris si les données sont indisponibles.
+>
+> 56 tests web ciblés, TypeScript et ESLint réussis. Parcours vérifié sous Chromium Linux avec des documents fictifs, sélection et retour au registre complet inclus. Windows natif non testé.
+
+> **13/12/2026, Paris — Flux de pilotage**. Depuis `584bb29d`, la vue Verre lit les référentiels actifs des cartes et les compteurs globaux des périmètres lisibles dans la synthèse connectée. Un clic ouvre la rubrique dans son périmètre courant. Les validations non réalisées sont comptées sans limite annuelle si la dernière validation reste négative. Gris si la mesure manque, rouge dès un échec. Aucun ajout aux chiffres publics ni à la vue murale.
+>
+> Linux, Vitest ciblé (38 web, 15 partagés, 21 API avec PostgreSQL 18), TypeScript et ESLint réussis. Chromium vérifié à trois résolutions avec données fictives. Windows natif non testé. Le contrôle de confiance local de pnpm 11 a signalé semver 6.3.1 dans le verrou existant, inchangé. Les scripts d’installation étaient désactivés.
+
+> **12/12/2026, Paris — Verre bleu**. Pour la suite, lire les [repères visuels du bureau](docs/refonte-verre/REPERES-VISUELS.md). Ils décrivent les quatre compositions de référence du tableau de bord, du registre, de la fiche et de la synthèse.
+>
+> Intégration de `refonte-verre` à `90381b0f` dans `codex/verre-bleu` depuis `bbb06fb4`. Recompiler le module partagé avec `tsc -p packages/shared/tsconfig.build.json` avant les tests web. Sous Linux, Vitest UI a validé 729 tests. Sur 1 864 tests web, les trois échecs ont été corrigés et les cinq fichiers concernés ou retouchés ont été rejoués avec succès (71 tests). Chromium sur données fictives a permis de vérifier le contexte, le pilotage, les plans, l’accueil et le graphe des périmètres à trois résolutions. Windows natif et parcours serveur non vérifiés lors de cette synchronisation.
+
 > **12/12/2026, Paris — Verre**. Périmètres sans panneau, cadrage sur deux axes et colonne fournisseurs centrée. Les grandes arborescences défilent dès le seuil de lecture de 80 %. La commande Ajuster permet de voir l’ensemble. Matrices de risque translucides. Vitest (646 UI et 67 web ciblés), Chromium Linux (1366 × 768, 1440 × 900 et 1920 × 1080) avec données fictives. Windows natif non testé.
 
 > **12/12/2026 — Verre**. Palette des risques adoucie, commune aux dalles, matrices et pastilles jusqu’à quatre niveaux. Les seuils restent ceux de chaque méthode.

@@ -438,17 +438,279 @@ html[data-style='verre'][data-mantine-color-scheme] {
     box-shadow: none;
     border: 0;
   }
-  .vb-fournisseurs .vb-paire:last-child {
-    position: relative;
-    padding-right: 42px;
-  }
-  .vb-fournisseurs .vb-paire .fsv-chevron {
-    position: absolute;
-    right: 0;
-    top: 6px;
-  }
-  .vb-fournisseurs .vb-paire .fsv-retard {
-    width: 100%;
+  .vb-dalles.vb-fournisseurs {
+    margin-top: 1.25rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    grid-auto-flow: row dense;
+    .vb-dalle {
+      --marge: clamp(1rem, 1.1vw, 1.35rem);
+      @supports (grid-template-rows: subgrid) {
+        display: grid;
+        grid-row: span 3;
+        grid-template-rows: subgrid;
+        grid-template-columns: minmax(0, 1fr);
+      }
+      position: relative;
+      gap: 0;
+      padding: 0;
+      border-radius: 5px;
+      background: linear-gradient(112deg, rgb(37 144 223 / 12%), rgb(35 148 225 / 6%));
+      box-shadow: 0 4px 12px rgb(1 18 49 / 9%);
+      &:hover,
+      &[data-ouvert='true'] {
+        border-color: color-mix(in srgb, var(--verre-focus) 58%, transparent);
+        background-color: rgb(57 164 247 / 7%);
+      }
+      [data-tone='bad'] {
+        color: var(--verre-rouge);
+      }
+      [data-tone='good'] {
+        color: var(--verre-vert);
+      }
+      [data-tone='warn'] {
+        color: var(--verre-ambre);
+      }
+      [data-tone='info'] {
+        color: var(--verre-focus);
+      }
+      button {
+        border: 0;
+        font: inherit;
+        color: inherit;
+        text-align: left;
+        cursor: pointer;
+        background: none;
+      }
+    }
+    .vb-dalle .fsv-ouvrir {
+      position: static;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 0.8rem;
+      align-items: center;
+      padding: 1.15rem var(--marge);
+      background: linear-gradient(105deg, rgb(56 196 240 / 10%), rgb(91 167 250 / 8%));
+      flex: 1;
+      border-bottom: 1px solid var(--vb-bord);
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+      }
+      &:focus-visible {
+        outline: none;
+      }
+      &:focus-visible::after {
+        outline: 2px solid var(--verre-focus);
+        outline-offset: 3px;
+      }
+      strong {
+        font-size: 1rem;
+        line-height: 1.35;
+        font-weight: 600;
+        display: block;
+      }
+      small {
+        display: block;
+        margin-top: 0.3rem;
+        font-size: 0.815rem;
+        color: var(--verre-secondaire);
+      }
+      &:hover .fsv-fleche {
+        color: var(--verre-focus);
+      }
+    }
+    .fsv-ouvrir .fsv-initiales {
+      position: relative;
+      width: 2.75rem;
+      height: 3rem;
+      font-size: 0.9rem;
+      color: var(--fsv-teinte);
+      background: none;
+      box-shadow: none;
+      border: 0;
+      svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+    }
+    .fsv-fleche,
+    .fsv-protections svg {
+      width: 1.05rem;
+      height: 1.05rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.7;
+    }
+    .fsv-fleche {
+      align-self: start;
+      color: var(--verre-secondaire);
+    }
+    .fsv-protections {
+      margin: 1.1rem var(--marge);
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.15fr;
+      font-size: 0.85rem;
+      div + div {
+        border-left: 1px solid var(--vb-bord);
+        padding-left: 0.65rem;
+      }
+      dt {
+        display: flex;
+        align-items: center;
+        gap: 0.28rem;
+        color: var(--verre-secondaire);
+      }
+      svg {
+        color: var(--verre-bleu);
+      }
+      dd {
+        margin: 0.28rem 0 0;
+        font-weight: 500;
+        text-wrap: balance;
+      }
+    }
+    .fsv-pied {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-inline: var(--marge);
+      padding: 0.6rem 0;
+      color: var(--verre-secondaire);
+      font-size: 0.84rem;
+      border-top: 1px solid var(--vb-bord);
+    }
+    .fsv-bilan {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      &::before {
+        content: '';
+        width: 0.48rem;
+        height: 0.48rem;
+        flex: none;
+        background: currentColor;
+        border-radius: 50%;
+      }
+    }
+    .fsv-prochain {
+      color: var(--verre-secondaire);
+      font-size: 0.8rem;
+      font-weight: 400;
+      display: block;
+      margin-top: 0.25rem;
+      white-space: normal;
+    }
+    .vb-dalle .fsv-deplier {
+      flex-shrink: 0;
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.5rem 0 0.5rem 0.3rem;
+      color: var(--verre-focus);
+      font-weight: 600;
+      &:hover {
+        color: var(--verre-texte);
+      }
+      &[aria-expanded='true'] .fsv-chevron__icone {
+        transform: rotate(180deg);
+      }
+    }
+    .fsv-detail {
+      padding: 0.5rem 1.25rem 1rem;
+      background: var(--vb-fond);
+      border: 1px solid var(--vb-bord);
+      border-radius: 5px;
+      .fsv-detail__blocs {
+        border: 0;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+      }
+      .fsv-suivi {
+        font-size: 0.86rem;
+        color: var(--verre-secondaire);
+        > div {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 0.4rem;
+          min-height: 2rem;
+        }
+        > div + div {
+          border-top: 1px solid color-mix(in srgb, var(--vb-bord) 50%, transparent);
+        }
+        [data-tone='good'] {
+          color: var(--verre-vert);
+        }
+        [data-tone='bad'] {
+          color: var(--verre-rouge);
+        }
+        [data-tone='info'] {
+          color: var(--verre-bleu);
+        }
+        [data-tone='warn'] {
+          color: var(--verre-ambre);
+        }
+      }
+      .fsv-valeur {
+        position: relative;
+        display: flex;
+        align-items: center;
+        select {
+          appearance: none;
+          border: 0;
+          background: transparent;
+          color: inherit;
+          font: inherit;
+          font-weight: 500;
+          text-align: right;
+          padding: 0.34rem 1.35rem 0.34rem 0.25rem;
+          cursor: pointer;
+          &:hover {
+            background: var(--vb-fond);
+          }
+          &:focus-visible {
+            outline: 2px solid var(--verre-focus);
+          }
+        }
+        option {
+          background: Canvas;
+          color: CanvasText;
+        }
+        svg {
+          position: absolute;
+          right: 0.1rem;
+          width: 0.9rem;
+          pointer-events: none;
+          fill: none;
+          stroke: var(--verre-secondaire);
+          stroke-width: 1.6;
+        }
+      }
+      .fsv-detail__commandes {
+        border-top: 1px solid var(--vb-bord);
+        gap: 0.5rem 1.5rem;
+        padding-top: 0.7rem;
+      }
+      .fsv-commande {
+        cursor: pointer;
+        background: none;
+        border: 0;
+        padding: 0;
+        color: var(--verre-focus);
+        font-weight: 500;
+        &:hover {
+          color: var(--verre-texte);
+        }
+      }
+    }
   }
   .app-main .synthese-grille .carte.ecarts-carte {
     grid-column: span 1;
@@ -551,5 +813,118 @@ html[data-style='verre'][data-mantine-color-scheme] .app-main .perimetres-graphe
     background: transparent;
     border: 0;
     padding: 2px;
+  }
+}
+
+/* Synthèse du pilotage. Les chiffres restent des liens HTML, indépendants du dessin. */
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdb-grille .flux-pilotage {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(20rem, 29%, 31rem);
+  align-items: stretch;
+  min-height: clamp(19rem, 35vh, 26rem);
+  padding: 0.6rem 1.5rem 0.6rem 0;
+  background: linear-gradient(110deg, rgb(9 135 183 / 12%), rgb(19 138 216 / 14%), rgb(20 188 178 / 8%));
+  border: 1px solid var(--vb-bord);
+  border-radius: 5px;
+  [data-flux='alerte'] {
+    color: #ff8291;
+  }
+  [data-flux='ok'] {
+    color: #42ebbd;
+  }
+  [data-flux='inconnu'] {
+    color: #afc8e5;
+  }
+  .flux-schema {
+    position: relative;
+  }
+  .flux-circuit {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .flux-refs {
+    position: absolute;
+    inset: 64% auto auto 0;
+    width: 28%;
+    text-align: center;
+    padding-inline: 5px;
+    overflow-wrap: anywhere;
+  }
+  .flux-refs strong {
+    display: block;
+    font-size: clamp(0.94rem, 1.15vw, 1.35rem);
+    font-weight: 600;
+  }
+  .flux-refs span,
+  .flux-comptes small {
+    display: block;
+    color: var(--verre-discret);
+    font-size: 0.8125rem;
+  }
+  .flux-comptes {
+    display: grid;
+    grid-auto-rows: 1fr;
+  }
+  .flux-comptes > * {
+    display: grid;
+    grid-template-columns: 1.5rem minmax(2ch, auto) 1fr;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.35rem 0.6rem;
+    text-decoration: none;
+    font-variant-numeric: tabular-nums;
+  }
+  .flux-comptes > a:is(:hover, :focus-visible) {
+    background: var(--vb-fond);
+    text-decoration: none;
+  }
+  .flux-comptes strong {
+    font-weight: 500;
+    font-size: clamp(1.45rem, 1.65vw, 2rem);
+    color: var(--neon-titre);
+  }
+  .flux-comptes span:last-child {
+    color: var(--neon-titre);
+    font-weight: 500;
+    font-size: 1rem;
+  }
+  .flux-signe {
+    display: grid;
+    place-items: center;
+    width: 1.35rem;
+    height: 1.35rem;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .flux-impulsion {
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 1 78;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .flux-impulsion {
+      animation: flux-pilotage 3s linear infinite;
+    }
+  }
+}
+html[data-style='verre'][data-mantine-color-scheme='light'] .tdb .tdb-grille .flux-pilotage {
+  [data-flux='alerte'] {
+    color: #b02747;
+  }
+  [data-flux='ok'] {
+    color: #00765c;
+  }
+  [data-flux='inconnu'] {
+    color: #50627a;
+  }
+}
+@keyframes flux-pilotage {
+  to {
+    stroke-dashoffset: -79;
   }
 }

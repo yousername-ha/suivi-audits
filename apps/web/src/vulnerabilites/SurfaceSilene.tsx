@@ -66,6 +66,7 @@ import {
 } from './surface-silene';
 import { nombrePages } from './veille';
 import { NOMS_PAGINATION } from './pagination';
+import { guillemetsInsecables } from './typographie';
 
 const CLE = ['vulnerabilites', 'surface', 'silene'] as const;
 
@@ -75,8 +76,10 @@ const CLE = ['vulnerabilites', 'surface', 'silene'] as const;
 export function NoteSilene({ notes, peutConfigurer = false }: { notes: NoteSileneDto[]; peutConfigurer?: boolean }) {
   return (
     <Stack gap="sm" component="section" aria-label="Note Silène" className="ss-source">
+      {/* Critique Verre, constat F92 (11/12/2026) : le nom n'est plus répété à côté de la pastille, le titre le dit ; les
+          guillemets tiennent à leur mot (espace fine insécable). */}
       <Group gap="xs">
-        <PictoSource source="silene" avecNom decoratif />
+        <PictoSource source="silene" decoratif />
         <Title order={2} size="h5">
           Note Silène (ANSSI)
         </Title>
@@ -84,9 +87,11 @@ export function NoteSilene({ notes, peutConfigurer = false }: { notes: NoteSilen
       {notes.length === 0 && (
         <Text size="sm" c="dimmed" role="status">
           Aucune instance Silène que vous pouvez lire.
-          {peutConfigurer
-            ? ' Ajoutez « Silène, import de fichier » dans la carte « Intégrations » pour importer un rapport.'
-            : ' Un administrateur des intégrations l’ajoute dans la page Plateforme.'}
+          {guillemetsInsecables(
+            peutConfigurer
+              ? ' Ajoutez « Silène, import de fichier » dans la carte « Intégrations » pour importer un rapport.'
+              : ' Un administrateur des intégrations l’ajoute dans la page Plateforme.',
+          )}
         </Text>
       )}
       {notes.map((n) => {
@@ -577,7 +582,9 @@ export function PerimetresSileneTable({
             <Table.Tr>
               <Table.Td colSpan={3}>
                 <Text size="sm" c="dimmed">
-                  Aucune instance Silène : ajoutez « Silène, import de fichier » dans la carte « Intégrations ».
+                  {guillemetsInsecables(
+                    'Aucune instance Silène : ajoutez « Silène, import de fichier » dans la carte « Intégrations ».',
+                  )}
                 </Text>
               </Table.Td>
             </Table.Tr>

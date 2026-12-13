@@ -108,11 +108,8 @@ test('Récurrences : fenêtre de réalisation, enchaînement et calendrier iCale
     await page.keyboard.press('Escape');
 
     // Calendrier iCalendar : fichier incorrect refusé en aperçu, puis fichier valide importé.
-    await page
-      .locator('.mantine-Card-root')
-      .filter({ hasText: titreCalendrier })
-      .getByRole('button', { name: 'Ouvrir la fiche' })
-      .click();
+    // Critique Verre, constat F65 (11/12/2026) : les séries sont des lignes de tableau ; la ligne ouvre la fiche.
+    await page.getByRole('row').filter({ hasText: titreCalendrier }).getByRole('cell').first().click();
     fiche = page.getByRole('dialog');
     const planning = fiche.getByRole('group', { name: 'Planning de la série' });
     const zone = planning.getByRole('textbox', { name: 'Ou collez le contenu du calendrier' });
@@ -136,7 +133,8 @@ test('Récurrences : fenêtre de réalisation, enchaînement et calendrier iCale
       ].join('\n'),
     );
     await planning.getByRole('button', { name: 'Prévisualiser l’import' }).click();
-    await expect(apercu).toContainText('2 nouveau(x) jour(s) à ajouter');
+    // critique Verre, constat F36 (11/12/2026) : pluriel accordé ; avant : « 2 nouveau(x) jour(s) à ajouter ».
+    await expect(apercu).toContainText('2 nouveaux jours à ajouter');
     await planning.getByRole('button', { name: 'Importer ces jours' }).click();
     await expect
       .poll(async () => {

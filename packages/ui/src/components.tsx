@@ -83,13 +83,21 @@ const ETAT_COULEUR: Record<Etat, string> = {
   info: 'violet',
   neutre: 'gray',
 };
-/** Puce d'état : couleur selon le sens (succès, attention, erreur, information, neutre). */
+/** Puce d'état : couleur selon le sens (succès, attention, erreur, information, neutre). `data-etat` porte le sens : le
+    style « Verre » y lit la teinte, le violet étant réservé à l'interaction (succès en vert, information en bleu ;
+    critique Verre, constat F41, 11/12/2026, verre-systeme.css) ; sans effet dans les autres styles. */
 export function StatusChip({ etat, children }: { etat: Etat; children: ReactNode }) {
   return (
-    <Badge color={ETAT_COULEUR[etat]} variant="light">
+    <Badge color={ETAT_COULEUR[etat]} variant="light" data-etat={etat}>
       {children}
     </Badge>
   );
+}
+
+/** Compteur accolé à un libellé (onglet, filtre, bouton) : pastille numérique, une seule forme dans toute l'application
+    (critique Verre, constat F39, 11/12/2026). Le libellé reste écrit à côté ; le nombre est lu avec lui. */
+export function Compteur({ n }: { n: number }) {
+  return <span className="compteur">{n}</span>;
 }
 
 /** Section de formulaire avec son propre bouton Enregistrer et l'indication des modifications non enregistrées. */

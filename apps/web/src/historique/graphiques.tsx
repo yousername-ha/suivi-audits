@@ -1,5 +1,6 @@
 /* Graphiques SVG des pages reprises de l'outil de suivi (barres empilées, anneau) : positions en attributs SVG, couleurs
    par classes (jetons --carte-*), aucun style en ligne (CSP stricte). */
+import { pourcentage } from '@suivi/shared';
 import { Card, Group, Text } from '@mantine/core';
 
 export interface SerieBarres {
@@ -145,7 +146,7 @@ export function Anneau({
               {p.texte ?? p.valeur}
             </Text>
             <Text size="sm" c="dimmed" component="span">
-              {total ? Math.round((p.valeur * 100) / total) : 0} %
+              {pourcentage(total ? (p.valeur * 100) / total : 0)}
             </Text>
           </li>
         ))}

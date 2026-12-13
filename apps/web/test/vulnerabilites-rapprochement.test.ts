@@ -325,7 +325,8 @@ describe('seuils de priorité', () => {
 
   it('grille affichée avec le seuil réglé', () => {
     const html = rendu(createElement(GrillePriorite, { seuilEpss: 0.25 }));
-    expect(html).toContain('score EPSS d’au moins 25 %');
+    // critique Verre, constat F67 (11/12/2026) : espace fine insécable avant « % » ; avant : « 25 % » (espace simple).
+    expect(html).toContain('score EPSS d’au moins 25\u202f%');
     for (const n of ['P1', 'P2', 'P3', 'P4']) expect(html).toContain(`<strong>${n}</strong>`);
   });
 

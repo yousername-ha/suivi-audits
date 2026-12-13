@@ -85,12 +85,14 @@ test('Registre partagé : actions visibles sous le second périmètre, fiche ave
     // Sous le périmètre de référence : choix du registre d'accueil à la création.
     await page.getByRole('combobox', { name: 'Périmètre affiché', exact: true }).click();
     await page.getByRole('option', { name: nomA, exact: true }).click();
-    await page.getByRole('button', { name: 'Ajouter une action', exact: true }).click();
+    // Critique Verre, constat F71 (11/12/2026) : un seul bouton « Ajouter » au bout de la barre, puis le choix.
+    await page.getByRole('button', { name: 'Ajouter', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'Ajouter une action', exact: true }).click();
     const creation = page.getByRole('dialog');
     await creation.getByLabel('Nom de la fiche', { exact: true }).fill(nomCreee);
     await creation.getByRole('combobox', { name: /Plan d’actions d’accueil/ }).click();
     await page.getByRole('option', { name: nomPlan, exact: true }).click();
-    await creation.getByRole('button', { name: 'Enregistrer la fiche', exact: true }).click();
+    await creation.getByRole('button', { name: 'Enregistrer', exact: true }).click();
     await expect(creation).toHaveCount(0);
     const dansLePlan = await (await page.request.get(`/api/registres/${plan.id}/elements`)).json();
     expect(dansLePlan.items.map((o: { name: string }) => o.name)).toContain(nomCreee);

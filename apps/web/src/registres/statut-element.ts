@@ -41,3 +41,12 @@ export function statutElement(o: GrcObject, politique?: BusinessPolicy | null): 
     etat: SUCCES.has(statut) ? 'succes' : ERREUR.has(statut) ? 'erreur' : ATTENTION.has(statut) ? 'attention' : 'info',
   };
 }
+
+/** Teinte de l'état d'une fiche du Pilotage, statut ou, à défaut, résultat du dernier contrôle (colonne « État » de la
+    liste, critique Verre, constat F40, 11/12/2026) : même lecture que la fiche d'un registre ; sans état, neutre. */
+export function etatFiche(o: Pick<GrcObject, 'kind' | 'data'>): Etat {
+  if (o.kind === 'nonconformity' && o.data.effectiveness === 'effective' && o.data.status !== 'closed') return 'succes';
+  const v = String(o.data.status ?? o.data.result ?? '');
+  if (!v) return 'neutre';
+  return SUCCES.has(v) ? 'succes' : ERREUR.has(v) ? 'erreur' : ATTENTION.has(v) ? 'attention' : 'info';
+}

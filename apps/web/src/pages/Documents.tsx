@@ -40,6 +40,7 @@ import {
   type DocumentOut,
   type LinkOut,
   type TagCount,
+  pluriel,
 } from '@suivi/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Page, PageHeader } from '@suivi/ui';
@@ -62,7 +63,8 @@ import { usePresence } from '../realtime';
 import { useCan, useMe } from '../session';
 import { ficheCliquable } from '../fiche-cliquable';
 import { DataTable } from '@suivi/ui';
-import { filtrerClassification, pucesClassification, tuilesDocuments } from './documents-verre';
+import { registreDocuments } from './registre-documents';
+import { aRevoir, filtrerClassification, pucesClassification, tuilesDocuments } from './documents-verre';
 import { ListeDocumentsVerre, PanneauDocumentVerre, TuilesDocumentsVerre, ZoneDepotVerre } from './DocumentsVerre';
 import { filtrerGenre, pucesGenre, tuilesLiens } from './liens-verre';
 import { ListeLiensVerre, PanneauLienVerre, TuilesLiensVerre } from './LiensVerre';
@@ -178,7 +180,10 @@ function useDepotDocuments() {
           },
         });
       }
-      notifications.show({ color: 'teal', message: `${files.length} document(s) déposé(s).` });
+      notifications.show({
+        color: 'teal',
+        message: `${pluriel(files.length, 'document déposé', 'documents déposés')}.`,
+      });
       await qc.invalidateQueries({ queryKey: ['documents'] });
       await qc.invalidateQueries({ queryKey: ['etiquettes'] });
     } catch (e) {
@@ -350,10 +355,7 @@ function DocumentsPageVerre() {
   const { uploading, upload } = useDepotDocuments();
   // Registre (hors corbeille, sans filtre) pour les tuiles et le rail ; nombre de documents de la corbeille ; nombre de
   // liens. Mêmes clés que les listes : réponses partagées.
-  const registre = useQuery({
-    queryKey: ['documents', 'tri=modifie&ordre=desc&trash=0'],
-    queryFn: () => get<DocumentOut[]>('/api/documents?tri=modifie&ordre=desc&trash=0'),
-  });
+  const registre = useQuery(registreDocuments);
   const corbeille = useQuery({
     queryKey: ['documents', 'tri=modifie&ordre=desc&trash=1'],
     queryFn: () => get<DocumentOut[]>('/api/documents?tri=modifie&ordre=desc&trash=1'),
@@ -363,8 +365,11 @@ function DocumentsPageVerre() {
     queryKey: ['links', 'tri=modifie'],
     queryFn: () => get<LinkOut[]>('/api/links?tri=modifie'),
   });
-  const affiches = filtrerClassification(list.data ?? [], classification);
-  const choisi = id ?? affiches[0]?.id;
+  const maintenant = Date.now();
+  const revue = trash === '0' && adresse.get('revue') === '1';
+  const classes = filtrerClassification(list.data ?? [], classification);
+  const affiches = revue ? classes.filter((doc) => aRevoir(doc, maintenant)) : classes;
+  const choisi = revue ? (affiches.find((doc) => doc.id === id) ?? affiches[0])?.id : (id ?? affiches[0]?.id);
   const detail = useQuery({
     queryKey: ['document', choisi],
     queryFn: () => get<DocumentDetailOut>(`/api/documents/${choisi}`),
@@ -451,7 +456,21 @@ function DocumentsPageVerre() {
         </Tabs.List>
         <Tabs.Panel value="docs" pt="md">
           <Stack>
-            {registre.data && <TuilesDocumentsVerre t={tuilesDocuments(registre.data, Date.now())} />}
+            {registre.data && <TuilesDocumentsVerre t={tuilesDocuments(registre.data, maintenant)} />}
+            {revue && (
+              <Group justify="space-between">
+                <Text>Revue documentaire · Documents non modifiés depuis plus d’un an</Text>
+                <Button
+                  variant="default"
+                  onClick={() => {
+                    toutEffacer();
+                    nav('/documents');
+                  }}
+                >
+                  Tous les documents
+                </Button>
+              </Group>
+            )}
             <div className="docv">
               <section className="docv-liste" aria-label={trash === '1' ? 'Corbeille' : 'Documents'}>
                 <BoiteOutils
@@ -459,7 +478,7 @@ function DocumentsPageVerre() {
                   titre={
                     total !== undefined && (
                       <h2 className="docv-liste__titre">
-                        {total} document{total > 1 ? 's' : ''}
+                        {revue ? affiches.length : total} document{(revue ? affiches.length : total) > 1 ? 's' : ''}
                         {trash === '1' && ' dans la corbeille'}
                       </h2>
                     )
@@ -495,7 +514,7 @@ function DocumentsPageVerre() {
                       aria-pressed={trash === '1'}
                       onClick={() => {
                         setTrash(trash === '1' ? '0' : '1');
-                        if (id) nav('/documents');
+                        if (id || revue) nav('/documents');
                       }}
                     >
                       Corbeille{nombre(corbeille.data?.length)}
@@ -535,7 +554,7 @@ function DocumentsPageVerre() {
                     documents={affiches}
                     choisi={choisi}
                     recherche={q}
-                    onChoisir={(docId) => nav(`/documents/${docId}`)}
+                    onChoisir={(docId) => nav(`/documents/${docId}${revue ? '?revue=1' : ''}`)}
                   />
                 )}
                 {canWrite && trash === '0' && <ZoneDepotVerre enCours={uploading} onDeposer={deposer} />}

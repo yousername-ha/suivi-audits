@@ -59,7 +59,7 @@ export function Anneau({
             strokeDashoffset={-a.decalage}
             transform="rotate(-90 50 50)"
           >
-            <title>{`${a.libelle} : ${a.valeur} (${pourcent(a.valeur, total)} %)`}</title>
+            <title>{`${a.libelle} : ${a.valeur} (${pourcent(a.valeur, total)}\u202f%)`}</title>
           </circle>
         ))}
         <text x="50" y={sousCentre ? 49 : 54} className="graph-centre" textAnchor="middle">
@@ -77,7 +77,7 @@ export function Anneau({
             <span className={`graph-pastille graph-${p.teinte}`} aria-hidden="true" />
             <span className="graph-legende-libelle">{p.libelle}</span>
             <span className="graph-legende-valeur chiffres">{p.valeur}</span>
-            <span className="graph-legende-pourcent chiffres">{pourcent(p.valeur, total)} %</span>
+            <span className="graph-legende-pourcent chiffres">{`${pourcent(p.valeur, total)}\u202f%`}</span>
           </li>
         ))}
       </ul>
@@ -232,13 +232,13 @@ export function Jauge({
     <div className="graph-jauge">
       <div className="graph-jauge-tete">
         <span>{libelle}</span>
-        <b className="chiffres">{texte ?? `${Math.round(p)} %`}</b>
+        <b className="chiffres">{texte ?? `${Math.round(p)}\u202f%`}</b>
       </div>
       <svg
         viewBox="0 0 100 4"
         preserveAspectRatio="none"
         role="img"
-        aria-label={`${libelle} : ${texte ?? `${Math.round(p)} %`}`}
+        aria-label={`${libelle} : ${texte ?? `${Math.round(p)}\u202f%`}`}
       >
         <rect width="100" height="4" rx="2" className="graph-piste-jauge" />
         <rect width={p} height="4" rx="2" className={`graph-barre graph-${teinte}`} />

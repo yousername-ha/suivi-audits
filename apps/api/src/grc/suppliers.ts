@@ -59,6 +59,7 @@ export interface SupplierRow {
   notes: string;
   sso: string;
   mfa: string;
+  bastion: string;
   certs: Record<string, unknown>[];
   controls: Record<string, unknown>[];
   /** États calculés comme l'outil de suivi historique (aucune valeur estimée). */
@@ -215,6 +216,7 @@ export class GrcSuppliers {
       notes: str(s.notes),
       sso: str(s.sso),
       mfa: str(s.mfa),
+      bastion: str(s.bastion),
       certs: (Array.isArray(s.certs) ? s.certs : []).filter(isObject),
       controls: (Array.isArray(s.controls) ? s.controls : []).filter(isObject),
       certificateState: etatCertificats(s, day),
@@ -269,7 +271,7 @@ export class GrcSuppliers {
       const used = suppliers.map((s) => /^SUP-(\d+)$/.exec(s.id)?.[1]).filter((n): n is string => !!n);
       const next = used.reduce((m, n) => Math.max(m, Number(n)), 0) + 1;
       const id = `SUP-${String(next).padStart(3, '0')}`;
-      const created = { id, name: body.name, saas: false, controls: [], certs: [] } as JsonObject;
+      const created = { id, ...body, saas: false, controls: [], certs: [] } as JsonObject;
       const r = await this.g.legacy.nativeWrite(
         c,
         { ...state.data, suppliers: [...suppliers, created] },

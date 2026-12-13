@@ -15,11 +15,14 @@ const EXIGENCE_BIBLIOTHEQUE = z
   .string()
   .regex(/^requirement:[0-9a-f-]{36}:[1-9][0-9]{0,8}:[^\p{Cc}]{1,120}$/u, 'Exigence de la bibliothèque attendue.');
 
-export const SupplierBody = z.object({ name: z.string().trim().min(2).max(200) }).strict();
-export type SupplierBody = z.infer<typeof SupplierBody>;
-
 const OUI_NON = z.enum(['', 'Oui', 'Non', 'N/A']);
 const OUI_NON_COURS = z.enum(['', 'Oui', 'En cours', 'Non', 'N/A']);
+
+export const SupplierBody = z
+  .object({ name: z.string().trim().min(2).max(200), bastion: OUI_NON_COURS.optional() })
+  .strict();
+export type SupplierBody = z.infer<typeof SupplierBody>;
+
 const jourFacultatif = z.string().regex(/^(\d{4}-\d{2}-\d{2})?$/, 'Date AAAA-MM-JJ attendue.');
 /** Certificat d'un fournisseur (ISO 27001, HDS…), tel que l'outil de suivi le conserve. */
 export const SupplierCertificate = z
@@ -53,6 +56,7 @@ export const SupplierUpdateBody = z
     notes: z.string().trim().max(5000),
     sso: OUI_NON_COURS,
     mfa: OUI_NON_COURS,
+    bastion: OUI_NON_COURS,
     critical: OUI_NON,
     hds: OUI_NON,
     certs: z.array(SupplierCertificate).max(50),

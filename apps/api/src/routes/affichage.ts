@@ -1,5 +1,6 @@
 /* Affichage : préférences par personne, écrans muraux (administration et activation), données de la vue /mur. */
 import {
+  bilanObjectifs,
   computeSynthese,
   legacyKeyModule,
   Preferences,
@@ -79,6 +80,8 @@ export async function synthese(svc: Services, rights: Rights, user: SessionUser 
       return !!m && rights.can(m, 'lire');
     },
   });
+  if (user && rights.can('pilotage', 'lire') && Array.isArray(data.objectives) && Array.isArray(data.indicators))
+    base.objectifsSuivis = bilanObjectifs(data, DEFAULT_SMSI);
   const natif = await tableauDeBordNatif(svc.grc, rights, user, {
     aujourdHui,
     joursEcheance: svc.settings.get('notifications').echeancesJours || 30,

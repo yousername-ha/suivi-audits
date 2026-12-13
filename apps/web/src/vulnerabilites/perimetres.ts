@@ -13,6 +13,7 @@ import {
   PRESENTATIONS_PERIMETRE,
   ROLES_MACHINE,
   type ZoneParc,
+  pluriel,
 } from '@suivi/shared';
 import { libelleTypeActif } from './surface';
 
@@ -76,8 +77,6 @@ export function filtresDepuisAdresse(p: URLSearchParams): {
 
 export const nomPerimetre = (c: Pick<CartePerimetreDto, 'id' | 'nom'>) =>
   c.id === null ? 'Sans périmètre' : (c.nom ?? 'Périmètre');
-
-const pluriel = (n: number, un: string, plusieurs: string) => `${n} ${n > 1 ? plusieurs : un}`;
 
 /** Failles présentes par gravité, en clair (toutes les gravités, zéro compris). */
 export function libelleFaillesPerimetre(f: FaillesParGravite): string {

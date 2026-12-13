@@ -3,7 +3,13 @@
    type du fichier d'après son extension ou son type MIME, tuiles de synthèse, filtre par classification, versions.
    « À revoir » : document non modifié depuis plus d'un an (règle validée par le RSSI le 28/11/2026), d'après la date de
    modification de la fiche (updated_at). */
-import { CLASSIFICATION_LABELS, type CLASSIFICATIONS, type DocumentDetailOut, type DocumentOut } from '@suivi/shared';
+import {
+  CLASSIFICATION_LABELS,
+  type CLASSIFICATIONS,
+  type DocumentDetailOut,
+  type DocumentOut,
+  pluriel,
+} from '@suivi/shared';
 import { compterPuces, type OptionPuce } from '../components/recherche-liste';
 
 type Classification = (typeof CLASSIFICATIONS)[number];
@@ -132,7 +138,6 @@ export function tuilesDocuments(docs: readonly DocumentOut[], maintenant: number
   };
 }
 
-const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
 /** Détail de la tuile « Documents » : « 4 types, 7 catégories ». */
 export const detailTypes = (t: Pick<TuilesDocuments, 'types' | 'categories'>) =>
   `${pluriel(t.types, 'type')}, ${pluriel(t.categories, 'catégorie')}`;

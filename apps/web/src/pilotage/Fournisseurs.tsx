@@ -21,7 +21,7 @@ import {
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
-import { FREQUENCES_CONTROLE, TYPES_CERTIFICAT, jourParis, partSaas } from '@suivi/shared';
+import { FREQUENCES_CONTROLE, TYPES_CERTIFICAT, jourParis, partSaas, libelleUnite } from '@suivi/shared';
 import { DataTable, StatusChip } from '@suivi/ui';
 import { api, get, post } from '../api';
 import { ErrorAlert } from '../components/common';
@@ -90,10 +90,32 @@ const FILTRES_VERRE = [
   { value: 'reeval', label: 'À réévaluer' },
 ];
 const OPTIONS_SSO_MFA = ['', 'Oui', 'En cours', 'Non', 'N/A'].map((v) => ({ value: v, label: v || '–' }));
+function ChampBastion({
+  valeur,
+  modifier,
+  disabled,
+}: {
+  valeur: string;
+  modifier: (v: string) => void;
+  disabled?: boolean;
+}) {
+  return (
+    <Select
+      label="Accès via un bastion"
+      maw="17rem"
+      disabled={disabled}
+      data={OPTIONS_SSO_MFA.map((o) => ({ value: o.value, label: o.value || 'Non renseigné' }))}
+      allowDeselect={false}
+      value={valeur}
+      onChange={(v) => modifier(v ?? '')}
+    />
+  );
+}
 const OPTIONS_OUI_NON = ['', 'Oui', 'Non', 'N/A'].map((v) => ({ value: v, label: v || '–' }));
 const LIBELLE_CHAMP: Record<ChampFournisseur, string> = {
   sso: 'SSO',
   mfa: 'MFA',
+  bastion: 'Bastion',
   critical: 'Critique',
   hds: 'Hébergeur HDS',
 };
@@ -118,6 +140,7 @@ export function Fournisseurs() {
     [params, setParams] = useSearchParams();
   const liste = useQuery({ queryKey: ['suppliers'], queryFn: () => get<Fournisseur[]>('/api/suppliers') });
   const navigate = useNavigate();
+  const [bastionAjout, setBastionAjout] = useState('');
   const [mode, setMode] = useState<string | null>(null);
   const [enCours, setEnCours] = useState(false);
   /** Nouvelle évaluation par le clausier Conformité Numérique (Club RSSI Santé) : créée, puis ouverte dans sa page.
@@ -136,7 +159,9 @@ export function Fournisseurs() {
     setEnCours(true);
     try {
       setErreur(null);
-      const f = await api<Fournisseur>('POST', '/api/suppliers', { body: { name: nom.trim() } });
+      const f = await api<Fournisseur>('POST', '/api/suppliers', {
+        body: { name: nom.trim(), ...(bastionAjout && { bastion: bastionAjout }) },
+      });
       await qc.invalidateQueries({ queryKey: ['suppliers'] });
       await qc.invalidateQueries({ queryKey: ['grc'] });
       setNom(null);
@@ -189,21 +214,44 @@ export function Fournisseurs() {
   const mfa = partSaas(tous, 'mfa'),
     sso = partSaas(tous, 'sso');
   // Édition directe des sélecteurs autorisés, sans ouvrir la ligne ; lecture seule : valeur colorée.
-  const cellule = (f: Fournisseur, champ: ChampFournisseur) =>
-    modifier ? (
+  const cellule = (f: Fournisseur, champ: ChampFournisseur) => {
+    const options = champ === 'critical' || champ === 'hds' ? OPTIONS_OUI_NON : OPTIONS_SSO_MFA;
+    if (verre)
+      return modifier ? (
+        <span className="fsv-valeur" data-tone={tonChamp(champ, f[champ])}>
+          <select
+            aria-label={`${LIBELLE_CHAMP[champ]} de ${f.name}`}
+            value={f[champ] ?? ''}
+            onChange={(e) => void modifierChamp(f, champ, e.currentTarget.value)}
+          >
+            {options.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.value || 'Non renseigné'}
+              </option>
+            ))}
+          </select>
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="m3 6 5 5 5-5" />
+          </svg>
+        </span>
+      ) : (
+        <span data-tone={tonChamp(champ, f[champ])}>{f[champ] || 'Non renseigné'}</span>
+      );
+    return modifier ? (
       <Select
         size="xs"
         className="select-compact fs-select"
         data-tone={tonChamp(champ, f[champ])}
         aria-label={`${LIBELLE_CHAMP[champ]} de ${f.name}`}
         allowDeselect={false}
-        data={champ === 'sso' || champ === 'mfa' ? OPTIONS_SSO_MFA : OPTIONS_OUI_NON}
+        data={options}
         value={f[champ]}
         onChange={(v) => void modifierChamp(f, champ, v)}
       />
     ) : (
       <PuceFournisseur ton={tonChamp(champ, f[champ])}>{f[champ] || '–'}</PuceFournisseur>
     );
+  };
   return (
     <Stack className="fs-host">
       <ErrorAlert error={erreur ?? liste.error} />
@@ -224,6 +272,7 @@ export function Fournisseurs() {
         onType={setType}
         onCreer={() => {
           setMode(null);
+          setBastionAjout('');
           setNom('');
         }}
         onFiche={(f) => ouvrirFiche(f)}
@@ -245,6 +294,7 @@ export function Fournisseurs() {
         <Stack>
           <ErrorAlert error={erreur} />
           <TextInput label="Nom" required value={nom ?? ''} onChange={(e) => setNom(e.currentTarget.value)} />
+          <ChampBastion valeur={bastionAjout} modifier={setBastionAjout} />
           {verre && (
             <Select
               label="Clausier d’évaluation"
@@ -360,6 +410,7 @@ function FicheFournisseur({
   const qc = useQueryClient(),
     [nom, setNom] = useState(fournisseur.name),
     [saas, setSaas] = useState(fournisseur.saas),
+    [bastion, setBastion] = useState(fournisseur.bastion ?? ''),
     [critique, setCritique] = useState(fournisseur.critical === 'Oui'),
     [rattachement, setRattachement] = useState(fournisseur.rattachement),
     [contact, setContact] = useState(fournisseur.contact),
@@ -380,6 +431,7 @@ function FicheFournisseur({
         body: {
           name: nom,
           saas,
+          ...(bastion !== (fournisseur.bastion ?? '') && { bastion }),
           // Case cochée : « Oui ». Décochée : « Non », sauf si la valeur n'a pas changé (« N/A » ou vide conservés).
           critical: critique ? 'Oui' : fournisseur.critical === 'Oui' ? 'Non' : fournisseur.critical,
           rattachement,
@@ -446,6 +498,7 @@ function FicheFournisseur({
           onChange={(e) => setContact(e.currentTarget.value)}
         />
       </Group>
+      <ChampBastion valeur={bastion} modifier={setBastion} disabled={!modifiable} />
       <Textarea
         label="Notes"
         autosize
@@ -1010,12 +1063,9 @@ function RattachementPerimetres({ fournisseurId }: { fournisseurId: string }) {
   );
 }
 
-const UNITES = [
-  { value: 'day', label: 'jour(s)' },
-  { value: 'week', label: 'semaine(s)' },
-  { value: 'month', label: 'mois' },
-  { value: 'year', label: 'an(s)' },
-];
+/** Unités accordées à l'intervalle saisi (« 1 jour », « 10 jours ») : plus de « (s) » (critique Verre, constat F36). */
+const unites = (n: number) =>
+  (['day', 'week', 'month', 'year'] as const).map((u) => ({ value: u, label: libelleUnite(u, n) }));
 
 /* Suite donnée à une évaluation (ADR 0032) : une action ou une série de tâches de réévaluation, créée dans le
    périmètre choisi et liée au fournisseur. Aucune fréquence n'est proposée par défaut : elle vient de l'organisation. */
@@ -1114,7 +1164,14 @@ function SuiteEvaluation({
             required
           />
           <NumberInput label="Tous les" min={1} max={365} value={interval} onChange={setIntervalle} required />
-          <Select allowDeselect={false} label="Unité" data={UNITES} value={unit} onChange={setUnit} required />
+          <Select
+            allowDeselect={false}
+            label="Unité"
+            data={unites(Number(interval) || 1)}
+            value={unit}
+            onChange={setUnit}
+            required
+          />
         </Group>
       ) : (
         <TextInput

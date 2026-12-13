@@ -49,9 +49,10 @@ describe('symbole et libellé du statut', () => {
 
 describe('validationDe', () => {
   it('lit le résultat de la dernière validation, sans rien inventer', () => {
-    expect(validationDe(action({}, { validation: { result: 'ok' } }))).toBe('OK');
-    expect(validationDe(action({}, { validation: { result: 'KO' } }))).toBe('KO');
-    expect(validationDe(action({}, { validation: { result: 'na' } }))).toBe('NA');
+    // critique Verre, constat F34 (11/12/2026) : résultats en français (Réalisée, Non réalisée, Non applicable) ; avant : « OK », « KO », « NA ».
+    expect(validationDe(action({}, { validation: { result: 'ok' } }))).toBe('Réalisée');
+    expect(validationDe(action({}, { validation: { result: 'KO' } }))).toBe('Non réalisée');
+    expect(validationDe(action({}, { validation: { result: 'na' } }))).toBe('Non applicable');
     expect(validationDe(action({}, { validation: null }))).toBeNull();
     expect(validationDe(action({}))).toBeNull();
   });

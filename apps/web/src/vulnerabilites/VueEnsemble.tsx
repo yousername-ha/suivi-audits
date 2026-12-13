@@ -30,6 +30,7 @@ import {
   SECTEURS_RADAR,
   type SecteurRadar,
   type VueEnsembleDto,
+  pluriel,
 } from '@suivi/shared';
 import { DataTable, ErrorAlert, Page, StatusChip } from '@suivi/ui';
 import { useQuery } from '@tanstack/react-query';
@@ -707,7 +708,7 @@ export function Journal({ entrees }: { entrees: VueEnsembleDto['journal'] }) {
     <section className="pc-panneau pc-journal" aria-labelledby={id}>
       <h2 className="pc-etiquette pc-panneau__titre" id={id}>
         <span>Journal de veille</span>
-        <span>{entrees.length} dernières traces</span>
+        <span>{pluriel(entrees.length, 'dernière trace', 'dernières traces')}</span>
       </h2>
       {entrees.length ? (
         <ol>

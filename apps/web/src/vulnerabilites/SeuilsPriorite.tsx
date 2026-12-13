@@ -11,6 +11,7 @@ import {
   NIVEAUX_PRIORITE,
   type ReglagePrioriteOut,
   type UniteDelai,
+  pourcentage,
 } from '@suivi/shared';
 import { DataTable, ErrorAlert, Page } from '@suivi/ui';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -33,7 +34,7 @@ export function depuisPourcentage(v: number | string): number | null {
 
 /** Grille de départ, en clair (sans état). */
 export function GrillePriorite({ seuilEpss }: { seuilEpss: number }) {
-  const seuil = `${enPourcentage(seuilEpss).toLocaleString('fr-FR')} %`;
+  const seuil = pourcentage(enPourcentage(seuilEpss), 2);
   return (
     <List size="sm" spacing="2xs">
       <List.Item>

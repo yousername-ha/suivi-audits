@@ -55,6 +55,8 @@ export function TuilesVeilleVerre({
           key={st}
           className="vr-verre__tuile"
           data-statut={st}
+          // Critique Verre, constat F102 (11/12/2026) : un zéro reste neutre, la teinte du statut est réservée aux nombres.
+          data-nul={s[cle] === 0 ? '' : undefined}
           bouton={{ onClick: () => onStatut(statut === st ? '' : st), presse: statut === st }}
           titre={libelleStatut(st)}
           valeur={String(s[cle])}

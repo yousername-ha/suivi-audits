@@ -929,6 +929,21 @@
   font-size: 0.6875rem;
   line-height: 1.8;
 }
+/* Pied du tableau : légende des états (points de couleur et libellés, sans aspect de bouton ni de puce), puis lecture
+   des flèches (critique Verre, constat F69, 11/12/2026). */
+.objectifs-legende > p {
+  margin: 0;
+}
+.objectifs-legende > .objectifs-legende-etats {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-2xs) var(--mantine-spacing-md);
+}
+.objectifs-legende-etat {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mantine-spacing-2xs);
+}
 
 /* Fiches : rubriques titrées, grilles de champs, mêmes champs, valeurs et droits. */
 .mantine-Modal-content.objectifs-fiche {

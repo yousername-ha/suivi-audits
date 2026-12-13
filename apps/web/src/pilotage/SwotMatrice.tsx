@@ -18,6 +18,7 @@ import {
   type Rattache,
   type SwotFiches,
   type SwotSynthese,
+  pluriel,
 } from '@suivi/shared';
 import type { VueFiche } from './RecordEditor';
 import { useLigneSwot } from './SwotEdition';
@@ -477,7 +478,7 @@ export function SwotMatrice({
               <div>
                 <h3>{lecture.label}</h3>
                 <p>
-                  {lecture.nature} · {lecture.angle} · {nombreElements(lecture)} élément(s)
+                  {lecture.nature} · {lecture.angle} · {pluriel(nombreElements(lecture), 'élément')}
                 </p>
               </div>
             </div>

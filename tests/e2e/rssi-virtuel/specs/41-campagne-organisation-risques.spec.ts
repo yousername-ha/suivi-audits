@@ -166,11 +166,8 @@ test('CAMP-C1-03 corrigé : une fiche du contexte créée par erreur s’archive
     for (const c of cas) fiches.push(await creerObjet(s, PERIMETRE_COMMUN, c.kind, c.nom));
     for (const c of cas) {
       await s.page.goto(`${c.page}?perimetre=${PERIMETRE_COMMUN}`);
-      await s.page
-        .getByRole('row')
-        .filter({ hasText: c.nom })
-        .getByRole('button', { name: 'Ouvrir', exact: true })
-        .click();
+      // Critique Verre, constat F58 (11/12/2026) : la ligne du registre ouvre la fiche ; plus de bouton « Ouvrir ».
+      await s.page.getByRole('row').filter({ hasText: c.nom }).getByRole('cell').first().click();
       const fiche = s.page.getByRole('dialog', { name: c.fiche });
       await expect(fiche.getByRole('textbox', { name: 'Intitulé' })).toHaveValue(c.nom);
       await expect(s.page.getByRole('button', { name: 'Archiver la fiche' }), c.kind).toBeVisible();
@@ -420,7 +417,7 @@ test('CAMP-C2-01 corrigé : re-choisir « Réduire » dans « Stratégie » enre
     await publierMethode(s, p.id);
     await s.page.goto(`/pilotage/risques?perimetre=${p.id}`);
     await s.page.getByRole('button', { name: 'Ajouter un risque' }).click();
-    const fiche = s.page.getByRole('dialog', { name: 'Créer — Risque' });
+    const fiche = s.page.getByRole('dialog', { name: 'Ajouter un risque' });
     await fiche.getByRole('textbox', { name: 'Nom de la fiche' }).fill('Campagne C2-01 risque (fictif)');
     const justifications = fiche.getByRole('textbox', { name: 'Analyse et justification' });
     for (const j of await justifications.all()) await j.fill('Justification fictive de la campagne');
@@ -431,7 +428,7 @@ test('CAMP-C2-01 corrigé : re-choisir « Réduire » dans « Stratégie » enre
     await expect(strategie).toHaveValue('Réduire');
     const [requete] = await Promise.all([
       s.page.waitForRequest((r) => r.method() === 'POST' && r.url().endsWith(`/api/grc/${p.id}/objects`)),
-      fiche.getByRole('button', { name: 'Enregistrer la fiche' }).click(),
+      fiche.getByRole('button', { name: 'Enregistrer', exact: true }).click(),
     ]);
     expect(requete.postDataJSON()?.data?.strategy).toBe('reduce');
   } finally {
@@ -686,12 +683,14 @@ test('CAMP-C2-07 corrigé : les mesures proposées à un traitement portent leur
       ),
     });
     await s.page.goto(`/pilotage/risques?perimetre=${PERIMETRE_COMMUN}`);
-    await s.page.getByRole('button', { name: `Plan d’action de ${nom}`, exact: true }).click();
+    // Critique Verre, constat F57 (11/12/2026) : le plan d'action est dans le menu « Autres actions » de la ligne.
+    await s.page.getByRole('button', { name: `Autres actions pour ${nom}`, exact: true }).click();
+    await s.page.getByRole('menuitem', { name: `Plan d’action de ${nom}`, exact: true }).click();
     await s.page
       .getByRole('dialog', { name: `Plan d’action : ${nom}` })
       .getByRole('button', { name: 'Ajouter un traitement ou une mesure' })
       .click();
-    const fiche = s.page.getByRole('dialog', { name: 'Ajouter — Traitement' });
+    const fiche = s.page.getByRole('dialog', { name: 'Ajouter un traitement' });
     await fiche
       .getByRole('combobox', { name: 'Mesures de sécurité (mesures, DdA)' })
       .fill('Sauvegarde des informations');

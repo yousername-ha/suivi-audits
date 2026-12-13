@@ -88,7 +88,8 @@ test('Tâches récurrentes : occurrence validée KO avec compte rendu, puis rouv
     await expect(panneau.getByText('À valider', { exact: true })).toBeVisible();
     // Un KO sans compte rendu n'est pas accepté ; avec compte rendu, il l'est.
     await panneau.getByRole('combobox', { name: 'Résultat' }).click();
-    await page.getByRole('option', { name: 'Non réalisée (KO)' }).click();
+    // critique Verre, constat F34 (11/12/2026) : libellé sans « (KO) » ; avant « Non réalisée (KO) ».
+    await page.getByRole('option', { name: 'Non réalisée' }).click();
     await expect(panneau.getByRole('button', { name: 'Enregistrer la validation' })).toBeDisabled();
     await panneau.getByLabel('Compte rendu').fill('Contrôle non réalisé faute de ressource.');
     // Preuve : sélection d'une version de document (jamais une saisie libre) ; le journal en restitue l'intitulé.
@@ -96,7 +97,7 @@ test('Tâches récurrentes : occurrence validée KO avec compte rendu, puis rouv
     await page.getByRole('option', { name: new RegExp(`Preuve de revue ${suffixe}`) }).click();
     await panneau.getByRole('button', { name: 'Enregistrer la validation' }).click();
     await expect(panneau.getByText('Validée', { exact: true })).toBeVisible();
-    await expect(panneau.getByRole('cell', { name: 'Non réalisée (KO)' })).toBeVisible();
+    await expect(panneau.getByRole('cell', { name: 'Non réalisée' })).toBeVisible();
     await expect(panneau.getByRole('cell', { name: new RegExp(`Preuve de revue ${suffixe}`) })).toBeVisible();
     // Une occurrence validée ne se valide plus : seule la réouverture motivée est proposée.
     await expect(panneau.getByRole('button', { name: 'Enregistrer la validation' })).toHaveCount(0);
@@ -105,7 +106,7 @@ test('Tâches récurrentes : occurrence validée KO avec compte rendu, puis rouv
     await expect(panneau.getByText('Rouverte, à valider', { exact: true })).toBeVisible();
     // Le journal garde les deux événements.
     await expect(panneau.getByRole('cell', { name: 'Réouverture' })).toBeVisible();
-    await expect(panneau.getByRole('cell', { name: 'Non réalisée (KO)' })).toBeVisible();
+    await expect(panneau.getByRole('cell', { name: 'Non réalisée' })).toBeVisible();
     expect(problems).toEqual([]);
   } finally {
     await ctx.close();

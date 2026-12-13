@@ -69,19 +69,20 @@ test('Tâches : filtre par registre, conservé après rechargement', async ({ br
     await expect(page.getByRole('button', { name: `Action du plan A ${suffixe}` }).first()).toBeVisible();
     await expect(page.getByRole('button', { name: `Action du plan B ${suffixe}` }).first()).toBeVisible();
 
-    await page.getByRole('button', { name: /^Plus de filtres/ }).click();
+    // Critique Verre, constat F71 (11/12/2026) : « Plus de filtres » devient « Filtres », sur la ligne des outils.
+    await page.getByRole('button', { name: /^Filtres/ }).click();
     await page.getByRole('combobox', { name: 'Registre', exact: true }).click();
     await page.getByRole('option', { name: planA, exact: true }).click();
-    await page.getByRole('button', { name: /^Plus de filtres/ }).click();
+    await page.getByRole('button', { name: /^Filtres/ }).click();
     await expect(page.getByRole('button', { name: `Action du plan B ${suffixe}` })).toHaveCount(0);
     await expect(page.getByRole('button', { name: `Action du plan A ${suffixe}` }).first()).toBeVisible();
     await expect(page).toHaveURL(/treg=/);
 
     // Le filtre est dans l'adresse : il survit au rechargement.
     await page.reload();
-    await page.getByRole('button', { name: /^Plus de filtres/ }).click();
+    await page.getByRole('button', { name: /^Filtres/ }).click();
     await expect(page.getByRole('combobox', { name: 'Registre', exact: true })).toHaveValue(planA);
-    await page.getByRole('button', { name: /^Plus de filtres/ }).click();
+    await page.getByRole('button', { name: /^Filtres/ }).click();
     await expect(page.getByRole('button', { name: `Action du plan A ${suffixe}` }).first()).toBeVisible();
     await expect(page.getByRole('button', { name: `Action du plan B ${suffixe}` })).toHaveCount(0);
     expect(problems).toEqual([]);

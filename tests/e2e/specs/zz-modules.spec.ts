@@ -16,7 +16,8 @@ async function open(browser: Browser, width = 1366) {
 async function destinationDocuments(page: Page) {
   const nav = page.getByRole('navigation', { name: 'Navigation principale' });
   const lien = nav.getByRole('link', { name: 'Documents et liens', exact: true });
-  if (!(await lien.isVisible())) await nav.getByRole('link', { name: 'Documents', exact: true }).click();
+  // Critique Verre, constat F81 (11/12/2026) : une famille du menu complet est un bouton qui déplie, plus un lien.
+  if (!(await lien.isVisible())) await nav.getByRole('button', { name: 'Documents', exact: true }).click();
   return lien;
 }
 
@@ -88,7 +89,8 @@ test('B1 : prévisualisation mobile, socle protégé et dépendance obligatoire'
     await expect(card.getByText(/nécessite Audit/)).toBeVisible();
     await card.getByRole('checkbox', { name: /cascade contrôlée/ }).check();
     await card.getByRole('button', { name: 'Prévisualiser les conséquences' }).click();
-    await expect(card.getByText(/Désactivation.*Plan d'audit.*dépendance incluse/)).toBeVisible();
+    // critique Verre, constat F101 (11/12/2026) : apostrophe typographique ; avant « Plan d'audit ».
+    await expect(card.getByText(/Désactivation.*Plan d’audit.*dépendance incluse/)).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
     expect(problems).toEqual([]);
   } finally {
@@ -111,11 +113,18 @@ test('B1 : désactiver le fournisseur facultatif audit conserve les paramètres 
   };
   try {
     await apply([{ id: 'audit', enabled: false }]);
+    // Critique Verre, constat F86 (12/12/2026) : avant, /parametres/referentiels affichait l'écran Paramètres, dont la
+    // navigation des sections perdait « Cycle d’audit et années » ; l'adresse ouvre désormais la carte « Référentiels » de
+    // la page « Plateforme », qui perd de même sa carte « Cycle de certification » (même droit : lecture de l'audit).
     await page.goto('/parametres/referentiels');
-    await expect(page.getByRole('combobox', { name: 'Référentiel complémentaire actif', exact: true })).toBeEnabled();
+    await expect(page).toHaveURL(/\/plateforme\/referentiels$/);
     await expect(
-      page.getByRole('navigation', { name: 'Sections des paramètres' }).getByText('Cycle d’audit et années'),
-    ).toHaveCount(0);
+      page
+        .getByRole('dialog', { name: 'Référentiels' })
+        .getByRole('combobox', { name: 'Référentiel complémentaire actif', exact: true }),
+    ).toBeEnabled();
+    await expect(page.getByRole('link', { name: /^Cycle de certification/ })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: /^Général/ })).toBeVisible();
     const r = await ctx.request.get('/api/settings/referentiels');
     expect(r.status()).toBe(200);
     expect((await r.json()).info.referentiels).toEqual([]);

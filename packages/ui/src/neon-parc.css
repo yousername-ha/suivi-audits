@@ -382,6 +382,22 @@
   gap: 0.5em;
   max-inline-size: 100%;
 }
+/* Critique Verre, constat F31 (11/12/2026) : légende repliée sous son titre ; initiale de la gravité devant chaque nombre
+   d'une tuile (la couleur ne porte plus seule le sens). */
+.parc-legende-repli > summary {
+  inline-size: fit-content;
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+.parc-legende-repli[open] > summary {
+  margin-block-end: var(--mantine-spacing-xs);
+}
+.parc-g__lettre {
+  margin-inline-end: 0.15em;
+  font-weight: 500;
+}
 .parc-liste-marques {
   display: inline-flex;
   flex-wrap: wrap;

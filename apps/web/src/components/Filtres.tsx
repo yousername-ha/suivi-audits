@@ -18,7 +18,8 @@ export function Filtres({
           <Group gap="xs" wrap="nowrap" component="span">
             Filtres
             {actifs > 0 && (
-              <Badge size="sm" circle>
+              // Classe sans effet hors du style « Verre » : pastille numérique commune des compteurs (F39, verre-systeme.css).
+              <Badge size="sm" circle className="filtres-compteur">
                 {actifs}
               </Badge>
             )}

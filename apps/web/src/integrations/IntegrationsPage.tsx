@@ -39,6 +39,7 @@ import {
   type ExecutionIntegrationDto,
   type IntegrationDto,
   type TypeIntegrationDto,
+  pluriel,
 } from '@suivi/shared';
 import { DataTable, ErrorAlert, IconeConnecteur, StatusChip } from '@suivi/ui';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -552,8 +553,8 @@ export function IntegrationsPanel() {
                 color: 'teal',
                 message:
                   'hotes' in n
-                    ? `Connecteur supprimé : ${n.hotes} hôte(s) et ${n.constats} constat(s) retirés.`
-                    : `Connecteur supprimé : ${n.machines} machine(s) et ${n.failles} faille(s) retirées.`,
+                    ? `Connecteur supprimé : ${pluriel(n.hotes, 'hôte')} et ${pluriel(n.constats, 'constat')} retirés.`
+                    : `Connecteur supprimé : ${pluriel(n.machines, 'machine')} et ${pluriel(n.failles, 'faille')} retirées.`,
               });
               void rafraichir();
               void qc.invalidateQueries({ queryKey: ['vulnerabilites'] });

@@ -27,6 +27,8 @@ type Natif = Pick<
   | 'ecarts'
   | 'echeances'
   | 'ecartsOuverts'
+  | 'nonConformitesOuvertes'
+  | 'occurrencesNonRealisees'
   | 'actions'
   | 'recurrences'
   | 'risques'
@@ -148,6 +150,10 @@ async function tableauDeBordNatifBase(
 
   const l = await compter(g, ids, masques, maintenant);
   if (ecarts && l) {
+    if (user) {
+      sortie.nonConformitesOuvertes = l.nonConformitesOuvertes;
+      sortie.occurrencesNonRealisees = l.occurrencesNonRealisees;
+    }
     const lignes = (
       await g.db.q<{ st: string; cl: string; src: string; nature: string; due: string | null; n: number }>(
         `SELECT COALESCE(o.data->>'status','open') st, COALESCE(o.data->>'classification','') cl,

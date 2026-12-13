@@ -1,6 +1,7 @@
 /* Carte du prochain audit (reprise de « Pronostic ») : probabilité que chaque exigence soit examinée par l'auditeur
    AFNOR, d'après la couverture de l'année précédente et les écarts encore ouverts ; mesures à préparer par ordre de
    probabilité, avec l'avancement de la préparation. Le calcul est celui de l'outil historique (parité testée). */
+import { pluriel } from '@suivi/shared';
 import { Alert, Anchor, Button, Card, Group, Modal, SegmentedControl, Stack, Text } from '@mantine/core';
 import { useState } from 'react';
 import {
@@ -136,7 +137,7 @@ export function Pronostic() {
                 {l.libelle}
               </Text>
               <Text size="xs" c="dimmed">
-                {l.sous}, {l.items.length} mesures
+                {l.sous}, {pluriel(l.items.length, 'mesure')}
               </Text>
             </div>
             <div className="audit-tuiles">

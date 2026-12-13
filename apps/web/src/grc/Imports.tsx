@@ -5,7 +5,7 @@ import { Alert, Button, Card, FileInput, Group, Select, Stack, Text, Textarea } 
 import { AideDePage } from '../components/Explication';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import type { FrameworkDefinition, GrcObject } from '@suivi/shared';
+import { type FrameworkDefinition, type GrcObject, pluriel } from '@suivi/shared';
 import { api, get, saveBlob } from '../api';
 import { ErrorAlert } from '../components/common';
 import { exampleFramework } from './Publication';
@@ -180,7 +180,7 @@ export function Imports({ smsi }: { smsi: string }) {
           {preview && (
             <Card withBorder>
               <Text>
-                {preview.domains} domaines · {preview.requirements} exigences
+                {pluriel(preview.domains, 'domaine')} · {pluriel(preview.requirements, 'exigence')}
               </Text>
               {preview.duplicate && <Alert>Identifiant de référentiel déjà présent : importation refusée.</Alert>}
               <Button disabled={!preview.canImport} onClick={() => setConfirm(true)}>

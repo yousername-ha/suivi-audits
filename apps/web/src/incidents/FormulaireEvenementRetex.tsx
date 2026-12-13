@@ -1,7 +1,13 @@
 /* Formulaire d'un événement de chronologie RETEX (date et heure, type, gravité, acteur, intitulé, description), partagé par
    la saisie du pilote, la correction d'une proposition et la page de contribution. */
 import { Button, Group, Select, Stack, Textarea, TextInput } from '@mantine/core';
-import { GRAVITES_RETEX, maintenantLocalParis, TYPES_EVENEMENT_RETEX, type EvenementRetex } from '@suivi/shared';
+import {
+  champDateHeureParis,
+  GRAVITES_RETEX,
+  maintenantLocalParis,
+  TYPES_EVENEMENT_RETEX,
+  type EvenementRetex,
+} from '@suivi/shared';
 import { useState } from 'react';
 
 export type SaisieRetex = Omit<EvenementRetex, 'id' | 'source' | 'apport'>;
@@ -10,10 +16,7 @@ export type SaisieRetex = Omit<EvenementRetex, 'id' | 'source' | 'apport'>;
     le serveur (quel que soit le fuseau du navigateur). */
 export const maintenantLocal = () => maintenantLocalParis();
 /** Horodatage ISO (UTC) converti en heure de Paris « AAAA-MM-JJThh:mm » (vide s'il est invalide). */
-export const isoVersLocal = (iso: string) => {
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? '' : maintenantLocalParis(d);
-};
+export const isoVersLocal = (iso: string) => champDateHeureParis(iso);
 export const saisieVide = (ts: string, type = 'Détection'): SaisieRetex => ({
   ts,
   type,

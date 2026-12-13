@@ -66,6 +66,8 @@ export function TuilesLiensVerre({ t }: { t: TuilesLiens }) {
           element="li"
           className="docv-tuile"
           data-tuile={x.cle}
+          // Critique Verre, constat F102 (11/12/2026) : un zéro ne prend pas la teinte de la tuile.
+          data-nul={x.nombre === 0 ? '' : undefined}
           titre={x.titre}
           valeur={x.nombre}
           sur={x.sur ?? undefined}

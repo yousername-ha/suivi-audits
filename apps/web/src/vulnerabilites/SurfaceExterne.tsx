@@ -78,6 +78,7 @@ import {
   TYPES_ACTIF_ALH,
   TYPES_ALERTE_ALH,
   type TypeActifAlh,
+  pluriel,
 } from '@suivi/shared';
 import { DataTable, ErrorAlert, Page, StatusChip } from '@suivi/ui';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -904,7 +905,7 @@ export function TechnologiesAlh({ technologies }: { technologies: TechnologieAlh
                   {[t.editeur, t.produit].filter(Boolean).join(' · ')}
                 </Text>
                 <Group gap="2xs">
-                  {t.exploitees > 0 && <StatusChip etat="erreur">{t.exploitees} exploitée(s)</StatusChip>}
+                  {t.exploitees > 0 && <StatusChip etat="erreur">{pluriel(t.exploitees, 'exploitée')}</StatusChip>}
                   {t.preuves > 0 && <Badge variant="outline">{t.preuves} avec preuve de concept</Badge>}
                   {t.tronquee && <Badge variant="outline">Liste tronquée</Badge>}
                 </Group>
@@ -1101,7 +1102,7 @@ export function ApercuMasse({ apercu }: { apercu: ApercuLiaisonMasseDto }) {
         <Text size="xs" c="dimmed" className="veille-code">
           Sans correspondance : {apercu.sansCorrespondance.map((a) => a.valeur).join(', ')}
           {apercu.nombreSansCorrespondance > apercu.sansCorrespondance.length
-            ? ` et ${apercu.nombreSansCorrespondance - apercu.sansCorrespondance.length} autres`
+            ? ` et ${pluriel(apercu.nombreSansCorrespondance - apercu.sansCorrespondance.length, 'autre')}`
             : ''}
         </Text>
       )}
@@ -1110,7 +1111,7 @@ export function ApercuMasse({ apercu }: { apercu: ApercuLiaisonMasseDto }) {
           Écartés, plusieurs machines correspondent :{' '}
           {apercu.multiples.map((m) => `${m.actif.valeur} (${m.machines})`).join(', ')}
           {apercu.nombreMultiples > apercu.multiples.length
-            ? ` et ${apercu.nombreMultiples - apercu.multiples.length} autres`
+            ? ` et ${pluriel(apercu.nombreMultiples - apercu.multiples.length, 'autre')}`
             : ''}
         </Text>
       )}
@@ -1796,8 +1797,9 @@ export function SurfaceExternePage() {
         <ErrorAlert error={etat.error ?? notes.error} />
         <div className="ss-sources">
           <Stack gap="sm" component="section" aria-label="AlgoLightHouse" className="ss-source">
+            {/* Critique Verre, constat F92 (11/12/2026) : le nom n'est plus répété à côté de la pastille, le titre le dit. */}
             <Group gap="xs">
-              <PictoSource source="algolighthouse" avecNom decoratif />
+              <PictoSource source="algolighthouse" decoratif />
               <Title order={2} size="h5">
                 AlgoLightHouse
               </Title>

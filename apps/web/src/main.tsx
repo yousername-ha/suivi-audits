@@ -52,6 +52,14 @@ import '@suivi/ui/verre-sobre.css';
 // Mode clair sobre du style « Verre » (02/12/2026) : couleurs et surfaces propres au mode clair, chaque règle limitée à
 // html[data-style='verre'][data-mantine-color-scheme='light']. Chargé en dernier.
 import '@suivi/ui/verre-clair.css';
+// Cohérence du système visuel du style « Verre » (critique du 11/12/2026, lot S) : compteurs, puces d'état, boutons,
+// tableaux et contrastes, en clair et en sombre ; règles limitées à html[data-style='verre'][data-mantine-color-scheme],
+// chargées avant la gouvernance, la lisibilité et la typographie (leurs règles propres à un écran gardent la main).
+import '@suivi/ui/verre-systeme.css';
+// Gouvernance et plateforme du style « Verre » (critique du 11/12/2026, lot R2) : déclaration d'applicabilité à plat,
+// périmètres, parcours ISO, plateforme, exports, bibliothèque ; règles limitées à
+// html[data-style='verre'][data-mantine-color-scheme], chargées avant la lisibilité et la typographie (qui restent en dernier).
+import '@suivi/ui/verre-gouvernance.css';
 // Lisibilité et sobriété du style « Verre » (critique du 05/12/2026) : rampe graduée des niveaux, 13 px au moins, casse de
 // phrase des Vulnérabilités, dalles « À traiter » et « Vulnérabilités » ; chaque règle est limitée à
 // html[data-style='verre'][data-mantine-color-scheme]. Chargé en dernier.
@@ -67,11 +75,15 @@ import { Notifications } from '@mantine/notifications';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { lazy, Suspense, StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { createBrowserRouter, Navigate, Outlet, RouterProvider, useLocation } from 'react-router';
+import { createBrowserRouter, Navigate, Outlet, useLocation } from 'react-router';
+// Fournisseur de `react-router/dom` : lui seul applique l'option `flushSync` des réglages de filtres (filtre-url.ts,
+// vulnerabilites/adresse.ts) ; les autres navigations restent des transitions, comme avant.
+import { RouterProvider } from 'react-router/dom';
 import { ApiError } from './api';
 import { MesContributionsRetexPage } from './incidents/MesContributionsRetex';
 import { RedirectionQualifier, RedirectionRetex } from './incidents/anciennes-adresses';
 import { Layout } from './components/Layout';
+import { RedirectionAncienneAdresse } from './anciennes-adresses';
 import { AccountPage } from './pages/Account';
 import { AdminPage } from './pages/Admin';
 import { PageCartes } from './pages/Administration';
@@ -103,7 +115,6 @@ import { HelpPage } from './pages/Help';
 import { LoginPage } from './pages/Login';
 import { MurActiverPage, MurPage } from './pages/Mur';
 import { ErrorPage, NotFoundPage } from './pages/NotFound';
-import { SettingsPage } from './pages/Settings';
 import { SetupPage } from './pages/Setup';
 import { QuestionsFluxPage } from './pages/QuestionsFlux';
 import { RealtimeProvider } from './realtime';
@@ -206,9 +217,18 @@ const router = createBrowserRouter([
       { path: '/retex/:incident?', element: <MesContributionsRetexPage /> },
       { path: '/plateforme/:carte?', element: <PageCartes cote="plateforme" /> },
       { path: '/systeme/:carte?', element: <PageCartes cote="systeme" /> },
+      // Configuration GRC : reste une page (cible de la carte « Échelles et matrices »).
       { path: '/parametres/configuration-grc/:kind?', element: <ConfigurationGrcPage /> },
-      { path: '/parametres/:section?', element: <SettingsPage /> },
-      { element: <RequireAdministration />, children: [{ path: '/admin/:tab?', element: <AdminPage /> }] },
+      // Anciennes adresses des écrans Paramètres et Administration (critique Verre, constat F86, décision du RSSI du
+      // 12/12/2026) : elles ouvrent la carte correspondante de « Plateforme » ou « Configuration système »
+      // (anciennes-adresses.tsx). /admin reste sous la garde d'administration, comme avant ; la page à cartes applique
+      // ensuite les droits de chaque carte. /admin/system reste servi par l'écran historique : aucune carte n'en reprend
+      // la synthèse d'exploitation.
+      { path: '/parametres/:section?', element: <RedirectionAncienneAdresse /> },
+      {
+        element: <RequireAdministration />,
+        children: [{ path: '/admin/:tab?', element: <RedirectionAncienneAdresse sinon={<AdminPage />} /> }],
+      },
     ],
   },
   { path: '*', element: <NotFoundPage /> },

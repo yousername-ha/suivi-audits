@@ -92,7 +92,9 @@ test('Traitement : action générée dans le plan choisi ; étude : socle de sé
     await page.reload();
     await page.getByRole('combobox', { name: 'Périmètre affiché', exact: true }).click();
     await page.getByRole('option', { name: perimetre, exact: true }).click();
-    await page.getByRole('button', { name: `Plan d’action de ${risqueNom}`, exact: true }).click();
+    // Critique Verre, constat F57 (11/12/2026) : le plan d'action est dans le menu « Autres actions » de la ligne.
+    await page.getByRole('button', { name: `Autres actions pour ${risqueNom}`, exact: true }).click();
+    await page.getByRole('menuitem', { name: `Plan d’action de ${risqueNom}`, exact: true }).click();
     await expect(page.getByRole('dialog').getByText(traitement)).toBeVisible();
     await page.getByRole('button', { name: `Générer une action pour ${traitement}`, exact: true }).click();
     const dialogue = page.getByRole('dialog');

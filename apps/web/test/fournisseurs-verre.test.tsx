@@ -23,15 +23,15 @@ import {
   basculerDepli,
   colonnesOccupees,
   echeanceCertificat,
+  etatEvaluation,
   finDeRangee,
   indicateursFournisseurs,
-  pistesDeGrille,
-  etatEvaluation,
   initiales,
   ligneControle,
   ligneEvaluee,
   ligneModificationRaci,
   moisAnnee,
+  pistesDeGrille,
   pucesFiche,
   signeAcces,
   teinteInitiales,
@@ -57,6 +57,7 @@ const fournisseur = (p: Partial<Fournisseur> = {}): Fournisseur => ({
   contact: 'contact@exemple.invalid',
   notes: '',
   sso: 'Oui',
+  bastion: 'En cours',
   mfa: 'Non',
   critical: 'Oui',
   hds: 'N/A',
@@ -268,11 +269,17 @@ describe('liste compacte qui se déplie', () => {
     expect(h.match(/<article/g)).toHaveLength(2);
     expect(h).toContain('vb-fournisseurs');
     expect(h).not.toContain('fsv-detail');
-    // Deux chevrons repliés ; le troisième aria-expanded est celui du menu « Non évalué » du fournisseur non évalué.
+    expect(h).toContain('aria-label="Ouvrir la fiche de Éditeur fictif"');
+    expect(h.match(/class="fsv-protections"/g)).toHaveLength(2);
+    expect(texte(h)).toContain('Sans objet');
+    expect(texte(h)).toContain('BastionEn cours');
+    expect(texte(h)).not.toContain('SSO ?');
+    // Deux boutons « Détails » repliés ; le troisième aria-expanded est celui du menu « Non évalué » du fournisseur non
+    // évalué (droit de modifier).
     expect(h.match(/aria-expanded="false"/g)).toHaveLength(3);
-    const chevrons = (h.match(/<button[^>]*>/g) ?? []).filter((b) => / fsv-chevron[ "]/.test(b));
-    expect(chevrons).toHaveLength(2);
-    for (const b of chevrons) expect(b).toContain('aria-expanded="false"');
+    const deplier = (h.match(/<button[^>]*>/g) ?? []).filter((x) => x.includes('class="fsv-deplier"'));
+    expect(deplier).toHaveLength(2);
+    for (const x of deplier) expect(x).toContain('aria-expanded="false"');
     expect(h).toContain('aria-label="Non évalué : évaluer Hébergeur fictif"');
     expect(h).toContain('aria-label="Déplier Éditeur fictif"');
     expect(h).toContain('aria-label="Déplier Hébergeur fictif"');
@@ -311,7 +318,7 @@ describe('liste compacte qui se déplie', () => {
     ])
       expect(h, nom).toContain(`aria-label="${nom}"`);
     // Édition directe de SSO, MFA, criticité et HDS : gardée dans le détail.
-    for (const champ of ['sso', 'mfa', 'critical', 'hds']) expect(h).toContain(`data-champ="${champ}"`);
+    for (const champ of ['sso', 'mfa', 'bastion', 'critical', 'hds']) expect(h).toContain(`data-champ="${champ}"`);
   });
   it('sans le droit de modifier : ni nouvelle évaluation ni édition directe', () => {
     const h = html(<ListeFournisseursVerre {...props({ ouvertInitial: 'SUP-001', modifier: false })} />);
@@ -353,7 +360,7 @@ describe('registre en style « Verre »', () => {
     expect(t).toContain('3 sans MFA confirmée');
     expect(t).toContain('8 / 14');
     expect(t).toContain('6 sans SSO confirmé');
-    expect(t).toContain('La carte ouvre la fiche, le chevron affiche les détails.');
+    expect(t).toContain('La dalle ouvre la fiche.');
     expect(h).toContain('vb-fournisseurs');
     expect(h).not.toContain('fs-table');
     expect(h).not.toContain('Vue détaillée');
@@ -463,7 +470,7 @@ describe('indicateurs, ajout et pages voisines (demandes du RSSI du 12/12/2026)'
     ]);
     expect(html(<FournisseursStudio {...props({ modifier: false })} />)).not.toContain('Ajouter un fournisseur');
   });
-  it('carte : lien étiré, puces d’accès, « Non évalué » en menu d’évaluation avec le droit de modifier', () => {
+  it('dalle : ouverture sur toute sa surface, « Non évalué » en menu d’évaluation avec le droit de modifier', () => {
     const liste = (p: Partial<ListeFournisseursVerreProps> = {}) =>
       html(
         <ListeFournisseursVerre
@@ -482,17 +489,21 @@ describe('indicateurs, ajout et pages voisines (demandes du RSSI du 12/12/2026)'
         />,
       );
     const h = liste();
-    expect(h.match(/class="vb-titre fsv-carte__lien"/g)).toHaveLength(3);
+    // Bouton d'ouverture de la dalle (dessin Codex, lien étiré en CSS) : un par dalle.
+    expect(h.match(/<button type="button" class="fsv-ouvrir"/g)).toHaveLength(3);
+    // « Non évalué » : bouton de menu, distinct du bouton d'ouverture (au-dessus de lui en CSS), point du bilan gardé.
     expect(h).toContain('aria-label="Non évalué : évaluer Éditeur fictif"');
-    expect(h.match(/fsv-puce--bouton/g)).toHaveLength(1);
-    expect(h).toContain('aria-haspopup="menu"');
-    expect(texte(h)).toContain('MFA —non renseigné');
-    // Sans droit : la puce reste une puce.
+    expect(h.match(/class="fsv-bilan fsv-bilan--bouton"/g)).toHaveLength(1);
+    expect(h).toMatch(/<button[^>]*class="fsv-bilan fsv-bilan--bouton"[^>]*aria-haspopup="menu"/);
+    for (const ouvrir of h.match(/<button type="button" class="fsv-ouvrir"[^]*?<\/button>/g) ?? [])
+      expect(ouvrir).not.toContain('fsv-bilan');
+    expect(texte(h)).toContain('MFANon renseigné');
+    // Sans droit : le bilan reste un texte.
     const lecteur = liste({ modifier: false });
-    expect(lecteur).not.toContain('fsv-puce--bouton');
-    expect(texte(lecteur)).toContain('Non évalué');
+    expect(lecteur).not.toContain('fsv-bilan--bouton');
+    expect(lecteur).toContain('<span class="fsv-bilan" data-tone="neutral">Non évalué</span>');
   });
-  it('carte ouverte marquée ; détail juste après elle tant que la grille n’est pas mesurée', () => {
+  it('dalle ouverte marquée ; détail juste après elle tant que la grille n’est pas mesurée', () => {
     const h = html(
       <ListeFournisseursVerre
         affiches={tous}
@@ -508,8 +519,8 @@ describe('indicateurs, ajout et pages voisines (demandes du RSSI du 12/12/2026)'
         cellule={() => null}
       />,
     );
-    expect(h.match(/data-ouverte="true"/g)).toHaveLength(1);
-    expect(h).toMatch(/data-carte="B"[^>]*data-ouverte="true"/);
+    expect(h.match(/data-ouvert="true"/g)).toHaveLength(1);
+    expect(h).toMatch(/data-carte="B"[^>]*data-ouvert="true"/);
     const ordre = ['data-carte="A"', 'data-carte="B"', 'id="fsv-detail-1"', 'data-carte="C"'].map((x) => h.indexOf(x));
     expect(ordre.every((x, i) => x > 0 && (i === 0 || x > ordre[i - 1]!))).toBe(true);
   });

@@ -52,6 +52,7 @@ const fournisseur = (p: Partial<Fournisseur> = {}): Fournisseur => ({
   notes: '',
   sso: 'Oui',
   mfa: 'Oui',
+  bastion: '',
   critical: '',
   hds: '',
   certs: [],

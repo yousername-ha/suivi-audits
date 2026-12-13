@@ -40,6 +40,7 @@ export interface Fournisseur {
   notes: string;
   sso: string;
   mfa: string;
+  bastion: string;
   critical: string;
   hds: string;
   certs: CertificatFournisseur[];
@@ -53,7 +54,7 @@ export interface Fournisseur {
   criteria: CritereRattache[];
 }
 
-export type ChampFournisseur = 'sso' | 'mfa' | 'critical' | 'hds';
+export type ChampFournisseur = 'sso' | 'mfa' | 'bastion' | 'critical' | 'hds';
 export type TonFournisseur = 'good' | 'warn' | 'bad' | 'info' | 'neutral';
 
 /** Teinte d'une valeur de suivi : SSO et MFA « Oui » vert, « Non » rouge, « En cours » ambre ; une criticité « Oui » est

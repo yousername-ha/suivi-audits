@@ -20,7 +20,7 @@ import {
 } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
 import { notifications } from '@mantine/notifications';
-import { MODULE_LABELS } from '@suivi/shared';
+import { MODULE_LABELS, pluriel } from '@suivi/shared';
 import {
   ADD_TYPES,
   CREATABLE,
@@ -386,7 +386,7 @@ function CartographieContenu() {
       muter((l) => generateLayout(l, ctx, view, refs, o, nouvelId));
       setSel(null);
       setVps((x) => ({ ...x, [view]: undefined }));
-      notifications.show({ message: `Carte générée : ${refs.length} objets. Pensez à l’enregistrer.` });
+      notifications.show({ message: `Carte générée : ${pluriel(refs.length, 'objet')}. Pensez à l’enregistrer.` });
     };
     if (refs.length > GENERATE_CONFIRM)
       setConfirmation({
@@ -624,7 +624,7 @@ function CartographieContenu() {
     const c = d.cible;
     const multi = sel?.k === 'm' && c.k === 'n' && sel.refs.includes(c.ref);
     if (multi) {
-      E.push({ titre: `${(sel as { refs: string[] }).refs.length} objets sélectionnés` });
+      E.push({ titre: pluriel((sel as { refs: string[] }).refs.length, 'objet sélectionné', 'objets sélectionnés') });
       if (canEdit) {
         const avecEdition = (f: () => void) => () => {
           setEdit(true);
@@ -904,11 +904,14 @@ function CartographieContenu() {
       </Center>
     );
   const erreurChargement = objetsQ.error ?? cartesQ.error;
-  const titre = MAP_VIEW_TITLES[view];
-  const sousTitre =
+  // Titre de la page : le libellé du menu ; la vue affichée (contexte ou processus) ouvre la description (critique
+  // Verre, constat F56, 11/12/2026). Les exports gardent le titre de la vue (MAP_VIEW_TITLES).
+  const titre = 'Cartographie du SMSI';
+  const sousTitre = `${MAP_VIEW_TITLES[view]} : ${
     view === 'context'
       ? 'Périmètre • Parties intéressées • Enjeux • Sites et systèmes • Fournisseurs'
-      : 'Pilotage • Réalisation • Support • Sous-processus et flux';
+      : 'Pilotage • Réalisation • Support • Sous-processus et flux'
+  }`;
 
   const barreVue = (
     <Group gap="xs" wrap="wrap">

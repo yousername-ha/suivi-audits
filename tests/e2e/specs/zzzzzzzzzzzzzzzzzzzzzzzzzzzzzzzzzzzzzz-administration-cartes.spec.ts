@@ -1,5 +1,6 @@
 /* Administration en deux pages à cartes (« Plateforme » et « Configuration système ») : entrées de menu, cartes, détail dans
-   une fenêtre centrée, retour à la page de cartes, anciennes adresses toujours valables. */
+   une fenêtre centrée, retour à la page de cartes, anciennes adresses toujours valables (redirigées vers leur carte depuis la
+   critique Verre, constat F86). */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { sessionAdmin, watchPage } from '../helpers';
@@ -141,11 +142,25 @@ test('Administration : deux pages à cartes, détail en fenêtre centrée, ancie
     await page.keyboard.press('Escape');
     await expect(page).toHaveURL(/\/systeme$/);
 
-    // Les anciennes adresses restent valables.
-    await page.goto('/admin/users');
-    await expect(page.getByRole('heading', { name: 'Administration', level: 1 })).toBeVisible();
+    // Les anciennes adresses restent valables : elles ouvrent la carte correspondante, recherche et fragment compris.
+    // Critique Verre, constat F86 (12/12/2026) : avant, /admin/users et /parametres/general affichaient les écrans
+    // historiques « Administration » et « Paramètres » (titres de niveau 1).
+    await page.goto('/admin/users?origine=signet#haut');
+    await expect(page).toHaveURL(/\/plateforme\/utilisateurs\?origine=signet#haut$/);
+    await expect(page.getByRole('dialog', { name: 'Utilisateurs' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Plateforme', level: 1 })).toBeVisible();
     await page.goto('/parametres/general');
-    await expect(page.getByRole('heading', { name: 'Paramètres', level: 1 })).toBeVisible();
+    await expect(page).toHaveURL(/\/plateforme\/general$/);
+    await expect(page.getByRole('dialog', { name: 'Général' })).toBeVisible();
+    await page.goto('/admin/audit');
+    await expect(page).toHaveURL(/\/systeme\/journal$/);
+    await expect(page.getByRole('dialog', { name: 'Journal d’audit' })).toBeVisible();
+    await page.goto('/parametres/securite');
+    await expect(page).toHaveURL(/\/systeme\/securite$/);
+    await expect(page.getByRole('dialog', { name: 'Sécurité' })).toBeVisible();
+    // La Configuration GRC reste une page (cible de la carte « Échelles et matrices »).
+    await page.goto('/parametres/configuration-grc');
+    await expect(page).toHaveURL(/\/parametres\/configuration-grc$/);
     expect(problems).toEqual([]);
   } finally {
     await ctx.close();

@@ -8,7 +8,7 @@
 import { ActionIcon, Button, Menu, Table, Tooltip } from '@mantine/core';
 import { Link } from 'react-router';
 import { useState, type MouseEvent, type ReactNode } from 'react';
-import { jourParis } from '@suivi/shared';
+import { jourParis, pourcentage as pourcentageFr, pluriel } from '@suivi/shared';
 import { DataTable, retenirFocusFiche, TuileChiffre } from '@suivi/ui';
 import { AideDePage, TitreAide } from '../components/Explication';
 import { BoiteOutils, Surligne, type CriterePuces } from '../components/BarreOutils';
@@ -292,7 +292,7 @@ export function FournisseursStudio(p: FournisseursStudioProps) {
       ? { valeur: '—' }
       : p.verre
         ? { valeur: String(s.oui), sur: String(s.saas) }
-        : { valeur: `${s.pct} %` };
+        : { valeur: pourcentageFr(s.pct) };
   const indicateurs = [
     {
       libelle: 'Répertoire',
@@ -428,8 +428,13 @@ export function FournisseursStudio(p: FournisseursStudioProps) {
           // doublon ; l'aide « ? » reste à sa droite.
           <TitreAide titre={<IndicateursVerre p={p} />} libelle="À propos de la liste des fournisseurs">
             Évaluations communes à tous les périmètres. Les critères sont définis par l’organisation ; aucun seuil ni
-            score global n’est ajouté. Un indicateur qui correspond à un filtre de la liste l’applique d’un clic.
-            {p.affiches.length > 0 && ' La carte ouvre la fiche, le chevron affiche les détails.'}
+            score global n’est ajouté. Un indicateur qui correspond à un filtre de la liste l’applique d’un clic, un
+            second clic le retire.
+            {p.affiches.length > 0 &&
+              ' La dalle ouvre la fiche. Détails affiche les accès, certificats, contrôles et évaluations.'}
+            {p.affiches.length > 0 &&
+              p.modifier &&
+              ' « Non évalué » propose une évaluation : clausier Conformité Numérique ou critères personnalisés.'}
           </TitreAide>
         ) : (
           <p className="fs-caption">
@@ -464,7 +469,7 @@ export function FournisseursStudio(p: FournisseursStudioProps) {
                     Fournisseur ou application <span className="fs-th-sub">Type · rattachement</span>
                   </Table.Th>
                   <Table.Th scope="col">
-                    Accès <span className="fs-th-sub">SSO · MFA</span>
+                    Accès <span className="fs-th-sub">SSO · MFA · Bastion</span>
                   </Table.Th>
                   <Table.Th scope="col">
                     Critique <span className="fs-th-sub">Hébergeur HDS</span>
@@ -517,6 +522,10 @@ export function FournisseursStudio(p: FournisseursStudioProps) {
                           <span aria-hidden="true">MFA</span>
                           {p.cellule(f, 'mfa')}
                         </span>
+                        <span className="fs-pair">
+                          <span aria-hidden="true">Bastion</span>
+                          {p.cellule(f, 'bastion')}
+                        </span>
                       </div>
                     </Table.Td>
                     <Table.Td>
@@ -554,7 +563,7 @@ export function FournisseursStudio(p: FournisseursStudioProps) {
                       <div className="fs-cell">
                         <Evaluation f={f} />
                         <CriteresLigne f={f} />
-                        <small>{f.scopes.length ? `${f.scopes.length} rattaché(s)` : 'Aucun périmètre'}</small>
+                        <small>{f.scopes.length ? pluriel(f.scopes.length, 'rattaché') : 'Aucun périmètre'}</small>
                       </div>
                     </Table.Td>
                     <Table.Td className="col-actions">

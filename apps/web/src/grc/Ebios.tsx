@@ -27,6 +27,8 @@ import {
   type GrcKind,
   type GrcObject,
   type PilotageRecord,
+  pluriel,
+  jourFr,
 } from '@suivi/shared';
 import { DataTable, StatusChip } from '@suivi/ui';
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -259,7 +261,9 @@ function BibliothequeSources({
                     <Table.Td>{s.category || '—'}</Table.Td>
                     <Table.Td>{s.version}</Table.Td>
                     <Table.Td>
-                      {s.usages ? `${s.usages} couple(s) dans ${s.etudes} étude(s)` : 'Pas encore utilisée'}
+                      {s.usages
+                        ? `${pluriel(s.usages, 'couple')} dans ${pluriel(s.etudes, 'étude')}`
+                        : 'Pas encore utilisée'}
                     </Table.Td>
                     <Table.Td>
                       <Button
@@ -422,6 +426,8 @@ export function EtudesEbios({
                 key={a.id}
                 variant={a.valide ? 'filled' : 'light'}
                 color={a.valide ? 'suivi' : a.modifieDepuisValidation ? 'orange' : 'gray'}
+                // Sens de l'état (style « Verre » : atelier validé en vert, pas dans le violet des commandes ; F41).
+                data-etat={a.valide ? 'succes' : a.modifieDepuisValidation ? 'attention' : 'neutre'}
               >
                 {a.id.toUpperCase()}{' '}
                 {a.valide ? 'validé' : a.modifieDepuisValidation ? 'modifié depuis la validation' : 'en cours'}
@@ -554,7 +560,7 @@ export function EtudesEbios({
                     )}
                     {a.validations.map((x, i) => (
                       <Text key={i} size="xs" c="dimmed">
-                        Validé le {x.date} par {x.by}
+                        Validé le {jourFr(x.date)} par {x.by}
                         {x.sourceVersion !== v.etude.version ? ' (version antérieure de l’étude)' : ''}
                       </Text>
                     ))}
@@ -614,9 +620,7 @@ export function EtudesEbios({
   );
 }
 
-const jourFr = (d: string) => new Date(d.length === 10 ? `${d}T12:00:00` : d).toLocaleDateString('fr-FR');
 const texte = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
-const pluriel = (n: number, un: string, plusieurs: string) => `${n} ${n > 1 ? plusieurs : un}`;
 
 /** Liste des études EBIOS RM (dessin validé par le RSSI le 27/11/2026) : compteurs, une carte par étude avec ses cinq
     ateliers, ses chiffres et « Reprendre l'atelier ». Décision 1 du RSSI : une étude terminée (cinq ateliers validés)

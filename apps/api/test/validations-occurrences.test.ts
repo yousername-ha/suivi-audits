@@ -193,6 +193,7 @@ describe('validation des occurrences', () => {
     // Nouvelle validation après réouverture : le journal garde tout.
     const ko = await valider(contributeur, id, { requestId: rid(), result: 'ko', comment: 'Preuve toujours absente.' });
     expect(ko.statusCode).toBe(201);
+    expect((await admin.get('/api/mur/synthese')).json().occurrencesNonRealisees).toBe(1);
     const h = (await admin.get(`/api/grc/${A}/objects/${id}/validations`)).json();
     expect(h.etat).toBe('validee');
     expect(h.items.map((x: { seq: number; kind: string; result: string | null }) => [x.seq, x.kind, x.result])).toEqual(
