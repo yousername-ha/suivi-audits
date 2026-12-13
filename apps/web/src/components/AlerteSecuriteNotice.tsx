@@ -1,9 +1,11 @@
 /* Alertes de sécurité adressées aux administrateurs (verrouillage de compte, ADR 0074 ; espace disque bas, ADR 0106) : bandeau
    tant que l'alerte n'est pas marquée comme lue. Le courriel part en parallèle quand il existe ; ce bandeau existe aussi quand
-   le courriel n'est pas configuré. Le lien mène à l'écran indiqué par le serveur (journal d'audit par défaut). */
+   le courriel n'est pas configuré. Le lien mène à l'écran indiqué par le serveur (journal d'audit par défaut) ; une ancienne
+   adresse /admin/… fournie par le serveur vise directement la carte qui la remplace (critique Verre, constat F86). */
 import { Anchor, Button } from '@mantine/core';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router';
+import { adresseActuelle } from '../anciennes-adresses';
 import { api, get } from '../api';
 import { useCan } from '../session';
 
@@ -35,7 +37,7 @@ export function AlerteSecuriteNotice() {
           <span>
             <b>{a.title}</b> — {a.message}
           </span>
-          <Anchor size="xs" component={Link} to={a.lien ?? '/admin/audit'}>
+          <Anchor size="xs" component={Link} to={adresseActuelle(a.lien ?? '/systeme/journal')}>
             {a.libelleLien ?? 'Journal d’audit'}
           </Anchor>
           <Button

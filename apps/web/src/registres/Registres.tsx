@@ -3,6 +3,7 @@
    suivent `peut`, mais l'API refuse tout ce que la personne n'a pas le droit de faire. */
 import {
   Alert,
+  Anchor,
   Button,
   Checkbox,
   Group,
@@ -17,7 +18,7 @@ import {
   TextInput,
 } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import {
@@ -26,21 +27,27 @@ import {
   ROLE_LABELS,
   STATUT_PLAN_REGISTRE_LABELS,
   STATUTS_PLAN_REGISTRE,
+  type BusinessPolicy,
   type GrcObject,
   type RegistreDto,
   type ResponsableRef,
   type StatutPlanRegistre,
+  pluriel,
 } from '@suivi/shared';
-import { ConfirmButton, DataTable, Page, PageHeader, StatusChip } from '@suivi/ui';
+import { Compteur, ConfirmButton, DataTable, Page, PageHeader, StatusChip } from '@suivi/ui';
 import { api, get } from '../api';
-import { BoiteOutils, FiltreColonne, PastillesCriteres, type CritereActif } from '../components/BarreOutils';
+import { BoiteOutils, Surligne, type CriterePuces } from '../components/BarreOutils';
+import { compterPuces } from '../components/recherche-liste';
 import { ErrorAlert, fmtDate } from '../components/common';
 import { ficheCliquable } from '../fiche-cliquable';
-import { useCan } from '../session';
+import { useCan, useStyleVerre } from '../session';
+import { AideDePage } from '../components/Explication';
 import { libelleDesignation, SelecteurResponsableTypé, useProposables } from '../components/selecteurs';
 import { AccesSujets } from './AccesSujets';
 import { Droits } from './Droits';
 import { ElementsFiltres } from './ElementsFiltres';
+import { statutElement } from './statut-element';
+import { BoutonRaison } from '../components/PiedFenetre';
 
 interface Perimetre {
   id: string;
@@ -81,7 +88,9 @@ function Puces({ r }: { r: RegistreDto }) {
 const perimetresTexte = (r: RegistreDto) =>
   [
     ...r.perimetres.map((p) => p.name),
-    ...(r.autresPerimetres ? [`${r.autresPerimetres} autre(s) périmètre(s) non accessible(s)`] : []),
+    ...(r.autresPerimetres
+      ? [`${pluriel(r.autresPerimetres, 'autre périmètre non accessible', 'autres périmètres non accessibles')}`]
+      : []),
   ].join(', ');
 const roleTexte = (r: RegistreDto) =>
   r.role ? ROLE_LABELS[r.role] : r.peut.gerer ? 'Droits du module' : r.peut.contribuer ? 'Contribution' : 'Lecture';
@@ -92,8 +101,12 @@ export function RegistresPage() {
 }
 
 /* ------------------------------------------------------------------------------------------------------- liste */
+const AIDE_REGISTRES =
+  'Un registre rassemble des actions, des écarts ou des tâches récurrentes et porte leurs périmètres : les éléments les héritent sans copie. Les droits se donnent à une personne ou à un groupe sur un registre entier.';
+
 function ListeRegistres() {
   const can = useCan();
+  const verre = useStyleVerre();
   const nav = useNavigate();
   const qc = useQueryClient();
   const [kind, setKind] = useState<string | null>(null);
@@ -103,32 +116,40 @@ function ListeRegistres() {
     queryKey: ['registres', kind, archives],
     queryFn: () => get<{ items: RegistreDto[] }>(`/api/registres?archives=${archives}${kind ? `&kind=${kind}` : ''}`),
   });
-  const reinitialiser = () => {
-    setKind(null);
-    setArchives(false);
-  };
-  const criteres: CritereActif[] = [
-    ...(kind
-      ? [
-          {
-            cle: 'famille',
-            libelle: 'Famille',
-            valeur: KIND_OPTIONS.find((o) => o.value === kind)?.label ?? kind,
-            retirer: () => setKind(null),
-          },
-        ]
-      : []),
-    ...(archives
-      ? [{ cle: 'archives', libelle: 'Registres archivés', valeur: 'affichés', retirer: () => setArchives(false) }]
-      : []),
+  // Liste sans filtre de famille (même requête que la liste quand aucune famille n'est choisie) : nombres des puces.
+  const completes = useQuery({
+    queryKey: ['registres', null, archives],
+    queryFn: () => get<{ items: RegistreDto[] }>(`/api/registres?archives=${archives}`),
+  });
+  const tousRegistres = completes.data?.items ?? [];
+  const puces: CriterePuces[] = [
+    {
+      cle: 'famille',
+      libelle: 'Famille',
+      valeur: kind,
+      options: compterPuces(tousRegistres, (r) => r.kind, {
+        ordre: KIND_OPTIONS.map((o) => o.value),
+        libelle: (v) => KIND_OPTIONS.find((o) => o.value === v)?.label ?? v,
+      }),
+      onChange: setKind,
+    },
   ];
   return (
     <Page>
+      {/* Critique Verre, constat F54 (11/12/2026) : sous le style « Verre », l'explication passe dans l'aide « ? » de
+          l'en-tête ; ailleurs, elle reste la description de la page. */}
       <PageHeader
-        title="Registres"
-        description="Un registre rassemble des actions, des écarts ou des tâches récurrentes et porte leurs périmètres : les éléments les héritent sans copie. Les droits se donnent à une personne ou à un groupe sur un registre entier."
-        actions={<Button onClick={() => setCreation(true)}>Nouveau registre</Button>}
+        // Libellé du menu (critique Verre, constat F56, 11/12/2026).
+        title="Registres et droits"
+        description={verre ? undefined : AIDE_REGISTRES}
+        actions={
+          // Critique Verre, constat F43 (11/12/2026) : l'action principale de la page est le bouton plein.
+          <Button variant="filled" onClick={() => setCreation(true)}>
+            Nouveau registre
+          </Button>
+        }
       />
+      {verre && <AideDePage libelle="À propos des registres">{AIDE_REGISTRES}</AideDePage>}
       <Tabs defaultValue="registres" keepMounted={false}>
         <Tabs.List>
           <Tabs.Tab value="registres">Registres</Tabs.Tab>
@@ -142,43 +163,30 @@ function ListeRegistres() {
         )}
         <Tabs.Panel value="registres" pt="md">
           <Stack>
-            {/* Boîte d'outils commune (7.3.0) : critères dans les filtres avancés ; la famille se filtre aussi sur le
-                titre de sa colonne. */}
+            {/* Recherche et filtres des listes (refonte Verre, 27/11/2026) : la famille en puces avec leur nombre ; les
+                registres archivés restent un réglage d'affichage toujours visible. */}
             <BoiteOutils
               label="Outils des registres"
-              filtres={{
-                actifs: [kind, archives ? '1' : ''].filter(Boolean).length,
-                onReinitialiser: reinitialiser,
-                contenu: (
-                  <>
-                    <Select
-                      label="Famille"
-                      clearable
-                      placeholder="Toutes les familles"
-                      data={KIND_OPTIONS}
-                      value={kind}
-                      onChange={setKind}
-                      comboboxProps={{ withinPortal: false }}
-                    />
-                    <Checkbox
-                      label="Afficher les registres archivés"
-                      checked={archives}
-                      onChange={(e) => setArchives(e.currentTarget.checked)}
-                    />
-                  </>
-                ),
-              }}
-            />
-            <PastillesCriteres criteres={criteres} onToutEffacer={reinitialiser} />
+              titre={`${tousRegistres.length} registre${tousRegistres.length > 1 ? 's' : ''}`}
+              total={completes.isPending ? 0 : completes.data ? tousRegistres.length : undefined}
+              affiches={liste.data?.items.length}
+              puces={puces}
+              libelleTout="Tous"
+              onToutEffacer={() => setKind(null)}
+            >
+              <Checkbox
+                label="Afficher les registres archivés"
+                checked={archives}
+                onChange={(e) => setArchives(e.currentTarget.checked)}
+              />
+            </BoiteOutils>
             <ErrorAlert error={liste.error} />
             <DataTable label="Registres accessibles, défilement horizontal possible">
               <Table>
                 <Table.Thead>
                   <Table.Tr>
                     <Table.Th>Registre</Table.Th>
-                    <Table.Th>
-                      <FiltreColonne libelle="Famille" valeur={kind} options={KIND_OPTIONS} onChange={setKind} />
-                    </Table.Th>
+                    <Table.Th>Famille</Table.Th>
                     <Table.Th>Périmètres</Table.Th>
                     <Table.Th>Éléments</Table.Th>
                     <Table.Th>Votre accès</Table.Th>
@@ -191,9 +199,10 @@ function ListeRegistres() {
                       {...ficheCliquable(() => void nav(`/registres/${r.id}`), `Afficher ${r.name}`)}
                     >
                       <Table.Td>
-                        <Text component={Link} to={`/registres/${r.id}`} fw={600}>
+                        {/* Critique Verre, constat F42 (11/12/2026) : lien de la charte, pas le bleu du navigateur. */}
+                        <Anchor className="texte-fort" component={Link} to={`/registres/${r.id}`}>
                           {r.name}
-                        </Text>
+                        </Anchor>
                         <Puces r={r} />
                       </Table.Td>
                       <Table.Td>{REGISTRE_LABELS[r.kind]}</Table.Td>
@@ -246,7 +255,7 @@ function ResumePlan({ r }: { r: RegistreDto }) {
         {r.responsable ? libelleDesignation({ responsable: r.responsable }, proposables.data) : 'Non attribué'}
       </Text>
       <Text size="sm">
-        Avancement : {r.avancement.terminees} action(s) terminée(s) sur {r.avancement.total}
+        Avancement : {pluriel(r.avancement.terminees, 'action terminée', 'actions terminées')} sur {r.avancement.total}
       </Text>
     </Group>
   );
@@ -327,9 +336,13 @@ function NouveauRegistre({
           <Button variant="default" onClick={onClose}>
             Annuler
           </Button>
-          <Button loading={envoi} disabled={!valide} onClick={() => void creer()}>
+          <BoutonRaison
+            loading={envoi}
+            raison={!valide && 'Renseignez la famille, le nom et le périmètre de référence pour créer le registre.'}
+            onClick={() => void creer()}
+          >
             Créer
-          </Button>
+          </BoutonRaison>
         </Group>
       </Stack>
     </Modal>
@@ -359,7 +372,10 @@ function FicheRegistre({ id }: { id: string }) {
           {r.kind === 'plan_actions' && <ResumePlan r={r} />}
           <Tabs defaultValue="elements" keepMounted={false}>
             <Tabs.List>
-              <Tabs.Tab value="elements">Éléments ({r.elements})</Tabs.Tab>
+              {/* Critique Verre, constat F39 (11/12/2026) : libellé et pastille numérique, une seule forme de compteur. */}
+              <Tabs.Tab value="elements" rightSection={<Compteur n={r.elements} />}>
+                Éléments
+              </Tabs.Tab>
               <Tabs.Tab value="perimetres">Périmètres</Tabs.Tab>
               {r.peut.gerer && <Tabs.Tab value="droits">Droits</Tabs.Tab>}
               {r.peut.gerer && <Tabs.Tab value="parametres">Paramètres</Tabs.Tab>}
@@ -400,6 +416,15 @@ function Elements({ r }: { r: RegistreDto }) {
       ),
   });
   const items = liste.data?.items ?? [];
+  // Politique métier du périmètre de chaque action (même clé que le Pilotage) : libellés de ses statuts.
+  const perimetresActions = [...new Set(items.filter((o) => o.kind === 'action').map((o) => o.smsiId))];
+  const politiques = useQueries({
+    queries: perimetresActions.map((smsi) => ({
+      queryKey: ['grc', smsi, 'policy'],
+      queryFn: () => get<{ definition: BusinessPolicy }>(`/api/grc/${smsi}/policy`),
+    })),
+  });
+  const politiqueDe = (smsi: string) => politiques[perimetresActions.indexOf(smsi)]?.data?.definition ?? null;
   const ordonnable =
     r.kind === 'plan_actions' && r.peut.gerer && !r.archived && !recherche && liste.data?.total === items.length;
   const deplacer = async (index: number, delta: -1 | 1) => {
@@ -419,7 +444,8 @@ function Elements({ r }: { r: RegistreDto }) {
     <Stack>
       <BoiteOutils
         label="Outils des éléments du registre"
-        recherche={{ label: 'Rechercher un élément', value: recherche, onChange: setRecherche }}
+        total={recherche ? undefined : liste.isPending ? 0 : liste.data?.total}
+        recherche={{ label: 'Rechercher dans les éléments du registre', value: recherche, onChange: setRecherche }}
       />
       <ErrorAlert error={liste.error} />
       <ErrorAlert error={erreurOrdre} />
@@ -437,9 +463,16 @@ function Elements({ r }: { r: RegistreDto }) {
           <Table.Tbody>
             {items.map((o, i) => (
               <Table.Tr key={o.id}>
-                <Table.Td>{o.name}</Table.Td>
+                <Table.Td>
+                  <Surligne texte={o.name} recherche={recherche} />
+                </Table.Td>
                 <Table.Td>{ELEMENT_LABELS[o.kind] ?? o.kind}</Table.Td>
-                <Table.Td>{typeof o.data.status === 'string' ? o.data.status : '—'}</Table.Td>
+                <Table.Td>
+                  {(() => {
+                    const statut = statutElement(o, politiqueDe(o.smsiId));
+                    return statut ? <StatusChip etat={statut.etat}>{statut.libelle}</StatusChip> : '—';
+                  })()}
+                </Table.Td>
                 <Table.Td>{fmtDate(o.updatedAt)}</Table.Td>
                 {ordonnable && (
                   <Table.Td>
@@ -546,7 +579,8 @@ function PerimetresRegistre({ r }: { r: RegistreDto }) {
       </ul>
       {r.autresPerimetres > 0 && (
         <Text size="sm">
-          {r.autresPerimetres} autre(s) périmètre(s) rattaché(s) auquel(s) vous n’avez pas accès ne sont pas nommés.
+          {pluriel(r.autresPerimetres, 'autre périmètre rattaché auquel', 'autres périmètres rattachés auxquels')} vous
+          n’avez pas accès {r.autresPerimetres > 1 ? 'ne sont pas nommés' : 'n’est pas nommé'}.
         </Text>
       )}
       {r.peut.gerer && !r.archived && (
@@ -574,12 +608,14 @@ function PerimetresRegistre({ r }: { r: RegistreDto }) {
               <Text size="sm">
                 {impact.ajoutes.length ? `Ajoutés : ${impact.ajoutes.map((p) => p.name).join(', ')}. ` : ''}
                 {impact.retires.length ? `Retirés : ${impact.retires.map((p) => p.name).join(', ')}. ` : ''}
-                {impact.autresPerimetres ? `${impact.autresPerimetres} autre(s) périmètre(s) non accessible(s). ` : ''}
+                {impact.autresPerimetres
+                  ? `${pluriel(impact.autresPerimetres, 'autre périmètre non accessible', 'autres périmètres non accessibles')}. `
+                  : ''}
                 {!impact.ajoutes.length && !impact.retires.length && !impact.autresPerimetres
                   ? 'Aucun changement. '
                   : ''}
-                Éléments concernés : {impact.elements} (dont {impact.series} série(s) de tâches), liens : {impact.liens}
-                , droits attribués au registre : {impact.droits}.
+                Éléments concernés : {impact.elements} (dont {pluriel(impact.series, 'série')} de tâches), liens :{' '}
+                {impact.liens}, droits attribués au registre : {impact.droits}.
               </Text>
             </Alert>
           )}

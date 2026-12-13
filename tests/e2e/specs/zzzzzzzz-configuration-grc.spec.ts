@@ -10,11 +10,13 @@ test('Configuration GRC : modèle adopté, échelle créée et publiée, mêmes 
   const page = await ctx.newPage(),
     problems = watchPage(page);
   try {
+    // Critique Verre, constat F86 (12/12/2026) : avant, /parametres affichait l'écran Paramètres et le lien « Configuration
+    // GRC » de sa navigation des sections ; l'adresse ouvre désormais la page « Plateforme » et sa carte « Échelles et
+    // matrices (GRC) », qui mène à la même page.
     await page.goto('/parametres');
-    await page
-      .getByRole('navigation', { name: 'Sections des paramètres' })
-      .getByRole('link', { name: 'Configuration GRC' })
-      .click();
+    await expect(page).toHaveURL(/\/plateforme$/);
+    await page.getByRole('link', { name: /^Échelles et matrices \(GRC\)/ }).click();
+    await expect(page).toHaveURL(/\/parametres\/configuration-grc$/);
     await expect(page.getByRole('heading', { name: 'Configuration GRC' })).toBeVisible();
     await expect(page.getByText('Le catalogue est vide à l’installation')).toBeVisible();
 
@@ -107,7 +109,7 @@ test('Atelier 2 : étude liée à la matrice du catalogue, pertinence proposée 
 
     // Atelier 2 : les niveaux se choisissent sur les échelles de la matrice ; la pertinence est proposée.
     await page.getByRole('tab', { name: /^2\./ }).click();
-    await page.getByRole('button', { name: 'Ajouter : Couple source de risque / objectif visé' }).click();
+    await page.getByRole('button', { name: 'Ajouter un couple source de risque / objectif visé' }).click();
     d = page.getByRole('dialog');
     await d.getByRole('textbox', { name: 'Intitulé', exact: true }).fill('Couple fictif');
     await choisir(page, 'Ressources', '++');

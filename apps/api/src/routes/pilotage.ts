@@ -8,6 +8,11 @@ import {
   PilotageRecord,
   Recurrence,
   SuppressionBody,
+  FichesEnjeuBody,
+  SensEnjeuxBody,
+  SwotFiches,
+  SwotFichesQuery,
+  SwotSynthese,
 } from '@suivi/shared';
 import type { Session } from '../auth.js';
 import { Pilotage } from '../pilotage/service.js';
@@ -16,6 +21,7 @@ import { PilotageBoites } from '../pilotage/boites.js';
 import { PilotageProcessusCartes } from '../pilotage/processus-cartes.js';
 import { PilotagePestel } from '../pilotage/pestel.js';
 import { PilotageRevue } from '../pilotage/revue.js';
+import { PilotageSwotFiches } from '../pilotage/swot-fiches.js';
 import { PorteeLecture } from '../acces/portee.js';
 import { horsRegistresMasques } from '../grc/registres.js';
 import { HttpError } from '../http/errors.js';
@@ -122,6 +128,54 @@ export const pilotageRoutes = [
     summary: 'Classer des enjeux externes dans les facteurs du PESTEL',
     handler: async ({ svc, s, params, body, ip }) =>
       new PilotagePestel(svc.grc, svc).affecter(params.smsi, body, (s as Session).user, ip),
+  }),
+  /* Registre des enjeux (ADR 0116, décisions du RSSI du 29/11/2026) : sens de chaque enjeu du contexte, et risques et pistes
+     de progrès qui découlent de chaque enjeu (traçabilité 4.1 → 6.1). */
+  route({
+    ...base,
+    method: 'PUT',
+    url: '/api/grc/:smsi/pilotage/pestel/sens',
+    params: scope,
+    body: SensEnjeuxBody,
+    summary: 'Régler le sens (favorable, défavorable) d’enjeux externes du contexte',
+    handler: async ({ svc, s, params, body, ip }) =>
+      new PilotagePestel(svc.grc, svc).orienter(params.smsi, body, (s as Session).user, ip),
+  }),
+  route({
+    ...base,
+    method: 'PUT',
+    url: '/api/grc/:smsi/pilotage/pestel/fiches',
+    params: scope,
+    body: FichesEnjeuBody,
+    summary: 'Rattacher à un enjeu externe les risques et pistes de progrès qui en découlent, ou les en détacher',
+    handler: async ({ svc, s, params, body, ip }) =>
+      new PilotagePestel(svc.grc, svc).relier(params.smsi, body, (s as Session).user, ip),
+  }),
+  /* SWOT d'un processus construit depuis les fiches du registre (ADR 0116), lignes saisies des analyses en complément. */
+  route({
+    tags: ['Pilotage'],
+    access: 'pilotage:lire' as const,
+    method: 'GET',
+    url: '/api/grc/:smsi/pilotage/swot/fiches',
+    params: scope,
+    query: SwotFichesQuery,
+    response: SwotFiches,
+    summary:
+      'SWOT d’un processus construit depuis les fiches : indicateurs et objectifs atteints, constats ouverts, indicateurs non atteints, pistes de progrès, risques, puis lignes saisies des analyses',
+    handler: async ({ svc, s, params, query }) =>
+      new PilotageSwotFiches(svc.grc, svc).lire(params.smsi, query.processus, (s as Session).user),
+  }),
+  /* Synthèse du SWOT de tous les processus du périmètre (repères du rail, ADR 0116), en une lecture groupée. */
+  route({
+    tags: ['Pilotage'],
+    access: 'pilotage:lire' as const,
+    method: 'GET',
+    url: '/api/grc/:smsi/pilotage/swot/synthese',
+    params: scope,
+    response: SwotSynthese,
+    summary: 'Nombre d’éléments par quadrant du SWOT construit depuis les fiches, pour chaque processus du périmètre',
+    handler: async ({ svc, s, params }) =>
+      new PilotageSwotFiches(svc.grc, svc).synthese(params.smsi, (s as Session).user),
   }),
   route({
     ...base,

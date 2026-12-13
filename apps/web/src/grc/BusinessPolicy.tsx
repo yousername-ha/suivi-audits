@@ -1,4 +1,4 @@
-import { Alert, Button, Card, Stack, Textarea, Text } from '@mantine/core';
+import { Alert, Button, Card, Group, Stack, Textarea, Text } from '@mantine/core';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import type { BusinessPolicy } from '@suivi/shared';
@@ -37,8 +37,8 @@ export function BusinessPolicyPanel({ smsi }: { smsi: string }) {
   return (
     <Stack>
       <Alert>
-        Nomenclatures, workflow, modèles, tableaux de bord, notifications et affichage sont publiés ensemble. Un
-        périmètre conserve sa version jusqu’à adoption explicite d’une nouvelle politique compatible.
+        Nomenclatures, circuit de validation, modèles, tableaux de bord, notifications et affichage sont publiés
+        ensemble. Un périmètre conserve sa version jusqu’à adoption explicite d’une nouvelle politique compatible.
       </Alert>
       <ErrorAlert error={error ?? current.error ?? history.error} />
       {current.data && (
@@ -58,8 +58,12 @@ export function BusinessPolicyPanel({ smsi }: { smsi: string }) {
                 value={reason}
                 onChange={(e) => setReason(e.currentTarget.value)}
               />
-              <Button onClick={() => void simulate()}>Simuler la politique métier</Button>
-              {preview && <Button onClick={() => setConfirm(true)}>Publier la politique métier</Button>}
+              {/* Boutons à la largeur de leur libellé, pas en barres pleine largeur (critique Verre, constat F68,
+                  11/12/2026). */}
+              <Group gap="xs">
+                <Button onClick={() => void simulate()}>Simuler la politique métier</Button>
+                {preview && <Button onClick={() => setConfirm(true)}>Publier la politique métier</Button>}
+              </Group>
               {confirm && (
                 <Alert>
                   <Text>Confirmer cette publication versionnée ?</Text>
@@ -91,23 +95,25 @@ export function BusinessPolicyPanel({ smsi }: { smsi: string }) {
             </>
           )}
           {can('pilotage', 'administrer') && (
-            <Button
-              variant="light"
-              onClick={async () => {
-                try {
-                  const scope = await get<{ id: string; version: number }[]>(`/api/grc/smsis`);
-                  await api('PUT', `/api/grc/${smsi}/policy`, {
-                    ifMatch: scope.find((s) => s.id === smsi)?.version,
-                    body: { version: current.data.version, confirm: 'ADOPTER' },
-                  });
-                  await qc.invalidateQueries({ queryKey: ['grc', smsi] });
-                } catch (e) {
-                  setError(e);
-                }
-              }}
-            >
-              Adopter la politique globale pour ce périmètre
-            </Button>
+            <Group>
+              <Button
+                variant="light"
+                onClick={async () => {
+                  try {
+                    const scope = await get<{ id: string; version: number }[]>(`/api/grc/smsis`);
+                    await api('PUT', `/api/grc/${smsi}/policy`, {
+                      ifMatch: scope.find((s) => s.id === smsi)?.version,
+                      body: { version: current.data.version, confirm: 'ADOPTER' },
+                    });
+                    await qc.invalidateQueries({ queryKey: ['grc', smsi] });
+                  } catch (e) {
+                    setError(e);
+                  }
+                }}
+              >
+                Adopter la politique globale pour ce périmètre
+              </Button>
+            </Group>
           )}
         </>
       )}

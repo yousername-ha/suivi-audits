@@ -35,6 +35,7 @@ import {
   type TestCourrielDto,
   type SettingsSection,
   type SettingsSectionOut,
+  pluriel,
 } from '@suivi/shared';
 import { ConfirmDialog, FormSection, Page, PageHeader, StatusChip } from '@suivi/ui';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -44,6 +45,7 @@ import { api, ApiError, download, errorMessage, get } from '../api';
 import { CopyCommand, ErrorAlert } from '../components/common';
 import { appliquerStyleFenetres, styleFenetres } from '../fenetres';
 import { appliquerPolice, policeEssai } from '../police';
+import { styleInstance } from '../style-instance';
 import { CLE_FLUX_EXTERNES, FluxFermeAlerte } from '../components/FluxExternes';
 import { useValidationFlux } from '../components/ValidationFlux';
 import { CLE_LOGO_ORGANISATION } from '../components/MarqueOrganisation';
@@ -69,6 +71,9 @@ const DESCRIPTIONS: Record<SettingsSection, string> = {
     'Identité reprise dans les déclarations réglementaires des incidents (santé, NIS 2). Vide au départ : à remplir par l’établissement. La catégorie d’entité NIS 2 se règle dans « Référentiels ».',
 };
 
+/** Ancien écran Paramètres en sections : plus servi par aucune route depuis la critique Verre (constat F86, 12/12/2026),
+    /parametres/<section> ouvre la carte correspondante (anciennes-adresses.tsx). Ses sections restent affichées par les
+    cartes (SectionLoader). */
 export function SettingsPage() {
   const can = useCan();
   const visible = SETTINGS_SECTIONS.filter((s) => s !== 'cycle' || can('audit', 'lire'))
@@ -394,7 +399,7 @@ function CourrielForm({ p }: { p: P }) {
         spellCheck={false}
       />
       <Stack gap="xs" role="group" aria-label="Mot de passe du compte SMTP">
-        <Text fw={600}>Mot de passe du compte</Text>
+        <Text className="texte-titre">Mot de passe du compte</Text>
         <Text size="sm" c="dimmed">
           {defini
             ? 'Un mot de passe est enregistré (scellé, jamais affiché). Il ne vaut que pour ce relais : changer le serveur, le port, le chiffrement, le compte ou l’autorité de certification le supprime, il faut alors le ressaisir.'
@@ -444,7 +449,7 @@ function CourrielForm({ p }: { p: P }) {
       </Stack>
       {!p.ro && (
         <Stack gap="xs" role="group" aria-label="Message de test">
-          <Text fw={600}>Message de test</Text>
+          <Text className="texte-titre">Message de test</Text>
           <Text size="sm" c="dimmed">
             Envoie un vrai message au contact technique, avec les paramètres enregistrés. Enregistrez d’abord vos
             modifications.
@@ -479,7 +484,7 @@ function CourrielForm({ p }: { p: P }) {
               )}
               {test.steps.map((e, i) => (
                 <Text key={i} size="sm">
-                  {e.ok ? 'OK' : 'Échec'} · {e.step} : {e.detail}
+                  {e.ok ? 'Réussite' : 'Échec'} · {e.step} : {e.detail}
                 </Text>
               ))}
             </Stack>
@@ -537,7 +542,7 @@ function ApercuConservationPanel() {
   });
   return (
     <Stack gap="xs" role="region" aria-label="Aperçu de conservation">
-      <Text fw={600}>Aperçu de ce qui serait purgé</Text>
+      <Text className="texte-titre">Aperçu de ce qui serait purgé</Text>
       <Text size="sm" c="dimmed">
         D’après les durées enregistrées. Enregistrez vos modifications pour mettre l’aperçu à jour.
       </Text>
@@ -574,7 +579,7 @@ function ApercuConservationPanel() {
                     </Text>
                   )}
                 </Table.Td>
-                <Table.Td>{c.days === null ? 'Sans limite' : `${c.days} jours`}</Table.Td>
+                <Table.Td>{c.days === null ? 'Sans limite' : pluriel(c.days, 'jour')}</Table.Td>
                 <Table.Td>{c.candidates === null ? '—' : c.candidates}</Table.Td>
                 <Table.Td>{c.candidates === null ? '—' : c.protectedCount}</Table.Td>
                 <Table.Td>{c.oldest ? new Date(c.oldest).toLocaleDateString('fr-FR') : '—'}</Table.Td>
@@ -590,7 +595,7 @@ function ApercuConservationPanel() {
 /** Style global de l'instance : aperçu local tant que la section n'est pas enregistrée ; abandonné en quittant le panneau. */
 function StyleGlobal({ p }: { p: P }) {
   const enregistre = useMe().appearance.style;
-  const choisi = p.values.style === 'clair' ? 'clair' : 'sage';
+  const choisi = styleInstance(p.values.style);
   useEffect(() => {
     document.documentElement.dataset.style = choisi;
     return () => {
@@ -615,6 +620,12 @@ function StyleGlobal({ p }: { p: P }) {
           value="clair"
           label="Clair bleuté"
           description="Fonds et bordures bleutés ; navigation vert profond conservée."
+          disabled={p.ro}
+        />
+        <Radio
+          value="verre"
+          label="Verre"
+          description="Surfaces translucides sur fond sombre à halos, menu en gélules ; variante claire en mode clair."
           disabled={p.ro}
         />
       </Stack>
@@ -706,7 +717,7 @@ const SECTIONS: Record<SettingsSection, (p: P) => ReactNode> = {
   apparence: (p) => (
     <Stack>
       <Stack gap="2xs">
-        <Text size="sm" fw={500}>
+        <Text className="texte-moyen" size="sm">
           Thème par défaut
         </Text>
         <SegmentedControl
@@ -722,7 +733,7 @@ const SECTIONS: Record<SettingsSection, (p: P) => ReactNode> = {
         />
       </Stack>
       <Stack gap="2xs">
-        <Text size="sm" fw={500}>
+        <Text className="texte-moyen" size="sm">
           Densité par défaut
         </Text>
         <SegmentedControl
@@ -842,7 +853,7 @@ function FenetreMaintenanceForm({ p }: { p: P }) {
   const set = (changes: Partial<FenetreMaintenance>) => p.set('fenetreMaintenance', { ...f, ...changes });
   return (
     <Stack gap="xs">
-      <Text fw={600}>Fenêtre de maintenance des mises à jour</Text>
+      <Text className="texte-titre">Fenêtre de maintenance des mises à jour</Text>
       <Switch
         label="Limiter l’installation des mises à jour à un créneau"
         description="Hors créneau, le serveur refuse l’installation ; la vérification des nouvelles versions reste possible."
@@ -914,7 +925,7 @@ function General({ p }: { p: P }) {
         minRows={2}
       />
       <Stack gap="xs">
-        <Text size="sm" fw={500}>
+        <Text className="texte-moyen" size="sm">
           Logo (PNG ou JPEG, 256 Ko au plus)
         </Text>
         {hasLogo ? (
@@ -1089,7 +1100,7 @@ function Etablissement({ p }: { p: P }) {
           description="Au sens des annexes I et II de la directive (par exemple : Santé)."
         />
       </div>
-      <Text fw={600} size="sm">
+      <Text className="texte-titre" size="sm">
         Contact de signalement
       </Text>
       <div className="grille-formulaire__champs">
@@ -1124,7 +1135,7 @@ function ImportExport({ p }: { p: P }) {
       </Text>
       <Group gap="xs">
         {can('import_export', 'lire') && (
-          <Anchor component={Link} to="/admin/import">
+          <Anchor component={Link} to="/plateforme/import">
             Ouvrir l’import des données de l’ancien outil
           </Anchor>
         )}

@@ -1,6 +1,9 @@
 /* Pictogrammes décoratifs de Processus Studio (SVG déclaratifs, sans dépendance) : le libellé voisin porte l'information. */
 import type { ReactNode } from 'react';
 const ICONS: Record<string, ReactNode> = {
+  plus: <path d="M5 12h14M12 5v14" />,
+  edit: <path d="m15 4 5 5-11 11-6 1 1-6Zm-1 1 5 5" />,
+  trash: <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7" />,
   tree: (
     <>
       <rect x="9" y="2" width="6" height="5" rx="1" />

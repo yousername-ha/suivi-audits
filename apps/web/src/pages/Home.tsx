@@ -2,11 +2,12 @@
    premier favori s'ouvre à l'arrivée. Ses tableaux se modifient et se partagent ; ceux des autres (proposés d'office, partagés,
    publics) restent en lecture seule, avec les chiffres de leur auteur quand ils sont ouverts. Puis accès aux modules et
    activité en cours. Sans droit métier, seuls les tableaux aux chiffres ouverts ont des données. */
-import { Button, Card, Stack, Text, Title, VisuallyHidden } from '@mantine/core';
+import { ActionIcon, Button, Card, Stack, Text, Title, Tooltip, VisuallyHidden } from '@mantine/core';
 import { ErrorAlert, IconeAdministration, IconeDocuments, IconeHistorique, Page, PageHeader } from '@suivi/ui';
 import type { ChiffresPublics, TableauDetail } from '@suivi/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router';
 import { cartesVisibles } from '../administration-droits';
 import { api, get } from '../api';
@@ -109,6 +110,9 @@ export function HomePage() {
   });
   const chiffres = actif?.chiffresOuverts ? (ouverts.data ?? null) : null;
   const s = chiffres ? syntheseOuverte(chiffres, synthese.data, me.orgName) : synthese.data;
+  // Style Verre : le « Bonjour » se place dans la barre du haut, à l'emplacement que Layout réserve.
+  const [bonjour, setBonjour] = useState<HTMLElement | null>(null);
+  useEffect(() => setBonjour(document.getElementById('entete-bonjour')), []);
   const peutPartager =
     !!actif &&
     ((actif.origine === 'mien' && !!t?.droits.creer) || (actif.origine === 'propose' && !!t?.droits.modeles));
@@ -212,36 +216,42 @@ export function HomePage() {
     </>
   );
 
+  const verre = me.appearance.style === 'verre';
+  const salut = `Bonjour ${me.user?.displayName || me.user?.username}`;
+  const peutModifier = !!(s && actif && mode === 'lecture' && actif.modifiable);
+  const peutOuvrirPartage = !!(actif && mode === 'lecture' && peutPartager);
+  const modifier = () => {
+    setCatalogueAuDepart(false);
+    setMode('edition');
+  };
   return (
     <Page>
-      <Text className="page-eyebrow">Vue d’ensemble</Text>
-      <PageHeader
-        title={`Bonjour ${me.user?.displayName || me.user?.username}`}
-        description={s ? `Tableau de bord — ${s.organisation}` : undefined}
-        actions={
-          (site || (s && actif && mode === 'lecture' && (actif.modifiable || peutPartager))) && (
-            <>
-              {s && actif && mode === 'lecture' && actif.modifiable && (
-                <Button
-                  variant="default"
-                  onClick={() => {
-                    setCatalogueAuDepart(false);
-                    setMode('edition');
-                  }}
-                >
-                  Modifier la disposition
-                </Button>
-              )}
-              {actif && mode === 'lecture' && peutPartager && (
-                <Button variant="default" onClick={() => setMode('partage')}>
-                  Partager
-                </Button>
-              )}
-              {site && <LienSite url={site} nom={me.orgName} />}
-            </>
-          )
-        }
-      />
+      {!verre && <Text className="page-eyebrow">Vue d’ensemble</Text>}
+      {verre ? (
+        bonjour && createPortal(<Title order={1}>{salut}</Title>, bonjour)
+      ) : (
+        <PageHeader
+          title={salut}
+          description={s ? `Tableau de bord — ${s.organisation}` : undefined}
+          actions={
+            (site || peutModifier || peutOuvrirPartage) && (
+              <>
+                {peutModifier && (
+                  <Button variant="default" onClick={modifier}>
+                    Modifier la disposition
+                  </Button>
+                )}
+                {peutOuvrirPartage && (
+                  <Button variant="default" onClick={() => setMode('partage')}>
+                    Partager
+                  </Button>
+                )}
+                {site && <LienSite url={site} nom={me.orgName} />}
+              </>
+            )
+          }
+        />
+      )}
       {synthese.error && <ErrorAlert error={synthese.error} />}
       <ErrorAlert error={ouverts.error ?? erreurOnglet} />
       {actif && mode === 'lecture' && (
@@ -285,6 +295,20 @@ export function HomePage() {
                 <>
                   <MenuTableaux donnees={t} actif={actif?.id ?? ''} onChoisir={choisir} />
                   {t.droits.creer && <BoutonCreer onCreer={() => setCreation(true)} />}
+                  {verre && peutModifier && (
+                    <OutilAccueil label="Modifier la disposition" onClick={modifier}>
+                      <path d="M2.5 13.5l.6-2.9 7.6-7.6 2.3 2.3-7.6 7.6-2.9.6zM9.6 4.1l2.3 2.3" />
+                    </OutilAccueil>
+                  )}
+                  {verre && peutOuvrirPartage && (
+                    <OutilAccueil label="Partager" onClick={() => setMode('partage')}>
+                      <circle cx="4" cy="8" r="1.8" />
+                      <circle cx="12" cy="3.8" r="1.8" />
+                      <circle cx="12" cy="12.2" r="1.8" />
+                      <path d="M5.6 7.2l4.8-2.6M5.6 8.8l4.8 2.6" />
+                    </OutilAccueil>
+                  )}
+                  {verre && site && <LienSite url={site} nom={me.orgName} />}
                 </>
               )
             }
@@ -305,17 +329,42 @@ export function HomePage() {
           />
         </>
       )}
-      <div className="grille-cartes">
-        {s && (
-          <div className="section-label carte-large">
-            <Text className="page-eyebrow">Votre espace de travail</Text>
-            <Text size="sm" c="dimmed">
-              Accès aux modules et activité de l’équipe
-            </Text>
-          </div>
-        )}
-        {acces}
-      </div>
+      {(!s || me.appearance.style !== 'verre') && (
+        <div className="grille-cartes">
+          {s && (
+            <div className="section-label carte-large">
+              <Text className="page-eyebrow">Votre espace de travail</Text>
+              <Text size="sm" c="dimmed">
+                Accès aux modules et activité de l’équipe
+              </Text>
+            </div>
+          )}
+          {acces}
+        </div>
+      )}
     </Page>
+  );
+}
+
+/** Commande ronde de l'accueil en style Verre, à côté des outils du tableau de bord ; le libellé reste le nom du bouton. */
+function OutilAccueil({ label, onClick, children }: { label: string; onClick: () => void; children: ReactNode }) {
+  return (
+    <Tooltip label={label} withArrow>
+      <ActionIcon variant="default" size="lg" className="tdb-outil" aria-label={label} onClick={onClick}>
+        <svg
+          viewBox="0 0 16 16"
+          width="16"
+          height="16"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          {children}
+        </svg>
+      </ActionIcon>
+    </Tooltip>
   );
 }

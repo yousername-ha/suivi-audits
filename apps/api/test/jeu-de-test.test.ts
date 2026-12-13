@@ -1,7 +1,7 @@
 /* Jeu de données de test : chargé par l'API publique sur une instance vide, cohérent (aucune référence cassée), refusé sur une
    instance qui contient déjà des données ; le contrôle des relations détecte une référence cassée. Données fictives. */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { syntheseIncidents } from '@suivi/shared';
+import { syntheseIncidents, type ScenariosEtudeOut } from '@suivi/shared';
 import { controleRelations } from '../src/controle-relations.js';
 import { chargerJeuDeTest, etatJeuDeTest, ORGANISATION_TEST } from '../src/jeu-de-test.js';
 import { createTestApp, login, makeUser, type Agent, type TestApp } from './helpers.js';
@@ -127,9 +127,52 @@ describe('jeu de données de test', () => {
       continuite: { plans: 2, exercices: 1 },
       controles: 2,
       preuves: 1,
-      series: 1,
+      series: 5,
       traitements: 1,
     });
+    // Tâches récurrentes (demande du RSSI du 08/12/2026) : séries commencées dans le passé, occurrences générées par
+    // l'automate, résultats OK, KO et NA enregistrés par la route publique ; des occurrences passées restent en attente.
+    expect(bilan.recurrences).toMatchObject({ resultats: 17 });
+    expect(bilan.recurrences!.occurrences).toBeGreaterThanOrEqual(19);
+    const series = (await a.get(`/api/grc/${DEFAULT_SMSI}/objects?kind=task_series`)).json().items as {
+      id: string;
+      name: string;
+    }[];
+    const occurrences = (
+      await Promise.all(
+        series.map(
+          async (x) =>
+            (await a.get(`/api/grc/${DEFAULT_SMSI}/series/${x.id}/occurrences`)).json() as {
+              data: { dueAt: string };
+              validation: { etat: string; result: string | null };
+            }[],
+        ),
+      )
+    ).flat();
+    const resultats = occurrences.map((o) => o.validation.result).filter(Boolean);
+    expect(new Set(resultats)).toEqual(new Set(['ok', 'ko', 'na']));
+    const passee = (o: (typeof occurrences)[number]) => Date.parse(o.data.dueAt) < Date.now();
+    expect(occurrences.filter((o) => passee(o) && o.validation.etat === 'ouverte').length).toBeGreaterThan(0);
+    expect(occurrences.filter((o) => !passee(o) && o.validation.etat === 'validee')).toEqual([]);
+    // Vue « Scénarios » de la carte des risques (ADR 0118, lot 3) : seconde étude datée, mode opératoire structuré.
+    expect(bilan.scenariosEbios).toMatchObject({ scenariosOperationnels: 7, mesures: 23, risques: 6, fonctions: 4 });
+    const scen = (
+      await a.get(`/api/grc/${DEFAULT_SMSI}/risk-studies/${bilan.scenariosEbios!.etude}/scenarios`)
+    ).json() as ScenariosEtudeOut;
+    expect(scen.etude.assessedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(scen.etude.reviewAt > scen.etude.assessedAt).toBe(true);
+    expect(scen.lignes.filter((l) => l.type === 'operationnel')).toHaveLength(7);
+    expect(scen.lignes.filter((l) => l.type === 'strategique')).toHaveLength(1);
+    // Au moins une étape sans mesure en place, une ligne en texte libre, une non appréciée ; trois états et un sans état.
+    const operationnelles = scen.lignes.filter((l) => l.type === 'operationnel');
+    expect(operationnelles.filter((l) => l.etapes.some((e) => e.libelle))).toHaveLength(6);
+    expect(operationnelles.filter((l) => !l.etapes.some((e) => e.libelle) && l.sequence)).toHaveLength(1);
+    expect(operationnelles.filter((l) => !l.risques.length)).toHaveLength(1);
+    expect(new Set(Object.values(scen.mesures).map((m) => m.etat))).toEqual(
+      new Set(['in_place', 'in_progress', 'planned', '']),
+    );
+    expect(Object.values(scen.mesures).some((m) => !m.dueAt && m.actions.some((x) => x.ouverte && x.dueAt))).toBe(true);
+    expect(Object.values(scen.mesures).filter((m) => m.porteur?.type === 'fonction').length).toBeGreaterThan(5);
     // Vulnérabilités : instance Tenable fictive et deux synchronisations (détail : demo-vulnerabilites.test.ts).
     expect(bilan.vulnerabilites).toMatchObject({ depotsRattaches: 3, constats: 34, synchronisations: 2 });
     const plans = (await a.get('/api/plans')).json().plans as { type: string; status: string; result: string }[];
@@ -176,7 +219,7 @@ describe('jeu de données de test', () => {
       ['continuity_exercise', 1],
       ['control', 2],
       ['evidence', 1],
-      ['task_series', 2],
+      ['task_series', 6],
     ] as const)
       expect((await a.get(`/api/grc/${DEFAULT_SMSI}/objects?kind=${kind}`)).json().total, kind).toBe(n);
     const r03 = (await a.get(`/api/grc/${DEFAULT_SMSI}/objects?kind=risk`))

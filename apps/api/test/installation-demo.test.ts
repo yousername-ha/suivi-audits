@@ -61,9 +61,12 @@ describe('installation : données de démonstration', () => {
       const c = await enroler(t, a);
       expect(c.statusCode, c.body).toBe(200);
       expect(c.json().demo).toBe('ok');
-      expect(await compter(t, 'risk_study')).toBe(1);
-      expect(await compter(t, 'strategic_scenario')).toBe(4);
-      expect(await compter(t, 'operational_scenario')).toBe(4);
+      // Étude EBIOS RM de la démonstration (4 scénarios stratégiques, 4 opérationnels), plus l'étude de la vue
+      // « Scénarios » de la carte des risques (ADR 0118, lot 3 : 7 stratégiques dont un sans scénario opérationnel,
+      // 7 opérationnels).
+      expect(await compter(t, 'risk_study')).toBe(2);
+      expect(await compter(t, 'strategic_scenario')).toBe(4 + 7);
+      expect(await compter(t, 'operational_scenario')).toBe(4 + 7);
       // Cinq traitements de l'étude EBIOS RM, un du registre des risques (compléments de la démonstration).
       expect(await compter(t, 'treatment')).toBe(6);
       const fw = await t.svc.db.q<{ identifier: string }>('SELECT identifier FROM lib_frameworks ORDER BY identifier');

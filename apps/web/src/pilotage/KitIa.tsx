@@ -2,10 +2,11 @@
    des annexes de veille. Rien n'est versionné dans le dépôt ni conservé dans le navigateur. Les correspondances d'un ancien
    kit ne sont plus importées (ADR 0089, lot 3) ; les sources et les deltas HDS 2.1 sont toujours « à revérifier » et ne
    deviennent jamais des exigences en vigueur. */
+import { pluriel } from '@suivi/shared';
 import { Alert, Badge, Button, FileInput, Group, List, Modal, Stack, Table, Text, TextInput } from '@mantine/core';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { DataTable } from '@suivi/ui';
+import { DataTable, StatusChip } from '@suivi/ui';
 import { api, get } from '../api';
 import { ErrorAlert } from '../components/common';
 import { useCan } from '../session';
@@ -47,19 +48,26 @@ interface Dernier {
   };
 }
 
-/** Carte « Kit d'intégration IA » de la page Bibliothèque. */
-export function KitIa() {
+/** Lecture du dernier kit importé, partagée avec l'alerte unique de la page Bibliothèque (même cache). */
+export function requeteKitIa() {
+  return { queryKey: ['library', 'ia-kit'], queryFn: () => get<Dernier>('/api/library/ia-kit') };
+}
+
+/** Carte « Kit d'intégration IA » de la page Bibliothèque. `lectureSignaleeAilleurs` : l'échec de la lecture du kit est
+    affiché par l'alerte unique de la page (finition du 06/12/2026, tous styles) ; « Aucun kit importé » n'est dit qu'une
+    fois le kit lu. */
+export function KitIa({ lectureSignaleeAilleurs = false }: { lectureSignaleeAilleurs?: boolean }) {
   const can = useCan(),
     modifier = can('conformite', 'modifier'),
     [ouvert, setOuvert] = useState(false),
     [veille, setVeille] = useState(false);
-  const dernier = useQuery({ queryKey: ['library', 'ia-kit'], queryFn: () => get<Dernier>('/api/library/ia-kit') });
+  const dernier = useQuery(requeteKitIa());
   const d = dernier.data;
   return (
     <Stack gap="xs" data-testid="kit-ia">
-      <Text fw={600}>Kit d’intégration IA</Text>
-      <ErrorAlert error={dernier.error} />
-      {d?.importe ? (
+      <Text className="texte-titre">Kit d’intégration IA</Text>
+      <ErrorAlert error={lectureSignaleeAilleurs ? null : dernier.error} />
+      {!d ? null : d.importe ? (
         <Text size="sm">
           Kit {d.version} importé par {d.importePar} le{' '}
           {d.importeLe ? new Date(d.importeLe).toLocaleDateString('fr-FR') : ''}. Ses contrôles forment le référentiel «
@@ -124,7 +132,7 @@ function ImportKit({ onClose }: { onClose: () => void }) {
       setResultat(
         r.statut === 'deja_importe'
           ? 'Ce kit était déjà importé : rien n’a été modifié.'
-          : `Kit importé : ${r.controles} contrôle(s) dans le référentiel « Contrôles IA internes ».`,
+          : `Kit importé : ${pluriel(r.controles, 'contrôle')} dans le référentiel « Contrôles IA internes ».`,
       );
       await qc.invalidateQueries({ queryKey: ['library'] });
     } catch (e) {
@@ -167,9 +175,9 @@ function ImportKit({ onClose }: { onClose: () => void }) {
         {apercu && (
           <Stack gap="xs" data-testid="apercu-kit">
             <Text>
-              {apercu.controles} contrôle(s) en {apercu.domaines.length} domaine(s) · {apercu.portees.externe} pour l’IA
-              externe, {apercu.portees.metier} pour l’IA des applications métier, {apercu.portees.les_deux} pour les
-              deux
+              {pluriel(apercu.controles, 'contrôle')} en {pluriel(apercu.domaines.length, 'domaine')} ·{' '}
+              {apercu.portees.externe} pour l’IA externe, {apercu.portees.metier} pour l’IA des applications métier,{' '}
+              {apercu.portees.les_deux} pour les deux
               {apercu.referentiel.existant
                 ? ` · référentiel existant en version ${apercu.referentiel.versionCourante}`
                 : ''}
@@ -232,10 +240,11 @@ function Veille({ dernier, onClose }: { dernier: Dernier; onClose: () => void })
           préparatoires, jamais des exigences en vigueur.
         </Alert>
         <Text size="sm">
-          {a.actions?.length ?? 0} action(s) suggérée(s), {a.scenarios?.length ?? 0} scénario(s) de risque,{' '}
-          {a.questionnaire?.length ?? 0} question(s) de qualification, conservés avec le kit.
+          {pluriel(a.actions?.length ?? 0, 'action suggérée', 'actions suggérées')},{' '}
+          {pluriel(a.scenarios?.length ?? 0, 'scénario')} de risque, {pluriel(a.questionnaire?.length ?? 0, 'question')}{' '}
+          de qualification, conservés avec le kit.
         </Text>
-        <Text fw={600}>Deltas HDS 2.1 préparatoires</Text>
+        <Text className="texte-titre">Deltas HDS 2.1 préparatoires</Text>
         <DataTable label="Deltas HDS 2.1">
           <Table>
             <Table.Thead>
@@ -253,9 +262,7 @@ function Veille({ dernier, onClose }: { dernier: Dernier; onClose: () => void })
                   <Table.Td>{x.theme_fr}</Table.Td>
                   <Table.Td>{x.proposed_change_fr}</Table.Td>
                   <Table.Td>
-                    <Badge color="orange" variant="light">
-                      Préparatoire — à revérifier
-                    </Badge>
+                    <StatusChip etat="attention">Préparatoire — à revérifier</StatusChip>
                   </Table.Td>
                 </Table.Tr>
               ))}
@@ -267,7 +274,7 @@ function Veille({ dernier, onClose }: { dernier: Dernier; onClose: () => void })
             </Table.Tbody>
           </Table>
         </DataTable>
-        <Text fw={600}>Sources citées</Text>
+        <Text className="texte-titre">Sources citées</Text>
         <List size="sm">
           {(a.sources ?? []).map((s) => (
             <List.Item key={s.url}>

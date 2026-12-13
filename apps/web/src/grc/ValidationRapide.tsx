@@ -66,7 +66,7 @@ export function ValidationRapide({
       classNames={{ content: 'validation-rapide' }}
     >
       <Stack gap="sm">
-        <Text fw={600} lineClamp={2} title={object.name} className="validation-rapide__titre">
+        <Text lineClamp={2} title={object.name} className="texte-titre validation-rapide__titre">
           {object.name}
         </Text>
         <Group gap="xs" className="validation-rapide__etat">
@@ -95,8 +95,9 @@ export function ValidationRapide({
         ) : acces.data ? (
           <>
             <Text size="sm" c="dimmed">
-              Le résultat OK, KO ou NA concerne les occurrences de tâches récurrentes. L’avancement de cette action (son
-              état) se renseigne dans sa fiche complète ; ses commentaires et preuves se joignent ici.
+              Le résultat (réalisée, non réalisée ou non applicable) concerne les occurrences de tâches récurrentes.
+              L’avancement de cette action (son état) se renseigne dans sa fiche complète ; ses commentaires et preuves
+              se joignent ici.
             </Text>
             {acces.data.peut.lire && <ContributionsAction smsi={smsi} object={object} acces={acces.data} />}
           </>

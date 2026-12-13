@@ -4,12 +4,22 @@
    serveur ; une carte sans donnée lisible n'est pas proposée, et une donnée en cours de chargement le dit, sans valeur
    inventée. La carte « Sauvegardes & résilience » de la référence, alimentée par le module CRRC retiré (ADR 0084), n'est
    pas reprise. RETEX exclu. */
-import type { Incident, Synthese } from '@suivi/shared';
+import { accord, type IdDalle, type Incident, jourFr, type Synthese, pourcentage } from '@suivi/shared';
 import { Dalle, NeonAnneau, NeonColonnes, NeonCourbes, NeonEcheances, NeonMotif, NeonRadar } from '@suivi/ui';
 import type { ReactNode } from 'react';
 import { ADRESSE_REGISTRE_INCIDENTS } from '../incidents/anciennes-adresses';
 import { compterMois, journalNeon, type EvenementNeon } from './neon-donnees';
 import type { DalleTableauDeBord, RenduDalle } from './tdb-types';
+import { ATraiterVerre, VulnerabilitesVerre } from './tdb-verre-accueil';
+import {
+  ApplicabiliteVerre,
+  ConformiteVerre,
+  ConstatsVerre,
+  IncidentsVerreDalle,
+  MaturiteVerre,
+  PlanActionVerre,
+  RisquesVerre,
+} from './tdb-verre';
 
 export function Stats({ valeurs }: { valeurs: readonly [string, number | string][] }) {
   return (
@@ -67,6 +77,9 @@ export interface IncidentsAgreges {
   enCours: number;
   clos: number;
   parMois: { libelle: string; valeur: number }[];
+  /** Incidents eux-mêmes, quand la personne lit le registre (pas pour les chiffres ouverts d'un auteur) : points de la
+      courbe du style « Verre » menant aux incidents du mois. */
+  liste?: readonly Incident[];
 }
 /** Agrégats de la carte « Incidents » à partir du registre lisible par la personne. */
 export function agregerIncidents(i: readonly Incident[]): IncidentsAgreges {
@@ -75,6 +88,7 @@ export function agregerIncidents(i: readonly Incident[]): IncidentsAgreges {
     enCours: i.filter((x) => x.status === 'En cours').length,
     clos: i.filter((x) => ['Clos', 'Résolu'].includes(x.status)).length,
     parMois: compterMois(i.map((x) => ({ date: x.detectedAt }))),
+    liste: i,
   };
 }
 
@@ -85,6 +99,13 @@ export interface DonneesNeon {
   journal: { lisible: boolean; data?: EvenementNeon[]; pending: boolean; error: unknown };
   /** Référentiels affichés par les cartes de conformité : tous, ISO seuls ou HDS seul. */
   portee: string;
+  /** Style d'instance « Verre » (décision du RSSI du 27/11/2026) : sept cartes prennent le dessin validé (tdb-verre.tsx) ;
+      sans lui, rendu inchangé. */
+  verre?: boolean;
+  /** Style « Verre » (critique du 05/12/2026, constats F4 et F5) : la personne lit le module Vulnérabilités, sur un
+      tableau à ses propres chiffres. La dalle « Vulnérabilités » et la ligne des alertes critiques de « À traiter » en
+      dépendent ; sans ce droit, ni l'une ni l'autre. */
+  vulnerabilites?: boolean;
 }
 
 /** Cartes Neon disponibles pour cette synthèse et ces droits, dans l'ordre de la vue analytique. */
@@ -122,6 +143,7 @@ export function dallesNeon(
       largeur={p.largeur}
       hauteur={p.hauteur}
       action={p.action}
+      dalle={p.id}
       className={`tdb-neon${className ? ` ${className}` : ''}`}
     >
       {contenu}
@@ -207,12 +229,12 @@ export function dallesNeon(
               valeurs={[
                 ['Applicables', refs.reduce((n, r) => n + r.applicables, 0)],
                 ['Niveau total', total],
-                ['Moyenne des référentiels', global ? `${Math.round(global.pourcent)} %` : '—'],
+                ['Moyenne des référentiels', global ? pourcentage(global.pourcent) : '—'],
               ]}
             />
             <p className="na-note">
               Moyenne simple des référentiels, non certifiante.{' '}
-              {s.prochainAudit?.date && `Prochain audit : ${s.prochainAudit.date}`}
+              {s.prochainAudit?.date && `Prochain audit : ${jourFr(s.prochainAudit.date)}`}
             </p>
           </>,
         ),
@@ -263,7 +285,7 @@ export function dallesNeon(
               <NeonMotif type="risques" />
               <div className="na-compteur">
                 <strong>{risques.total}</strong>
-                <span>risques enregistrés</span>
+                <span>{accord(risques.total, 'risque enregistré', 'risques enregistrés')}</span>
                 <small>Motif décoratif</small>
               </div>
             </div>
@@ -415,7 +437,7 @@ export function dallesNeon(
         carte(
           p,
           'Plan d’action (états)',
-          'Un retard est un attribut, pas un statut supplémentaire',
+          'Les actions en retard sont comptées parmi les ouvertes',
           <>
             <Barres
               valeurs={[
@@ -439,7 +461,7 @@ export function dallesNeon(
       description: 'Répartition des derniers événements du journal, en courbes',
       groupe: 'Pilotage',
       largeur: 3,
-      route: '/admin/audit',
+      route: '/systeme/journal',
       droit: ['administration', 'lire'],
       rendu: (p) =>
         carte(
@@ -448,7 +470,7 @@ export function dallesNeon(
           'Répartition chronologique des 500 derniers événements au plus',
           logs ? (
             <>
-              <NeonCourbes {...journalNeon(logs)} />
+              <NeonCourbes {...journalNeon(logs)} axesHors={!!donnees.verre} aire={!!donnees.verre} />
               <Stats
                 valeurs={[
                   ['Événements chargés', logs.length],
@@ -488,6 +510,7 @@ export function dallesNeon(
                 valeur={ind.atteints}
                 total={ind.total}
                 detail="objectifs atteints"
+                detailHors={!!donnees.verre}
               />
             </div>
             <Stats
@@ -501,5 +524,58 @@ export function dallesNeon(
         ),
     },
   ];
-  return dalles.filter((x): x is DalleTableauDeBord => !!x);
+  // Style « Verre » : sept cartes au dessin validé (27/11/2026), mêmes identifiants, catalogue et droits.
+  const verre: Partial<Record<IdDalle, (p: RenduDalle) => ReactNode>> = donnees.verre
+    ? {
+        conformite: (p) => <ConformiteVerre p={p} refs={refs} moyenne={global?.pourcent ?? null} />,
+        applicabilite: (p) => <ApplicabiliteVerre p={p} refs={refs} />,
+        'niveau-risque': (p) => <RisquesVerre p={p} s={s} />,
+        incidents: (p) => (
+          <IncidentsVerreDalle
+            p={p}
+            s={s}
+            i={i}
+            etat={<Etat pending={donnees.incidents.pending} erreur={donnees.incidents.error} />}
+          />
+        ),
+        constats: (p) => <ConstatsVerre p={p} s={s} />,
+        'plan-action': (p) => <PlanActionVerre p={p} s={s} />,
+        maturite: (p) => <MaturiteVerre p={p} s={s} refs={refs} />,
+      }
+    : {};
+  // Style « Verre » (constats F4 et F5) : « À traiter » à la place du bandeau décoratif (même emplacement), et la dalle
+  // « Vulnérabilités » en première rangée (disposition standard), proposée avec le droit de lire le module.
+  const accueil: DalleTableauDeBord[] = donnees.verre
+    ? [
+        {
+          id: 'bandeau',
+          titre: 'À traiter',
+          description: 'Retards, alertes critiques et prochaines échéances, avec un lien vers chaque liste',
+          groupe: 'Pilotage',
+          largeur: 3,
+          route: '/pilotage/actions',
+          droit: ['pilotage', 'lire'],
+          rendu: (p) => <ATraiterVerre p={p} s={s} alertes={!!donnees.vulnerabilites} />,
+        },
+        ...(donnees.vulnerabilites
+          ? [
+              {
+                id: 'vulnerabilites' as const,
+                titre: 'Vulnérabilités',
+                description: 'Niveau d’alerte du module, alertes critiques en cours et cible prioritaire',
+                groupe: 'Risques et incidents' as const,
+                largeur: 3 as const,
+                route: '/vulnerabilites/vue',
+                droit: ['vulnerabilites', 'lire'] as const,
+                rendu: (p: RenduDalle) => <VulnerabilitesVerre p={p} />,
+              },
+            ]
+          : []),
+      ]
+    : [];
+  const remplace = new Map(accueil.map((x) => [x.id, x]));
+  const liste = dalles
+    .filter((x): x is DalleTableauDeBord => !!x)
+    .map((x) => remplace.get(x.id) ?? (verre[x.id] ? { ...x, rendu: verre[x.id]! } : x));
+  return [...liste, ...accueil.filter((x) => !liste.some((y) => y.id === x.id))];
 }

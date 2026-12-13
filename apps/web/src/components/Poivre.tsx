@@ -17,7 +17,14 @@ import {
   TextInput,
   Title,
 } from '@mantine/core';
-import { formaterPoivreGenere, genererPoivre, type PoivreAEnregistrer, type PoivreEtat } from '@suivi/shared';
+import {
+  formaterPoivreGenere,
+  genererPoivre,
+  type PoivreAEnregistrer,
+  type PoivreEtat,
+  pluriel,
+  accord,
+} from '@suivi/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
 import { api, get } from '../api';
@@ -202,7 +209,7 @@ export function PoivrePanel() {
           Le poivre est un secret, gardé au coffre-fort de l’organisation, qui chiffre les empreintes de mots de passe :
           une copie de la base ne suffit pas à tenter de les retrouver.{' '}
           {defini
-            ? `Clé ${etat.idCle}, définie le ${etat.definiLe ? new Date(etat.definiLe).toLocaleString('fr-FR', { timeZone: 'Europe/Paris' }) : '—'} ; ${etat.empreintesPoivrees} empreinte(s) sur ${etat.comptes} protégée(s).`
+            ? `Clé ${etat.idCle}, définie le ${etat.definiLe ? new Date(etat.definiLe).toLocaleString('fr-FR', { timeZone: 'Europe/Paris', dateStyle: 'short', timeStyle: 'short' }) : '—'} ; ${pluriel(etat.empreintesPoivrees, 'empreinte')} sur ${etat.comptes} ${accord(etat.empreintesPoivrees, 'protégée')}.`
             : 'Il n’est pas défini : il se définit dans l’assistant d’installation (ADR 0077).'}
         </Text>
         <ErrorAlert error={error} />

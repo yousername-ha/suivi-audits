@@ -12,6 +12,7 @@ import {
   type NiveauPriorite,
   NIVEAUX_PRIORITE,
   SECTEUR_RADAR_LIBELLES,
+  SECTEURS_RADAR,
   type SecteurRadar,
 } from '@suivi/shared';
 import { etatConnecteur as etatConnecteurCommun } from '../integrations/etat-integration';
@@ -40,15 +41,21 @@ export const LIENS_TUILES = {
 } as const;
 
 /* ------------------------------------------------------------------ Bandeau d'alerte critique */
+/** Nombre d'alertes critiques en cours et leur règle (faille en P1 présente chez nous), sans ponctuation finale : tête du
+    bandeau de la vue d'ensemble et rappel de l'en-tête du module, pour que les deux disent la même chose que la fenêtre
+    d'alerte et la fiche (critique Impeccable de la refonte « Verre », constat F1). */
+export function texteAlertesCritiquesEnCours(total: number): string {
+  return total > 1
+    ? `${total} alertes critiques en cours (failles en P1 présentes chez nous)`
+    : 'Une alerte critique en cours (faille en P1 présente chez nous)';
+}
+
 /** Tête du bandeau d'alerte critique (critique du 05/12/2026, constat F1) : il parle d'alertes, dont il donne le nombre et
     la règle (faille en P1 présente chez nous : exploitation avérée, ou montée en P1 sur une machine en fin de support).
     « Exploitée » est réservé à l'exploitation avérée, et le nombre est celui de la tuile « Exploitées et présentes » (même
     calcul du serveur), jamais le nombre d'alertes. */
 export function texteBandeauAlerte(total: number, exploiteesPresentes: number): string {
-  const tete =
-    total > 1
-      ? `${total} alertes critiques en cours (failles en P1 présentes chez nous)`
-      : 'Une alerte critique en cours (faille en P1 présente chez nous)';
+  const tete = texteAlertesCritiquesEnCours(total);
   return exploiteesPresentes > 0 ? `${tete} · exploitées et présentes : ${exploiteesPresentes}.` : `${tete}.`;
 }
 
@@ -208,3 +215,26 @@ export function totauxSecteurs(
     parPriorite: NIVEAUX_PRIORITE.map((p) => cases.find((c) => c.secteur === s && c.priorite === p)?.total ?? 0),
   }));
 }
+
+/* ------------------------------------------------------------------ Radar ou liste (style « Verre ») */
+/** Part d'un secteur au-delà de laquelle le radar n'apprend plus rien (constat F18) : une liste classée par priorité le
+    remplace. */
+export const SEUIL_SECTEUR_DOMINANT = 0.8;
+
+/** Style « Verre » (critique du 05/12/2026, constat F18) : le radar reste quand ses secteurs départagent les failles ;
+    quand un seul secteur en porte plus de 80 %, une liste classée par priorité le remplace (mêmes failles, mêmes fiches).
+    Les secteurs vides du radar gardé ne sont pas nommés (RadarTactique). */
+export function modeRadar(
+  cases: readonly { secteur: SecteurRadar; priorite: NiveauPriorite; total: number }[],
+  total: number,
+): { mode: 'radar' | 'liste'; secteur: SecteurRadar | null; dansLeSecteur: number } {
+  if (total <= 0) return { mode: 'radar', secteur: null, dansLeSecteur: 0 };
+  const lignes = totauxSecteurs(cases, SECTEURS_RADAR);
+  const plus = lignes.reduce((a, b) => (b.total > a.total ? b : a), lignes[0]!);
+  return plus.total / total > SEUIL_SECTEUR_DOMINANT
+    ? { mode: 'liste', secteur: plus.secteur, dansLeSecteur: plus.total }
+    : { mode: 'radar', secteur: null, dansLeSecteur: 0 };
+}
+
+/** Failles montrées par priorité dans la liste qui remplace le radar. */
+export const LISTE_PAR_PRIORITE = 3;

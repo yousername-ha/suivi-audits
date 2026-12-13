@@ -572,24 +572,37 @@ async function pilotage(
     validUntil: decaler(90),
     status: 'draft',
   });
-  await creer('task_series', 'Vérification mensuelle des certificats des fournisseurs', {
-    description: 'Tâche récurrente fictive.',
-    ownerId: null,
-    category: 'action',
-    priority: 'normal',
-    refs: [],
-    recurrence: {
-      start: decaler(3),
-      time: '10:00',
-      timezone: 'Europe/Paris',
-      unit: 'month',
-      interval: 1,
-      until: null,
-      count: null,
-      reminderDays: 3,
-      active: true,
-    },
-  });
+  /* Tâches récurrentes : séries commencées dans le passé, pour que le planning, les tuiles et le registre aient des
+     occurrences réalisées, en retard et à venir (demande du RSSI du 08/12/2026 : la page restait vide). Les résultats
+     sont enregistrés après la génération des occurrences (`resultatsRecurrences`). */
+  const serie = (
+    nom: string,
+    description: string,
+    unit: 'day' | 'week' | 'month' | 'year',
+    interval: number,
+    debut: number,
+    time = '10:00',
+  ) =>
+    creer('task_series', nom, {
+      description,
+      ownerId: null,
+      category: 'action',
+      priority: 'normal',
+      refs: [],
+      recurrence: {
+        start: decaler(debut),
+        time,
+        timezone: 'Europe/Paris',
+        unit,
+        interval,
+        until: null,
+        count: null,
+        reminderDays: 3,
+        active: true,
+      },
+    });
+  for (const [nom, description, unit, interval, debut, time] of SERIES_DEMO)
+    await serie(nom, description, unit, interval, debut, time);
   // Plan d'actions dans la fiche d'un risque du registre : un traitement qui « traite » le risque R03, et son action.
   const risques = await exiger<{ items: { id: string; data: { code?: string } }[] }>(
     await appel('GET', `/api/grc/${commun}/objects?kind=risk`),
@@ -622,7 +635,128 @@ async function pilotage(
     }),
     'Action du traitement du risque R03',
   );
-  return { continuite: { plans: 2, exercices: 1 }, controles: controles.length, preuves: 1, series: 1, traitements: 1 };
+  return {
+    continuite: { plans: 2, exercices: 1 },
+    controles: controles.length,
+    preuves: 1,
+    series: SERIES_DEMO.length,
+    traitements: 1,
+  };
+}
+
+/** Séries de la démonstration : nom, description, unité, intervalle, début (en jours depuis le chargement), heure. */
+const SERIES_DEMO: readonly [string, string, 'day' | 'week' | 'month' | 'year', number, number, string][] = [
+  [
+    'Vérification mensuelle des certificats des fournisseurs',
+    'Tâche récurrente fictive : dates d’expiration des certificats des fournisseurs.',
+    'month',
+    1,
+    -150,
+    '10:00',
+  ],
+  [
+    'Contrôle hebdomadaire des sauvegardes',
+    'Tâche récurrente fictive : journal des sauvegardes de la nuit et alertes de la console.',
+    'week',
+    1,
+    -55,
+    '09:00',
+  ],
+  [
+    'Contrôle mensuel des journaux d’administration',
+    'Tâche récurrente fictive : connexions des comptes à privilèges et changements de droits.',
+    'month',
+    1,
+    -100,
+    '14:00',
+  ],
+  [
+    'Test semestriel de restauration des sauvegardes',
+    'Tâche récurrente fictive : restauration d’un échantillon de dossiers sur un serveur de test.',
+    'month',
+    6,
+    -200,
+    '10:00',
+  ],
+  [
+    'Revue annuelle de la politique de sécurité',
+    'Tâche récurrente fictive : relecture de la PSSI et des chartes.',
+    'year',
+    1,
+    45,
+    '10:00',
+  ],
+];
+
+/** Résultats des occurrences passées, de la plus ancienne à la plus récente ; une occurrence passée sans résultat prévu
+    reste en attente (résultat attendu ou en retard). Le commentaire est exigé pour KO et NA. */
+const RESULTATS_DEMO: Record<string, (readonly ['ok' | 'ko' | 'na', string])[]> = {
+  'Contrôle hebdomadaire des sauvegardes': [
+    ['ok', ''],
+    ['ok', ''],
+    ['ok', ''],
+    ['ko', 'Sauvegarde du serveur de fichiers en échec deux nuits de suite (démonstration).'],
+    ['ok', ''],
+    ['ok', ''],
+    ['ok', ''],
+  ],
+  'Vérification mensuelle des certificats des fournisseurs': [
+    ['ok', ''],
+    ['ok', ''],
+    ['na', 'Aucun certificat n’arrivait à échéance ce mois-ci (démonstration).'],
+    ['ok', ''],
+  ],
+  'Contrôle mensuel des journaux d’administration': [
+    ['ok', ''],
+    ['ko', 'Compte à privilèges utilisé hors des heures prévues, analyse en cours (démonstration).'],
+    ['ok', ''],
+    ['ok', ''],
+  ],
+  'Test semestriel de restauration des sauvegardes': [
+    ['ko', 'Restauration partielle : deux dossiers illisibles sur l’échantillon (démonstration).'],
+    ['ok', ''],
+  ],
+};
+
+/** Enregistre les résultats (OK, KO, NA) des occurrences passées des séries de la démonstration, par la route publique de
+    validation. À appeler après la génération des occurrences par l'automate. */
+export async function resultatsRecurrences({
+  appel,
+  exiger,
+  commun,
+}: Pick<ContexteDemo, 'appel' | 'exiger' | 'commun'>): Promise<{ occurrences: number; resultats: number }> {
+  const series = await exiger<{ items: { id: string; name: string }[] }>(
+    await appel('GET', `/api/grc/${commun}/objects?kind=task_series`),
+    'Lecture des séries',
+  );
+  let occurrences = 0,
+    resultats = 0;
+  const maintenant = Date.now();
+  for (const s of series.items) {
+    const lignes = await exiger<{ actionId: string; data: { dueAt?: string } }[]>(
+      await appel('GET', `/api/grc/${commun}/series/${s.id}/occurrences`),
+      `Occurrences de « ${s.name} »`,
+    );
+    occurrences += lignes.length;
+    const passees = lignes
+      .filter((l) => l.data.dueAt && Date.parse(l.data.dueAt) < maintenant)
+      .sort((a, b) => Date.parse(a.data.dueAt!) - Date.parse(b.data.dueAt!));
+    const prevus = RESULTATS_DEMO[s.name] ?? [];
+    for (const [i, l] of passees.entries()) {
+      const r = prevus[i];
+      if (!r) break;
+      await exiger(
+        await appel('POST', `/api/grc/${commun}/objects/${l.actionId}/validations`, {
+          requestId: crypto.randomUUID(),
+          result: r[0],
+          comment: r[1],
+        }),
+        `Résultat d’une occurrence de « ${s.name} »`,
+      );
+      resultats++;
+    }
+  }
+  return { occurrences, resultats };
 }
 
 /** Charge les compléments de la démonstration. */

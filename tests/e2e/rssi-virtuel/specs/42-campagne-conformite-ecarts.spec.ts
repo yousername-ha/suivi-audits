@@ -254,7 +254,7 @@ test('CAMP-C4-02 corrigé : une action de plan saisie sous un sous-périmètre n
   try {
     const sous = await sousPerimetre(rq, csrf);
     await page.goto(`/pilotage/plans-sensibilisation?perimetre=${sous}`);
-    await page.getByRole('button', { name: 'Ajouter', exact: true }).click();
+    await page.getByRole('button', { name: 'Planifier une action de sensibilisation', exact: true }).click();
     const fiche = page.getByRole('dialog');
     await fiche.getByRole('textbox', { name: 'Intitulé de l’action', exact: true }).fill(titre);
     await fiche.getByRole('textbox', { name: 'Date prévue', exact: true }).fill('2027-03-15');
@@ -268,7 +268,9 @@ test('CAMP-C4-02 corrigé : une action de plan saisie sous un sous-périmètre n
     const lecture = page.waitForResponse((r) => new URL(r.url()).pathname === '/api/plans' && r.ok());
     await page.goto(`/pilotage/plans-sensibilisation?perimetre=${PERIMETRE_COMMUN}`);
     await lecture;
-    await expect(page.getByRole('button', { name: 'Ajouter', exact: true })).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Planifier une action de sensibilisation', exact: true }),
+    ).toBeVisible();
     await expect(ligne).toHaveCount(0);
   } finally {
     const plans = (await (await rq.get('/api/plans')).json()) as { plans: { id: string; title: string }[] };
@@ -416,11 +418,8 @@ test('CAMP-C3-05 corrigé : enregistrer une fiche d’applicabilité sans rien c
   try {
     await exigerNonExaminee(rq, 'A-5.2');
     await page.goto(`/pilotage/applicabilite?perimetre=${PERIMETRE_COMMUN}`);
-    await page
-      .getByRole('row')
-      .filter({ hasText: 'A-5.2 — Fonctions' })
-      .getByRole('button', { name: 'Ouvrir', exact: true })
-      .click();
+    // Critique Verre, constat F58 (11/12/2026) : la ligne du registre ouvre la fiche ; plus de bouton « Ouvrir ».
+    await page.getByRole('row').filter({ hasText: 'A-5.2 — Fonctions' }).getByRole('cell').first().click();
     const fiche = page.getByRole('dialog', { name: 'Fiche — Déclaration d’applicabilité' });
     await expect(fiche.getByRole('checkbox', { name: 'Applicable' })).toBeVisible();
     const enregistrer = page.getByRole('button', { name: 'Enregistrer', exact: true });

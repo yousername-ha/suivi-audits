@@ -88,7 +88,10 @@ describe('copies d’une dalle', () => {
 
   it('déplace une copie par sa clé, au glisser comme au clavier', () => {
     const d = ajouterDalle(dispositionStandard(), 'bandeau').disposition;
-    expect(vues(deplacerDalle(d, 'bandeau~2', 'conformite'))[1]).toBe('bandeau~2');
+    // Place de « conformite » dans la disposition standard (troisième depuis la dalle « Vulnérabilités », 05/12/2026).
+    const place = vues(d).indexOf('conformite');
+    expect(place).toBeGreaterThan(0);
+    expect(vues(deplacerDalle(d, 'bandeau~2', 'conformite'))[place]).toBe('bandeau~2');
     const r = deplacerDalleAuClavier(d, 'bandeau~2', 'debut', tout);
     expect(vues(r.disposition)[0]).toBe('bandeau~2');
     expect([r.rang, r.total]).toEqual([1, DALLES_STANDARD.length + 1]);

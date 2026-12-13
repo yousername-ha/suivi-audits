@@ -14,6 +14,7 @@ import {
   type QuestionsFluxOut,
   type ReglagesAssistantDto,
 } from '@suivi/shared';
+import { PageHeader } from '@suivi/ui';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
@@ -279,7 +280,7 @@ export function QuestionsFluxPage() {
   if (!q.data || !etats.data)
     return (
       <Stack className="page">
-        <Title order={1}>Flux vers l’extérieur</Title>
+        <PageHeader title="Flux vers l’extérieur" />
         <ErrorAlert error={q.error || etats.error} />
         {!q.error && !etats.error && <Loader aria-label="Chargement des flux vers l’extérieur" />}
       </Stack>
@@ -294,7 +295,7 @@ export function QuestionsFluxPage() {
     );
     return (
       <Stack className="page">
-        <Title order={1}>Flux vers l’extérieur : installation terminée</Title>
+        <PageHeader title="Flux vers l’extérieur : installation terminée" />
         {ouverts.length > 0 ? (
           <Stack gap="xs">
             <Text>Flux ouverts, inscrits au journal d’audit :</Text>
@@ -348,7 +349,7 @@ export function QuestionsFluxPage() {
 
   return (
     <Stack className="page">
-      <Title order={1}>Flux vers l’extérieur</Title>
+      <PageHeader title="Flux vers l’extérieur" />
       <EtapeFluxExterieur
         ouvert={ouvert}
         mode={mode}

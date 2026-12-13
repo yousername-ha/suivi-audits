@@ -149,7 +149,8 @@
   font-weight: 700;
   letter-spacing: 0.12em;
 }
-.app-main:is([data-module='vulnerabilites'], [data-module='veille-reglementaire']) .pc-etiquette small {
+.app-main:is([data-module='vulnerabilites'], [data-module='veille-reglementaire']) .pc-etiquette small,
+.app-main:is([data-module='vulnerabilites'], [data-module='veille-reglementaire']) .pc-tuile > .pc-tuile__detail {
   color: var(--vu-doux);
   font-weight: 550;
   letter-spacing: 0.02em;
@@ -346,10 +347,12 @@
 }
 .app-main:is([data-module='vulnerabilites'], [data-module='veille-reglementaire']) .pc-tuile {
   grid-template-columns: auto minmax(0, 1fr) auto;
+  /* Libellé, chiffre, précision (décision du RSSI du 08/12/2026) : l'ordre du balisage, sans réordonnancement visuel. */
   grid-template-areas:
     'icone . rang'
+    'libelle libelle libelle'
     'chiffre chiffre ondes'
-    'libelle libelle libelle';
+    'detail detail detail';
   align-items: center;
   align-content: start;
   gap: 0.35em 0.6em;
@@ -367,8 +370,10 @@
   font-size: calc(var(--mantine-font-size-xs) * 0.92);
   letter-spacing: 0.1em;
 }
-.app-main:is([data-module='vulnerabilites'], [data-module='veille-reglementaire']) .pc-tuile > .pc-etiquette small {
-  margin-block-start: 0.35em;
+.app-main:is([data-module='vulnerabilites'], [data-module='veille-reglementaire']) .pc-tuile > .pc-tuile__detail {
+  grid-area: detail;
+  margin-block-start: 0;
+  font-size: calc(var(--mantine-font-size-xs) * 0.92);
   line-height: 1.35;
   text-transform: none;
 }

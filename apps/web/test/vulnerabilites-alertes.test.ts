@@ -1,9 +1,12 @@
 /* Module Vulnérabilités (ADR 0100, lot V6) : alertes, côté interface. Fenêtre d'alerte critique (rôle alertdialog, nom et
-   description accessibles, contenu, boutons selon les droits, plusieurs alertes bornées, aucun style en ligne, aucun nom),
+   description accessibles, contenu, réservée au rôle RSSI depuis le 10/12/2026, entrée sans déplacement, plusieurs alertes bornées, aucun style en ligne, aucun nom),
    liste et fiche d'une alerte, rappel de l'en-tête du module, adresses de l'API, mise à l'écart pour la session, aide et
    menu. Données entièrement fictives. */
 import { MantineProvider } from '@mantine/core';
 import { type AlerteVulnerabiliteDto } from '@suivi/shared';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { createElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router';
@@ -16,7 +19,7 @@ import {
   filtresDepuisAdresse,
   RappelAlertesCritiquesVue,
 } from '../src/vulnerabilites/Alertes';
-import { FenetreAlerteCritiqueVue, motifCourt } from '../src/vulnerabilites/FenetreAlerteCritique';
+import { alertesDeLaFenetre, FenetreAlerteCritiqueVue, motifCourt } from '../src/vulnerabilites/FenetreAlerteCritique';
 import {
   lienFicheAlerte,
   resumePresence,
@@ -27,6 +30,7 @@ import {
 } from '../src/vulnerabilites/alertes';
 import { ecarter, ecartees, marqueAlerte, oublierEcartees } from '../src/vulnerabilites/alertes-session';
 
+const ICI = path.dirname(fileURLToPath(import.meta.url));
 // Fournisseur réglé comme l'application sous la CSP (ADR 0006) : aucune balise <style> injectée.
 const rendre = (n: ReactNode) =>
   renderToStaticMarkup(
@@ -197,17 +201,52 @@ describe('fenêtre d’alerte critique', () => {
     expect(expo).toContain('Actifs exposés0que vous pouvez lire, et d’autres hors de vos droits');
   });
 
-  it('boutons selon le rôle RSSI (décision du 18/11/2026) : prise en compte, ou fermeture pour la session', () => {
+  it('boutons du rôle RSSI (décision du 18/11/2026) ; aucune fenêtre pour toute autre personne', () => {
     expect(boutons(fenetre())).toEqual(['Pris en compte', 'Plus tard', 'Ouvrir la fiche']);
     expect(texte(fenetre())).toContain('La prise en compte vaut pour tout le monde et elle est tracée');
     expect(texte(fenetre())).toContain('Seul le RSSI peut prendre en compte une alerte.');
-    // Toute autre personne (droit de modifier compris : le serveur répond peutPrendreEnCompte = false).
+    // Toute autre personne (droit de modifier compris : le serveur répond peutPrendreEnCompte = false). Décision du RSSI
+    // du 10/12/2026 (« RSSI seul ») : elle ne voit plus la fenêtre, donc ni « Fermer pour cette session » ni « Pris en
+    // compte » (auparavant : « Fermer pour cette session » et « Ouvrir la fiche »).
     const autre = fenetre({ peutPrendreEnCompte: false });
-    expect(boutons(autre)).toEqual(['Fermer pour cette session', 'Ouvrir la fiche']);
-    expect(texte(autre)).toContain('Seul le RSSI peut prendre en compte une alerte.');
-    expect(texte(autre)).toContain('réapparaît à votre prochaine connexion');
+    expect(autre).toBe('');
+    expect(boutons(autre)).toEqual([]);
+    expect(autre).not.toMatch(/Fermer pour cette session/);
     expect(autre).not.toMatch(/Pris en compte/);
     expect(texte(autre)).not.toContain('droit de modifier');
+    expect(texte(fenetre())).not.toContain('Fermer pour cette session');
+  });
+
+  it('RSSI seul (décision du RSSI du 10/12/2026) : la fenêtre s’ouvre pour le RSSI, jamais pour un autre lecteur', () => {
+    const a1 = alerte();
+    const a2 = alerte({ id: '00000000-0000-4000-8000-0000000000a2', cve: 'CVE-2026-90002' });
+    const rssi = { alertes: [a1, a2], peutPrendreEnCompte: true };
+    const lecteur = { alertes: [a1, a2], peutPrendreEnCompte: false };
+    expect(alertesDeLaFenetre(rssi, true, new Set())).toEqual([a1, a2]);
+    // « Plus tard » du RSSI : l'alerte écartée pour la session ne revient pas dans la fenêtre.
+    expect(alertesDeLaFenetre(rssi, true, new Set([marqueAlerte(a1)]))).toEqual([a2]);
+    // Lecteur non RSSI (droit de modifier ou d'administrer compris) : aucune alerte, la fenêtre reste fermée.
+    expect(alertesDeLaFenetre(lecteur, true, new Set())).toEqual([]);
+    // Sans droit de lire le module, ou avant la réponse du serveur : rien.
+    expect(alertesDeLaFenetre(rssi, false, new Set())).toEqual([]);
+    expect(alertesDeLaFenetre(undefined, true, new Set())).toEqual([]);
+    // Rendu : la fenêtre du RSSI est un alertdialog ; celle d'un autre lecteur n'existe pas.
+    expect(fenetre({ alertes: alertesDeLaFenetre(rssi, true, new Set()) })).toMatch(/role="alertdialog"/i);
+    expect(fenetre({ alertes: alertesDeLaFenetre(lecteur, true, new Set()), peutPrendreEnCompte: false })).toBe('');
+  });
+
+  it('entrée sans déplacement (décision du RSSI du 10/12/2026) : seule l’opacité est animée, coupée par le mouvement réduit', () => {
+    const css = readFileSync(path.resolve(ICI, '../../../packages/ui/src/neon-surface.css'), 'utf8');
+    const entree = /@keyframes ac-entree \{([\s\S]*?)\n\}/.exec(css)![1]!;
+    expect(entree).toContain('opacity: 0');
+    expect(entree).not.toMatch(/transform|scale|translate/);
+    // La fenêtre (.ac-fenetre) n'a aucune autre animation que ce fondu ; le conteneur, un fondu aussi.
+    expect(css.match(/\.ac-fenetre \{\s*animation: ([^;]+);/)![1]).toMatch(/^ac-entree /);
+    expect(/@keyframes ac-fond \{([\s\S]*?)\n\}/.exec(css)![1]).not.toMatch(/transform|scale|translate/);
+    // Mouvement réduit : plus aucune animation dans la fenêtre.
+    expect(css).toMatch(
+      /@media \(prefers-reduced-motion: reduce\) \{\s*\.alerte-critique,\s*\.alerte-critique \*,[^}]*animation: none !important;/,
+    );
   });
 
   it('plusieurs alertes : une seule fenêtre, la plus récente en tête, les autres listées et le reste compté', () => {
@@ -384,7 +423,12 @@ describe('aide et menu', () => {
     for (const mot of [
       'Pris en compte',
       'Plus tard',
-      'Fermer pour cette session',
+      // Décision du RSSI du 10/12/2026 (« RSSI seul », « Rouge = critique seul ») : la fenêtre n'est plus montrée qu'au
+      // RSSI ; les autres lecteurs ont la pastille rouge du menu (auparavant : « Fermer pour cette session »).
+      'au RSSI, la personne qui tient le rôle « RSSI » de la plateforme',
+      'ne voient pas cette fenêtre',
+      'pastille rouge sur l’entrée « Vulnérabilités » du menu',
+      'les autres compteurs (indicateurs non atteints, échéances dépassées, risques sans décision) sont gris',
       'Échap',
       'P2',
       'courriel',
@@ -394,6 +438,7 @@ describe('aide et menu', () => {
       'une seule notification de résumé',
     ])
       expect(t).toContain(mot);
+    expect(t).not.toContain('Fermer pour cette session');
     expect(t).not.toContain('vingt au plus');
     expect(t).not.toContain('seuil à confirmer');
     const pages = FAMILLES.flatMap((f) => f.destinations).find((d) => d.id === 'vulnerabilites')!.rubriques;

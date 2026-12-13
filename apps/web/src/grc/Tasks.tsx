@@ -1,27 +1,40 @@
 /* Plan d'actions et tâches récurrentes (refonte Neon, lot 6, ADR 0093) : vues synchronisées (Timeline Studio, liste
    compacte, Kanban, calendrier, Gantt, tableau de bord) sur les mêmes données, filtres et commandes que la version
-   précédente. La vue par défaut reste celle de la politique métier du périmètre (« Vue des actions par défaut »). */
+   précédente. La vue par défaut reste celle de la politique métier du périmètre (« Vue des actions par défaut ») ; en style
+   « Verre », les deux pages s'ouvrent sur la Timeline, sous quatre tuiles de synthèse (dessins TachesTimeline et
+   PlanTimeline validés par le RSSI le 27/11/2026) ; la Timeline du plan d'actions y suit le dessin PlanTimeline. */
 import { Alert, Badge, Button, Card, Checkbox, Group, Select, Stack, Table, Text, TextInput } from '@mantine/core';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useEffect, useState, type ReactNode } from 'react';
-import { type BusinessPolicy, type GrcObject, jourParis, type RegistreDto, type TaskData } from '@suivi/shared';
-import { DataTable, retenirFocusFiche } from '@suivi/ui';
+import { type BusinessPolicy, type GrcObject, jourFr, jourParis, type RegistreDto, type TaskData } from '@suivi/shared';
+import { DataTable, retenirFocusFiche, StatusChip } from '@suivi/ui';
 import { useFiltreUrl } from '../components/filtre-url';
 import { get } from '../api';
 import { ErrorAlert } from '../components/common';
-import { BoiteOutils, FiltreColonne, PastillesCriteres, type CritereActif } from '../components/BarreOutils';
+import { BoiteOutils, Surligne, type CritereActif, type CriterePuces } from '../components/BarreOutils';
 import { libelleDesignation, SelecteurResponsable, useProposables, useResponsables } from '../components/selecteurs';
 import { ficheCliquable } from '../fiche-cliquable';
 import { useOngletVisible } from '../parcours-iso/mouvement';
+import { useMe } from '../session';
 import { definirListeCourante } from '../registres/liste-courante';
-import { enRetard, estOccurrence, tonStatut, tonTache, validationDe } from './etat-action';
+import { enRetard, estOccurrence, tonStatut, tonTache, tonValidation, validationDe } from './etat-action';
 import { BasculesFond, useJoursDeFond, type FamilleFond } from './jours-de-fond';
 import { EtatTache, ResultatTache, type OuvrirResultat } from './TimelineCommun';
 import { TimelineStudio } from './TimelineStudio';
+import {
+  anneeAffichee,
+  syntheseOccurrences,
+  syntheseSeries,
+  tuilesRecurrences,
+  vueParDefaut,
+} from './taches-recurrentes';
+import { TuilesRecurrences } from './TuilesRecurrences';
+import { tuilesPlan } from './plan-actions';
+import { PlanActionsVerre } from './PlanActionsVerre';
 import { ValidationRapide } from './ValidationRapide';
 
 const views = [
-  { value: 'timeline', label: 'Timeline' },
+  { value: 'timeline', label: 'Frise' },
   { value: 'list', label: 'Liste' },
   { value: 'kanban', label: 'Kanban' },
   { value: 'calendar', label: 'Calendrier' },
@@ -58,6 +71,18 @@ function IconeVue({ vue }: { vue: Vue }) {
   );
 }
 
+/** Carte du Kanban : priorité en français (valeurs de la fiche de l'action) ; valeur inconnue montrée telle quelle. */
+const PRIORITES_CARTE: Record<string, string> = {
+  low: 'Priorité faible',
+  normal: 'Priorité normale',
+  high: 'Priorité haute',
+  urgent: 'Priorité urgente',
+};
+export const libellePriorite = (p: unknown) => PRIORITES_CARTE[String(p)] ?? String(p ?? '');
+/** Carte du Kanban : échéance en date seule (« 14/01/2027 », jour de Paris), sans heure par défaut ni secondes (critique
+    Verre, constat F38) ; l'heure reste dans la fiche de l'action. */
+export const echeanceCarte = (iso: string) => jourFr(iso);
+
 export function Tasks({
   smsi,
   policy,
@@ -73,8 +98,12 @@ export function Tasks({
   /** Page Tâches récurrentes : Timeline adaptée à la périodicité, regroupée par série. */
   occurrences?: boolean;
 }) {
+  const style = useMe().appearance.style,
+    verre = style === 'verre',
+    // Tuiles du style « Verre » (tâches récurrentes) : calculées sur les fiches chargées, quelle que soit la vue.
+    tuilesVerre = verre;
   // Filtres conservés dans l'adresse (retour depuis une fiche, lien partagé) : vue, mois, recherche, responsable, état, registre.
-  const [vue, setVue] = useFiltreUrl('tvue', policy.display.defaultTaskView),
+  const [vue, setVue] = useFiltreUrl('tvue', vueParDefaut(style, policy.display.defaultTaskView)),
     [month, setMonth] = useFiltreUrl('tmois', jourParis().slice(0, 7)),
     [search, setSearch] = useFiltreUrl('tq', ''),
     [responsable, setResponsable] = useFiltreUrl('tresp', ''),
@@ -83,19 +112,31 @@ export function Tasks({
     [clos, setClos] = useFiltreUrl('tclos', policy.display.showClosed ? '1' : '0'),
     [feries, setFeries] = useFiltreUrl('tferies', '0'),
     [fermetures, setFermetures] = useFiltreUrl('tfermetures', '0');
-  const view: Vue = views.some((v) => v.value === vue) ? (vue as Vue) : 'list',
+  // Tâches récurrentes en style « Verre » : trois vues seulement (Timeline, Liste, Calendrier).
+  const vuesOffertes =
+    verre && occurrences ? views.filter((v) => ['timeline', 'list', 'calendar'].includes(v.value)) : views;
+  const view: Vue = vuesOffertes.some((v) => v.value === vue)
+      ? (vue as Vue)
+      : verre && occurrences
+        ? 'timeline'
+        : 'list',
     setView = setVue,
     owner = responsable || null,
     setOwner = (v: string | null) => setResponsable(v ?? ''),
     status = etat || null,
     setStatus = (v: string | null) => setEtat(v ?? ''),
     showClosed = clos === '1',
-    setShowClosed = (v: boolean) => setClos(v ? '1' : '0');
+    setShowClosed = (v: boolean) => setClos(v ? '1' : '0'),
+    // Les actions closes comptent comme un critère actif seulement quand le choix diffère de la règle du périmètre.
+    closAutreQueRegle = showClosed !== policy.display.showClosed,
+    closSelonRegle = () => setShowClosed(policy.display.showClosed);
   // Animation des tâches « à faire » en continu, sans bouton de pause (ADR 0099) : arrêtée quand l'onglet est masqué ; le
   // mouvement réduit du système, l'impression et les couleurs forcées l'arrêtent par neon-taches.css.
   const ongletVisible = useOngletVisible();
-  // Barre d'outils discrète (lot 8) : loupe et raccourci « / » sur la recherche, pastilles des critères actifs. Les
-  // champs de filtre restent affichés (vue, mois, responsable, registre, état) : rien n'est caché derrière un bouton.
+  // Recherche et filtres des listes (refonte Verre, 27/11/2026) : recherche par intitulé (raccourci « / »), puces d'état
+  // comptées par le serveur, responsable et registre dans « Plus de filtres » (filtres appliqués par le serveur, sans
+  // nombre par valeur). Depuis la critique Verre (constat F71, 11/12/2026), l'état et les actions closes sont aussi dans
+  // le panneau « Filtres » de la ligne d'outils ; les vues et le mois restent visibles.
   const responsables = useResponsables(smsi);
   // Petite fenêtre de résultat, ouverte depuis un repère de la Timeline ; le repère retrouve le focus à sa fermeture.
   const [resultat, setResultat] = useState<GrcObject | null>(null),
@@ -116,7 +157,6 @@ export function Tasks({
   });
   const responsableChoisi = (responsables.data ?? []).find((r) => r.id === owner);
   const criteresTaches: CritereActif[] = [
-    ...(search ? [{ cle: 'tq', libelle: 'Recherche', valeur: search, retirer: () => setSearch('') }] : []),
     ...(owner
       ? [
           {
@@ -137,13 +177,13 @@ export function Tasks({
           },
         ]
       : []),
-    ...(status
+    ...(closAutreQueRegle
       ? [
           {
-            cle: 'tetat',
-            libelle: 'État',
-            valeur: policy.statuses.find((x) => x.id === status)?.label ?? status,
-            retirer: () => setStatus(null),
+            cle: 'tcloses',
+            libelle: 'Actions closes',
+            valeur: showClosed ? 'affichées' : 'masquées',
+            retirer: closSelonRegle,
           },
         ]
       : []),
@@ -163,7 +203,7 @@ export function Tasks({
         `/api/grc/${smsi}/tasks?${new URLSearchParams({ search, offset: String(pageParam), ...(status ? { status } : {}), ...(owner ? { ownerId: owner } : {}) })}`,
       ),
     getNextPageParam: (p) => p.nextOffset ?? undefined,
-    enabled: view === 'list' || view === 'kanban' || view === 'timeline',
+    enabled: view === 'list' || view === 'kanban' || view === 'timeline' || tuilesVerre,
   });
   // Séries de la Timeline des récurrences (nom, rythme, échelle Auto) : même requête que le registre des séries de la page.
   const series = useInfiniteQuery({
@@ -171,7 +211,7 @@ export function Tasks({
     initialPageParam: 0,
     queryFn: ({ pageParam }) => get<Page>(`/api/grc/${smsi}/objects?kind=task_series&search=&offset=${pageParam}`),
     getNextPageParam: (p) => p.nextOffset ?? undefined,
-    enabled: occurrences && view === 'timeline',
+    enabled: occurrences && (view === 'timeline' || verre),
   });
   const seriesItems = series.data?.pages.flatMap((p) => p.items) ?? [];
   const summary = useQuery({
@@ -184,22 +224,25 @@ export function Tasks({
   });
   const proposables = useProposables(smsi);
   const ownerOf = (o: GrcObject) => libelleDesignation(o.data, proposables.data);
-  const filtrees = (
-    view === 'list' || view === 'kanban' || view === 'timeline'
-      ? (all.data?.pages.flatMap((p) => p.items) ?? [])
-      : (list.data?.items ?? [])
-  ).filter(
-    (o) =>
-      o.name.toLowerCase().includes(search.toLowerCase()) &&
-      (!owner || o.data.ownerId === owner) &&
-      (!registre || o.registreId === registre) &&
-      (!status || o.data.status === status),
+  const filtrer = (liste: GrcObject[]) =>
+    liste.filter(
+      (o) =>
+        o.name.toLowerCase().includes(search.toLowerCase()) &&
+        (!owner || o.data.ownerId === owner) &&
+        (!registre || o.registreId === registre) &&
+        (!status || o.data.status === status),
+    );
+  const chargees = all.data?.pages.flatMap((p) => p.items) ?? [];
+  const filtrees = filtrer(
+    view === 'list' || view === 'kanban' || view === 'timeline' ? chargees : (list.data?.items ?? []),
   );
-  const items = filtrees.filter(
-    (o) =>
-      showClosed ||
-      (!(o.data.legacy && o.data.status === 'done') && !policy.statuses.find((s) => s.id === o.data.status)?.terminal),
-  );
+  // Un état terminal choisi en puce montre ses actions, même quand les actions closes sont masquées.
+  const etatTerminal = !!status && !!policy.statuses.find((s) => s.id === status)?.terminal;
+  const ouvertesOuVoulues = (o: GrcObject) =>
+    showClosed ||
+    etatTerminal ||
+    (!(o.data.legacy && o.data.status === 'done') && !policy.statuses.find((s) => s.id === o.data.status)?.terminal);
+  const items = filtrees.filter(ouvertesOuVoulues);
   // Frise du plan d'actions : elle reçoit aussi les actions closes, qu'elle masque par ses bascules « Terminées » et
   // « Annulées » (par défaut, le filtre « Afficher les actions closes »).
   const itemsFrise = view === 'timeline' && !occurrences ? filtrees : items;
@@ -228,7 +271,7 @@ export function Tasks({
         {
           label: 'Résultat en attente',
           valeur: recurrentes.filter((o) => !validationDe(o)).length,
-          note: 'Ni OK, ni KO, ni NA',
+          note: 'Ni réalisée, ni non réalisée, ni non applicable',
           ton: 'amber',
         },
         {
@@ -240,7 +283,7 @@ export function Tasks({
         {
           label: 'Résultats enregistrés',
           valeur: recurrentes.filter((o) => validationDe(o)).length,
-          note: 'OK, KO ou NA au journal',
+          note: 'Réalisée, non réalisée ou non applicable, au journal',
           ton: 'teal',
         },
       ]
@@ -266,7 +309,32 @@ export function Tasks({
           ton: 'teal',
         },
       ];
-  const card = (o: GrcObject) => (
+  // Tuiles du style « Verre » : occurrences chargées (toutes vues), mêmes filtres que la Timeline (actions closes selon la
+  // case de la page) ; année : celle de la période affichée par la Timeline.
+  const [debutFrise] = useFiltreUrl('tdebut', '');
+  const maintenant = Date.now();
+  // Plan d'actions : toutes les actions chargées et filtrées, closes comprises (tuile « Terminées »).
+  // Style « Verre » : tant que les fiches ne sont pas chargées, ou si leur lecture échoue, ni les tuiles ni la frise du plan
+  // d'actions ne comptent les fiches absentes (« — » et l'alerte d'erreur plutôt que des zéros ou « aucune action »).
+  const fichesIndisponibles = all.data ? null : all.isError ? ('erreur' as const) : ('chargement' as const);
+  const tuiles = !tuilesVerre
+    ? []
+    : !occurrences
+      ? tuilesPlan(filtrer(chargees), policy, maintenant)
+      : tuilesRecurrences(
+          syntheseSeries(seriesItems),
+          syntheseOccurrences(
+            filtrer(chargees).filter(ouvertesOuVoulues),
+            seriesItems,
+            policy,
+            maintenant,
+            anneeAffichee(debutFrise, maintenant),
+          ),
+        );
+  /* Carte d'une action. Dans une colonne du Kanban (`colonne`), l'état est celui de la colonne : il n'est pas répété sur
+     la carte ; les mentions (retard, occurrence, validation) passent par la puce d'état commune, sans teinte propre au
+     Kanban (critique Verre, constat F61, 11/12/2026). */
+  const card = (o: GrcObject, colonne = false) => (
     <Card
       withBorder
       key={o.id}
@@ -278,25 +346,44 @@ export function Tasks({
         <Button variant="subtle" onClick={() => onOpen(o)}>
           {o.name}
         </Button>
-        <Group gap="xs">
-          <EtatTache objet={o} policy={policy} />
-          <Text size="sm">{String(o.data.priority)}</Text>
-        </Group>
-        <Text size="sm">{o.data.dueAt ? new Date(String(o.data.dueAt)).toLocaleString('fr-FR') : 'Sans échéance'}</Text>
-        {enRetard(o, policy) && (
-          <Badge variant="light" color="red">
-            ! En retard
-          </Badge>
+        {colonne ? (
+          <Text size="sm">{libellePriorite(o.data.priority)}</Text>
+        ) : (
+          <Group gap="xs">
+            <EtatTache objet={o} policy={policy} />
+            <Text size="sm">{libellePriorite(o.data.priority)}</Text>
+          </Group>
         )}
-        {Boolean(o.data.seriesId) && <Badge variant="light">Occurrence récurrente</Badge>}
-        {validationDe(o) && (
-          <Badge variant="light" color="teal">
-            Validée : {validationDe(o)}
-          </Badge>
+        <Text size="sm">{o.data.dueAt ? echeanceCarte(String(o.data.dueAt)) : 'Sans échéance'}</Text>
+        {(enRetard(o, policy) || Boolean(o.data.seriesId) || validationDe(o)) && (
+          <Group gap="2xs">
+            {enRetard(o, policy) && <StatusChip etat="erreur">En retard</StatusChip>}
+            {Boolean(o.data.seriesId) && <StatusChip etat="neutre">Occurrence récurrente</StatusChip>}
+            {validationDe(o) && (
+              <StatusChip etat={tonValidation(o)}>Validée : {validationDe(o)!.toLowerCase()}</StatusChip>
+            )}
+          </Group>
         )}
       </Stack>
     </Card>
   );
+  // Puces d'état : nombres de toutes les actions du périmètre (tableau de bord du serveur), stables quels que soient les
+  // autres critères.
+  const puces: CriterePuces[] = [
+    {
+      cle: 'tetat',
+      libelle: 'État',
+      valeur: status,
+      options: policy.statuses.map((s) => ({
+        value: s.id,
+        label: s.label,
+        compte: summary.data?.byStatus.find((b) => b.status === s.id)?.count ?? 0,
+      })),
+      onChange: setStatus,
+    },
+  ];
+  const totalActions = summary.isPending ? 0 : summary.data?.summary.total;
+  const parMois = view === 'calendar' || view === 'gantt' || view === 'dashboard';
   const days = Array.from({ length: last.getUTCDate() }, (_, i) => `${month}-${String(i + 1).padStart(2, '0')}`);
   return (
     <Stack className="taches-studio" data-mouvement={ongletVisible ? 'anime' : 'pause'}>
@@ -312,65 +399,90 @@ export function Tasks({
           onOpen={onOpen}
         />
       )}
-      <div className="taches-entete">
-        <div
-          className="taches-metriques"
-          role="group"
-          aria-label={occurrences ? 'Synthèse des occurrences affichées' : 'Synthèse des actions affichées'}
-          aria-busy={syntheseIndisponible === 'chargement' || undefined}
-        >
-          {metriques.map((m) => (
-            <div
-              className="taches-metrique"
-              data-ton={m.ton}
-              data-indisponible={syntheseIndisponible ?? undefined}
-              key={m.label}
-            >
-              <span className="taches-metrique__libelle">{m.label}</span>
-              <span className="taches-metrique__valeur">{syntheseIndisponible ? '—' : m.valeur}</span>
-              <span className="taches-metrique__note">{m.note}</span>
-            </div>
-          ))}
+      {tuilesVerre ? (
+        <TuilesRecurrences
+          tuiles={tuiles}
+          partiel={all.hasNextPage || (occurrences && series.hasNextPage)}
+          label={occurrences ? 'Synthèse des tâches récurrentes' : 'Synthèse du plan d’actions'}
+          indisponible={fichesIndisponibles}
+        />
+      ) : (
+        <div className="taches-entete">
+          <div
+            className="taches-metriques"
+            role="group"
+            aria-label={occurrences ? 'Synthèse des occurrences affichées' : 'Synthèse des actions affichées'}
+            aria-busy={syntheseIndisponible === 'chargement' || undefined}
+          >
+            {metriques.map((m) => (
+              <div
+                className="taches-metrique"
+                data-ton={m.ton}
+                data-indisponible={syntheseIndisponible ?? undefined}
+                key={m.label}
+              >
+                <span className="taches-metrique__libelle">{m.label}</span>
+                <span className="taches-metrique__valeur">{syntheseIndisponible ? '—' : m.valeur}</span>
+                <span className="taches-metrique__note">{m.note}</span>
+              </div>
+            ))}
+          </div>
         </div>
-      </div>
-      {/* Boîte d'outils commune (7.3.0) : vues, recherche et filtres avancés ; État et Responsable se filtrent aussi sur le
-          titre de leur colonne dans la liste. Ajouts au bout de la ligne. */}
+      )}
       <BoiteOutils
-        label="Outils des actions"
-        vues={views.map((v) => ({ value: v.value, label: v.label, icone: <IconeVue vue={v.value} /> }))}
+        label={occurrences ? 'Outils des occurrences' : 'Outils des actions'}
+        vues={vuesOffertes.map((v) => ({ value: v.value, label: v.label, icone: <IconeVue vue={v.value} /> }))}
         vue={view}
         onVue={(v) => setView(v as Vue)}
-        recherche={{ label: 'Rechercher une action', value: search, onChange: setSearch }}
+        total={totalActions}
+        affiches={items.length}
+        recherche={{
+          label: occurrences ? 'Rechercher dans les occurrences' : 'Rechercher dans les actions',
+          value: search,
+          onChange: setSearch,
+          placeholder: 'Intitulé de l’action…',
+        }}
+        puces={puces}
+        libelleTout="Tous"
+        criteres={criteresTaches}
+        // Une seule rangée [Vues] [Recherche] [Filtres ▾] [Ajouter ▾] : l'état, le responsable, le registre et les actions
+        // closes sont dans « Filtres » ; les critères actifs restent visibles en puces retirables (critique Verre,
+        // constat F71, 11/12/2026).
+        filtresEnLigne
+        onToutEffacer={() => {
+          setSearch('');
+          setOwner(null);
+          setRegistre('');
+          setStatus(null);
+          closSelonRegle();
+        }}
         filtres={{
-          actifs: [owner, registre, status, showClosed ? '1' : ''].filter(Boolean).length,
+          actifs: [owner, registre, closAutreQueRegle].filter(Boolean).length,
           onReinitialiser: () => {
             setOwner(null);
             setRegistre('');
-            setStatus(null);
-            setShowClosed(false);
+            closSelonRegle();
           },
           contenu: (
             <>
-              <Select
-                allowDeselect={false}
-                label="Vue synchronisée"
-                data={views.map((v) => ({ value: v.value, label: v.label }))}
-                value={view}
-                onChange={(v) => v && setView(v)}
-                comboboxProps={{ withinPortal: false }}
+              <Checkbox
+                label="Afficher les actions closes"
+                checked={showClosed}
+                onChange={(e) => setShowClosed(e.currentTarget.checked)}
               />
-              <TextInput
-                label="Mois"
-                type="month"
-                value={month}
-                onChange={(e) => {
-                  if (/^\d{4}-\d{2}$/.test(e.currentTarget.value)) setMonth(e.currentTarget.value);
-                }}
+              {/* Listes vides de « Plus de filtres » : texte d'invite qui dit qu'aucun filtre n'est posé (critique Verre,
+                  constat F63, 11/12/2026). */}
+              <SelecteurResponsable
+                smsi={smsi}
+                value={owner}
+                onChange={setOwner}
+                sansRecherche
+                placeholder="Tous les responsables"
               />
-              <SelecteurResponsable smsi={smsi} value={owner} onChange={setOwner} sansRecherche />
               <Select
                 label="Registre"
                 description="Plans d’actions et tâches récurrentes que vous pouvez lire."
+                placeholder="Tous les registres"
                 clearable
                 value={registre || null}
                 onChange={(v) => setRegistre(v ?? '')}
@@ -379,44 +491,34 @@ export function Tasks({
                   .map((r) => ({ value: r.id, label: r.name }))}
                 comboboxProps={{ withinPortal: false }}
               />
-              <Select
-                label="État"
-                clearable
-                value={status}
-                onChange={setStatus}
-                data={policy.statuses.map((s) => ({ value: s.id, label: s.label }))}
-                comboboxProps={{ withinPortal: false }}
-              />
-              <Checkbox
-                label="Afficher les actions closes"
-                checked={showClosed}
-                onChange={(e) => setShowClosed(e.currentTarget.checked)}
-              />
             </>
           ),
         }}
         ajout={outils}
-      />
-      <PastillesCriteres
-        criteres={criteresTaches}
-        onToutEffacer={() => {
-          setSearch('');
-          setOwner(null);
-          setRegistre('');
-          setStatus(null);
-        }}
-      />
+      >
+        {parMois && (
+          <TextInput
+            className="taches-mois"
+            label="Mois"
+            type="month"
+            value={month}
+            onChange={(e) => {
+              if (/^\d{4}-\d{2}$/.test(e.currentTarget.value)) setMonth(e.currentTarget.value);
+            }}
+          />
+        )}
+      </BoiteOutils>
       {/* Jours de fond : bascules au-dessus du calendrier ; dans la Timeline, elles sont dans la légende de la frise. */}
       {view === 'calendar' && <BasculesFond actives={fondActif} onChange={basculerFond} />}
       {(view === 'calendar' || view === 'timeline') && <ErrorAlert error={fond.erreur} />}
       <ErrorAlert error={list.error ?? all.error} />
       {occurrences && view === 'timeline' && <ErrorAlert error={series.error} />}
-      {(view === 'list' || view === 'kanban' || view === 'timeline') && all.hasNextPage && (
+      {(view === 'list' || view === 'kanban' || view === 'timeline' || tuilesVerre) && all.hasNextPage && (
         <Button variant="light" onClick={() => void all.fetchNextPage()}>
           Charger les 50 actions suivantes
         </Button>
       )}
-      {occurrences && view === 'timeline' && series.hasNextPage && (
+      {occurrences && (view === 'timeline' || verre) && series.hasNextPage && (
         <Button variant="light" onClick={() => void series.fetchNextPage()}>
           Charger les 50 séries suivantes
         </Button>
@@ -428,25 +530,8 @@ export function Tasks({
             <Table.Thead>
               <Table.Tr>
                 <Table.Th>Action</Table.Th>
-                <Table.Th>
-                  <FiltreColonne
-                    libelle="État"
-                    valeur={status}
-                    options={policy.statuses.map((s) => ({ value: s.id, label: s.label }))}
-                    onChange={setStatus}
-                  />
-                </Table.Th>
-                <Table.Th>
-                  <FiltreColonne
-                    libelle="Responsable"
-                    valeur={owner}
-                    options={(responsables.data ?? []).map((r) => ({
-                      value: r.id,
-                      label: r.displayName || r.username,
-                    }))}
-                    onChange={setOwner}
-                  />
-                </Table.Th>
+                <Table.Th>État</Table.Th>
+                <Table.Th>Responsable</Table.Th>
                 <Table.Th>Échéance</Table.Th>
               </Table.Tr>
             </Table.Thead>
@@ -464,7 +549,7 @@ export function Tasks({
                       className="taches-liste__titre"
                       onClick={() => onOpen(o)}
                     >
-                      {o.name}
+                      <Surligne texte={o.name} recherche={search} />
                     </Button>
                   </Table.Td>
                   <Table.Td>
@@ -490,14 +575,23 @@ export function Tasks({
       )}
       {view === 'kanban' && (
         <div className="grc-kanban" role="region" aria-label="Kanban des actions, défilement possible" tabIndex={0}>
-          {policy.statuses.map((s) => (
-            <Stack key={s.id} role="group" aria-label={`Colonne ${s.label}`}>
-              <Text fw={600} className="grc-kanban__titre">
-                {s.label} ({items.filter((o) => o.data.status === s.id).length})
-              </Text>
-              {items.filter((o) => o.data.status === s.id).map(card)}
-            </Stack>
-          ))}
+          {policy.statuses.map((s) => {
+            const colonne = items.filter((o) => o.data.status === s.id);
+            return (
+              <Stack key={s.id} role="group" aria-label={`Colonne ${s.label}`}>
+                <Text className="texte-titre grc-kanban__titre">
+                  {s.label} ({colonne.length})
+                </Text>
+                {colonne.map((o) => card(o, true))}
+                {/* Colonne vide : un état vide écrit, pas une colonne muette (constat F61). */}
+                {!colonne.length && (
+                  <Text size="sm" c="dimmed" className="grc-kanban__vide">
+                    Aucune action dans cet état.
+                  </Text>
+                )}
+              </Stack>
+            );
+          })}
         </div>
       )}
       {view === 'calendar' && (
@@ -507,7 +601,7 @@ export function Tasks({
               ? ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi']
               : ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche']
             ).map((d) => (
-              <Text key={d} fw={600}>
+              <Text className="texte-titre" key={d}>
                 {d}
               </Text>
             ))}
@@ -520,7 +614,7 @@ export function Tasks({
                 key={d}
                 className={fond.jours.some((j) => j.date === d) ? 'grc-calendar__fond' : undefined}
               >
-                <Text fw={600}>{d.slice(-2)}</Text>
+                <Text className="texte-titre">{d.slice(-2)}</Text>
                 {fond.jours
                   .filter((j) => j.date === d)
                   .map((j) => (
@@ -546,10 +640,23 @@ export function Tasks({
             ))}
           </div>
           <Text size="sm">Sans échéance</Text>
-          {items.filter((o) => !o.data.dueAt).map(card)}
+          {items.filter((o) => !o.data.dueAt).map((o) => card(o))}
         </>
       )}
-      {view === 'timeline' && (
+      {view === 'timeline' && verre && !occurrences && fichesIndisponibles === 'chargement' && (
+        <Text role="status">Chargement des actions…</Text>
+      )}
+      {view === 'timeline' && verre && !occurrences && !fichesIndisponibles && (
+        <PlanActionsVerre
+          items={itemsFrise}
+          policy={policy}
+          onOpen={onOpen}
+          ownerOf={ownerOf}
+          closes={showClosed}
+          origineDe={(o) => (registres.data?.items ?? []).find((r) => r.id === o.registreId)?.name ?? null}
+        />
+      )}
+      {view === 'timeline' && !(verre && !occurrences) && (
         <TimelineStudio
           items={itemsFrise}
           series={seriesItems}
@@ -562,6 +669,7 @@ export function Tasks({
           fondActif={fondActif}
           onFond={basculerFond}
           closes={showClosed}
+          verre={verre}
         />
       )}
       {view === 'gantt' && (
@@ -637,7 +745,7 @@ export function Tasks({
             }).map(([name, n]) => (
               <Card withBorder key={name}>
                 <Text>{name}</Text>
-                <Text size="xl" fw={600}>
+                <Text className="texte-titre" size="xl">
                   {n}
                 </Text>
               </Card>

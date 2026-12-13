@@ -129,3 +129,36 @@ describe('PESTEL des fiches saisies à l’écran (BUG-053)', () => {
     expect(JSON.stringify(enfant)).not.toContain('Menace fictive PESTEL');
   });
 });
+
+describe('PESTEL : origine des éléments, enjeux seulement (ADR 0116)', () => {
+  it('dit l’origine de chaque élément : enjeu du contexte ou ligne saisie d’un SWOT', async () => {
+    const vue = (await a.get(url)).json();
+    const tous = [
+      ...vue.nonClasses,
+      ...vue.internes,
+      ...vue.parFacteur.flatMap((f: { enjeux: unknown[] }) => f.enjeux),
+    ] as {
+      label: string;
+      source?: string;
+    }[];
+    const source = (label: string) => tous.find((e) => e.label === label)?.source;
+    expect(source('Menace cyber')).toBe('enjeu');
+    // Périmètre commun : la menace saisie dans une fiche SWOT figure aussi sur la carte de contexte ; une seule ligne, celle
+    // de la carte (décision du RSSI du 29/11/2026, BUG-053).
+    expect(source('Menace fictive PESTEL')).toBe('enjeu');
+    expect(tous.filter((e) => e.label === 'Menace fictive PESTEL')).toHaveLength(1);
+    expect(source('obligation réglementaire fictive')).toBe('enjeu');
+    expect(source('compétence fictive')).toBe('enjeu');
+    // Le PESTEL ne range que des enjeux (décision du RSSI du 29/11/2026) : aucune autre origine.
+    expect(tous.every((e) => e.source === 'enjeu' || e.source === 'saisi')).toBe(true);
+  });
+
+  it('refuse les références des risques et des pistes de progrès : ils se rattachent à un enjeu, sans s’y classer', async () => {
+    const id = '11111111-1111-4111-8111-111111111111';
+    for (const ref of [`risk:${id}`, `nc:${id}`, 'risk:pas-un-uuid']) {
+      const r = await a.put(url, { assignments: { [ref]: 'technologique' } });
+      expect(r.statusCode, r.body).toBe(422);
+      expect(r.json().error ?? r.body).toContain('Données invalides');
+    }
+  });
+});

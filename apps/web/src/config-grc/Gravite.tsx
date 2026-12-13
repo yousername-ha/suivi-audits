@@ -64,7 +64,7 @@ export function BlocGravite({
   const retenue = to.levels.find((l) => l.id === retenueId);
   return (
     <Stack>
-      <Text fw={600}>Gravité de l’événement redouté</Text>
+      <Text className="texte-titre">Gravité de l’événement redouté</Text>
       <Text size="sm" c="dimmed">
         Relevez les impacts sur l’échelle « {from.name} » ; la gravité proposée est celle que la correspondance «{' '}
         {def.name} » déduit de ces impacts.

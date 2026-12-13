@@ -351,6 +351,18 @@
   width: 100%;
   height: 11rem;
 }
+/* Graduations et détail écrits sous le dessin, en texte de la page (props axesHors et detailHors de neon-graphiques.tsx,
+   passées par le style « Verre » seulement ; couleur et taille : verre-lisibilite.css). */
+.neon-hors {
+  margin: 0;
+  text-align: center;
+}
+.neon-hors--axes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--mantine-spacing-xs);
+}
 .neon-alternative {
   position: absolute;
   width: 1px;
@@ -432,6 +444,31 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+/* Style « Verre » : lueur de la teinte de la série sous la courbe, éteinte à l'axe, et halo léger du trait. */
+.neon-aire {
+  stroke: none;
+  pointer-events: none;
+}
+.neon-aire-haut {
+  stop-color: var(--serie);
+  stop-opacity: 0.45;
+}
+.neon-aire-bas {
+  stop-color: var(--serie);
+  stop-opacity: 0;
+}
+.neon-courbe--lueur {
+  stroke-width: 2;
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--serie) 70%, transparent));
+}
+@media (forced-colors: active) {
+  .neon-aire {
+    display: none;
+  }
+  .neon-courbe--lueur {
+    filter: none;
+  }
+}
 /* Courbes à marques (tendances du module Vulnérabilités, lot S2) : un trait et une forme par série, en plus de la teinte. */
 .neon-trait-1 {
   stroke-dasharray: 6 3;
@@ -491,6 +528,24 @@
 @keyframes neon-orbite {
   to {
     transform: rotate(360deg);
+  }
+}
+/* Contour or qui scintille d'une action prioritaire, tableau de bord du style « Verre » (décision du RSSI du 28/11/2026) :
+   seule la feuille verre.css l'utilise, mais elle n'admet pas de @keyframes (test verre-css) ; couleurs lues dans ses
+   variables, coupée sous prefers-reduced-motion. */
+@keyframes tdbv-scintille {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 2px var(--verre-fond-page),
+      0 0 0 3.5px var(--tdbv-or-a),
+      0 0 4px 3.5px var(--tdbv-or-halo-a);
+  }
+  50% {
+    box-shadow:
+      0 0 0 2px var(--verre-fond-page),
+      0 0 0 3.5px var(--tdbv-or-b),
+      0 0 9px 3.5px var(--tdbv-or-halo-b);
   }
 }
 @media (min-width: 120em) {
@@ -1096,6 +1151,11 @@
   inline-size: 2.25rem;
   block-size: 2.25rem;
   border-radius: 0.6rem;
+}
+/* Outils écrits (pictogramme et libellé, critique Verre, constat F57, 11/12/2026) : largeur de leur contenu. */
+.tdb-outils .tdb-outil.tdb-outil--libelle {
+  inline-size: auto;
+  padding-inline: var(--mantine-spacing-sm);
 }
 .tdb-outils .tdb-recherche {
   inline-size: 15rem;

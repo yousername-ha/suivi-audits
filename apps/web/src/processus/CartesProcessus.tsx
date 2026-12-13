@@ -11,16 +11,18 @@ import type { ProcessusCartes } from '@suivi/shared';
 import { get } from '../api';
 import { ErrorAlert } from '../components/common';
 import { usePerimetres } from '../components/selecteurs';
-import { useCan } from '../session';
+import { useCan, useMe } from '../session';
 import { FicheCarteProcessus, NouveauProcessus } from './FicheCarteProcessus';
 import { useTypesProcessus } from './types';
 import { ProcessusStudio } from './ProcessusStudio';
 import { ProcessusPresentation } from './ProcessusPresentation';
 
-export const CARTES_PROCESSUS_KEY = (smsi: string) => ['grc', smsi, 'processus-cartes'] as const;
+import { CARTES_PROCESSUS_KEY } from './actualisation';
+export { CARTES_PROCESSUS_KEY } from './actualisation';
 
 export function CartesProcessus({ smsi }: { smsi: string }) {
   const can = useCan();
+  const verre = useMe().appearance.style === 'verre';
   const q = useQuery({
     queryKey: CARTES_PROCESSUS_KEY(smsi),
     queryFn: () => get<ProcessusCartes>(`/api/grc/${smsi}/pilotage/processus-cartes`),
@@ -62,9 +64,11 @@ export function CartesProcessus({ smsi }: { smsi: string }) {
       )}
       {courante &&
         donnees &&
-        (edition && modifier ? (
+        (verre || (edition && modifier) ? (
           <FicheCarteProcessus
             key={courante.id}
+            consultation={verre && !(edition && modifier)}
+            onModifier={() => setEdition(true)}
             smsi={smsi}
             carte={courante}
             donnees={donnees}
@@ -92,10 +96,10 @@ export function CartesProcessus({ smsi }: { smsi: string }) {
             requestAnimationFrame(rendreFocusFiche);
           }}
           onCree={(id) => {
-            // Comme une création du registre, le processus créé s'ouvre directement dans son formulaire (rattachements).
+            // Dans Verre, les rattachements sont directement accessibles en consultation.
             setCreation(false);
             setSelection(id);
-            setEdition(true);
+            setEdition(!verre);
           }}
         />
       )}

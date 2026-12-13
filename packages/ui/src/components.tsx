@@ -4,9 +4,19 @@ import { Alert, Badge, Button, Card, Group, Modal, Stack, Text, Title } from '@m
 import { useState, type ReactNode } from 'react';
 import { ListeDefilante } from './liste-defilante.tsx';
 
-/** Page : pleine largeur (par défaut) ou largeur de formulaire. */
-export function Page({ children, variant = 'pleine' }: { children: ReactNode; variant?: 'pleine' | 'formulaire' }) {
-  return <div className={variant === 'formulaire' ? 'page page--formulaire' : 'page'}>{children}</div>;
+/** Page : pleine largeur (par défaut) ou largeur de formulaire. `className` ajoute une classe à la page elle-même (la
+    cartographie y porte sa boîte plein écran, l'en-tête restant enfant direct de la page). */
+export function Page({
+  children,
+  variant = 'pleine',
+  className,
+}: {
+  children: ReactNode;
+  variant?: 'pleine' | 'formulaire';
+  className?: string;
+}) {
+  const classes = ['page', variant === 'formulaire' ? 'page--formulaire' : '', className ?? ''].filter(Boolean);
+  return <div className={classes.join(' ')}>{children}</div>;
 }
 
 /** En-tête de page : titre, description, actions et éléments annexes (présence…). */
@@ -34,10 +44,20 @@ export function PageHeader({
   );
 }
 
-/** Explication d'une page, repliée par défaut pour laisser les données en haut de l'écran (en-tête compact, 7.3.0). */
-export function APropos({ children, label = 'À propos de cette page' }: { children: ReactNode; label?: ReactNode }) {
+/** Explication d'une page, repliée par défaut pour laisser les données en haut de l'écran (en-tête compact, 7.3.0).
+    Aide (défaut) : le style « Verre » la réduit à une icône « ? » nommée par le libellé, dont le texte s'ouvre en bulle au
+    clic (data-aide, verre.css, 02/12/2026) ; `section` : contenu replié de la fiche (liens, historique), laissé en ligne. */
+export function APropos({
+  children,
+  label = 'À propos de cette page',
+  section = false,
+}: {
+  children: ReactNode;
+  label?: ReactNode;
+  section?: boolean;
+}) {
   return (
-    <details className="a-propos">
+    <details className="a-propos" data-aide={section ? undefined : ''}>
       <summary>{label}</summary>
       <div className="a-propos__texte">{children}</div>
     </details>
@@ -63,13 +83,21 @@ const ETAT_COULEUR: Record<Etat, string> = {
   info: 'violet',
   neutre: 'gray',
 };
-/** Puce d'état : couleur selon le sens (succès, attention, erreur, information, neutre). */
+/** Puce d'état : couleur selon le sens (succès, attention, erreur, information, neutre). `data-etat` porte le sens : le
+    style « Verre » y lit la teinte, le violet étant réservé à l'interaction (succès en vert, information en bleu ;
+    critique Verre, constat F41, 11/12/2026, verre-systeme.css) ; sans effet dans les autres styles. */
 export function StatusChip({ etat, children }: { etat: Etat; children: ReactNode }) {
   return (
-    <Badge color={ETAT_COULEUR[etat]} variant="light">
+    <Badge color={ETAT_COULEUR[etat]} variant="light" data-etat={etat}>
       {children}
     </Badge>
   );
+}
+
+/** Compteur accolé à un libellé (onglet, filtre, bouton) : pastille numérique, une seule forme dans toute l'application
+    (critique Verre, constat F39, 11/12/2026). Le libellé reste écrit à côté ; le nombre est lu avec lui. */
+export function Compteur({ n }: { n: number }) {
+  return <span className="compteur">{n}</span>;
 }
 
 /** Section de formulaire avec son propre bouton Enregistrer et l'indication des modifications non enregistrées. */
@@ -154,6 +182,7 @@ export function ConfirmDialog({
   title = 'Confirmation',
   message,
   confirmLabel = 'Confirmer',
+  cancelLabel = 'Annuler',
   color = 'red',
   onConfirm,
   onClose,
@@ -162,17 +191,28 @@ export function ConfirmDialog({
   title?: string;
   message: ReactNode;
   confirmLabel?: string;
+  /** Libellé du bouton qui renonce (« Rester » quand la confirmation porte sur une sortie). */
+  cancelLabel?: string;
   color?: string;
   onConfirm: () => unknown;
   onClose: () => void;
 }) {
   return (
-    <Modal opened={opened} onClose={onClose} title={title} centered>
+    <Modal
+      opened={opened}
+      onClose={onClose}
+      title={title}
+      centered
+      // En-tête en simple bloc : un <header> dans la fenêtre doublerait le repère « banner » de la page (axe,
+      // landmark-no-duplicate-banner ; critique de la fiche fournisseur, lot 2). Le corps, court, ne défile pas.
+      attributes={{ header: { component: 'div' } }}
+    >
       <Stack>
         <Text>{message}</Text>
-        <Group justify="flex-end">
+        {/* confirmation-actions : pied plat en style « Verre » (verre.css), sans effet ailleurs. */}
+        <Group justify="flex-end" className="confirmation-actions">
           <Button variant="default" onClick={onClose}>
-            Annuler
+            {cancelLabel}
           </Button>
           <Button
             color={color}

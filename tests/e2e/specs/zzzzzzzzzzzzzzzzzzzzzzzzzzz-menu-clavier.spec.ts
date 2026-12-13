@@ -27,7 +27,8 @@ for (const theme of ['light', 'dark'] as const) {
     try {
       await page.goto('/');
       const nav = page.getByRole('navigation', { name: 'Navigation principale' });
-      const famille = nav.getByRole('link', { name: /^Risques/ }).first();
+      // Critique Verre, constat F81 (11/12/2026) : une famille du menu complet est un bouton qui déplie, plus un lien.
+      const famille = nav.getByRole('button', { name: /^Risques/ }).first();
       await expect(famille).toHaveAttribute('aria-expanded', 'false');
       await famille.focus();
       await page.keyboard.press('Tab');
@@ -64,7 +65,7 @@ test('En-tête : « Mes rappels » au clavier par la cloche ; la configuration d
   try {
     await page.goto('/');
     const nav = page.getByRole('navigation', { name: 'Navigation principale' });
-    const famille = nav.getByRole('link', { name: /^Pilotage/ }).first();
+    const famille = nav.getByRole('button', { name: /^Pilotage/ }).first();
     await famille.focus();
     await page.keyboard.press('Enter');
     // 7.6.1 : « Mes rappels » quitte le menu du Pilotage pour une cloche dans l'en-tête, à gauche du compte.
@@ -119,6 +120,55 @@ test('Menu mobile (390 px) : ouverture et fermeture au clavier, focus rendu, pas
     await expect(burger).toBeFocused();
     const debordement = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(debordement).toBeLessThanOrEqual(0);
+    expect(problems).toEqual([]);
+  } finally {
+    await ctx.close();
+  }
+});
+
+test('Recherche du menu : la liste se replie au clic dehors et se vide au changement de page (06/12/2026)', async ({
+  browser,
+}) => {
+  const ctx = await browser.newContext({
+    storageState: (await sessionAdmin(browser)).state,
+    ignoreHTTPSErrors: true,
+    viewport: { width: 1440, height: 900 },
+  });
+  const page = await ctx.newPage(),
+    problems = watchPage(page);
+  try {
+    await page.goto('/pilotage/synthese');
+    // Navigation dans l'application (destination du menu), pour revenir ensuite par le retour du navigateur.
+    const nav = page.getByRole('navigation', { name: 'Navigation principale' });
+    await nav.getByRole('link', { name: /^Objectifs et indicateurs/ }).click();
+    await expect(page).toHaveURL(/\/pilotage\/indicateurs/);
+    const champ = page.getByLabel('Rechercher une page du menu').first();
+    const liste = page.getByRole('listbox', { name: 'Pages trouvées' });
+    await page.keyboard.press('ControlOrMeta+k');
+    await expect(champ).toBeFocused();
+    await page.keyboard.type('risq');
+    await expect(liste).toBeVisible();
+    // Clic hors du champ et de la liste : la liste se replie, la saisie reste ; le curseur revenu, elle revient.
+    await page.getByRole('heading', { level: 1 }).first().click();
+    await expect(liste).toBeHidden();
+    await expect(champ).toHaveValue('risq');
+    await champ.focus();
+    await expect(liste).toBeVisible();
+    // Changement de page sans passer par la liste (retour du navigateur), curseur dans le champ : saisie effacée.
+    await page.goBack();
+    await expect(page).toHaveURL(/\/pilotage\/synthese$/);
+    await expect(champ).toHaveValue('');
+    await expect(liste).toBeHidden();
+    // Échap et Entrée gardent leur rôle.
+    await champ.focus();
+    await page.keyboard.type('récurrentes');
+    await expect(liste).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(champ).toHaveValue('');
+    await page.keyboard.type('récurrentes');
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/\/pilotage\/recurrences/);
+    await expect(liste).toBeHidden();
     expect(problems).toEqual([]);
   } finally {
     await ctx.close();

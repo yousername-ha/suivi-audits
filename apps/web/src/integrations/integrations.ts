@@ -23,6 +23,7 @@ import {
   type ExecutionIntegrationDto,
   type IntegrationDto,
   type TypeIntegrationDto,
+  pluriel,
 } from '@suivi/shared';
 import type { Etat } from '@suivi/ui';
 import { resumeBilanAlh } from '../vulnerabilites/surface';
@@ -72,8 +73,6 @@ export const libelleOperation = (o: ExecutionIntegrationDto['operation'], type?:
 export const executionEnCours = (
   e: (Pick<ExecutionIntegrationDto, 'etat'> & Partial<Pick<ExecutionIntegrationDto, 'operation'>>) | null | undefined,
 ) => e?.operation !== 'importer' && (e?.etat === 'en_file' || e?.etat === 'en_cours');
-
-const pluriel = (n: number, un: string, plusieurs: string) => `${n} ${n > 1 ? plusieurs : un}`;
 
 /** Bilan lisible d'une synchronisation (nombres seulement) : constats, machines, détections, borne atteinte, inventaire. */
 export function resumeSynchronisation(r: Record<string, unknown>): string {

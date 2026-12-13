@@ -145,8 +145,9 @@ describe('note Silène', () => {
       expect(html).toContain(t);
     // Un seul lien « Configurer l'intégration » par écran : celui de l'état d'AlgoLightHouse.
     expect(html).not.toContain('Configurer l’intégration');
+    // Critique Verre, constat F92 (11/12/2026) : espaces fines insécables à l'intérieur des guillemets.
     expect(rendre(createElement(NoteSilene, { notes: [], peutConfigurer: true }))).toContain(
-      'Ajoutez « Silène, import de fichier » dans la carte « Intégrations »',
+      'Ajoutez «\u202fSilène, import de fichier\u202f» dans la carte «\u202fIntégrations\u202f»',
     );
     expect(rendre(createElement(NoteSilene, { notes: [] }))).toContain('Aucune instance Silène que vous pouvez lire.');
     expect(texteEvolution(note(14.5, '2026-11-18'), null)).toBe('Premier rapport importé : pas encore d’évolution.');

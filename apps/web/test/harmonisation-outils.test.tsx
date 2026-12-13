@@ -15,10 +15,15 @@ import { Children, createElement, isValidElement, type ReactElement, type ReactN
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { BarreFiltres, compterFiltres, NOM_BARRE_NEUTRE } from '../src/components/BarreFiltres';
-import { FiltresAvances, THEME_PANNEAU_FILTRES, type VueBoite } from '../src/components/BarreOutils';
+import { PlusDeFiltres, THEME_PANNEAU_FILTRES, type VueBoite } from '../src/components/BarreOutils';
 
 type Element = ReactElement<Record<string, unknown> & { children?: ReactNode }>;
 const enfants = (n: ReactNode): Element[] => Children.toArray(n).filter(isValidElement) as Element[];
+/* Décision du RSSI du 09/12/2026 : les commandes annexes (filtre à segments, nombre de résultats, export) ne passent plus
+   par la case d'ajout (`ajout`, réservée au bouton d'ajout, au bout de la barre) mais par leur propre case
+   `div.barre-outils__annexes`, parmi les enfants de la boîte. */
+const caseAnnexes = (boite: { props: { children?: ReactNode } }): Element | undefined =>
+  enfants(boite.props.children).find((e) => e.props.className === 'barre-outils__annexes');
 
 describe('contrats des outils de registre', () => {
   it('garde les dates comme critères et ne les transforme pas en recherche', () => {
@@ -76,7 +81,9 @@ describe('contrats des outils de registre', () => {
     });
     // Pas de choix de vue en pictogrammes : ce sélecteur filtre, il ne change pas de présentation.
     expect(boite.props.vues).toBeUndefined();
-    const visibles = enfants((boite.props.ajout as Element).props.children);
+    // Décision du RSSI du 09/12/2026 : le filtre à segments est lu dans la case des annexes, plus dans `ajout`.
+    expect(boite.props.ajout).toBeUndefined();
+    const visibles = enfants(caseAnnexes(boite)?.props.children);
     expect(visibles[0]?.type).toBe(SegmentedControl);
     expect(visibles[0]?.props).toMatchObject({ value: 'open', onChange: changer });
     const replies = enfants(boite.props.filtres!.contenu.props.children);
@@ -177,7 +184,10 @@ describe('contrats des outils de registre', () => {
       ),
     });
     expect(boite.props.filtres).toBeUndefined();
-    const annexes = enfants(boite.props.ajout.props.children);
+    // Décision du RSSI du 09/12/2026 : le nombre de résultats et l'export sont lus dans la case des annexes, plus dans
+    // `ajout` (réservée au bouton d'ajout).
+    expect(boite.props.ajout).toBeUndefined();
+    const annexes = enfants(caseAnnexes(boite)?.props.children);
     expect(annexes.map((e) => e.props.children)).toEqual(['6 résultats fictifs', 'Exporter']);
     expect(annexes[1]?.props.onClick).toBe(agir);
   });
@@ -212,7 +222,9 @@ describe('contrats des outils de registre', () => {
     // Un filtre à segments n'est ni une vue en pictogrammes ni un critère replié : il reste visible à côté de la barre.
     expect(filtre.props.vues).toBeUndefined();
     expect(filtre.props.filtres).toBeUndefined();
-    expect(enfants((filtre.props.ajout as Element).props.children)[0]?.type).toBe(SegmentedControl);
+    // Décision du RSSI du 09/12/2026 : il est lu dans la case des annexes, plus dans `ajout`.
+    expect(filtre.props.ajout).toBeUndefined();
+    expect(enfants(caseAnnexes(filtre)?.props.children)[0]?.type).toBe(SegmentedControl);
   });
 
   it('compte les critères annoncés par un composant qui en regroupe plusieurs', () => {
@@ -262,12 +274,12 @@ describe('listes de choix du panneau des filtres', () => {
 
   it('place en position fixe toute liste rendue dans le panneau, même imbriquée, sans toucher au panneau', () => {
     const html = rendu(
-      <FiltresAvances actifs={0}>
+      <PlusDeFiltres actifs={0}>
         <div className="barre-filtres-champs">
           {choix('statut')}
           <Group>{choix('periode')}</Group>
         </div>
-      </FiltresAvances>,
+      </PlusDeFiltres>,
     );
     for (const id of ['statut', 'periode']) {
       const dropdown = liste(html, id);
@@ -277,7 +289,7 @@ describe('listes de choix du panneau des filtres', () => {
     const classePanneau = html.indexOf('filtres-avances');
     expect(classePanneau).toBeGreaterThan(-1);
     const panneau = html.slice(html.lastIndexOf('<div', classePanneau), html.indexOf('>', classePanneau) + 1);
-    expect(panneau).toContain('aria-label="Filtres avancés"');
+    expect(panneau).toContain('aria-label="Plus de filtres"');
     expect(panneau).not.toContain('data-fixed');
     expect(THEME_PANNEAU_FILTRES.components?.Popover?.defaultProps).toEqual({ floatingStrategy: 'fixed' });
   });
@@ -286,9 +298,9 @@ describe('listes de choix du panneau des filtres', () => {
     const hors = rendu(choix('hors'));
     expect(liste(hors, 'hors')).not.toContain('data-fixed');
     const local = rendu(
-      <FiltresAvances actifs={0}>
+      <PlusDeFiltres actifs={0}>
         {choix('local', { comboboxProps: { withinPortal: false, floatingStrategy: 'absolute' } })}
-      </FiltresAvances>,
+      </PlusDeFiltres>,
     );
     expect(liste(local, 'local')).not.toContain('data-fixed');
   });

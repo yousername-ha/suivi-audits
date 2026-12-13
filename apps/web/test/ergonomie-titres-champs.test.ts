@@ -142,9 +142,6 @@ describe('champs des tableaux de saisie : largeur minimale', () => {
       'champ-tableau-l',
       'champ-tableau-m',
       'colonne-extensible',
-      'contact-champ-courriel',
-      'contact-champ-telephone',
-      'contact-champ-zone',
       'crise-scenario-detail',
     ]);
     for (const classe of utilisees) expect(charte, classe).toMatch(new RegExp(`\\.${classe}\\s*\\{`));

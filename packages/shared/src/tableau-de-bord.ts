@@ -261,6 +261,40 @@ export function objectifsPilotage(state: Obj): ObjectifPilotage[] {
   });
 }
 
+/** Un objectif ne compte qu’une fois, même si plusieurs de ses indicateurs sont en échec.
+ * Les identifiants historiques peuvent être les mêmes dans deux périmètres. */
+export function bilanObjectifs(state: Obj, socle: string) {
+  const parPerimetre = new Map<string, Map<unknown, { rouge: boolean; mesure: boolean; incomplet: boolean }>>();
+  const perimetre = (o: Obj) => str(o.smsi) || socle;
+  for (const o of arr(state.objectives)) {
+    const id = perimetre(o);
+    if (!parPerimetre.has(id)) parPerimetre.set(id, new Map());
+    parPerimetre.get(id)!.set(o.id, { rouge: false, mesure: false, incomplet: false });
+  }
+  for (const i of arr(state.indicators)) {
+    const objectif = parPerimetre.get(perimetre(i))?.get(i.obj);
+    if (!objectif) continue;
+    const etat = etatIndicateur(i, state);
+    objectif.rouge ||= etat === 'ko';
+    objectif.mesure ||= etat === 'ok';
+    objectif.incomplet ||= etat === 'na' || etat === 'undef';
+  }
+  let total = 0,
+    rouges = 0,
+    incomplets = 0;
+  for (const groupe of parPerimetre.values())
+    for (const o of groupe.values()) {
+      total++;
+      if (o.rouge) rouges++;
+      else if (!o.mesure || o.incomplet) incomplets++;
+    }
+  return { total, rouges, incomplets };
+}
+
+/** Objectif entièrement atteint : au moins un indicateur, et tous atteints (règle de la revue de direction, 9.3.2 c). */
+export const objectifAtteint = (o: Pick<ObjectifPilotage, 'indicateurs' | 'atteints'>): boolean =>
+  o.indicateurs.length > 0 && o.atteints === o.indicateurs.length;
+
 /** Vue « Par processus » de `viewPilotage` : familles, processus avec objectifs, processus sans objectif. */
 export function objectifsParProcessus(state: Obj): { familles: FamilleProcessus[]; sansProcessus: ObjectifPilotage[] } {
   const objectifs = objectifsPilotage(state);

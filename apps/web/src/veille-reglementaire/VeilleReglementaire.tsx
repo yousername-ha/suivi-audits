@@ -9,7 +9,9 @@ import { BarreFiltres } from '../components/BarreFiltres';
    Charte de packages/ui, CSP stricte (ADR 0006) : aucun style en ligne, `lockScroll={false}`, aucune prop Mantine de style
    responsive. Les textes des sources s'affichent tels quels, comme texte simple (rendu échappé par React) ; un lien s'ouvre
    dans un nouvel onglet sans transmettre de référent. Les boutons suivent les droits pour l'affichage seulement : le serveur
-   reste seul juge. */
+   reste seul juge.
+   Style « Verre » (dessin Veille validé par le RSSI le 27/11/2026, VeilleVerre.tsx) : sources en rail dans l'en-tête,
+   tuiles par statut, liste compacte et publication choisie côte à côte ; activation, sources et mots-clés restent dessous. */
 import {
   Alert,
   Badge,
@@ -46,16 +48,20 @@ import {
   STATUTS_QUALIFIES,
   type StatutQualifie,
   type SyntheseVeilleReglementaireDto,
+  jourFr,
 } from '@suivi/shared';
 import { ConfirmButton, DataTable, ErrorAlert, Page, PageHeader, StatusChip } from '@suivi/ui';
+import { AideDePage, TitreAide } from '../components/Explication';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
 import { api, errorMessage, get } from '../api';
+import { AlerteLecture, ChargementLecture, lectureDe } from '../components/lecture';
 import { ChampFrequence } from '../components/ChampFrequence';
 import { fmtDate } from '../components/common';
 import { CLE_FLUX_EXTERNES } from '../components/FluxExternes';
 import { Destinations, useValidationFlux } from '../components/ValidationFlux';
-import { useCan, usePermission } from '../session';
+import { useCan, useMe, usePermission, useStyleVerre } from '../session';
+import { DetailPublicationVerre, ListeTextesVerre, RailSources, RailStatut, TuilesVeilleVerre } from './VeilleVerre';
 import { TeteCase } from '../vulnerabilites/Instruments';
 import { TRACES_FORMES } from '../vulnerabilites/pictos-sources';
 import { deuxChiffres } from '../vulnerabilites/vue-ensemble';
@@ -84,10 +90,13 @@ const FLUX = 'veille-reglementaire' as const;
 /** Pastille d'une source réglementaire (sigle, forme, teinte de la charte ; classes de packages/ui, aucun logo officiel). */
 export function PictoReglementaire({ source }: { source: PublicationReglementaireDto['source'] }) {
   const d = PICTOS_REGLEMENTAIRES[source];
+  // Critique Verre, constat F82 (11/12/2026) : sous le style « Verre », une seule forme de pastille (rectangle arrondi) ;
+  // la source se reconnaît à son sigle et à sa teinte.
+  const forme = useStyleVerre() ? 'rectangle' : d.forme;
   return (
-    <span className={`ps ps--${d.teinte} ps--${d.forme}`} role="img" aria-label={`Source : ${d.nom}`}>
+    <span className={`ps ps--${d.teinte} ps--${forme}`} role="img" aria-label={`Source : ${d.nom}`}>
       <svg className="ps__pastille" viewBox="0 0 44 24" aria-hidden="true" focusable="false">
-        <path className="ps__forme" d={TRACES_FORMES[d.forme]} />
+        <path className="ps__forme" d={TRACES_FORMES[forme]} />
         <text className="ps__sigle" x={22} y={16.2} textAnchor="middle" fontSize={d.sigle.length > 3 ? 10.5 : 12}>
           {d.sigle}
         </text>
@@ -199,7 +208,7 @@ export function ListePublications({
             <dl className="vr-champs">
               <div>
                 <dt>Publié le</dt>
-                <dd className="horodatage">{fmtDate(p.publieLe)}</dd>
+                <dd className="horodatage">{jourFr(p.publieLe)}</dd>
               </div>
               <div>
                 <dt>Domaine</dt>
@@ -287,7 +296,7 @@ export function SourcesReglementaires({
                 <Table.Td>
                   <Group gap="xs" wrap="nowrap" align="center">
                     <PictoReglementaire source={s.source} />
-                    <Text fw={600}>{s.libelle}</Text>
+                    <Text className="texte-titre">{s.libelle}</Text>
                   </Group>
                   <Text size="xs" c="dimmed">
                     {s.organisme}
@@ -346,7 +355,7 @@ export function SourcesReglementaires({
                     </Text>
                   )}
                 </Table.Td>
-                <Table.Td>
+                <Table.Td className="veille-etat-source">
                   <StatusChip etat={e.etat}>{e.libelle}</StatusChip>
                   {s.erreur && (
                     <Text size="xs" c="red" className="veille-texte">
@@ -383,15 +392,40 @@ export function MotsClesEurLex({
   }));
   const reglable = peutRegler && !!onEnregistrer;
   const filtre = FILTRES_MOTS_CLES[estSourceFiltree(source.source) ? source.source : 'eur-lex'];
+  const verre = useStyleVerre();
+  const titre = (
+    <Title order={2} size="h4">
+      {filtre.titre}
+    </Title>
+  );
+  const explication = (
+    <>
+      {filtre.texte} Le domaine de l’acte est celui du mot trouvé ; si des mots des deux domaines sont trouvés, l’acte
+      va aux données personnelles.
+    </>
+  );
+  const natureListe = source.motsCles?.parDefaut ? 'Liste par défaut.' : 'Liste réglée.';
   return (
     <Stack gap="xs" component="section" aria-label={filtre.titre}>
-      <Title order={2} size="h4">
-        {filtre.titre}
-      </Title>
-      <Text size="sm" className="lecture">
-        {filtre.texte} Le domaine de l’acte est celui du mot trouvé ; si des mots des deux domaines sont trouvés, l’acte
-        va aux données personnelles. {source.motsCles?.parDefaut ? 'Liste par défaut.' : 'Liste réglée.'}
-      </Text>
+      {/* Critique Verre, constat F54 (11/12/2026) : sous le style « Verre », l'explication du filtre passe dans l'aide
+          « ? » à droite du titre ; seule la nature de la liste reste affichée. */}
+      {verre ? (
+        <>
+          <TitreAide titre={titre} libelle={`À propos : ${filtre.titre}`}>
+            {explication}
+          </TitreAide>
+          <Text size="sm" c="dimmed">
+            {natureListe}
+          </Text>
+        </>
+      ) : (
+        <>
+          {titre}
+          <Text size="sm" className="lecture">
+            {explication} {natureListe}
+          </Text>
+        </>
+      )}
       {reglable ? (
         <>
           <Group align="flex-start" grow>
@@ -433,7 +467,7 @@ export function MotsClesEurLex({
         <Group align="flex-start" grow>
           {DOMAINES_REGLEMENTAIRES.map((d) => (
             <Stack key={d} gap="2xs">
-              <Text size="sm" fw={600}>
+              <Text className="texte-titre" size="sm">
                 {LIBELLES_DOMAINES[d]}
               </Text>
               <Text size="sm" className="veille-texte">
@@ -483,7 +517,7 @@ export function ActivationVeilleReglementaire({
         </Alert>
       )}
       <Text size="sm">Destinations, toutes en lecture :</Text>
-      <Destinations f={f} />
+      <Destinations f={f} portsEnInfobulle />
       {etat.mandataire.actif && (
         <Text size="sm">
           <strong>Par le mandataire de l’établissement :</strong> {PRECISION_MANDATAIRE}
@@ -548,6 +582,9 @@ export function VeilleReglementairePage() {
   const [reglage, setReglage] = useState<string | null>(null);
   const [motsClesEnCours, setMotsClesEnCours] = useState(false);
   const [erreur, setErreur] = useState<unknown>(null);
+  const verre = useMe().appearance.style === 'verre';
+  // Publication montrée à droite (style « Verre ») : la première de la page tant qu'aucune n'est choisie.
+  const [choisie, setChoisie] = useState<string | null>(null);
 
   const synthese = useQuery({
     queryKey: [...CLE, 'synthese'],
@@ -666,25 +703,180 @@ export function VeilleReglementairePage() {
       </Page>
     );
   const pages = publications.data ? Math.max(1, Math.ceil(publications.data.total / publications.data.parPage)) : 1;
+  const description =
+    'Publications de la CNIL, du CEPD, d’EUR-Lex et du Journal officiel (actes filtrés par mots-clés), de l’ANSSI et du CERT Santé, lues par l’exécutant d’exploitation du serveur à la fréquence choisie pour chaque source. Chaque publication arrive « à qualifier » : le rôle RSSI qualifie la sécurité, le droit DPO les données personnelles. Les textes des sources sont repris tels quels ; pour l’ANSSI, le CERT Santé et le Journal officiel, seuls le titre, la date et le lien sont gardés.';
+  const collecteBouton = administrer && etat.data?.flux.ouvert && (
+    <Button loading={collecte} onClick={() => void collecter()}>
+      Collecter maintenant
+    </Button>
+  );
+  const pagination = pages > 1 && (
+    <Group justify="center">
+      <Pagination
+        {...NOMS_PAGINATION}
+        total={pages}
+        value={page}
+        onChange={setPage}
+        aria-label="Pages des publications"
+      />
+    </Group>
+  );
+  const fonctionnement = (
+    <>
+      {etat.data && (
+        <>
+          <ActivationVeilleReglementaire
+            etat={etat.data}
+            peutActiver={admin}
+            envoi={envoi}
+            onActiver={() => void basculer(true)}
+            onDesactiver={() => void basculer(false)}
+          />
+          {flux.fenetre}
+          <Title order={2} size="h4">
+            Sources
+          </Title>
+          <SourcesReglementaires
+            sources={etat.data.sources}
+            fluxOuvert={etat.data.flux.ouvert}
+            peutRegler={administrer}
+            enCours={reglage}
+            onRegler={(s, r) => void regler(s, r)}
+          />
+          {etat.data.sources
+            .filter((x) => x.motsCles)
+            .map((filtree) => (
+              <MotsClesEurLex
+                // Clé : la saisie repart de la liste enregistrée après chaque réglage.
+                key={`${filtree.source}-${filtree.version}`}
+                source={filtree}
+                peutRegler={administrer}
+                enCours={motsClesEnCours}
+                onEnregistrer={(m) => void reglerMotsCles(filtree, m)}
+              />
+            ))}
+        </>
+      )}
+    </>
+  );
+  /* Une seule alerte pour les lectures de la page, publications en tête, avec « Réessayer » ; l'erreur d'une activation
+     reste affichée à part (finition du 06/12/2026, tous styles). */
+  const alerteLecture = (
+    <AlerteLecture
+      lectures={[
+        lectureDe('Les publications de la veille réglementaire n’ont pas pu être lues.', publications),
+        lectureDe('La synthèse de la veille réglementaire n’a pas pu être lue.', synthese),
+        lectureDe('L’état des sources n’a pas pu être lu.', etat),
+      ]}
+    />
+  );
+  const chargementPublications = publications.isPending && !publications.error && (
+    <ChargementLecture libelle="Chargement des publications…" />
+  );
+  if (verre) {
+    const elements = publications.data?.elements ?? [];
+    const montree = elements.find((p) => p.id === choisie) ?? elements[0];
+    const s = synthese.data;
+    return (
+      <Page>
+        {/* Un seul surtitre, celui de la famille (« Conformité et audits », posé par la coquille) ; la dernière collecte
+            passe sous le titre (décision du RSSI du 08/12/2026, « Surtitre partout »). « jamais » seulement une fois la
+            synthèse lue (finition du 06/12/2026). */}
+        <PageHeader
+          title="Veille réglementaire"
+          description={
+            s && (
+              <>
+                {s.derniereCollecteLe ? (
+                  <>
+                    Dernière collecte le <span className="horodatage">{fmtDate(s.derniereCollecteLe)}</span>
+                  </>
+                ) : (
+                  'Dernière collecte : jamais'
+                )}
+                {!!s.sourcesEnErreur && ` · ${s.sourcesEnErreur} source${s.sourcesEnErreur > 1 ? 's' : ''} en erreur`}
+              </>
+            )
+          }
+          actions={
+            <>
+              <RailSources source={filtres.source} onSource={(source) => filtrer({ source })} />
+              {collecteBouton}
+            </>
+          }
+        />
+        <AideDePage libelle="À propos de la veille réglementaire">{description}</AideDePage>
+        <Stack>
+          {alerteLecture}
+          <ErrorAlert error={erreur} />
+          {s && <TuilesVeilleVerre s={s} statut={filtres.statut} onStatut={(statut) => filtrer({ statut })} />}
+          <div className="vr-verre">
+            <section className="vr-verre__liste" aria-labelledby="vr-verre-liste">
+              <div className="vr-verre__liste-tete">
+                <h2 id="vr-verre-liste">Publications</h2>
+                <RailStatut statut={filtres.statut} onStatut={(statut) => filtrer({ statut })} />
+              </div>
+              <form onSubmit={chercher} role="search">
+                <BarreFiltres label="Veille réglementaire">
+                  <Select
+                    label="Domaine"
+                    placeholder="Tous"
+                    data={optionsDomaine}
+                    value={filtres.domaine || null}
+                    onChange={(v) => filtrer({ domaine: (v as FiltresPublications['domaine']) ?? '' })}
+                    clearable
+                    comboboxProps={{ withinPortal: true }}
+                  />
+                  <TextInput
+                    label="Rechercher"
+                    description="Texte du titre ou du résumé."
+                    maxLength={100}
+                    value={saisie}
+                    onChange={(e) => setSaisie(e.currentTarget.value)}
+                  />
+                  <Button type="submit" variant="default">
+                    Rechercher
+                  </Button>
+                </BarreFiltres>
+              </form>
+              {chargementPublications}
+              {publications.data && (
+                <ListeTextesVerre publications={elements} choisie={montree?.id ?? null} onChoisir={setChoisie} />
+              )}
+              {pagination}
+            </section>
+            <section className="vr-verre__droite" aria-label="Publication choisie">
+              {montree ? (
+                <DetailPublicationVerre
+                  p={montree}
+                  droits={droits.data}
+                  enCours={qualification === montree.id}
+                  onQualifier={(p, st) => void qualifier(p, st)}
+                />
+              ) : (
+                // Rien à choisir tant que la liste n'est pas lue (chargement ou échec signalé par l'alerte unique).
+                publications.data && (
+                  <Text size="sm" c="dimmed">
+                    Choisissez une publication dans la liste pour la lire et la qualifier.
+                  </Text>
+                )
+              )}
+            </section>
+          </div>
+          {fonctionnement}
+        </Stack>
+      </Page>
+    );
+  }
   return (
     <Page>
       <p className="vu-surtitre" aria-hidden="true">
         Veille réglementaire · Sécurité et données personnelles
       </p>
-      <PageHeader
-        title="Veille réglementaire"
-        description="Publications de la CNIL, du CEPD, d’EUR-Lex et du Journal officiel (actes filtrés par mots-clés), de l’ANSSI et du CERT Santé, lues par l’exécutant d’exploitation du serveur à la fréquence choisie pour chaque source. Chaque publication arrive « à qualifier » : le rôle RSSI qualifie la sécurité, le droit DPO les données personnelles. Les textes des sources sont repris tels quels ; pour l’ANSSI, le CERT Santé et le Journal officiel, seuls le titre, la date et le lien sont gardés."
-        actions={
-          administrer &&
-          etat.data?.flux.ouvert && (
-            <Button loading={collecte} onClick={() => void collecter()}>
-              Collecter maintenant
-            </Button>
-          )
-        }
-      />
+      <PageHeader title="Veille réglementaire" description={description} actions={collecteBouton} />
       <Stack>
-        <ErrorAlert error={synthese.error || erreur} />
+        {alerteLecture}
+        <ErrorAlert error={erreur} />
         {synthese.data && <SyntheseReglementaire s={synthese.data} />}
         <Title order={2} size="h4">
           Publications
@@ -730,7 +922,7 @@ export function VeilleReglementairePage() {
             </Button>
           </BarreFiltres>
         </form>
-        <ErrorAlert error={publications.error} />
+        {chargementPublications}
         {publications.data && (
           <ListePublications
             publications={publications.data.elements}
@@ -739,52 +931,8 @@ export function VeilleReglementairePage() {
             onQualifier={(p, s) => void qualifier(p, s)}
           />
         )}
-        {pages > 1 && (
-          <Group justify="center">
-            <Pagination
-              {...NOMS_PAGINATION}
-              total={pages}
-              value={page}
-              onChange={setPage}
-              aria-label="Pages des publications"
-            />
-          </Group>
-        )}
-        <ErrorAlert error={etat.error} />
-        {etat.data && (
-          <>
-            <ActivationVeilleReglementaire
-              etat={etat.data}
-              peutActiver={admin}
-              envoi={envoi}
-              onActiver={() => void basculer(true)}
-              onDesactiver={() => void basculer(false)}
-            />
-            {flux.fenetre}
-            <Title order={2} size="h4">
-              Sources
-            </Title>
-            <SourcesReglementaires
-              sources={etat.data.sources}
-              fluxOuvert={etat.data.flux.ouvert}
-              peutRegler={administrer}
-              enCours={reglage}
-              onRegler={(s, r) => void regler(s, r)}
-            />
-            {etat.data.sources
-              .filter((x) => x.motsCles)
-              .map((filtree) => (
-                <MotsClesEurLex
-                  // Clé : la saisie repart de la liste enregistrée après chaque réglage.
-                  key={`${filtree.source}-${filtree.version}`}
-                  source={filtree}
-                  peutRegler={administrer}
-                  enCours={motsClesEnCours}
-                  onEnregistrer={(m) => void reglerMotsCles(filtree, m)}
-                />
-              ))}
-          </>
-        )}
+        {pagination}
+        {fonctionnement}
       </Stack>
     </Page>
   );

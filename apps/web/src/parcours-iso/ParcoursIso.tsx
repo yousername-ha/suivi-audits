@@ -4,7 +4,7 @@
    compléments HDS, animations). Une étape parcourue, un document présent ou une action close n'établit ni revue, ni
    conformité, ni certification. */
 import { Anchor, Button, Group, Modal, SegmentedControl, Select, Stack, Switch, Text } from '@mantine/core';
-import { APropos } from '@suivi/ui';
+import { AideDePage } from '../components/Explication';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ETAPES_PARCOURS,
@@ -15,7 +15,7 @@ import {
   type EtapeParcours,
   type RaccourciParcours,
 } from '@suivi/shared';
-import { useCan, usePreferences } from '../session';
+import { useCan, usePreferences, useStyleVerre } from '../session';
 import { Arbre } from './Arbre';
 import { CarteCompacte } from './CarteCompacte';
 import { FicheEtape } from './FicheEtape';
@@ -32,7 +32,10 @@ export function ParcoursIso({ smsi }: { smsi: string }) {
   const can = useCan();
   const { prefs, save } = usePreferences();
   const pc = prefs.parcoursIso ?? {};
-  const vue = pc.vue ?? 'arbre';
+  // Critique Verre, constat F66 (11/12/2026) : sous le style « Verre », la liste est la vue par défaut (l'arbre reste à un
+  // clic, et le choix de chacun est mémorisé) ; ailleurs, l'arbre.
+  const verre = useStyleVerre();
+  const vue = pc.vue ?? (verre ? 'liste' : 'arbre');
   const hds = pc.hds ?? true;
   const mouvement: Mouvement = pc.mouvement ?? 'automatique';
   const maj = (patch: Partial<typeof pc>) => void save({ parcoursIso: { ...pc, ...patch } }).catch(() => {});
@@ -118,12 +121,12 @@ export function ParcoursIso({ smsi }: { smsi: string }) {
     return <Text>Vous ne disposez pas du droit de consulter le pilotage, donc ce parcours.</Text>;
   return (
     <Stack>
-      <APropos>
+      <AideDePage>
         <strong>Une aide pour s’orienter, pas un verdict.</strong> Ce parcours regroupe les travaux d’un SMSI ISO/IEC
         27001:2022 et, si votre périmètre est concerné, les compléments HDS. Il renvoie vers vos modules et ne crée
         aucune donnée : l’ordre est une proposition, tout reste consultable. Une étape parcourue, une preuve attachée ou
         une action close n’établit ni revue, ni conformité, ni certification.
-      </APropos>
+      </AideDePage>
       <Group align="flex-end" gap="md">
         <SegmentedControl
           aria-label="Vue du parcours"

@@ -67,11 +67,11 @@ test('Registre partagé : actions visibles sous le second périmètre, fiche ave
     await page.goto('/pilotage/actions');
     await page.getByRole('combobox', { name: 'Périmètre affiché', exact: true }).click();
     await page.getByRole('option', { name: nomB, exact: true }).click();
-    // Vue choisie dans les filtres avancés (boîte d'outils commune, 7.3.0).
-    await page.getByRole('button', { name: /^Filtres avancés/ }).click();
-    await page.getByRole('combobox', { name: 'Vue synchronisée', exact: true }).click();
-    await page.getByRole('option', { name: 'Liste', exact: true }).click();
-    await page.getByRole('button', { name: /^Filtres avancés/ }).click();
+    // Vue choisie par son pictogramme (barre de recherche et de filtres des listes, refonte Verre, 27/11/2026).
+    await page
+      .getByRole('group', { name: 'Vues', exact: true })
+      .getByRole('button', { name: 'Liste', exact: true })
+      .click();
     await page.getByRole('button', { name: nomAction, exact: true }).click();
     const fiche = page.getByRole('dialog');
     const registre = fiche.getByTestId('registre-de-l-element');
@@ -85,12 +85,14 @@ test('Registre partagé : actions visibles sous le second périmètre, fiche ave
     // Sous le périmètre de référence : choix du registre d'accueil à la création.
     await page.getByRole('combobox', { name: 'Périmètre affiché', exact: true }).click();
     await page.getByRole('option', { name: nomA, exact: true }).click();
-    await page.getByRole('button', { name: 'Ajouter une action', exact: true }).click();
+    // Critique Verre, constat F71 (11/12/2026) : un seul bouton « Ajouter » au bout de la barre, puis le choix.
+    await page.getByRole('button', { name: 'Ajouter', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'Ajouter une action', exact: true }).click();
     const creation = page.getByRole('dialog');
     await creation.getByLabel('Nom de la fiche', { exact: true }).fill(nomCreee);
     await creation.getByRole('combobox', { name: /Plan d’actions d’accueil/ }).click();
     await page.getByRole('option', { name: nomPlan, exact: true }).click();
-    await creation.getByRole('button', { name: 'Enregistrer la fiche', exact: true }).click();
+    await creation.getByRole('button', { name: 'Enregistrer', exact: true }).click();
     await expect(creation).toHaveCount(0);
     const dansLePlan = await (await page.request.get(`/api/registres/${plan.id}/elements`)).json();
     expect(dansLePlan.items.map((o: { name: string }) => o.name)).toContain(nomCreee);

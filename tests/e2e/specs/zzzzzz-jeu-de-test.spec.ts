@@ -20,18 +20,24 @@ test('jeu de test : menu, objectifs, fournisseurs, PESTEL, boîtes, carte des ri
   const page = await ctx.newPage(),
     problems = watchPage(page);
   try {
-    // Menu : pastilles collées aux libellés, rouges quand un indicateur est mauvais ; une seule famille dépliée.
+    // Menu : pastilles collées aux libellés ; une seule famille dépliée. Décision du RSSI du 10/12/2026 (« Rouge = critique
+    // seul ») : indicateurs non atteints et échéances dépassées en pastille neutre, grise (auparavant : rouge) ; le rouge
+    // est réservé aux alertes critiques du module Vulnérabilités.
     await page.goto('/pilotage/synthese');
     const nav = page.getByRole('navigation', { name: 'Navigation principale' });
-    await expect(nav.locator('[data-alerte="rouge"]').first()).toBeVisible();
-    await expect(nav.locator('.nav-pastille[data-alerte="rouge"]').first()).toHaveAccessibleName(
+    await expect(nav.locator('[data-alerte="neutre"]').first()).toBeVisible();
+    await expect(nav.locator('.nav-pastille[data-alerte="neutre"]').first()).toHaveAccessibleName(
       /non atteint|échéance/,
     );
+    // Une pastille rouge éventuelle compte des alertes critiques (famille : avec ses autres compteurs, sans nom).
+    for (const rouge of await nav.locator('.nav-pastille[data-alerte="rouge"]').all())
+      await expect(rouge).toHaveAccessibleName(/\d+ alertes? critiques?/);
     await capture(page, '01-menu-pastilles');
     // Sept familles ; celle de la page affichée est dépliée, ouvrir « Organisation » referme « Pilotage ».
     await expect(nav.locator('.nav-famille')).toHaveCount(7);
     await expect(nav.getByRole('link', { name: 'Objectifs et indicateurs' })).toBeVisible();
-    await nav.getByRole('link', { name: 'Organisation', exact: true }).click();
+    // Critique Verre, constat F81 (11/12/2026) : une famille du menu complet est un bouton qui déplie, plus un lien.
+    await nav.getByRole('button', { name: 'Organisation', exact: true }).click();
     await expect(nav.locator('.mantine-NavLink-children').filter({ visible: true })).toHaveCount(1);
     await expect(nav.getByRole('link', { name: 'Fournisseurs', exact: true })).toBeVisible();
     await expect(nav.getByRole('link', { name: 'Objectifs et indicateurs' })).toBeHidden();
@@ -65,8 +71,8 @@ test('jeu de test : menu, objectifs, fournisseurs, PESTEL, boîtes, carte des ri
     await expect(fiche.getByText('Surveillance et mesure (ISO 9001:2015, 9.1.1)')).toBeVisible();
     await capture(page, '06-fiche-indicateur');
     await fiche.getByRole('button', { name: 'Fermer', exact: true }).click();
-    // Filtre d'état des indicateurs.
-    await page.getByRole('button', { name: /^Filtres avancés/ }).click();
+    // Filtre d'état des indicateurs (« Plus de filtres », refonte Verre du 27/11/2026).
+    await page.getByRole('button', { name: /^Plus de filtres/ }).click();
     await page.getByRole('tab', { name: 'Non atteints' }).click();
     await page.keyboard.press('Escape');
 
@@ -86,12 +92,17 @@ test('jeu de test : menu, objectifs, fournisseurs, PESTEL, boîtes, carte des ri
       await expect(page.locator('th').filter({ hasText: colonne }).first()).toBeVisible();
     await expect(page.getByText('SaaS avec MFA')).toBeVisible();
     await capture(page, '07-fournisseurs');
-    await page.getByRole('button', { name: /^Filtres avancés/ }).click();
-    await page.getByRole('combobox', { name: 'Situation' }).click();
-    await page.getByRole('option', { name: 'Sans MFA', exact: true }).click();
+    // Situation en puces (refonte Verre, 27/11/2026) : elles n'apparaissent qu'à partir de 8 fournisseurs. Le jeu de test
+    // en compte 5 ; d'autres parcours de la recette peuvent en ajouter avant celui-ci.
+    const sansMfa = page
+      .getByRole('group', { name: 'Situation', exact: true })
+      .getByRole('button', { name: /^Sans MFA/ });
+    if (await sansMfa.count()) {
+      await sansMfa.click();
+      await expect(sansMfa).toHaveAttribute('aria-pressed', 'true');
+      await expect(page.getByText('Hébergeur de données fictif')).toHaveCount(0);
+    } else await expect(page.getByRole('group', { name: 'Filtres', exact: true })).toHaveCount(0);
     await expect(page.getByText('Logiciel de dossiers fictif')).toBeVisible();
-    await expect(page.getByText('Hébergeur de données fictif')).toHaveCount(0);
-    await page.keyboard.press('Escape');
     await page.getByRole('button', { name: /^Fiche du fournisseur Logiciel de dossiers fictif/ }).click();
     await expect(page.getByRole('dialog').getByText('MFA non activée.')).toBeVisible();
     await capture(page, '08-fiche-fournisseur');

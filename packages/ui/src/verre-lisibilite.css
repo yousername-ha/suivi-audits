@@ -1,0 +1,685 @@
+/* Lisibilité et sobriété du style « Verre » (critique Impeccable du 05/12/2026, lot décidé par le RSSI : fiabilité des
+   chiffres, ton sobre « comme la vue Scénarios », accessibilité ; finition des parcours clés le 06/12/2026). Chaque règle
+   est limitée à html[data-style='verre'][data-mantine-color-scheme] (variantes claires : [data-mantine-color-scheme='light'])
+   : les styles « Sauge » et « Clair bleuté » ne changent pas. Chargée après toutes les autres feuilles
+   (apps/web/src/main.tsx). Jetons de la charte ; les seules couleurs écrites ici sont celles de la rampe graduée des
+   niveaux, calculées par rampe-niveaux.ts et vérifiées par test/verre-lisibilite-css.test.ts. */
+
+/* ---------------------------------------------------------------- F3 : rampe graduée des niveaux de risque */
+/* Seuls les fonds sont translucides. Les repères et les chiffres restent opaques. */
+html[data-style='verre'][data-mantine-color-scheme] .tdb {
+  --tdbv-chaleur-0: #5eaf88;
+  --tdbv-chaleur-1: #e3c779;
+  --tdbv-chaleur-2: #da905e;
+  --tdbv-chaleur-3: #c85c5c;
+}
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv-case.tdbv-chaleur-0 {
+  --risque-teinte: var(--tdbv-chaleur-0);
+}
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv-case.tdbv-chaleur-1 {
+  --risque-teinte: var(--tdbv-chaleur-1);
+}
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv-case.tdbv-chaleur-2 {
+  --risque-teinte: var(--tdbv-chaleur-2);
+}
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv-case.tdbv-chaleur-3 {
+  --risque-teinte: var(--tdbv-chaleur-3);
+}
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv-case:not(.tdbv-chaleur-neutre) {
+  background: color-mix(in srgb, var(--risque-teinte) calc(100% * var(--risque-opacite)), transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--risque-teinte) 65%, transparent);
+  text-shadow: none;
+}
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv-legende-risque {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  font-size: var(--verre-texte-min);
+  color: var(--verre-secondaire);
+}
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv-legende-risque i {
+  display: inline-block;
+  width: 0.65rem;
+  height: 0.65rem;
+  margin-right: 0.35rem;
+  border-radius: 50%;
+}
+html[data-style='verre'][data-mantine-color-scheme] .matrice-cellule[data-rampe] .matrice-fond {
+  opacity: var(--risque-opacite);
+}
+html[data-style='verre'][data-mantine-color-scheme] .matrice-cellule[data-rampe],
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv-case {
+  color: #ffffff;
+}
+html[data-style='verre'][data-mantine-color-scheme='light'] .matrice-cellule[data-rampe],
+html[data-style='verre'][data-mantine-color-scheme='light'] .tdb .tdbv-case {
+  color: #0b0d14;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .ris-carte
+  .matrice-cellule[data-rampe]
+  :is(.matrice-niveau, .matrice-score) {
+  color: inherit;
+}
+/* Références des risques posées sur une case graduée : pastille opaque, encre sur blanc ou blanc sur encre. */
+html[data-style='verre'][data-mantine-color-scheme] .ris-carte .matrice-cellule[data-rampe] .matrice-ref {
+  background: #0b0d14;
+  color: #ffffff;
+}
+html[data-style='verre'][data-mantine-color-scheme='light'] .ris-carte .matrice-cellule[data-rampe] .matrice-ref {
+  background: #ffffff;
+  color: #0b0d14;
+}
+/* Pastilles des niveaux (légende, répartition, vue Scénarios) : cerclées pour rester visibles sur le fond. */
+html[data-style='verre'][data-mantine-color-scheme] svg[data-rampe] circle {
+  stroke: var(--verre-texte-menu);
+  stroke-width: 0.6;
+}
+
+/* ---------------------------------------------------------------- F19 : Vulnérabilités, ton sobre */
+/* Casse de phrase à la place des capitales espacées. */
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main[data-module='vulnerabilites']
+  :is(
+    .pc-etiquette,
+    .poste__tete .pc-etiquette,
+    .pc-ecran__tete,
+    .pc-journal__etiquette,
+    .pc-mesures dt,
+    .pc-niveau__libelle,
+    .pc-jauge__cran,
+    .pc-r-secteur
+  ) {
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+/* ---------------------------------------------------------------- F20 : 13 px au moins */
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main[data-module='vulnerabilites']
+  :is(
+    .pc-tuile .pc-etiquette,
+    .pc-tuile .pc-etiquette small,
+    .pc-tuile .pc-tuile__detail,
+    .pc-journal li,
+    .pc-journal li span,
+    .pc-journal .horodatage,
+    .pc-journal__etiquette
+  ) {
+  font-size: var(--verre-texte-min);
+}
+/* Accueil : « Votre espace de travail » et les cartes d'accès. */
+html[data-style='verre'][data-mantine-color-scheme]
+  :is(
+    .section-label > .page-eyebrow,
+    .section-label > .mantine-Text-root,
+    .acces-carte .mantine-Text-root:not(.mantine-Title-root)
+  ) {
+  font-size: var(--verre-texte-min);
+}
+/* Graduations et détails des graphiques écrits sous le dessin (NeonCourbes, NeonAnneau, prop axesHors / detailHors). */
+html[data-style='verre'][data-mantine-color-scheme] .neon-hors {
+  color: var(--verre-secondaire-2);
+  font-size: var(--verre-texte-min);
+  font-weight: 500;
+}
+
+/* ---------------------------------------------------------------- F44 : zones des incidents par mois */
+/* Mois consécutifs avec incidents : une zone large d'autant de colonnes (tdb-verre-calculs.ts, zonesIncidents). */
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv-colonne-boite--2 {
+  grid-column: span 2;
+}
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv-colonne-boite--3 {
+  grid-column: span 3;
+}
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv-colonne-boite--4 {
+  grid-column: span 4;
+}
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv-colonne-boite--5 {
+  grid-column: span 5;
+}
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv-colonne-boite--6 {
+  grid-column: span 6;
+}
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv-colonne-boite--7 {
+  grid-column: span 7;
+}
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv-colonne-boite--8 {
+  grid-column: span 8;
+}
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv-colonne-boite--9 {
+  grid-column: span 9;
+}
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv-colonne-boite--10 {
+  grid-column: span 10;
+}
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv-colonne-boite--11 {
+  grid-column: span 11;
+}
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv-colonne-boite--12 {
+  grid-column: span 12;
+}
+
+/* ---------------------------------------------------------------- F4 et F5 : « À traiter » et « Vulnérabilités » */
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv-traiter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--mantine-spacing-sm);
+  min-width: 0;
+}
+html[data-style='verre'][data-mantine-color-scheme] .tdb :is(.tdbv-traiter__liste, .tdbv-traiter__echeances ul) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--mantine-spacing-xs);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv-traiter__lien {
+  display: flex;
+  align-items: baseline;
+  gap: var(--mantine-spacing-xs);
+  min-width: 0;
+  min-height: var(--verre-cible-min);
+  color: var(--verre-texte-fort);
+  font-size: var(--verre-texte-min);
+  font-weight: 500;
+  text-decoration: none;
+}
+html[data-style='verre'][data-mantine-color-scheme] .tdb a.tdbv-traiter__lien:is(:hover, :focus-visible) {
+  text-decoration: underline;
+}
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv-traiter__n {
+  flex: none;
+  min-width: 2ch;
+  color: var(--verre-texte-fort);
+  font-size: var(--mantine-font-size-lg);
+  font-weight: 600;
+  text-align: end;
+}
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv-traiter__n--alerte {
+  color: var(--tdbv-t-retard);
+}
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv-traiter__titre {
+  margin: 0 0 var(--mantine-spacing-xs);
+  color: var(--verre-secondaire-2);
+  font-size: var(--verre-texte-min);
+  font-weight: 600;
+}
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv-traiter__date {
+  flex: none;
+  color: var(--verre-secondaire-2);
+}
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv-traiter__texte {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- F18 : liste par priorité à la place du radar */
+html[data-style='verre'][data-mantine-color-scheme] .pc-liste-prio {
+  display: grid;
+  gap: var(--mantine-spacing-sm);
+}
+html[data-style='verre'][data-mantine-color-scheme] .pc-liste-prio__raison {
+  margin: 0;
+  color: var(--verre-secondaire-2);
+  font-size: var(--verre-texte-min);
+  font-weight: 500;
+}
+html[data-style='verre'][data-mantine-color-scheme] :is(.pc-liste-prio__niveaux, .pc-liste-prio__niveau ul) {
+  display: grid;
+  gap: var(--mantine-spacing-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+html[data-style='verre'][data-mantine-color-scheme] .pc-liste-prio__niveaux {
+  gap: var(--mantine-spacing-md);
+}
+html[data-style='verre'][data-mantine-color-scheme] .pc-liste-prio__titre {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+  margin: 0;
+  color: var(--verre-texte-fort);
+  font-size: var(--verre-texte-min);
+  font-weight: 600;
+}
+/* Priorité écrite en texte fort (4,5:1 au moins), sa teinte reste sur le cadre. */
+html[data-style='verre'][data-mantine-color-scheme] .pc-liste-prio__titre .pc-prio {
+  color: var(--verre-texte-fort);
+}
+html[data-style='verre'][data-mantine-color-scheme] .pc-liste-prio__niveau ul > li {
+  display: grid;
+  min-width: 0;
+}
+html[data-style='verre'][data-mantine-color-scheme] .pc-liste-prio__nom {
+  overflow: hidden;
+  min-height: var(--verre-cible-min);
+  font-size: var(--verre-texte-min);
+  font-weight: 600;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html[data-style='verre'][data-mantine-color-scheme] :is(.pc-liste-prio__detail, .pc-liste-prio__reste) {
+  color: var(--verre-secondaire-2);
+  font-size: var(--verre-texte-min);
+  font-weight: 500;
+}
+html[data-style='verre'][data-mantine-color-scheme] .pc-liste-prio__reste {
+  justify-self: start;
+  min-height: var(--verre-cible-min);
+}
+
+/* ---------------------------------------------------------------- Finition du 06/12/2026 : fiches et fenêtres */
+/* Commande indisponible d'une fiche (« Ajouter » d'une tâche vide, « Ajouter le commentaire ») : écrite dans la teinte
+   secondaire de la fiche, lisible à 4,5:1. L'indisponibilité reste dite par le cadre éteint, le fond doux, le curseur et
+   l'attribut disabled ; la demi-transparence commune (neon-fiches-pages.css) la laissait sous 4,5:1. */
+html[data-style='verre'][data-mantine-color-scheme]
+  :is(.mantine-Modal-content, .mantine-Drawer-content:not(.nav-tiroir))
+  .mantine-Button-root.commande-neon:is(:disabled, [data-disabled]) {
+  opacity: 1;
+}
+/* Boutons « moins » et « plus » des champs numériques : côte à côte sur toute la hauteur du champ, 24 px de large chacun
+   (deux demi-hauteurs de 17 px auparavant) ; « moins » à gauche, « plus » à droite. Le clavier (flèches) est inchangé. */
+html[data-style='verre'][data-mantine-color-scheme]
+  .mantine-NumberInput-wrapper[data-with-right-section]:has(.mantine-NumberInput-controls) {
+  --input-right-section-size: calc(2 * var(--verre-cible-min));
+}
+html[data-style='verre'][data-mantine-color-scheme] .mantine-NumberInput-controls {
+  flex-direction: row-reverse;
+  max-width: none;
+}
+html[data-style='verre'][data-mantine-color-scheme] .mantine-NumberInput-control {
+  flex: 1 1 50%;
+  align-self: stretch;
+  height: auto;
+  border-radius: 0;
+}
+html[data-style='verre'][data-mantine-color-scheme] .mantine-NumberInput-control[data-direction='up'] {
+  border-start-end-radius: var(--control-radius);
+  border-end-end-radius: var(--control-radius);
+}
+/* Bouton d'aide d'un champ de fiche : zone de 24 px centrée sur le même pictogramme (18 px auparavant). */
+html[data-style='verre'][data-mantine-color-scheme]
+  :is(.mantine-Modal-body, .mantine-Drawer-body)
+  .mantine-InputWrapper-root
+  > .champ-aide-bouton {
+  inset-block-start: calc((1.125rem - var(--verre-cible-min)) / 2);
+  inset-inline-end: calc((1.125rem - var(--verre-cible-min)) / 2);
+  width: var(--verre-cible-min);
+  height: var(--verre-cible-min);
+}
+
+/* ---------------------------------------------------------------- Finition du 06/12/2026 : casse de phrase */
+/* Surtitres de la carte des risques (« Matrice 4 × 4 », « Répartition », « Légende ») et coin de la frise du plan
+   d'actions : casse de phrase sans espacement, comme la vue « Scénarios » voisine et les Vulnérabilités (F19). Sélecteurs
+   assez précis pour passer après les surtitres « peu espacés » de verre-sobre.css. */
+html[data-style='verre'][data-mantine-color-scheme] .app-main .ris-carte .ris-carte__tete .ris-carte__surtitre,
+html[data-style='verre'][data-mantine-color-scheme] .app-main .ris-carte .ris-panneau .ris-carte__surtitre,
+html[data-style='verre'][data-mantine-color-scheme] .app-main .pa-grille .pa-axe .pa-coin {
+  letter-spacing: normal;
+  text-transform: none;
+}
+/* Sourcils de page (« Organisation », « Pilotage », « Risques », « Documents » au-dessus du titre, attribut
+   data-famille-libelle de Layout.tsx) : casse de phrase sans espacement. Même sélecteur que les surtitres « peu espacés »
+   de verre-sobre.css, chargée avant : la règle passe après lui et après verre.css et verre-documents.css. */
+html[data-style='verre'][data-mantine-color-scheme]
+  :is(
+    .app-main:is([data-famille='organisation'], [data-famille='pilotage']):has(> .page > .page-header),
+    .app-main[data-famille='risques']:has(> .page > .page-header),
+    .app-main[data-famille='documents']:has(> .page > .page-header)
+  )::before {
+  letter-spacing: normal;
+  text-transform: none;
+}
+/* Surtitres des cartes et des panneaux, libellés de « Le contexte en bref », coins des frises et étiquettes encore en
+   capitales espacées, sur toute la plateforme : casse de phrase sans espacement (le texte est écrit en casse de phrase
+   dans le code). La liste porte le sélecteur des Vulnérabilités et de la veille réglementaire le plus précis de
+   verre-sobre.css (.app-main:is(…) .poste__tete .pc-etiquette) : :is() prend la spécificité de son élément le plus fort,
+   la règle passe donc après chaque surtitre « peu espacé » de verre-sobre.css et après les feuilles de la charte.
+   Restent en capitales : sigles et références (écrits ainsi), libellés du menu latéral, références des risques
+   (.matrice-ref), métriques CVSS (.ff-impact b, écrites en minuscules), bandeau du tableau de bord Neon (.na-surtitre,
+   .na-hero-titre, écrits en capitales). */
+html[data-style='verre'][data-mantine-color-scheme]
+  :is(
+    .app-main:is([data-module='vulnerabilites'], [data-module='veille-reglementaire']) .poste__tete .pc-etiquette,
+    .pc-etiquette,
+    .page-eyebrow,
+    .tdb-phare-titre,
+    .tdb-catalogue-groupe h3,
+    .audit-carte > h2,
+    .contexte-bref__libelle,
+    .contexte-repere,
+    .perimetres-graphe-compact .perimetre-sur-titre,
+    .perimetres-graphe-compact .graphe-fournisseur-type,
+    .processus-studio .pr-kicker,
+    .processus-studio .pr-detail-identity dt,
+    .rolev-bloc__titre,
+    .swotc-titre,
+    .swotc-titre > span,
+    .swotc-surtitre,
+    .swot-hero-eyebrow,
+    .swot-axis,
+    .swot-sector-title small,
+    .swot-hub-core small,
+    .pestel-studio .pestel-eyebrow,
+    .pestel-context-hub small,
+    .objectifs-repere,
+    .indv-bloc__titre,
+    .revue-bandeau__sur,
+    .revue-pastille,
+    .revue-temps__sur,
+    .retex-bandeau__chiffres dt,
+    .ebios-colonne,
+    .ris-carte .matrice-risques th,
+    .bb-crumb,
+    .bb-coverage-heading strong,
+    .dda-eyebrow,
+    .dda-section-title,
+    .dda-table th,
+    .dda-modal-libelle > small,
+    .vu-surtitre,
+    .vr-source,
+    .vr-statut,
+    .vr-champs dt,
+    .vr-verre__surtitre,
+    .vr-verre__bloc h3,
+    .timeline-occurrences__coin,
+    .taches-studio .grc-timeline__entete,
+    .retex-bandeau__sur,
+    .retex-bulle__sur,
+    .retex-surtitre,
+    .retex-espace .mantine-InputWrapper-label,
+    .retex-espace .mantine-Combobox-groupLabel,
+    .retex-espace .data-table thead th,
+    .retex-contribution__legende,
+    .docv-detail__bloc h3,
+    .impv-cle,
+    .impv-etape__libelle,
+    .va-nature,
+    .va-etiquette,
+    .vf-faits dt,
+    .veille-etat__titre,
+    .ac-kicker,
+    .ac-faits dt,
+    .sc-pile__titre,
+    .sc-colonne,
+    .parc-etiquette,
+    .parc-mur__nom,
+    .rv__etiquette,
+    .rv__titre-groupe,
+    .rp-surtitre,
+    .cloche-rappels__compte,
+    .maj-libelle,
+    .as-card-kicker,
+    .as-dock .rr-kicker
+  ) {
+  letter-spacing: normal;
+  text-transform: none;
+}
+/* En-tête d'angle des matrices : les deux axes sur deux lignes, sans point suspendu en fin de ligne (MatriceRisques.tsx). */
+html[data-style='verre'][data-mantine-color-scheme] .matrice-risques .matrice-axe {
+  display: block;
+}
+
+/* ---------------------------------------------------------------- Finition du 06/12/2026 : focus de la recherche du menu */
+/* Champ « Rechercher une page du menu » : au focus, le même anneau de 2 px que les entrées du menu (verre.css), en plus
+   du bord teinté d'un pixel, seul repère jusqu'ici. */
+html[data-style='verre'][data-mantine-color-scheme] .nav-neon .nav-recherche__champ:has(input:focus-visible) {
+  outline: 2px solid var(--menu-focus);
+  outline-offset: 1px;
+}
+
+/* ---------------------------------------------------------------- Lot 1 du 06/12/2026 : accessibilité */
+/* Contour des champs (WCAG 1.4.11) : 3:1 au moins face au fond qui les entoure, 1,2 à 1,4:1 auparavant. Jeton propre aux
+   champs, distinct du bord des creux décoratifs (--verre-creux-bord, qui habille aussi rails, segments et boutons ronds) :
+   blanc translucide en sombre, encre translucide en clair. */
+html[data-style='verre'][data-mantine-color-scheme] {
+  --risque-opacite: 0.32;
+  --verre-champ-bord: rgba(255, 255, 255, 0.5);
+}
+html[data-style='verre'][data-mantine-color-scheme='light'] {
+  --verre-champ-bord: rgba(30, 34, 70, 0.6);
+}
+/* Les règles des champs (verre.css, fenêtres comprises) tracent leur bord avec --verre-creux-bord : le jeton est redéfini
+   sur le champ seul, si bien que les bords de focus et d'erreur, posés par ailleurs, gardent la main. */
+html[data-style='verre'][data-mantine-color-scheme] .mantine-Input-input {
+  --verre-creux-bord: var(--verre-champ-bord);
+}
+/* Barre de recherche des listes : le champ est la gélule (le bord du champ interne est retiré par verre.css). */
+html[data-style='verre'][data-mantine-color-scheme] .liste-recherche:not(:focus-within, [data-rempli='true']) {
+  border-color: var(--verre-champ-bord);
+}
+/* Case à cocher non cochée (« Afficher les actions closes ») : 1,0 à 1,6:1 auparavant. */
+html[data-style='verre'][data-mantine-color-scheme] .mantine-Checkbox-input:not(:checked, [data-indeterminate]) {
+  border-color: var(--verre-champ-bord);
+}
+/* Connexion : champ du mot de passe (bord commun --suivi-nav-survol de styles.css, 2,2:1 en sombre et 1,4:1 en clair),
+   redéfini sur le champ seul ; survol et focus inchangés. */
+html[data-style='verre'][data-mantine-color-scheme] .auth-connexion .auth-champ--secret {
+  --suivi-nav-survol: var(--verre-champ-bord);
+}
+/* Texte indicatif des champs de connexion (« Votre mot de passe ») : teinte secondaire pleine, 4,5:1 au moins (sous ce seuil
+   à demi-opacité). */
+html[data-style='verre'][data-mantine-color-scheme] .auth-connexion .auth-champ::placeholder {
+  color: var(--verre-secondaire-2);
+  opacity: 1;
+}
+/* Focus des champs des fenêtres (création et fiche) : la règle des champs creux des fenêtres (verre.css) l'emportait sur
+   celle du focus : rien ne changeait à l'écran. Bord de focus et anneau, plus spécifiques qu'elle. */
+html[data-style='verre'][data-mantine-color-scheme]
+  :is(.mantine-Modal-content, .mantine-Drawer-content:not(.nav-tiroir))
+  :is(.mantine-Modal-body, .mantine-Drawer-body)
+  .mantine-Input-input:not([data-tone]):not(:where([data-tone]) .mantine-Input-input):is(:focus, :focus-within) {
+  border-color: var(--verre-focus);
+  box-shadow:
+    var(--verre-creux-ombre),
+    0 0 0 3px color-mix(in srgb, var(--verre-focus) 45%, transparent);
+}
+/* Puces d'état et de résultat des listes (« À faire », « En cours », 11 px) : 13 px au moins. */
+html[data-style='verre'][data-mantine-color-scheme] :is(.tache-etat, .tache-resultat) {
+  font-size: var(--verre-texte-min);
+}
+/* Libellés encore sous 13 px : surtitres et types du graphe des périmètres, fil et en-tête de couverture de la
+   bibliothèque, noms du mur du parc. */
+html[data-style='verre'][data-mantine-color-scheme]
+  :is(
+    .perimetres-graphe-compact .perimetre-sur-titre,
+    .perimetres-graphe-compact .graphe-fournisseur-type,
+    .bb-crumb,
+    .bb-coverage-heading strong,
+    .parc-mur__nom
+  ) {
+  font-size: var(--verre-texte-min);
+}
+/* Titres des branches du parcours ISO (« Cadrer », « Évaluer & améliorer »…), écrits en casse de phrase et affichés en
+   capitales par la classe commune .texte-capitales (styles.css) dans les autres styles : casse de phrase sans espacement
+   des lettres. */
+html[data-style='verre'][data-mantine-color-scheme] .texte-capitales {
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+/* ---------------------------------------------------------------- Lot 2 du 06/12/2026 : couleurs */
+/* Zéros en couleur neutre : la couleur d'un chiffre du bas des dalles est réservée à un état qui demande une action
+   (attribut data-nul posé par tdb-verre.tsx sur un décompte nul). */
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv-pied > [data-nul] > dd {
+  color: var(--verre-secondaire);
+}
+/* Orange réservé au retard. Frise du plan d'actions : origine de l'action en texte atténué. */
+html[data-style='verre'][data-mantine-color-scheme] .pa-origine:not(.pa-origine--vide) {
+  color: var(--verre-secondaire);
+}
+/* Liste, Kanban et calendrier des actions : la teinte « à faire » (orange) devient neutre, sans halo ; « en cours »,
+   « terminée », « bloquée » et le retard (contour et mention) gardent la leur. */
+html[data-style='verre'][data-mantine-color-scheme] :is(.taches-studio, .validation-rapide) [data-ton='amber'] {
+  --ton: var(--verre-discret);
+  --ton-doux: var(--verre-survol);
+  --ton-texte: var(--verre-texte);
+}
+html[data-style='verre'][data-mantine-color-scheme] .tache-etat[data-pouls]::after {
+  content: none;
+}
+
+/* ---------------------------------------------------------------- Report des lots 1 à 4 du 06/12/2026 (critique) */
+/* Incidents : une échéance réglementaire dépassée et le signalement santé en attente (bandeau de la fiche, mention du
+   registre) prennent l'orange du retard, réservé au retard ; rouges dans les autres styles (app.css). */
+html[data-style='verre'][data-mantine-color-scheme] .texte-echeance-incident--retard {
+  color: var(--verre-orange);
+}
+/* P1 et P2 d'un incident non clos : pastille pleine de la couleur d'action, sur une ligne (« P1 Critique » passait à la
+   ligne dans la colonne « Priorité » du registre). */
+html[data-style='verre'][data-mantine-color-scheme] .priorite-incident-haute,
+html[data-style='verre'][data-mantine-color-scheme] .priorite-incident-haute .mantine-Badge-label {
+  white-space: nowrap;
+}
+/* « Supprimer l'incident » (menu « Autres actions ») : rouge de la teinte, 4,5:1 sur le menu en clair (3,3:1 avec le rouge
+   du thème). */
+html[data-style='verre'][data-mantine-color-scheme] .incident-autres-actions .mantine-Menu-item {
+  color: var(--verre-rouge);
+}
+/* Contacts de crise : l'alerte « N contacts clés sans téléphone » prend la couleur d'alerte rouge des autres alertes du
+   style au lieu de l'orange, réservé au retard ; à zéro, elle reste neutre (gris, rôle « status »). Les variables de
+   l'alerte sont posées par Mantine sur l'élément même : fond, bord et couleur du titre sont redéfinis directement. */
+html[data-style='verre'][data-mantine-color-scheme] .alerte-contacts-cles[role='alert'] {
+  border-color: color-mix(in srgb, var(--verre-rouge) 45%, transparent);
+  background-color: color-mix(in srgb, var(--mantine-color-red-light) 45%, transparent);
+  color: var(--mantine-color-red-light-color);
+}
+html[data-style='verre'][data-mantine-color-scheme='light'] .alerte-contacts-cles[role='alert'] {
+  background-color: var(--mantine-color-red-light);
+}
+/* Téléphones et courriel des contacts : cible de 24 px de haut (deux numéros empilés se touchaient à 18 px). */
+html[data-style='verre'][data-mantine-color-scheme]
+  .contacts-crise-lecture
+  :is(.contacts-crise-telephones, .contacts-crise-courriel)
+  a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--verre-cible-min);
+}
+/* Bibliothèque : la phrase de passage vers la DdA, la note de couverture voisine (11 px) et leur titre « Couverture dans
+   le périmètre affiché » (12 px), à 13 px au moins. */
+html[data-style='verre'][data-mantine-color-scheme] .bb-page .bb-scope > p,
+html[data-style='verre'][data-mantine-color-scheme] .bb-page .bb-scope .bb-scope-title strong {
+  font-size: var(--verre-texte-min);
+}
+/* Veille réglementaire : pas de panneau vide à droite tant que la liste n'est pas lue (chargement ou échec). */
+html[data-style='verre'][data-mantine-color-scheme] .vr-verre__droite:empty {
+  display: none;
+}
+
+/* ========================================================================
+   RACCORDS DES FRACTURES VISIBLES (critique Impeccable de la refonte « Verre », priorité P1 du RSSI, 08/12/2026)
+   Surfaces héritées des autres styles qui survivaient sous « Verre », en clair et en sombre. Variables redéfinies plutôt
+   que règles des autres feuilles reprises : « Sauge » et « Clair bleuté » ne sont pas touchés, et les règles d'app.css
+   (téléphone, couleurs forcées) continuent de s'appliquer. Jetons du verre seulement ; sous-section tenue par
+   verre-raccords-css.test.ts.
+   ======================================================================== */
+/* F2 : tuiles « Version installée / Version disponible » des mises à jour (app.css). Le fond marine du menu restait sous
+   un texte devenu foncé en clair (1,04:1) : les variables du menu qu'elles lisent prennent la surface opaque, le texte,
+   le texte secondaire et le violet du verre, dans les deux modes. */
+html[data-style='verre'][data-mantine-color-scheme] .maj-versions {
+  --menu-fond: var(--verre-surface-opaque);
+  --menu-fond-haut: var(--verre-surface-opaque);
+  --menu-survol: var(--verre-surface-opaque);
+  --menu-texte: var(--verre-texte);
+  --menu-secondaire: var(--verre-secondaire-2);
+  --neon-cyan: var(--verre-violet);
+}
+html[data-style='verre'][data-mantine-color-scheme] .maj-version:not(.maj-version--cible, .maj-version--note) {
+  border-color: var(--verre-bord-fort);
+}
+
+/* F3 : îlot du module Vulnérabilités (neon-vulnerabilites.css, neon-commandement.css, neon-parc.css,
+   neon-tendances.css). Variables de l'îlot redéfinies sur la zone principale du module, où elles sont posées : dalles,
+   panneaux, cases, parc, zones de rôle et variation sur sept jours prennent le verre ; l'accent bleu nuit devient le
+   violet du verre. */
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main:is([data-module='vulnerabilites'], [data-module='veille-reglementaire']) {
+  --vu-encre: var(--verre-texte);
+  --vu-doux: var(--verre-secondaire-2);
+  --vu-ligne: var(--verre-bord-fort);
+  --vu-panneau: var(--verre-ligne-fond);
+  --vu-fond: var(--verre-ligne-fond);
+  --vu-accent: var(--verre-violet);
+  --vu-violet: var(--verre-violet);
+  --vu-ombre: transparent;
+  --carte-canevas: var(--verre-ligne-fond);
+  --carte-boite: var(--verre-surface-opaque);
+  --carte-texte: var(--verre-texte);
+  --carte-secondaire: var(--verre-secondaire-2);
+}
+/* Grandes dalles et tableaux : forme et surface d'une carte du verre, sans biseau ni coins lumineux. */
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main:is([data-module='vulnerabilites'], [data-module='veille-reglementaire'])
+  :is(.poste, .data-table):not(#_) {
+  border: 1px solid var(--verre-bord);
+  border-radius: var(--verre-rayon);
+  background: var(--verre-surface);
+  box-shadow: var(--verre-reflet), var(--verre-ombre-douce);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main:is([data-module='vulnerabilites'], [data-module='veille-reglementaire'])
+  .poste:not(#_)::before,
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main:is([data-module='vulnerabilites'], [data-module='veille-reglementaire'])
+  .poste:not(#_)::after {
+  content: none;
+}
+/* Liens d'action : gélules du verre (bouton « default ») au lieu des rectangles à bord sombre de la maintenance. */
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main:is([data-module='vulnerabilites'], [data-module='veille-reglementaire'])
+  :is(
+    :is(a.mantine-Anchor-root, p a:not([class])):not(td a, .pc-tuile, .pc-tuile *),
+    .pc-bandeau__lien.pc-bandeau__lien,
+    .vr-pied .va-lien,
+    .rv__ouvrir
+  ):not(#_) {
+  border: 1px solid var(--verre-gelule-bord);
+  border-radius: 999px;
+  background: var(--verre-gelule-fond);
+  box-shadow: var(--verre-gelule-reflet);
+  color: var(--verre-texte-fort);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main:is([data-module='vulnerabilites'], [data-module='veille-reglementaire'])
+  :is(
+    :is(a.mantine-Anchor-root, p a:not([class])):not(td a, .pc-tuile, .pc-tuile *),
+    .pc-bandeau__lien.pc-bandeau__lien,
+    .vr-pied .va-lien,
+    .rv__ouvrir
+  ):is(:hover, :focus-visible):not(#_) {
+  background: var(--mantine-color-default-hover);
+  text-decoration: none;
+}
+
+/* F4 : tableaux à colonne figée. La première cellule, seule floutée, se détachait de sa ligne. Les règles des lignes de
+   verre.css lisent ces deux jetons : redéfinis sur le tableau, chaque cellule est opaque, de la même surface au repos et
+   au survol (violet léger), et la cellule figée masque toujours ce qui défile dessous, sans flou propre. */
+html[data-style='verre'][data-mantine-color-scheme] .data-table {
+  --verre-ligne-fond: color-mix(in srgb, var(--verre-texte-fort) 4.5%, var(--verre-surface-opaque));
+  --verre-ligne-survol: color-mix(in srgb, var(--verre-violet) 12%, var(--verre-surface-opaque));
+}
+html[data-style='verre'][data-mantine-color-scheme='light'] .data-table {
+  --verre-ligne-fond: color-mix(in srgb, var(--verre-relief-fond) 85%, var(--verre-surface-opaque));
+  --verre-ligne-survol: color-mix(in srgb, var(--verre-violet) 6%, var(--verre-relief-fond));
+}
+html[data-style='verre'][data-mantine-color-scheme] .data-table tbody td:first-child:not(#_) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* F5 : tableaux Mantine en sombre (Journal d'audit) : zébrure, survol et filets bleu marine de la palette sombre de
+   Mantine remplacés par les jetons de ligne du verre. Le mode clair garde ses gris neutres. */
+html[data-style='verre'][data-mantine-color-scheme]:not([data-mantine-color-scheme='light']) .mantine-Table-table {
+  --table-striped-color: var(--verre-ligne-fond);
+  --table-hover-color: color-mix(in srgb, var(--verre-violet) 12%, transparent);
+  --table-border-color: var(--verre-ligne-trait);
+}

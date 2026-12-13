@@ -129,7 +129,10 @@ describe('règles de répétition (RRULE)', () => {
   it('développe un jour férié annuel sur cinq ans', () => {
     const l = lireIcs(evenement('20250101', 'FREQ=YEARLY'), AUJ);
     expect(l.jours).toEqual(['2026-01-01', '2027-01-01', '2028-01-01', '2029-01-01', '2030-01-01', '2031-01-01']);
-    expect(l.ignores[0]!.message).toContain("développée jusqu'au");
+    // critique Verre, constats F101 et F38 (11/12/2026) : apostrophe typographique et date jj/mm/aaaa ; avant :
+    // « développée jusqu'au » suivi de la date ISO.
+    expect(l.ignores[0]!.message).toContain('développée jusqu’au');
+    expect(l.ignores[0]!.message).toMatch(/jusqu’au \d{2}\/\d{2}\/\d{4} /);
     expect(l.erreurs).toEqual([]);
   });
   it('respecte COUNT, UNTIL et EXDATE', () => {

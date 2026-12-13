@@ -3,6 +3,7 @@
    une organisation ou un fournisseur (amendement de l'ADR 0039) ; un fournisseur se relie à sa fiche du registre et n'a
    pour enfants que des fournisseurs. La nature (SMSI, SMQ…) n'est plus proposée : elle n'a pas de sens pour un périmètre. */
 import {
+  ActionIcon,
   Button,
   Checkbox,
   Group,
@@ -13,7 +14,6 @@ import {
   Stack,
   Table,
   Text,
-  Textarea,
   TextInput,
 } from '@mantine/core';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -28,15 +28,19 @@ import {
   descendants,
   type SyntheseCartes,
   type TypePerimetre,
+  pluriel,
 } from '@suivi/shared';
-import { APropos, DataTable, StatusChip } from '@suivi/ui';
+import { DataTable, StatusChip } from '@suivi/ui';
+import { AideDePage } from '../components/Explication';
 import { api, ApiError, get } from '../api';
 import { ErrorAlert } from '../components/common';
 import { CartesPerimetres, type FournisseurRattache } from './CartesPerimetres';
 import { ficheCliquable } from '../fiche-cliquable';
-import { useCan } from '../session';
+import { Icone } from './swot-icones';
+import { useCan, useMe } from '../session';
 import { ReferentielsDuPerimetre } from './Bibliotheque';
 import { Members } from './Members';
+import { BoutonRaison } from '../components/PiedFenetre';
 
 interface Perimetre {
   id: string;
@@ -52,7 +56,6 @@ interface Perimetre {
 }
 interface Formulaire {
   name: string;
-  scope: string;
   timezone: string;
   parentId: string | null;
   entityKind: TypePerimetre;
@@ -61,7 +64,6 @@ interface Formulaire {
 }
 const VIDE: Formulaire = {
   name: '',
-  scope: '',
   timezone: 'Europe/Paris',
   parentId: null,
   entityKind: 'organisation',
@@ -71,6 +73,7 @@ const VIDE: Formulaire = {
 
 export function Perimetres({ affiche, onChoisir }: { affiche: string; onChoisir: (id: string) => void }) {
   const can = useCan(),
+    verre = useMe().appearance.style === 'verre',
     qc = useQueryClient(),
     admin = can('pilotage', 'administrer'),
     [formulaire, setFormulaire] = useState<{ edition: Perimetre | null; valeurs: Formulaire } | null>(null),
@@ -105,7 +108,6 @@ export function Perimetres({ affiche, onChoisir }: { affiche: string; onChoisir:
       valeurs: p
         ? {
             name: p.name,
-            scope: p.scope,
             timezone: p.timezone,
             parentId: p.parentId,
             entityKind: p.entityKind,
@@ -126,12 +128,14 @@ export function Perimetres({ affiche, onChoisir }: { affiche: string; onChoisir:
     setEnvoi(true);
     try {
       setErreur(null);
+      // L’API exige encore la description historique. Le sélecteur du Pilotage utilise l’identifiant.
+      const body = { ...valeurs, scope: edition?.scope ?? '' };
       if (edition)
         await api('PATCH', `/api/grc/smsis/${edition.id}`, {
-          body: { ...valeurs, ...(renommerCopies ? { renommerCopies: true } : {}), confirm: 'ENREGISTRER' },
+          body: { ...body, ...(renommerCopies ? { renommerCopies: true } : {}), confirm: 'ENREGISTRER' },
           ifMatch: edition.version,
         });
-      else await api('POST', '/api/grc/smsis', { body: valeurs });
+      else await api('POST', '/api/grc/smsis', { body });
       await qc.invalidateQueries({ queryKey: ['grc', 'smsis'] });
       await qc.invalidateQueries({ queryKey: ['grc', 'perimetres'] });
       if (renommerCopies && edition) await qc.invalidateQueries({ queryKey: ['grc', edition.id] });
@@ -219,20 +223,42 @@ export function Perimetres({ affiche, onChoisir }: { affiche: string; onChoisir:
         },
       };
     });
+  const action = (icone: string, titre: string, libelle: string, onClick: () => void) =>
+    verre ? (
+      <ActionIcon size="lg" variant="subtle" title={titre} aria-label={libelle} onClick={onClick}>
+        <Icone nom={icone} />
+      </ActionIcon>
+    ) : (
+      <Button size="xs" variant="default" aria-label={libelle} onClick={onClick}>
+        {titre}
+      </Button>
+    );
+  const fuseau = formulaire && (
+    <TextInput
+      label="Fuseau horaire"
+      description={verre ? undefined : 'Par exemple Europe/Paris.'}
+      required
+      value={formulaire.valeurs.timezone}
+      onChange={(e) => champ('timezone')(e.currentTarget.value)}
+    />
+  );
+  const avecDescription = lignes.some(({ item }) => item.scope?.trim());
   return (
-    <Stack>
-      <APropos>
+    <Stack gap={verre && vue === 'graphe' ? 'xs' : 'md'}>
+      <AideDePage>
         Un périmètre est une organisation ou un fournisseur. Une organisation peut avoir pour enfants des organisations
         et des fournisseurs ; un fournisseur, seulement des fournisseurs (ses sous-traitants). Méthode de risque,
         politique métier et référentiels se gèrent dans les rubriques du Pilotage, pour le périmètre affiché.
-      </APropos>
+      </AideDePage>
       <ErrorAlert error={liste.error} />
-      <Group justify="space-between">
+      <Group justify={verre ? 'center' : 'space-between'}>
         <Text>
-          {liste.data ? `${liste.data.length} périmètre(s) accessible(s)` : 'Chargement des périmètres…'}
+          {liste.data
+            ? pluriel(liste.data.length, 'périmètre accessible', 'périmètres accessibles')
+            : 'Chargement des périmètres…'}
           {!admin && ' · Création et modification réservées au rôle de Pilotage.'}
         </Text>
-        <Group>
+        <Group gap="xs">
           <SegmentedControl
             aria-label="Présentation des périmètres"
             value={vue}
@@ -242,7 +268,11 @@ export function Perimetres({ affiche, onChoisir }: { affiche: string; onChoisir:
               { value: 'graphe', label: 'Graphe' },
             ]}
           />
-          {admin && <Button onClick={() => ouvrir(null)}>Créer un périmètre</Button>}
+          {admin && (
+            <Button leftSection={verre && <Icone nom="plus" />} onClick={() => ouvrir(null)}>
+              Créer un périmètre
+            </Button>
+          )}
         </Group>
       </Group>
       {vue === 'graphe' && (
@@ -271,11 +301,11 @@ export function Perimetres({ affiche, onChoisir }: { affiche: string; onChoisir:
       )}
       {vue === 'liste' && (
         <DataTable label="Périmètres de management, défilement horizontal possible">
-          <Table>
+          <Table className="perimetres-liste">
             <Table.Thead>
               <Table.Tr>
                 <Table.Th>Nom</Table.Th>
-                <Table.Th>Périmètre</Table.Th>
+                {avecDescription && <Table.Th>Activités et services couverts</Table.Th>}
                 <Table.Th>Accès</Table.Th>
                 <Table.Th>Fuseau</Table.Th>
                 <Table.Th>Actions</Table.Th>
@@ -290,8 +320,8 @@ export function Perimetres({ affiche, onChoisir }: { affiche: string; onChoisir:
                     ? ficheCliquable(() => onChoisir(p.id), `Afficher le périmètre ${p.name}`)
                     : {})}
                 >
-                  <Table.Td className={`hier-n${Math.min(profondeur, 8)}`}>
-                    <Text fw={600}>{p.name}</Text>
+                  <Table.Td className={`hier-n${Math.min(profondeur, 8)} perimetres-identite`}>
+                    <Text className="texte-titre">{p.name}</Text>
                     <Text size="xs">
                       {LIBELLES_TYPE_PERIMETRE[p.entityKind] ?? p.entityKind}
                       {p.parentId && nomParent(p.parentId)
@@ -305,14 +335,16 @@ export function Perimetres({ affiche, onChoisir }: { affiche: string; onChoisir:
                     )}
                     {p.id === affiche && <StatusChip etat="info">Affiché dans le Pilotage</StatusChip>}
                   </Table.Td>
-                  <Table.Td>
-                    <Text lineClamp={2}>{p.scope || '—'}</Text>
-                  </Table.Td>
+                  {avecDescription && (
+                    <Table.Td>
+                      <Text lineClamp={2}>{p.scope || '—'}</Text>
+                    </Table.Td>
+                  )}
                   <Table.Td>{p.visibility === 'instance' ? 'Toute l’organisation' : 'Membres seulement'}</Table.Td>
                   <Table.Td>{p.timezone}</Table.Td>
                   <Table.Td>
-                    <Group gap="xs">
-                      {p.id !== affiche && (
+                    <Group gap={verre ? 2 : 'xs'} wrap={verre ? 'nowrap' : 'wrap'}>
+                      {!verre && p.id !== affiche && (
                         <Button
                           size="xs"
                           variant="default"
@@ -322,36 +354,19 @@ export function Perimetres({ affiche, onChoisir }: { affiche: string; onChoisir:
                           Afficher
                         </Button>
                       )}
-                      {admin && (
-                        <Button
-                          size="xs"
-                          variant="default"
-                          aria-label={`Modifier le périmètre ${p.name}`}
-                          onClick={() => ouvrir(p)}
-                        >
-                          Modifier
-                        </Button>
-                      )}
-                      {can('conformite', 'lire') && (
-                        <Button
-                          size="xs"
-                          variant="default"
-                          aria-label={`Référentiels rattachés au périmètre ${p.name}`}
-                          onClick={() => setReferentiels(p)}
-                        >
-                          Référentiels
-                        </Button>
-                      )}
-                      {admin && p.visibility === 'restricted' && (
-                        <Button
-                          size="xs"
-                          variant="default"
-                          aria-label={`Gérer l’accès au périmètre ${p.name}`}
-                          onClick={() => setAcces(p)}
-                        >
-                          Accès
-                        </Button>
-                      )}
+                      {verre &&
+                        admin &&
+                        action('plus', 'Ajouter un périmètre enfant', `Ajouter un périmètre enfant à ${p.name}`, () =>
+                          ouvrir(null, p.id),
+                        )}
+                      {admin && action('edit', 'Modifier', `Modifier le périmètre ${p.name}`, () => ouvrir(p))}
+                      {can('conformite', 'lire') &&
+                        action('layers', 'Référentiels', `Référentiels rattachés au périmètre ${p.name}`, () =>
+                          setReferentiels(p),
+                        )}
+                      {admin &&
+                        p.visibility === 'restricted' &&
+                        action('people', 'Accès', `Gérer l’accès au périmètre ${p.name}`, () => setAcces(p))}
                     </Group>
                   </Table.Td>
                 </Table.Tr>
@@ -362,13 +377,13 @@ export function Perimetres({ affiche, onChoisir }: { affiche: string; onChoisir:
       )}
       <Modal
         centered
-        size="lg"
+        size={verre ? '28rem' : 'lg'}
         opened={!!formulaire}
         onClose={() => setFormulaire(null)}
         title={formulaire?.edition ? 'Modifier le périmètre' : 'Créer un périmètre'}
       >
         {formulaire && (
-          <Stack>
+          <Stack className="perimetres-saisie" gap={verre ? 'sm' : 'md'}>
             <ErrorAlert error={erreur} />
             {erreur instanceof ApiError && erreur.status === 412 && formulaire.edition && (
               <Button variant="light" onClick={recharger}>
@@ -377,6 +392,7 @@ export function Perimetres({ affiche, onChoisir }: { affiche: string; onChoisir:
             )}
             <TextInput
               label="Nom"
+              data-autofocus
               required
               value={formulaire.valeurs.name}
               onChange={(e) => champ('name')(e.currentTarget.value)}
@@ -386,16 +402,19 @@ export function Perimetres({ affiche, onChoisir }: { affiche: string; onChoisir:
               description={
                 aOrganisationsEnfants
                   ? 'Ce périmètre a des organisations enfants : il reste une organisation.'
-                  : 'Une organisation, ou un fournisseur (qui n’a pour enfants que des fournisseurs).'
+                  : verre
+                    ? undefined
+                    : 'Une organisation, ou un fournisseur (qui n’a pour enfants que des fournisseurs).'
               }
               value={formulaire.valeurs.entityKind}
               onChange={(v) => changerType(v as TypePerimetre)}
             >
-              <Group gap="lg" mt="xs">
+              <Group gap="lg" mt={verre ? 4 : 'xs'}>
                 {TYPES_PERIMETRE.map((t) => (
                   <Radio
                     key={t}
                     value={t}
+                    color={verre ? 'teal' : undefined}
                     label={LIBELLES_TYPE_PERIMETRE[t]}
                     disabled={t === 'fournisseur' && aOrganisationsEnfants}
                   />
@@ -408,7 +427,9 @@ export function Perimetres({ affiche, onChoisir }: { affiche: string; onChoisir:
                 description={
                   fiche(formulaire.valeurs.supplierId)?.critical === 'Oui'
                     ? 'Fournisseur critique (case cochée dans sa fiche).'
-                    : 'Facultatif. La criticité se coche dans la fiche du fournisseur.'
+                    : verre
+                      ? undefined
+                      : 'Facultatif. La criticité se coche dans la fiche du fournisseur.'
                 }
                 clearable
                 searchable
@@ -422,7 +443,7 @@ export function Perimetres({ affiche, onChoisir }: { affiche: string; onChoisir:
             )}
             <Select
               label="Rattaché à"
-              description="Parent dans la hiérarchie ; laisser vide pour une racine."
+              description={verre ? undefined : 'Parent dans la hiérarchie ; laisser vide pour une racine.'}
               clearable
               searchable
               placeholder="Aucun parent"
@@ -438,35 +459,43 @@ export function Perimetres({ affiche, onChoisir }: { affiche: string; onChoisir:
                 if (!v) champ('inheritFrameworks')(false);
               }}
             />
-            <Checkbox
-              label="Hériter des référentiels du parent"
-              description="Les référentiels rattachés au parent s’appliquent aussi ici, sauf s’ils sont désactivés localement."
-              disabled={!formulaire.valeurs.parentId}
-              checked={formulaire.valeurs.inheritFrameworks}
-              onChange={(e) => champ('inheritFrameworks')(e.currentTarget.checked)}
-            />
-            <Textarea
-              label="Périmètre"
-              description="Activités, entités et services concernés."
-              autosize
-              minRows={3}
-              value={formulaire.valeurs.scope}
-              onChange={(e) => champ('scope')(e.currentTarget.value)}
-            />
-            <TextInput
-              label="Fuseau horaire"
-              description="Par exemple Europe/Paris."
-              required
-              value={formulaire.valeurs.timezone}
-              onChange={(e) => champ('timezone')(e.currentTarget.value)}
-            />
+            {(!verre || formulaire.valeurs.parentId) && (
+              <Checkbox
+                color={verre ? 'teal' : undefined}
+                label="Hériter des référentiels du parent"
+                description={
+                  verre
+                    ? undefined
+                    : 'Les référentiels rattachés au parent s’appliquent aussi ici, sauf s’ils sont désactivés localement.'
+                }
+                disabled={!formulaire.valeurs.parentId}
+                checked={formulaire.valeurs.inheritFrameworks}
+                onChange={(e) => champ('inheritFrameworks')(e.currentTarget.checked)}
+              />
+            )}
+            {verre ? (
+              <details>
+                <summary>Fuseau horaire · {formulaire.valeurs.timezone || 'À renseigner'}</summary>
+                {fuseau}
+              </details>
+            ) : (
+              fuseau
+            )}
             <Group justify="flex-end">
               <Button variant="default" onClick={() => setFormulaire(null)}>
                 Annuler
               </Button>
-              <Button loading={envoi} disabled={!formulaire.valeurs.name.trim()} onClick={demanderEnregistrer}>
+              <BoutonRaison
+                loading={envoi}
+                raison={
+                  !formulaire.valeurs.timezone.trim()
+                    ? 'Précisez le fuseau horaire.'
+                    : !formulaire.valeurs.name.trim() && 'Saisissez le nom du périmètre pour l’enregistrer.'
+                }
+                onClick={demanderEnregistrer}
+              >
                 {formulaire.edition ? 'Enregistrer' : 'Créer'}
-              </Button>
+              </BoutonRaison>
             </Group>
           </Stack>
         )}

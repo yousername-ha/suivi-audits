@@ -1,0 +1,1011 @@
+/* Le bureau utilise la largeur disponible. Les listes longues restent accessibles au clavier. */
+html[data-style='verre'][data-mantine-color-scheme] {
+  --vb-fond: color-mix(in srgb, #488df4 10%, transparent);
+  --vb-bord: color-mix(in srgb, var(--verre-focus) 24%, transparent);
+  --vb-gap: clamp(10px, 1vw, 20px);
+  .shell .bandeau-nav {
+    justify-content: center;
+    column-gap: clamp(10px, 1vw, 22px);
+    flex: 1;
+  }
+  .shell .bandeau-nav > :is(button, a) {
+    gap: 5px;
+    min-height: 3rem;
+  }
+  .shell .bandeau-nav .bandeau-marque {
+    margin-right: auto;
+  }
+  /* Menu global centré sur l'écran : la marque à gauche et les commandes à droite occupent la même largeur, et l'espace
+     libre se partage de part et d'autre des rubriques. Le « Bonjour » de l'accueil tient dans la zone de droite. */
+  @media (min-width: 85em) {
+    --vb-cote: clamp(16rem, calc((100vw - 60rem) / 2), 30rem);
+    .shell .bandeau-nav .bandeau-marque {
+      flex: 0 0 var(--vb-cote);
+    }
+    .shell .bandeau-nav > button:last-of-type {
+      margin-right: auto;
+    }
+    .shell-header .entete-commandes {
+      flex: 0 0 var(--vb-cote);
+      justify-content: flex-end;
+      min-width: 0;
+    }
+  }
+  .shell-header .entete-bonjour {
+    flex: 0 1 auto;
+    min-width: 0;
+    margin-right: 0.5rem;
+  }
+  .shell-header .entete-bonjour:empty {
+    display: none;
+  }
+  .shell-header .entete-bonjour h1 {
+    margin: 0;
+    overflow: hidden;
+    color: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.4;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  @media (max-width: 62em) {
+    .shell-header .entete-bonjour {
+      display: none;
+    }
+  }
+  .entete-module:has(.onglets-rubriques) {
+    justify-content: center;
+  }
+  .onglets-rubriques {
+    margin: 0 auto;
+    justify-content: center;
+    flex-wrap: wrap;
+    border: 0;
+  }
+  .onglets-rubriques a {
+    padding: 8px 14px;
+    text-decoration: none;
+  }
+  .vb-liens a,
+  .vb-titre {
+    background: none;
+    border: 0;
+    cursor: pointer;
+    text-align: left;
+    color: var(--verre-texte);
+    text-decoration: none;
+    padding: 0;
+    overflow-wrap: anywhere;
+  }
+  .vb-liens a:hover,
+  .vb-titre:hover {
+    color: var(--verre-focus);
+  }
+  .vb-titre {
+    display: block;
+    width: 100%;
+    font-weight: 600;
+    font-size: 1.04rem;
+    line-height: 1.4;
+  }
+  .vb-titre small {
+    display: block;
+    color: var(--verre-focus);
+    margin-bottom: 5px;
+    font-weight: 500;
+  }
+  .vb-liens {
+    gap: 1.5rem;
+    font-size: 0.875rem;
+  }
+  .vb-dalles,
+  .vb-annee,
+  .vb-mois {
+    display: grid;
+    gap: var(--vb-gap);
+    margin-inline: auto;
+    width: min(100%, 108rem);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    justify-content: center;
+    align-items: start;
+  }
+  .vb-dalles {
+    align-items: stretch;
+    grid-auto-rows: max-content;
+  }
+  .vb-dalle,
+  .tdb .tdb-grille .tdb-dalle.tdbv,
+  .synthese-grille .carte {
+    background: var(--vb-fond);
+    border: 1px solid var(--vb-bord);
+    box-shadow: none;
+    border-radius: 8px;
+  }
+  .vb-dalle {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 12px;
+    padding: clamp(14px, 1.25vw, 24px);
+    overflow-wrap: anywhere;
+  }
+  .vb-dalle > .mantine-Group-root:last-child,
+  .vb-paire:last-child {
+    margin-top: auto;
+    border-top: 1px solid var(--vb-bord);
+    padding-top: 10px;
+  }
+  .vb-paire {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .vb-fournisseurs .fsv-detail {
+    grid-column: 1/-1;
+  }
+  .fournisseurs-studio .fs-summary,
+  .objectifs-module :is(.objectifs-registre-entete, .objectifs-legende-etats, .objectifs-synthese) {
+    display: none;
+  }
+  .fournisseurs-studio .fs-workspace {
+    width: min(100%, 108rem);
+    margin-inline: auto;
+  }
+  .vb-dalles:has(.vb-objectif) {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr));
+  }
+  .vb-mesure {
+    border-top: 1px solid var(--vb-bord);
+    padding-top: 14px;
+  }
+  .vb-mesure .vb-titre {
+    font-size: 0.92rem;
+  }
+  .vb-valeurs {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 6px;
+    margin-block: 12px;
+  }
+  .objectifs-module .vb-valeurs .objectifs-donnee {
+    min-width: 0;
+    padding: 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+    animation: none;
+  }
+  .vb-valeurs .objectifs-donnee-label {
+    display: block;
+  }
+  .objectifs-module .objectifs-outils {
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .objectifs-module .boites-pilotage {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    gap: var(--vb-gap);
+    margin: auto;
+    width: min(100%, 110rem);
+  }
+  .objectifs-module .boites-pilotage .objectifs-boite {
+    padding: 1rem;
+  }
+  .objectifs-module .objectifs-boite > .mantine-Stack-root {
+    gap: 8px;
+  }
+  .vb-annee {
+    grid-template-columns: repeat(4, 1fr);
+    align-items: stretch;
+  }
+  .vb-annee .vb-titre {
+    display: flex;
+    justify-content: space-between;
+    text-transform: capitalize;
+  }
+  .vb-annee .vb-dalle {
+    min-height: clamp(102px, 16vh, 230px);
+  }
+  .vb-mois {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 5px;
+  }
+  .vb-mois .vb-dalle {
+    padding: 8px;
+    min-height: clamp(62px, 9vh, 140px);
+    gap: 4px;
+  }
+  .vb-mois [aria-current='date'] {
+    border-color: var(--verre-focus);
+  }
+  .vb-action {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .vb-action button {
+    background: none;
+    color: inherit;
+    padding: 0;
+    text-align: left;
+    cursor: pointer;
+    border: none;
+    font: inherit;
+    overflow-wrap: anywhere;
+  }
+  .vb-action small {
+    display: block;
+    color: var(--verre-focus);
+  }
+  .vb-action input {
+    accent-color: var(--verre-focus);
+    width: 16px;
+    height: 16px;
+    flex: none;
+    cursor: pointer;
+  }
+  .vb-action[data-fait='true'] button {
+    color: var(--verre-secondaire);
+  }
+  .contexte-disposition {
+    display: flex;
+    flex-direction: column;
+    gap: var(--vb-gap);
+    width: min(100%, 98rem);
+    margin: auto;
+  }
+  .contexte-disposition > * {
+    width: 100%;
+    min-width: 0;
+  }
+  .contexte-disposition :is(.contexte-bref, .contexte-dossier) {
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    border: 0;
+  }
+  .contexte-disposition .contexte-bref__tuiles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--vb-gap);
+  }
+  .contexte-disposition :is(.contexte-bref__titre, .contexte-bref__rappel) {
+    display: none;
+  }
+  .contexte-dossier .ctx-lecture {
+    display: grid;
+    gap: var(--vb-gap);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .contexte-dossier .ctx-lecture .ctx-ligne {
+    padding: 6px 0;
+  }
+  .contexte-dossier .ctx-lecture .ctx-titre h3 {
+    color: var(--verre-focus);
+  }
+  .app-main .processus-studio .pr-workspace {
+    width: min(100%, 108rem);
+    margin: auto;
+    grid-template-rows: auto 1fr;
+  }
+  .processus-studio .pr-card-foot button.pr-expand {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 23px;
+    padding: 0;
+    line-height: 1;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .processus-studio .pr-expand svg {
+    display: block;
+  }
+  .swotc .swotc-grille {
+    height: clamp(29rem, var(--swotc-hauteur, 65vh), 49rem);
+    max-width: 106rem;
+    margin-inline: auto;
+  }
+  .swotc .swotc-grille :is(button, a, button *, a *) {
+    text-decoration: none;
+  }
+  .swotc .swotc-grille :is(.swotc-processus, .swotc-analyse) {
+    padding: 8px 10px;
+    box-shadow: none;
+    border-radius: 4px;
+  }
+  .swotc .swotc-grille :is(.swotc-processus, .swotc-analyse)[aria-current] {
+    background: var(--vb-fond);
+    border-color: transparent;
+    border-left: 2px solid var(--verre-focus);
+  }
+  .swotc .swotc-grille .swot-sector li {
+    padding-block: 3px;
+  }
+  .tdb .tdb-grille,
+  .synthese-grille {
+    gap: var(--vb-gap);
+  }
+  .tdb .tdb-grille .tdb-dalle.tdbv,
+  .synthese-grille .carte {
+    padding: clamp(12px, 1vw, 22px);
+    min-height: 0;
+  }
+  .tdb .tdbv-centre {
+    padding-block: 4px;
+    gap: 7px;
+  }
+  .tdb .tdbv {
+    --tdbv-pied-haut: 4rem;
+  }
+  .tdb .tdbv-pied {
+    padding-top: 8px;
+    margin-top: 6px;
+  }
+  .tdb .tdbv-anneau svg {
+    width: clamp(126px, 17vh, 180px);
+    height: auto;
+  }
+  .tdb .tdbv .tdbv-graphe .tdbv-courbe-trait {
+    stroke-width: 2.5;
+    stroke-linecap: round;
+  }
+  .tdb .tdbv-traiter,
+  .tdb :is(.tdbv-traiter__liste, .tdbv-traiter__echeances ul) {
+    gap: 3px;
+  }
+  .tdb .tdbv-traiter__lien {
+    min-height: 20px;
+  }
+  .tdb a.tdbv-traiter__lien:is(:hover, :focus-visible) {
+    text-decoration: none;
+    color: var(--verre-focus);
+  }
+  .tdb .tdbv .tdbv-traiter__texte {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .synthese-grille .graph-anneau circle {
+    stroke-width: 5;
+  }
+  .synthese-grille .chiffres-grille {
+    gap: 10px;
+  }
+  .synthese-grille .chiffre-cle {
+    box-shadow: none;
+    background: none;
+    border: 0;
+  }
+}
+html[data-style='verre'][data-mantine-color-scheme='dark'] .tdb {
+  --tdbv-f-violet: #65acff;
+  --tdbv-f-sarcelle: #57f2cf;
+  --tdbv-f-jaune: #ffcb54;
+  --tdbv-f-vert: #26dbbb;
+  --tdbv-f-rouge: #ff687d;
+  --tdbv-piste: #76b9ff26;
+  --tdbv-courbe: #58ebdd;
+}
+@media (max-width: 1510px) {
+  html[data-style='verre'][data-mantine-color-scheme] .shell .bandeau-nav .bandeau-marque > span:last-child {
+    display: none;
+  }
+}
+html[data-style='verre'][data-mantine-color-scheme] {
+  .contexte-dossier .ctx-lecture .vb-dalle section {
+    padding-block: 6px;
+    border: 0;
+  }
+  .contexte-dossier .ctx-lecture .vb-dalle section + section {
+    border-top: 1px solid var(--vb-bord);
+  }
+  .app-main .swotc .swotc-grille .swot-sector .swotc-fiche a,
+  .app-main .objectifs-module .boites-pilotage button,
+  .app-main .vb-liens a {
+    border: 0;
+    box-shadow: none;
+    background-image: none;
+    text-decoration: none;
+  }
+  .app-main .objectifs-module .objectifs-registre,
+  .app-main .fournisseurs-studio {
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+    border: 0;
+  }
+  .objectifs-module .objectifs-registre .objectifs-vues .objectifs-outils {
+    display: flex;
+    border-top: 0;
+    padding: 0 0 10px;
+    justify-content: center;
+  }
+  .objectifs-module .boite-pilotage .boite-chiffres {
+    background: transparent;
+    border-top: 1px solid var(--vb-bord);
+    padding: 10px 0 0;
+  }
+  .app-main .fournisseurs-studio .fs-workspace {
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    border: 0;
+  }
+  .vb-dalles.vb-fournisseurs {
+    margin-top: 1.25rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    grid-auto-flow: row dense;
+    .vb-dalle {
+      --marge: clamp(1rem, 1.1vw, 1.35rem);
+      @supports (grid-template-rows: subgrid) {
+        display: grid;
+        grid-row: span 3;
+        grid-template-rows: subgrid;
+        grid-template-columns: minmax(0, 1fr);
+      }
+      position: relative;
+      gap: 0;
+      padding: 0;
+      border-radius: 5px;
+      background: linear-gradient(112deg, rgb(37 144 223 / 12%), rgb(35 148 225 / 6%));
+      box-shadow: 0 4px 12px rgb(1 18 49 / 9%);
+      &:hover,
+      &[data-ouvert='true'] {
+        border-color: color-mix(in srgb, var(--verre-focus) 58%, transparent);
+        background-color: rgb(57 164 247 / 7%);
+      }
+      [data-tone='bad'] {
+        color: var(--verre-rouge);
+      }
+      [data-tone='good'] {
+        color: var(--verre-vert);
+      }
+      [data-tone='warn'] {
+        color: var(--verre-ambre);
+      }
+      [data-tone='info'] {
+        color: var(--verre-focus);
+      }
+      button {
+        border: 0;
+        font: inherit;
+        color: inherit;
+        text-align: left;
+        cursor: pointer;
+        background: none;
+      }
+    }
+    .vb-dalle .fsv-ouvrir {
+      position: static;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 0.8rem;
+      align-items: center;
+      padding: 1.15rem var(--marge);
+      background: linear-gradient(105deg, rgb(56 196 240 / 10%), rgb(91 167 250 / 8%));
+      flex: 1;
+      border-bottom: 1px solid var(--vb-bord);
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+      }
+      &:focus-visible {
+        outline: none;
+      }
+      &:focus-visible::after {
+        outline: 2px solid var(--verre-focus);
+        outline-offset: 3px;
+      }
+      strong {
+        font-size: 1rem;
+        line-height: 1.35;
+        font-weight: 600;
+        display: block;
+      }
+      small {
+        display: block;
+        margin-top: 0.3rem;
+        font-size: 0.815rem;
+        color: var(--verre-secondaire);
+      }
+      &:hover .fsv-fleche {
+        color: var(--verre-focus);
+      }
+    }
+    .fsv-ouvrir .fsv-initiales {
+      position: relative;
+      width: 2.75rem;
+      height: 3rem;
+      font-size: 0.9rem;
+      color: var(--fsv-teinte);
+      background: none;
+      box-shadow: none;
+      border: 0;
+      svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+    }
+    .fsv-fleche,
+    .fsv-protections svg {
+      width: 1.05rem;
+      height: 1.05rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.7;
+    }
+    .fsv-fleche {
+      align-self: start;
+      color: var(--verre-secondaire);
+    }
+    .fsv-protections {
+      margin: 1.1rem var(--marge);
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.15fr;
+      font-size: 0.85rem;
+      div + div {
+        border-left: 1px solid var(--vb-bord);
+        padding-left: 0.65rem;
+      }
+      dt {
+        display: flex;
+        align-items: center;
+        gap: 0.28rem;
+        color: var(--verre-secondaire);
+      }
+      svg {
+        color: var(--verre-bleu);
+      }
+      dd {
+        margin: 0.28rem 0 0;
+        font-weight: 500;
+        text-wrap: balance;
+      }
+    }
+    .fsv-pied {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-inline: var(--marge);
+      padding: 0.6rem 0;
+      color: var(--verre-secondaire);
+      font-size: 0.84rem;
+      border-top: 1px solid var(--vb-bord);
+    }
+    .fsv-bilan {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      &::before {
+        content: '';
+        width: 0.48rem;
+        height: 0.48rem;
+        flex: none;
+        background: currentColor;
+        border-radius: 50%;
+      }
+    }
+    .fsv-prochain {
+      color: var(--verre-secondaire);
+      font-size: 0.8rem;
+      font-weight: 400;
+      display: block;
+      margin-top: 0.25rem;
+      white-space: normal;
+    }
+    .vb-dalle .fsv-deplier {
+      flex-shrink: 0;
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.5rem 0 0.5rem 0.3rem;
+      color: var(--verre-focus);
+      font-weight: 600;
+      &:hover {
+        color: var(--verre-texte);
+      }
+      &[aria-expanded='true'] .fsv-chevron__icone {
+        transform: rotate(180deg);
+      }
+    }
+    .fsv-detail {
+      padding: 0.5rem 1.25rem 1rem;
+      background: var(--vb-fond);
+      border: 1px solid var(--vb-bord);
+      border-radius: 5px;
+      .fsv-detail__blocs {
+        border: 0;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+      }
+      .fsv-suivi {
+        font-size: 0.86rem;
+        color: var(--verre-secondaire);
+        > div {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 0.4rem;
+          min-height: 2rem;
+        }
+        > div + div {
+          border-top: 1px solid color-mix(in srgb, var(--vb-bord) 50%, transparent);
+        }
+        [data-tone='good'] {
+          color: var(--verre-vert);
+        }
+        [data-tone='bad'] {
+          color: var(--verre-rouge);
+        }
+        [data-tone='info'] {
+          color: var(--verre-bleu);
+        }
+        [data-tone='warn'] {
+          color: var(--verre-ambre);
+        }
+      }
+      .fsv-valeur {
+        position: relative;
+        display: flex;
+        align-items: center;
+        select {
+          appearance: none;
+          border: 0;
+          background: transparent;
+          color: inherit;
+          font: inherit;
+          font-weight: 500;
+          text-align: right;
+          padding: 0.34rem 1.35rem 0.34rem 0.25rem;
+          cursor: pointer;
+          &:hover {
+            background: var(--vb-fond);
+          }
+          &:focus-visible {
+            outline: 2px solid var(--verre-focus);
+          }
+        }
+        option {
+          background: Canvas;
+          color: CanvasText;
+        }
+        svg {
+          position: absolute;
+          right: 0.1rem;
+          width: 0.9rem;
+          pointer-events: none;
+          fill: none;
+          stroke: var(--verre-secondaire);
+          stroke-width: 1.6;
+        }
+      }
+      .fsv-detail__commandes {
+        border-top: 1px solid var(--vb-bord);
+        gap: 0.5rem 1.5rem;
+        padding-top: 0.7rem;
+      }
+      .fsv-commande {
+        cursor: pointer;
+        background: none;
+        border: 0;
+        padding: 0;
+        color: var(--verre-focus);
+        font-weight: 500;
+        &:hover {
+          color: var(--verre-texte);
+        }
+      }
+    }
+  }
+  .app-main .synthese-grille .carte.ecarts-carte {
+    grid-column: span 1;
+  }
+  .synthese-grille .chiffres-grille {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tdb .tdbv .tdbv-degrade-haut {
+    stop-color: var(--tdbv-courbe);
+    stop-opacity: 0.25;
+  }
+  .tdb .tdbv .tdbv-degrade-bas {
+    stop-color: var(--tdbv-courbe);
+    stop-opacity: 0;
+  }
+  .app-main .tdb .tdb-grille .tdbv-traiter__lien:hover {
+    border: none;
+    background: none;
+    box-shadow: none;
+    text-decoration: none;
+  }
+}
+@media screen {
+  html[data-style='verre'][data-mantine-color-scheme] .tdb .tdb-grille {
+    max-height: max(22rem, var(--swotc-hauteur, 70vh));
+    overflow: auto;
+    align-content: start;
+    padding: 2px 6px 4px 2px;
+  }
+  html[data-style='verre'][data-mantine-color-scheme] .objectifs-module .boites-pilotage {
+    max-height: max(20rem, var(--swotc-hauteur, 60vh));
+    grid-auto-rows: max-content;
+    align-content: start;
+    overflow: auto;
+    padding-right: 6px;
+  }
+}
+html[data-style='verre'] .vb-choix-mois {
+  width: 9rem;
+}
+html[data-style='verre'][data-mantine-color-scheme] .objectifs-module .objectifs-registre .objectifs-outils-droite {
+  flex: 0 1 auto;
+  width: auto;
+}
+
+/* Le graphe repose directement sur le fond du bureau. Seules les fiches portent une teinte. */
+html[data-style='verre'][data-mantine-color-scheme] .app-main .perimetres-graphe-compact {
+  gap: 6px;
+  grid-template-columns: minmax(0, 1fr);
+  :is(
+    .graphe-total,
+    .perimetres-graphe-panneau,
+    .perimetres-graphe-zone,
+    .perimetres-graphe-barre,
+    .perimetres-graphe-legende
+  ) {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+  }
+  .graphe-total {
+    width: min(100%, 76rem);
+    margin-inline: auto;
+    padding: 4px 0;
+  }
+  .perimetres-synthese-titre {
+    flex: 0 0 auto;
+  }
+  .perimetres-graphe-panneau {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    height: max(360px, var(--swotc-hauteur, 65vh));
+  }
+  .perimetres-graphe-zone {
+    overflow: auto;
+  }
+  .perimetres-graphe-barre,
+  .perimetres-graphe-legende {
+    justify-content: center;
+    padding: 4px;
+  }
+  @media (max-height: 820px) {
+    gap: 0;
+    .graphe-total {
+      padding: 0;
+    }
+    .perimetre-dalle[data-deplie='false'] {
+      padding-block: 6px;
+    }
+  }
+  .perimetre-attention {
+    color: var(--mantine-color-yellow-4);
+  }
+  .graphe-carte {
+    background: color-mix(in srgb, var(--perim-panel) 42%, var(--vb-fond));
+    border-color: var(--vb-bord);
+    box-shadow: none;
+  }
+  .perimetre-resume > div {
+    background: transparent;
+    border: 0;
+    padding: 2px;
+  }
+}
+
+/* Synthèse du pilotage. Les chiffres restent des liens HTML, indépendants du dessin. */
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdb-grille .flux-pilotage {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(20rem, 29%, 31rem);
+  align-items: stretch;
+  min-height: clamp(19rem, 35vh, 26rem);
+  padding: 0.6rem 1.5rem 0.6rem 0;
+  background: linear-gradient(110deg, rgb(9 135 183 / 12%), rgb(19 138 216 / 14%), rgb(20 188 178 / 8%));
+  border: 1px solid var(--vb-bord);
+  border-radius: 5px;
+  [data-flux='alerte'] {
+    color: #ff8291;
+  }
+  [data-flux='ok'] {
+    color: #42ebbd;
+  }
+  [data-flux='inconnu'] {
+    color: #afc8e5;
+  }
+  .flux-schema {
+    position: relative;
+  }
+  .flux-circuit {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .flux-refs {
+    position: absolute;
+    inset: 64% auto auto 0;
+    width: 28%;
+    text-align: center;
+    padding-inline: 5px;
+    overflow-wrap: anywhere;
+  }
+  .flux-refs strong {
+    display: block;
+    font-size: clamp(0.94rem, 1.15vw, 1.35rem);
+    font-weight: 600;
+  }
+  .flux-refs span,
+  .flux-comptes small {
+    display: block;
+    color: var(--verre-discret);
+    font-size: 0.8125rem;
+  }
+  .flux-comptes {
+    display: grid;
+    grid-auto-rows: 1fr;
+  }
+  .flux-comptes > * {
+    display: grid;
+    grid-template-columns: 1.5rem minmax(2ch, auto) 1fr;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.35rem 0.6rem;
+    text-decoration: none;
+    font-variant-numeric: tabular-nums;
+  }
+  .flux-comptes > a:is(:hover, :focus-visible) {
+    background: var(--vb-fond);
+    text-decoration: none;
+  }
+  .flux-comptes strong {
+    font-weight: 500;
+    font-size: clamp(1.45rem, 1.65vw, 2rem);
+    color: var(--neon-titre);
+  }
+  .flux-comptes span:last-child {
+    color: var(--neon-titre);
+    font-weight: 500;
+    font-size: 1rem;
+  }
+  .flux-signe {
+    display: grid;
+    place-items: center;
+    width: 1.35rem;
+    height: 1.35rem;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .flux-impulsion {
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 1 78;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .flux-impulsion {
+      animation: flux-pilotage 3s linear infinite;
+    }
+  }
+}
+html[data-style='verre'][data-mantine-color-scheme='light'] .tdb .tdb-grille .flux-pilotage {
+  [data-flux='alerte'] {
+    color: #b02747;
+  }
+  [data-flux='ok'] {
+    color: #00765c;
+  }
+  [data-flux='inconnu'] {
+    color: #50627a;
+  }
+}
+@keyframes flux-pilotage {
+  to {
+    stroke-dashoffset: -79;
+  }
+}
+
+/* Teintes de l'illustration des flux du tableau de bord (FluxPilotage.tsx), portées par des classes : la charte interdit
+   les couleurs écrites dans les composants. Le suffixe est la teinte d'origine du dessin. */
+.flux-circuit .flux-arret-073462 {
+  stop-color: #073462;
+}
+.flux-circuit .flux-arret-13638f {
+  stop-color: #13638f;
+}
+.flux-circuit .flux-arret-249fbe {
+  stop-color: #249fbe;
+}
+.flux-circuit .flux-arret-2b9bc7 {
+  stop-color: #2b9bc7;
+}
+.flux-circuit .flux-arret-a5ecff {
+  stop-color: #a5ecff;
+}
+.flux-circuit .flux-arret-f4ffff {
+  stop-color: #f4ffff;
+}
+.flux-circuit .flux-fond-062c58 {
+  fill: #062c58;
+}
+.flux-circuit .flux-fond-072e57 {
+  fill: #072e57;
+}
+.flux-circuit .flux-fond-09375f {
+  fill: #09375f;
+}
+.flux-circuit .flux-fond-09395e {
+  fill: #09395e;
+}
+.flux-circuit .flux-fond-0a4166 {
+  fill: #0a4166;
+}
+.flux-circuit .flux-fond-0c537a {
+  fill: #0c537a;
+}
+.flux-circuit .flux-fond-117d9e {
+  fill: #117d9e;
+}
+.flux-circuit .flux-trait-258fb3 {
+  stroke: #258fb3;
+}
+.flux-circuit .flux-trait-317ba6 {
+  stroke: #317ba6;
+}
+.flux-circuit .flux-trait-38d7eb {
+  stroke: #38d7eb;
+}
+.flux-circuit .flux-trait-55d5ea {
+  stroke: #55d5ea;
+}
+.flux-circuit .flux-trait-56dde8 {
+  stroke: #56dde8;
+}
+.flux-circuit .flux-trait-5dffda {
+  stroke: #5dffda;
+}
+.flux-circuit .flux-trait-6ad9e7 {
+  stroke: #6ad9e7;
+}
+.flux-circuit .flux-trait-75eaff {
+  stroke: #75eaff;
+}
+.flux-circuit .flux-trait-78ffe4 {
+  stroke: #78ffe4;
+}
+.flux-circuit .flux-trait-9fe7ff {
+  stroke: #9fe7ff;
+}
+.flux-circuit .flux-trait-e1ffff {
+  stroke: #e1ffff;
+}
+.flux-circuit .flux-trait-f1ffff {
+  stroke: #f1ffff;
+}
+.flux-circuit .flux-trait-ffffff {
+  stroke: #ffffff;
+}

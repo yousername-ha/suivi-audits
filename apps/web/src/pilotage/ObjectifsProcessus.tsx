@@ -15,17 +15,24 @@ import {
   type EtatIndicateur,
   type IndicateurObjectif,
   type ObjectifPilotage,
+  pluriel,
+  accord,
 } from '@suivi/shared';
 import { DataTable, NeonAnneau } from '@suivi/ui';
 import { get } from '../api';
 import { BoiteOutils } from '../components/BarreOutils';
 import { ErrorAlert } from '../components/common';
+import { Explication } from '../components/Explication';
 import { ficheCliquable } from '../fiche-cliquable';
-import { useCan } from '../session';
-import { useState } from 'react';
+import { notifications } from '@mantine/notifications';
+import { useHauteurRestante } from '../components/useHauteurRestante';
+import { useCan, useStyleVerre } from '../session';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { FicheIndicateur, FicheObjectif, FicheProcessus, texte, useEcriture, type Ligne } from './FichesObjectifs';
 import { etatDePerimetre } from './perimetre-etat';
 import {
+  cibleLisible,
   compterParEtat,
   EXPLICATIONS_ETAT,
   FILTRES_ETAT,
@@ -34,10 +41,10 @@ import {
   LIBELLES_TENDANCE,
   pireEtat,
   sensTendance,
+  valeurLisible,
 } from './objectifs-presentation';
 
 const COULEURS_ETAT: Record<EtatIndicateur, string> = { ok: 'green', ko: 'red', na: 'gray', undef: 'orange' };
-const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
 const rows = (v: unknown): Ligne[] =>
   Array.isArray(v) ? (v.filter((x) => x && typeof x === 'object') as Ligne[]) : [];
 type Vue = 'processus' | 'objectif' | 'compacte' | 'boites';
@@ -162,7 +169,9 @@ function CibleIndicateur({ indicateur: i, compacte = false }: { indicateur: Indi
   return (
     <div className="objectifs-donnee objectifs-donnee--cible" data-compacte={compacte || undefined}>
       <span className="objectifs-donnee-label">Cible à atteindre</span>
-      <strong>{i.cible}</strong>
+      {/* Critique Verre, constat F37 (11/12/2026) : une cible sans opérateur ni valeur se dit « Non renseignée » au lieu
+          de « ? – ». */}
+      <strong>{cibleLisible(i.cible)}</strong>
       {!compacte && <span className="objectifs-source">Valeur attendue</span>}
     </div>
   );
@@ -174,7 +183,7 @@ function MesureIndicateur({ indicateur: i, compacte = false }: { indicateur: Ind
       <span className="objectifs-donnee-label">Valeur mesurée</span>
       <span className="objectifs-mesure-chiffre">
         <strong className="objectifs-valeur" data-etat={i.etat}>
-          {i.valeur}
+          {valeurLisible(i.valeur)}
         </strong>
         <Tendance valeur={i.tendance} />
       </span>
@@ -197,6 +206,7 @@ function EtatIndicateurBloc({ etat, compacte = false }: { etat: EtatIndicateur; 
 }
 
 export function ObjectifsProcessus({ smsi, vue = 'processus' }: { smsi: string; vue?: Vue }) {
+  const verre = useStyleVerre();
   const can = useCan(),
     modifiable = can('pilotage', 'modifier'),
     [ouvert, setOuvert] = useState<Ouvert>(null),
@@ -212,6 +222,7 @@ export function ObjectifsProcessus({ smsi, vue = 'processus' }: { smsi: string; 
     enabled: vue === 'boites',
   });
   const donnees = q.data;
+  const grille = useHauteurRestante<HTMLDivElement>(verre && vue === 'boites' && !!donnees, true);
   const objectifs = donnees ? objectifsPilotage(donnees) : [];
   const parProcessus = donnees ? objectifsParProcessus(donnees) : null;
   const synthese = donnees ? indicateursSynthese(donnees) : null;
@@ -219,6 +230,10 @@ export function ObjectifsProcessus({ smsi, vue = 'processus' }: { smsi: string; 
     rObjectifs = rows(donnees?.objectives),
     rIndicateurs = rows(donnees?.indicators);
   const ligne = (liste: Ligne[], id: string) => liste.find((x) => texte(x.id) === id);
+  // Critique Verre, constats F35 et F37 (11/12/2026) : processus nommés (code en info-bulle), colonne « Relevé / source »
+  // masquée quand aucun indicateur n'en a.
+  const nomProcessus = (code: string) => texte(ligne(rProcessus, code)?.name) || code;
+  const sourceVide = objectifs.every((o) => o.indicateurs.every((i) => !i.source && !i.historique));
   const garde = (i: IndicateurObjectif) => etat === 'all' || i.etat === etat;
   const comptes = compterParEtat(objectifs.flatMap((o) => o.indicateurs));
   const ajouter = async (cle: 'processes' | 'objectives' | 'indicators', corps: unknown = {}) => {
@@ -231,6 +246,26 @@ export function ObjectifsProcessus({ smsi, vue = 'processus' }: { smsi: string; 
   };
   const ouvrirIndicateur = (id: string) => setOuvert({ type: 'indicateur', id });
   const ouvrirObjectif = (id: string) => setOuvert({ type: 'objectif', id });
+  // Ouverture depuis une autre page (`?fiche=<identifiant>`, SWOT construit depuis les fiches, ADR 0116) : la fiche de
+  // l'indicateur ou de l'objectif du périmètre affiché, une fois l'état chargé ; le paramètre est ensuite retiré.
+  const [params, setParams] = useSearchParams();
+  const ficheDemandee = params.get('fiche');
+  useEffect(() => {
+    if (!ficheDemandee || !donnees) return;
+    const ordre = vue === 'objectif' ? (['objectif', 'indicateur'] as const) : (['indicateur', 'objectif'] as const);
+    const type = ordre.find((t) => ligne(t === 'objectif' ? rObjectifs : rIndicateurs, ficheDemandee));
+    if (type) setOuvert({ type, id: ficheDemandee });
+    else
+      notifications.show({ color: 'red', message: 'Fiche introuvable ou non accessible dans le périmètre affiché.' });
+    setParams(
+      (p) => {
+        p.delete('fiche');
+        return p;
+      },
+      { replace: true },
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ficheDemandee, donnees]);
 
   const tableauIndicateurs = (o: ObjectifPilotage) => {
     const lignes = o.indicateurs.filter(garde);
@@ -348,23 +383,10 @@ export function ObjectifsProcessus({ smsi, vue = 'processus' }: { smsi: string; 
   return (
     <Stack className="objectifs-module">
       <Group justify="space-between" className="objectifs-commandes">
-        <Text size="sm">
+        <Explication libelle="À propos des objectifs et indicateurs" size="sm" enTete>
           Processus, objectifs de sécurité et indicateurs associés. Les indicateurs marqués « calculé » sont alimentés
           par les autres modules ; aucune valeur n’est estimée.
-        </Text>
-        {modifiable && (
-          <Group>
-            <Button variant="default" onClick={() => ajouter('processes')}>
-              Ajouter un processus
-            </Button>
-            <Button variant="default" onClick={() => ajouter('objectives')}>
-              Ajouter un objectif
-            </Button>
-            <Button onClick={() => ajouter('indicators')} disabled={!rObjectifs.length}>
-              Ajouter un indicateur
-            </Button>
-          </Group>
-        )}
+        </Explication>
       </Group>
       <ErrorAlert error={erreur ?? q.error} />
       {synthese && (
@@ -403,7 +425,7 @@ export function ObjectifsProcessus({ smsi, vue = 'processus' }: { smsi: string; 
             <div className="objectifs-kpi-pied">
               <Progress
                 value={synthese.total ? (synthese.nonAtteints * 100) / synthese.total : 0}
-                aria-label={`${synthese.nonAtteints} indicateur(s) non atteint(s) sur ${synthese.total}`}
+                aria-label={`${pluriel(synthese.nonAtteints, 'indicateur non atteint', 'indicateurs non atteints')} sur ${synthese.total}`}
               />
             </div>
           </Card>
@@ -413,7 +435,9 @@ export function ObjectifsProcessus({ smsi, vue = 'processus' }: { smsi: string; 
               <h3>À mesurer ou définir</h3>
               <p className="objectifs-kpi-nombre">
                 <strong>{synthese.nonMesures}</strong>
-                <span>non mesurés ou cible à définir</span>
+                <span>
+                  {accord(synthese.nonMesures, 'non mesuré ou cible à définir', 'non mesurés ou cible à définir')}
+                </span>
               </p>
               <small>À compléter pour évaluer le résultat</small>
             </div>
@@ -461,41 +485,65 @@ export function ObjectifsProcessus({ smsi, vue = 'processus' }: { smsi: string; 
               </Group>
               <Group gap="xs" className="objectifs-outils-droite">
                 {/* Boîte d'outils commune (7.3.0) : l'état se choisit aussi dans les filtres avancés ; les vues restent
-                    des onglets (panneaux associés) et les filtres rapides restent visibles. */}
+                    des onglets (panneaux associés) et les filtres rapides restent visibles. Les ajouts sont au bout de
+                    la barre (décision du RSSI du 08/12/2026, « Au bout de la barre ») ; la légende des états est passée
+                    en pied de tableau, où elle ne ressemble plus aux filtres (critique Verre, constat F69, 11/12/2026). */}
                 <BoiteOutils
                   label="Outils des indicateurs"
-                  filtres={{
-                    actifs: etat === 'all' ? 0 : 1,
-                    onReinitialiser: () => setEtat('all'),
-                    contenu: (
-                      <Tabs value={etat} onChange={(v) => setEtat(v ?? 'all')} variant="pills">
-                        <Tabs.List>
-                          {FILTRES_ETAT.map(([v, l]) => (
-                            <Tabs.Tab key={v} value={v}>
-                              {l}
-                            </Tabs.Tab>
-                          ))}
-                        </Tabs.List>
-                      </Tabs>
-                    ),
-                  }}
+                  ajout={
+                    modifiable && (
+                      <>
+                        <Button variant="default" onClick={() => ajouter('processes')}>
+                          Ajouter un processus
+                        </Button>
+                        <Button variant="default" onClick={() => ajouter('objectives')}>
+                          Ajouter un objectif
+                        </Button>
+                        <Button onClick={() => ajouter('indicators')} disabled={!rObjectifs.length}>
+                          Ajouter un indicateur
+                        </Button>
+                      </>
+                    )
+                  }
+                  filtres={
+                    verre
+                      ? undefined
+                      : {
+                          actifs: etat === 'all' ? 0 : 1,
+                          onReinitialiser: () => setEtat('all'),
+                          contenu: (
+                            <Tabs value={etat} onChange={(v) => setEtat(v ?? 'all')} variant="pills">
+                              <Tabs.List>
+                                {FILTRES_ETAT.map(([v, l]) => (
+                                  <Tabs.Tab key={v} value={v}>
+                                    {l}
+                                  </Tabs.Tab>
+                                ))}
+                              </Tabs.List>
+                            </Tabs>
+                          ),
+                        }
+                  }
                 />
-                <Group gap="2xs" role="group" aria-label="Légende des états" className="objectifs-legende-etats">
-                  {(Object.keys(LIBELLES_ETAT) as EtatIndicateur[]).map((k) => (
-                    <EtatObjectifs key={k} etat={k} />
-                  ))}
-                </Group>
               </Group>
             </div>
             <Tabs.Panel value="boites">
               <Stack>
-                <Text size="sm" className="objectifs-explication">
-                  Une boîte par processus (ISO 9001:2015, 4.4.1 c et 9.1.1) : indicateurs liés par leurs objectifs ou
-                  directement, avec leur état, puis ce qui est rattaché au processus dans le registre commun. Ces
-                  chiffres aident le pilotage ; ils ne constituent pas un taux de conformité.
-                </Text>
+                {!verre && (
+                  <Text size="sm" className="objectifs-explication">
+                    Une boîte par processus (ISO 9001:2015, 4.4.1 c et 9.1.1) : indicateurs liés par leurs objectifs ou
+                    directement, avec leur état, puis ce qui est rattaché au processus dans le registre commun. Ces
+                    chiffres aident le pilotage ; ils ne constituent pas un taux de conformité.
+                  </Text>
+                )}
                 <ErrorAlert error={boites.error} />
-                <div className="grc-dashboard-grid boites-pilotage">
+                <div
+                  ref={grille}
+                  className="grc-dashboard-grid boites-pilotage"
+                  tabIndex={0}
+                  role="region"
+                  aria-label="Pilotage par processus"
+                >
                   {rProcessus.map((p) => {
                     const id = texte(p.id);
                     const mesObjectifs = objectifs.filter((o) => o.processus.includes(id));
@@ -537,8 +585,7 @@ export function ObjectifsProcessus({ smsi, vue = 'processus' }: { smsi: string; 
                               <Anchor
                                 component="button"
                                 type="button"
-                                fw={700}
-                                className="objectifs-boite-titre"
+                                className="texte-appuye objectifs-boite-titre"
                                 aria-label={`Ouvrir le processus ${id}`}
                                 onClick={() => setOuvert({ type: 'processus', id })}
                               >
@@ -555,10 +602,10 @@ export function ObjectifsProcessus({ smsi, vue = 'processus' }: { smsi: string; 
                               {tous.map((i) => (
                                 <li key={i.id} data-etat={i.etat}>
                                   <Anchor
+                                    className="texte-fort"
                                     component="button"
                                     type="button"
                                     size="sm"
-                                    fw={600}
                                     aria-label={`Ouvrir l’indicateur ${i.id}`}
                                     onClick={() => ouvrirIndicateur(i.id)}
                                   >
@@ -607,7 +654,7 @@ export function ObjectifsProcessus({ smsi, vue = 'processus' }: { smsi: string; 
               <Stack>
                 {parProcessus?.familles.map((f) => (
                   <Stack key={f.famille} gap="xs">
-                    <Text fw={600} className="objectifs-famille">
+                    <Text className="texte-titre objectifs-famille">
                       {f.famille === 'Autres' ? 'Processus non classés' : `Processus de ${f.famille.toLowerCase()}`}
                     </Text>
                     {f.avecObjectif.map((p) => (
@@ -623,13 +670,12 @@ export function ObjectifsProcessus({ smsi, vue = 'processus' }: { smsi: string; 
                             >
                               <span className="objectifs-code">{p.id}</span>
                             </Button>
-                            <Text fw={600} className="objectifs-processus-nom">
-                              {p.nom}
-                            </Text>
+                            <Text className="texte-titre objectifs-processus-nom">{p.nom}</Text>
                           </Group>
                           <Text size="sm" className="objectifs-processus-meta">
                             Pilote : {p.pilote || 'à définir'} · {pluriel(p.objectifs.length, 'objectif')} ·{' '}
-                            {p.atteints} atteint(s), {p.nonAtteints} non atteint(s), {p.aMesurer} à mesurer ou définir
+                            {pluriel(p.atteints, 'atteint')}, {pluriel(p.nonAtteints, 'non atteint', 'non atteints')},{' '}
+                            {p.aMesurer} à mesurer ou définir
                           </Text>
                           {p.objectifs.map(blocObjectif)}
                         </Stack>
@@ -655,9 +701,7 @@ export function ObjectifsProcessus({ smsi, vue = 'processus' }: { smsi: string; 
                 {!!parProcessus?.sansProcessus.length && (
                   <Card withBorder className="objectifs-processus">
                     <Stack gap="xs">
-                      <Text fw={600} className="objectifs-processus-nom">
-                        Objectifs sans processus
-                      </Text>
+                      <Text className="texte-titre objectifs-processus-nom">Objectifs sans processus</Text>
                       {parProcessus.sansProcessus.map(blocObjectif)}
                     </Stack>
                   </Card>
@@ -691,117 +735,175 @@ export function ObjectifsProcessus({ smsi, vue = 'processus' }: { smsi: string; 
               </Stack>
             </Tabs.Panel>
             <Tabs.Panel value="compacte">
-              <div className="objectifs-table-compacte">
-                <DataTable label="Objectifs, vue compacte">
-                  <Table>
-                    <Table.Thead>
-                      <Table.Tr>
-                        <Table.Th>
-                          <EnteteColonne type="indicateur" libelle="Indicateur" />
-                        </Table.Th>
-                        <Table.Th className="objectifs-colonne-donnee objectifs-colonne-cible">
-                          <EnteteColonne type="cible" libelle="Cible à atteindre" />
-                        </Table.Th>
-                        <Table.Th className="objectifs-colonne-donnee">
-                          <EnteteColonne type="mesure" libelle="Valeur mesurée" />
-                        </Table.Th>
-                        <Table.Th className="objectifs-colonne-donnee objectifs-colonne-etat">
-                          <EnteteColonne type="etat" libelle="État" />
-                        </Table.Th>
-                        <Table.Th className="objectifs-colonne-source">
-                          <EnteteColonne type="source" libelle="Relevé / source" />
-                        </Table.Th>
-                      </Table.Tr>
-                    </Table.Thead>
-                    {objectifs.map((o) => {
-                      const visibles = o.indicateurs.filter(garde);
-                      return (
-                        <Table.Tbody key={o.id}>
-                          <Table.Tr
-                            className="objectifs-compact-groupe"
-                            {...ficheCliquable(() => ouvrirObjectif(o.id), `Afficher l’objectif ${o.id}`)}
-                          >
-                            <Table.Th colSpan={5} scope="rowgroup">
-                              <div className="objectifs-compact-entete">
-                                <div>
+              {verre ? (
+                <div className="vb-dalles">
+                  {objectifs.map((o) => {
+                    const visibles = o.indicateurs.filter(garde);
+                    if (!visibles.length && etat !== 'all') return null;
+                    return (
+                      <article className="vb-dalle vb-objectif" key={o.id}>
+                        <button className="vb-titre" onClick={() => ouvrirObjectif(o.id)}>
+                          <small>
+                            {o.id} · {o.atteints}/{o.indicateurs.length} atteints
+                          </small>
+                          {o.nom}
+                        </button>
+                        <Text size="sm">
+                          {[o.processus.join(', '), o.responsable, jour(o.echeance)].filter(Boolean).join(' · ')}
+                        </Text>
+                        {!visibles.length && <Text size="sm">Aucun indicateur</Text>}
+                        {visibles.map((i) => (
+                          <div key={i.id} className="vb-mesure">
+                            <button className="vb-titre" onClick={() => ouvrirIndicateur(i.id)}>
+                              {i.nom}
+                              {i.calcule ? ' (auto)' : ''}
+                            </button>
+                            <div className="vb-valeurs">
+                              <CibleIndicateur indicateur={i} compacte />
+                              <MesureIndicateur indicateur={i} compacte />
+                              <EtatIndicateurBloc etat={i.etat} compacte />
+                            </div>
+                            <SourceIndicateur indicateur={i} />
+                          </div>
+                        ))}
+                      </article>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="objectifs-table-compacte">
+                  <DataTable label="Objectifs, vue compacte">
+                    <Table>
+                      <Table.Thead>
+                        <Table.Tr>
+                          <Table.Th>
+                            <EnteteColonne type="indicateur" libelle="Indicateur" />
+                          </Table.Th>
+                          <Table.Th className="objectifs-colonne-donnee objectifs-colonne-cible">
+                            <EnteteColonne type="cible" libelle="Cible à atteindre" />
+                          </Table.Th>
+                          <Table.Th className="objectifs-colonne-donnee">
+                            <EnteteColonne type="mesure" libelle="Valeur mesurée" />
+                          </Table.Th>
+                          <Table.Th className="objectifs-colonne-donnee objectifs-colonne-etat">
+                            <EnteteColonne type="etat" libelle="État" />
+                          </Table.Th>
+                          {!sourceVide && (
+                            <Table.Th className="objectifs-colonne-source">
+                              <EnteteColonne type="source" libelle="Relevé / source" />
+                            </Table.Th>
+                          )}
+                        </Table.Tr>
+                      </Table.Thead>
+                      {objectifs.map((o) => {
+                        const visibles = o.indicateurs.filter(garde);
+                        return (
+                          <Table.Tbody key={o.id}>
+                            <Table.Tr
+                              className="objectifs-compact-groupe"
+                              {...ficheCliquable(() => ouvrirObjectif(o.id), `Afficher l’objectif ${o.id}`)}
+                            >
+                              <Table.Th colSpan={sourceVide ? 4 : 5} scope="rowgroup">
+                                <div className="objectifs-compact-entete">
+                                  <div>
+                                    <Button
+                                      variant="subtle"
+                                      size="compact-sm"
+                                      aria-label={`Ouvrir l’objectif ${o.id}`}
+                                      onClick={() => ouvrirObjectif(o.id)}
+                                    >
+                                      <span className="objectifs-code">{o.id}</span>
+                                      <span>{o.nom}</span>
+                                    </Button>
+                                    <div className="objectifs-compact-meta">
+                                      <span title={o.processus.length ? o.processus.join(', ') : undefined}>
+                                        Processus : {o.processus.map(nomProcessus).join(', ') || 'non renseigné'}
+                                      </span>
+                                      <span>Responsable : {o.responsable || 'non renseigné'}</span>
+                                      <span>Échéance : {jour(o.echeance)}</span>
+                                      {!visibles.length && (
+                                        <span>
+                                          {o.indicateurs.length
+                                            ? 'Aucun indicateur pour ce filtre'
+                                            : 'Aucun indicateur'}
+                                        </span>
+                                      )}
+                                    </div>
+                                  </div>
+                                  <div className="objectifs-compact-avancement">
+                                    <Progress
+                                      value={o.indicateurs.length ? (o.atteints * 100) / o.indicateurs.length : 0}
+                                      aria-label={`${pluriel(o.atteints, 'indicateur atteint', 'indicateurs atteints')} sur ${o.indicateurs.length}`}
+                                    />
+                                    <span>
+                                      {o.atteints}/{o.indicateurs.length} atteints
+                                    </span>
+                                  </div>
+                                </div>
+                              </Table.Th>
+                            </Table.Tr>
+                            {visibles.map((i) => (
+                              <Table.Tr
+                                key={i.id}
+                                data-etat={i.etat}
+                                {...ficheCliquable(() => ouvrirIndicateur(i.id), `Afficher l’indicateur ${i.id}`)}
+                              >
+                                <Table.Td data-label="Indicateur" className="objectifs-cellule-nom">
                                   <Button
                                     variant="subtle"
                                     size="compact-sm"
-                                    aria-label={`Ouvrir l’objectif ${o.id}`}
-                                    onClick={() => ouvrirObjectif(o.id)}
+                                    aria-label={`Ouvrir l’indicateur ${i.id}`}
+                                    onClick={() => ouvrirIndicateur(i.id)}
                                   >
-                                    <span className="objectifs-code">{o.id}</span>
-                                    <span>{o.nom}</span>
+                                    <span className="objectifs-code">{i.id.replace('INDOBJ', '')}</span>
+                                    <span>
+                                      {i.nom}
+                                      {i.calcule ? ' (auto)' : ''}
+                                    </span>
                                   </Button>
-                                  <div className="objectifs-compact-meta">
-                                    <span>Processus : {o.processus.join(', ') || '–'}</span>
-                                    <span>Responsable : {o.responsable || '–'}</span>
-                                    <span>Échéance : {jour(o.echeance)}</span>
-                                    {!visibles.length && (
-                                      <span>
-                                        {o.indicateurs.length ? 'Aucun indicateur pour ce filtre' : 'Aucun indicateur'}
-                                      </span>
-                                    )}
-                                  </div>
-                                </div>
-                                <div className="objectifs-compact-avancement">
-                                  <Progress
-                                    value={o.indicateurs.length ? (o.atteints * 100) / o.indicateurs.length : 0}
-                                    aria-label={`${o.atteints} indicateur(s) atteint(s) sur ${o.indicateurs.length}`}
-                                  />
-                                  <span>
-                                    {o.atteints}/{o.indicateurs.length} atteints
-                                  </span>
-                                </div>
-                              </div>
-                            </Table.Th>
-                          </Table.Tr>
-                          {visibles.map((i) => (
-                            <Table.Tr
-                              key={i.id}
-                              data-etat={i.etat}
-                              {...ficheCliquable(() => ouvrirIndicateur(i.id), `Afficher l’indicateur ${i.id}`)}
-                            >
-                              <Table.Td data-label="Indicateur" className="objectifs-cellule-nom">
-                                <Button
-                                  variant="subtle"
-                                  size="compact-sm"
-                                  aria-label={`Ouvrir l’indicateur ${i.id}`}
-                                  onClick={() => ouvrirIndicateur(i.id)}
-                                >
-                                  <span className="objectifs-code">{i.id.replace('INDOBJ', '')}</span>
-                                  <span>
-                                    {i.nom}
-                                    {i.calcule ? ' (auto)' : ''}
-                                  </span>
-                                </Button>
-                              </Table.Td>
-                              <Table.Td data-label="Cible" className="objectifs-cellule-donnee">
-                                <CibleIndicateur indicateur={i} compacte />
-                              </Table.Td>
-                              <Table.Td data-label="Valeur mesurée" className="objectifs-cellule-donnee">
-                                <MesureIndicateur indicateur={i} compacte />
-                              </Table.Td>
-                              <Table.Td data-label="État" className="objectifs-cellule-donnee objectifs-cellule-etat">
-                                <EtatIndicateurBloc etat={i.etat} compacte />
-                              </Table.Td>
-                              <Table.Td data-label="Relevé / source" className="objectifs-cellule-source">
-                                <SourceIndicateur indicateur={i} />
-                              </Table.Td>
-                            </Table.Tr>
-                          ))}
-                        </Table.Tbody>
-                      );
-                    })}
-                  </Table>
-                </DataTable>
-              </div>
+                                </Table.Td>
+                                <Table.Td data-label="Cible" className="objectifs-cellule-donnee">
+                                  <CibleIndicateur indicateur={i} compacte />
+                                </Table.Td>
+                                <Table.Td data-label="Valeur mesurée" className="objectifs-cellule-donnee">
+                                  <MesureIndicateur indicateur={i} compacte />
+                                </Table.Td>
+                                <Table.Td data-label="État" className="objectifs-cellule-donnee objectifs-cellule-etat">
+                                  <EtatIndicateurBloc etat={i.etat} compacte />
+                                </Table.Td>
+                                {!sourceVide && (
+                                  <Table.Td data-label="Relevé / source" className="objectifs-cellule-source">
+                                    <SourceIndicateur indicateur={i} />
+                                  </Table.Td>
+                                )}
+                              </Table.Tr>
+                            ))}
+                          </Table.Tbody>
+                        );
+                      })}
+                    </Table>
+                  </DataTable>
+                </div>
+              )}
             </Tabs.Panel>
           </Tabs>
-          <p className="objectifs-legende">
-            Flèches : évolution de la valeur depuis la mesure précédente · Couleur de la valeur et état : comparaison à
-            la cible selon son opérateur (≥, ≤ ou =).
-          </p>
+          {(!verre || vue !== 'boites') && (
+            <div className="objectifs-legende">
+              <p className="objectifs-legende-etats">
+                <span>États :</span>
+                {(Object.keys(LIBELLES_ETAT) as EtatIndicateur[]).map((k) => (
+                  <span key={k} className="objectifs-legende-etat" data-etat={k}>
+                    <span className="objectifs-point" aria-hidden="true" />
+                    {LIBELLES_ETAT[k]}
+                  </span>
+                ))}
+              </p>
+              <p>
+                Flèches : évolution de la valeur depuis la mesure précédente · Couleur de la valeur et état :
+                comparaison à la cible selon son opérateur (≥, ≤ ou =).
+              </p>
+            </div>
+          )}
         </section>
       )}
       {ouvert?.type === 'processus' && ligne(rProcessus, ouvert.id) && (
@@ -836,6 +938,7 @@ export function ObjectifsProcessus({ smsi, vue = 'processus' }: { smsi: string; 
           processus={rProcessus}
           modifiable={modifiable}
           onClose={() => setOuvert(null)}
+          synthese={objectifs.flatMap((o) => o.indicateurs).find((x) => x.id === ouvert.id)}
           automatique={(() => {
             const i = ligne(rIndicateurs, ouvert.id)!;
             const fait = objectifs.flatMap((o) => o.indicateurs).find((x) => x.id === ouvert.id);

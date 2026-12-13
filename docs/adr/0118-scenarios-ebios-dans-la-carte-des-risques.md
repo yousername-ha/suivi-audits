@@ -1,7 +1,8 @@
 # ADR 0118 — Scénarios EBIOS RM dans la carte des risques
 
 - Statut : acceptée (décisions du RSSI du 03/12/2026, relayées par la session « Projet audit_suivi Coeur », règle 9
-  d'AGENTS) ; lots 1 (données) et 2 (saisie dans les fiches) réalisés, lot 3 (vue « Scénarios ») à venir.
+  d'AGENTS) ; lots 1 (données) et 2 (saisie dans les fiches) réalisés ; lot 3 (vue « Scénarios ») réalisé dans la
+  refonte Verre, selon le dessin validé par le RSSI (décision 10).
 - Date : 2026-12-03
 - Numéro : 0118, attribué par la session « Projet audit_suivi Coeur » (`session_01ES6jrfuR1tD6Az1XDgAnS3`). **Aucune
   migration** : le numéro de migration `109` n'est pas consommé.
@@ -78,6 +79,25 @@ données et leur saisie dans les fiches ; la vue elle-même (lot 3) viendra sur 
 9. **Import et export.** Le format historique (schéma 15) est inchangé : il ne porte aucun objet EBIOS. L'export JSON de la
    carte des risques reprend la projection du serveur (nœuds avec leurs données, arêtes déduites des champs de liaison) :
    les nouveaux champs et liens y figurent sans code propre. Aucune dépendance, aucune destination Internet.
+10. **Vue « Scénarios » (lot 3, refonte Verre).** Troisième représentation de la carte des risques, affichée sous le style
+   « Verre » seulement (`apps/web/src/grc/ScenariosRisques.tsx`, logique pure `scenarios-risques.ts`, feuille
+   `packages/ui/src/verre-scenarios.css`), selon le dessin validé par le RSSI :
+   - lecture unique `GET /api/grc/:smsi/risk-studies/:id/scenarios` (`apps/api/src/grc/scenarios-carte.ts`, schéma
+     `ScenariosEtudeOut` de `packages/shared/src/scenarios-carte.ts`, déclarée dans le document OpenAPI), droit
+     `pilotage:lire`, étude lue par le contrôle d'accès d'un objet ; fiches de l'étude, risques liés, mesures, liens et
+     actions filtrés par la porte de lecture (ADR 0083) : une fiche illisible est absente, une mesure illisible n'est ni
+     montrée ni comptée, une action illisible (registre restreint) ne donne pas d'échéance ;
+   - une ligne par scénario opérationnel (décision 6), plus une ligne « mode opératoire à décrire » par scénario
+     stratégique sans scénario opérationnel ; tri par niveau résiduel décroissant (le risque lié le plus fort), lignes non
+     appréciées puis stratégiques en dernier ;
+   - cotation brute : gravité du scénario stratégique et vraisemblance du scénario opérationnel, libellés des échelles de
+     l'application ; niveaux brut et résiduel : évaluation retenue du risque lié (approuvée, sinon la plus récente) ;
+   - mesures d'une ligne : ensemble distinct des mesures lisibles citées par les étapes et la protection, le même pour
+     « N en place sur M » et pour le détail ; une étape est tracée en pointillés quand aucune de ses mesures n'est
+     « En place » ; échéance du « Reste à faire » par `echeanceMesure` (décision 5) ;
+   - seule la recherche de la carte s'applique ; les autres filtres de la carte, propres aux risques, sont signalés comme
+     sans effet sur la vue ; la bascule Brut/Résiduel de la matrice n'y figure pas (la vue montre les deux niveaux).
+   Le signalement « hors chemin » (Conséquences) ne figure pas dans le dessin validé : il n'est pas réalisé dans ce lot.
 
 ## Options écartées
 

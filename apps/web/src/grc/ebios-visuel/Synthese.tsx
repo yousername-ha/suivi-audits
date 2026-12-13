@@ -2,7 +2,7 @@
    sélection et des filtres communs. La liste est l'équivalent complet du graphique. Le cercle répartit les scénarios
    régulièrement dans l'ordre alphabétique : la position ne traduit aucun score, les valeurs sont écrites dans la liste. */
 import { Button, Group, Select, Stack, Table, Text } from '@mantine/core';
-import { ECHELLE_GRAVITE, ECHELLE_VRAISEMBLANCE } from '@suivi/shared';
+import { ECHELLE_GRAVITE, ECHELLE_VRAISEMBLANCE, pluriel, accord } from '@suivi/shared';
 import { DataTable } from '@suivi/ui';
 import { useMemo, useState } from 'react';
 import { ficheCliquable } from '../../fiche-cliquable';
@@ -77,7 +77,7 @@ export function Synthese({
           Effacer les filtres
         </Button>
         <Text size="sm" role="status">
-          {visibles.length} scénario(s) affiché(s) sur {toutes.length}.
+          {pluriel(visibles.length, 'scénario affiché', 'scénarios affichés')} sur {toutes.length}.
         </Text>
       </Group>
       <div className="ebios-synthese">
@@ -85,14 +85,14 @@ export function Synthese({
           <svg
             viewBox="0 0 300 300"
             role="group"
-            aria-label={`Cercle de ${toutes.length} scénario(s) opérationnel(s) ; la liste ci-dessous en donne les valeurs.`}
+            aria-label={`Cercle de ${pluriel(toutes.length, 'scénario opérationnel', 'scénarios opérationnels')} ; la liste ci-dessous en donne les valeurs.`}
           >
             <circle cx={150} cy={150} r={118} className="ebios-cercle__anneau" />
             <text x={150} y={146} className="ebios-cercle__centre" fontSize={22} fontWeight={650}>
               {toutes.length}
             </text>
             <text x={150} y={162} className="ebios-cercle__sous-centre" fontSize={9}>
-              scénario(s)
+              {accord(toutes.length, 'scénario')}
             </text>
             {toutes.map((l, i) => {
               const p = points[i]!;

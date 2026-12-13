@@ -1,6 +1,6 @@
 import { BarreFiltres } from '../components/BarreFiltres';
 /* Module Vulnérabilités (ADR 0100, lots V6 et V6b) : onglet « Alertes ». Alertes décidées par la plateforme, par règle :
-   critique (P1, faille exploitée présente chez nous), simple (P2 exploitable sur un actif exposé directement sur Internet).
+   critique (faille en P1 présente chez nous), simple (P2 exploitable sur un actif exposé directement sur Internet).
    Liste (niveau, faille, priorité et ses faits, présence en nombres que la personne lit, état : ouverte, prise en compte ou
    close, par qui et quand), filtre par état et par niveau (repris de l'adresse, `?niveau=` et `?etat=`, lien du résumé des
    notifications), fiche d'une alerte (ouverte par son titre ou par le lien d'une notification, `?alerte=`), prise en compte
@@ -25,7 +25,8 @@ import {
 import { DataTable, ErrorAlert, Page, StatusChip } from '@suivi/ui';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { Link } from 'react-router';
+import { useAdresseModule } from './adresse';
 import { EnteteVulnerabilites } from './EnteteVulnerabilites';
 import { api, ApiError, get } from '../api';
 import { useCan } from '../session';
@@ -49,9 +50,18 @@ import { PrioriteFaits } from './FaillesDetectees';
 import { PictosSources } from './PictoSource';
 import { pictosExploitation } from './pictos-sources';
 import { nombrePages } from './veille';
+import { texteAlertesCritiquesEnCours } from './vue-ensemble';
 import { NOMS_PAGINATION } from './pagination';
 
-/** Liste des alertes (sans état) : rendu testable hors navigateur. */
+/** Niveau commun à toutes les alertes de la liste (au moins une), sinon null. */
+export function niveauCommun(alertes: readonly Pick<AlerteVulnerabiliteDto, 'niveau'>[]): NiveauAlerte | null {
+  const premier = alertes[0]?.niveau;
+  return premier && alertes.every((a) => a.niveau === premier) ? premier : null;
+}
+
+/** Liste des alertes (sans état) : rendu testable hors navigateur. Critique Verre, constat F91 (11/12/2026) : quand toutes
+    les alertes listées sont du même niveau, la colonne « Niveau » est masquée (le niveau est dit au-dessus de la liste) et
+    la mention « risque accepté » passe dans la colonne « État ». */
 export function AlertesTable({
   alertes,
   onOuvrir,
@@ -59,12 +69,13 @@ export function AlertesTable({
   alertes: AlerteVulnerabiliteDto[];
   onOuvrir: (id: string) => void;
 }) {
+  const colonneNiveau = niveauCommun(alertes) === null;
   return (
     <DataTable label="Alertes du module Vulnérabilités">
       <Table>
         <Table.Thead>
           <Table.Tr>
-            <Table.Th>Niveau</Table.Th>
+            {colonneNiveau && <Table.Th>Niveau</Table.Th>}
             <Table.Th>Faille</Table.Th>
             <Table.Th>Priorité</Table.Th>
             <Table.Th>Présence</Table.Th>
@@ -74,10 +85,12 @@ export function AlertesTable({
         <Table.Tbody>
           {alertes.map((a) => (
             <Table.Tr key={a.id}>
-              <Table.Td>
-                <StatusChip etat={NIVEAU_ALERTE_PUCE[a.niveau]}>{NIVEAU_ALERTE_LIBELLES[a.niveau]}</StatusChip>
-                {a.risqueAccepte && <StatusChip etat="neutre">{MARQUE_RISQUE_ACCEPTE}</StatusChip>}
-              </Table.Td>
+              {colonneNiveau && (
+                <Table.Td>
+                  <StatusChip etat={NIVEAU_ALERTE_PUCE[a.niveau]}>{NIVEAU_ALERTE_LIBELLES[a.niveau]}</StatusChip>
+                  {a.risqueAccepte && <StatusChip etat="neutre">{MARQUE_RISQUE_ACCEPTE}</StatusChip>}
+                </Table.Td>
+              )}
               <Table.Td>
                 <Anchor component="button" type="button" onClick={() => onOuvrir(a.id)} className="veille-texte">
                   {a.titre}
@@ -104,6 +117,7 @@ export function AlertesTable({
               </Table.Td>
               <Table.Td>
                 <StatusChip etat={ETAT_ALERTE_PUCE[a.etat]}>{libelleEtatAlerte(a.etat)}</StatusChip>
+                {!colonneNiveau && a.risqueAccepte && <StatusChip etat="neutre">{MARQUE_RISQUE_ACCEPTE}</StatusChip>}
                 {resumeSuiviAlerte(a).map((l) => (
                   <Text key={l} size="xs" c="dimmed" className="horodatage">
                     {l}
@@ -114,7 +128,7 @@ export function AlertesTable({
           ))}
           {alertes.length === 0 && (
             <Table.Tr>
-              <Table.Td colSpan={5}>
+              <Table.Td colSpan={colonneNiveau ? 5 : 4}>
                 <Text size="sm" c="dimmed">
                   Aucune alerte ne correspond.
                 </Text>
@@ -223,22 +237,31 @@ export function filtresDepuisAdresse(p: URLSearchParams): {
   };
 }
 
+/** Niveau commun dit au-dessus de la liste quand la colonne « Niveau » est masquée (« · toutes de niveau critique »). */
+export function libelleNiveauCommun(
+  alertes: readonly Pick<AlerteVulnerabiliteDto, 'niveau'>[],
+  total = alertes.length,
+): string {
+  const n = niveauCommun(alertes);
+  if (!n) return '';
+  if (total > alertes.length) return ` · niveau ${n} pour toutes celles de cette page`;
+  return ` · ${alertes.length > 1 ? 'toutes de' : 'de'} niveau ${n}`;
+}
+
 export function AlertesPage() {
   const can = useCan();
   const qc = useQueryClient();
   const lire = can('vulnerabilites', 'lire');
-  const [params, setParams] = useSearchParams();
+  // Critique Verre, constat F27 (11/12/2026) : l'adresse est la seule source des filtres et de la fiche ouverte (lien d'une
+  // notification compris) ; ouvrir une fiche garde les filtres, le retour arrière la referme (adresse.ts).
+  const { params, regler, ouvrir, fermer } = useAdresseModule();
   const ouverte = params.get('alerte');
   const demandes = filtresDepuisAdresse(params);
-  const [etat, setEtat] = useState<FiltreEtatAlerte>(demandes.etat ?? 'actives');
-  const [niveau, setNiveau] = useState<NiveauAlerte | ''>(demandes.niveau ?? '');
+  const etat: FiltreEtatAlerte = demandes.etat ?? 'actives';
+  const niveau: NiveauAlerte | '' = demandes.niveau ?? '';
   const [page, setPage] = useState(1);
-  // Un lien de notification suivi alors que l'onglet est déjà ouvert : les filtres de l'adresse s'appliquent.
-  useEffect(() => {
-    if (demandes.etat) setEtat(demandes.etat);
-    if (demandes.niveau) setNiveau(demandes.niveau);
-    if (demandes.etat || demandes.niveau) setPage(1);
-  }, [demandes.etat, demandes.niveau]);
+  // Un autre filtre, d'où qu'il vienne (réglage, lien de notification, retour arrière) : première page.
+  useEffect(() => setPage(1), [etat, niveau]);
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState<unknown>(null);
   const liste = useQuery({
@@ -279,7 +302,7 @@ export function AlertesPage() {
     <Page>
       <EnteteVulnerabilites
         title="Alertes"
-        description="Alertes décidées par la plateforme, par règle, jamais par l’assistant : critique quand une faille exploitée est présente chez nous (priorité P1 : détectée par Tenable, déclarée par un produit surveillé ou exposée sur Internet) ; simple quand une faille en P2 est exploitable (code d’exploitation ou preuve de concept connus) et exposée directement sur Internet (actif vu par AlgoLightHouse). Une alerte par faille ; elle se met à jour sans se rejouer et se clôt d’elle-même quand la faille n’est plus présente, est traitée ou passe sous le seuil. Seul le RSSI peut prendre en compte une alerte. Les nombres ne comptent que ce que vous pouvez lire."
+        description="Alertes décidées par la plateforme, par règle, jamais par l’assistant : critique quand une faille en P1 est présente chez nous (exploitation avérée, ou montée en P1 sur une machine en fin de support ou par une machine interne vulnérable ; faille détectée par Tenable, déclarée par un produit surveillé ou exposée sur Internet) ; simple quand une faille en P2 est exploitable (code d’exploitation ou preuve de concept connus) et exposée directement sur Internet (actif vu par AlgoLightHouse). Une alerte par faille ; elle se met à jour sans se rejouer et se clôt d’elle-même quand la faille n’est plus présente, est traitée ou passe sous le seuil. Seul le RSSI peut prendre en compte une alerte. Les nombres ne comptent que ce que vous pouvez lire."
       />
       <Stack>
         <ErrorAlert error={liste.error} />
@@ -289,28 +312,23 @@ export function AlertesPage() {
             data={OPTIONS_ETAT}
             value={etat}
             allowDeselect={false}
-            onChange={(v) => {
-              setEtat((v as FiltreEtatAlerte) ?? 'actives');
-              setPage(1);
-            }}
+            onChange={(v) => regler({ etat: !v || v === 'actives' ? null : v })}
           />
           <Select
             label="Niveau"
             data={OPTIONS_NIVEAU}
             value={niveau}
             allowDeselect={false}
-            onChange={(v) => {
-              setNiveau((v as NiveauAlerte | '') ?? '');
-              setPage(1);
-            }}
+            onChange={(v) => regler({ niveau: v || null })}
           />
         </BarreFiltres>
         {liste.data && (
           <>
             <Text size="sm" c="dimmed">
               {liste.data.total} alerte{liste.data.total > 1 ? 's' : ''}
+              {libelleNiveauCommun(liste.data.elements, liste.data.total)}
             </Text>
-            <AlertesTable alertes={liste.data.elements} onOuvrir={(id) => setParams({ alerte: id })} />
+            <AlertesTable alertes={liste.data.elements} onOuvrir={(id) => ouvrir('alerte', id)} />
             {pages > 1 && (
               <Pagination
                 {...NOMS_PAGINATION}
@@ -328,7 +346,7 @@ export function AlertesPage() {
         opened={!!ouverte}
         onClose={() => {
           setErreur(null);
-          setParams({});
+          fermer('alerte');
         }}
         title={fiche.data?.titre ?? 'Alerte'}
         size="lg"
@@ -354,10 +372,7 @@ export function RappelAlertesCritiquesVue({ enCours }: { enCours: number }) {
   if (enCours < 1) return null;
   return (
     <div className="ac-rappel" role="status">
-      <span>
-        {enCours === 1 ? 'Une alerte critique en cours' : `${enCours} alertes critiques en cours`} : faille exploitée
-        présente chez nous.
-      </span>
+      <span>{texteAlertesCritiquesEnCours(enCours)}.</span>
       <Anchor component={Link} to="/vulnerabilites/alertes" size="sm">
         Voir les alertes
       </Anchor>

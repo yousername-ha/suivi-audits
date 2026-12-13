@@ -30,6 +30,23 @@ export function classificationEcart(data: Record<string, unknown>): (typeof CLAS
   if (posee) return posee;
   return typeof data.type === 'string' ? (CLASSIFICATION_HISTORIQUE[data.type] ?? null) : null;
 }
+/** Nature d'un constat au tableau de bord (style « Verre », 27/11/2026), mêmes regroupements que les types d'écarts ouverts
+    de la synthèse : non-conformité majeure, mineure, point sensible (barre à part depuis le 28/11/2026), piste de progrès
+    (opportunité d'amélioration), sinon observation (constat, remarque, écart non classé). */
+export const NATURES_CONSTAT = ['majeure', 'mineure', 'point_sensible', 'observation', 'piste'] as const;
+export type NatureConstat = (typeof NATURES_CONSTAT)[number];
+export const LIBELLES_NATURE_CONSTAT: Record<NatureConstat, string> = {
+  majeure: 'Non-conformités majeures',
+  mineure: 'Non-conformités mineures',
+  point_sensible: 'Points sensibles',
+  observation: 'Observations',
+  piste: 'Pistes de progrès',
+};
+export function natureConstat(data: Record<string, unknown>): NatureConstat {
+  const c = classificationEcart(data);
+  if (c) return c;
+  return data.findingType === 'opportunity' || data.type === 'PP' ? 'piste' : 'observation';
+}
 const text = z.string().max(10000);
 const date = z
   .string()
@@ -667,7 +684,9 @@ export const PILOTAGE_FIELDS: Partial<Record<GrcKind, PilotageField[]>> = {
       { value: '', label: 'Non classé' },
       ...CLASSIFICATIONS_ECART.map((value) => ({ value, label: ECART_CLASSIFICATION_LABELS[value] })),
     ]),
-    field('source', 'Audit à l’origine', 'select', [
+    // « Type d’audit » (critique Verre, constat F51, 11/12/2026) : l'ancien libellé « Audit à l’origine » doublait le
+    // champ « Audit d’origine », juste après.
+    field('source', 'Type d’audit', 'select', [
       { value: '', label: 'Non précisé' },
       { value: 'AFNOR', label: 'Audit de certification' },
       { value: 'Interne', label: 'Audit interne' },

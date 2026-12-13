@@ -311,7 +311,14 @@
   background: var(--objectifs-attention);
 }
 .objectifs-outils-droite {
+  flex: 1 1 auto;
   flex-wrap: wrap;
+}
+/* La barre prend la place laissée par la légende : ses ajouts vont au bout, après « Plus de filtres » (décision du RSSI
+   du 09/12/2026, « Au bout de la barre »). */
+.objectifs-outils-droite > .liste-outils {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 .objectifs-legende-etats {
   flex-wrap: wrap;
@@ -921,6 +928,21 @@
   color: var(--objectifs-muted);
   font-size: 0.6875rem;
   line-height: 1.8;
+}
+/* Pied du tableau : légende des états (points de couleur et libellés, sans aspect de bouton ni de puce), puis lecture
+   des flèches (critique Verre, constat F69, 11/12/2026). */
+.objectifs-legende > p {
+  margin: 0;
+}
+.objectifs-legende > .objectifs-legende-etats {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-2xs) var(--mantine-spacing-md);
+}
+.objectifs-legende-etat {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mantine-spacing-2xs);
 }
 
 /* Fiches : rubriques titrées, grilles de champs, mêmes champs, valeurs et droits. */

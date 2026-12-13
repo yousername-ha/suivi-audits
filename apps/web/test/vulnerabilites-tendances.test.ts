@@ -259,7 +259,9 @@ describe('document du rapport', () => {
   it('en-tête et pied (établissement, période, portée, date de production), tableaux, aucun style', () => {
     const html = rendu(createElement(DocumentRapport, { r: rapport() }));
     expect(html).toContain('class="rapport-doc"');
-    expect(html).toContain('<h1>Rapport de pilotage des vulnérabilités</h1>');
+    // Décision du RSSI du 09/12/2026 (F15) : le titre du document est un h2, le seul h1 de la page étant son en-tête.
+    expect(html).toContain('<h2>Rapport de pilotage des vulnérabilités</h2>');
+    expect(html).not.toMatch(/<h1/i);
     expect(html).toContain('Établissement fictif');
     expect(html).toContain('du 01/11/2026 au 18/11/2026');
     expect(html).toContain('Périmètre fictif A');

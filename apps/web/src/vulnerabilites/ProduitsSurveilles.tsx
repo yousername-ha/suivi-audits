@@ -125,11 +125,11 @@ export function ProduitsTable({
             <Table.Tr key={p.id}>
               <Table.Td>
                 {onOuvrir ? (
-                  <Anchor component="button" type="button" fw={600} onClick={() => onOuvrir(p)}>
+                  <Anchor className="texte-titre" component="button" type="button" onClick={() => onOuvrir(p)}>
                     {p.nom}
                   </Anchor>
                 ) : (
-                  <Text fw={600}>{p.nom}</Text>
+                  <Text className="texte-titre">{p.nom}</Text>
                 )}
                 <Text size="xs" c="dimmed">
                   {p.editeur}

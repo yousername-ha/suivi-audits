@@ -108,6 +108,45 @@ export const GRC_LABELS: Record<GrcKind, string> = {
   sr_ov: 'Couple source de risque / objectif visé',
   ecosystem_party: 'Partie prenante de l’écosystème',
 };
+/** Libellé du bouton d'ajout d'une fiche, par type (décision du RSSI du 08/12/2026, « Au bout de la barre ») : verbe et
+    objet, avec l'article accordé au genre du nom ; jamais « Ajouter » seul ni le libellé du type en minuscules collé au
+    verbe (« Ajouter audit »). Les sigles gardent leurs capitales (SWOT, EBIOS RM). Le registre des audits dit « fiche
+    d'audit » et celui des exercices « fiche d'exercice », pour se distinguer de la planification des mêmes pages. */
+export const GRC_LIBELLES_AJOUT: Record<GrcKind, string> = {
+  framework: 'Ajouter un référentiel',
+  requirement: 'Ajouter une exigence',
+  measure: 'Ajouter une mesure',
+  risk: 'Ajouter un risque',
+  risk_source: 'Ajouter une source de risque',
+  feared_event: 'Ajouter un événement redouté',
+  business_asset: 'Ajouter une valeur métier',
+  process: 'Ajouter un processus',
+  support_asset: 'Ajouter un bien support',
+  strategic_scenario: 'Ajouter un scénario stratégique',
+  operational_scenario: 'Ajouter un scénario opérationnel',
+  treatment: 'Ajouter un traitement',
+  action: 'Ajouter une action',
+  task_series: 'Ajouter une tâche récurrente',
+  control: 'Ajouter un contrôle',
+  evidence: 'Ajouter une preuve',
+  audit: 'Ajouter une fiche d’audit',
+  incident: 'Ajouter un incident',
+  nonconformity: 'Ajouter un constat',
+  objective: 'Ajouter un objectif',
+  indicator: 'Ajouter un indicateur',
+  soa: 'Ajouter une déclaration d’applicabilité',
+  context: 'Ajouter une fiche de contexte',
+  stakeholder: 'Ajouter une partie intéressée',
+  swot: 'Ajouter une analyse SWOT',
+  governance: 'Ajouter une responsabilité',
+  management_review: 'Ajouter une revue de direction',
+  journey: 'Démarrer mon parcours',
+  continuity_plan: 'Ajouter un plan de continuité ou de reprise',
+  continuity_exercise: 'Ajouter une fiche d’exercice',
+  risk_study: 'Ajouter une étude EBIOS RM',
+  sr_ov: 'Ajouter un couple source de risque / objectif visé',
+  ecosystem_party: 'Ajouter une partie prenante de l’écosystème',
+};
 export const GrcKey = z
   .string()
   .regex(/^[a-z][a-z0-9_]{0,63}$/)

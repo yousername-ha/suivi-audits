@@ -256,7 +256,8 @@ describe('adresses et libellés', () => {
     expect(libellePerimetre({ perimetreNom: null, perimetreAlh: 'Périmètre ALH fictif 2' })).toBe(
       'Périmètre ALH fictif 2 (non relié)',
     );
-    expect(pourcentage(0.42)).toBe('42 %');
+    // critique Verre, constat F67 (11/12/2026) : espace fine insécable avant « % » ; avant : « 42 % » (espace simple).
+    expect(pourcentage(0.42)).toBe('42\u202f%');
     expect(pourcentage(null)).toBe('—');
   });
   it('état d’une instance : échec, incomplète, périmètres non reliés pour l’administration', () => {
@@ -336,7 +337,8 @@ describe('rendu', () => {
       '1.18.0',
       '192.0.2.10',
       'CVE-2026-92001',
-      'EPSS 42 %',
+      // critique Verre, constat F67 (11/12/2026) : avant « EPSS 42 % » (espace simple).
+      'EPSS 42\u202f%',
       'exploitée',
       'Plus détectée sur 1 actif',
       'P1',

@@ -115,7 +115,8 @@ describe('Timeline des occurrences : périodes calendaires et conservation des o
   it('dit le rythme d’une série en toutes lettres, pause comprise', () => {
     expect(rythmeSerie(serie('m', 'month'))).toBe('Mensuel');
     expect(rythmeSerie(serie('t', 'month', { interval: 3 }))).toBe('Trimestriel');
-    expect(rythmeSerie(serie('d', 'day', { interval: 10 }))).toBe('Tous les 10 jour(s)');
+    // critique Verre, constat F36 (11/12/2026) : unité accordée ; avant : « Tous les 10 jour(s) ».
+    expect(rythmeSerie(serie('d', 'day', { interval: 10 }))).toBe('Tous les 10 jours');
     expect(rythmeSerie(serie('a', 'year', { active: false }))).toBe('Annuel · En pause');
     expect(rythmeSerie({ id: 'x', name: 'x', data: {} } as unknown as GrcObject)).toBe('Périodicité non lisible');
   });

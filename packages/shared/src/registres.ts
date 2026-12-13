@@ -193,9 +193,10 @@ export interface ElementAttribue {
 export const RESULTATS_VALIDATION = ['ok', 'ko', 'na'] as const;
 export type ResultatValidation = (typeof RESULTATS_VALIDATION)[number];
 export const RESULTAT_LABELS: Record<ResultatValidation, string> = {
-  ok: 'Réalisée (OK)',
-  ko: 'Non réalisée (KO)',
-  na: 'Non applicable (NA)',
+  // Libellés en français seulement (critique Verre, constat F34) : plus de « OK », « KO » ni « NA » à l'écran.
+  ok: 'Réalisée',
+  ko: 'Non réalisée',
+  na: 'Non applicable',
 };
 export const ValidationOccurrenceBody = z
   .object({

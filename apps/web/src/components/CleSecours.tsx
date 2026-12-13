@@ -88,7 +88,7 @@ export function GenerationCleSecours({ onChange }: { onChange: (c: CleSecoursAEn
         </Group>
       ) : (
         <Stack gap="xs">
-          <Text size="sm" fw={600}>
+          <Text className="texte-titre" size="sm">
             Clé privée de secours
           </Text>
           <Code block fz="sm" aria-label="Clé privée de secours" data-testid="cle-secours-privee">

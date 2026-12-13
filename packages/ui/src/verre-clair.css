@@ -1,0 +1,207 @@
+/* ========================================================================
+   STYLE « VERRE » : MODE CLAIR SOBRE (demande du RSSI du 02/12/2026, branche refonte-verre)
+   « Le plus important c'est la clarté : pas de côté agressif à coup de texte gras inutile. » Couleurs et surfaces propres
+   au mode clair : surtitres et en-têtes en teinte secondaire, astérisque et pastille lisibles, dalle phare du tableau de
+   bord en verre blanc, sans reflet ni lueur. La typographie (graisses, tailles, capitales), commune aux deux modes, est dans
+   verre-sobre.css. Complète les jetons clairs de verre.css. Chaque règle est limitée à
+   html[data-style='verre'][data-mantine-color-scheme='light'] (test packages/ui/test/verre-clair-css.test.ts) : le mode
+   sombre et les styles « Sauge » et « Clair bleuté » ne changent pas. Chargée après toutes les feuilles du verre
+   (apps/web/src/main.tsx) : à spécificité égale, elle l'emporte.
+   ======================================================================== */
+
+/* ---------------------------------------------------------------- Surtitres et en-têtes de colonnes : teinte secondaire
+   Le surtitre de famille au-dessus du titre de page n'est plus neutralisé ici (critique « Verre » du 08/12/2026, F14) : il
+   prend la teinte de sa famille en clair comme en sombre (verre-typo.css), sept teintes 800 à 6:1 au moins sur le fond. */
+html[data-style='verre'][data-mantine-color-scheme='light']
+  :is(
+    .nav-neon .nav-caption,
+    .tdb .na-hero-titre > span,
+    .contexte-bref__libelle,
+    .indv-bloc__titre,
+    .vr-verre__bloc h3,
+    .pa-coin,
+    .docv-detail__bloc h3,
+    .impv-cle,
+    .swotc-titre,
+    .swotc-surtitre,
+    .rolev-bloc__titre,
+    .app-main:is([data-module='vulnerabilites'], [data-module='veille-reglementaire']) .pc-etiquette,
+    .app-main:is([data-module='vulnerabilites'], [data-module='veille-reglementaire']) .poste__tete .pc-etiquette,
+    .pc-etiquette
+  ) {
+  color: var(--verre-secondaire-2);
+}
+/* En-têtes de colonnes : teinte secondaire. */
+html[data-style='verre'][data-mantine-color-scheme='light']
+  :is(
+    .objectifs-entete-colonne > span,
+    .mantine-Table-th,
+    .data-table :is(thead th, thead th:first-child, .mantine-Table-th),
+    .app-main:is([data-module='vulnerabilites'], [data-module='veille-reglementaire']) .data-table .mantine-Table-th
+  ) {
+  color: var(--verre-secondaire-2);
+}
+/* Astérisque des champs requis : rouge foncé lisible (4,5:1 au moins sur le verre blanc). */
+html[data-style='verre'][data-mantine-color-scheme='light'] .mantine-InputWrapper-required {
+  color: #b42318;
+}
+/* Pastille du nombre de rappels : rouge foncé (texte blanc à 5,5:1) ; taille et graisse dans verre-sobre.css. */
+html[data-style='verre'][data-mantine-color-scheme='light'] .cloche-rappels__nombre {
+  background: #c92a2a;
+}
+
+/* ---------------------------------------------------------------- Tableau de bord : dalle phare sobre en clair
+   L'acrylique vert lumineux (halo, prisme, pastille sombre) reste au mode sombre ; en clair, verre blanc à peine teinté
+   de vert, bord fin, encre vert foncé, ombre douce. */
+html[data-style='verre'][data-mantine-color-scheme='light'] .tdb .tdb-dalle.tdb-bandeau {
+  --acr-encre: #1f3311;
+  --acr-encre-2: #3d5a1e;
+  border-color: rgba(77, 124, 15, 0.22);
+  background: linear-gradient(155deg, rgba(132, 204, 22, 0.14), rgba(132, 204, 22, 0.03) 60%), var(--verre-surface);
+  box-shadow: var(--verre-ombre-douce);
+}
+html[data-style='verre'][data-mantine-color-scheme='light'] .tdb .tdb-dalle.tdb-bandeau .na-hero > .na-surtitre {
+  padding: 0.25rem 0.6rem;
+  border-color: rgba(77, 124, 15, 0.28);
+  background: rgba(132, 204, 22, 0.1);
+  color: var(--acr-encre-2);
+}
+html[data-style='verre'][data-mantine-color-scheme='light'] .tdb .tdb-dalle.tdb-bandeau .neon-motif {
+  opacity: 0.1;
+}
+
+/* ---------------------------------------------------------------- Recherche du module Vulnérabilités : champ creux clair */
+html[data-style='verre'][data-mantine-color-scheme='light'] .rv .rv__champ {
+  border-color: var(--verre-creux-bord);
+  background: var(--verre-creux-fond);
+  color: var(--verre-texte);
+}
+html[data-style='verre'][data-mantine-color-scheme='light'] .rv .rv__champ svg {
+  color: var(--verre-violet);
+}
+html[data-style='verre'][data-mantine-color-scheme='light'] .rv .rv__champ input {
+  color: var(--verre-texte);
+}
+html[data-style='verre'][data-mantine-color-scheme='light'] .rv .rv__champ input::placeholder {
+  color: var(--verre-discret);
+}
+
+/* ---------------------------------------------------------------- Contrastes en clair : sélection pâle, marque lisible */
+html[data-style='verre'][data-mantine-color-scheme='light'] .swotc-processus[aria-current='true'] {
+  background: color-mix(in srgb, var(--verre-violet) 8%, transparent);
+}
+
+/* Bouton principal des revues de direction (verre-bouton) : violet plein comme les autres, sans lueur ni ombre de texte. */
+html[data-style='verre'][data-mantine-color-scheme='light']
+  :is(
+    .verre-bouton[data-principal='oui'],
+    .app-main:has(.revue-ecran) .mantine-Button-root:not([data-variant]),
+    .app-main:has(.revue-ecran) .mantine-Button-root[data-variant='filled']
+  ) {
+  border-color: var(--verre-primaire-bord);
+  background: var(--verre-primaire);
+  box-shadow: var(--verre-primaire-ombre);
+  color: #ffffff;
+  text-shadow: none;
+}
+
+/* ---------------------------------------------------------------- Fenêtres : pied sans second cadre */
+html[data-style='verre'][data-mantine-color-scheme='light']
+  :is(.mantine-Modal-content, .mantine-Drawer-content)
+  :is(.mantine-Modal-body, .mantine-Drawer-body)
+  :is(
+    .fenetre-actions,
+    .mantine-Stack-root
+      > .mantine-Group-root:last-child:has(> .mantine-Button-root):where(
+        :is(.mantine-Modal-content:not(.retex-modal), .mantine-Drawer-content:not(.nav-tiroir))
+          > :is(.mantine-Modal-body, .mantine-Drawer-body)
+          > .mantine-Stack-root
+          > *
+      )
+  ) {
+  border-color: transparent;
+}
+
+/* ---------------------------------------------------------------- Connexion en mode clair (finitions du 02/12/2026)
+   La page de connexion suit le mode clair : celui de la dernière session dans ce navigateur, sinon la préférence du
+   système (prefers-color-scheme, Mantine en mode « auto »). Fond clair à halos discrets, carte en verre blanc à bord fin
+   et ombre douce, texte foncé, champs creux blancs, bouton principal plein (texte blanc à 5,4:1 au moins), pastille
+   sobre teintée de vert ; graisses de verre-sobre.css (500 et 600). Le mode sombre garde la carte de verre sombre. */
+html[data-style='verre'][data-mantine-color-scheme='light'] .auth-wrap.auth-connexion {
+  background: var(--verre-halos), var(--verre-fond-page);
+}
+html[data-style='verre'][data-mantine-color-scheme='light'] .auth-connexion > .auth-panneau {
+  --mantine-color-text: var(--verre-texte);
+  --mantine-color-dimmed: var(--verre-secondaire);
+  --mantine-color-body: var(--verre-creux-fond);
+  --mantine-color-default: var(--verre-gelule-fond);
+  --mantine-color-default-hover: #ffffff;
+  --mantine-color-default-border: var(--verre-gelule-bord);
+  --mantine-color-default-color: var(--verre-texte);
+  --suivi-nav-texte: var(--verre-texte);
+  --suivi-nav-secondaire: var(--verre-secondaire);
+  border-color: var(--verre-bord);
+  background: var(--verre-surface);
+  color: var(--verre-texte);
+  box-shadow: var(--verre-ombre-douce);
+}
+html[data-style='verre'][data-mantine-color-scheme='light'] .auth-connexion .auth-verre-pastille {
+  border-color: rgba(77, 124, 15, 0.28);
+  background: linear-gradient(155deg, rgba(132, 204, 22, 0.18), rgba(132, 204, 22, 0.06));
+  color: #1f3311;
+  box-shadow: var(--verre-ombre-douce);
+}
+html[data-style='verre'][data-mantine-color-scheme='light'] .auth-connexion .auth-verre-titre {
+  color: var(--verre-texte-fort);
+}
+html[data-style='verre'][data-mantine-color-scheme='light']
+  .auth-connexion
+  :is(.auth-verre-org, .auth-aide, .auth-sso__ou) {
+  color: var(--verre-secondaire);
+}
+html[data-style='verre'][data-mantine-color-scheme='light']
+  .auth-connexion
+  :is(.auth-carte--identifiant, .auth-carte--mot-de-passe) {
+  --suivi-nav-fond: var(--verre-creux-fond);
+  --suivi-nav-texte: var(--verre-texte);
+  --suivi-nav-secondaire: var(--verre-secondaire);
+  --suivi-nav-repere: var(--verre-secondaire);
+  --suivi-nav-active: var(--verre-creux-bord);
+  --suivi-nav-survol: var(--verre-creux-bord);
+  color: var(--verre-texte);
+}
+html[data-style='verre'][data-mantine-color-scheme='light'] .auth-connexion .auth-label {
+  color: var(--verre-texte);
+}
+html[data-style='verre'][data-mantine-color-scheme='light'] .auth-connexion .auth-champ:focus-visible {
+  border-color: var(--verre-focus);
+  outline-color: var(--verre-focus);
+}
+html[data-style='verre'][data-mantine-color-scheme='light'] .auth-connexion .auth-carte--valider,
+html[data-style='verre'][data-mantine-color-scheme='light']
+  .auth-connexion
+  .auth-panneau
+  .mantine-Button-root:is([data-variant='filled'], :not([data-variant])):not(:disabled, [data-disabled]) {
+  border-color: var(--verre-primaire-bord);
+  background: var(--verre-primaire);
+  color: #ffffff;
+  box-shadow: var(--verre-primaire-ombre);
+}
+html[data-style='verre'][data-mantine-color-scheme='light']
+  .auth-connexion
+  .auth-carte--valider
+  :is(svg, .auth-attente) {
+  --loader-color: #ffffff;
+  color: #ffffff;
+}
+html[data-style='verre'][data-mantine-color-scheme='light'] .auth-connexion .auth-carte--valider:focus-visible {
+  outline-color: var(--verre-focus);
+}
+html[data-style='verre'][data-mantine-color-scheme='light'] .auth-connexion .auth-panneau .mantine-PinInput-input {
+  border-color: var(--verre-creux-bord);
+  background: var(--verre-creux-fond);
+  color: var(--verre-texte-fort);
+}
+html[data-style='verre'][data-mantine-color-scheme='light'] .auth-connexion .auth-panneau a {
+  color: var(--verre-violet);
+}

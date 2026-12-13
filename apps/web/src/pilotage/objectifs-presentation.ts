@@ -54,3 +54,12 @@ export function compterParEtat(indicateurs: readonly { etat: EtatIndicateur }[])
 
 /** Date AAAA-MM-JJ affichée JJ/MM/AAAA ; « – » si absente ou illisible. */
 export const jour = (d: string) => (/^\d{4}-\d{2}-\d{2}$/.test(d) ? d.split('-').reverse().join('/') : '–');
+
+/* Critique Verre, constat F37 (11/12/2026) : « Non renseignée » et « Non mesurée » au lieu de « ? – » et « – ». */
+/** Cible affichée : « Non renseignée » quand ni l'opérateur ni la valeur ne sont saisis (« ? – »). */
+export function cibleLisible(cible: string): string {
+  const t = cible.trim();
+  return !t || /^\?\s*[–—-]?$/.test(t) ? 'Non renseignée' : t;
+}
+/** Valeur mesurée affichée : « Non mesurée » au lieu d'un tiret seul. */
+export const valeurLisible = (valeur: string): string => (/^\s*[–—-]?\s*$/.test(valeur) ? 'Non mesurée' : valeur);

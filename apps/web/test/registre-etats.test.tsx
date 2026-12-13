@@ -1,7 +1,9 @@
 /* Registres du Pilotage (Périmètre et contexte compris), tous styles : lecture des fiches en échec (finition du
    06/12/2026). L'alerte d'erreur reste seule : pas d'invitation « Aucune fiche pour le moment. Ajoutez votre premier
    élément… », qui mènerait à une fiche en double ; une fois les fiches lues, la liste vide le dit toujours. Rendu
-   statique, données fictives, sans réseau (cache prérempli). */
+   statique, données fictives, sans réseau (cache prérempli).
+   Branche de la refonte : le registre « Périmètre et contexte » s'y lit en dossier (ContexteDossier, sans cette
+   invitation) ; le test porte donc sur un registre en liste, celui des revues de direction. */
 import { MantineProvider } from '@mantine/core';
 import type { MeOut } from '@suivi/shared';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -14,7 +16,7 @@ import { BusinessRegistry } from '../src/pilotage/Registry';
 import { ME_KEY, SessionProvider } from '../src/session';
 
 const SMSI = '00000000-0000-4000-8000-0000000000cc';
-const CLE = ['grc', SMSI, 'business-register', 'context', ''];
+const CLE = ['grc', SMSI, 'business-register', 'management_review', ''];
 const INVITATION = 'Aucune fiche pour le moment.';
 const decode = (h: string) => h.replace(/&#x27;/g, '’').replace(/&amp;/g, '&');
 
@@ -48,7 +50,7 @@ function rendu(etat: 'chargement' | 'erreur' | 'vide') {
               fallback: 'Session absente',
               children: createElement(BusinessRegistry, {
                 smsi: SMSI,
-                kind: 'context',
+                kind: 'management_review',
                 onOpen: () => undefined,
                 onCreate: () => undefined,
                 onDecision: () => undefined,

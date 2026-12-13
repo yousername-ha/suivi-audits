@@ -1,7 +1,8 @@
 import { z } from 'zod';
-import { GrcRef, methodTemplate } from '@suivi/shared';
+import { GrcRef, methodTemplate, ScenariosEtudeOut } from '@suivi/shared';
 import type { Session } from '../../auth.js';
 import { bibliothequeSources, etudeEbios, registreRisques } from '../../grc/registre-risques.js';
+import { scenariosEtude } from '../../grc/scenarios-carte.js';
 import { route } from '../../http/route.js';
 import { requireIfMatch } from '../../http/concurrency.js';
 import { base, scope, object, publication, evaluation } from './commun.js';
@@ -205,6 +206,17 @@ export const risquesRoutes = [
     summary: 'Étude EBIOS RM par atelier : objets rattachés, calculs, validations (lot U3)',
     params: object,
     handler: async ({ svc, s, params }) => etudeEbios(svc.grc, params.smsi, params.id, (s as Session).user),
+  }),
+  route({
+    tags: ['SMSI GRC'],
+    access: 'pilotage:lire',
+    method: 'GET',
+    url: '/api/grc/:smsi/risk-studies/:id/scenarios',
+    summary:
+      'Scénarios d’une étude EBIOS RM pour la carte des risques : mode opératoire, mesures, niveaux et échéances (ADR 0118, lot 3)',
+    params: object,
+    response: ScenariosEtudeOut,
+    handler: async ({ svc, s, params }) => scenariosEtude(svc.grc, params.smsi, params.id, (s as Session).user),
   }),
   route({
     ...base,

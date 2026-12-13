@@ -243,9 +243,14 @@ a.pc-tuile:focus-visible,
   outline: var(--suivi-trait-focus) solid var(--neon-accent);
   outline-offset: var(--suivi-trait-l);
 }
-.pc-tuile .pc-etiquette small {
+/* Précision de la tuile, sous le chiffre (libellé, chiffre, précision : décision du RSSI du 08/12/2026). */
+.pc-tuile > .pc-tuile__detail {
   display: block;
+  grid-column: 1 / -1;
   margin-block-start: 0.2em;
+  color: var(--pc-doux);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 650;
   letter-spacing: 0.04em;
   text-transform: none;
 }

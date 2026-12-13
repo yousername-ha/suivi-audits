@@ -1,10 +1,12 @@
 import { BarreFiltres } from '../components/BarreFiltres';
+import { BoiteOutils } from '../components/BarreOutils';
 /* Évaluations de sécurité des fournisseurs par le clausier (reprise de la page « Évaluations sécurité » de l'outil de
    suivi). Évaluation facultative, en plus des évaluations natives de l'organisation : grille du Clausier Conformité
    Numérique 2026 du Club RSSI Santé (licence CC BY-NC-SA 4.0, usage non commercial). La note A à E est indicative
    (part des points conformes) et ne correspond pas à la notation officielle du Club RSSI Santé. */
 import { Alert, Anchor, Button, Card, Checkbox, Group, SegmentedControl, Stack, Table, Text } from '@mantine/core';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useSearchParams } from 'react-router';
 import { useState } from 'react';
 import {
   CAS_CLAUSIER,
@@ -13,6 +15,8 @@ import {
   type EvaluationClausier,
   type PointClausier,
   type ScoreEvaluation,
+  pourcentage,
+  pluriel,
 } from '@suivi/shared';
 import { ConfirmButton, DataTable, StatusChip, type Etat } from '@suivi/ui';
 import { get } from '../api';
@@ -47,10 +51,11 @@ const ETAT_POINT: Record<string, Etat> = {
 const jour = (d: string) => (/^\d{4}-\d{2}-\d{2}$/.test(d) ? d.split('-').reverse().join('/') : '–');
 
 export function EvaluationsClausier() {
+  const [params] = useSearchParams();
   const can = useCan(),
     modifiable = can('fournisseurs', 'modifier'),
     { d, agir, erreur } = useModule<Donnees>('evaluations-clausier', '/api/evaluations-clausier'),
-    [sel, setSel] = useState<string | null>(null);
+    [sel, setSel] = useState<string | null>(params.get('evaluation'));
   const nom = (id: string) => d?.fournisseurs.find((f) => f.id === id)?.name ?? id ?? '?';
   const courante = d?.evaluations.find((e) => e.id === sel) ?? null;
   return (
@@ -60,29 +65,16 @@ export function EvaluationsClausier() {
         <DetailEvaluation key={courante.id} d={d} e={courante} modifiable={modifiable} onRetour={() => setSel(null)} />
       ) : (
         <>
-          <Group justify="space-between" align="flex-end">
-            <div>
-              <Text fw={600}>Évaluations sécurité des fournisseurs — par le clausier</Text>
-              <Text size="sm" c="dimmed">
-                Évaluation facultative, en plus des évaluations natives de l’organisation : grille issue du{' '}
-                {d?.clausier.source ?? 'Clausier Conformité Numérique 2026 du Club RSSI Santé'}. Les chapitres propres à
-                un cas (RGPD, wi-fi, mobiles, dispositifs médicaux, hébergement, administration, développement, IA)
-                s’ajoutent selon les cas cochés. La note A à E est indicative (part des points conformes) et ne
-                correspond pas à la notation officielle du Club RSSI Santé.
-              </Text>
-            </div>
-            {modifiable && (
-              <Button
-                disabled={!d?.fournisseurs.length}
-                onClick={async () => {
-                  const e = await agir<Resume>('POST', '/api/evaluations-clausier', {});
-                  if (e) setSel(e.id);
-                }}
-              >
-                Nouvelle évaluation
-              </Button>
-            )}
-          </Group>
+          <div>
+            <Text className="texte-titre">Évaluations sécurité des fournisseurs — par le clausier</Text>
+            <Text size="sm" c="dimmed">
+              Évaluation facultative, en plus des évaluations natives de l’organisation : grille issue du{' '}
+              {d?.clausier.source ?? 'Clausier Conformité Numérique 2026 du Club RSSI Santé'}. Les chapitres propres à
+              un cas (RGPD, wi-fi, mobiles, dispositifs médicaux, hébergement, administration, développement, IA)
+              s’ajoutent selon les cas cochés. La note A à E est indicative (part des points conformes) et ne correspond
+              pas à la notation officielle du Club RSSI Santé.
+            </Text>
+          </div>
           <Alert color="gray" title="Licence du clausier">
             Contenu sous licence Creative Commons Attribution - Pas d’Utilisation Commerciale - Partage dans les Mêmes
             Conditions 4.0 (CC BY-NC-SA 4.0) : usage non commercial, mention de la source, adaptations partagées dans
@@ -96,6 +88,23 @@ export function EvaluationsClausier() {
             </Anchor>
             .
           </Alert>
+          {/* Ajout au bout de la barre de la liste (décision du RSSI du 08/12/2026, « Au bout de la barre »). */}
+          {d && modifiable && (
+            <BoiteOutils
+              label="Outils des évaluations par le clausier"
+              ajout={
+                <Button
+                  disabled={!d.fournisseurs.length}
+                  onClick={async () => {
+                    const e = await agir<Resume>('POST', '/api/evaluations-clausier', {});
+                    if (e) setSel(e.id);
+                  }}
+                >
+                  Ajouter une évaluation
+                </Button>
+              }
+            />
+          )}
           {d && (
             <DataTable label="Évaluations par le clausier">
               <Table>
@@ -114,7 +123,7 @@ export function EvaluationsClausier() {
                   {d.evaluations.map((e) => (
                     <Table.Tr key={e.id} {...ficheCliquable(() => setSel(e.id), `Afficher l’évaluation ${e.id}`)}>
                       <Table.Td>
-                        <Anchor component="button" type="button" fw={600} onClick={() => setSel(e.id)}>
+                        <Anchor className="texte-fort" component="button" type="button" onClick={() => setSel(e.id)}>
                           {nom(e.supplier)}
                         </Anchor>
                         <Text size="xs" c="dimmed">
@@ -126,12 +135,12 @@ export function EvaluationsClausier() {
                       <Table.Td>
                         <Note n={e.score.note} />
                       </Table.Td>
-                      <Table.Td>{e.score.pc == null ? '–' : `${e.score.pc} %`}</Table.Td>
+                      <Table.Td>{e.score.pc == null ? '–' : pourcentage(e.score.pc)}</Table.Td>
                       <Table.Td>
                         {e.score.done}/{e.score.n}
                       </Table.Td>
                       <Table.Td>
-                        {e.score.nc} NC, {e.score.pa} partiel(s)
+                        {e.score.nc} NC, {pluriel(e.score.pa, 'partiel')}
                       </Table.Td>
                     </Table.Tr>
                   ))}
@@ -195,18 +204,18 @@ function DetailEvaluation({
         </Anchor>
       </Group>
       <Group>
-        <Text fw={700} size="lg">
+        <Text className="texte-appuye" size="lg">
           {sp?.name ?? 'Évaluation'} {e.product ? `— ${e.product}` : ''}
         </Text>
       </Group>
       <Chiffres
         items={[
           { valeur: e.score.note, libelle: 'Note indicative de l’outil' },
-          { valeur: e.score.pc == null ? 'Non évalué' : `${e.score.pc} % conforme`, libelle: 'conformité' },
+          { valeur: e.score.pc == null ? 'Non évalué' : `${pourcentage(e.score.pc)} conforme`, libelle: 'conformité' },
           {
             valeur: `${e.score.done}/${e.score.n}`,
             libelle: 'points évalués',
-            detail: `${e.score.nc} non conforme(s) · ${e.score.pa} partiel(s)`,
+            detail: `${pluriel(e.score.nc, 'non conforme', 'non conformes')} · ${pluriel(e.score.pa, 'partiel')}`,
           },
         ]}
       />
@@ -249,7 +258,7 @@ function DetailEvaluation({
               />
             </div>
           </div>
-          <Text fw={600}>Chapitres applicables</Text>
+          <Text className="texte-titre">Chapitres applicables</Text>
           <Stack gap="xs">
             {CAS_CLAUSIER.map(([k, l]) => (
               <Checkbox
@@ -284,7 +293,7 @@ function DetailEvaluation({
             ]}
           />
           <Text size="sm" c="dimmed">
-            {points.length} points
+            {pluriel(points.length, 'point')}
           </Text>
         </BarreFiltres>
         {modifiable && (
@@ -295,7 +304,7 @@ function DetailEvaluation({
                 onClick={async () => {
                   setMessage('');
                   const r = await agir<{ action: string; taches: number }>('POST', `${base}/action`);
-                  if (r) setMessage(`Action ${r.action} créée avec ${r.taches} point(s) à traiter.`);
+                  if (r) setMessage(`Action ${r.action} créée avec ${pluriel(r.taches, 'point')} à traiter.`);
                 }}
               >
                 Créer les actions pour les écarts
@@ -329,7 +338,7 @@ function DetailEvaluation({
         return (
           <Stack key={ch} gap="xs">
             <Group justify="space-between">
-              <Text fw={600}>{tous[0]!.libelleChapitre}</Text>
+              <Text className="texte-titre">{tous[0]!.libelleChapitre}</Text>
               <Text size="sm" c="dimmed">
                 {tous.filter((p) => st(p) === 'Conforme').length}/{tous.length} conformes
               </Text>
@@ -341,7 +350,7 @@ function DetailEvaluation({
               return (
                 <Stack key={p.id} gap="xs">
                   {sous && (
-                    <Text size="sm" fw={600} c="dimmed">
+                    <Text className="texte-titre" size="sm" c="dimmed">
                       {sous}
                     </Text>
                   )}

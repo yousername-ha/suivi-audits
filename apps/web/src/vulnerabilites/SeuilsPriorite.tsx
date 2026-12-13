@@ -11,6 +11,7 @@ import {
   NIVEAUX_PRIORITE,
   type ReglagePrioriteOut,
   type UniteDelai,
+  pourcentage,
 } from '@suivi/shared';
 import { DataTable, ErrorAlert, Page } from '@suivi/ui';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -33,7 +34,7 @@ export function depuisPourcentage(v: number | string): number | null {
 
 /** Grille de départ, en clair (sans état). */
 export function GrillePriorite({ seuilEpss }: { seuilEpss: number }) {
-  const seuil = `${enPourcentage(seuilEpss).toLocaleString('fr-FR')} %`;
+  const seuil = pourcentage(enPourcentage(seuilEpss), 2);
   return (
     <List size="sm" spacing="2xs">
       <List.Item>
@@ -206,8 +207,7 @@ function ReglageDelais({ reglage, administrer }: { reglage: ReglagePrioriteOut; 
         Délai cible pour corriger une faille suivie, selon sa priorité courante. Il court depuis la première présence
         connue chez nous (première détection de Tenable, ou date du rapprochement d’une faille déclarée), ou depuis la
         fin d’une exception. L’échéance est calculée par la plateforme ; une faille close, sous exception ou que la
-        source ne rapporte plus n’est jamais en dépassement. Un jour vaut 24 heures. Valeurs par défaut, à confirmer par
-        le RSSI : {DEFAUTS}.
+        source ne rapporte plus n’est jamais en dépassement. Un jour vaut 24 heures. Valeurs par défaut : {DEFAUTS}.
       </Text>
       <DataTable label="Délais de correction par priorité">
         <Table>

@@ -10,6 +10,8 @@ import {
   Card,
   Group,
   Modal,
+  Menu,
+  SegmentedControl,
   MultiSelect,
   Select,
   Stack,
@@ -36,11 +38,16 @@ import {
   type NiveauPlan,
   type TacheRecurrente,
   type TypePlan,
+  pourcentage,
+  pluriel,
+  accord,
 } from '@suivi/shared';
-import { APropos, ConfirmButton, DataTable, StatusChip, type Etat } from '@suivi/ui';
+import { ConfirmButton, DataTable, StatusChip, type Etat } from '@suivi/ui';
+import { AideDePage, TitreAide } from '../components/Explication';
 import { api, get } from '../api';
 import { ErrorAlert } from '../components/common';
-import { useCan } from '../session';
+import { Link } from 'react-router';
+import { useCan, useStyleVerre } from '../session';
 import { ficheCliquable } from '../fiche-cliquable';
 
 export type VuePlans = 'calendrier' | 'planning' | TypePlan;
@@ -81,24 +88,45 @@ const PLAN_DE: Record<string, { titre: string; description: string }> = {
   },
 };
 
-/** `smsi` : périmètre affiché ; les plans et leurs actions relèvent d'un périmètre (BUG-062). */
-export function PlansSmsi({ vue, smsi }: { vue: VuePlans; smsi?: string }) {
+/** Lecture des plans du périmètre, partagée avec l'écran qui signale son erreur ailleurs (même cache). */
+export function requetePlans(smsi?: string) {
+  return {
+    queryKey: ['plans', smsi ?? ''],
+    queryFn: () => get<Donnees>(smsi ? `/api/plans?smsi=${smsi}` : '/api/plans'),
+  };
+}
+
+/** `smsi` : périmètre affiché ; les plans et leurs actions relèvent d'un périmètre (BUG-062).
+    `lectureSignaleeAilleurs` : l'échec de la lecture des plans est affiché par l'alerte unique de l'écran (registre des
+    exercices, finition du 06/12/2026) ; ici, seules les erreurs des actions restent affichées. */
+export function PlansSmsi({
+  vue,
+  smsi,
+  lectureSignaleeAilleurs = false,
+}: {
+  vue: VuePlans;
+  smsi?: string;
+  lectureSignaleeAilleurs?: boolean;
+}) {
   const can = useCan(),
     modifier = can('pilotage', 'modifier'),
     qc = useQueryClient(),
     [annee, setAnnee] = useState(new Date().getFullYear()),
     [fiche, setFiche] = useState<string | null>(null),
     [erreur, setErreur] = useState<unknown>(null);
-  const q = useQuery({
-    queryKey: ['plans', smsi ?? ''],
-    queryFn: () => get<Donnees>(smsi ? `/api/plans?smsi=${smsi}` : '/api/plans'),
-  });
+  const central = useStyleVerre() && (vue === 'calendrier' || vue === 'planning');
+  const [periode, setPeriode] = useState(vue === 'planning' ? 'planning' : 'annee');
+  const [mois, setMois] = useState(new Date().getMonth());
+  const [occupe, setOccupe] = useState(false);
+  const q = useQuery(requetePlans(smsi));
   const donnees = q.data;
   const rafraichir = async () => {
     await qc.invalidateQueries({ queryKey: ['plans'] });
     await qc.invalidateQueries({ queryKey: ['synthese'] });
   };
   const ajouter = async (type: TypePlan) => {
+    if (occupe) return;
+    setOccupe(true);
     try {
       setErreur(null);
       const p = await api<ActionPlan>('POST', '/api/plans', { body: smsi ? { type, smsi } : { type } });
@@ -106,6 +134,22 @@ export function PlansSmsi({ vue, smsi }: { vue: VuePlans; smsi?: string }) {
       setFiche(p.id);
     } catch (e) {
       setErreur(e);
+    } finally {
+      setOccupe(false);
+    }
+  };
+  const cocher = async (p: ActionPlan) => {
+    setOccupe(true);
+    setErreur(null);
+    try {
+      await api('PATCH', '/api/plans/' + encodeURIComponent(p.id), {
+        body: p.status === 'Réalisé' ? { status: 'Planifié', done: '' } : { status: 'Réalisé', done: aujourdhui() },
+      });
+      await rafraichir();
+    } catch (e) {
+      setErreur(e);
+    } finally {
+      setOccupe(false);
     }
   };
   const decaler = async (id: string, jours: number) => {
@@ -127,7 +171,7 @@ export function PlansSmsi({ vue, smsi }: { vue: VuePlans; smsi?: string }) {
       <Button variant="default" aria-label="Année précédente" onClick={() => setAnnee(annee - 1)}>
         ‹
       </Button>
-      <Text fw={700}>{annee}</Text>
+      <Text className="texte-appuye">{annee}</Text>
       <Button variant="default" aria-label="Année suivante" onClick={() => setAnnee(annee + 1)}>
         ›
       </Button>
@@ -135,19 +179,87 @@ export function PlansSmsi({ vue, smsi }: { vue: VuePlans; smsi?: string }) {
   );
   return (
     <Stack>
-      <ErrorAlert error={q.error ?? erreur} />
-      <Group justify="space-between" align="flex-end">
-        <div>
-          {(vue === 'audit' || vue === 'exo') && <Text fw={500}>{entete.titre}</Text>}
-          <APropos>{entete.description}</APropos>
-        </div>
-        {(vue === 'calendrier' || vue === 'planning') && choixAnnee}
-        {vue !== 'calendrier' && vue !== 'planning' && modifier && (
-          <Button onClick={() => void ajouter(vue)}>Ajouter</Button>
-        )}
-      </Group>
-      {donnees && vue === 'calendrier' && <Calendrier d={donnees} annee={annee} onOuvrir={setFiche} />}
-      {donnees && vue === 'planning' && (
+      <ErrorAlert error={(lectureSignaleeAilleurs ? null : q.error) ?? erreur} />
+      {central && (
+        <Group justify="center" className="vb-agenda-outils">
+          <SegmentedControl
+            aria-label="Vue des plans"
+            value={periode}
+            onChange={setPeriode}
+            data={[
+              { value: 'mois', label: 'Mois' },
+              { value: 'annee', label: 'Année' },
+              { value: 'planning', label: 'Planning' },
+            ]}
+          />
+          {periode === 'mois' && (
+            <Select
+              className="vb-choix-mois"
+              aria-label="Mois affiché"
+              allowDeselect={false}
+              value={String(mois)}
+              onChange={(v) => setMois(Number(v))}
+              data={MOIS.map((_, i) => ({
+                value: String(i),
+                label: new Date(annee, i, 1).toLocaleString('fr-FR', { month: 'long' }),
+              }))}
+            />
+          )}
+          {choixAnnee}
+          {modifier && (
+            <Menu>
+              <Menu.Target>
+                <Button loading={occupe}>+ Planifier</Button>
+              </Menu.Target>
+              <Menu.Dropdown>
+                {TYPES_ACTION_PLAN.map((t) => (
+                  <Menu.Item key={t} onClick={() => void ajouter(t)}>
+                    {PLANS[t].libelle}
+                  </Menu.Item>
+                ))}
+              </Menu.Dropdown>
+            </Menu>
+          )}
+        </Group>
+      )}
+      {!central && (
+        <Group justify="space-between" align="flex-end">
+          <div>
+            {vue === 'audit' || vue === 'exo' ? (
+              <TitreAide titre={<Text className="texte-moyen">{entete.titre}</Text>}>{entete.description}</TitreAide>
+            ) : (
+              <AideDePage>{entete.description}</AideDePage>
+            )}
+          </div>
+          {(vue === 'calendrier' || vue === 'planning') && choixAnnee}
+          {/* Libellé verbe et objet selon le plan : « Planifier un audit »… (décision du RSSI du 08/12/2026). */}
+          {vue !== 'calendrier' && vue !== 'planning' && modifier && (
+            <Button onClick={() => void ajouter(vue)}>{PLANS[vue].ajout}</Button>
+          )}
+        </Group>
+      )}
+      {central && donnees && periode !== 'planning' && (
+        <Agenda
+          d={donnees}
+          annee={annee}
+          mois={periode === 'mois' ? mois : null}
+          ouvrir={setFiche}
+          choisir={(m) => {
+            setMois(m);
+            setPeriode('mois');
+          }}
+          cocher={modifier ? cocher : undefined}
+          occupe={occupe}
+        />
+      )}
+      {central && (
+        <Group justify="center" className="vb-liens">
+          <Link to="/pilotage/plans-formation">Plan de formation</Link>
+          <Link to="/pilotage/plans-sensibilisation">Plan de sensibilisation</Link>
+        </Group>
+      )}
+      {donnees && !central && vue === 'calendrier' && <Calendrier d={donnees} annee={annee} onOuvrir={setFiche} />}
+      {donnees && (central ? periode === 'planning' : vue === 'planning') && (
         <Planning
           d={donnees}
           annee={annee}
@@ -183,6 +295,97 @@ export function PlansSmsi({ vue, smsi }: { vue: VuePlans; smsi?: string }) {
 }
 
 /* ------------------------------------------------------------------------------------------------ calendrier */
+function Agenda({
+  d,
+  annee,
+  mois,
+  ouvrir,
+  choisir,
+  cocher,
+  occupe,
+}: {
+  d: Donnees;
+  annee: number;
+  mois: number | null;
+  ouvrir: (id: string) => void;
+  choisir: (m: number) => void;
+  cocher?: (p: ActionPlan) => Promise<void>;
+  occupe: boolean;
+}) {
+  const date = (p: ActionPlan) => p.start || p.done || p.end;
+  const plans = d.plans.filter((p) => p.status !== 'Annulé').sort((a, b) => date(a).localeCompare(date(b)));
+  const jourJ = aujourdhui();
+  const entree = (p: ActionPlan) => (
+    <div className="vb-action" key={p.id} data-fait={p.status === 'Réalisé'}>
+      <input
+        type="checkbox"
+        checked={p.status === 'Réalisé'}
+        aria-label={'Réalisé · ' + (p.title || p.id)}
+        disabled={!cocher || occupe}
+        onChange={() => void cocher?.(p)}
+      />
+      <button type="button" onClick={() => ouvrir(p.id)}>
+        <small>
+          {mois === null && date(p) ? date(p).slice(8) + ' · ' : ''}
+          {PLANS[p.type].libelle}
+        </small>
+        {p.title || p.id}
+      </button>
+    </div>
+  );
+  const sansDate = plans.filter((p) => !date(p));
+  const debut = mois === null ? 0 : (new Date(annee, mois, 1).getDay() + 6) % 7;
+  return (
+    <>
+      {mois === null ? (
+        <div className="vb-annee">
+          {MOIS.map((_, i) => {
+            const prefixe = annee + '-' + String(i + 1).padStart(2, '0');
+            const actions = plans.filter((p) => date(p).startsWith(prefixe));
+            return (
+              <section className="vb-dalle" key={i}>
+                <button className="vb-titre" onClick={() => choisir(i)}>
+                  {new Date(annee, i, 1).toLocaleString('fr-FR', { month: 'long' })} <small>{actions.length}</small>
+                </button>
+                {actions.map(entree)}
+              </section>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="vb-mois">
+          {['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'].map((j) => (
+            <strong key={j}>{j}</strong>
+          ))}
+          {Array.from({ length: debut }, (_, i) => (
+            <span key={'avant' + i} />
+          ))}
+          {Array.from({ length: new Date(annee, mois + 1, 0).getDate() }, (_, i) => {
+            const cle = [annee, String(mois + 1).padStart(2, '0'), String(i + 1).padStart(2, '0')].join('-');
+            return (
+              <section className="vb-dalle" key={cle} aria-current={cle === jourJ ? 'date' : undefined}>
+                {i + 1}
+                {plans.filter((p) => date(p) === cle).map(entree)}
+              </section>
+            );
+          })}
+        </div>
+      )}
+      {!!sansDate.length && (
+        <details>
+          <summary>À programmer ({sansDate.length})</summary>
+          {sansDate.map(entree)}
+        </details>
+      )}
+      {!!d.recurrences.length && (
+        <details>
+          <summary>Calendrier croisé avec les tâches récurrentes</summary>
+          <Calendrier d={d} annee={annee} onOuvrir={ouvrir} />
+        </details>
+      )}
+    </>
+  );
+}
 function Calendrier({ d, annee, onOuvrir }: { d: Donnees; annee: number; onOuvrir: (id: string) => void }) {
   const jourJ = aujourdhui();
   const toutes = plansDe(d.plans, null, annee).filter((p) => p.status !== 'Annulé');
@@ -201,18 +404,19 @@ function Calendrier({ d, annee, onOuvrir }: { d: Donnees; annee: number; onOuvri
             'à venir',
           ],
         ].map(([n, l]) => (
-          <Card key={String(l)} withBorder padding="xs">
-            <Text fw={700} size="lg">
-              {n}
-            </Text>
-            <Text size="xs" c="dimmed">
+          <Card key={String(l)} withBorder padding="xs" className="carte-chiffre">
+            <Text size="xs" c="dimmed" className="carte-chiffre__libelle">
               {l}
+            </Text>
+            <Text className="texte-appuye carte-chiffre__valeur" size="lg">
+              {n}
             </Text>
           </Card>
         ))}
       </Group>
       <DataTable label={`Calendrier des plans ${annee}`}>
-        <Table>
+        {/* plan-calendrier : douze mois égaux et pastilles sur deux lignes en style « Verre » (verre-typo.css, F8). */}
+        <Table className="plan-calendrier">
           <Table.Thead>
             <Table.Tr>
               <Table.Th>Plan</Table.Th>
@@ -228,11 +432,12 @@ function Calendrier({ d, annee, onOuvrir }: { d: Donnees; annee: number; onOuvri
               return (
                 <Table.Tr key={type}>
                   <Table.Td>
-                    <Text fw={600} size="sm">
+                    <Text className="texte-titre" size="sm">
                       {PLANS[type].plan}
                     </Text>
                     <Text size="xs" c="dimmed">
-                      {s.realises}/{s.total} réalisé(s){s.enRetard ? `, ${s.enRetard} en retard` : ''}
+                      {s.realises}/{s.total} {accord(s.realises, 'réalisé')}
+                      {s.enRetard ? `, ${s.enRetard} en retard` : ''}
                     </Text>
                   </Table.Td>
                   {MOIS.map((m, i) => (
@@ -262,11 +467,11 @@ function Calendrier({ d, annee, onOuvrir }: { d: Donnees; annee: number; onOuvri
             {actives.length > 0 && (
               <Table.Tr>
                 <Table.Td>
-                  <Text fw={600} size="sm">
+                  <Text className="texte-titre" size="sm">
                     Tâches récurrentes
                   </Text>
                   <Text size="xs" c="dimmed">
-                    {actives.length} tâche(s) active(s)
+                    {pluriel(actives.length, 'tâche active', 'tâches actives')}
                   </Text>
                 </Table.Td>
                 {MOIS.map((m, i) => (
@@ -300,6 +505,11 @@ function Calendrier({ d, annee, onOuvrir }: { d: Donnees; annee: number; onOuvri
 }
 
 /* ------------------------------------------------------------------------------------------------ liste d'un plan */
+/** Taux saisi en texte libre : un nombre seul s'affiche au format commun (« 85 % », constat F67), un autre texte tel quel. */
+const taux = (v: string) => {
+  const s = v.trim();
+  return /^\d+(?:[.,]\d+)?$/.test(s) ? pourcentage(Number(s.replace(',', '.')), 1) : s;
+};
 const COLONNES: Record<TypePlan, { titre: string; valeur: (p: ActionPlan) => string }[]> = {
   formation: [
     { titre: 'Modalité', valeur: (p) => p.kind },
@@ -308,8 +518,8 @@ const COLONNES: Record<TypePlan, { titre: string; valeur: (p: ActionPlan) => str
   sensi: [
     { titre: 'Campagne', valeur: (p) => p.kind },
     { titre: 'Plateforme', valeur: (p) => p.provider },
-    { titre: 'Participation', valeur: (p) => (p.participation ? `${p.participation} %` : '–') },
-    { titre: 'Réussite', valeur: (p) => (p.success ? `${p.success} %` : '–') },
+    { titre: 'Participation', valeur: (p) => (p.participation ? taux(p.participation) : '–') },
+    { titre: 'Réussite', valeur: (p) => (p.success ? taux(p.success) : '–') },
   ],
   audit: [
     { titre: 'Type', valeur: (p) => p.kind },
@@ -340,28 +550,28 @@ function Liste({
   return (
     <Stack>
       <Group>
-        <Card withBorder padding="xs">
-          <Text fw={700} size="lg">
+        <Card withBorder padding="xs" className="carte-chiffre">
+          <Text size="xs" c="dimmed" className="carte-chiffre__libelle">
+            {accord(s.realises, 'réalisé')} en {annee}
+          </Text>
+          <Text className="texte-appuye carte-chiffre__valeur" size="lg">
             {s.realises}/{s.total}
           </Text>
-          <Text size="xs" c="dimmed">
-            réalisé(s) en {annee}
-          </Text>
         </Card>
-        <Card withBorder padding="xs">
-          <Text fw={700} size="lg">
-            {s.enRetard}
-          </Text>
-          <Text size="xs" c="dimmed">
+        <Card withBorder padding="xs" className="carte-chiffre">
+          <Text size="xs" c="dimmed" className="carte-chiffre__libelle">
             en retard
           </Text>
-        </Card>
-        <Card withBorder padding="xs">
-          <Text fw={700} size="lg">
-            {liste.length}
+          <Text className="texte-appuye carte-chiffre__valeur" size="lg">
+            {s.enRetard}
           </Text>
-          <Text size="xs" c="dimmed">
+        </Card>
+        <Card withBorder padding="xs" className="carte-chiffre">
+          <Text size="xs" c="dimmed" className="carte-chiffre__libelle">
             au total
+          </Text>
+          <Text className="texte-appuye carte-chiffre__valeur" size="lg">
+            {liste.length}
           </Text>
         </Card>
       </Group>
@@ -506,8 +716,19 @@ function Planning({
   };
   return (
     <Stack>
-      <Group justify="space-between">
-        <BarreFiltres label="Affichage et filtres">
+      <Group justify="space-between" className="plan-planning-outils">
+        {/* Un ajout par plan affiché, au bout de la barre (décision du RSSI du 08/12/2026, « Au bout de la barre »). */}
+        <BarreFiltres
+          label="Affichage et filtres"
+          ajout={
+            modifiable &&
+            TYPES_ACTION_PLAN.filter((t) => filtre === 'all' || filtre === t).map((t) => (
+              <Button key={t} variant="default" onClick={() => void onAjouter(t)}>
+                {PLANS[t].ajout}
+              </Button>
+            ))
+          }
+        >
           <Select
             label="Plan affiché"
             allowDeselect={false}
@@ -575,7 +796,7 @@ function Planning({
           {lignes.map((g) => {
             const s = planStatistiques(d.plans, g.type, annee, jourJ);
             const y0 = ENTETE + (g.ligneDebut - 1) * HAUTEUR_LIGNE;
-            const titreGroupe = `${PLANS[g.type].plan} — ${s.realises}/${s.total} réalisé(s)${s.enRetard ? `, ${s.enRetard} en retard` : ''}`;
+            const titreGroupe = `${PLANS[g.type].plan} — ${s.realises}/${s.total} ${accord(s.realises, 'réalisé')}${s.enRetard ? `, ${s.enRetard} en retard` : ''}`;
             return (
               <g key={g.type}>
                 <text x={4} y={y0 + 18} className="plan-groupe" clipPath={`url(#${decoupe})`}>
@@ -660,15 +881,6 @@ function Planning({
           })}
         </svg>
       </div>
-      {modifiable && (
-        <Group>
-          {TYPES_ACTION_PLAN.filter((t) => filtre === 'all' || filtre === t).map((t) => (
-            <Button key={t} variant="default" onClick={() => void onAjouter(t)}>
-              Ajouter : {PLANS[t].libelle.toLowerCase()}
-            </Button>
-          ))}
-        </Group>
-      )}
     </Stack>
   );
 }
@@ -891,7 +1103,7 @@ function FicheAction({
             onClick={action_(
               'couverture',
               (r: { marquees: number }) =>
-                `${r.marquees} mesure(s) marquée(s) « auditée en interne ${(action.done || action.start).slice(0, 4)} ».`,
+                `${pluriel(r.marquees, 'mesure marquée', 'mesures marquées')} « auditée en interne ${(action.done || action.start).slice(0, 4)} ».`,
             )}
           >
             Reporter dans la couverture du cycle (audit interne {(action.done || action.start).slice(0, 4)})

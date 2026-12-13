@@ -106,6 +106,11 @@ const LISTE_BLANCHE: Record<string, Entree> = {
     categorie: 'agregat',
     raison: 'Cartes de processus : agrégats SQL, masques et état rédigé viennent de la porte (2c).',
   },
+  'pilotage/swot-fiches.ts': {
+    categorie: 'agregat',
+    raison:
+      'SWOT d’un processus construit depuis les fiches (ADR 0116) : agrégat SQL, types lisibles, masques du périmètre et état rédigé viennent de la porte.',
+  },
   'pilotage/revue.ts': {
     categorie: 'agregat',
     raison: 'Revue de direction : agrégats SQL, masques et état rédigé viennent de la porte (2c).',

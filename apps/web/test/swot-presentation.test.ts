@@ -9,6 +9,7 @@ import {
   dateSwot,
   elementsSwot,
   metaAnalyse,
+  modifierSwot,
   processusParDefaut,
   referenceSwot,
 } from '../src/pilotage/swot-presentation';
@@ -128,4 +129,22 @@ describe('matrice SWOT : libellés', () => {
     expect(metaAnalyse({ data: { date: '2026-09-20', version: 2 }, version: 7 })).toBe('20/09/2026 / Version 2');
     expect(metaAnalyse({ data: {}, version: 7 })).toBe('Fiche version 7');
   });
+});
+
+it('modifie le bon doublon en préservant les lignes vides, les autres rubriques et les références', () => {
+  const quadrant = QUADRANTS_SWOT[0];
+  const data = { strengths: 'Support\r\n\r\nSupport\r\n', threats: 'Panne', refs: ['processus'] };
+  const edition = modifierSwot(data, { quadrant, index: 1 }, ' Support local ');
+  expect(edition).toEqual({ ...data, strengths: 'Support\r\n\r\nSupport local\r\n' });
+  expect(modifierSwot(edition, { quadrant }, 'Audit')).toEqual({
+    ...data,
+    strengths: 'Support\r\n\r\nSupport local\r\nAudit',
+  });
+});
+it('ne réaffiche pas la valeur historique après suppression de la dernière ligne', () => {
+  const quadrant = QUADRANTS_SWOT[2];
+  const data = { O: [{ t: 'Marché' }] };
+  const retrait = modifierSwot(data, { quadrant, index: 0, supprimer: true }, '');
+  expect(elementsSwot(retrait, quadrant)).toEqual([]);
+  expect(data.O).toEqual([{ t: 'Marché' }]);
 });

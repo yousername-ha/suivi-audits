@@ -58,6 +58,8 @@
   --suivi-entete-h: 3.75rem;
   --suivi-nav-l: 15.5rem;
   --suivi-largeur-formulaire: 45rem; /* formulaires simples : 720 px */
+  --contexte-liste-min: 40rem; /* Périmètre et contexte : largeur sous laquelle l’encadré passe sous la liste */
+  --contexte-bref-l: 18rem; /* encadré « Le contexte en bref » : 288 px */
   --suivi-largeur-connexion: 36rem; /* panneau de connexion : 576 px */
   --suivi-ecart-onde: 3rem; /* connexion : espace entre le titre et la première carte */
   --suivi-largeur-lecture: 75ch; /* textes : environ 75 caractères par ligne */
@@ -759,6 +761,27 @@ h3,
 .mantine-Title-root:is(h2, h3, h4) {
   font-weight: 600;
 }
+/* Graisses des textes posées par classe (02/12/2026) : elles remplacent la prop « fw » de Mantine, qui écrivait un style en
+   ligne. Le sélecteur :not(#_) leur donne le poids d'un identifiant, donc la priorité qu'avait ce style en ligne sur les
+   règles de classe, sans !important : rendu identique dans les styles « Sauge » et « Clair bleuté ». Le style « Verre » les
+   ramène à son échelle (verre-sobre.css). texte-moyen : 500 ; texte-fort : mot ou valeur en relief ; texte-titre : titre de
+   bloc, nom d'un élément ; texte-appuye : titre ou chiffre appuyé (700). */
+.texte-moyen:not(#_) {
+  font-weight: 500;
+}
+.texte-fort:not(#_),
+.texte-titre:not(#_) {
+  font-weight: 600;
+}
+.texte-appuye:not(#_) {
+  font-weight: 700;
+}
+/* Texte écrit en casse de phrase dans le code et affiché en capitales (titres des branches du parcours ISO, texte SVG) :
+   rendu identique à des capitales écrites en dur dans les styles « Sauge » et « Clair bleuté » ; le style « Verre » le
+   laisse en casse de phrase (verre-lisibilite.css). */
+.texte-capitales {
+  text-transform: uppercase;
+}
 ::selection {
   background: var(--mantine-color-suivi-1);
   color: var(--suivi-encre);
@@ -1178,8 +1201,15 @@ h3,
   letter-spacing: -0.05em;
   margin-bottom: 0.35rem;
 }
-.chiffre-cle > .mantine-Text-root:last-child {
+.chiffre-cle > .chiffre-cle__libelle {
   font-size: 0.73rem;
+}
+/* Synthèse du Pilotage : libellé puis chiffre (décision du RSSI du 08/12/2026) ; l'écart passe sous le libellé. */
+.chiffre-cle[data-ordre='libelle-chiffre'] > .chiffre-cle__libelle {
+  margin-bottom: var(--mantine-spacing-2xs);
+}
+.chiffre-cle[data-ordre='libelle-chiffre'] .chiffre-cle__valeur {
+  margin-bottom: 0;
 }
 .chiffre-cle--erreur {
   border-color: var(--mantine-color-red-4);
@@ -1280,6 +1310,10 @@ h3,
     grid-template-columns: repeat(4, minmax(0, 1fr));
     height: 100%;
     align-items: center;
+  }
+  /* Cinq chiffres (Risques et continuité) : une rangée régulière de cinq (critique Verre, constat F52, 11/12/2026). */
+  .chiffres-grille.chiffres-grille--cinq {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
   .chiffre-cle .chiffre-cle__valeur {
     font-size: 2.75rem;
@@ -1451,6 +1485,11 @@ h3,
   font-weight: 500;
   line-height: 1.12;
   letter-spacing: -0.05em;
+}
+
+/* En-tête de la connexion propre au style « Verre » (verre.css) : masqué dans les autres styles. */
+.auth-verre-tete {
+  display: none;
 }
 
 /* Sceau : en haut à droite, derrière le texte. */
@@ -1988,6 +2027,10 @@ h3,
   width: 100%;
   height: auto;
 }
+/* Noms des barres en texte de la page : propres au style « Verre » (verre-typo.css), masqués ici. */
+.graph-categories {
+  display: none;
+}
 .graph-grille {
   stroke: var(--suivi-trait);
   stroke-width: 1;
@@ -2219,7 +2262,8 @@ html[data-style='clair'][data-mantine-color-scheme='light'] {
   background: rgb(255 255 255 / 25%);
 }
 
-/* Menu : lignes alignées à gauche, pastilles collées au libellé, rouge quand un indicateur est mauvais. */
+/* Menu : lignes alignées à gauche, pastilles collées au libellé. Rouge réservé aux alertes critiques du module
+   Vulnérabilités ; tout autre compteur est neutre, gris (décision du RSSI du 10/12/2026, « Rouge = critique seul »). */
 .shell-nav .mantine-NavLink-body {
   text-align: start;
 }
@@ -2232,12 +2276,34 @@ html[data-style='clair'][data-mantine-color-scheme='light'] {
 .nav-pastille {
   flex-shrink: 0;
 }
-.shell-nav .nav-pastille[data-alerte='rouge'] {
+.shell-nav .nav-pastille[data-alerte='rouge'],
+.sous-pages .nav-pastille[data-alerte='rouge'] {
   /* #c92a2a (jeton « red.fond ») : 5,9:1 avec le texte blanc, contre 3,8:1 pour le rouge de base de Mantine. */
   --badge-bg: #c92a2a;
   --badge-color: #fff;
   background: #c92a2a;
   color: #fff;
+}
+/* Pastille neutre : gris de la charte, texte foncé sur gris clair en mode clair (gray.9 sur gray.3), clair sur gris foncé
+   en mode sombre (gray.0 sur gray.7) ; contrastes vérifiés par COUPLES_CONTRASTE (tokens.ts). Point du rail du menu épuré
+   (style « Verre ») : gris moyen, gray.6 en clair et gray.4 en sombre. */
+:root {
+  --nav-pastille-neutre-fond: var(--mantine-color-gray-3);
+  --nav-pastille-neutre-texte: var(--mantine-color-gray-9);
+  --nav-pastille-neutre-point: var(--mantine-color-gray-6);
+}
+[data-mantine-color-scheme='dark'] {
+  --nav-pastille-neutre-fond: var(--mantine-color-gray-7);
+  --nav-pastille-neutre-texte: var(--mantine-color-gray-0);
+  --nav-pastille-neutre-point: var(--mantine-color-gray-4);
+}
+.shell-nav .nav-pastille[data-alerte='neutre'],
+.sous-pages .nav-pastille[data-alerte='neutre'] {
+  --badge-bg: var(--nav-pastille-neutre-fond);
+  --badge-color: var(--nav-pastille-neutre-texte);
+  border-color: transparent;
+  background: var(--nav-pastille-neutre-fond);
+  color: var(--nav-pastille-neutre-texte);
 }
 
 /* ========================================================================
@@ -2806,7 +2872,7 @@ html[data-style='clair'][data-mantine-color-scheme='light'] {
 }
 .tdb-grille-chiffre {
   display: flex;
-  flex-direction: column-reverse;
+  flex-direction: column;
   justify-content: flex-end;
   gap: var(--mantine-spacing-2xs);
   padding-left: var(--mantine-spacing-sm);
@@ -3120,4 +3186,1245 @@ html[data-style='clair'][data-mantine-color-scheme='light'] {
   )
   :is(.mantine-Anchor-root:not(.mantine-Button-root), a:not([class], nav a, [role='tab'])):is(:hover, :focus-visible) {
   text-decoration-color: currentColor;
+}
+
+/* Périmètre et contexte (décision du RSSI du 27/11/2026) : la liste des fiches et, à sa droite, l'encadré « Le contexte
+   en bref ». Sans point de rupture : l'encadré passe sous la liste dès qu'elle aurait moins de --contexte-liste-min, menu
+   compris ; il prend alors toute la largeur et ses tuiles se rangent côte à côte. */
+.contexte-disposition {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--mantine-spacing-lg);
+}
+.contexte-disposition__liste {
+  flex: 999 1 var(--contexte-liste-min);
+  min-width: 0;
+}
+.contexte-bref {
+  display: flex;
+  flex: 1 1 var(--contexte-bref-l);
+  flex-direction: column;
+  gap: var(--mantine-spacing-md);
+  min-width: 0;
+}
+.contexte-bref__tuiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--contexte-bref-l)), 1fr));
+  gap: var(--mantine-spacing-sm);
+}
+.contexte-bref__tuile {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-md);
+  padding: var(--mantine-spacing-sm) var(--mantine-spacing-md);
+  border: var(--suivi-trait-l) solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  background: var(--suivi-surface-douce);
+  color: var(--mantine-color-text);
+  text-decoration: none;
+  transition: border-color var(--suivi-motion) var(--suivi-ease);
+}
+.contexte-bref__tuile:hover {
+  border-color: var(--suivi-famille-organisation);
+}
+/* Tuile chiffrée commune (TuileChiffre) : libellé, chiffre, précision (décision du RSSI du 08/12/2026). */
+.contexte-bref__tuile .ris-tuile__titre {
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 700;
+}
+.contexte-bref__tuile .ris-tuile__valeur {
+  margin-block-start: var(--mantine-spacing-2xs);
+}
+.contexte-bref__tuile .ris-tuile__nombre {
+  font-size: calc(var(--mantine-font-size-xl) * 1.4);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: normal;
+}
+.contexte-bref__tuile .ris-tuile__detail {
+  margin-block-start: var(--mantine-spacing-2xs);
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 500;
+}
+.contexte-bref__rappel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-xs);
+  padding: var(--mantine-spacing-sm) var(--mantine-spacing-md);
+  border-radius: var(--mantine-radius-md);
+  background: var(--suivi-surface-douce);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 500;
+}
+.contexte-bref__rappel-titre {
+  font-weight: 700;
+}
+@media (prefers-reduced-motion: reduce) {
+  .contexte-bref__tuile {
+    transition: none;
+  }
+}
+
+/* Périmètre et contexte en dossier (dessin validé par le RSSI le 27/11/2026) : la fiche de contexte du périmètre, en tête
+   l'anneau de complétude, le nom, les pastilles et les commandes ; dessous une case par rubrique, sur deux colonnes (une
+   seule quand la place manque). Une rubrique vide a un liseré ambré ; seule sur sa dernière ligne, elle prend les deux
+   colonnes. Présentation sobre ici ; l'aspect « Verre » est dans verre.css. */
+.contexte-dossier {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-md);
+  min-width: 0;
+}
+.contexte-dossier__choix {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mantine-spacing-sm);
+}
+.contexte-dossier__fiches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mantine-spacing-xs);
+  min-width: 0;
+}
+.contexte-dossier__fiche {
+  max-width: 100%;
+}
+.contexte-dossier__entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mantine-spacing-md);
+}
+.contexte-dossier__identite {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+.contexte-dossier__nom {
+  margin: 0;
+  font-size: var(--mantine-font-size-xl);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.contexte-dossier__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+  margin-top: var(--mantine-spacing-xs);
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+}
+.contexte-dossier__commandes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+}
+.contexte-dossier__icone {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.contexte-dossier__icone--pleine {
+  fill: currentColor;
+  stroke: none;
+}
+.contexte-dossier__intro {
+  margin: 0;
+  font-weight: 500;
+}
+.contexte-dossier__a-decrire {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--mantine-spacing-xs) var(--mantine-spacing-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-weight: 600;
+}
+.contexte-dossier__a-decrire li {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-sm);
+}
+.contexte-dossier__decrire {
+  align-self: flex-start;
+}
+/* Anneau de complétude : piste discrète, arc à la couleur d'Organisation, chiffre au centre. */
+.contexte-anneau {
+  flex: none;
+  width: 4.25rem;
+  height: 4.25rem;
+}
+.contexte-anneau__fond {
+  stroke: var(--mantine-color-default-border);
+}
+.contexte-anneau__arc {
+  stroke: var(--mantine-color-green-6);
+}
+.contexte-anneau__texte {
+  fill: var(--mantine-color-text);
+  font-size: 1rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.contexte-dossier__rubriques {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--mantine-spacing-sm);
+}
+.contexte-rubrique {
+  --contexte-teinte: var(--mantine-color-green-6);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--mantine-spacing-xs);
+  min-width: 0;
+  padding: var(--mantine-spacing-md);
+  border: var(--suivi-trait-l) solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  background: var(--suivi-surface-douce);
+}
+.contexte-rubrique[data-etat='a-completer'] {
+  border-color: var(--mantine-color-orange-6);
+}
+.contexte-rubrique[data-etendue] {
+  grid-column: 1 / -1;
+}
+:is(.contexte-rubrique, .contexte-dossier__a-decrire li)[data-rubrique='scope'] {
+  --contexte-teinte: var(--mantine-color-blue-6);
+}
+:is(.contexte-rubrique, .contexte-dossier__a-decrire li)[data-rubrique='interfaces'] {
+  --contexte-teinte: var(--mantine-color-cyan-7);
+}
+:is(.contexte-rubrique, .contexte-dossier__a-decrire li)[data-rubrique='issues'] {
+  --contexte-teinte: var(--mantine-color-yellow-6);
+}
+:is(.contexte-rubrique, .contexte-dossier__a-decrire li)[data-rubrique='exclusions'] {
+  --contexte-teinte: var(--mantine-color-pink-6);
+}
+.contexte-dossier__a-decrire li {
+  --contexte-teinte: var(--mantine-color-green-6);
+}
+.contexte-rubrique__tete {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-sm);
+}
+.contexte-rubrique__repere {
+  flex: none;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--contexte-teinte, var(--mantine-color-green-6));
+}
+.contexte-rubrique__titre {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--mantine-font-size-md);
+  font-weight: 700;
+}
+.contexte-rubrique__texte,
+.contexte-rubrique__aide {
+  margin: 0;
+  font-weight: 500;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.contexte-rubrique__texte {
+  white-space: pre-line;
+}
+.contexte-rubrique__aide {
+  color: var(--mantine-color-dimmed);
+}
+.contexte-rubrique :is(.contexte-rubrique__suite, .contexte-rubrique__completer) {
+  align-self: flex-start;
+}
+@media (max-width: 48em) {
+  .contexte-dossier__rubriques {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------------------------------------------------------------- Recherche et filtres des listes (27/11/2026)
+   Règle validée par le RSSI pour toute la plateforme (apps/web/src/components/BarreOutils.tsx) : en-tête de la liste
+   (titre et compteur à gauche, champ de recherche en gélule à droite), puis les puces de filtre avec leur nombre,
+   « Plus de filtres » et « Tout effacer ». Présentation sobre ici ; l'aspect « Verre » est dans verre.css. */
+.liste-outils {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-xs);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.liste-outils__ligne {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mantine-spacing-sm);
+  min-inline-size: 0;
+}
+.liste-outils__vues {
+  display: inline-flex;
+  flex: none;
+  gap: var(--mantine-spacing-2xs);
+}
+.liste-outils__titre {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  font-size: var(--mantine-font-size-lg);
+  font-weight: 700;
+}
+.liste-outils__titre:empty {
+  flex: 1 1 0;
+}
+/* Case d'ajout (décision du RSSI du 08/12/2026, « Au bout de la barre ») : dernier élément de la ligne, toujours à droite,
+   y compris quand elle passe à la ligne faute de place ; ses boutons passent à la ligne entre eux, alignés à droite. Les
+   commandes annexes d'une barre (nombre de résultats, filtre à segments, export) ont leur propre case, avant l'ajout. */
+.barre-outils__ajout {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+  margin-inline-start: auto;
+}
+.barre-outils__annexes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+  min-inline-size: 0;
+}
+.liste-recherche {
+  display: flex;
+  flex: 0 1 var(--suivi-champ-l);
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+  min-inline-size: 0;
+  min-block-size: var(--suivi-controle-h);
+  padding-inline: var(--mantine-spacing-sm) var(--mantine-spacing-2xs);
+  border: var(--suivi-trait-l) solid var(--mantine-color-default-border);
+  border-radius: 999px;
+  background: var(--mantine-color-body);
+}
+.liste-recherche:focus-within {
+  border-color: var(--mantine-primary-color-filled);
+  outline: var(--suivi-trait-focus) solid var(--mantine-primary-color-filled);
+  outline-offset: 1px;
+}
+.liste-recherche > .barre-loupe {
+  flex: none;
+  color: var(--mantine-color-dimmed);
+}
+.liste-recherche__saisie {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+.liste-recherche__saisie .mantine-Input-input {
+  min-block-size: 0;
+  block-size: auto;
+  padding: 0;
+  font-weight: 500;
+}
+.liste-recherche__saisie .mantine-Input-input:focus,
+.liste-recherche__saisie .mantine-Input-input:focus-visible {
+  outline: none;
+}
+/* Les libellés et aides d'un champ repris d'un formulaire restent associés au champ, sans prendre de place. */
+.liste-recherche__saisie :is(.mantine-InputWrapper-label, .mantine-InputWrapper-description) {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.liste-recherche__compte {
+  flex: none;
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.liste-recherche__effacer,
+.liste-recherche__lancer.liste-recherche__lancer {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: calc(var(--suivi-controle-h) - 0.5rem);
+  block-size: calc(var(--suivi-controle-h) - 0.5rem);
+  min-inline-size: 0;
+  padding: 0;
+  border: var(--suivi-trait-l) solid var(--mantine-color-default-border);
+  border-radius: 50%;
+  background: var(--mantine-color-default);
+  color: var(--mantine-color-text);
+  cursor: pointer;
+}
+.liste-recherche__lancer.liste-recherche__lancer {
+  inline-size: var(--suivi-controle-h);
+  block-size: var(--suivi-controle-h);
+}
+.liste-recherche__lancer .barre-lancer {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+}
+.liste-croix {
+  inline-size: 0.6875rem;
+  block-size: 0.6875rem;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.liste-puces {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+}
+.liste-puces:has(.liste-plus[aria-expanded='true']) {
+  position: relative;
+  z-index: 10;
+}
+.liste-puces__groupe {
+  display: contents;
+}
+.liste-puces__sep {
+  inline-size: var(--suivi-trait-l);
+  block-size: 1.375rem;
+  margin-inline: var(--mantine-spacing-2xs);
+  background: var(--mantine-color-default-border);
+}
+.liste-puce,
+.liste-plus {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4375rem;
+  min-block-size: 2rem;
+  padding: 0 var(--mantine-spacing-sm);
+  border: var(--suivi-trait-l) solid var(--mantine-color-default-border);
+  border-radius: 999px;
+  background: var(--mantine-color-default);
+  color: var(--mantine-color-text);
+  font: inherit;
+  font-size: max(13px, var(--mantine-font-size-sm));
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.liste-puce:hover,
+.liste-plus:hover {
+  background: var(--mantine-color-default-hover);
+}
+.liste-puce[aria-pressed='true'] {
+  border-color: var(--mantine-primary-color-filled);
+  background: var(--mantine-primary-color-light);
+  color: var(--mantine-primary-color-light-color);
+}
+.liste-puce[data-ton='alerte']:not([aria-pressed='true']) {
+  border-color: var(--carte-orange-trait);
+  background: var(--carte-orange-doux);
+  color: var(--carte-orange-accent);
+}
+.liste-puce__nombre {
+  font-size: max(13px, var(--mantine-font-size-xs));
+  font-weight: 700;
+  opacity: 0.85;
+}
+/* Compteur accolé à un libellé (Compteur, components.tsx ; critique Verre, constat F39, 11/12/2026) : pastille numérique. */
+.compteur {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 1.75em;
+  padding: 0 0.5em;
+  border-radius: 999px;
+  background: var(--mantine-color-default-hover);
+  font-size: max(13px, var(--mantine-font-size-xs));
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.liste-puce__texte strong {
+  font-weight: 700;
+}
+.liste-plus__icone {
+  inline-size: 0.9375rem;
+  block-size: 0.9375rem;
+}
+.liste-plus:not([aria-expanded='true']) + .filtres-avances {
+  pointer-events: none;
+}
+.liste-puces__effacer.liste-puces__effacer {
+  margin-inline-start: auto;
+  font-size: max(13px, var(--mantine-font-size-sm));
+  font-weight: 600;
+}
+.surligne {
+  padding: 0 0.125rem;
+  border-radius: 0.25rem;
+  background: var(--mantine-color-yellow-light);
+  color: inherit;
+}
+@media (max-width: 36em) {
+  .liste-recherche {
+    flex: 1 1 100%;
+  }
+}
+@media (forced-colors: active) {
+  .liste-puce[aria-pressed='true'] {
+    border-width: var(--suivi-trait-focus);
+    border-color: Highlight;
+  }
+  .surligne {
+    background: Mark;
+    color: MarkText;
+  }
+}
+@media print {
+  .liste-recherche__effacer,
+  .liste-plus,
+  .liste-puces__effacer {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------- Gestion des risques (dessins validés le 27/11/2026)
+   Registre (tuiles chiffrées, niveaux en gélules, légende de l'échelle), études EBIOS RM (cartes et ateliers) et
+   cartographie (matrice et panneaux de synthèse). Couleurs des niveaux : attributs SVG issus de la méthode publiée ; ici
+   seulement la géométrie et des teintes de la charte. Présentation sobre ; l'aspect « Verre » est dans verre.css. */
+.ris-registre {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-md);
+  min-width: 0;
+}
+.ris-registre__liste {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-sm);
+  min-width: 0;
+}
+.ris-tuiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--mantine-spacing-sm);
+}
+/* Tuile chiffrée commune (TuileChiffre de la charte, décision du RSSI du 08/12/2026, « Libellé, chiffre, précision ») :
+   libellé, chiffre (« / total »), précision ; illustration à droite ; lien ou bouton de filtre. Présentation sobre de la
+   tuile pleine : celle du registre des risques. Son cadre est à spécificité nulle (:where) : un écran qui a le sien dans
+   les styles autres que « Verre » le garde (fournisseurs, contexte en bref). L'aspect « Verre » est dans verre.css. */
+:where(.ris-tuile) {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-sm);
+  min-width: 0;
+  margin: 0;
+  padding: var(--mantine-spacing-sm) var(--mantine-spacing-md);
+  border: var(--suivi-trait-l) solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-lg);
+  background: var(--mantine-color-body);
+}
+/* Tuile lien ou bouton : le texte de la tuile, sans soulignement ni habillage de bouton ; la tuile occupe sa case. */
+.ris-tuile--action {
+  inline-size: 100%;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+.ris-tuile__case {
+  display: flex;
+  min-width: 0;
+}
+.ris-tuile__corps {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.ris-tuile__titre {
+  display: block;
+  margin: 0;
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 700;
+}
+.ris-tuile__valeur {
+  display: block;
+  margin: var(--mantine-spacing-xs) 0 0;
+  line-height: 1;
+}
+.ris-tuile__nombre {
+  font-size: 2.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.ris-tuile__sur {
+  font-size: var(--mantine-font-size-lg);
+  font-weight: 600;
+  color: var(--mantine-color-dimmed);
+}
+.ris-tuile__detail {
+  display: -webkit-box;
+  margin: var(--mantine-spacing-xs) 0 0;
+  overflow: hidden;
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+.ris-tuile__icone {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border: var(--suivi-trait-l) solid currentColor;
+  border-radius: 50%;
+}
+.ris-tuile__icone svg {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+.ris-tuile[data-ton='alerte'] .ris-tuile__nombre,
+.ris-tuile[data-ton='alerte'] .ris-tuile__icone {
+  color: var(--mantine-color-orange-text);
+}
+.ris-tuile[data-ton='danger'] .ris-tuile__nombre,
+.ris-tuile[data-ton='danger'] .ris-tuile__icone,
+.ris-tuile[data-ton='seuil'] .ris-tuile__nombre,
+.ris-tuile[data-ton='seuil'] .ris-tuile__icone {
+  color: var(--mantine-color-red-text);
+}
+.ris-tuile[data-ton='avance'] .ris-tuile__nombre,
+.ris-tuile[data-ton='avance'] .ris-tuile__icone {
+  color: var(--mantine-color-blue-text);
+}
+.ris-tuile[data-ton='succes'] .ris-tuile__nombre,
+.ris-tuile[data-ton='succes'] .ris-tuile__icone {
+  color: var(--mantine-color-green-text);
+}
+/* Rangée compacte (RangeeChiffres) : plusieurs chiffres dans une carte, libellé au-dessus de chaque valeur. */
+.rangee-chiffres {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: var(--mantine-spacing-sm);
+  margin: 0;
+}
+.rangee-chiffres__chiffre {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-2xs);
+  min-width: 0;
+}
+.rangee-chiffres__libelle {
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+}
+.rangee-chiffres__valeur {
+  margin: 0;
+  font-size: var(--mantine-font-size-xl);
+  font-weight: 700;
+  line-height: 1.1;
+}
+.rangee-chiffres__sur {
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-md);
+  font-weight: 600;
+}
+.rangee-chiffres__detail {
+  margin: 0;
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-sm);
+}
+.rangee-chiffres__chiffre[data-ton='alerte'] .rangee-chiffres__valeur {
+  color: var(--mantine-color-orange-text);
+}
+.rangee-chiffres__chiffre:is([data-ton='danger'], [data-ton='seuil']) .rangee-chiffres__valeur {
+  color: var(--mantine-color-red-text);
+}
+.rangee-chiffres__chiffre[data-ton='avance'] .rangee-chiffres__valeur {
+  color: var(--mantine-color-blue-text);
+}
+.rangee-chiffres__chiffre[data-ton='succes'] .rangee-chiffres__valeur {
+  color: var(--mantine-color-green-text);
+}
+.ris-tuile__repartition {
+  display: flex;
+  flex: 0 0 7rem;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+.ris-tuile__bornes {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--mantine-spacing-xs);
+  margin: 0;
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+}
+.ris-barre {
+  display: block;
+  width: 100%;
+  height: 0.625rem;
+}
+.ris-barre__fond {
+  fill: var(--mantine-color-default-border);
+  opacity: 0.5;
+}
+.ris-pastille {
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+}
+.ris-niveau {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 1.875rem;
+  padding: 0 0.75rem 0 0.375rem;
+  border: var(--suivi-trait-l) solid var(--mantine-color-default-border);
+  border-radius: 999px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.ris-niveau .ris-pastille {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.ris-niveau--vide {
+  padding-inline: 0.75rem;
+  border-style: dashed;
+  color: var(--mantine-color-dimmed);
+  font-weight: 600;
+}
+.ris-niveau[data-acceptabilite='unacceptable'] {
+  border-color: var(--mantine-color-red-outline);
+}
+.ris-niveau[data-acceptabilite='conditional'] {
+  border-color: var(--mantine-color-orange-outline);
+}
+.ris-niveau[data-acceptabilite='acceptable'] {
+  border-color: var(--mantine-color-green-outline);
+}
+.ris-risque__nom {
+  display: block;
+  font-weight: 700;
+}
+.ris-risque__sous {
+  display: block;
+  margin-top: 0.125rem;
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+}
+.ris-option {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.5rem;
+  padding: 0 0.625rem;
+  border: var(--suivi-trait-l) solid var(--mantine-color-default-border);
+  border-radius: 999px;
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.ris-option[data-option='aucune'] {
+  border-style: dashed;
+}
+.ris-traitement__etat {
+  display: block;
+  margin-top: 0.25rem;
+}
+.ris-revue {
+  display: block;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ris-revue[data-echue='oui'],
+.ris-revue__retard {
+  color: var(--mantine-color-red-text);
+}
+.ris-revue__retard {
+  display: block;
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ris-legende {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mantine-spacing-xs) var(--mantine-spacing-md);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+}
+.ris-legende p {
+  margin: 0;
+}
+.ris-legende__niveaux {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mantine-spacing-xs) var(--mantine-spacing-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ris-legende__niveaux li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+.ris-legende__plage,
+.ris-legende__seuil {
+  color: var(--mantine-color-dimmed);
+}
+.ris-legende__seuil {
+  margin-inline-start: auto;
+}
+.ris-legende[data-compacte='oui'] {
+  flex-direction: column;
+  align-items: stretch;
+}
+.ris-legende[data-compacte='oui'] .ris-legende__niveaux {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.ris-legende[data-compacte='oui'] .ris-legende__seuil {
+  margin-inline-start: 0;
+}
+
+/* Études EBIOS RM : compteurs, cartes sur deux colonnes, cinq ateliers reliés. */
+.ris-etudes__terminees {
+  flex-wrap: nowrap;
+}
+.ris-etudes__masquees {
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ris-compteurs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--mantine-spacing-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ris-compteurs li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.625rem;
+  padding: var(--mantine-spacing-xs) var(--mantine-spacing-md);
+  border: var(--suivi-trait-l) solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-lg);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+}
+.ris-compteurs b {
+  font-size: 1.875rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.ris-etudes__grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 28rem), 1fr));
+  gap: var(--mantine-spacing-md);
+}
+.ris-etude {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-sm);
+  min-width: 0;
+  padding: var(--mantine-spacing-md);
+  border: var(--suivi-trait-l) solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-lg);
+}
+.ris-etude__tete {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--mantine-spacing-sm);
+}
+.ris-etude__identite {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.ris-etude__titre {
+  margin: 0;
+  font-size: var(--mantine-font-size-lg);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.ris-etude__objet,
+.ris-etude__dates {
+  margin: 0.25rem 0 0;
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+}
+.ris-etude__objet {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+.ris-etude__dates b {
+  color: var(--mantine-color-text);
+}
+.ris-etude__avancement {
+  flex: none;
+  padding: 0.125rem 0.625rem;
+  border: var(--suivi-trait-l) solid var(--mantine-color-violet-outline);
+  border-radius: 999px;
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.ris-etude__avancement[data-etat='cadrage'] {
+  border-color: var(--mantine-color-orange-outline);
+}
+.ris-etude__avancement[data-etat='terminee'] {
+  border-color: var(--mantine-color-green-outline);
+}
+.ris-etapes {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ris-etapes li {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.375rem;
+  min-width: 0;
+}
+/* Trait qui relie un atelier au précédent : plein quand l'atelier est validé. */
+.ris-etapes li + li::before {
+  position: absolute;
+  top: 1.0625rem;
+  right: 50%;
+  left: -50%;
+  height: 0.1875rem;
+  border-radius: 0.1875rem;
+  background: var(--mantine-color-default-border);
+  content: '';
+}
+.ris-etapes li[data-etat='valide'] + li[data-etat='valide']::before,
+.ris-etapes li[data-etat='valide'] + li[data-etat='courant']::before {
+  background: var(--mantine-color-green-filled);
+}
+.ris-etapes__rond {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.125rem;
+  height: 2.125rem;
+  border: var(--suivi-trait-l) solid var(--mantine-color-default-border);
+  border-radius: 50%;
+  background: var(--mantine-color-body);
+  font-weight: 700;
+}
+.ris-etapes__rond svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+.ris-etapes li[data-etat='valide'] .ris-etapes__rond {
+  border-color: var(--mantine-color-green-filled);
+  background: var(--mantine-color-green-filled);
+  color: var(--mantine-color-white);
+}
+.ris-etapes li[data-etat='courant'] .ris-etapes__rond {
+  border: var(--suivi-trait-focus) solid var(--mantine-color-violet-filled);
+}
+.ris-etapes__libelle {
+  padding-inline: 0.25rem;
+  overflow-wrap: anywhere;
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+}
+.ris-etapes li[data-etat='courant'] .ris-etapes__libelle {
+  color: var(--mantine-color-text);
+  font-weight: 700;
+}
+.ris-etude__chiffres {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr));
+  margin: 0;
+  padding: var(--mantine-spacing-xs) 0 0;
+  border-top: var(--suivi-trait-l) solid var(--mantine-color-default-border);
+  list-style: none;
+}
+.ris-etude__chiffres li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+  padding-inline: var(--mantine-spacing-sm);
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+}
+.ris-etude__chiffres li + li {
+  border-inline-start: var(--suivi-trait-l) solid var(--mantine-color-default-border);
+}
+.ris-etude__chiffres b {
+  color: var(--mantine-color-text);
+  font-size: 1.625rem;
+  font-weight: 500;
+  line-height: 1;
+}
+.ris-etude__pied {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mantine-spacing-sm);
+  margin-top: auto;
+}
+.ris-etude__suivi {
+  flex: 1 1 12rem;
+  margin: 0;
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+}
+.ris-etude__suivi[data-ton='alerte'] {
+  color: var(--mantine-color-orange-text);
+}
+.ris-etude__plus {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+/* Cartographie : matrice à gauche, panneaux de synthèse à droite (dessous quand la place manque). */
+.ris-bascule {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.ris-bascule__titre {
+  margin-inline-end: 0.375rem;
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+}
+.ris-carte {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem);
+  gap: var(--mantine-spacing-md);
+  align-items: start;
+}
+@media (max-width: 62em) {
+  .ris-carte {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.ris-carte__matrice,
+.ris-panneau {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-sm);
+  min-width: 0;
+  padding: var(--mantine-spacing-md);
+  border: var(--suivi-trait-l) solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-lg);
+}
+.ris-carte__cote {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-sm);
+  min-width: 0;
+}
+.ris-carte__surtitre {
+  margin: 0;
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.ris-carte__titre,
+.ris-panneau__titre {
+  display: block;
+  margin: 0;
+  font-size: var(--mantine-font-size-md);
+  font-weight: 700;
+}
+.ris-carte__methode {
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+}
+.ris-repartition {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ris-repartition li {
+  display: grid;
+  grid-template-columns: minmax(5.5rem, auto) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--mantine-spacing-sm);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+}
+.ris-repartition__niveau {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+.ris-repartition__barres {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1875rem;
+}
+.ris-repartition__barres .ris-barre {
+  height: 0.375rem;
+}
+.ris-barre--brut {
+  opacity: 0.45;
+}
+.ris-repartition__pied,
+.ris-panneau__detail {
+  margin: 0;
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+}
+.ris-panneau--ligne {
+  flex-direction: row;
+  align-items: center;
+}
+.ris-panneau--ligne > span:nth-child(2) {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.ris-panneau__detail {
+  display: block;
+}
+.ris-panneau__nombre {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.ris-panneau__lien {
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 700;
+}
+.matrice-score {
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.matrice-cellule[data-seuil='au-dessus'] {
+  outline: var(--suivi-trait-focus) dashed currentColor;
+  outline-offset: -0.3rem;
+}
+
+/* Critique Verre (11/12/2026), lot M : coquille et navigation, tous styles.
+   F81 : lien d'évitement « Aller au contenu », hors de l'écran jusqu'au focus du clavier ; la zone principale qu'il atteint
+   (focalisable par script seulement) ne porte pas de cadre de focus. */
+.lien-evitement {
+  position: fixed;
+  inset-block-start: var(--mantine-spacing-sm);
+  inset-inline-start: var(--mantine-spacing-sm);
+  z-index: 400;
+  padding: var(--mantine-spacing-xs) var(--mantine-spacing-md);
+  border-radius: var(--mantine-radius-md);
+  background: var(--suivi-surface);
+  box-shadow: var(--suivi-ombre);
+  color: var(--mantine-color-text);
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(calc(-100% - 2 * var(--mantine-spacing-sm)));
+}
+.lien-evitement:focus {
+  transform: none;
+  outline: var(--suivi-trait-focus) solid var(--mantine-primary-color-filled);
+  outline-offset: var(--suivi-trait-focus);
+}
+.shell-main:focus {
+  outline: none;
+}
+/* F76 : sur ordinateur, la zone des familles défile seule quand une famille dépliée ne tient pas dans la hauteur ; la
+   marque, la recherche, « Compte et administration » et le pied restent visibles. Le retrait intérieur, compensé par une
+   marge négative, garde la place du cadre de focus des entrées sans déplacer le menu. Comme le menu entier (app.css),
+   aucune barre de défilement n'est affichée : la zone défile à la molette, au clavier et au toucher. */
+@media (min-width: 64em) {
+  .shell-nav .nav-familles {
+    flex: 0 1 auto;
+    min-block-size: 0;
+    margin: calc(-2 * var(--suivi-trait-focus));
+    padding: calc(2 * var(--suivi-trait-focus));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+  /* Tant qu'aucune famille n'est dépliée, la zone garde sa hauteur naturelle : toutes les familles restent visibles et
+     c'est le menu entier qui défile s'il le faut (sinon, à 1440 × 900, les dernières familles passaient sous le pli). */
+  .shell-nav .nav-familles:not(:has([aria-expanded='true'])) {
+    flex-shrink: 0;
+    overflow-y: visible;
+  }
+}
+/* F22 : choix du thème de l'en-tête (Clair, Sombre, Système), coche du choix en cours. */
+.theme-choix .mantine-Menu-itemSection svg {
+  inline-size: 1em;
+  block-size: 1em;
+}
+/* F94 : guide d'utilisation, sommaire fixe à droite des articles sur ordinateur, au-dessus d'eux ailleurs. */
+.aide-disposition {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--mantine-spacing-lg);
+  align-items: start;
+}
+.aide-sommaire ol {
+  margin: 0;
+  padding-inline-start: var(--mantine-spacing-lg);
+}
+.aide-sommaire li + li {
+  margin-block-start: var(--mantine-spacing-2xs);
+}
+.aide-article {
+  scroll-margin-block-start: var(--mantine-spacing-md);
+}
+@media (min-width: 64em) {
+  .aide-disposition {
+    grid-template-columns: minmax(0, 1fr) minmax(0, var(--suivi-champ-m));
+  }
+  .aide-disposition > .aide-sommaire {
+    position: sticky;
+    inset-block-start: var(--mantine-spacing-md);
+    grid-column: 2;
+    grid-row: 1;
+    max-block-size: calc(100dvh - 2 * var(--mantine-spacing-md));
+    overflow-y: auto;
+  }
 }

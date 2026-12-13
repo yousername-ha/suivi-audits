@@ -4631,3 +4631,49 @@ mémorise « Liste » le temps du parcours et rend les préférences).
 
 Parcours Playwright non exécutés localement (CI seulement). Node 26 absent de l'environnement de la session (contrôles
 rejoués avec Node 24). Docker et CSP du serveur de production : non vérifiés ici.
+
+## Amendement du 10/12/2026 (décision du RSSI)
+
+Critique de la refonte « Verre », constats F77 et F21. Cet amendement remplace, pour la fenêtre d'alerte critique, la règle
+des personnes qui ne tiennent pas le rôle RSSI posée par la décision B du 18/11/2026 (lot V6b) : « toute autre personne a
+« Fermer pour cette session » et « Ouvrir la fiche » ». Le reste de la décision B (prise en compte réservée au rôle RSSI,
+403 pour tout autre compte, `If-Match`, journal) est inchangé.
+
+### F77 — « RSSI seul »
+
+- La fenêtre d'alerte critique ne s'ouvre plus que pour la personne qui tient le rôle RSSI de la plateforme, celle qui peut
+  « Prendre en compte » (`peutPrendreEnCompte`, calculé par le serveur comme pour la prise en compte). Son comportement est
+  inchangé : « Pris en compte », « Plus tard », « Ouvrir la fiche ».
+- Les autres lecteurs du module, même avec le droit de modifier ou d'administrer le module, ou le rôle Administrateur, ne
+  voient plus la fenêtre ; le bouton « Fermer pour cette session » disparaît avec elle. Ils gardent le bandeau rouge de la
+  vue d'ensemble, le rappel de l'en-tête du module et la pastille rouge du menu (F21).
+- Réalisation : filtrage côté interface (`alertesDeLaFenetre` de `FenetreAlerteCritique.tsx`), d'après `peutPrendreEnCompte`
+  renvoyé par `GET /api/vulnerabilites/alertes/fenetre`. Cette route n'est pas propre à la fenêtre : son nombre d'alertes
+  critiques ouvertes (`total`) nourrit la pastille du menu et son nombre en cours (`enCours`) le tableau de bord et le
+  rappel de l'en-tête, pour tout lecteur du module. Sa réponse est inchangée (pas de changement d'API, pas de migration) ;
+  la liste qu'elle porte est la même que celle de l'onglet « Alertes », lisible de tous les lecteurs du module.
+- L'entrée de la fenêtre n'anime plus que son opacité (`@keyframes ac-entree`, `neon-surface.css`) : l'ancien agrandissement
+  (`scale(0.86)` vers 1) déplaçait les boutons pendant l'animation et un clic pouvait tomber à côté. Le mouvement réduit coupe
+  toujours toute animation de la fenêtre.
+
+### F21 — « Rouge = critique seul »
+
+- Dans le menu, une pastille rouge sur l'entrée « Vulnérabilités » tant qu'au moins une alerte critique (faille présente chez
+  nous en P1, non prise en compte, la même notion que la fenêtre) est ouverte, pour toute personne qui lit le module. Nom
+  accessible « n alerte(s) critique(s) », sans nom de machine ni de périmètre. Même requête que la fenêtre (`CLE_FENETRE`,
+  relue toutes les 60 s et à chaque prise en compte), aucune route nouvelle.
+- Tous les autres compteurs du menu (indicateurs non atteints, échéances dépassées, risques sans décision) passent en
+  neutre, gris, dans tous les styles (`styles.css` et `verre-typo.css`, jetons `--nav-pastille-neutre-*` sur les gris de la
+  charte ; point du rail du menu épuré compris). La famille qui contient « Vulnérabilités » reprend la pastille rouge,
+  et son nombre ne compte alors que les alertes critiques : un nombre rouge ne mêle jamais alertes critiques et compteurs
+  ordinaires (sans alerte critique, la famille garde la somme de ses compteurs, en gris). Contrastes : blanc sur #c92a2a
+  (5,9:1), gray.9 sur gray.3 en clair et gray.0 sur gray.7 en sombre, vérifiés par `COUPLES_CONTRASTE` (`tokens.ts`).
+
+### Tests
+
+Interface : `apps/web/test/vulnerabilites-alertes.test.ts` (fenêtre pour le RSSI, aucune pour un autre lecteur, entrée sans
+déplacement, aide), `apps/web/test/alertes-menu.test.ts` (pastille rouge des seules alertes critiques, aucun autre compteur
+rouge, nom accessible, feuilles de style) ; `packages/ui/test/verre-typo-css.test.ts` et `contraste.test.ts`. E2e (non
+exécutés localement) : `…-vulnerabilites-alertes.spec.ts` (aucune pastille rouge sans alerte), `…-vulnerabilites-import-nessus.spec.ts`
+(pastille rouge et aucune fenêtre pour le compte d'installation après l'import), `zzzzzz-jeu-de-test.spec.ts` (pastilles
+neutres).

@@ -1,6 +1,7 @@
 /* Carte du prochain audit (reprise de « Pronostic ») : probabilité que chaque exigence soit examinée par l'auditeur
    AFNOR, d'après la couverture de l'année précédente et les écarts encore ouverts ; mesures à préparer par ordre de
    probabilité, avec l'avancement de la préparation. Le calcul est celui de l'outil historique (parité testée). */
+import { pluriel } from '@suivi/shared';
 import { Alert, Anchor, Button, Card, Group, Modal, SegmentedControl, Stack, Text } from '@mantine/core';
 import { useState } from 'react';
 import {
@@ -16,6 +17,7 @@ import {
 import { StatusChip } from '@suivi/ui';
 import { Link } from 'react-router';
 import { ErrorAlert } from '../components/common';
+import { AlerteLecture, ChargementLecture, lectureDe } from '../components/lecture';
 import { useCan } from '../session';
 import { CycleAudit } from './CycleAudit';
 import { useActionAudit, useAudit, type DonneesAudit, type ExigenceAudit } from './commun';
@@ -36,7 +38,13 @@ export function Pronostic() {
     [niveaux, setNiveaux] = useState('prio'),
     [fiche, setFiche] = useState<string | null>(null),
     [cycle, setCycle] = useState(false);
-  if (!d) return <ErrorAlert error={q.error} />;
+  // Pendant la lecture, un indicateur ; après un échec, une alerte avec « Réessayer » (finition du 06/12/2026, tous styles).
+  if (!d)
+    return q.error ? (
+      <AlerteLecture lectures={[lectureDe('La carte du prochain audit n’a pas pu être lue.', q)]} />
+    ) : (
+      <ChargementLecture libelle="Chargement de la carte du prochain audit…" />
+    );
   if (!d.items.length)
     return (
       <Alert>
@@ -73,7 +81,7 @@ export function Pronostic() {
     <Stack>
       <Group justify="space-between" align="flex-end">
         <div>
-          <Text fw={600}>Carte du prochain audit</Text>
+          <Text className="texte-titre">Carte du prochain audit</Text>
           <Text size="sm" c="dimmed">
             {lentille === 'prono'
               ? `Probabilité que chaque mesure soit examinée par l’auditeur AFNOR en ${N}, d’après la couverture ${P} et les écarts encore ouverts. Sélectionnez une case pour le détail.`
@@ -125,11 +133,11 @@ export function Pronostic() {
         {lignes.map((l) => (
           <div key={l.cle} className="audit-ligne">
             <div className="audit-ligne-titre">
-              <Text size="sm" fw={600}>
+              <Text className="texte-titre" size="sm">
                 {l.libelle}
               </Text>
               <Text size="xs" c="dimmed">
-                {l.sous}, {l.items.length} mesures
+                {l.sous}, {pluriel(l.items.length, 'mesure')}
               </Text>
             </div>
             <div className="audit-tuiles">
@@ -166,7 +174,7 @@ export function Pronostic() {
       </Stack>
       <Group justify="space-between" align="flex-end">
         <div>
-          <Text fw={600}>Mesures à préparer</Text>
+          <Text className="texte-titre">Mesures à préparer</Text>
           <Text size="sm" c="dimmed">
             Classées par probabilité puis par poids des motifs. Indiquez l’avancement des preuves au fil de la
             préparation.
@@ -260,7 +268,7 @@ function MesureAPreparer({
         <Stack gap={0}>
           <Group gap="xs">
             <span className={`audit-niveau audit-niv-${a.level}`}>{LV[a.level].l}</span>
-            <Anchor component="button" type="button" fw={600} onClick={onOuvrir}>
+            <Anchor className="texte-fort" component="button" type="button" onClick={onOuvrir}>
               {itemCode(it)}
             </Anchor>
             <Text size="sm">{it.title}</Text>
@@ -311,7 +319,7 @@ function FicheExigence({
       </ul>
       <Preparation it={it} modifiable={modifiable} />
       <div>
-        <Text fw={600} size="sm">
+        <Text className="texte-titre" size="sm">
           Écarts liés ({a.findings.length})
         </Text>
         {!a.findings.length && <Text size="sm">Aucun écart lié.</Text>}
@@ -332,7 +340,7 @@ function FicheExigence({
       {guide && (
         <>
           <div>
-            <Text fw={600} size="sm">
+            <Text className="texte-titre" size="sm">
               Preuves types
             </Text>
             <ul className="audit-motifs">
@@ -342,7 +350,7 @@ function FicheExigence({
             </ul>
           </div>
           <div>
-            <Text fw={600} size="sm">
+            <Text className="texte-titre" size="sm">
               Questions probables de l’auditeur
             </Text>
             <ul className="audit-motifs">

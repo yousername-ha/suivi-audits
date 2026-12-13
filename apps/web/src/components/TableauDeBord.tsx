@@ -1,3 +1,5 @@
+import { FluxPilotage } from './FluxPilotage';
+import { useHauteurRestante } from './useHauteurRestante';
 import { BarreFiltres } from './BarreFiltres';
 /* Tableau de bord de l'accueil, unique depuis l'ADR 0108 : les dalles « Suivi de la conformité » (ADR 0069) et les
    cartes de la vue analytique Neon (ADR 0093) forment un seul catalogue, rendu dans le cadre et le style graphique de la
@@ -7,7 +9,7 @@ import { BarreFiltres } from './BarreFiltres';
    affichée. Le taux global est la moyenne simple des taux par référentiel (décision du RSSI du 28/10/2026, ADR 0069),
    affiché comme tel et distinct des taux par référentiel ; jamais une somme d'exigences de référentiels différents
    (ADR 0060). L'écran mural et le Pilotage gardent les cartes de Synthese.tsx. */
-import { ActionIcon, Button, Drawer, Group, Table, TextInput, Tooltip } from '@mantine/core';
+import { Button, Drawer, Group, Table, TextInput } from '@mantine/core';
 import {
   cleDalle,
   completerDisposition,
@@ -21,6 +23,9 @@ import {
   type IdDalle,
   type ReglagesDalle,
   type Synthese,
+  pluriel,
+  accord,
+  nombreFr,
 } from '@suivi/shared';
 import {
   Anneau,
@@ -44,7 +49,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Fragment, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { get } from '../api';
-import { useCan } from '../session';
+import { useCan, useMe } from '../session';
 import type { EvenementNeon } from './neon-donnees';
 import { fmtJour, TEINTE_ECART } from './Synthese';
 import { agregerIncidents, dallesNeon, type DonneesNeon } from './tdb-neon';
@@ -96,7 +101,6 @@ export function tauxGlobal(c: Synthese['conformite']) {
   return taux.length ? { pourcent: taux.reduce((s, t) => s + t, 0) / taux.length, referentiels: taux.length } : null;
 }
 
-const pluriel = (n: number, un: string, plusieurs: string) => `${n} ${n > 1 ? plusieurs : un}`;
 const AVERTISSEMENT = 'Déclaration interne : ce n’est ni un taux de conformité certifié ni le résultat d’un audit.';
 
 function Note({ children }: { children: ReactNode }) {
@@ -346,6 +350,7 @@ function cadre(p: RenduDalle, titre: string, sousTitre: string | undefined, cont
       largeur={p.largeur}
       hauteur={p.hauteur}
       action={p.action}
+      dalle={p.id}
       className={className}
     >
       {contenu}
@@ -521,7 +526,7 @@ export function dallesTableauDeBord(s: Synthese, donnees: DonneesNeon = SANS_DON
               libelle="Indicateurs atteints"
               valeur={i.atteints}
               max={i.total}
-              detail={`${i.atteints}/${i.total} atteints · ${i.nonAtteints} non atteints · ${i.nonMesures} non mesurés`}
+              detail={`${i.atteints}/${i.total} ${accord(i.atteints, 'atteint')} · ${pluriel(i.nonAtteints, 'non atteint', 'non atteints')} · ${pluriel(i.nonMesures, 'non mesuré', 'non mesurés')}`}
               reglages={p.reglages}
             />,
           ),
@@ -545,7 +550,7 @@ export function dallesTableauDeBord(s: Synthese, donnees: DonneesNeon = SANS_DON
               libelle="Actions des écarts réalisées"
               valeur={eo.actionsRealisees}
               max={eo.actionsTotal}
-              detail={`${eo.actionsRealisees}/${eo.actionsTotal} actions réalisées`}
+              detail={`${nombreFr(eo.actionsRealisees)}/${nombreFr(eo.actionsTotal)} ${accord(eo.actionsRealisees, 'action réalisée', 'actions réalisées')}`}
               reglages={p.reglages}
             />,
           ),
@@ -841,6 +846,8 @@ export function useDallesTableauDeBord(
   ouverts: ChiffresPublics | null = null,
 ): DalleTableauDeBord[] {
   const can = useCan();
+  // Style d'instance de la session (Paramètres > Apparence) : le style « Verre » a ses propres cartes (tdb-verre.tsx).
+  const verre = useMe().appearance.style === 'verre';
   const lireIncidents = can('incidents', 'lire') && !ouverts;
   const lireJournal = can('administration', 'lire');
   const incidents = useQuery({
@@ -872,6 +879,8 @@ export function useDallesTableauDeBord(
     },
     journal: { lisible: lireJournal, data: journal.data, pending: journal.isPending, error: journal.error },
     portee,
+    verre,
+    vulnerabilites: can('vulnerabilites', 'lire') && !ouverts,
   });
 }
 
@@ -1013,6 +1022,8 @@ export function TableauDeBordConformite({
   const visibles = filtre
     ? placees.filter((x) => `${x.dalle.titre} ${x.dalle.description}`.toLocaleLowerCase().includes(filtre))
     : placees;
+  const verre = useMe().appearance.style === 'verre';
+  const grille = useHauteurRestante<HTMLDivElement>(verre, true);
   const selection = placees.find((x) => x.cle === detail);
   return (
     <div className="tdb">
@@ -1021,7 +1032,7 @@ export function TableauDeBordConformite({
           <div>
             <h2>Vue d’ensemble · Gouvernance, risque et conformité</h2>
             <p>
-              {placees.length} visualisations · données de l’application · situation au{' '}
+              {pluriel(placees.length, 'visualisation')} · données de l’application · situation au{' '}
               <span className="horodatage">{new Date(s.genereLe).toLocaleDateString('fr-FR')}</span>
             </p>
           </div>
@@ -1047,31 +1058,27 @@ export function TableauDeBordConformite({
               />
             </BarreFiltres>
           ) : (
-            <Tooltip label="Rechercher une dalle" withArrow>
-              <ActionIcon
-                variant="default"
-                size="lg"
-                className="tdb-outil"
-                aria-label="Rechercher une dalle"
-                onClick={() => setRechercheOuverte(true)}
-              >
-                <IconeLoupe />
-              </ActionIcon>
-            </Tooltip>
+            // Libellés visibles à côté des pictogrammes (critique Verre, constat F57, 11/12/2026).
+            <Button
+              variant="default"
+              className="tdb-outil tdb-outil--libelle"
+              aria-label="Rechercher une dalle"
+              leftSection={<IconeLoupe />}
+              onClick={() => setRechercheOuverte(true)}
+            >
+              Rechercher
+            </Button>
           )}
           {can('import_export', 'lire') && (
-            <Tooltip label="Exports" withArrow>
-              <ActionIcon
-                component={Link}
-                to="/exports"
-                variant="filled"
-                size="lg"
-                className="tdb-outil"
-                aria-label="Exports"
-              >
-                <IconeExport />
-              </ActionIcon>
-            </Tooltip>
+            <Button
+              component={Link}
+              to="/exports"
+              variant="filled"
+              className="tdb-outil tdb-outil--libelle"
+              leftSection={<IconeExport />}
+            >
+              Exports
+            </Button>
           )}
         </Group>
       </div>
@@ -1081,14 +1088,17 @@ export function TableauDeBordConformite({
           <p>{titre.description}</p>
         </div>
       )}
-      <div className="grille-cartes tdb-grille">
+      <div ref={grille} className="grille-cartes tdb-grille" tabIndex={0} role="region" aria-label="Tableau de bord">
+        {verre && !ouverts && !filtre && <FluxPilotage s={s} />}
         {visibles.map((x) => (
           <Fragment key={x.cle}>
             {x.dalle.rendu({
+              id: x.dalle.id,
               largeur: x.largeur,
               hauteur: x.hauteur,
               reglages: x.reglages,
               action: <BoutonDetail titre={x.dalle.titre} onClick={() => setDetail(x.cle)} />,
+              interactif: true,
             })}
           </Fragment>
         ))}
@@ -1103,7 +1113,7 @@ export function TableauDeBordConformite({
       >
         {selection && (
           <div className="na-detail-contenu">
-            {selection.dalle.rendu({ largeur: 12, reglages: selection.reglages })}
+            {selection.dalle.rendu({ largeur: 12, reglages: selection.reglages, interactif: true })}
             <Button
               component={Link}
               to={selection.dalle.route}

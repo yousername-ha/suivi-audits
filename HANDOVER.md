@@ -1,5 +1,87 @@
 # Reprendre Suivi des audits
 
+> **13/12/2026, Paris — Images, Codex Verre bleu**. Trivy a signalé CVE-2026-116591 dans Caddy lors du contrôle de la PR 414. Les deux images utilisant cette bibliothèque Go demandent maintenant la version 1.20.2. Le contrôle du frontal passe sur `15f72c5c`. Dans Cosign, Trivy demande aussi yamlutils 0.27.1 pour CVE-2026-85280.
+
+> **13/12/2026, Paris — Fiche fournisseur, Codex Verre bleu**. La branche de Claude et la branche de travail partageaient le commit `1ffd10da`. Les contacts conservent leur API et leur enregistrement indépendant. Vérification sous Chromium Linux avec données fictives des cinq onglets, des deux lectures RACI et de l’ajout, la recherche, la modification et la suppression de contacts. Windows natif non testé.
+
+> **13/12/2026, Paris — Bastion**. Depuis `df877bac`, le registre conserve `bastion` avec les mêmes choix que SSO et MFA. Une absence reste non renseignée. Les modifications depuis Détails sont immédiates. La fiche utilise son bouton d’enregistrement. Vérifications réussies sur 43 tests web et 25 API avec PostgreSQL 18, TypeScript, ESLint et Chromium Linux à 1 366 et 1 920 pixels. Windows natif non testé.
+
+> **13/12/2026, Paris — Dalles fournisseurs**. Depuis `f9590383`, les dalles de Verre séparent l’ouverture de la fiche du bouton Détails. Le compteur MFA suit la sélection visible. Aucun changement de données ou de droits. Vérifications réussies sur 43 tests fournisseurs, TypeScript, ESLint et Chromium Linux à 1 366 et 1 920 pixels (souris et clavier). Windows natif non testé.
+
+> **13/12/2026, Paris — Vulnérabilités critiques**. Depuis `c5444599`, le sixième flux reprend `enCours` des dalles Verre avec le droit de lecture du module. Les alertes prises en compte restent incluses jusqu’à clôture. Vérifications réussies sur 58 tests web ciblés, TypeScript, ESLint et Chromium Linux (lien filtré et états rouge et vert sur données fictives). Windows natif non testé.
+
+> **13/12/2026, Paris — Revue documentaire**. Depuis `69323e67`, le cinquième flux reprend le critère d’ancienneté du registre accessible et ouvre `/documents?revue=1`. Une modification ne prouve pas une revue formelle. Le flux reste gris si les données sont indisponibles.
+>
+> 56 tests web ciblés, TypeScript et ESLint réussis. Parcours vérifié sous Chromium Linux avec des documents fictifs, sélection et retour au registre complet inclus. Windows natif non testé.
+
+> **13/12/2026, Paris — Flux de pilotage**. Depuis `584bb29d`, la vue Verre lit les référentiels actifs des cartes et les compteurs globaux des périmètres lisibles dans la synthèse connectée. Un clic ouvre la rubrique dans son périmètre courant. Les validations non réalisées sont comptées sans limite annuelle si la dernière validation reste négative. Gris si la mesure manque, rouge dès un échec. Aucun ajout aux chiffres publics ni à la vue murale.
+>
+> Linux, Vitest ciblé (38 web, 15 partagés, 21 API avec PostgreSQL 18), TypeScript et ESLint réussis. Chromium vérifié à trois résolutions avec données fictives. Windows natif non testé. Le contrôle de confiance local de pnpm 11 a signalé semver 6.3.1 dans le verrou existant, inchangé. Les scripts d’installation étaient désactivés.
+
+> **12/12/2026, Paris — Verre bleu**. Pour la suite, lire les [repères visuels du bureau](docs/refonte-verre/REPERES-VISUELS.md). Ils décrivent les quatre compositions de référence du tableau de bord, du registre, de la fiche et de la synthèse.
+>
+> Intégration de `refonte-verre` à `90381b0f` dans `codex/verre-bleu` depuis `bbb06fb4`. Recompiler le module partagé avec `tsc -p packages/shared/tsconfig.build.json` avant les tests web. Sous Linux, Vitest UI a validé 729 tests. Sur 1 864 tests web, les trois échecs ont été corrigés et les cinq fichiers concernés ou retouchés ont été rejoués avec succès (71 tests). Chromium sur données fictives a permis de vérifier le contexte, le pilotage, les plans, l’accueil et le graphe des périmètres à trois résolutions. Windows natif et parcours serveur non vérifiés lors de cette synchronisation.
+
+> **12/12/2026, Paris — Verre**. Périmètres sans panneau, cadrage sur deux axes et colonne fournisseurs centrée. Les grandes arborescences défilent dès le seuil de lecture de 80 %. La commande Ajuster permet de voir l’ensemble. Matrices de risque translucides. Vitest (646 UI et 67 web ciblés), Chromium Linux (1366 × 768, 1440 × 900 et 1920 × 1080) avec données fictives. Windows natif non testé.
+
+> **12/12/2026 — Verre**. Palette des risques adoucie, commune aux dalles, matrices et pastilles jusqu’à quatre niveaux. Les seuils restent ceux de chaque méthode.
+
+> **12/12/2026, Paris — Bureau Verre**. Tableau de bord et boîtes de pilotage à hauteur variable, contexte en trois colonnes, registre SWOT à la demande. Fournisseurs, responsabilités et indicateurs en dalles. Agenda des plans avec coche de réalisation.
+> Recette sur données fictives avec Docker et Chromium sous Linux. Les deux parcours du clausier, le dépliage des processus, la création et la réalisation d’une action ont été essayés. Vérifier les lanceurs sur un poste Windows.
+
+> **12/12/2026, Paris — Mire de connexion Verre**. Modifications limitées au panneau initial de /login.
+> Vite, TypeScript, ESLint, Prettier, 646 tests UI et 49 tests de connexion réussis. Chromium en mode clair et sombre avec API simulée.
+> Affichage SSO contrôlé. Authentification serveur et second facteur non testés. Prochaine rubrique dans Organisation, « Rôles et responsabilités ».
+
+> **12/12/2026, Paris — Objectifs partagés**. Processus rattache les objectifs existants par identifiant. Invalidation commune après écriture dans Pilotage ou Processus.
+> Vite, TypeScript, ESLint et 9 tests ciblés réussis. Chromium avec API simulée pour les homonymes et les liens multiples. Recette serveur non exécutée.
+
+> **12/12/2026, Paris — Processus**. Une fiche par processus dans Verre. Le sélecteur du Pilotage détermine le périmètre.
+> Vite, TypeScript, ESLint, Prettier, 646 tests UI et 27 tests web réussis. Chromium sur API simulée à 1440 × 900 et 1280 × 800.
+> Recette E2E serveur non exécutée. Prochaine rubrique dans Organisation, « Rôles et responsabilités ».
+
+> **12/12/2026, Paris — Sélection du périmètre**. Le menu fournit l’identifiant actif. La fiche ne saisit plus la description historique.
+> Vite, TypeScript et 32 tests web ciblés réussis. Création et modification vérifiées avec API simulée. Recette serveur non exécutée.
+
+> **12/12/2026, Paris — Périmètres**. Liste et saisie compactes dans Verre. Le graphe reste la vue initiale.
+> Vite, TypeScript, 646 tests UI et 32 tests web ciblés réussis. Chromium avec API simulée à 1440 × 900 en administration
+> et 1280 × 800 en lecture seule. Écritures serveur non testées. Prochaine fiche à examiner dans Organisation, « Processus ».
+
+> **12/12/2026, Paris — Typographie Verre**. Inter variable est fournie localement. Compilation Vite et 646 tests UI réussis.
+> Chromium sur données fictives, matrice SWOT et ajout à 1440 et 390 px. Contrôler ensuite les tableaux de Périmètres.
+
+> **12/12/2026, Paris — Revue fiche par fiche dans l’ordre du menu**. Première fiche métier traitée dans
+> Organisation → Contexte, « Périmètre et contexte ». Deuxième fiche « Parties intéressées » en liste compacte, avec panorama disponible.
+> Troisième fiche « SWOT par processus » avec saisie en ligne. La matrice enregistre chaque validation.
+> Dans la matrice, le menu ⋯ donne accès au nom, au responsable, aux liens, à l’historique et à la confirmation
+> d’archivage selon les droits. Le registre conserve la fiche complète.
+> La fiche regroupe les changements avant enregistrement, y compris dès la création via « Éléments SWOT ».
+> Les éléments issus des fiches restent consultables à leur source. Chromium sur API simulée à 1440 × 900,
+> 1280 × 800 et 390 × 844. Les écritures historiques restent à vérifier avec le serveur.
+> Quatrième fiche « PESTEL des enjeux externes ». Le bouton + classe un enjeu existant.
+> La corbeille retire un classement ou un lien sans supprimer la source. Les enjeux internes restent
+> hors PESTEL. La destination Périmètres vient ensuite.
+> Verre affiche une fiche en lecture. Les modifications portent sur un seul texte ou une seule ligne.
+> Le champ facultatif rangsEnjeuxRetires réserve les identifiants PESTEL des lignes supprimées.
+> Vérification Chromium locale à 1440 × 900 et 1280 × 800 avec une API simulée pour l’ajout,
+> la modification, l’annulation et la suppression. La persistance réelle reste à vérifier.
+
+> **12/12/2026, Paris — Risque compact**. Vérification avec Chromium sur la compilation Vite et les
+> données fictives à 1280 × 800 et 1440 × 900. Le nom, le domaine et le périmètre restent distincts et renseignés après le passage par les quatre
+> onglets. Aucune écriture serveur pendant cette vérification.
+
+> **12/12/2026, Paris — Menu et fiches Verre bleu** sur la même base. Sur ordinateur en Verre sombre,
+> le menu complet passe en haut. Le rail reste accessible par la bascule existante. Les fiches de risque
+> et de fournisseur ont une action turquoise. Contrôles locaux sous Linux avec Node 24, code 0 pour
+> le typage web, la compilation Vite et les 376 tests web ciblés (menu, verre et layout) après compilation
+> de shared. Les données de démonstration sont fictives. Les tests Docker restent à faire.
+
+> **11/12/2026, Paris — Verre sombre bleu** sur la base de refonte-verre 69783bc. Dans le Cloud Linux
+> (Node 24), vite build et vitest run dans packages/ui (646 tests) ont terminé avec le code 0.
+> Chromium à 1440 × 900 avec les données fictives du dépôt a permis de relire les fournisseurs, les risques
+> et la fiche Risque. Installation pnpm interrompue au contrôle de confiance de semver 6.3.1, fichiers
+> identiques à la copie préinstallée. Restent à vérifier sur Node 26 l’installation et la suite Docker.
+
 > **22/11/2026 — version 7.6.0 (session Coeur)** : préparée le soir du 22/11 à la demande du RSSI (« tout dans main ce
 > soir »). Contenu : fiches sobres et refonte Neon compacte (PR 363 et 358, **validées par le RSSI le 22/11/2026** :
 > habillage, captures de référence et tests modifiés), aspect graphique du module Vulnérabilités (PR 366), ACR et AES de

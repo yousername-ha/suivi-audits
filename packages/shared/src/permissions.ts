@@ -38,7 +38,7 @@ export type BusinessModule = (typeof BUSINESS_MODULES)[number];
 export const MODULE_LABELS: Record<Module, string> = {
   audit: 'Audit (référentiels et couverture)',
   ecarts: 'Écarts et actions',
-  plan_audit: "Plan d'audit",
+  plan_audit: 'Plan d’audit',
   pilotage: 'Pilotage du SMSI',
   fournisseurs: 'Fournisseurs',
   conformite: 'Conformité (ReCyF)',

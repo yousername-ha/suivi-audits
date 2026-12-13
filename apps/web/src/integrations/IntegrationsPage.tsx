@@ -39,6 +39,7 @@ import {
   type ExecutionIntegrationDto,
   type IntegrationDto,
   type TypeIntegrationDto,
+  pluriel,
 } from '@suivi/shared';
 import { DataTable, ErrorAlert, IconeConnecteur, StatusChip } from '@suivi/ui';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -100,7 +101,7 @@ export function TuileType({
         <Group gap="sm" wrap="nowrap">
           <Picto />
           <Stack gap="2xs">
-            <Text fw={700}>{t.libelle}</Text>
+            <Text className="texte-appuye">{t.libelle}</Text>
             <Text size="xs" c="dimmed">
               {t.portee === 'organisation' ? 'Toute l’organisation' : 'Un périmètre'} ·{' '}
               {t.flux === null ? 'import de fichier, sans réseau' : 'lecture seule'}
@@ -167,7 +168,7 @@ export function TuileInstance({
           <Group gap="sm" wrap="nowrap">
             <Picto />
             <Stack gap="2xs">
-              <Text fw={700}>{i.nom}</Text>
+              <Text className="texte-appuye">{i.nom}</Text>
               <Text size="xs" c="dimmed">
                 {t?.libelle ?? i.type}
                 {adresse && ` · ${adresse}`}
@@ -552,8 +553,8 @@ export function IntegrationsPanel() {
                 color: 'teal',
                 message:
                   'hotes' in n
-                    ? `Connecteur supprimé : ${n.hotes} hôte(s) et ${n.constats} constat(s) retirés.`
-                    : `Connecteur supprimé : ${n.machines} machine(s) et ${n.failles} faille(s) retirées.`,
+                    ? `Connecteur supprimé : ${pluriel(n.hotes, 'hôte')} et ${pluriel(n.constats, 'constat')} retirés.`
+                    : `Connecteur supprimé : ${pluriel(n.machines, 'machine')} et ${pluriel(n.failles, 'faille')} retirées.`,
               });
               void rafraichir();
               void qc.invalidateQueries({ queryKey: ['vulnerabilites'] });
@@ -744,7 +745,7 @@ function Secrets({
   const saisis = Object.fromEntries(Object.entries(valeurs).filter(([, v]) => v));
   return (
     <Stack gap="xs" role="group" aria-label="Secrets du connecteur">
-      <Text fw={600}>Secrets</Text>
+      <Text className="texte-titre">Secrets</Text>
       <Text size="sm" c="dimmed">
         Scellés par le coffre du serveur, jamais réaffichés ni journalisés ; seul l’exécutant d’exploitation les reçoit,
         au moment de l’appel.

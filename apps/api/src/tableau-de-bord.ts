@@ -3,7 +3,19 @@
    restreints qu'elle ne peut pas lire (un écran mural n'a aucun droit par registre : seuls le périmètre commun et les
    registres non restreints sont comptés). Chaque élément n'est compté qu'une fois, même s'il apparaît dans plusieurs
    périmètres par un registre partagé. Chaque bloc exige la lecture de son module et vaut `null` sans ce droit. */
-import { jourParis, type Rights, type Synthese } from '@suivi/shared';
+import {
+  ACTIONS_DETAILLEES,
+  comparerActionsTdb,
+  etatActionTdb,
+  jourParis,
+  repartirGrilleRisques,
+  risquesCritiques,
+  type DetailRisques,
+  type MethodeGrille,
+  type PlanActions,
+  type Rights,
+  type Synthese,
+} from '@suivi/shared';
 import { FINDING_TYPE_LABELS } from '@suivi/shared/audit';
 import type { SessionUser } from './auth.js';
 import { DEFAULT_SMSI, type Grc } from './grc/core.js';
@@ -15,12 +27,16 @@ type Natif = Pick<
   | 'ecarts'
   | 'echeances'
   | 'ecartsOuverts'
+  | 'nonConformitesOuvertes'
+  | 'occurrencesNonRealisees'
   | 'actions'
   | 'recurrences'
   | 'risques'
   | 'continuite'
   | 'incidents'
   | 'pilotage'
+  | 'detailRisques'
+  | 'planActions'
 >;
 
 const LIBELLE_STATUT: Record<string, string> = {
@@ -118,6 +134,8 @@ async function tableauDeBordNatifBase(
     continuite: null,
     incidents: null,
     pilotage: null,
+    detailRisques: null,
+    planActions: null,
   };
   const ecarts = rights.can('ecarts', 'lire');
   const pilotage = rights.can('pilotage', 'lire');
@@ -132,6 +150,10 @@ async function tableauDeBordNatifBase(
 
   const l = await compter(g, ids, masques, maintenant);
   if (ecarts && l) {
+    if (user) {
+      sortie.nonConformitesOuvertes = l.nonConformitesOuvertes;
+      sortie.occurrencesNonRealisees = l.occurrencesNonRealisees;
+    }
     const lignes = (
       await g.db.q<{ st: string; cl: string; src: string; nature: string; due: string | null; n: number }>(
         `SELECT COALESCE(o.data->>'status','open') st, COALESCE(o.data->>'classification','') cl,
@@ -244,6 +266,9 @@ async function tableauDeBordNatifBase(
     );
     sortie.risques = r ?? { total: 0, sansDecision: 0, revueEchue: 0 };
   }
+  // Détail des dalles du style « Verre » (27/11/2026) : pour une personne connectée seulement, jamais pour un écran mural.
+  if (user && ecarts && l) sortie.planActions = await planActions(g, ids, masques, jour);
+  if (user && pilotage && l) sortie.detailRisques = await detailRisques(g, ids, masques);
   // Compteurs repris par les alertes du menu.
   sortie.pilotage = {
     constatsOuverts: sortie.ecarts?.ouverts ?? null,
@@ -252,4 +277,143 @@ async function tableauDeBordNatifBase(
     actionsEnRetard: sortie.actions?.enRetard ?? null,
   };
   return sortie;
+}
+
+/** Actions autonomes du tableau de bord (hors occurrences de tâches récurrentes) : décompte par état et par marquage au
+    jour civil `jour` (Paris), et les `ACTIONS_DETAILLEES` plus urgentes. Statuts initial (premier) et terminaux lus dans la
+    politique métier du périmètre de l'action ; état, retard, priorité et rang calculés comme `etatActionTdb` et
+    `rangActionTdb` (même règle, vérifiée par les tests) ; `data` n'est décodé qu'une fois par ligne (PERF-15). Même portée
+    que les autres compteurs. */
+async function planActions(g: Grc, ids: string[], masques: string[], jour: string): Promise<PlanActions> {
+  const jourDe = (champ: string) =>
+    `CASE WHEN left(d."${champ}",10) ~ '^\\d{4}-\\d{2}-\\d{2}$' THEN left(d."${champ}",10) END`;
+  const actions = `WITH a AS (
+      SELECT o.id, o.smsi_id, o.name, ${jourDe('dueAt')} due, ${jourDe('startAt')} debut, d.priority priorite,
+             COALESCE(d.status,'')=ANY(t.ids) fin, COALESCE(d.status,'')=COALESCE(t.initial,'') initiale
+        FROM grc_objects o
+        CROSS JOIN LATERAL jsonb_to_record(CASE WHEN jsonb_typeof(o.data)='object' THEN o.data END)
+             AS d("dueAt" text, "startAt" text, status text, priority text, "seriesId" text)
+        JOIN grc_smsis s ON s.id=o.smsi_id
+        JOIN business_policy_versions v ON v.version=s.business_version
+        CROSS JOIN LATERAL (
+          SELECT COALESCE(array_agg(st->>'id') FILTER (WHERE st->>'terminal'='true'),'{}'::text[]) AS ids,
+                 v.definition->'statuses'->0->>'id' AS initial
+            FROM jsonb_array_elements(v.definition->'statuses') st) t
+       WHERE ${DANS_LA_PORTEE} AND o.kind='action' AND d."seriesId" IS NULL),
+    e AS (SELECT a.*,
+            CASE WHEN fin THEN 'terminee' WHEN initiale AND debut > $3 THEN 'planifiee' WHEN initiale THEN 'a_faire'
+                 ELSE 'en_cours' END etat,
+            NOT fin AND due IS NOT NULL AND due < $3 retard,
+            NOT fin AND COALESCE(priorite IN ('high','urgent'), false) prioritaire
+            FROM a),
+    r AS (SELECT e.*, CASE WHEN fin THEN 4 WHEN retard THEN 0 WHEN prioritaire THEN 1 WHEN etat='planifiee' THEN 3 ELSE 2 END rang
+            FROM e)`;
+  const [compte, lignes] = await Promise.all([
+    g.db.one<{
+      total: number;
+      aFaire: number;
+      enCours: number;
+      planifiees: number;
+      terminees: number;
+      enRetard: number;
+      prioritaires: number;
+    }>(
+      `${actions} SELECT count(*)::int total,
+              count(*) FILTER (WHERE etat='a_faire')::int "aFaire",
+              count(*) FILTER (WHERE etat='en_cours')::int "enCours",
+              count(*) FILTER (WHERE etat='planifiee')::int planifiees,
+              count(*) FILTER (WHERE etat='terminee')::int terminees,
+              count(*) FILTER (WHERE retard)::int "enRetard",
+              count(*) FILTER (WHERE prioritaire)::int prioritaires
+         FROM r`,
+      [ids, masques, jour],
+    ),
+    g.db.q<{
+      id: string;
+      smsi_id: string;
+      name: string;
+      due: string | null;
+      debut: string | null;
+      priorite: string | null;
+      fin: boolean;
+      initiale: boolean;
+    }>(
+      `${actions} SELECT id, smsi_id, name, due, debut, priorite, fin, initiale FROM r
+        ORDER BY rang, due NULLS LAST, name COLLATE "C", id LIMIT $4`,
+      [ids, masques, jour, ACTIONS_DETAILLEES],
+    ),
+  ]);
+  const items = lignes.rows
+    .map((x) => ({
+      id: x.id,
+      perimetre: x.smsi_id,
+      nom: x.name,
+      echeance: x.due,
+      ...etatActionTdb(
+        { terminee: x.fin, initiale: x.initiale, debut: x.debut, echeance: x.due, priorite: x.priorite },
+        jour,
+      ),
+    }))
+    .sort(comparerActionsTdb);
+  return {
+    total: compte?.total ?? 0,
+    aFaire: compte?.aFaire ?? 0,
+    enCours: compte?.enCours ?? 0,
+    planifiees: compte?.planifiees ?? 0,
+    terminees: compte?.terminees ?? 0,
+    enRetard: compte?.enRetard ?? 0,
+    prioritaires: compte?.prioritaires ?? 0,
+    items,
+  };
+}
+
+/** Grilles des risques du tableau de bord : une par méthode à calcul matriciel des dernières appréciations des risques
+    lisibles (validée d'abord, puis la plus récente, comme le registre), chacune dans la version publiée la plus récente
+    de sa méthode, de la méthode la plus utilisée à la moins utilisée (puis par nom) ; risques sans appréciation ;
+    risques au niveau le plus fort de la méthode la plus utilisée. */
+async function detailRisques(g: Grc, ids: string[], masques: string[]): Promise<DetailRisques> {
+  const lignes = (
+    await g.db.q<{
+      id: string;
+      smsi_id: string;
+      name: string;
+      code: string;
+      methode: string | null;
+      ratings: unknown;
+    }>(
+      `SELECT o.id, o.smsi_id, o.name, COALESCE(o.data->>'code','') code, ev.methode, ev.ratings
+         FROM grc_objects o
+         LEFT JOIN LATERAL (
+           SELECT mv.method_id::text methode, e.ratings
+             FROM grc_risk_evaluations e JOIN grc_method_versions mv ON mv.id=e.method_version_id
+            WHERE e.risk_id=o.id ORDER BY (e.decision='approved') DESC, e.revision DESC LIMIT 1) ev ON true
+        WHERE o.kind='risk' AND ${DANS_LA_PORTEE}`,
+      [ids, masques],
+    )
+  ).rows;
+  const aApprecier = lignes.filter((x) => !x.methode).length;
+  const parMethode = new Map<string, typeof lignes>();
+  for (const x of lignes) if (x.methode) parMethode.set(x.methode, [...(parMethode.get(x.methode) ?? []), x]);
+  if (!parMethode.size) return { aApprecier, critiques: null, grille: null, grilles: [] };
+  const versions = await g.db.k
+    .selectFrom('grc_method_versions')
+    .select(['method_id', 'definition'])
+    .distinctOn('method_id')
+    .where('method_id', 'in', [...parMethode.keys()])
+    .orderBy('method_id')
+    .orderBy('version', 'desc')
+    .execute();
+  const grilles = versions
+    .flatMap((v) => {
+      const risques = parMethode.get(v.method_id) ?? [];
+      const grille = repartirGrilleRisques(
+        v.definition as unknown as MethodeGrille,
+        risques.map((x) => ({ id: x.id, perimetre: x.smsi_id, nom: x.name, code: x.code, ratings: x.ratings })),
+      );
+      return grille ? [{ grille, n: risques.length }] : [];
+    })
+    .sort((a, b) => b.n - a.n || a.grille.methode.localeCompare(b.grille.methode, 'fr'))
+    .map((x) => x.grille);
+  const premiere = grilles[0] ?? null;
+  return { aApprecier, critiques: premiere ? risquesCritiques(premiere) : null, grille: premiere, grilles };
 }

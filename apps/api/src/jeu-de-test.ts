@@ -16,8 +16,9 @@ import { sql } from 'kysely';
 import type { Services } from './services.js';
 import { couvertureEtDda, etudeEbios, rattacherStandards, type BilanNormes } from './demo-normes.js';
 import { modulesAnnexes, type BilanAnnexes } from './demo-annexes.js';
-import { modulesComplements, type BilanComplements } from './demo-complements.js';
+import { modulesComplements, resultatsRecurrences, type BilanComplements } from './demo-complements.js';
 import { modulesVulnerabilites, type BilanVulnerabilites } from './demo-vulnerabilites.js';
+import { etudeScenariosEbios, type BilanScenariosEbios } from './demo-scenarios-ebios.js';
 
 export const ORGANISATION_TEST = 'Établissement de santé fictif (démonstration)';
 type Json = Record<string, unknown>;
@@ -461,8 +462,12 @@ export interface BilanChargement {
   normes: BilanNormes | null;
   annexes: BilanAnnexes | null;
   complements: BilanComplements | null;
+  /** Tâches récurrentes : occurrences générées par l’automate et résultats enregistrés. */
+  recurrences: { occurrences: number; resultats: number } | null;
   /** Module Vulnérabilités : instance Tenable fictive inactive et deux synchronisations fictives (aucun appel sortant). */
   vulnerabilites: BilanVulnerabilites | null;
+  /** Étude EBIOS RM de la vue « Scénarios » de la carte des risques (ADR 0118, lot 3). */
+  scenariosEbios: BilanScenariosEbios | null;
 }
 
 /** Charge le jeu de test par l'API publique, au nom d'un compte administrateur existant (session temporaire). */
@@ -541,7 +546,9 @@ export async function chargerJeuDeTest(
       normes: null,
       annexes: null,
       complements: null,
+      recurrences: null,
       vulnerabilites: null,
+      scenariosEbios: null,
     };
     const commun = '00000000-0000-4000-8000-000000000001';
     // 1) État de l'outil de suivi : refusé s'il contient déjà des données de pilotage.
@@ -905,10 +912,16 @@ export async function chargerJeuDeTest(
       ...couv,
       ...ebios,
     };
+    // 7 bis) Vue « Scénarios » de la carte des risques : seconde étude, datée, au mode opératoire structuré (ADR 0118).
+    bilan.scenariosEbios = await etudeScenariosEbios(ctx, svc, u.id);
     // 8) Modules annexes : incidents, cellule de crise.
     bilan.annexes = await modulesAnnexes({ appel, exiger });
     // 9) Compléments : plans, organisation de l'audit, clausier, périmètres enfants, cartographie, RETEX, continuité…
     bilan.complements = await modulesComplements({ appel, exiger, commun, decaler });
+    // 9 bis) Tâches récurrentes : l'automate génère les occurrences échues et proches (comme son passage périodique), puis
+    // les résultats des occurrences passées sont enregistrés par la route publique de validation.
+    await svc.grc.tasks.tick();
+    bilan.recurrences = await resultatsRecurrences({ appel, exiger, commun });
     // 10) Vulnérabilités : instance Tenable fictive, inactive et sans clé, et deux synchronisations fictives rangées par le
     // chemin d'écriture de l'exécutant ; sautée si le module Vulnérabilités ou Intégrations est désactivé.
     bilan.vulnerabilites = await modulesVulnerabilites({ appel, exiger, commun }, svc, compte);

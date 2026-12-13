@@ -220,12 +220,12 @@ export function EditeurEchelle({
         value={value.usage}
         onChange={(e) => set({ usage: e.currentTarget.value })}
       />
-      <Text fw={600}>Niveaux, du plus faible au plus fort</Text>
+      <Text className="texte-titre">Niveaux, du plus faible au plus fort</Text>
       {value.levels.map((l, i) => (
         <Card withBorder key={i}>
           <Stack>
             <Group justify="space-between" wrap="nowrap">
-              <Text fw={600}>Niveau {i + 1}</Text>
+              <Text className="texte-titre">Niveau {i + 1}</Text>
               <Ordre
                 i={i}
                 n={value.levels.length}
@@ -322,7 +322,7 @@ export function EditeurEchelle({
           Ajouter un niveau
         </Button>
       </Group>
-      <Text fw={600}>Dimensions de la grille (facultatif)</Text>
+      <Text className="texte-titre">Dimensions de la grille (facultatif)</Text>
       <Text size="sm" c="dimmed">
         Une grille décrit chaque niveau selon plusieurs dimensions, par exemple une catégorie d’impact. Sans dimension,
         l’échelle est simple.
@@ -466,7 +466,7 @@ export function EditeurMatrice({ value, onChange, disabled }: Props<MatrixDefini
       </div>
       {L.length > 0 && C.length > 0 && R.length > 0 ? (
         <>
-          <Text fw={600}>
+          <Text className="texte-titre">
             Résultat de chaque combinaison{' '}
             {manquantes > 0 ? `(${manquantes} case${manquantes > 1 ? 's' : ''} à renseigner)` : '(grille complète)'}
           </Text>
@@ -568,7 +568,7 @@ export function EditeurCorrespondance({ value, onChange, disabled }: Props<Mappi
           onChange={(v) => v && onChange({ ...value, aggregation: v as MappingDefinition['aggregation'] })}
         />
       </div>
-      <Text fw={600}>Niveau d’arrivée associé à chaque niveau de départ</Text>
+      <Text className="texte-titre">Niveau d’arrivée associé à chaque niveau de départ</Text>
       {S.length === 0 || T.length === 0 ? (
         <Text size="sm" c="dimmed">
           Choisissez les deux échelles.
@@ -603,12 +603,12 @@ export function EditeurCriteres({
   return (
     <Stack>
       <Entete value={value} onChange={(v) => onChange({ ...value, ...v })} disabled={disabled} />
-      <Text fw={600}>Critères</Text>
+      <Text className="texte-titre">Critères</Text>
       {value.criteria.map((c, i) => (
         <Card withBorder key={i}>
           <Stack>
             <Group justify="space-between" wrap="nowrap">
-              <Text fw={600}>Critère {i + 1}</Text>
+              <Text className="texte-titre">Critère {i + 1}</Text>
               <Ordre
                 i={i}
                 n={value.criteria.length}
@@ -677,12 +677,12 @@ export function EditeurTaxonomie({
         value={value.purpose}
         onChange={(v) => v && onChange({ ...value, purpose: v as TaxonomyDefinition['purpose'] })}
       />
-      <Text fw={600}>Catégories</Text>
+      <Text className="texte-titre">Catégories</Text>
       {value.nodes.map((n, i) => (
         <Card withBorder key={i}>
           <Stack>
             <Group justify="space-between" wrap="nowrap">
-              <Text fw={600}>{n.label || `Catégorie ${i + 1}`}</Text>
+              <Text className="texte-titre">{n.label || `Catégorie ${i + 1}`}</Text>
               <Ordre
                 i={i}
                 n={value.nodes.length}

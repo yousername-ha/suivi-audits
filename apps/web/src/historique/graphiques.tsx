@@ -1,5 +1,6 @@
 /* Graphiques SVG des pages reprises de l'outil de suivi (barres empilées, anneau) : positions en attributs SVG, couleurs
    par classes (jetons --carte-*), aucun style en ligne (CSP stricte). */
+import { pourcentage } from '@suivi/shared';
 import { Card, Group, Text } from '@mantine/core';
 
 export interface SerieBarres {
@@ -141,11 +142,11 @@ export function Anneau({
             <Text size="sm" component="span">
               {p.libelle}
             </Text>
-            <Text size="sm" fw={600} component="span">
+            <Text className="texte-fort" size="sm" component="span">
               {p.texte ?? p.valeur}
             </Text>
             <Text size="sm" c="dimmed" component="span">
-              {total ? Math.round((p.valeur * 100) / total) : 0} %
+              {pourcentage(total ? (p.valeur * 100) / total : 0)}
             </Text>
           </li>
         ))}
@@ -170,19 +171,24 @@ export function LegendeSeries({ series }: { series: SerieBarres[] }) {
   );
 }
 
-/** Bandeau de chiffres clés (valeur, libellé, précision). */
+/** Bandeau de chiffres clés, une carte par chiffre : libellé, chiffre, précision (décision du RSSI du 08/12/2026). Les
+    classes carte-chiffre* portent l'aspect « Verre » (verre-typo.css), sans dépendre de l'ordre des paragraphes. */
 export function Chiffres({ items }: { items: { valeur: string | number; libelle: string; detail?: string }[] }) {
   return (
     <Group>
       {items.map((i) => (
-        <Card key={i.libelle} withBorder padding="sm">
-          <Text fw={700} size="lg">
-            {i.valeur}
-          </Text>
-          <Text size="xs" c="dimmed">
+        <Card key={i.libelle} withBorder padding="sm" className="carte-chiffre">
+          <Text size="xs" c="dimmed" className="carte-chiffre__libelle">
             {i.libelle}
           </Text>
-          {i.detail && <Text size="xs">{i.detail}</Text>}
+          <Text className="texte-appuye carte-chiffre__valeur" size="lg">
+            {i.valeur}
+          </Text>
+          {i.detail && (
+            <Text size="xs" className="carte-chiffre__detail">
+              {i.detail}
+            </Text>
+          )}
         </Card>
       ))}
     </Group>

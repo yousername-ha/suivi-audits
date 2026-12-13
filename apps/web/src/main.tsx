@@ -33,17 +33,57 @@ import '@suivi/ui/neon-fiches-pages.css';
 import '@suivi/ui/neon-fiches-sobres.css';
 // Vulnérabilités et veille réglementaire : feuille limitée à ces modules (zone principale), chargée en dernier.
 import '@suivi/ui/neon-vulnerabilites.css';
+// Style d'instance « Verre » (décision du RSSI du 26/11/2026) : chaque règle est limitée à html[data-style='verre'].
+// Chargé en dernier, sans effet sur les autres styles.
+import '@suivi/ui/verre.css';
+// Complément « Verre » de la famille Documents (dessins validés par le RSSI le 28/11/2026), mêmes règles que verre.css.
+import '@suivi/ui/verre-documents.css';
+// Complément « Verre » des rôles et responsabilités (fenêtre d'un rôle, matrice « Qui décide quoi »), 28/11/2026.
+import '@suivi/ui/verre-roles.css';
+// Complément « Verre » du SWOT par processus (vue compacte à la hauteur de l'écran), 28/11/2026.
+import '@suivi/ui/verre-swot.css';
+// Complément « Verre » du PESTEL des enjeux externes (vue compacte à la hauteur de l'écran), 29/11/2026.
+import '@suivi/ui/verre-pestel.css';
+// Complément « Verre » de la vue « Scénarios » EBIOS RM de la carte des risques (ADR 0118, lot 3), 05/12/2026.
+import '@suivi/ui/verre-scenarios.css';
+// Typographie sobre du style « Verre », modes clair et sombre (demandes du RSSI du 02/12/2026) : chaque règle est limitée
+// à html[data-style='verre'][data-mantine-color-scheme] ; graisses de 500 à 700, 13 px au moins, capitales peu espacées.
+import '@suivi/ui/verre-sobre.css';
+// Mode clair sobre du style « Verre » (02/12/2026) : couleurs et surfaces propres au mode clair, chaque règle limitée à
+// html[data-style='verre'][data-mantine-color-scheme='light']. Chargé en dernier.
+import '@suivi/ui/verre-clair.css';
+// Cohérence du système visuel du style « Verre » (critique du 11/12/2026, lot S) : compteurs, puces d'état, boutons,
+// tableaux et contrastes, en clair et en sombre ; règles limitées à html[data-style='verre'][data-mantine-color-scheme],
+// chargées avant la gouvernance, la lisibilité et la typographie (leurs règles propres à un écran gardent la main).
+import '@suivi/ui/verre-systeme.css';
+// Gouvernance et plateforme du style « Verre » (critique du 11/12/2026, lot R2) : déclaration d'applicabilité à plat,
+// périmètres, parcours ISO, plateforme, exports, bibliothèque ; règles limitées à
+// html[data-style='verre'][data-mantine-color-scheme], chargées avant la lisibilité et la typographie (qui restent en dernier).
+import '@suivi/ui/verre-gouvernance.css';
+// Lisibilité et sobriété du style « Verre » (critique du 05/12/2026) : rampe graduée des niveaux, 13 px au moins, casse de
+// phrase des Vulnérabilités, dalles « À traiter » et « Vulnérabilités » ; chaque règle est limitée à
+// html[data-style='verre'][data-mantine-color-scheme]. Chargé en dernier.
+import '@suivi/ui/verre-lisibilite.css';
+// Typographie et menus du style « Verre » (lot du 06/12/2026) : une seule échelle en jetons (titres de page 24 px, sections
+// 20 px, cartes 16 px, corps 14 px, 13 px au moins), Inter partout, chasse fixe réservée au code, menu à 13 px ;
+// chaque règle est limitée à html[data-style='verre'][data-mantine-color-scheme]. Chargé après toutes les autres feuilles.
+import '@suivi/ui/verre-bureau.css';
+import '@suivi/ui/verre-typo.css';
 import { FichesSansDefilement } from './components/FichesSansDefilement';
 import { Center, Loader, MantineProvider } from '@mantine/core';
 import { Notifications } from '@mantine/notifications';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { lazy, Suspense, StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { createBrowserRouter, Navigate, Outlet, RouterProvider, useLocation } from 'react-router';
+import { createBrowserRouter, Navigate, Outlet, useLocation } from 'react-router';
+// Fournisseur de `react-router/dom` : lui seul applique l'option `flushSync` des réglages de filtres (filtre-url.ts,
+// vulnerabilites/adresse.ts) ; les autres navigations restent des transitions, comme avant.
+import { RouterProvider } from 'react-router/dom';
 import { ApiError } from './api';
 import { MesContributionsRetexPage } from './incidents/MesContributionsRetex';
 import { RedirectionQualifier, RedirectionRetex } from './incidents/anciennes-adresses';
 import { Layout } from './components/Layout';
+import { RedirectionAncienneAdresse } from './anciennes-adresses';
 import { AccountPage } from './pages/Account';
 import { AdminPage } from './pages/Admin';
 import { PageCartes } from './pages/Administration';
@@ -75,13 +115,13 @@ import { HelpPage } from './pages/Help';
 import { LoginPage } from './pages/Login';
 import { MurActiverPage, MurPage } from './pages/Mur';
 import { ErrorPage, NotFoundPage } from './pages/NotFound';
-import { SettingsPage } from './pages/Settings';
 import { SetupPage } from './pages/Setup';
 import { QuestionsFluxPage } from './pages/QuestionsFlux';
 import { RealtimeProvider } from './realtime';
 import { canAdminArea, SessionProvider, useCan, useMe } from './session';
 import { theme } from '@suivi/ui/theme';
 import { surveillerRefus } from '@suivi/ui';
+import { oublierEssaisRetires } from './essais-verre-retires';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -177,9 +217,18 @@ const router = createBrowserRouter([
       { path: '/retex/:incident?', element: <MesContributionsRetexPage /> },
       { path: '/plateforme/:carte?', element: <PageCartes cote="plateforme" /> },
       { path: '/systeme/:carte?', element: <PageCartes cote="systeme" /> },
+      // Configuration GRC : reste une page (cible de la carte « Échelles et matrices »).
       { path: '/parametres/configuration-grc/:kind?', element: <ConfigurationGrcPage /> },
-      { path: '/parametres/:section?', element: <SettingsPage /> },
-      { element: <RequireAdministration />, children: [{ path: '/admin/:tab?', element: <AdminPage /> }] },
+      // Anciennes adresses des écrans Paramètres et Administration (critique Verre, constat F86, décision du RSSI du
+      // 12/12/2026) : elles ouvrent la carte correspondante de « Plateforme » ou « Configuration système »
+      // (anciennes-adresses.tsx). /admin reste sous la garde d'administration, comme avant ; la page à cartes applique
+      // ensuite les droits de chaque carte. /admin/system reste servi par l'écran historique : aucune carte n'en reprend
+      // la synthèse d'exploitation.
+      { path: '/parametres/:section?', element: <RedirectionAncienneAdresse /> },
+      {
+        element: <RequireAdministration />,
+        children: [{ path: '/admin/:tab?', element: <RedirectionAncienneAdresse sinon={<AdminPage />} /> }],
+      },
     ],
   },
   { path: '*', element: <NotFoundPage /> },
@@ -193,6 +242,10 @@ const loading = (
 
 // Après un enregistrement refusé, le focus rejoint le premier champ invalide ou le message d'erreur (focus-erreur.ts).
 surveillerRefus();
+
+// Teinte « Nuit technique » et fond « bleu nuit » retirés (décision du RSSI du 06/12/2026) : un navigateur qui avait gardé
+// l'un de ces choix l'oublie avant le premier rendu et retombe sur Verre violet (essais-verre-retires.ts).
+oublierEssaisRetires();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

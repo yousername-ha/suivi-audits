@@ -6,16 +6,18 @@
 import { Alert, Button, Group, Modal, Select, Stack, Text, Textarea, TextInput } from '@mantine/core';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
-import type { FrameworkDefinition } from '@suivi/shared';
+import { accord, type FrameworkDefinition, pluriel } from '@suivi/shared';
 import { ConfirmButton, StatusChip } from '@suivi/ui';
 import { api, get } from '../api';
 import { BoiteOutils } from '../components/BarreOutils';
 import { ErrorAlert } from '../components/common';
+import { AlerteLecture, lectureDe } from '../components/lecture';
 import { useCan } from '../session';
 import { BibliothequeStudio, ExigencesEnLignes } from './BibliothequeStudio';
-import type { ReferentielBibliotheque as Referentiel } from './bibliotheque-types';
+import { filtrerReferentiels, type ReferentielBibliotheque as Referentiel } from './bibliotheque-types';
 import { DetailExigences, type CouvertureReferentiel } from './Couverture';
-import { KitIa } from './KitIa';
+import { KitIa, requeteKitIa } from './KitIa';
+import { PassageVersDda } from './passage-echelles';
 
 interface Rattachement {
   frameworkId: string;
@@ -87,6 +89,7 @@ export function Bibliotheque({ smsi }: { smsi?: string }) {
     queryFn: () => get<{ frameworks: CouvertureReferentiel[] }>(`/api/grc/${smsi}/couverture`),
     enabled: !!smsi,
   });
+  const kitIa = useQuery(requeteKitIa());
   const exigences = useQuery({
     queryKey: ['library', 'frameworks', consulte?.cible.id, consulte?.version],
     queryFn: () =>
@@ -105,7 +108,15 @@ export function Bibliotheque({ smsi }: { smsi?: string }) {
   }, [detail]);
   return (
     <Stack className="bb-page">
-      <ErrorAlert error={liste.error ?? exigences.error ?? couverture.error} />
+      {/* Une seule alerte de lecture pour la page (finition du 06/12/2026, tous styles) ; les exigences d'une version se
+          lisent dans leur fenêtre, qui porte sa propre alerte. */}
+      <AlerteLecture
+        lectures={[
+          lectureDe('La bibliothèque de référentiels n’a pas pu être lue.', liste),
+          lectureDe('La couverture du périmètre affiché n’a pas pu être lue.', couverture),
+          lectureDe('Le kit d’intégration IA n’a pas pu être lu.', kitIa),
+        ]}
+      />
       <BibliothequeStudio
         catalogue={liste.data}
         chargement={liste.isPending}
@@ -113,6 +124,7 @@ export function Bibliotheque({ smsi }: { smsi?: string }) {
         couverture={couverture.data?.frameworks}
         couvertureChargement={!!smsi && couverture.isPending}
         couvertureErreur={couverture.isError}
+        passage={<PassageVersDda lien={can('audit', 'lire')} />}
         modifier={modifier}
         onImporter={() => setImport({ cible: null })}
         onExigences={(f) => setConsulte({ cible: f, version: String(f.version) })}
@@ -121,13 +133,14 @@ export function Bibliotheque({ smsi }: { smsi?: string }) {
           if (smsi) setOuvert({ couverture: c, smsi });
         }}
         recherche={recherche}
-        onRecherche={setRecherche}
         barre={
-          // Boîte d'outils commune (7.3.0) : la recherche du catalogue, toujours visible (raccourci « / »).
+          // Recherche du catalogue (refonte Verre, 27/11/2026) : à partir de 8 référentiels, ou recherche déjà saisie.
           <BoiteOutils
             label="Outils du catalogue"
+            total={liste.isPending ? 0 : liste.data?.length}
+            affiches={liste.data ? filtrerReferentiels(liste.data, recherche).length : undefined}
             recherche={{
-              label: 'Rechercher un référentiel',
+              label: 'Rechercher dans les référentiels',
               value: recherche,
               onChange: setRecherche,
               placeholder: 'Nom ou identifiant…',
@@ -139,7 +152,7 @@ export function Bibliotheque({ smsi }: { smsi?: string }) {
             <summary>Outils d’import et kit d’intégration IA</summary>
             <div className="bb-outils-contenu">
               {modifier && <StandardsDisponibles onDone={() => qc.invalidateQueries({ queryKey: ['library'] })} />}
-              <KitIa />
+              <KitIa lectureSignaleeAilleurs />
             </div>
           </details>
         }
@@ -169,6 +182,9 @@ export function Bibliotheque({ smsi }: { smsi?: string }) {
               data={versions(consulte.cible.version)}
               value={consulte.version}
               onChange={(v) => v && setConsulte({ ...consulte, version: v })}
+            />
+            <AlerteLecture
+              lectures={[lectureDe('Les exigences de cette version n’ont pas pu être lues.', exigences)]}
             />
             {exigences.data && <ExigencesEnLignes definition={exigences.data.definition} />}
           </Stack>
@@ -281,7 +297,7 @@ function Import({
         {simulation && (
           <>
             <Text>
-              {simulation.requirements} exigence(s) dans {simulation.domains} domaine(s) · version{' '}
+              {pluriel(simulation.requirements, 'exigence')} dans {pluriel(simulation.domains, 'domaine')} · version{' '}
               {simulation.version + 1}
             </Text>
             {simulation.warning && <Alert color="orange">{simulation.warning}</Alert>}
@@ -388,13 +404,13 @@ export function ReferentielsDuPerimetre({ smsi }: { smsi: string }) {
             <Group justify="space-between" wrap="nowrap" align="flex-start">
               <div>
                 <Group gap="xs">
-                  <Text fw={600}>{r.name}</Text>
+                  <Text className="texte-titre">{r.name}</Text>
                   <StatusChip etat={s.etat}>{s.libelle}</StatusChip>
                 </Group>
                 <Text size="sm" c="dimmed">
                   Copie de « {r.libraryName} », édition {r.version}
                   {!r.inherited && r.latestVersion > r.version && ` (édition ${r.latestVersion} disponible)`}
-                  {!r.orphan && ` · ${r.requirements} exigence(s) · version ${r.copyVersion} de la copie`}
+                  {!r.orphan && ` · ${pluriel(r.requirements, 'exigence')} · version ${r.copyVersion} de la copie`}
                 </Text>
                 {r.inherited && (
                   <Text size="sm">
@@ -641,7 +657,7 @@ function EditeurCopie({
         if (!exigences.length && !modifiable) return null;
         return (
           <Stack key={d.id} gap="2xs">
-            <Text fw={600}>{d.label}</Text>
+            <Text className="texte-titre">{d.label}</Text>
             {exigences.length === 0 && (
               <Text size="sm" c="dimmed">
                 Aucune exigence dans ce domaine.
@@ -731,7 +747,7 @@ function FormulaireExigence({
   const valide = id.trim() && titre.trim() && (nouveau.trim() || domaine);
   return (
     <Stack gap="xs">
-      <Text fw={600}>{exigence ? `Modifier l’exigence ${exigence.id}` : 'Nouvelle exigence'}</Text>
+      <Text className="texte-titre">{exigence ? `Modifier l’exigence ${exigence.id}` : 'Nouvelle exigence'}</Text>
       <Select
         label="Domaine"
         searchable
@@ -846,14 +862,19 @@ export function PromotionBouton({ smsi, id }: { smsi: string; id: string }) {
           {simulation && !fait && (
             <>
               <Text>
-                La version {simulation.sourceVersion} ({simulation.requirements} exigence(s)) est copiée dans la
-                bibliothèque de l’organisation, où elle est figée ; ce périmètre en reçoit une copie, appliquée.
+                La version {simulation.sourceVersion} ({pluriel(simulation.requirements, 'exigence')}) est copiée dans
+                la bibliothèque de l’organisation, où elle est figée ; ce périmètre en reçoit une copie, appliquée.
                 L’original est conservé.
               </Text>
               {simulation.droppedMeasureRefs > 0 && (
                 <Alert color="orange">
-                  {simulation.droppedMeasureRefs} lien(s) entre une exigence et une mesure ne sont pas copiés : ils
-                  restent propres à ce périmètre.
+                  {pluriel(simulation.droppedMeasureRefs, 'lien')} entre une exigence et une mesure{' '}
+                  {accord(
+                    simulation.droppedMeasureRefs,
+                    'n’est pas copié : il reste propre',
+                    'ne sont pas copiés : ils restent propres',
+                  )}{' '}
+                  à ce périmètre.
                 </Alert>
               )}
               {simulation.alreadyPromoted && <Alert>Cette version est déjà dans la bibliothèque.</Alert>}
@@ -929,7 +950,7 @@ function StandardsDisponibles({ onDone }: { onDone: () => unknown }) {
   };
   return (
     <Stack gap="xs" aria-label="Standards disponibles">
-      <Text fw={600}>Standards disponibles</Text>
+      <Text className="texte-titre">Standards disponibles</Text>
       <Text size="sm">
         Repris de l’outil de suivi : les intitulés et textes qui y sont saisis, sans rien ajouter. Une fois ajouté, un
         standard est figé dans la bibliothèque ; pour l’adapter, attribuez-le à un périmètre et modifiez sa copie.
@@ -938,9 +959,10 @@ function StandardsDisponibles({ onDone }: { onDone: () => unknown }) {
       {proposes.map((c) => (
         <Group key={c.definition.identifier} justify="space-between" wrap="nowrap">
           <div>
-            <Text fw={500}>{c.definition.name}</Text>
+            <Text className="texte-moyen">{c.definition.name}</Text>
             <Text size="sm" c="dimmed">
-              {c.requirements} exigence(s) · {c.domains} domaine(s) · {c.definition.source.organisation}
+              {pluriel(c.requirements, 'exigence')} · {pluriel(c.domains, 'domaine')} ·{' '}
+              {c.definition.source.organisation}
               {c.error ? ` · non repris : ${c.error}` : ''}
             </Text>
           </div>

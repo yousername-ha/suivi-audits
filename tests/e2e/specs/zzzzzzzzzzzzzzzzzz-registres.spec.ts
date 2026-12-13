@@ -31,7 +31,8 @@ test('Registres : registre créé, périmètre ajouté après aperçu de l’imp
     await page.reload();
 
     // La reprise a créé un registre par défaut ; la liste le montre avec son accès.
-    await expect(page.getByRole('heading', { name: 'Registres', level: 1 })).toBeVisible();
+    // Titre = libellé du menu (critique Verre, constat F56, 11/12/2026).
+    await expect(page.getByRole('heading', { name: 'Registres et droits', level: 1 })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Pilotage commun' }).first()).toBeVisible();
 
     // Création.

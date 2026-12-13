@@ -243,7 +243,8 @@ test('connexion avec double authentification ; code erroné refusé', async ({ b
 
 test('documents : dépôt, fiche, modification, version', async ({ browser }) => {
   const { page, problems } = await ouvrirAdmin(browser);
-  await page.getByRole('link', { name: 'Documents', exact: true }).filter({ visible: true }).click();
+  // Critique Verre, constat F81 (11/12/2026) : une famille du menu complet est un bouton qui déplie, plus un lien.
+  await page.getByRole('button', { name: 'Documents', exact: true }).filter({ visible: true }).click();
   await page.getByRole('link', { name: 'Documents et liens', exact: true }).filter({ visible: true }).click();
   const chooser = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: 'Déposer des documents' }).click();
@@ -337,7 +338,7 @@ test('droits : groupe, rôle personnalisé, refus puis accord', async ({ browser
 
   // 1. Création d'un groupe portant le rôle Lecteur, avec la lectrice comme membre (interface).
   await a.page.goto('/admin/groups');
-  await a.page.getByRole('button', { name: 'Nouveau groupe' }).click();
+  await a.page.getByRole('button', { name: 'Créer un groupe' }).click();
   const dlg = a.page.getByRole('dialog');
   await dlg.getByRole('textbox', { name: 'Nom', exact: true }).fill('Équipe de lecture');
   await dlg.getByRole('combobox', { name: 'Rôles portés par le groupe' }).click();
@@ -346,7 +347,8 @@ test('droits : groupe, rôle personnalisé, refus puis accord', async ({ browser
   await dlg.getByRole('combobox', { name: 'Membres' }).click();
   await a.page.getByRole('option', { name: /Lectrice/ }).click();
   await dlg.getByRole('textbox', { name: 'Nom', exact: true }).click();
-  await dlg.getByRole('button', { name: 'Créer' }).click();
+  // Pied commun des fenêtres (critique Verre, constat F47, 11/12/2026) : « Créer » devient « Enregistrer ».
+  await dlg.getByRole('button', { name: 'Enregistrer', exact: true }).click();
   await expect(a.page.getByRole('cell', { name: /Équipe de lecture/ })).toBeVisible();
 
   // 2. La lectrice consulte les documents, mais ne peut pas ajouter de lien (refus du serveur, bouton absent).

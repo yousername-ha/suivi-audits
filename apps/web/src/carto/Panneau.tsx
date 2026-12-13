@@ -178,7 +178,7 @@ export function Panneau(p: PanneauProps) {
           {chiffres.map(([l, v]) => (
             <Group key={l} justify="space-between" wrap="nowrap">
               <Text size="sm">{l}</Text>
-              <Text size="sm" fw={700} className="chiffres">
+              <Text size="sm" className="texte-appuye chiffres">
                 {v}
               </Text>
             </Group>

@@ -43,8 +43,11 @@ import {
   SOURCE_VECTEUR_LIBELLES,
   vecteurRetenu,
   VERSION_CVSS_LIBELLES,
+  pluriel,
 } from '@suivi/shared';
 import { ErrorAlert, StatusChip } from '@suivi/ui';
+import { TitreAide } from '../components/Explication';
+import { useStyleVerre } from '../session';
 import { useQuery } from '@tanstack/react-query';
 import { type ReactNode, useId } from 'react';
 import { Link } from 'react-router';
@@ -76,6 +79,7 @@ import { MarqueExploitable, MarqueZeroDay } from './ParcMachines';
 import { PictoSource, PictosSources } from './PictoSource';
 import { type SourcePicto, sourcesFiche } from './pictos-sources';
 import { libelleMention } from './sources';
+import { langueSource } from './typographie';
 
 /* ------------------------------------------------------------------ Icônes (24 × 24, trait) */
 const TRACES: Record<IconeMetrique, string[]> = {
@@ -174,10 +178,19 @@ function CorrectifFiche({ f }: { f: FicheFailleDto }) {
 }
 
 /* ------------------------------------------------------------------ En-tête */
+const MENTION_PRIORITE = 'Priorité et faits calculés par la plateforme, les mêmes pour tous.';
 function EnTete({ f }: { f: FicheFailleDto }) {
+  // Style « Verre » (finitions du 02/12/2026) : la mention sur le calcul de la priorité devient l'aide « ? » de la
+  // pastille, à sa droite ; autres styles inchangés.
+  const verre = useStyleVerre();
+  const aidePriorite = (titre: ReactNode) => (
+    <TitreAide titre={titre} libelle="À propos de la priorité">
+      {MENTION_PRIORITE}
+    </TitreAide>
+  );
   const cible = [
     f.cves.length
-      ? `${f.cves.join(', ')}${f.nombreCves > f.cves.length ? ` et ${f.nombreCves - f.cves.length} autres` : ''}`
+      ? `${f.cves.join(', ')}${f.nombreCves > f.cves.length ? ` et ${pluriel(f.nombreCves - f.cves.length, 'autre')}` : ''}`
       : 'Sans CVE',
     f.composant,
   ]
@@ -198,21 +211,37 @@ function EnTete({ f }: { f: FicheFailleDto }) {
         <div className="ff-tete__priorite">
           {f.priorite ? (
             <>
-              <StatusChip etat={ETAT_PRIORITE[f.priorite.niveau]}>
-                Priorité {f.priorite.niveau.slice(1)} ({f.priorite.niveau})
-              </StatusChip>
+              {verre ? (
+                aidePriorite(
+                  <StatusChip etat={ETAT_PRIORITE[f.priorite.niveau]}>
+                    Priorité {f.priorite.niveau.slice(1)} ({f.priorite.niveau})
+                  </StatusChip>,
+                )
+              ) : (
+                <StatusChip etat={ETAT_PRIORITE[f.priorite.niveau]}>
+                  Priorité {f.priorite.niveau.slice(1)} ({f.priorite.niveau})
+                </StatusChip>
+              )}
               <Text size="xs" c="dimmed">
                 {faitsPrioriteComplets(f.priorite).join(' · ')}
               </Text>
             </>
+          ) : verre ? (
+            aidePriorite(
+              <Text size="sm" c="dimmed">
+                Aucune priorité calculée : aucune CVE n’est citée.
+              </Text>,
+            )
           ) : (
             <Text size="sm" c="dimmed">
               Aucune priorité calculée : aucune CVE n’est citée.
             </Text>
           )}
-          <Text size="xs" c="dimmed">
-            Priorité et faits calculés par la plateforme, les mêmes pour tous.
-          </Text>
+          {!verre && (
+            <Text size="xs" c="dimmed">
+              {MENTION_PRIORITE}
+            </Text>
+          )}
         </div>
         {(f.marques.zeroDay || f.marques.exploitable) && (
           <ul className="ff-tete__marques" aria-label="Marques de la faille">
@@ -401,7 +430,7 @@ function SchemaFaille({ f, brut }: { f: FicheFailleDto; brut: string }) {
       <Dessin p={large} nom={s.nom} classe="ff-schema__large" />
       <Dessin p={etroit} nom={s.nom} classe="ff-schema__etroit" />
       <figcaption id={`${id}-legende`} className="ff-schema__texte">
-        <Text size="xs" fw={600} component="span">
+        <Text className="texte-fort" size="xs" component="span">
           Schéma composé par la plateforme à partir du vecteur et de ce que vous lisez :
         </Text>
         <ol>
@@ -503,7 +532,7 @@ export function RecommandationsEditeur({ defauts }: { defauts: DefautAlh[] }) {
     <Stack gap="xs">
       {defauts.map((d, i) => (
         <div key={`${i}-${d.nom}`} role="group" aria-label={`Défaut : ${d.nom}`} className="ff-defaut">
-          <Text size="sm" fw={600} className="veille-texte">
+          <Text size="sm" className="texte-titre veille-texte">
             {d.nom}
           </Text>
           {d.description && (
@@ -515,7 +544,7 @@ export function RecommandationsEditeur({ defauts }: { defauts: DefautAlh[] }) {
             <ul className="ff-resolutions">
               {d.resolutions.map((r, j) => (
                 <li key={`${j}-${r.nom}`}>
-                  <Text size="sm" fw={600} span className="veille-texte">
+                  <Text size="sm" span className="texte-titre veille-texte">
                     {r.nom}
                   </Text>
                   {(r.facilite || r.gain) && (
@@ -595,7 +624,7 @@ function Recommandations({ f }: { f: FicheFailleDto }) {
               source="cisa-kev"
               urgent
             >
-              <Text size="sm" fw={600} lang="en" className="veille-texte">
+              <Text size="sm" lang={langueSource(k.action)} className="texte-fort veille-texte">
                 {k.action}
               </Text>
               <Text size="xs" c="dimmed">
@@ -606,7 +635,7 @@ function Recommandations({ f }: { f: FicheFailleDto }) {
           {r.tenable && (
             <Reco etiquette="Tenable · correctif du contrôle" source="tenable">
               {r.tenable.correctif ? (
-                <Text size="sm" fw={600} lang="en" className="veille-texte">
+                <Text size="sm" lang={langueSource(r.tenable.correctif)} className="texte-fort veille-texte">
                   {r.tenable.correctif}
                 </Text>
               ) : (
@@ -623,7 +652,7 @@ function Recommandations({ f }: { f: FicheFailleDto }) {
               <ul className="ff-reco__lignes">
                 {r.tenableRegroupes.map((c) => (
                   <li key={c.identifiant}>
-                    <Text size="sm" fw={600} lang="en" className="veille-texte">
+                    <Text size="sm" lang={langueSource(c.solution)} className="texte-fort veille-texte">
                       {c.solution}
                     </Text>
                     <Text size="xs" c="dimmed">
@@ -675,7 +704,7 @@ function Recommandations({ f }: { f: FicheFailleDto }) {
               source={a.source}
               urgent={a.source === 'cert-fr' && a.nature === 'alerte'}
             >
-              <Text size="sm" fw={600} className="veille-texte">
+              <Text size="sm" className="texte-titre veille-texte">
                 {a.titre}
               </Text>
               <Text size="xs" c="dimmed">

@@ -1,6 +1,6 @@
 /* Refonte Neon, lot 5 : rendu de Processus Studio et du panorama des parties intéressées. Vérifie que les repères
    utilisés par les parcours existants restent présents (région nommée par le type, classe « carte-processus »,
-   compteurs « Objectifs 1 », bouton « Afficher les sous-processus (1) », commande « Nouveau processus ») et que les
+   compteurs « Objectifs 1 », bouton « Afficher les sous-processus (1) », commande « Ajouter un processus », décision du RSSI du 09/12/2026) et que les
    règles de présentation sont tenues : catégorie inaccessible distincte de vide, nature inconnue sans liaison inventée,
    revue à vérifier au seuil existant de 365 jours ; animations en continu, sans bouton de pause (ADR 0099). Données
    fictives. */
@@ -76,8 +76,10 @@ describe('Processus Studio : repères conservés', () => {
     expect(html).not.toMatch(/data-id="PRO-002"/);
     expect(html).toContain('1 sous-processus');
   });
-  it('propose la création sous le nom « Nouveau processus » à qui peut modifier', () => {
-    expect(html).toMatch(/<span aria-hidden="true">\+.*<\/span>Nouveau processus/);
+  it('propose la création sous le nom « Ajouter un processus » à qui peut modifier', () => {
+    // Décision du RSSI du 09/12/2026 : libellé harmonisé avec les autres ajouts, sans le « + » décoratif.
+    expect(html).toMatch(/<button[^>]*>(?:<[^>]+>)*Ajouter un processus</);
+    expect(html).not.toContain('Nouveau processus');
     // Le bandeau « Périmètre affiché » est retiré : la liste de l'en-tête de page donne le périmètre (lot 2, décision du
     // RSSI du 18/11/2026) ; les chiffres du périmètre tiennent sur une ligne.
     expect(html).not.toContain('Périmètre affiché');
@@ -93,6 +95,8 @@ describe('Processus Studio : repères conservés', () => {
         onCreate: () => undefined,
       }),
     );
+    // Décision du RSSI du 09/12/2026 : le bouton s'appelle désormais « Ajouter un processus ».
+    expect(lecture).not.toContain('Ajouter un processus');
     expect(lecture).not.toContain('Nouveau processus');
   });
   it('distingue une catégorie inaccessible d’une catégorie vide', () => {
@@ -161,6 +165,32 @@ describe('Parties intéressées Studio', () => {
     expect(etatPartie(partie('B', { addressed: 'Partiel' }))).toBe('Partiellement');
     expect(etatPartie(partie('C', { addressed: 'Non' }))).toBe('Non traitées');
     expect(etatPartie(partie('D', {}))).toBe('Non renseigné');
+  });
+  it('n’offre que le panorama en Verre, sans bascule vers la liste, en consultation seule', () => {
+    const html = rendu(
+      createElement(PartiesInteresseesStudio, {
+        objects: [partie('A', { nature: 'Interne', addressed: 'Oui' }), partie('B', {})],
+        scopeName: 'Mon organisation',
+        owner: () => 'Non attribué',
+        verre: true,
+        writable: false,
+        loading: false,
+        total: 60,
+        onOpen: () => undefined,
+        onCreate: () => undefined,
+        onBrowse: () => undefined,
+        registreOuvert: false,
+        pagination: null,
+      }),
+    );
+    expect(html).toContain('class="pi-panorama"');
+    expect(html).not.toContain('class="pi-list"');
+    expect(html).not.toContain('Vue liste compacte');
+    expect(html).not.toContain('Vue panorama');
+    expect(html).not.toContain('Rechercher dans les parties intéressées');
+    expect(html).not.toContain('Exigences traitées');
+    expect(html).toContain('aria-label="Afficher Partie A"');
+    expect(html).not.toContain('Ajouter une partie intéressée');
   });
   it('présente les acteurs de nature inconnue à part, avec les compteurs des fiches chargées', () => {
     const html = rendu(

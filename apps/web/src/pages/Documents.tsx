@@ -1,6 +1,12 @@
 /* Documents (chiffrés, versionnés) et liens, avec rattachements, présence et contrôle de concurrence.
    Liste et fiche : tiroir sur petit écran ; côte à côte à partir de 1440 px ; troisième panneau (versions,
-   rattachements) à partir de 2560 px. */
+   rattachements) à partir de 2560 px.
+   Style « Verre » (dessin DocDocuments validé par le RSSI le 28/11/2026, DocumentsVerre.tsx) : onglets en rail avec leur
+   nombre, quatre tuiles, liste en lignes de verre avec puces de classification et corbeille, document choisi à droite
+   (le premier par défaut), zone de dépôt par glisser-déposer ; la fiche existante s'ouvre dans un tiroir. Onglet Liens
+   (dessin DocLiens validé par le RSSI le 28/11/2026, LiensVerre.tsx) : quatre tuiles, liste en lignes de verre avec puces
+   de genre (site web, partage, fichier), lien choisi à droite (le premier par défaut, sinon celui de l'adresse
+   /documents?lien=…), même fenêtre d'ajout et de modification. Les autres styles gardent le rendu ci-dessous. */
 import {
   Alert,
   Anchor,
@@ -12,6 +18,7 @@ import {
   FileButton,
   Group,
   Modal,
+  ActionIcon,
   MultiSelect,
   SegmentedControl,
   Select,
@@ -33,25 +40,34 @@ import {
   type DocumentOut,
   type LinkOut,
   type TagCount,
+  pluriel,
 } from '@suivi/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Page, PageHeader } from '@suivi/ui';
 import { useMediaQuery } from '@mantine/hooks';
-import { useEffect, useState, type ReactNode } from 'react';
-import { useNavigate, useParams } from 'react-router';
+import { useEffect, useState } from 'react';
+import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { api, ApiError, download, errorMessage, get } from '../api';
 import {
   BoiteOutils,
-  FiltreColonne,
-  FiltreColonneMultiple,
-  PastillesCriteres,
+  ListeFiltreMultiple,
+  Surligne,
   type CritereActif,
+  type CriterePuces,
 } from '../components/BarreOutils';
+import { compterPuces } from '../components/recherche-liste';
 import { ConfirmButton, ErrorAlert, fmtDate, fmtSize, PresenceBar } from '../components/common';
+import { AlerteLecture, ChargementLecture, lectureDe } from '../components/lecture';
 import { useColonnes, type Colonne } from '../components/Colonnes';
 import { usePresence } from '../realtime';
-import { useCan } from '../session';
+import { useCan, useMe } from '../session';
 import { ficheCliquable } from '../fiche-cliquable';
 import { DataTable } from '@suivi/ui';
+import { registreDocuments } from './registre-documents';
+import { aRevoir, filtrerClassification, pucesClassification, tuilesDocuments } from './documents-verre';
+import { ListeDocumentsVerre, PanneauDocumentVerre, TuilesDocumentsVerre, ZoneDepotVerre } from './DocumentsVerre';
+import { filtrerGenre, pucesGenre, tuilesLiens } from './liens-verre';
+import { ListeLiensVerre, PanneauLienVerre, TuilesLiensVerre } from './LiensVerre';
 
 interface Ref {
   ref: string;
@@ -110,23 +126,89 @@ interface OrdreTri {
   ordre: 'asc' | 'desc';
 }
 const TRI_DEFAUT: OrdreTri = { tri: 'modifie', ordre: 'desc' };
+/** Clés de tri (style « Verre », liste sans titres de colonnes : choix dans une liste, sens par un bouton). */
+const LIBELLES_TRI: { value: CleTri; label: string }[] = [
+  { value: 'modifie', label: 'Dernière modification' },
+  { value: 'titre', label: 'Titre' },
+  { value: 'categorie', label: 'Catégorie' },
+  { value: 'classification', label: 'Classification' },
+  { value: 'taille', label: 'Taille' },
+];
 
-/** En-tête de colonne triable : un second clic inverse le sens ; l'état est annoncé par aria-sort. Un filtre de colonne
-    compact (entonnoir) peut se placer à côté du libellé, qui garde le tri. */
+/** Liste des documents (recherche, catégorie, étiquettes, tri, corbeille) et liste de base sans recherche ni filtre
+    (même requête que la liste quand rien n'est filtré) : nombres des puces et seuil de la recherche. */
+function useListeDocuments(f: { q: string; category: string | null; tags: string[]; ordre: OrdreTri; trash: string }) {
+  const params = new URLSearchParams({
+    ...(f.q ? { q: f.q } : {}),
+    ...(f.category ? { category: f.category } : {}),
+    ...(f.tags.length ? { tags: f.tags.join(',') } : {}),
+    tri: f.ordre.tri,
+    ordre: f.ordre.ordre,
+    trash: f.trash,
+  });
+  const list = useQuery({
+    queryKey: ['documents', params.toString()],
+    queryFn: () => get<DocumentOut[]>(`/api/documents?${params}`),
+  });
+  const paramsBase = new URLSearchParams({ tri: f.ordre.tri, ordre: f.ordre.ordre, trash: f.trash });
+  const base = useQuery({
+    queryKey: ['documents', paramsBase.toString()],
+    queryFn: () => get<DocumentOut[]>(`/api/documents?${paramsBase}`),
+  });
+  return { list, base };
+}
+
+/** Dépôt de documents (bouton de l'en-tête et zone de glisser-déposer du style « Verre ») : un envoi par fichier. */
+function useDepotDocuments() {
+  const qc = useQueryClient();
+  const [uploading, setUploading] = useState(false);
+  const upload = async (files: File[], meta: { category: string | null; tags: string[] }) => {
+    setUploading(true);
+    try {
+      for (const f of files) {
+        await api('POST', '/api/documents', {
+          raw: await f.arrayBuffer(),
+          headers: {
+            'X-File-Name': encodeURIComponent(f.name),
+            // Un dépôt fait pendant un filtrage reprend la catégorie et les étiquettes filtrées.
+            'X-Meta': encodeURIComponent(
+              JSON.stringify({
+                ...(meta.category ? { category: meta.category } : {}),
+                ...(meta.tags.length ? { tags: meta.tags } : {}),
+              }),
+            ),
+          },
+        });
+      }
+      notifications.show({
+        color: 'teal',
+        message: `${pluriel(files.length, 'document déposé', 'documents déposés')}.`,
+      });
+      await qc.invalidateQueries({ queryKey: ['documents'] });
+      await qc.invalidateQueries({ queryKey: ['etiquettes'] });
+    } catch (e) {
+      notifications.show({ color: 'red', title: 'Dépôt refusé', message: errorMessage(e) });
+    } finally {
+      setUploading(false);
+    }
+  };
+  return { uploading, upload };
+}
+
+/** En-tête de colonne triable : un second clic inverse le sens ; l'état est annoncé par aria-sort. Plus d'entonnoir
+    (refonte Verre, 27/11/2026) : les filtres sont dans la barre de la liste. */
 function EnteteTri({
   cle,
   libelle,
   courant,
   onChange,
   className,
-  filtre,
 }: {
   cle: CleTri;
   libelle: string;
   courant: OrdreTri;
   onChange: (o: OrdreTri) => void;
   className?: string;
-  filtre?: ReactNode;
 }) {
   const actif = courant.tri === cle;
   const suivant = actif
@@ -144,14 +226,7 @@ function EnteteTri({
   );
   return (
     <Table.Th className={className} aria-sort={actif ? (courant.ordre === 'asc' ? 'ascending' : 'descending') : 'none'}>
-      {filtre ? (
-        <span className="entete-filtrable">
-          {tri}
-          {filtre}
-        </span>
-      ) : (
-        tri
-      )}
+      {tri}
     </Table.Th>
   );
 }
@@ -184,6 +259,11 @@ function Etiquettes({ tags, onChoisir }: { tags: string[]; onChoisir?: (t: strin
 }
 
 export function DocumentsPage() {
+  const verre = useMe().appearance.style === 'verre';
+  return verre ? <DocumentsPageVerre /> : <DocumentsPageClassique />;
+}
+
+function DocumentsPageClassique() {
   const can = useCan();
   const canWrite = can('documents', 'modifier');
   const { id } = useParams();
@@ -206,10 +286,7 @@ export function DocumentsPage() {
     );
   return (
     <Stack className="page">
-      <Group justify="space-between">
-        <Title order={1}>Documents et liens</Title>
-        <PresenceBar resource="documents" />
-      </Group>
+      <PageHeader title="Documents et liens" actions={<PresenceBar resource="documents" />} />
       <div className={id && large ? 'maitre-detail maitre-detail--ouvert' : 'maitre-detail'}>
         <Tabs value={tab} onChange={setTab}>
           <Tabs.List>
@@ -227,7 +304,7 @@ export function DocumentsPage() {
           <aside className="maitre-detail__fiche" aria-label="Fiche du document">
             <Card withBorder>
               <Group justify="space-between" mb="xs">
-                <Text fw={600}>Fiche du document</Text>
+                <Text className="texte-titre">Fiche du document</Text>
                 <Button variant="subtle" size="xs" onClick={close}>
                   Fermer
                 </Button>
@@ -246,6 +323,299 @@ export function DocumentsPage() {
         {id && !large && detail(false)}
       </Drawer>
     </Stack>
+  );
+}
+
+/* ---------------------------------------------------------------- Style « Verre » */
+/** Page en style « Verre » : mêmes requêtes, mêmes droits et même fiche que le rendu classique. Le document montré à
+    droite est celui de l'adresse (/documents/:id), à défaut le premier de la liste affichée ; de même pour le lien
+    (/documents?lien=…), qui ouvre l'onglet Liens. */
+function DocumentsPageVerre() {
+  const can = useCan();
+  const canWrite = can('documents', 'modifier');
+  const canDelete = can('documents', 'supprimer');
+  const isAdmin = can('documents', 'administrer');
+  const { id } = useParams();
+  const nav = useNavigate();
+  const qc = useQueryClient();
+  const [adresse] = useSearchParams();
+  const lienId = adresse.get('lien') ?? undefined;
+  usePresence(id ? `documents/${id}` : 'documents');
+  const [tab, setTab] = useState<string | null>(lienId ? 'links' : 'docs');
+  const [lienEdite, setLienEdite] = useState<LienEdite | null>(null);
+  const [fiche, setFiche] = useState(false);
+  const [q, setQ] = useState('');
+  const [category, setCategory] = useState<string | null>(null);
+  const [tags, setTags] = useState<string[]>([]);
+  const [classification, setClassification] = useState<string | null>(null);
+  const [ordre, setOrdre] = useState<OrdreTri>(TRI_DEFAUT);
+  const [trash, setTrash] = useState('0');
+  const etiquettes = useEtiquettes('documents');
+  const { list, base } = useListeDocuments({ q, category, tags, ordre, trash });
+  const { uploading, upload } = useDepotDocuments();
+  // Registre (hors corbeille, sans filtre) pour les tuiles et le rail ; nombre de documents de la corbeille ; nombre de
+  // liens. Mêmes clés que les listes : réponses partagées.
+  const registre = useQuery(registreDocuments);
+  const corbeille = useQuery({
+    queryKey: ['documents', 'tri=modifie&ordre=desc&trash=1'],
+    queryFn: () => get<DocumentOut[]>('/api/documents?tri=modifie&ordre=desc&trash=1'),
+    enabled: canDelete,
+  });
+  const liens = useQuery({
+    queryKey: ['links', 'tri=modifie'],
+    queryFn: () => get<LinkOut[]>('/api/links?tri=modifie'),
+  });
+  const maintenant = Date.now();
+  const revue = trash === '0' && adresse.get('revue') === '1';
+  const classes = filtrerClassification(list.data ?? [], classification);
+  const affiches = revue ? classes.filter((doc) => aRevoir(doc, maintenant)) : classes;
+  const choisi = revue ? (affiches.find((doc) => doc.id === id) ?? affiches[0])?.id : (id ?? affiches[0]?.id);
+  const detail = useQuery({
+    queryKey: ['document', choisi],
+    queryFn: () => get<DocumentDetailOut>(`/api/documents/${choisi}`),
+    enabled: !!choisi,
+  });
+  const deposer = (f: File[]) => void upload(f, { category, tags });
+  const nouvelleVersion = async (docId: string, f: File) => {
+    try {
+      await api('POST', `/api/documents/${docId}/versions`, {
+        raw: await f.arrayBuffer(),
+        headers: { 'X-File-Name': encodeURIComponent(f.name) },
+      });
+      notifications.show({ color: 'teal', message: 'Nouvelle version déposée.' });
+      await qc.invalidateQueries({ queryKey: ['documents'] });
+      await qc.invalidateQueries({ queryKey: ['document', docId] });
+    } catch (e) {
+      notifications.show({ color: 'red', message: errorMessage(e) });
+    }
+  };
+  const ajouterEtiquette = (t: string) => setTags((cur) => (cur.includes(t) ? cur : [...cur, t]));
+  const toutEffacer = () => {
+    setQ('');
+    setCategory(null);
+    setTags([]);
+    setClassification(null);
+  };
+  const puces: CriterePuces[] = [
+    {
+      cle: 'classification',
+      libelle: 'Classification',
+      valeur: classification,
+      options: pucesClassification(base.data ?? []),
+      onChange: setClassification,
+    },
+    {
+      cle: 'categorie',
+      libelle: 'Catégorie',
+      valeur: category,
+      options: compterPuces(base.data ?? [], (d) => d.category),
+      onChange: setCategory,
+    },
+  ];
+  const total = base.isPending ? undefined : base.data?.length;
+  const nombre = (n: number | undefined) => (n === undefined ? '' : ` · ${n}`);
+  const d = detail.data;
+  return (
+    <Page>
+      <PageHeader
+        title="Documents et liens"
+        description="Le registre documentaire du SMSI : versions, classification et rattachements."
+        actions={
+          <>
+            {/* Bouton principal : variante pleine, dégradé violet des boutons principaux du style « Verre » (verre.css). */}
+            {canWrite && tab === 'docs' && trash === '0' && (
+              <FileButton onChange={(f) => f.length && deposer(f)} multiple>
+                {(props) => (
+                  <Button {...props} variant="filled" loading={uploading}>
+                    Déposer des documents
+                  </Button>
+                )}
+              </FileButton>
+            )}
+            {canWrite && tab === 'links' && (
+              <Button variant="filled" onClick={() => setLienEdite({ refs: [], tags: [] })}>
+                Ajouter un lien
+              </Button>
+            )}
+            <PresenceBar resource="documents" />
+          </>
+        }
+      />
+      <Tabs
+        value={tab}
+        onChange={(v) => {
+          setTab(v);
+          // Le lien choisi n'est gardé dans l'adresse que sur l'onglet Liens (un rechargement rouvre le bon onglet).
+          if (v === 'docs' && lienId) nav(id ? `/documents/${id}` : '/documents', { replace: true });
+        }}
+        className="docv-onglets"
+      >
+        <Tabs.List aria-label="Documents et liens">
+          <Tabs.Tab value="docs">Documents{nombre(registre.data?.length)}</Tabs.Tab>
+          <Tabs.Tab value="links">Liens{nombre(liens.data?.length)}</Tabs.Tab>
+        </Tabs.List>
+        <Tabs.Panel value="docs" pt="md">
+          <Stack>
+            {registre.data && <TuilesDocumentsVerre t={tuilesDocuments(registre.data, maintenant)} />}
+            {revue && (
+              <Group justify="space-between">
+                <Text>Revue documentaire · Documents non modifiés depuis plus d’un an</Text>
+                <Button
+                  variant="default"
+                  onClick={() => {
+                    toutEffacer();
+                    nav('/documents');
+                  }}
+                >
+                  Tous les documents
+                </Button>
+              </Group>
+            )}
+            <div className="docv">
+              <section className="docv-liste" aria-label={trash === '1' ? 'Corbeille' : 'Documents'}>
+                <BoiteOutils
+                  label="Outils des documents"
+                  titre={
+                    total !== undefined && (
+                      <h2 className="docv-liste__titre">
+                        {revue ? affiches.length : total} document{(revue ? affiches.length : total) > 1 ? 's' : ''}
+                        {trash === '1' && ' dans la corbeille'}
+                      </h2>
+                    )
+                  }
+                  total={total ?? 0}
+                  affiches={affiches.length}
+                  recherche={{
+                    label: 'Rechercher dans les documents',
+                    placeholder: 'Rechercher un document',
+                    value: q,
+                    onChange: setQ,
+                  }}
+                  puces={puces}
+                  criteres={criteresEtiquettes(tags, setTags)}
+                  onToutEffacer={toutEffacer}
+                  filtres={{
+                    actifs: tags.length ? 1 : 0,
+                    onReinitialiser: () => setTags([]),
+                    contenu: (
+                      <ListeFiltreMultiple
+                        libelle="Étiquettes"
+                        description="Toutes les étiquettes cochées sont exigées."
+                        valeurs={tags}
+                        options={optionsEtiquettes(etiquettes.data)}
+                        onChange={setTags}
+                      />
+                    ),
+                  }}
+                >
+                  {canDelete && (
+                    <Button
+                      variant="default"
+                      aria-pressed={trash === '1'}
+                      onClick={() => {
+                        setTrash(trash === '1' ? '0' : '1');
+                        if (id || revue) nav('/documents');
+                      }}
+                    >
+                      Corbeille{nombre(corbeille.data?.length)}
+                    </Button>
+                  )}
+                  <Group gap="2xs" wrap="nowrap" className="docv-tri">
+                    <Select
+                      aria-label="Trier par"
+                      className="liste-outils__tri"
+                      data={LIBELLES_TRI}
+                      value={ordre.tri}
+                      onChange={(v) =>
+                        v &&
+                        setOrdre({
+                          tri: v as CleTri,
+                          ordre: v === 'modifie' || v === 'taille' ? 'desc' : 'asc',
+                        })
+                      }
+                      allowDeselect={false}
+                    />
+                    <ActionIcon
+                      variant="default"
+                      size="lg"
+                      aria-label={ordre.ordre === 'asc' ? 'Ordre croissant, inverser' : 'Ordre décroissant, inverser'}
+                      title={ordre.ordre === 'asc' ? 'Ordre croissant' : 'Ordre décroissant'}
+                      onClick={() => setOrdre({ ...ordre, ordre: ordre.ordre === 'asc' ? 'desc' : 'asc' })}
+                    >
+                      {ordre.ordre === 'asc' ? '▲' : '▼'}
+                    </ActionIcon>
+                  </Group>
+                </BoiteOutils>
+                {/* Lecture : indicateur, puis une alerte avec « Réessayer » (finition du 06/12/2026, tous styles). */}
+                <AlerteLecture lectures={[lectureDe('Les documents n’ont pas pu être lus.', list)]} />
+                {list.isPending && !list.error && <ChargementLecture libelle="Chargement des documents…" />}
+                {list.data && (
+                  <ListeDocumentsVerre
+                    documents={affiches}
+                    choisi={choisi}
+                    recherche={q}
+                    onChoisir={(docId) => nav(`/documents/${docId}${revue ? '?revue=1' : ''}`)}
+                  />
+                )}
+                {canWrite && trash === '0' && <ZoneDepotVerre enCours={uploading} onDeposer={deposer} />}
+              </section>
+              <section className="docv-panneau" aria-label="Document choisi">
+                <ErrorAlert error={detail.error} />
+                {d ? (
+                  <PanneauDocumentVerre
+                    d={d}
+                    peutDeposerVersion={canWrite && !d.deleted_at}
+                    onTelecharger={() => download(`/api/documents/${d.id}/download`)}
+                    onTelechargerVersion={(v) => download(`/api/documents/${d.id}/download?v=${v}`)}
+                    onNouvelleVersion={(f) => void nouvelleVersion(d.id, f)}
+                    onFiche={() => setFiche(true)}
+                    onEtiquette={ajouterEtiquette}
+                    libelleFiche={canWrite || canDelete ? 'Modifier la fiche' : 'Ouvrir la fiche'}
+                  />
+                ) : (
+                  !detail.error &&
+                  list.data && (
+                    <Text size="sm" c="dimmed">
+                      Choisissez un document dans la liste pour l’afficher ici.
+                    </Text>
+                  )
+                )}
+              </section>
+            </div>
+          </Stack>
+        </Tabs.Panel>
+        <Tabs.Panel value="links" pt="md">
+          <LiensPageVerre
+            canWrite={canWrite}
+            canDelete={canDelete}
+            choisi={lienId}
+            onChoisir={(lien) => nav(`/documents?lien=${encodeURIComponent(lien)}`)}
+            onModifier={(l) => setLienEdite({ ...l })}
+          />
+        </Tabs.Panel>
+      </Tabs>
+      <FenetreLien edit={lienEdite} setEdit={setLienEdite} />
+      <Drawer
+        opened={fiche && !!choisi}
+        onClose={() => setFiche(false)}
+        position="right"
+        size="lg"
+        title="Fiche du document"
+      >
+        {fiche && choisi && (
+          <DocumentDetail
+            key={choisi}
+            id={choisi}
+            canWrite={canWrite}
+            isAdmin={isAdmin}
+            onClose={() => {
+              setFiche(false);
+              nav('/documents');
+            }}
+          />
+        )}
+      </Drawer>
+    </Page>
   );
 }
 
@@ -271,52 +641,14 @@ function DocumentList({
 }) {
   const { cls, selecteur } = useColonnes('documents', COLONNES_DOCS);
   const canDelete = useCan()('documents', 'supprimer');
-  const qc = useQueryClient();
   const [q, setQ] = useState('');
   const [category, setCategory] = useState<string | null>(null);
   const [tags, setTags] = useState<string[]>([]);
   const [ordre, setOrdre] = useState<OrdreTri>(TRI_DEFAUT);
   const [trash, setTrash] = useState('0');
-  const params = new URLSearchParams({
-    ...(q ? { q } : {}),
-    ...(category ? { category } : {}),
-    ...(tags.length ? { tags: tags.join(',') } : {}),
-    tri: ordre.tri,
-    ordre: ordre.ordre,
-    trash,
-  });
   const etiquettes = useEtiquettes('documents');
-  const list = useQuery({
-    queryKey: ['documents', params.toString()],
-    queryFn: () => get<DocumentOut[]>(`/api/documents?${params}`),
-  });
-  const cats = useQuery({ queryKey: ['categories'], queryFn: () => get<string[]>('/api/documents/categories') });
-  const [uploading, setUploading] = useState(false);
-
-  const upload = async (files: File[]) => {
-    setUploading(true);
-    try {
-      for (const f of files) {
-        await api('POST', '/api/documents', {
-          raw: await f.arrayBuffer(),
-          headers: {
-            'X-File-Name': encodeURIComponent(f.name),
-            // Un dépôt fait pendant un filtrage reprend la catégorie et les étiquettes filtrées.
-            'X-Meta': encodeURIComponent(
-              JSON.stringify({ ...(category ? { category } : {}), ...(tags.length ? { tags } : {}) }),
-            ),
-          },
-        });
-      }
-      notifications.show({ color: 'teal', message: `${files.length} document(s) déposé(s).` });
-      await qc.invalidateQueries({ queryKey: ['documents'] });
-      await qc.invalidateQueries({ queryKey: ['etiquettes'] });
-    } catch (e) {
-      notifications.show({ color: 'red', title: 'Dépôt refusé', message: errorMessage(e) });
-    } finally {
-      setUploading(false);
-    }
-  };
+  const { list, base } = useListeDocuments({ q, category, tags, ordre, trash });
+  const { uploading, upload } = useDepotDocuments();
 
   const toutEffacer = () => {
     setQ('');
@@ -324,76 +656,82 @@ function DocumentList({
     setTags([]);
     setTrash('0');
   };
-  const criteres: CritereActif[] = [
-    ...(q ? [{ cle: 'q', libelle: 'Recherche', valeur: q, retirer: () => setQ('') }] : []),
-    ...(category
-      ? [{ cle: 'categorie', libelle: 'Catégorie', valeur: category, retirer: () => setCategory(null) }]
-      : []),
-    ...criteresEtiquettes(tags, setTags),
-    ...(trash === '1'
-      ? [{ cle: 'corbeille', libelle: 'Afficher', valeur: 'Corbeille', retirer: () => setTrash('0') }]
-      : []),
+  const puces: CriterePuces[] = [
+    {
+      cle: 'categorie',
+      libelle: 'Catégorie',
+      valeur: category,
+      options: compterPuces(base.data ?? [], (d) => d.category),
+      onChange: setCategory,
+    },
   ];
-
   return (
     <Stack>
-      {/* Boîte d'outils commune (7.3.0) : recherche et, selon les droits, la corbeille dans les filtres avancés. La
-          catégorie (entonnoir à côté du titre triable) et les étiquettes (cases à cocher) se filtrent sur le titre de leur
-          colonne (décision du RSSI du 18/11/2026) ; le choix des colonnes et le dépôt se placent au bout de la ligne. */}
+      {/* Recherche et filtres des listes (refonte Verre, 27/11/2026) : recherche, catégorie en puces avec leur nombre,
+          étiquettes (cases à cocher, toutes exigées) dans « Plus de filtres » ; la corbeille, le choix des colonnes et le
+          dépôt restent toujours visibles. */}
       <BoiteOutils
         label="Outils des documents"
-        recherche={{ label: 'Rechercher', placeholder: 'Titre, fichier, rattachement…', value: q, onChange: setQ }}
-        filtres={
-          canDelete
-            ? {
-                actifs: trash === '1' ? 1 : 0,
-                onReinitialiser: () => setTrash('0'),
-                contenu: (
-                  <SegmentedControl
-                    value={trash}
-                    onChange={setTrash}
-                    data={[
-                      { value: '0', label: 'Documents' },
-                      { value: '1', label: 'Corbeille' },
-                    ]}
-                    aria-label="Afficher"
-                  />
-                ),
-              }
-            : undefined
-        }
+        total={base.isPending ? 0 : base.data?.length}
+        affiches={list.data?.length}
+        recherche={{
+          label: 'Rechercher dans les documents',
+          placeholder: 'Titre, fichier, rattachement…',
+          value: q,
+          onChange: setQ,
+        }}
+        puces={puces}
+        criteres={criteresEtiquettes(tags, setTags)}
+        onToutEffacer={toutEffacer}
+        filtres={{
+          actifs: tags.length ? 1 : 0,
+          onReinitialiser: () => setTags([]),
+          contenu: (
+            <ListeFiltreMultiple
+              libelle="Étiquettes"
+              description="Toutes les étiquettes cochées sont exigées."
+              valeurs={tags}
+              options={optionsEtiquettes(etiquettes.data)}
+              onChange={setTags}
+            />
+          ),
+        }}
         ajout={
-          <Group gap="xs">
-            {selecteur}
-            {canWrite && trash === '0' && (
-              <FileButton onChange={(f) => f.length && void upload(f)} multiple>
-                {(props) => (
-                  <Button {...props} loading={uploading}>
-                    Déposer des documents
-                  </Button>
-                )}
-              </FileButton>
-            )}
-          </Group>
+          canWrite &&
+          trash === '0' && (
+            <FileButton onChange={(f) => f.length && void upload(f, { category, tags })} multiple>
+              {(props) => (
+                <Button {...props} loading={uploading}>
+                  Déposer des documents
+                </Button>
+              )}
+            </FileButton>
+          )
         }
-      />
-      <PastillesCriteres criteres={criteres} onToutEffacer={toutEffacer} />
-      <ErrorAlert error={list.error} />
+      >
+        {canDelete && (
+          <SegmentedControl
+            value={trash}
+            onChange={setTrash}
+            data={[
+              { value: '0', label: 'Documents' },
+              { value: '1', label: 'Corbeille' },
+            ]}
+            aria-label="Afficher"
+          />
+        )}
+        {/* Choix des colonnes : commande annexe, avant l'ajout qui reste au bout de la barre (08/12/2026). */}
+        {selecteur}
+      </BoiteOutils>
+      {/* Lecture : indicateur, puis une alerte avec « Réessayer » (finition du 06/12/2026, tous styles). */}
+      <AlerteLecture lectures={[lectureDe('Les documents n’ont pas pu être lus.', list)]} />
       <DataTable label="Documents">
         <Table highlightOnHover>
           <Table.Thead>
             <Table.Tr>
               <EnteteTri cle="titre" libelle="Titre" courant={ordre} onChange={setOrdre} />
               <Table.Th className={cls('rattachements')}>Rattachements</Table.Th>
-              <Table.Th className={cls('etiquettes')}>
-                <FiltreColonneMultiple
-                  libelle="Étiquettes"
-                  description="Toutes les étiquettes cochées sont exigées."
-                  valeurs={tags}
-                  options={optionsEtiquettes(etiquettes.data)}
-                  onChange={setTags}
-                />
-              </Table.Th>
+              <Table.Th className={cls('etiquettes')}>Étiquettes</Table.Th>
               <EnteteTri
                 cle="classification"
                 libelle="Classification"
@@ -407,15 +745,6 @@ function DocumentList({
                 courant={ordre}
                 onChange={setOrdre}
                 className={cls('categorie')}
-                filtre={
-                  <FiltreColonne
-                    compact
-                    libelle="Catégorie"
-                    valeur={category}
-                    options={(cats.data ?? []).map((c) => ({ value: c, label: c }))}
-                    onChange={setCategory}
-                  />
-                }
               />
               <EnteteTri cle="taille" libelle="Taille" courant={ordre} onChange={setOrdre} className={cls('taille')} />
               <EnteteTri
@@ -436,8 +765,8 @@ function DocumentList({
                 className={d.id === selected ? 'ligne-choisie' : undefined}
               >
                 <Table.Td>
-                  <Anchor component="button" type="button" onClick={() => onOpen(d.id)} fw={600}>
-                    {d.title}
+                  <Anchor className="texte-fort" component="button" type="button" onClick={() => onOpen(d.id)}>
+                    <Surligne texte={d.title} recherche={q} />
                   </Anchor>
                   <Text size="xs" c="dimmed">
                     {d.filename} · {fmtSize(d.size)} · v{d.current_version}
@@ -471,6 +800,13 @@ function DocumentList({
                 </Table.Td>
               </Table.Tr>
             ))}
+            {list.isPending && (
+              <Table.Tr>
+                <Table.Td colSpan={7}>
+                  <ChargementLecture libelle="Chargement des documents…" />
+                </Table.Td>
+              </Table.Tr>
+            )}
             {list.data && !list.data.length && (
               <Table.Tr>
                 <Table.Td colSpan={7}>
@@ -826,25 +1162,14 @@ function DocumentAnnexe({ id }: { id: string }) {
 }
 
 /* ---------------------------------------------------------------- Liens */
-function LinkList({ canWrite }: { canWrite: boolean }) {
-  const canDelete = useCan()('documents', 'supprimer');
+type LienEdite = Partial<LinkOut> & { refs: string[]; tags: string[] };
+
+/** Fenêtre d'ajout ou de modification d'un lien (rendu classique et style « Verre ») : mêmes champs, même appel, même
+    contrôle de concurrence (If-Match). `edit` vide : fenêtre fermée. */
+function FenetreLien({ edit, setEdit }: { edit: LienEdite | null; setEdit: (e: LienEdite | null) => void }) {
   const qc = useQueryClient();
   const refs = useRefs();
-  const [q, setQ] = useState('');
-  const [tags, setTags] = useState<string[]>([]);
-  const [tri, setTri] = useState<'modifie' | 'titre' | 'categorie'>('modifie');
-  const etiquettes = useEtiquettes('liens');
   const suggestions = useEtiquettes('tous');
-  const params = new URLSearchParams({
-    ...(q ? { q } : {}),
-    ...(tags.length ? { tags: tags.join(',') } : {}),
-    tri,
-  });
-  const list = useQuery({
-    queryKey: ['links', params.toString()],
-    queryFn: () => get<LinkOut[]>(`/api/links?${params}`),
-  });
-  const [edit, setEdit] = useState<(Partial<LinkOut> & { refs: string[]; tags: string[] }) | null>(null);
   const [err, setErr] = useState<string | null>(null);
   usePresence(edit ? `documents/links${edit.id ? '/' + edit.id : ''}` : null, 'edit');
 
@@ -875,57 +1200,148 @@ function LinkList({ canWrite }: { canWrite: boolean }) {
   };
 
   return (
+    <Modal
+      opened={!!edit}
+      onClose={() => setEdit(null)}
+      title={edit?.id ? 'Modifier le lien' : 'Ajouter un lien'}
+      centered
+    >
+      {edit && (
+        <Stack>
+          {err && <Alert color="red">{err}</Alert>}
+          <TextInput
+            label="Adresse"
+            description="http(s)://…, file://… ou \\serveur\partage\…"
+            required
+            value={edit.url ?? ''}
+            onChange={(e) => setEdit({ ...edit, url: e.currentTarget.value })}
+          />
+          <TextInput
+            label="Titre"
+            value={edit.title ?? ''}
+            onChange={(e) => setEdit({ ...edit, title: e.currentTarget.value })}
+          />
+          <Textarea
+            label="Description"
+            value={edit.description ?? ''}
+            onChange={(e) => setEdit({ ...edit, description: e.currentTarget.value })}
+          />
+          <TagsInput
+            label="Rattachements"
+            data={refs}
+            value={edit.refs}
+            onChange={(v) => setEdit({ ...edit, refs: v })}
+          />
+          <TagsInput
+            label="Étiquettes"
+            description="Pour classer et filtrer. Choisissez une étiquette existante ou tapez-en une nouvelle (la casse ne crée pas une autre étiquette)."
+            data={(suggestions.data ?? []).map((e) => e.tag)}
+            limit={30}
+            value={edit.tags}
+            onChange={(v) =>
+              setEdit({
+                ...edit,
+                tags: saisirEtiquettes(
+                  (suggestions.data ?? []).map((e) => e.tag),
+                  edit.tags,
+                  v,
+                ),
+              })
+            }
+          />
+          <Group justify="flex-end">
+            <Button variant="default" onClick={() => setEdit(null)}>
+              Annuler
+            </Button>
+            <Button onClick={save}>Enregistrer</Button>
+          </Group>
+        </Stack>
+      )}
+    </Modal>
+  );
+}
+
+type TriLiens = 'modifie' | 'titre' | 'categorie';
+const LIBELLES_TRI_LIENS: { value: TriLiens; label: string }[] = [
+  { value: 'modifie', label: 'Dernière modification' },
+  { value: 'titre', label: 'Titre' },
+  { value: 'categorie', label: 'Catégorie' },
+];
+
+/** Liste des liens (recherche, étiquettes, tri) et liste de base sans recherche ni étiquette (même requête que la liste
+    quand rien n'est filtré) : seuil de la recherche, nombres des puces et tuiles. */
+function useListeLiens(f: { q: string; tags: string[]; tri: TriLiens }) {
+  const params = new URLSearchParams({
+    ...(f.q ? { q: f.q } : {}),
+    ...(f.tags.length ? { tags: f.tags.join(',') } : {}),
+    tri: f.tri,
+  });
+  const list = useQuery({
+    queryKey: ['links', params.toString()],
+    queryFn: () => get<LinkOut[]>(`/api/links?${params}`),
+  });
+  const paramsBase = new URLSearchParams({ tri: f.tri });
+  const base = useQuery({
+    queryKey: ['links', paramsBase.toString()],
+    queryFn: () => get<LinkOut[]>(`/api/links?${paramsBase}`),
+  });
+  return { list, base };
+}
+
+function LinkList({ canWrite }: { canWrite: boolean }) {
+  const canDelete = useCan()('documents', 'supprimer');
+  const qc = useQueryClient();
+  const [q, setQ] = useState('');
+  const [tags, setTags] = useState<string[]>([]);
+  const [tri, setTri] = useState<TriLiens>('modifie');
+  const etiquettes = useEtiquettes('liens');
+  const { list, base } = useListeLiens({ q, tags, tri });
+  const [edit, setEdit] = useState<LienEdite | null>(null);
+
+  return (
     <Stack>
-      {/* Boîte d'outils commune (7.3.0) : recherche et filtres avancés (étiquettes, tri), libellés inchangés ; la liste des
-          liens n'a pas de titres de colonnes. L'ajout d'un lien se place au bout de la ligne. */}
+      {/* Recherche et filtres des listes (refonte Verre, 27/11/2026) : recherche, étiquettes (toutes exigées) dans « Plus de
+          filtres », tri toujours visible ; la liste des liens n'a pas de titres de colonnes. L'ajout au bout de la ligne. */}
       <BoiteOutils
         label="Outils des liens"
-        recherche={{ label: 'Rechercher', value: q, onChange: setQ }}
-        filtres={{
-          actifs: tags.length ? 1 : 0,
-          onReinitialiser: () => setTags([]),
-          contenu: (
-            <>
-              <MultiSelect
-                label="Étiquettes"
-                description="Toutes les étiquettes choisies"
-                placeholder={tags.length ? undefined : 'Toutes'}
-                data={optionsEtiquettes(etiquettes.data)}
-                value={tags}
-                onChange={setTags}
-                searchable
-                clearable
-                nothingFoundMessage="Aucune étiquette"
-                comboboxProps={{ withinPortal: false }}
-              />
-              <Select
-                label="Trier par"
-                data={[
-                  { value: 'modifie', label: 'Dernière modification' },
-                  { value: 'titre', label: 'Titre' },
-                  { value: 'categorie', label: 'Catégorie' },
-                ]}
-                value={tri}
-                onChange={(v) => setTri((v as typeof tri) ?? 'modifie')}
-                allowDeselect={false}
-                comboboxProps={{ withinPortal: false }}
-              />
-            </>
-          ),
-        }}
-        ajout={canWrite && <Button onClick={() => setEdit({ refs: [], tags: [] })}>Ajouter un lien</Button>}
-      />
-      <PastillesCriteres
-        criteres={[
-          ...(q ? [{ cle: 'q', libelle: 'Recherche', valeur: q, retirer: () => setQ('') }] : []),
-          ...criteresEtiquettes(tags, setTags),
-        ]}
+        total={base.isPending ? 0 : base.data?.length}
+        affiches={list.data?.length}
+        recherche={{ label: 'Rechercher dans les liens', value: q, onChange: setQ }}
+        criteres={criteresEtiquettes(tags, setTags)}
         onToutEffacer={() => {
           setQ('');
           setTags([]);
         }}
-      />
-      <ErrorAlert error={list.error} />
+        filtres={{
+          actifs: tags.length ? 1 : 0,
+          onReinitialiser: () => setTags([]),
+          contenu: (
+            <MultiSelect
+              label="Étiquettes"
+              description="Toutes les étiquettes choisies"
+              placeholder={tags.length ? undefined : 'Toutes'}
+              data={optionsEtiquettes(etiquettes.data)}
+              value={tags}
+              onChange={setTags}
+              searchable
+              clearable
+              nothingFoundMessage="Aucune étiquette"
+              comboboxProps={{ withinPortal: false }}
+            />
+          ),
+        }}
+        ajout={canWrite && <Button onClick={() => setEdit({ refs: [], tags: [] })}>Ajouter un lien</Button>}
+      >
+        <Select
+          label="Trier par"
+          className="liste-outils__tri"
+          data={LIBELLES_TRI_LIENS}
+          value={tri}
+          onChange={(v) => setTri((v as typeof tri) ?? 'modifie')}
+          allowDeselect={false}
+        />
+      </BoiteOutils>
+      <AlerteLecture lectures={[lectureDe('Les liens n’ont pas pu être lus.', list)]} />
       <Card withBorder p={0}>
         <div className="table-wrap" role="region" aria-label="Liens du document" tabIndex={0}>
           <Table highlightOnHover>
@@ -933,8 +1349,8 @@ function LinkList({ canWrite }: { canWrite: boolean }) {
               {(list.data ?? []).map((l) => (
                 <Table.Tr key={l.id}>
                   <Table.Td>
-                    <Anchor href={l.url} target="_blank" rel="noopener noreferrer" fw={600}>
-                      {l.title}
+                    <Anchor className="texte-fort" href={l.url} target="_blank" rel="noopener noreferrer">
+                      <Surligne texte={l.title} recherche={q} />
                     </Anchor>
                     <Text size="xs" c="dimmed" className="mono">
                       {l.url}
@@ -980,6 +1396,13 @@ function LinkList({ canWrite }: { canWrite: boolean }) {
                   </Table.Td>
                 </Table.Tr>
               ))}
+              {list.isPending && (
+                <Table.Tr>
+                  <Table.Td>
+                    <ChargementLecture libelle="Chargement des liens…" />
+                  </Table.Td>
+                </Table.Tr>
+              )}
               {list.data && !list.data.length && (
                 <Table.Tr>
                   <Table.Td>
@@ -993,64 +1416,135 @@ function LinkList({ canWrite }: { canWrite: boolean }) {
           </Table>
         </div>
       </Card>
-      <Modal
-        opened={!!edit}
-        onClose={() => setEdit(null)}
-        title={edit?.id ? 'Modifier le lien' : 'Ajouter un lien'}
-        centered
-      >
-        {edit && (
-          <Stack>
-            {err && <Alert color="red">{err}</Alert>}
-            <TextInput
-              label="Adresse"
-              description="http(s)://…, file://… ou \\serveur\partage\…"
-              required
-              value={edit.url ?? ''}
-              onChange={(e) => setEdit({ ...edit, url: e.currentTarget.value })}
-            />
-            <TextInput
-              label="Titre"
-              value={edit.title ?? ''}
-              onChange={(e) => setEdit({ ...edit, title: e.currentTarget.value })}
-            />
-            <Textarea
-              label="Description"
-              value={edit.description ?? ''}
-              onChange={(e) => setEdit({ ...edit, description: e.currentTarget.value })}
-            />
-            <TagsInput
-              label="Rattachements"
-              data={refs}
-              value={edit.refs}
-              onChange={(v) => setEdit({ ...edit, refs: v })}
-            />
-            <TagsInput
-              label="Étiquettes"
-              description="Pour classer et filtrer. Choisissez une étiquette existante ou tapez-en une nouvelle (la casse ne crée pas une autre étiquette)."
-              data={(suggestions.data ?? []).map((e) => e.tag)}
-              limit={30}
-              value={edit.tags}
-              onChange={(v) =>
-                setEdit({
-                  ...edit,
-                  tags: saisirEtiquettes(
-                    (suggestions.data ?? []).map((e) => e.tag),
-                    edit.tags,
-                    v,
-                  ),
-                })
+      <FenetreLien edit={edit} setEdit={setEdit} />
+    </Stack>
+  );
+}
+
+/* ---------------------------------------------------------------- Liens en style « Verre » */
+/** Onglet Liens en style « Verre » : mêmes requêtes et mêmes droits que le rendu classique (ajout et modification par
+    la même fenêtre, suppression avec le droit de supprimer). Le genre (site web, partage, fichier) est filtré dans le
+    navigateur ; la recherche et les étiquettes le sont par l'API, comme dans le rendu classique. */
+function LiensPageVerre({
+  canWrite,
+  canDelete,
+  choisi: demande,
+  onChoisir,
+  onModifier,
+}: {
+  canWrite: boolean;
+  canDelete: boolean;
+  /** Lien de l'adresse (/documents?lien=…), s'il y en a un. */
+  choisi: string | undefined;
+  onChoisir: (id: string) => void;
+  onModifier: (l: LinkOut) => void;
+}) {
+  const qc = useQueryClient();
+  const [q, setQ] = useState('');
+  const [tags, setTags] = useState<string[]>([]);
+  const [genre, setGenre] = useState<string | null>(null);
+  const [tri, setTri] = useState<TriLiens>('modifie');
+  const etiquettes = useEtiquettes('liens');
+  const { list, base } = useListeLiens({ q, tags, tri });
+  const tous = base.data ?? [];
+  const affiches = filtrerGenre(list.data ?? [], genre);
+  // Lien de l'adresse s'il existe encore (même hors des filtres), à défaut le premier de la liste affichée.
+  const lien = (demande && [...tous, ...affiches].find((l) => l.id === demande)) || affiches[0];
+  const total = base.isPending ? undefined : base.data?.length;
+  const ajouterEtiquette = (t: string) => setTags((cur) => (cur.includes(t) ? cur : [...cur, t]));
+  const puces: CriterePuces[] = [
+    { cle: 'genre', libelle: 'Genre', valeur: genre, options: pucesGenre(tous), onChange: setGenre },
+  ];
+  return (
+    <Stack>
+      {base.data && <TuilesLiensVerre t={tuilesLiens(base.data)} />}
+      <div className="docv">
+        <section className="docv-liste" aria-label="Liens">
+          <BoiteOutils
+            label="Outils des liens"
+            titre={
+              total !== undefined && (
+                <h2 className="docv-liste__titre">
+                  {total} lien{total > 1 ? 's' : ''}
+                </h2>
+              )
+            }
+            total={total ?? 0}
+            affiches={affiches.length}
+            recherche={{
+              label: 'Rechercher dans les liens',
+              placeholder: 'Rechercher un lien',
+              value: q,
+              onChange: setQ,
+            }}
+            puces={puces}
+            libelleTout="Tous"
+            criteres={criteresEtiquettes(tags, setTags)}
+            onToutEffacer={() => {
+              setQ('');
+              setTags([]);
+              setGenre(null);
+            }}
+            filtres={{
+              actifs: tags.length ? 1 : 0,
+              onReinitialiser: () => setTags([]),
+              contenu: (
+                <ListeFiltreMultiple
+                  libelle="Étiquettes"
+                  description="Toutes les étiquettes cochées sont exigées."
+                  valeurs={tags}
+                  options={optionsEtiquettes(etiquettes.data)}
+                  onChange={setTags}
+                />
+              ),
+            }}
+          >
+            <Group gap="2xs" wrap="nowrap" className="docv-tri">
+              <Select
+                aria-label="Trier par"
+                className="liste-outils__tri"
+                data={LIBELLES_TRI_LIENS}
+                value={tri}
+                onChange={(v) => setTri((v as TriLiens) ?? 'modifie')}
+                allowDeselect={false}
+              />
+            </Group>
+          </BoiteOutils>
+          <AlerteLecture lectures={[lectureDe('Les liens n’ont pas pu être lus.', list)]} />
+          {list.isPending && !list.error && <ChargementLecture libelle="Chargement des liens…" />}
+          {list.data && <ListeLiensVerre liens={affiches} choisi={lien?.id} recherche={q} onChoisir={onChoisir} />}
+        </section>
+        <section className="docv-panneau" aria-label="Lien choisi">
+          {lien ? (
+            <PanneauLienVerre
+              key={lien.id}
+              l={lien}
+              onModifier={canWrite ? () => onModifier(lien) : undefined}
+              onEtiquette={ajouterEtiquette}
+              suppression={
+                canWrite &&
+                canDelete && (
+                  <ConfirmButton
+                    variant="light"
+                    message={`Supprimer le lien « ${lien.title} » ?`}
+                    onConfirm={() =>
+                      api('DELETE', `/api/links/${lien.id}`).then(() => qc.invalidateQueries({ queryKey: ['links'] }))
+                    }
+                  >
+                    Supprimer
+                  </ConfirmButton>
+                )
               }
             />
-            <Group justify="flex-end">
-              <Button variant="default" onClick={() => setEdit(null)}>
-                Annuler
-              </Button>
-              <Button onClick={save}>Enregistrer</Button>
-            </Group>
-          </Stack>
-        )}
-      </Modal>
+          ) : (
+            list.data && (
+              <Text size="sm" c="dimmed">
+                Aucun lien choisi.
+              </Text>
+            )
+          )}
+        </section>
+      </div>
     </Stack>
   );
 }

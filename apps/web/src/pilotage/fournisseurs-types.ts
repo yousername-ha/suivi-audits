@@ -40,6 +40,7 @@ export interface Fournisseur {
   notes: string;
   sso: string;
   mfa: string;
+  bastion: string;
   critical: string;
   hds: string;
   certs: CertificatFournisseur[];
@@ -51,9 +52,11 @@ export interface Fournisseur {
   scopes: string[];
   /** Critères rattachés (ADR 0098), retirés compris, avec la dernière réponse donnée pour chacun. */
   criteria: CritereRattache[];
+  /** Empreinte de la fiche lue (If-Match de sa modification) ; absente d'un serveur antérieur. */
+  sourceSha?: string;
 }
 
-export type ChampFournisseur = 'sso' | 'mfa' | 'critical' | 'hds';
+export type ChampFournisseur = 'sso' | 'mfa' | 'bastion' | 'critical' | 'hds';
 export type TonFournisseur = 'good' | 'warn' | 'bad' | 'info' | 'neutral';
 
 /** Teinte d'une valeur de suivi : SSO et MFA « Oui » vert, « Non » rouge, « En cours » ambre ; une criticité « Oui » est
@@ -94,9 +97,24 @@ export const sansAccents = (v: string) =>
     .replace(/\p{Diacritic}/gu, '')
     .toLocaleLowerCase('fr');
 
-/** Filtres du registre (situation, type, recherche par nom), mêmes règles que l'outil de suivi. */
+/** Filtres du registre (situation, type), mêmes règles que l'outil de suivi ; recherche dans le nom, l'identifiant, le
+    rattachement, le contact et les notes (refonte Verre, 27/11/2026). */
 export function filtrerFournisseurs<
-  T extends Pick<Fournisseur, 'name' | 'mfa' | 'saas' | 'critical' | 'controlSummary' | 'certificateState'>,
+  T extends Pick<
+    Fournisseur,
+    | 'id'
+    | 'name'
+    | 'rattachement'
+    | 'contact'
+    | 'notes'
+    | 'mfa'
+    | 'saas'
+    | 'critical'
+    | 'controlSummary'
+    | 'certificateState'
+    | 'current'
+    | 'toReview'
+  >,
 >(liste: readonly T[], filtre: string, type: string, recherche: string): T[] {
   const q = sansAccents(recherche.trim());
   return liste.filter(
@@ -106,9 +124,12 @@ export function filtrerFournisseurs<
         (filtre === 'ctl' &&
           f.controlSummary.enRetard + f.controlSummary.aRealiser + f.controlSummary.nonConformes > 0) ||
         (filtre === 'cert' && ['bad', 'mid'].includes(f.certificateState[1])) ||
-        (filtre === 'crit' && f.critical === 'Oui')) &&
+        (filtre === 'crit' && f.critical === 'Oui') ||
+        // Filtres des indicateurs du style « Verre » (non évalués, à réévaluer), absents de la liste des situations.
+        (filtre === 'noneval' && !f.current) ||
+        (filtre === 'reeval' && !!f.current && f.toReview)) &&
       (type === 'all' || (type === 'saas' ? f.saas : !f.saas)) &&
-      (!q || sansAccents(f.name).includes(q)),
+      (!q || [f.name, f.id, f.rattachement, f.contact, f.notes].some((t) => !!t && sansAccents(t).includes(q))),
   );
 }
 

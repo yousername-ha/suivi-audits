@@ -1,6 +1,15 @@
 import { BarreFiltres } from '../components/BarreFiltres';
-import { Button, Card, Group, Select, Stack, Text, TextInput } from '@mantine/core';
-import { GRC_KINDS, GRC_LABELS, GRC_MODULES, type GrcKind, type GrcObject } from '@suivi/shared';
+import { Button, Menu, Select, Stack, Table, Text, TextInput } from '@mantine/core';
+import { DataTable } from '@suivi/ui';
+import {
+  GRC_KINDS,
+  GRC_LABELS,
+  GRC_LIBELLES_AJOUT,
+  GRC_MODULES,
+  type GrcKind,
+  type GrcObject,
+  pluriel,
+} from '@suivi/shared';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { get } from '../api';
@@ -43,22 +52,24 @@ export function Registry({
   return (
     <Stack>
       {!fixedKind && (
-        <Group>
-          <Select
-            allowDeselect={false}
-            label="Type de fiche"
-            value={kind}
-            onChange={(v) => v && setKind(v as GrcKind)}
-            data={(choices ?? GRC_KINDS)
-              .filter((k) => !['framework', 'requirement'].includes(k) && can(GRC_MODULES[k], 'lire'))
-              .map((k) => ({ value: k, label: GRC_LABELS[k] }))}
-          />
-          {can(GRC_MODULES[k], 'modifier') && (
-            <Button onClick={() => onCreate?.(k)}>Créer {GRC_LABELS[k].toLowerCase()}</Button>
-          )}
-        </Group>
+        <Select
+          allowDeselect={false}
+          label="Type de fiche"
+          value={kind}
+          onChange={(v) => v && setKind(v as GrcKind)}
+          data={(choices ?? GRC_KINDS)
+            .filter((k) => !['framework', 'requirement'].includes(k) && can(GRC_MODULES[k], 'lire'))
+            .map((k) => ({ value: k, label: GRC_LABELS[k] }))}
+        />
       )}
-      <BarreFiltres label="Rechercher dans le registre">
+      {/* L'ajout du type choisi va au bout de la barre (décision du RSSI du 08/12/2026, « Au bout de la barre »). */}
+      <BarreFiltres
+        label="Rechercher dans le registre"
+        ajout={
+          !fixedKind &&
+          can(GRC_MODULES[k], 'modifier') && <Button onClick={() => onCreate?.(k)}>{GRC_LIBELLES_AJOUT[k]}</Button>
+        }
+      >
         <TextInput
           label="Rechercher dans le registre"
           value={search}
@@ -66,32 +77,63 @@ export function Registry({
         />
       </BarreFiltres>
       <ErrorAlert error={list.error} />
-      <Text size="sm">{list.data?.pages[0]?.total ?? 0} fiches</Text>
-      {list.data?.pages
-        .flatMap((p) => p.items)
-        .map((o) => (
-          <Card withBorder key={o.id} {...ficheCliquable(() => onOpen(o), `Afficher ${o.name}`)}>
-            <Stack>
-              <Text fw={600}>{o.name}</Text>
-              <Text size="sm">
-                Version {o.version} · {o.updatedBy}
-              </Text>
-              <Text>{String(o.data.description ?? '')}</Text>
-              <Group>
-                <Button variant="light" onClick={() => onOpen(o)}>
-                  Ouvrir la fiche
-                </Button>
-                <Button variant="default" onClick={() => onRelation('object:' + o.id)}>
-                  Liens et preuves
-                </Button>
-                {o.kind === 'risk' && <Button onClick={() => onEvaluation(o)}>Apprécier / réévaluer</Button>}
-                {o.kind === 'treatment' && can('ecarts', 'modifier') && (
-                  <Button onClick={() => setTraitement(o)}>Générer une action de traitement</Button>
-                )}
-              </Group>
-            </Stack>
-          </Card>
-        ))}
+      <Text size="sm">{pluriel(list.data?.pages[0]?.total ?? 0, 'fiche')}</Text>
+      {/* Fiches en lignes de tableau, comme les registres du Pilotage : intitulé en titre de ligne, description et
+          version en texte secondaire, ligne cliquable et commandes dans un menu (critique Verre, constat F65,
+          11/12/2026). */}
+      {!!list.data?.pages[0]?.items.length && (
+        <DataTable label="Fiches du registre">
+          <Table>
+            <Table.Thead>
+              <Table.Tr>
+                <Table.Th>Intitulé</Table.Th>
+                <Table.Th>Version</Table.Th>
+                <Table.Th>Actions</Table.Th>
+              </Table.Tr>
+            </Table.Thead>
+            <Table.Tbody>
+              {list.data.pages
+                .flatMap((p) => p.items)
+                .map((o) => (
+                  <Table.Tr key={o.id} {...ficheCliquable(() => onOpen(o), `Afficher ${o.name}`)}>
+                    <Table.Td>
+                      <Text className="texte-titre">{o.name}</Text>
+                      {!!o.data.description && (
+                        <Text size="xs" c="dimmed" lineClamp={1}>
+                          {String(o.data.description)}
+                        </Text>
+                      )}
+                    </Table.Td>
+                    <Table.Td>
+                      <Text size="sm">
+                        Version {o.version} · {o.updatedBy}
+                      </Text>
+                    </Table.Td>
+                    <Table.Td>
+                      <Menu position="bottom-end">
+                        <Menu.Target>
+                          <Button variant="subtle" size="xs" aria-label={'Autres actions pour ' + o.name}>
+                            Autres actions
+                          </Button>
+                        </Menu.Target>
+                        <Menu.Dropdown>
+                          <Menu.Item onClick={() => onOpen(o)}>Ouvrir la fiche</Menu.Item>
+                          <Menu.Item onClick={() => onRelation('object:' + o.id)}>Liens et preuves</Menu.Item>
+                          {o.kind === 'risk' && (
+                            <Menu.Item onClick={() => onEvaluation(o)}>Apprécier / réévaluer</Menu.Item>
+                          )}
+                          {o.kind === 'treatment' && can('ecarts', 'modifier') && (
+                            <Menu.Item onClick={() => setTraitement(o)}>Générer une action de traitement</Menu.Item>
+                          )}
+                        </Menu.Dropdown>
+                      </Menu>
+                    </Table.Td>
+                  </Table.Tr>
+                ))}
+            </Table.Tbody>
+          </Table>
+        </DataTable>
+      )}
       {list.hasNextPage && (
         <Button variant="light" onClick={() => void list.fetchNextPage()}>
           Charger les 50 suivantes

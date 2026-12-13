@@ -1,4 +1,6 @@
 import { BarreFiltres } from '../components/BarreFiltres';
+import { Surligne } from '../components/BarreOutils';
+import { compterPuces, correspond } from '../components/recherche-liste';
 /* Couverture d'un référentiel dans le périmètre (ADR 0031, 0041 et 0089) : l'état de chaque exigence — applicabilité, mise en
    œuvre, test d'efficacité, validation métier — et les mesures qui la portent. Les états décrivent ce qui est établi dans le
    périmètre ; ils ne constituent ni un taux de conformité ni une preuve de conformité. Affichée dans la page « Bibliothèque de
@@ -23,6 +25,8 @@ import {
   type MiseEnOeuvre,
   type ResultatTest,
   type SyntheseEtats,
+  pluriel,
+  accord,
 } from '@suivi/shared';
 import { DataTable, StatusChip, type Etat } from '@suivi/ui';
 import { api, get } from '../api';
@@ -264,7 +268,7 @@ function Evaluation({
           Enregistrer une nouvelle version
         </Button>
       </Group>
-      <Text fw={600}>Historique des versions</Text>
+      <Text className="texte-titre">Historique des versions</Text>
       <ErrorAlert error={historique.error} />
       {historique.data && !historique.data.length && <Text size="sm">Aucune évaluation enregistrée.</Text>}
       {(historique.data ?? []).map((h) => (
@@ -313,7 +317,7 @@ export function EtatsCouverture({ f }: { f: CouvertureReferentiel }) {
   return (
     <Stack gap="xs">
       <Text size="xs" c="dimmed">
-        Version active v{f.version} · {f.etats.applicables} applicable(s) ou à déterminer
+        Version active v{f.version} · {pluriel(f.etats.applicables, 'applicable')} ou à déterminer
       </Text>
       <BarreEtats etats={f.etats} />
       <Group gap="xs">
@@ -329,14 +333,16 @@ export function EtatsCouverture({ f }: { f: CouvertureReferentiel }) {
       </Group>
       {f.etats.obligatoiresNonConformes > 0 && (
         <Alert color="red" role="alert">
-          {f.etats.obligatoiresNonConformes} clause(s) obligatoire(s) (4 à 10) pas encore conforme(s). Une clause est
-          conforme quand sa mise en œuvre est complète et son test d’efficacité conforme ; elle ne peut pas être exclue.
+          {pluriel(f.etats.obligatoiresNonConformes, 'clause obligatoire', 'clauses obligatoires')} (4 à 10) pas encore{' '}
+          {accord(f.etats.obligatoiresNonConformes, 'conforme')}. Une clause est conforme quand sa mise en œuvre est
+          complète et son test d’efficacité conforme ; elle ne peut pas être exclue.
         </Alert>
       )}
       {f.etats.aDeterminer > 0 && (
         <Alert color="orange" role="alert">
-          {f.etats.aDeterminer} exigence(s) à déterminer : leur applicabilité n’a pas encore été tranchée. À revoir :
-          chaque exigence doit être déclarée applicable ou exclue (avec justification).
+          {pluriel(f.etats.aDeterminer, 'exigence')} à déterminer : {accord(f.etats.aDeterminer, 'son', 'leur')}{' '}
+          applicabilité n’a pas encore été tranchée. À revoir : chaque exigence doit être déclarée applicable ou exclue
+          (avec justification).
         </Alert>
       )}
     </Stack>
@@ -357,6 +363,7 @@ export function DetailExigences({
 }) {
   const can = useCan(),
     [filtre, setFiltre] = useState<string | null>(null),
+    [recherche, setRecherche] = useState(''),
     [ouverte, setOuverte] = useState<Detail | null>(null),
     [plan, setPlan] = useState(false);
   const q = useQuery({
@@ -366,12 +373,19 @@ export function DetailExigences({
         `/api/grc/${smsi}/couverture?frameworkId=${frameworkId}`,
       ),
   });
-  const lignes = (q.data?.detail ?? []).filter((r) => !filtre || r.etat === filtre);
+  // Recherche et filtres des listes (refonte Verre, 27/11/2026) : recherche dans le numéro, l'intitulé et les mesures
+  // reliées ; état en puces avec leur nombre.
+  const toutes = q.data?.detail ?? [];
+  const lignes = toutes.filter(
+    (r) =>
+      (!filtre || r.etat === filtre) &&
+      correspond([r.id, r.title, ...r.measures.flatMap((m) => [m.ref, m.name])], recherche),
+  );
   return (
     <Card withBorder id="couverture-detail">
       <Stack>
         <Group justify="space-between">
-          <Text fw={600}>Exigences de {nom} dans le périmètre</Text>
+          <Text className="texte-titre">Exigences de {nom} dans le périmètre</Text>
           <Button variant="default" onClick={onClose}>
             Fermer le détail
           </Button>
@@ -383,19 +397,33 @@ export function DetailExigences({
           constituent ni un taux de conformité ni une preuve de conformité à un référentiel.
         </Alert>
         <ErrorAlert error={q.error} />
-        <BarreFiltres label="Couverture des exigences">
+        <BarreFiltres
+          label="Couverture des exigences"
+          total={q.isPending ? 0 : toutes.length}
+          affiches={lignes.length}
+          puces={[
+            {
+              cle: 'etat',
+              libelle: 'État',
+              valeur: filtre,
+              options: compterPuces(toutes, (r) => r.etat, {
+                ordre: ETATS_EXIGENCE,
+                libelle: (v) => LIBELLES_ETAT[v as EtatExigence] ?? v,
+              }),
+              onChange: setFiltre,
+            },
+          ]}
+        >
           {can('ecarts', 'modifier') && (
             <Button variant="default" onClick={() => setPlan(true)}>
               Créer le plan d’action des écarts
             </Button>
           )}
-          <Select
-            label="Filtrer par état"
-            placeholder="Tous les états"
-            clearable
-            data={ETATS_EXIGENCE.map((e) => ({ value: e, label: LIBELLES_ETAT[e] }))}
-            value={filtre}
-            onChange={setFiltre}
+          <TextInput
+            label="Rechercher dans les exigences"
+            placeholder="Numéro, intitulé, mesure…"
+            value={recherche}
+            onChange={(e) => setRecherche(e.currentTarget.value)}
           />
         </BarreFiltres>
         {q.data?.detail && (
@@ -415,7 +443,7 @@ export function DetailExigences({
                 {lignes.map((r) => (
                   <Table.Tr key={r.id}>
                     <Table.Td>
-                      <b>{r.id}</b> · {r.title}
+                      <b>{r.id}</b> · <Surligne texte={r.title} recherche={recherche} />
                     </Table.Td>
                     <Table.Td>
                       {r.obligatoire ? (

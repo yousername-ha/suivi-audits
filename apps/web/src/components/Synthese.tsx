@@ -1,7 +1,7 @@
 /* Synthèse : cartes du tableau de bord, communes à l'accueil et à l'écran mural (/mur).
    Grille « grille-cartes » : on ajoute des colonnes sur les grands écrans au lieu d'élargir les cartes. */
 import { Card, Stack, Table, Text, Title } from '@mantine/core';
-import type { Synthese } from '@suivi/shared';
+import { type Synthese, pourcentage, pluriel } from '@suivi/shared';
 import { Anneau, Histogramme, IconeAdministration, Jauge, StatusChip, type TeinteGraphique } from '@suivi/ui';
 import type { ReactNode } from 'react';
 
@@ -44,15 +44,34 @@ function Carte({
   );
 }
 
-function Chiffre({ valeur, libelle, etat }: { valeur: number; libelle: string; etat?: 'erreur' | 'attention' }) {
+/** Chiffre d'une carte. Synthèse du Pilotage : libellé puis chiffre (décision du RSSI du 08/12/2026, `libelleEnTete`) ;
+    l'écran mural (/mur, autre lot) garde pour l'instant le chiffre puis le libellé. */
+function Chiffre({
+  valeur,
+  libelle,
+  etat,
+  libelleEnTete = false,
+}: {
+  valeur: number;
+  libelle: string;
+  etat?: 'erreur' | 'attention';
+  libelleEnTete?: boolean;
+}) {
+  const texte = (
+    <Text size="sm" c="dimmed" className="chiffre-cle__libelle">
+      {libelle}
+    </Text>
+  );
   return (
-    <div className={`chiffre-cle${etat ? ` chiffre-cle--${etat}` : ''}`}>
+    <div
+      className={`chiffre-cle${etat ? ` chiffre-cle--${etat}` : ''}`}
+      data-ordre={libelleEnTete ? 'libelle-chiffre' : undefined}
+    >
+      {libelleEnTete && texte}
       <Text className="chiffre-cle__valeur chiffres" c={etat === 'erreur' ? 'red' : etat ? 'orange' : undefined}>
         {valeur}
       </Text>
-      <Text size="sm" c="dimmed">
-        {libelle}
-      </Text>
+      {!libelleEnTete && texte}
     </div>
   );
 }
@@ -190,13 +209,15 @@ function EcartsOuverts({ s }: { s: Synthese }) {
         valeur={e.actionsRealisees}
         max={e.actionsTotal}
         texte={`${e.actionsRealisees}/${e.actionsTotal}`}
-        detail={retard ? `${retard} écart(s) en retard` : 'Aucun écart en retard'}
+        detail={retard ? `${pluriel(retard, 'écart')} en retard` : 'Aucun écart en retard'}
       />
     </Carte>
   );
 }
 
-function Indicateurs({ s }: { s: Synthese }) {
+/** `objectifs` : liste des objectifs du périmètre, posée sous l'anneau dans la Synthèse du Pilotage (une seule carte
+    « Objectifs et indicateurs », critique Verre, constat F52, 11/12/2026). */
+function Indicateurs({ s, objectifs }: { s: Synthese; objectifs?: ReactNode }) {
   const i = s.indicateurs;
   if (!i) return null;
   return (
@@ -211,6 +232,7 @@ function Indicateurs({ s }: { s: Synthese }) {
         centre={`${i.atteints}/${i.total}`}
         sousCentre="atteints"
       />
+      {objectifs}
     </Carte>
   );
 }
@@ -242,7 +264,7 @@ function Conformite({ s }: { s: Synthese }) {
           { cle: 'n', libelle: 'Non renseigné', teinte: 'gris' },
         ]}
         max={100}
-        format={(v) => `${Math.round(v)} %`}
+        format={(v) => pourcentage(v)}
       />
       <Text size="xs" c="dimmed" mt="xs">
         Déclaration interne : ce n’est ni un taux de conformité certifié ni le résultat d’un audit.
@@ -273,19 +295,28 @@ function Plans({ s }: { s: Synthese }) {
   );
 }
 
-/** Actions et tâches récurrentes des registres (tous les périmètres lisibles, chaque élément compté une fois). */
-function Actions({ s }: { s: Synthese }) {
+/** Actions et tâches récurrentes des registres (tous les périmètres lisibles, chaque élément compté une fois).
+    `libelleEnTete` : libellé puis chiffre (synthèse du Pilotage) ; l'écran mural garde son ordre (autre lot). */
+function Actions({ s, libelleEnTete = false }: { s: Synthese; libelleEnTete?: boolean }) {
   const a = s.actions,
     r = s.recurrences;
   if (!a && !r) return null;
   return (
     <Carte titre="Actions et tâches récurrentes" className="ecarts-carte">
       <div className="chiffres-grille">
-        {a && <Chiffre valeur={a.ouvertes} libelle="actions ouvertes" />}
-        {a && <Chiffre valeur={a.enRetard} libelle="actions en retard" etat={a.enRetard ? 'erreur' : undefined} />}
-        {r && <Chiffre valeur={r.series} libelle="séries actives" />}
+        {a && <Chiffre libelleEnTete={libelleEnTete} valeur={a.ouvertes} libelle="actions ouvertes" />}
+        {a && (
+          <Chiffre
+            libelleEnTete={libelleEnTete}
+            valeur={a.enRetard}
+            libelle="actions en retard"
+            etat={a.enRetard ? 'erreur' : undefined}
+          />
+        )}
+        {r && <Chiffre libelleEnTete={libelleEnTete} valeur={r.series} libelle="séries actives" />}
         {r && (
           <Chiffre
+            libelleEnTete={libelleEnTete}
             valeur={r.occurrencesEnRetard}
             libelle="occurrences en retard"
             etat={r.occurrencesEnRetard ? 'erreur' : undefined}
@@ -298,7 +329,7 @@ function Actions({ s }: { s: Synthese }) {
           valeur={a.terminees}
           max={a.total}
           texte={`${a.terminees}/${a.total}`}
-          detail={`${r?.occurrencesOuvertes ?? 0} occurrence(s) ouverte(s)`}
+          detail={pluriel(r?.occurrencesOuvertes ?? 0, 'occurrence ouverte', 'occurrences ouvertes')}
         />
       )}
     </Carte>
@@ -306,26 +337,37 @@ function Actions({ s }: { s: Synthese }) {
 }
 
 /** Risques et continuité d'activité. */
-function Risques({ s }: { s: Synthese }) {
+function Risques({ s, libelleEnTete = false }: { s: Synthese; libelleEnTete?: boolean }) {
   const r = s.risques,
     c = s.continuite,
     inc = s.incidents;
   if (!r && !c && !inc) return null;
+  // Cinq chiffres : grille régulière de cinq colonnes sur grand écran, au lieu de quatre puis un seul (constat F52).
+  const nombre = (r ? 3 : 0) + (c ? 1 : 0) + (inc ? 1 : 0);
   return (
     <Carte titre="Risques et continuité" className="ecarts-carte">
-      <div className="chiffres-grille">
-        {r && <Chiffre valeur={r.total} libelle="risques" />}
+      <div className={`chiffres-grille${nombre === 5 ? ' chiffres-grille--cinq' : ''}`}>
+        {r && <Chiffre libelleEnTete={libelleEnTete} valeur={r.total} libelle="risques" />}
         {r && (
           <Chiffre
+            libelleEnTete={libelleEnTete}
             valeur={r.sansDecision}
             libelle="sans appréciation validée"
             etat={r.sansDecision ? 'attention' : undefined}
           />
         )}
-        {r && <Chiffre valeur={r.revueEchue} libelle="revues échues" etat={r.revueEchue ? 'attention' : undefined} />}
-        {c && <Chiffre valeur={c.plans} libelle="plans de continuité et de reprise" />}
+        {r && (
+          <Chiffre
+            libelleEnTete={libelleEnTete}
+            valeur={r.revueEchue}
+            libelle="revues échues"
+            etat={r.revueEchue ? 'attention' : undefined}
+          />
+        )}
+        {c && <Chiffre libelleEnTete={libelleEnTete} valeur={c.plans} libelle="plans de continuité et de reprise" />}
         {inc && (
           <Chiffre
+            libelleEnTete={libelleEnTete}
             valeur={inc.ouverts}
             libelle="incidents ouverts"
             etat={inc.securiteOuverts ? 'attention' : undefined}
@@ -337,15 +379,15 @@ function Risques({ s }: { s: Synthese }) {
 }
 
 /** Tableau de bord graphique du Pilotage (lot U2) : mêmes agrégats que la synthèse, centrés sur le SMSI. */
-export function CartesPilotage({ s }: { s: Synthese }) {
+export function CartesPilotage({ s, objectifs }: { s: Synthese; objectifs?: ReactNode }) {
   return (
     <div className="grille-cartes synthese-grille">
-      <Indicateurs s={s} />
+      <Indicateurs s={s} objectifs={objectifs} />
       <EcartsOuverts s={s} />
       <Conformite s={s} />
       <Plans s={s} />
-      <Actions s={s} />
-      <Risques s={s} />
+      <Actions s={s} libelleEnTete />
+      <Risques s={s} libelleEnTete />
     </div>
   );
 }

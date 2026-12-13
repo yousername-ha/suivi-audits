@@ -53,11 +53,15 @@ export function NeonAnneau({
   total,
   centre,
   detail,
+  detailHors = false,
 }: {
   titre: string;
   valeur: number;
   total: number;
   centre?: string;
+  /** Détail écrit sous le dessin, en texte de la page (style « Verre » : 13 px au moins, quelle que soit l'échelle du
+      dessin ; critique du 05/12/2026, constat F20) plutôt que dans le SVG. */
+  detailHors?: boolean;
   detail?: string;
 }) {
   const id = useId();
@@ -82,12 +86,19 @@ export function NeonAnneau({
           className="neon-ring-valeur"
         />
         <text x="80" y="82" textAnchor="middle" className="neon-ring-centre">
-          {centre ?? (t ? `${Math.round(fraction * 100)}%` : '—')}
+          {centre ?? (t ? `${Math.round(fraction * 100)}\u202f%` : '—')}
         </text>
-        <text x="80" y="101" textAnchor="middle" className="neon-axe">
-          {detail}
-        </text>
+        {!detailHors && (
+          <text x="80" y="101" textAnchor="middle" className="neon-axe">
+            {detail}
+          </text>
+        )}
       </svg>
+      {detailHors && detail && (
+        <figcaption className="neon-hors" aria-hidden="true">
+          {detail}
+        </figcaption>
+      )}
       <Alternative>
         {titre} : {t ? `${v} sur ${t}` : 'aucune donnée'}
       </Alternative>
@@ -185,7 +196,7 @@ export function NeonRadar({ titre, axes }: { titre: string; axes: readonly AxeNe
       </svg>
       <Alternative>
         {axes
-          .map((a) => `${a.libelle} : ${a.valeur === null ? 'non renseigné' : `${Math.round(a.valeur)} %`}`)
+          .map((a) => `${a.libelle} : ${a.valeur === null ? 'non renseigné' : `${Math.round(a.valeur)}\u202f%`}`)
           .join(' ; ')}
       </Alternative>
     </figure>
@@ -289,6 +300,30 @@ export function segmentsCourbe(
   if (courant.length) out.push(courant);
   return out;
 }
+/** Courbe lissée passant par chaque point, sans dépasser les valeurs voisines (interpolation cubique monotone) : le tracé
+    ne monte ni ne descend jamais plus loin que les mesures qu'il relie. */
+export function cheminLisse(points: readonly { x: number; y: number }[]): string {
+  const n = points.length;
+  if (!n) return '';
+  const a = (v: number) => Math.round(v * 100) / 100;
+  if (n < 3) return points.map((p, i) => `${i ? 'L' : 'M'}${a(p.x)} ${a(p.y)}`).join(' ');
+  const pentes = points.slice(1).map((p, i) => (p.y - points[i]!.y) / Math.max(1e-6, p.x - points[i]!.x));
+  const tangentes = points.map((_, i) => {
+    if (i === 0) return pentes[0]!;
+    if (i === n - 1) return pentes[n - 2]!;
+    const avant = pentes[i - 1]!,
+      apres = pentes[i]!;
+    return avant * apres <= 0 ? 0 : (2 * avant * apres) / (avant + apres);
+  });
+  let d = `M${a(points[0]!.x)} ${a(points[0]!.y)}`;
+  for (let i = 0; i < n - 1; i++) {
+    const p = points[i]!,
+      q = points[i + 1]!,
+      tiers = (q.x - p.x) / 3;
+    d += ` C${a(p.x + tiers)} ${a(p.y + tangentes[i]! * tiers)} ${a(q.x - tiers)} ${a(q.y - tangentes[i + 1]! * tiers)} ${a(q.x)} ${a(q.y)}`;
+  }
+  return d;
+}
 export function NeonCourbes({
   series,
   debut,
@@ -297,6 +332,8 @@ export function NeonCourbes({
   marques = false,
   entieres = false,
   etiquettes,
+  axesHors = false,
+  aire = false,
 }: {
   series: readonly SerieNeon[];
   debut: string;
@@ -309,7 +346,13 @@ export function NeonCourbes({
   entieres?: boolean;
   /** Libellé de chaque intervalle (bulle des marques). */
   etiquettes?: readonly string[];
+  /** Début, fin et échelle écrits sous le dessin, en texte de la page (style « Verre » : 13 px au moins, quelle que soit
+      l'échelle du dessin ; critique du 05/12/2026, constat F20), plutôt que dans le SVG. */
+  axesHors?: boolean;
+  /** Style « Verre » : courbe lissée et lueur de la teinte de la série sous la courbe, qui s'éteint vers l'axe. */
+  aire?: boolean;
 }) {
+  const idAire = useId();
   const max = Math.max(1, ...series.flatMap((s) => s.valeurs.flatMap((v) => (v === null ? [] : [nombreNeon(v)]))));
   const axe = graduationsCourbes(max, entieres);
   const y = (v: number) => 145 - (v / Math.max(1, axe.haut)) * 126;
@@ -322,9 +365,11 @@ export function NeonCourbes({
           return (
             <g key={i}>
               <line x1="25" x2="345" y1={yy} y2={yy} className="neon-grille" />
-              <text x="21" y={yy + 4} textAnchor="end" className="neon-axe">
-                {v}
-              </text>
+              {!axesHors && (
+                <text x="21" y={yy + 4} textAnchor="end" className="neon-axe">
+                  {v}
+                </text>
+              )}
             </g>
           );
         })}
@@ -333,15 +378,45 @@ export function NeonCourbes({
           const segments = segmentsCourbe(s.valeurs, axe.haut);
           return (
             <g key={s.libelle} className={teinte}>
-              {segments.map((seg) => (
-                <polyline
-                  key={seg[0]!.k}
-                  className={`neon-courbe${marques ? ` neon-trait-${i % FORMES_MARQUES.length}` : ''}`}
-                  points={seg.map((p) => `${p.x},${p.y}`).join(' ')}
-                >
-                  <title>{s.libelle}</title>
-                </polyline>
-              ))}
+              {aire && (
+                <defs>
+                  <linearGradient id={`${idAire}-${i}`} gradientUnits="userSpaceOnUse" x1="0" y1="19" x2="0" y2="145">
+                    <stop className="neon-aire-haut" />
+                    <stop offset="1" className="neon-aire-bas" />
+                  </linearGradient>
+                </defs>
+              )}
+              {aire &&
+                segments
+                  .filter((seg) => seg.length > 1)
+                  .map((seg) => (
+                    <path
+                      key={`aire-${seg[0]!.k}`}
+                      className="neon-aire"
+                      d={`${cheminLisse(seg)} L${seg.at(-1)!.x} 145 L${seg[0]!.x} 145 Z`}
+                      fill={`url(#${idAire}-${i})`}
+                      aria-hidden="true"
+                    />
+                  ))}
+              {segments.map((seg) =>
+                aire ? (
+                  <path
+                    key={seg[0]!.k}
+                    className={`neon-courbe neon-courbe--lueur${marques ? ` neon-trait-${i % FORMES_MARQUES.length}` : ''}`}
+                    d={cheminLisse(seg)}
+                  >
+                    <title>{s.libelle}</title>
+                  </path>
+                ) : (
+                  <polyline
+                    key={seg[0]!.k}
+                    className={`neon-courbe${marques ? ` neon-trait-${i % FORMES_MARQUES.length}` : ''}`}
+                    points={seg.map((p) => `${p.x},${p.y}`).join(' ')}
+                  >
+                    <title>{s.libelle}</title>
+                  </polyline>
+                ),
+              )}
               {marques &&
                 segments.flat().map((p) => (
                   <path key={p.k} className="neon-marque" d={cheminMarque(formeMarque(i), p.x, p.y)}>
@@ -351,13 +426,24 @@ export function NeonCourbes({
             </g>
           );
         })}
-        <text x="25" y="170" className="neon-axe">
-          {debut}
-        </text>
-        <text x="345" y="170" textAnchor="end" className="neon-axe">
-          {fin}
-        </text>
+        {!axesHors && (
+          <>
+            <text x="25" y="170" className="neon-axe">
+              {debut}
+            </text>
+            <text x="345" y="170" textAnchor="end" className="neon-axe">
+              {fin}
+            </text>
+          </>
+        )}
       </svg>
+      {axesHors && (
+        <figcaption className="neon-hors neon-hors--axes" aria-hidden="true">
+          <span>{debut}</span>
+          <span>Échelle 0 à {axe.haut}</span>
+          <span>{fin}</span>
+        </figcaption>
+      )}
       <Alternative>
         {series
           .map((s) => `${s.libelle} : ${s.valeurs.map((v) => (v === null ? 'aucune mesure' : v)).join(', ')}`)

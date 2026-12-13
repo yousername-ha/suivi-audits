@@ -135,7 +135,8 @@ describe('actifs touchés d’une action (V30)', () => {
       renvoi: 'x',
     });
     expect(apps).toContain('Applications touchées : ');
-    expect(apps).toContain('et 2 autre(s).');
+    // critique Verre, constat F36 (11/12/2026) : pluriel accordé ; avant « et 2 autre(s). ».
+    expect(apps).toContain('et 2 autres.');
   });
 
   it('rien de connu : bloc vide ; description bornée en raccourcissant la part de la personne, jamais le bloc', () => {

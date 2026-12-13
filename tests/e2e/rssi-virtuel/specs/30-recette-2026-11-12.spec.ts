@@ -64,8 +64,10 @@ test('RSSI-15 ouvert : la fiche d’une tâche récurrente affiche des noms tech
   const page = await ctx.newPage();
   try {
     await page.goto('/pilotage/recurrences');
-    await page.getByRole('button', { name: 'Ajouter une tâche récurrente' }).click();
-    const fiche = page.getByRole('dialog', { name: 'Créer — Tâche récurrente' });
+    // Critique Verre, constat F71 (11/12/2026) : un seul bouton « Ajouter » au bout de la barre, puis le choix.
+    await page.getByRole('button', { name: 'Ajouter', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'Ajouter une tâche récurrente' }).click();
+    const fiche = page.getByRole('dialog', { name: 'Ajouter une tâche récurrente' });
     await expect(fiche.getByRole('combobox', { name: 'Périodicité' })).toBeVisible();
     for (const nom of ['start', 'time', 'timezone', 'interval', 'until', 'count', 'reminderDays', 'active'])
       await expect(fiche.getByRole('button', { name: nom, exact: true }), nom).toHaveCount(0);
