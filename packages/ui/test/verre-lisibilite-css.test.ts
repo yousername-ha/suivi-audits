@@ -389,7 +389,7 @@ describe('finition du 06/12/2026 : casse de phrase sur toute la plateforme', () 
     avant.filter(
       (r) =>
         /(^|;|\s)(letter-spacing|text-transform):/.test(r.corps) &&
-        new RegExp(`${classe.replace(/[.[\]]/g, '\\$&')}(?![\\w-])`).test(r.selecteur),
+        new RegExp(`${classe.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w-])`).test(r.selecteur),
     );
 
   it('sourcils de page : casse de phrase, et la règle passe après verre.css, verre-documents.css et verre-sobre.css', () => {

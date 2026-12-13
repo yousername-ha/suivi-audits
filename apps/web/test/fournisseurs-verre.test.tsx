@@ -45,8 +45,8 @@ const html = (n: ReactNode) =>
 /** Texte lu : balises retirées, entités décodées, blancs réduits. */
 const texte = (h: string) =>
   texteRendu(h)
-    .replace(/&amp;/g, '&')
     .replace(/&#x27;/g, '’')
+    .replace(/&amp;/g, '&')
     .replace(/\s+/g, ' ');
 
 const fournisseur = (p: Partial<Fournisseur> = {}): Fournisseur => ({

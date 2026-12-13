@@ -28,9 +28,9 @@ const lire = (p: string) => readFileSync(new URL(p, import.meta.url), 'utf8');
 const html = (n: ReactNode) => renderToStaticMarkup(createElement(MantineProvider, null, n));
 const decode = (h: string) =>
   h
-    .replace(/&amp;/g, '&')
     .replace(/&#x27;/g, '’')
-    .replace(/&quot;/g, '"');
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, '&');
 const compter = (h: string, motif: RegExp) => h.match(new RegExp(motif, 'g'))?.length ?? 0;
 
 const COMPLET = {

@@ -712,13 +712,17 @@ function FicheFournisseur({
      gardé tel quel (envoyé inchangé). */
   const identiteVerre = (
     <div className="fsv-identite">
+      <h3 className="fsv-etiquette fsv-identite__large">Identité et rattachement</h3>
       <div className="fsv-identite__large">{champNom}</div>
       {champRattachement}
       <RappelContactVerre fournisseurId={fournisseur.id} contactRegistre={contact} />
-      {champBastion}
-      {choix('Hébergeur HDS', AIDES.hds, hds, setHds, true)}
-      {choix('MFA', AIDES.mfa, mfa, setMfa, false)}
-      {choix('SSO', AIDES.sso, sso, setSso, false)}
+      <h3 className="fsv-etiquette fsv-identite__large">Accès et sécurité</h3>
+      <div className="fsv-identite__large fsv-acces">
+        {champBastion}
+        {choix('Hébergeur HDS', AIDES.hds, hds, setHds, true)}
+        {choix('MFA', AIDES.mfa, mfa, setMfa, false)}
+        {choix('SSO', AIDES.sso, sso, setSso, false)}
+      </div>
       <div className="fsv-identite__large fsv-identite__cases">
         {caseSaas}
         {caseCritique}

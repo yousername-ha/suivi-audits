@@ -49,9 +49,13 @@ const html = (n: ReactNode) =>
     createElement(
       QueryClientProvider,
       { client: new QueryClient() },
-      createElement(MantineProvider, null, createElement(MemoryRouter, null, n)),
+      createElement(MantineProvider, {
+        withCssVariables: false,
+        withGlobalClasses: false,
+        children: createElement(MemoryRouter, null, n),
+      }),
     ),
-  ).replace(/<style[^>]*>[\s\S]*?<\/style>/g, '');
+  );
 
 const fournisseur = (p: Partial<Fournisseur> = {}): Fournisseur => ({
   id: 'SUP-001',

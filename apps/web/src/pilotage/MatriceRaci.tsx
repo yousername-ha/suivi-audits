@@ -6,7 +6,7 @@
    La légende, la grille (GrilleRaci) et le résumé servent aussi à la matrice « Qui décide quoi » des rôles et
    responsabilités (ADR 0115, QuiDecideQuoi.tsx), avec leurs mots et leurs colonnes.
    Fiche en style « Verre » (critique de la fenêtre, lot 1, décision du RSSI du 13/12/2026) : lecture « qui décide quoi »
-   par défaut (MatriceRaciLecture.tsx), grille de saisie derrière « Modifier la matrice » ; le brouillon est enregistré par
+   en tableau ou par activité (MatriceRaciLecture.tsx), grille de saisie derrière « Modifier la matrice » ; le brouillon est enregistré par
    le bouton « Enregistrer la fiche » du pied (edition-fiche.ts), plus par un bouton propre à la matrice. */
 import { ActionIcon, Alert, Button, Group, NativeSelect, Stack, Table, Text, Textarea, TextInput } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
@@ -152,6 +152,7 @@ export function TableauRaci({
       controles={controleRaci(contenu)}
       modifiable={modifiable}
       onChange={onChange}
+      lettresEnPuces={libellesSurPlusieursLignes}
       libellesSurPlusieursLignes={libellesSurPlusieursLignes}
     />
   );
@@ -320,7 +321,11 @@ export function GrilleRaci({
                           }
                         />
                       ) : lettresEnPuces ? (
-                        <span className="raci-puce" data-lettre={lettre ?? undefined}>
+                        <span
+                          className="raci-puce"
+                          data-lettre={lettre ?? undefined}
+                          title={className === 'fsv-matrice' && lettre ? RACI_LETTRES_LIBELLES[lettre] : undefined}
+                        >
                           {lettre ?? '—'}
                         </span>
                       ) : (
@@ -422,7 +427,9 @@ export function MatriceRaciFournisseur({
     valide: !contenu || !libellesVides(contenu),
     enregistrer: () => (brouillon ? enregistrer(brouillon.contenu, brouillon.version) : Promise.resolve(true)),
   });
+  const [lectureListe, setLectureListe] = useState<boolean | null>(null);
   const colonnes = contenu ? colonnesGrilleFournisseur(contenu, nomFournisseur) : [];
+  const parActivite = lectureListe ?? colonnes.length > 6;
   return (
     <Stack gap="sm">
       {verre ? (
@@ -439,11 +446,18 @@ export function MatriceRaciFournisseur({
           >
             {AIDES_FICHE_FOURNISSEUR.raci}
           </TitreAide>
-          {modifiable && contenu && (
-            <Button variant="default" className="fsv-action" onClick={() => setSaisie((x) => !x)}>
-              {saisie ? 'Revenir à la lecture' : 'Modifier la matrice'}
-            </Button>
-          )}
+          <Group gap="xs">
+            {contenu && !saisie && (
+              <Button variant="default" className="fsv-action" onClick={() => setLectureListe(!parActivite)}>
+                {parActivite ? 'Vue matricielle' : 'Vue par activité'}
+              </Button>
+            )}
+            {modifiable && contenu && (
+              <Button variant="default" className="fsv-action" onClick={() => setSaisie((x) => !x)}>
+                {saisie ? 'Revenir à la lecture' : 'Modifier la matrice'}
+              </Button>
+            )}
+          </Group>
         </div>
       ) : (
         <Text className="texte-titre" data-fiche-section="Matrice RACI">
@@ -497,6 +511,19 @@ export function MatriceRaciFournisseur({
                 modifiable
                 onChange={modifier}
                 libellesSurPlusieursLignes
+              />
+            </CadreDefilementRaci>
+          ) : !parActivite ? (
+            <CadreDefilementRaci>
+              <GrilleRaci
+                label={`Matrice RACI de ${nomFournisseur}`}
+                contenu={contenu}
+                colonnes={colonnes}
+                controles={controleRaci(contenu)}
+                modifiable={false}
+                onChange={modifier}
+                lettresEnPuces
+                className="fsv-matrice"
               />
             </CadreDefilementRaci>
           ) : (

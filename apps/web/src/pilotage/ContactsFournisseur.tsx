@@ -68,6 +68,7 @@ function FormulaireContact({
   };
   return (
     <form className="fsv-contact-form" aria-label={titre} onSubmit={(e) => void soumettre(e)}>
+      <strong>{titre}</strong>
       <div className="fsv-contact-form__champs">
         <Select
           label="Type"
@@ -134,6 +135,7 @@ export function ContactsFournisseur({ fournisseurId, nom }: { fournisseurId: str
     queryKey: cleContacts(fournisseurId),
     queryFn: () => get<ContactFournisseur[]>(urlContacts(fournisseurId)),
   });
+  const [recherche, setRecherche] = useState('');
   const [edition, setEdition] = useState<ContactFournisseur | 'nouveau' | null>(null);
   const [aRetirer, setARetirer] = useState<ContactFournisseur | null>(null);
   const [erreur, setErreur] = useState<unknown>(null);
@@ -145,6 +147,7 @@ export function ContactsFournisseur({ fournisseurId, nom }: { fournisseurId: str
       else if (edition)
         await api('PATCH', urlContacts(fournisseurId, edition.id), { body: s, ifMatch: edition.version });
       setEdition(null);
+      setRecherche('');
       await recharger();
       notifications.show({ color: 'teal', message: 'Contact enregistré.' });
     } catch (e) {
@@ -162,10 +165,28 @@ export function ContactsFournisseur({ fournisseurId, nom }: { fournisseurId: str
     }
   };
   const contacts = q.data ?? [];
+  const filtre = recherche.trim().toLocaleLowerCase('fr');
+  const visibles = contacts.filter(
+    (c) =>
+      !filtre ||
+      [c.prenom, c.nom, c.role, c.email, c.telephone, CONTACT_TYPES_LIBELLES[c.type]]
+        .join(' ')
+        .toLocaleLowerCase('fr')
+        .includes(filtre),
+  );
   return (
     <section className="fsv-contacts" aria-label={`Contacts de ${nom}`}>
       <div className="fsv-contacts__entete">
         <h3 className="fsv-etiquette">Contacts</h3>
+        {edition === null && (contacts.length > 5 || recherche) && (
+          <TextInput
+            type="search"
+            aria-label="Rechercher un contact"
+            placeholder="Nom, fonction, coordonnées…"
+            value={recherche}
+            onChange={(e) => setRecherche(e.currentTarget.value)}
+          />
+        )}
         {peutModifier && edition === null && (
           <Tooltip label="Ajouter un contact" withArrow>
             <ActionIcon
@@ -195,7 +216,8 @@ export function ContactsFournisseur({ fournisseurId, nom }: { fournisseurId: str
       )}
       {contacts.length > 0 && (
         <ul className="fsv-contacts__liste">
-          {contacts.map((c) =>
+          {!visibles.length && <li className="fsv-texte">Aucun contact trouvé.</li>}
+          {visibles.map((c) =>
             edition !== 'nouveau' && edition?.id === c.id ? (
               <li key={c.id} className="fsv-contact">
                 <FormulaireContact
@@ -231,7 +253,7 @@ export function ContactsFournisseur({ fournisseurId, nom }: { fournisseurId: str
                       ))}
                   </span>
                 </div>
-                {(peutModifier || peutSupprimer) && (
+                {edition === null && (peutModifier || peutSupprimer) && (
                   <span className="fsv-contact__commandes">
                     {peutModifier && (
                       <Tooltip label="Modifier" withArrow>

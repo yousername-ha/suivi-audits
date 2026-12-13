@@ -14,6 +14,7 @@ import { etatParties } from '../src/pilotage/edition-fiche';
 import { corpsFiche, ficheModifiee, ifMatchFiche, saisieDe } from '../src/pilotage/fiche-fournisseur-saisie';
 import { FicheFournisseurVerre } from '../src/pilotage/FicheFournisseurVerre';
 import type { Fournisseur } from '../src/pilotage/fournisseurs-types';
+import { MatriceRaciFournisseur, cleMatriceRaci } from '../src/pilotage/MatriceRaci';
 import { LectureRaci, resteADroite } from '../src/pilotage/MatriceRaciLecture';
 import { colonnesGrilleFournisseur, lectureRaci, type ContenuRaci } from '../src/pilotage/raci';
 
@@ -29,11 +30,11 @@ beforeEach(() => {
 });
 
 const lire = (f: string) => readFileSync(new URL(`../src/pilotage/${f}`, import.meta.url), 'utf8');
-const html = (n: ReactNode) =>
+const html = (n: ReactNode, client = new QueryClient()) =>
   renderToStaticMarkup(
     createElement(
       QueryClientProvider,
-      { client: new QueryClient() },
+      { client },
       createElement(MantineProvider, null, createElement(MemoryRouter, null, n)),
     ),
   );
@@ -238,6 +239,27 @@ describe('matrice RACI : lecture « qui décide quoi »', () => {
     ],
   };
   const colonnes = colonnesGrilleFournisseur(contenu, 'Éditeur fictif');
+  it('aligne les acteurs en colonnes et garde le mode par activité pour les grandes matrices', () => {
+    const client = new QueryClient();
+    const afficher = (matrice: ContenuRaci) => {
+      client.setQueryData(cleMatriceRaci('SUP-001'), { matrice, controle: controleRaci(matrice) });
+      return html(<MatriceRaciFournisseur fournisseurId="SUP-001" nomFournisseur="Éditeur fictif" verre />, client);
+    };
+    const h = afficher(contenu);
+    expect(h).toContain('Vue par activité');
+    expect(h.match(/scope="col"/g)).toHaveLength(5);
+    expect(h.match(/data-controle="a-revoir"/g)).toHaveLength(2);
+    expect(h).not.toContain('<select');
+    const large = afficher({
+      ...contenu,
+      acteurs: [
+        ...contenu.acteurs,
+        ...Array.from({ length: 4 }, (_, i) => ({ id: 'role' + i, libelle: 'Fonction ' + i })),
+      ],
+    });
+    expect(large).toContain('Vue matricielle');
+    expect(large).toContain('fsv-raci-lecture__ligne');
+  });
   it('acteurs dans l’ordre R, A, C, I ; cases vides omises', () => {
     const l = lectureRaci(contenu, colonnes);
     expect(l[0]!.acteurs.map((a) => `${a.lettre} ${a.libelle}`)).toEqual(['R Éditeur fictif', 'A RSSI', 'I DSI']);
