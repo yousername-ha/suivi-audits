@@ -20,6 +20,15 @@ export const LARGEUR_FOURNISSEUR = 184;
 export const HAUTEUR_FOURNISSEUR = 80;
 export const ECART_FOURNISSEUR = 12;
 export const DECALAGE_FOURNISSEUR = 48;
+/** Câblage des fournisseurs (style « Verre ») : une voie verticale par périmètre porteur, entre l'arbre et la colonne. */
+export const PAS_VOIE = 10;
+const MARGE_VOIE = 18;
+/** Écart entre deux arrivées sur le flanc d'un même fournisseur. */
+const PAS_PORT = 12;
+const RAYON_COUDE = 8;
+/** Écart entre l'arbre et la colonne des fournisseurs : il s'élargit quand les voies sont nombreuses. */
+export const decalageFournisseurs = (voies = 0) =>
+  Math.max(DECALAGE_FOURNISSEUR, MARGE_VOIE * 2 + Math.max(0, voies - 1) * PAS_VOIE);
 /** Hiérarchie verticale : les liaisons des fournisseurs passent à droite de l'arbre, de cette distance. */
 export const DEBORD_LIAISON = 10;
 /** Marge intérieure du cadre du graphe, de chaque côté. */
@@ -158,14 +167,20 @@ export function disposer(
   return resultat();
 }
 
-/** Liaison orientée parent → enfant (coudée en arbre, en équerre dans la hiérarchie verticale). */
-export function cheminLien(parent: Place, enfant: Place, vertical: boolean): string {
+/** Liaison orientée parent → enfant (coudée en arbre, en équerre dans la hiérarchie verticale). `rayon` arrondit le coude
+    qui descend vers l'enfant, sans dépasser la moitié du décalage entre les deux cartes ; le départ sous le parent reste
+    droit, car les liaisons de ses enfants s'y rejoignent. */
+export function cheminLien(parent: Place, enfant: Place, vertical: boolean, rayon = 0): string {
   if (vertical) return `M${parent.x + 8} ${parent.y + parent.hauteur} V${enfant.y + enfant.hauteur / 2} H${enfant.x}`;
   const x1 = parent.x + parent.largeur / 2,
     y1 = parent.y + parent.hauteur,
     x2 = enfant.x + enfant.largeur / 2,
-    y2 = enfant.y;
-  return `M${x1} ${y1} V${(y1 + y2) / 2} H${x2} V${y2}`;
+    y2 = enfant.y,
+    ym = (y1 + y2) / 2;
+  const r = Math.min(rayon, Math.abs(x2 - x1) / 2, Math.abs(y2 - y1) / 2);
+  if (r <= 0) return `M${x1} ${y1} V${ym} H${x2} V${y2}`;
+  const sens = x2 > x1 ? 1 : -1;
+  return `M${x1} ${y1} V${ym} H${x2 - sens * r} Q${x2} ${ym} ${x2} ${ym + r} V${y2}`;
 }
 
 export interface FournisseurPlace<F> {
@@ -183,9 +198,12 @@ export function placerFournisseurs<F extends { scopes: readonly string[] }>(
     largeurArbre,
     hauteurArbre,
     centrer,
-  }: { vertical: boolean; largeurArbre: number; hauteurArbre: number; centrer?: boolean },
+    voies,
+  }: { vertical: boolean; largeurArbre: number; hauteurArbre: number; centrer?: boolean; voies?: number },
 ): { placees: FournisseurPlace<F>[]; colonneX: number; bas: number } {
-  const colonneX = vertical ? Math.max(0, largeurArbre - LARGEUR_FOURNISSEUR) : largeurArbre + DECALAGE_FOURNISSEUR;
+  const colonneX = vertical
+    ? Math.max(0, largeurArbre - LARGEUR_FOURNISSEUR)
+    : largeurArbre + decalageFournisseurs(voies);
   let bas = 0;
   const placees = fournisseurs.flatMap((fournisseur) => {
     const cible = places.find((p) => fournisseur.scopes.includes(p.carte.id));
@@ -211,18 +229,85 @@ export function placerFournisseurs<F extends { scopes: readonly string[] }>(
 export function cheminFournisseur(
   p: Place,
   f: { x: number; y: number },
-  { vertical, largeurArbre, direct }: { vertical: boolean; largeurArbre: number; direct?: boolean },
+  { vertical, largeurArbre }: { vertical: boolean; largeurArbre: number },
 ): string {
   const yF = f.y + HAUTEUR_FOURNISSEUR / 2;
   if (vertical)
     return `M${p.x + p.largeur} ${p.y + p.hauteur / 2} H${largeurArbre + DEBORD_LIAISON} V${yF} H${f.x + LARGEUR_FOURNISSEUR}`;
-  if (direct) {
-    const x = p.x + p.largeur,
-      y = p.y + p.hauteur / 2;
-    const milieu = (largeurArbre + f.x) / 2;
-    return `M${x} ${y} H${largeurArbre} C${milieu} ${y} ${milieu} ${yF} ${f.x} ${yF}`;
-  }
   return `M${p.x + p.largeur} ${p.y + p.hauteur / 2} H${p.x + p.largeur + 13} V${p.y - 22} H${f.x - 20} V${yF} H${f.x}`;
+}
+
+export interface Cablage {
+  /** Périmètre porteur. */
+  id: string;
+  /** Un seul tracé par périmètre : départ de la carte, voie verticale, une branche par fournisseur. */
+  d: string;
+  /** Points d'attache : sortie de la carte, dérivations sur la voie, arrivées sur les fournisseurs. */
+  noeuds: { x: number; y: number }[];
+}
+
+/** Câblage des fournisseurs extérieurs en arbre horizontal (style « Verre ») : chaque périmètre porteur a sa voie verticale
+    entre l'arbre et la colonne, et chaque fournisseur reçoit ses liaisons sur des points distincts de son flanc. Les
+    tracés ne se superposent jamais : ils ne se croisent qu'à angle droit. Le périmètre le plus haut a la voie la plus
+    proche des fournisseurs. Une carte suivie d'une voisine sur sa rangée sort par le dessus de la rangée. */
+export function cablerFournisseurs<F extends { scopes: readonly string[] }>(
+  places: readonly Place[],
+  placees: readonly FournisseurPlace<F>[],
+  colonneX: number,
+): Cablage[] {
+  const porte = (p: Place) => placees.some((f) => f.fournisseur.scopes.includes(p.carte.id));
+  const porteurs = places.filter(porte).sort((a, b) => a.y + a.hauteur / 2 - (b.y + b.hauteur / 2) || a.x - b.x);
+  // Arrivées sur chaque fournisseur : une par périmètre porteur, réparties autour du milieu de son flanc.
+  const ports = new Map<string, { x: number; y: number }[]>(porteurs.map((p) => [p.carte.id, []]));
+  for (const f of placees) {
+    const lies = porteurs.filter((p) => f.fournisseur.scopes.includes(p.carte.id));
+    lies.forEach((p, j) =>
+      ports
+        .get(p.carte.id)!
+        .push({ x: f.x, y: f.y + HAUTEUR_FOURNISSEUR / 2 + (j - (lies.length - 1) / 2) * PAS_PORT }),
+    );
+  }
+  let contournements = 0;
+  return porteurs.map((p, i) => {
+    const xv = colonneX - MARGE_VOIE - i * PAS_VOIE,
+      bord = p.x + p.largeur,
+      milieu = p.y + p.hauteur / 2;
+    const direct = !places.some((q) => q !== p && q.y === p.y && q.x > p.x);
+    const entree = direct ? milieu : p.y - 22 - contournements++ * 6;
+    const depart = direct ? `M${bord} ${milieu}` : `M${bord} ${milieu} H${bord + 13} V${entree}`;
+    const retour = direct ? ` H${bord}` : ` H${bord + 13} V${milieu} H${bord}`;
+    const arrivees = ports.get(p.carte.id)!;
+    const noeuds = [{ x: bord, y: milieu }, ...arrivees];
+    // Raccordements sur la voie, de haut en bas : l'entrée venue de la carte (à gauche) et les branches (à droite).
+    const raccords = [
+      { y: entree, x: null as number | null },
+      ...arrivees.map((a) => ({ y: a.y, x: a.x as number | null })),
+    ].sort((a, b) => a.y - b.y);
+    const premier = raccords[0]!,
+      dernier = raccords[raccords.length - 1]!;
+    if (dernier.y - premier.y < 1) return { id: p.carte.id, d: `${depart} H${arrivees[0]!.x}`, noeuds };
+    const meme = (a: number, b: number) => Math.abs(a - b) < 1;
+    const rayon = (extreme: { y: number }, voisin: { y: number }) =>
+      meme(extreme.y, voisin.y) ? 0 : Math.min(RAYON_COUDE, (dernier.y - premier.y) / 2);
+    const rHaut = rayon(premier, raccords[1]!),
+      rBas = rayon(dernier, raccords[raccords.length - 2]!);
+    let d =
+      premier.x === null
+        ? `${depart} H${xv - rHaut} Q${xv} ${premier.y} ${xv} ${premier.y + rHaut}`
+        : `M${premier.x} ${premier.y} H${xv + rHaut} Q${xv} ${premier.y} ${xv} ${premier.y + rHaut}`;
+    d += ` V${dernier.y - rBas}`;
+    d +=
+      dernier.x === null
+        ? ` Q${xv} ${dernier.y} ${xv - rBas} ${dernier.y}${retour}`
+        : ` Q${xv} ${dernier.y} ${xv + rBas} ${dernier.y} H${dernier.x}`;
+    for (const r of raccords.slice(1, -1)) {
+      d += r.x === null ? ` ${depart} H${xv}` : ` M${xv} ${r.y} H${r.x}`;
+      noeuds.push({ x: xv, y: r.y });
+    }
+    if (!rHaut) noeuds.push({ x: xv, y: premier.y });
+    if (!rBas) noeuds.push({ x: xv, y: dernier.y });
+    return { id: p.carte.id, d, noeuds };
+  });
 }
 
 /** Cadrage du graphe dans sa zone. Par défaut, taille réelle : le gabarit s'adapte à la fenêtre (rangées, hiérarchie
@@ -237,6 +322,7 @@ export function cadrer({
   zoom,
   vertical,
   decalage = { x: 0, y: 0 },
+  agrandir = 1,
 }: {
   largeurZone: number;
   hauteurZone?: number;
@@ -245,6 +331,8 @@ export function cadrer({
   zoom: number | null;
   vertical: boolean;
   decalage?: { x: number; y: number };
+  /** Échelle maximale du cadrage automatique : au-delà de 1, un petit graphe grandit pour occuper un grand écran. */
+  agrandir?: number;
 }) {
   const largeurUtile = largeurZone || largeur + MARGE_GRAPHE * 2;
   const disponible = hauteurZone && !vertical ? hauteurZone : undefined;
@@ -257,7 +345,14 @@ export function cadrer({
     ),
   );
   // En cadrage automatique, préserver la lecture des grandes arborescences. Ajuster autorise une vue plus réduite.
-  const echelle = zoom ?? (disponible ? Math.max(0.8, ajustee) : 1);
+  // Sur un grand écran, un petit graphe grandit jusqu'à `agrandir` pour occuper la zone, sans jamais la dépasser.
+  const libre = disponible
+    ? Math.min(
+        (largeurUtile - MARGE_GRAPHE * 2) / Math.max(1, largeur),
+        (disponible - MARGE_GRAPHE * 2) / Math.max(1, hauteur),
+      )
+    : 1;
+  const echelle = zoom ?? (disponible ? Math.max(0.8, Math.min(Math.max(1, agrandir), libre)) : 1);
   // Un graphe qui tient dans la zone y est centré (ses marges se resserrent au besoin) ; sinon la zone défile.
   const largeurCadre = largeur * echelle <= largeurUtile ? largeurUtile : largeur * echelle + MARGE_GRAPHE * 2;
   const hauteurCadre = Math.max(vertical ? 0 : (disponible ?? HAUTEUR_CADRE_MIN), hauteur * echelle + MARGE_GRAPHE * 2);

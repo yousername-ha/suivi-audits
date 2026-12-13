@@ -1,4 +1,4 @@
-import { Badge, Box, Button, Card, Group, Menu, Modal, Stack, Table, Text, Title } from '@mantine/core';
+import { Badge, Box, Button, Card, Drawer, Group, Menu, Modal, Stack, Table, Text, Title } from '@mantine/core';
 import { DataTable, ListeDefilante, StatusChip } from '@suivi/ui';
 import {
   ECART_CLASSIFICATION_LABELS,
@@ -551,71 +551,11 @@ export function BusinessRegistry({
         {fenetreDecisions}
       </Stack>
     );
-  const registre = (
-    <Stack
-      className={kind === 'stakeholder' ? 'pi-registry-shell' : undefined}
-      data-registre-parties={kind === 'stakeholder' ? (registreParties ? 'ouvert' : 'replie') : undefined}
-    >
-      {kind === 'stakeholder' && (
-        <div className="pi-registry-vue">
-          {!registreParties && (
-            <AlerteLecture lectures={[...lectures, lectureDe('Les responsables n’ont pas pu être lus.', owners)]} />
-          )}
-          <PartiesInteresseesStudio
-            verre={verre}
-            objects={toutes}
-            scopeName={nomPerimetre || 'Périmètre sélectionné'}
-            owner={owner}
-            writable={writable}
-            loading={native.isPending || historical.isLoading}
-            total={(native.data?.pages[0]?.total ?? 0) + (historical.data?.pages[0]?.total ?? 0)}
-            onOpen={onOpen}
-            onCreate={() => onCreate(kind)}
-            onBrowse={basculerRegistreParties}
-            registreOuvert={registreParties}
-            pagination={
-              !registreParties && (native.hasNextPage || historical.hasNextPage) ? (
-                <Group className="pi-pagination">
-                  {native.hasNextPage && (
-                    <Button
-                      variant="light"
-                      loading={native.isFetchingNextPage}
-                      onClick={() => void native.fetchNextPage()}
-                    >
-                      Afficher les fiches suivantes
-                    </Button>
-                  )}
-                  {historical.hasNextPage && (
-                    <Button
-                      variant="light"
-                      loading={historical.isFetchingNextPage}
-                      onClick={() => void historical.fetchNextPage()}
-                    >
-                      Afficher les données existantes suivantes
-                    </Button>
-                  )}
-                </Group>
-              ) : null
-            }
-          />
-        </div>
-      )}
-      {kind === 'stakeholder' && registreParties && (
-        <Group justify="space-between" className="pi-registry-details">
-          <Title order={2} size="h4" tabIndex={-1} ref={titreRegistreParties}>
-            Registre détaillé des parties intéressées
-          </Title>
-          <Button
-            variant="default"
-            onClick={() => {
-              setRegistreParties(false);
-              requestAnimationFrame(() => document.getElementById('pi-bascule-registre')?.focus());
-            }}
-          >
-            Replier le registre
-          </Button>
-        </Group>
-      )}
+  /* Style Verre : le registre détaillé des parties intéressées s'ouvre dans un volet à gauche, au lieu de s'ajouter
+     sous le panorama. */
+  const volet = verre && kind === 'stakeholder';
+  const corpsRegistre = (
+    <>
       <BoiteOutils
         label="Outils du registre"
         titre={titreListe}
@@ -811,8 +751,92 @@ export function BusinessRegistry({
           </Button>
         )}
       </Group>
-      {fenetreDecisions}
-    </Stack>
+    </>
+  );
+  const registre = (
+    <>
+      <Stack
+        className={kind === 'stakeholder' ? 'pi-registry-shell' : undefined}
+        data-registre-parties={kind === 'stakeholder' ? (registreParties && !volet ? 'ouvert' : 'replie') : undefined}
+      >
+        {kind === 'stakeholder' && (
+          <div className="pi-registry-vue">
+            {(volet || !registreParties) && (
+              <AlerteLecture lectures={[...lectures, lectureDe('Les responsables n’ont pas pu être lus.', owners)]} />
+            )}
+            <PartiesInteresseesStudio
+              verre={verre}
+              objects={toutes}
+              scopeName={nomPerimetre || 'Périmètre sélectionné'}
+              owner={owner}
+              writable={writable}
+              loading={native.isPending || historical.isLoading}
+              total={(native.data?.pages[0]?.total ?? 0) + (historical.data?.pages[0]?.total ?? 0)}
+              onOpen={onOpen}
+              onCreate={() => onCreate(kind)}
+              onBrowse={basculerRegistreParties}
+              registreOuvert={registreParties}
+              pagination={
+                (volet || !registreParties) && (native.hasNextPage || historical.hasNextPage) ? (
+                  <Group className="pi-pagination">
+                    {native.hasNextPage && (
+                      <Button
+                        variant="light"
+                        loading={native.isFetchingNextPage}
+                        onClick={() => void native.fetchNextPage()}
+                      >
+                        Afficher les fiches suivantes
+                      </Button>
+                    )}
+                    {historical.hasNextPage && (
+                      <Button
+                        variant="light"
+                        loading={historical.isFetchingNextPage}
+                        onClick={() => void historical.fetchNextPage()}
+                      >
+                        Afficher les données existantes suivantes
+                      </Button>
+                    )}
+                  </Group>
+                ) : null
+              }
+            />
+          </div>
+        )}
+        {kind === 'stakeholder' && registreParties && !volet && (
+          <Group justify="space-between" className="pi-registry-details">
+            <Title order={2} size="h4" tabIndex={-1} ref={titreRegistreParties}>
+              Registre détaillé des parties intéressées
+            </Title>
+            <Button
+              variant="default"
+              onClick={() => {
+                setRegistreParties(false);
+                requestAnimationFrame(() => document.getElementById('pi-bascule-registre')?.focus());
+              }}
+            >
+              Replier le registre
+            </Button>
+          </Group>
+        )}
+        {!volet && corpsRegistre}
+        {fenetreDecisions}
+      </Stack>
+      {volet && (
+        <Drawer
+          opened={registreParties}
+          onClose={() => setRegistreParties(false)}
+          title="Registre détaillé des parties intéressées"
+          position="left"
+          size="xl"
+          lockScroll={false}
+          classNames={{ content: 'pi-registre-volet' }}
+          closeButtonProps={{ 'aria-label': 'Fermer le registre détaillé' }}
+        >
+          <Stack>{corpsRegistre}</Stack>
+        </Drawer>
+      )}
+    </>
   );
   // SWOT : la matrice Studio (refonte Neon, lot 5) précède le registre complet, conservé tel quel et toujours affiché.
   if (kind !== 'swot') return registre;

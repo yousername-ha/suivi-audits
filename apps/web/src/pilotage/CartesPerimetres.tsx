@@ -24,6 +24,7 @@ import {
 } from '@suivi/shared';
 import {
   cadrer,
+  cablerFournisseurs,
   cheminFournisseur,
   cheminLien,
   disposer,
@@ -34,7 +35,7 @@ import {
   LARGEUR_FOURNISSEUR,
   LARGEUR_VERTICALE,
   DEBORD_LIAISON,
-  DECALAGE_FOURNISSEUR,
+  decalageFournisseurs,
   MARGE_GRAPHE,
   partEnRetard,
   placerFournisseurs,
@@ -668,6 +669,9 @@ export function CartesPerimetres({
   const affichables = (fournisseurs ?? []).filter(
     (f) => !relies.has(f.id) && f.scopes.some((id) => cartes.some((c) => c.id === id)),
   );
+  // Style « Verre », arbre horizontal : fournisseurs câblés par voies, une par périmètre qui en porte.
+  const cable = verre && !vertical;
+  const voies = cable ? cartes.filter((c) => affichables.some((f) => f.scopes.includes(c.id))).length : 0;
   const {
     places,
     largeur: largeurArbre,
@@ -680,7 +684,9 @@ export function CartesPerimetres({
       largeurZone > 0
         ? Math.max(
             largeurCarte,
-            largeurZone - MARGE_GRAPHE * 2 - (affichables.length ? LARGEUR_FOURNISSEUR + DECALAGE_FOURNISSEUR : 0),
+            largeurZone -
+              MARGE_GRAPHE * 2 -
+              (affichables.length ? LARGEUR_FOURNISSEUR + decalageFournisseurs(voies) : 0),
           )
         : undefined,
   });
@@ -690,7 +696,7 @@ export function CartesPerimetres({
     placees: placesFournisseurs,
     colonneX,
     bas: basFournisseurs,
-  } = placerFournisseurs(affichables, places, { vertical, largeurArbre, hauteurArbre, centrer: verre });
+  } = placerFournisseurs(affichables, places, { vertical, largeurArbre, hauteurArbre, centrer: verre, voies });
   // En hiérarchie verticale, les liaisons des fournisseurs passent à droite de l'arbre : le dessin entier est centré.
   const largeur = placesFournisseurs.length
     ? Math.max(largeurArbre + (vertical ? DEBORD_LIAISON : 0), colonneX + LARGEUR_FOURNISSEUR)
@@ -704,6 +710,7 @@ export function CartesPerimetres({
     zoom,
     vertical,
     decalage,
+    agrandir: verre ? 1.3 : 1,
   });
   useLayoutEffect(() => {
     const cadre = zone.current;
@@ -887,30 +894,41 @@ export function CartesPerimetres({
                   <path
                     key={p.carte.id}
                     className={arret ? 'graphe-lien' : 'graphe-lien graphe-lien--flux'}
-                    d={cheminLien(parId.get(p.parent!)!, p, vertical)}
+                    d={cheminLien(parId.get(p.parent!)!, p, vertical, verre ? 10 : 0)}
                     fill="none"
                     markerEnd="url(#graphe-fleche)"
                     aria-hidden="true"
                   />
                 ))}
-                {placesFournisseurs.flatMap(({ fournisseur: f, x, y }) =>
-                  f.scopes
-                    .map((id) => parId.get(id))
-                    .filter((p): p is Place => !!p)
-                    .map((p) => (
-                      <path
-                        key={`${f.id}-${p.carte.id}`}
-                        className="graphe-lien-fournisseur"
-                        d={cheminFournisseur(
-                          p,
-                          { x, y },
-                          { vertical, largeurArbre, direct: verre && !places.some((q) => q.y === p.y && q.x > p.x) },
-                        )}
-                        fill="none"
-                        aria-hidden="true"
-                      />
-                    )),
-                )}
+                {cable
+                  ? cablerFournisseurs(places, placesFournisseurs, colonneX).map((c) => (
+                      <g key={c.id} className="graphe-cablage" aria-hidden="true">
+                        <path className="graphe-lien-fournisseur" d={c.d} fill="none" />
+                        {c.noeuds.map((n) => (
+                          <circle
+                            key={`${n.x}-${n.y}`}
+                            className="graphe-noeud-fournisseur"
+                            cx={n.x}
+                            cy={n.y}
+                            r="2.5"
+                          />
+                        ))}
+                      </g>
+                    ))
+                  : placesFournisseurs.flatMap(({ fournisseur: f, x, y }) =>
+                      f.scopes
+                        .map((id) => parId.get(id))
+                        .filter((p): p is Place => !!p)
+                        .map((p) => (
+                          <path
+                            key={`${f.id}-${p.carte.id}`}
+                            className="graphe-lien-fournisseur"
+                            d={cheminFournisseur(p, { x, y }, { vertical, largeurArbre })}
+                            fill="none"
+                            aria-hidden="true"
+                          />
+                        )),
+                    )}
                 {placesFournisseurs.map(({ fournisseur: f, x, y }) => (
                   <foreignObject key={f.id} x={x} y={y} width={LARGEUR_FOURNISSEUR} height={HAUTEUR_FOURNISSEUR}>
                     <div className="graphe-carte graphe-fournisseur" role="group" aria-label={`Fournisseur ${f.name}`}>

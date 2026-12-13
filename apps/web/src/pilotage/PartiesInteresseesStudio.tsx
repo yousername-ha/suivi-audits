@@ -6,7 +6,7 @@
    Recherche et filtres des listes (refonte Verre, 27/11/2026) : vues et bascule du registre détaillé, champ de recherche
    (dans le nom et le texte des fiches) et puces Nature, Exigences, Revue, Catégorie, Responsable à partir de 8 parties ;
    l'ajout au bout de la ligne. Les en-têtes de la liste compacte restent décoratifs (aria-hidden), sans filtre. */
-import { ActionIcon, Button } from '@mantine/core';
+import { ActionIcon, Button, Tooltip } from '@mantine/core';
 import { useReducedMotion } from '@mantine/hooks';
 import { type GrcObject, jourParis, pluriel } from '@suivi/shared';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -411,7 +411,9 @@ export function PartiesInteresseesStudio({
   registreOuvert: boolean;
   pagination: ReactNode;
 }) {
-  const [mode, setMode] = useState<'panorama' | 'list'>(verre ? 'list' : 'panorama');
+  // Style « Verre » : le panorama est la seule vue (décision du RSSI du 12/12/2026) ; la liste compacte n'y est plus
+  // proposée, le registre détaillé reste accessible par « … ».
+  const [mode, setMode] = useState<'panorama' | 'list'>('panorama');
   const [query, setQuery] = useState(''),
     [nature, setNature] = useState('all'),
     [addressed, setAddressed] = useState('all'),
@@ -496,6 +498,24 @@ export function PartiesInteresseesStudio({
       onChange: (v) => setResponsable(v ?? 'all'),
     },
   ];
+  const titre = `${total} partie${total > 1 ? 's' : ''} intéressée${total > 1 ? 's' : ''}`;
+  // Registre détaillé : en Verre, bouton rond discret à gauche du titre ; ailleurs, « … » au bout de la barre.
+  const basculeRegistre = (
+    <Tooltip label={registreOuvert ? 'Replier le registre détaillé' : 'Registre détaillé'} withArrow disabled={!verre}>
+      <ActionIcon
+        size="lg"
+        variant={verre ? 'default' : 'subtle'}
+        className={verre ? 'pi-registre-rond' : undefined}
+        id="pi-bascule-registre"
+        aria-label={registreOuvert ? 'Replier le registre détaillé' : 'Ouvrir le registre détaillé'}
+        aria-expanded={registreOuvert}
+        title={verre ? undefined : 'Registre détaillé et historique des décisions'}
+        onClick={onBrowse}
+      >
+        <IconePartie name={verre ? 'list' : 'more'} />
+      </ActionIcon>
+    </Tooltip>
+  );
   return (
     <section
       className="parties-studio"
@@ -524,23 +544,40 @@ export function PartiesInteresseesStudio({
       <div className="pi-surface">
         <BoiteOutils
           label="Outils des parties intéressées"
-          titre={`${total} partie${total > 1 ? 's' : ''} intéressée${total > 1 ? 's' : ''}`}
+          titre={
+            verre ? (
+              <span className="pi-titre-registre">
+                {basculeRegistre}
+                {titre}
+              </span>
+            ) : (
+              titre
+            )
+          }
           total={Math.max(total, objects.length)}
           affiches={items.length}
-          vues={[
-            { value: 'panorama', label: 'Vue panorama', icone: <IconePartie name="network" /> },
-            { value: 'list', label: 'Vue liste compacte', icone: <IconePartie name="list" /> },
-          ]}
+          vues={
+            verre
+              ? undefined
+              : [
+                  { value: 'panorama', label: 'Vue panorama', icone: <IconePartie name="network" /> },
+                  { value: 'list', label: 'Vue liste compacte', icone: <IconePartie name="list" /> },
+                ]
+          }
           vue={mode}
           onVue={(v) => setMode(v === 'list' ? 'list' : 'panorama')}
-          recherche={{
-            label: 'Rechercher dans les parties intéressées',
-            value: query,
-            onChange: setQuery,
-            placeholder: 'Nom, besoin, responsable…',
-          }}
-          puces={puces}
-          onToutEffacer={reset}
+          recherche={
+            verre
+              ? undefined
+              : {
+                  label: 'Rechercher dans les parties intéressées',
+                  value: query,
+                  onChange: setQuery,
+                  placeholder: 'Nom, besoin, responsable…',
+                }
+          }
+          puces={verre ? undefined : puces}
+          onToutEffacer={verre ? undefined : reset}
           ajout={
             writable && (
               <Button
@@ -554,17 +591,7 @@ export function PartiesInteresseesStudio({
             )
           }
         >
-          <ActionIcon
-            size="lg"
-            variant="subtle"
-            id="pi-bascule-registre"
-            aria-label={registreOuvert ? 'Replier le registre détaillé' : 'Ouvrir le registre détaillé'}
-            aria-expanded={registreOuvert}
-            title="Registre détaillé et historique des décisions"
-            onClick={onBrowse}
-          >
-            <IconePartie name="more" />
-          </ActionIcon>
+          {!verre && basculeRegistre}
         </BoiteOutils>
         <div className="pi-content" tabIndex={0} role="region" aria-label="Acteurs affichés" aria-busy={loading}>
           {loading && <p role="status">Chargement des parties intéressées…</p>}

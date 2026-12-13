@@ -1,6 +1,12 @@
-/* Fiches de synthèse par fournisseur et détail dépliable. */
+/* Fiches de synthèse par fournisseur et détail dépliable. Dalles (dessin de la session Codex, retenu par le RSSI le
+   12/12/2026) : la dalle entière ouvre la fiche, initiales en hexagone ou logo du fournisseur s'il en a un (ADR 0119),
+   accès SSO, MFA et bastion, pied « Non évalué … Détails ». Réappliqué par-dessus (demandes du RSSI du 12/12/2026) :
+   « Non évalué » propose les deux évaluations avec le droit de modifier ; une seule dalle dépliée, son détail sous la
+   rangée entière (finDeRangee), recalculé quand la largeur change ; la dalle cliquée garde sa place à l'écran. */
+import { Menu } from '@mantine/core';
 import { useQuery } from '@tanstack/react-query';
-import { Fragment, useState, type MouseEvent, type ReactNode } from 'react';
+import { Fragment, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { pluriel } from '@suivi/shared';
 import { retenirFocusFiche } from '@suivi/ui';
 import { get } from '../api';
 import { Surligne } from '../components/BarreOutils';
@@ -15,15 +21,19 @@ import {
 } from './fournisseurs-types';
 import {
   basculerDepli,
+  colonnesOccupees,
   echeanceCertificat,
   etatEvaluation,
+  finDeRangee,
   initiales,
   ligneControle,
   ligneEvaluee,
+  pistesDeGrille,
   prochainControleLisible,
   signeAcces,
   teinteInitiales,
 } from './fournisseurs-verre';
+import { useLogosFournisseurs } from './LogoFournisseur';
 
 function Puce({ children, ton = 'neutral' }: { children: ReactNode; ton?: TonFournisseur }) {
   return (
@@ -37,7 +47,7 @@ function Puce({ children, ton = 'neutral' }: { children: ReactNode; ton?: TonFou
 export function AccesFournisseur({ champs }: { champs: readonly (readonly [string, string])[] }) {
   // Critique Verre, constat F37 (11/12/2026) : une valeur inconnue se dit « non renseigné » au lieu de « ? » ; aucune
   // valeur connue : « Non renseigné » seul.
-  const inconnu = (valeur: string) => signeAcces(valeur).signe === '?';
+  const inconnu = (valeur: string) => signeAcces(valeur).texte === 'non renseigné';
   if (champs.length && champs.every(([, v]) => inconnu(v)))
     return (
       <span className="fsv-acces fsv-vide">
@@ -138,6 +148,8 @@ export interface ListeFournisseursVerreProps {
   ouvertInitial?: string | null;
   onFiche: (f: Fournisseur) => void;
   onEvaluer: (f: Fournisseur) => void;
+  /** Évaluation par le clausier Conformité Numérique (Club RSSI Santé), proposée par « Non évalué ». */
+  onClausier?: (f: Fournisseur) => void;
   onHistorique: (f: Fournisseur) => void;
   onPerimetres: (f: Fournisseur) => void;
   onRaci: (f: Fournisseur) => void;
@@ -152,7 +164,17 @@ const LIBELLES_EDITION: [ChampFournisseur, string][] = [
   ['hds', 'HDS'],
 ];
 
-function Detail({ f, p, id }: { f: Fournisseur; p: ListeFournisseursVerreProps; id: string }) {
+function Detail({
+  f,
+  p,
+  id,
+  colonnes,
+}: {
+  f: Fournisseur;
+  p: ListeFournisseursVerreProps;
+  id: string;
+  colonnes: number;
+}) {
   const commande = (libelle: string, nom: string, action: () => void) => (
     <button
       type="button"
@@ -168,7 +190,7 @@ function Detail({ f, p, id }: { f: Fournisseur; p: ListeFournisseursVerreProps; 
   );
   const criteres = resumeCriteresLigne(f.criteria);
   return (
-    <div id={id} className="fsv-detail">
+    <div id={id} className="fsv-detail" data-colonnes={colonnes || undefined}>
       <section className="fsv-detail__corps" aria-label={`Détail de ${f.name}`}>
         <div className="fsv-detail__blocs">
           <div className="fsv-bloc">
@@ -274,20 +296,123 @@ function Detail({ f, p, id }: { f: Fournisseur; p: ListeFournisseursVerreProps; 
   );
 }
 
+/** Ascendant qui défile (sinon la fenêtre), pour garder la dalle ouverte à sa place à l'écran. */
+function defileur(el: HTMLElement): HTMLElement | null {
+  for (let p = el.parentElement; p; p = p.parentElement) {
+    const o = getComputedStyle(p).overflowY;
+    if ((o === 'auto' || o === 'scroll') && p.scrollHeight > p.clientHeight) return p;
+  }
+  return null;
+}
+
+/** Initiales en hexagone, ou le logo du fournisseur s'il en a un (ADR 0119), dans le même encombrement. Décoratif. */
+function PastilleDalle({ f, logo }: { f: Fournisseur; logo: string | undefined }) {
+  if (logo) return <img className="fsv-logo fsv-logo--dalle" src={logo} alt="" />;
+  return (
+    <span className="fsv-initiales" data-teinte={teinteInitiales(f.id)} aria-hidden="true">
+      <svg viewBox="0 0 48 52">
+        <path
+          d="M24 1 46 13v26L24 51 2 39V13Z"
+          fill="currentColor"
+          fillOpacity=".12"
+          stroke="currentColor"
+          strokeOpacity=".7"
+        />
+        <path d="M2 13 24 1l22 12-22-5Z" fill="currentColor" opacity=".8" />
+        <path d="M2 39 24 51l22-12-22 5Z" fill="currentColor" opacity=".48" />
+      </svg>
+      {initiales(f.name)}
+    </span>
+  );
+}
+
+/** Bilan d'évaluation du pied de la dalle. « Non évalué » devient, avec le droit de modifier, un bouton qui propose les
+    deux évaluations (demande du RSSI du 12/12/2026) : clausier Conformité Numérique, ou critères personnalisés. */
+function BilanDalle({ f, p }: { f: Fournisseur; p: ListeFournisseursVerreProps }) {
+  const e = etatEvaluation(f);
+  if (f.current || !p.modifier)
+    return (
+      <span className="fsv-bilan" data-tone={e.ton}>
+        {e.libelle}
+      </span>
+    );
+  return (
+    <Menu position="bottom-start" withArrow>
+      <Menu.Target>
+        <button
+          type="button"
+          className="fsv-bilan fsv-bilan--bouton"
+          data-tone={e.ton}
+          aria-label={`Non évalué : évaluer ${f.name}`}
+        >
+          {e.libelle}
+          <Chevron />
+        </button>
+      </Menu.Target>
+      <Menu.Dropdown>
+        <Menu.Label>Évaluer {f.name}</Menu.Label>
+        {p.onClausier && (
+          <Menu.Item onClick={() => p.onClausier?.(f)}>Clausier Conformité Numérique (Club RSSI Santé)</Menu.Item>
+        )}
+        <Menu.Item onClick={() => p.onEvaluer(f)}>Critères personnalisés</Menu.Item>
+      </Menu.Dropdown>
+    </Menu>
+  );
+}
+
 export function ListeFournisseursVerre(p: ListeFournisseursVerreProps) {
   const [ouvert, setOuvert] = useState<string | null>(p.ouvertInitial ?? null);
-  const basculer = (id: string) => setOuvert((o) => basculerDepli(o, id));
+  const [pistes, setPistes] = useState(0);
+  const grille = useRef<HTMLDivElement>(null);
+  const ancre = useRef<{ id: string; haut: number } | null>(null);
+  const logos = useLogosFournisseurs();
+  // Pistes de la grille, relues à chaque changement de largeur (fenêtre, menu replié) : le détail suit la rangée.
+  useLayoutEffect(() => {
+    const g = grille.current;
+    if (!g) return;
+    const mesurer = () => setPistes(pistesDeGrille(getComputedStyle(g).gridTemplateColumns));
+    mesurer();
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', mesurer);
+      return () => window.removeEventListener('resize', mesurer);
+    }
+    const obs = new ResizeObserver(mesurer);
+    obs.observe(g);
+    return () => obs.disconnect();
+  }, []);
+  // La dalle cliquée garde sa place à l'écran quand le détail d'une rangée au-dessus se referme.
+  useLayoutEffect(() => {
+    const a = ancre.current;
+    ancre.current = null;
+    const dalle = a && grille.current?.querySelector<HTMLElement>(`[data-carte="${CSS.escape(a.id)}"]`);
+    if (!a || !dalle) return;
+    const ecart = dalle.getBoundingClientRect().top - a.haut;
+    if (Math.abs(ecart) >= 1) (defileur(dalle) ?? window).scrollBy(0, ecart);
+  }, [ouvert]);
+  const basculer = (id: string, dalle: HTMLElement | null) => {
+    if (dalle) ancre.current = { id, haut: dalle.getBoundingClientRect().top };
+    setOuvert((o) => basculerDepli(o, id));
+  };
+  const n = p.affiches.length;
+  const colonnes = colonnesOccupees(pistes, n);
+  const rangOuvert = p.affiches.findIndex((f) => f.id === ouvert);
+  const apres = rangOuvert < 0 ? -1 : finDeRangee(rangOuvert, n, colonnes);
+  const ficheOuverte = rangOuvert < 0 ? null : p.affiches[rangOuvert]!;
+  const idDetail = 'fsv-detail-' + rangOuvert;
   return (
-    <div className="vb-dalles vb-fournisseurs">
+    <div ref={grille} className="vb-dalles vb-fournisseurs">
       {p.affiches.map((f, rang) => {
         const deplie = ouvert === f.id;
-        const idDetail = 'fsv-detail-' + rang;
-        const evaluation = etatEvaluation(f);
         const c = f.controlSummary;
         const pc = prochainControleLisible(c, p.aujourdhui);
         return (
           <Fragment key={f.id}>
-            <article className="vb-dalle" data-attention={attentionFournisseur(f)} data-ouvert={deplie}>
+            <article
+              className="vb-dalle"
+              data-carte={f.id}
+              data-attention={attentionFournisseur(f)}
+              data-ouvert={deplie}
+            >
               <button
                 type="button"
                 className="fsv-ouvrir"
@@ -297,20 +422,7 @@ export function ListeFournisseursVerre(p: ListeFournisseursVerreProps) {
                   p.onFiche(f);
                 }}
               >
-                <span className="fsv-initiales" data-teinte={teinteInitiales(f.id)} aria-hidden="true">
-                  <svg viewBox="0 0 48 52">
-                    <path
-                      d="M24 1 46 13v26L24 51 2 39V13Z"
-                      fill="currentColor"
-                      fillOpacity=".12"
-                      stroke="currentColor"
-                      strokeOpacity=".7"
-                    />
-                    <path d="M2 13 24 1l22 12-22-5Z" fill="currentColor" opacity=".8" />
-                    <path d="M2 39 24 51l22-12-22 5Z" fill="currentColor" opacity=".48" />
-                  </svg>
-                  {initiales(f.name)}
-                </span>
+                <PastilleDalle f={f} logo={logos.get(f.id)} />
                 <span>
                   <strong>
                     <Surligne texte={f.name} recherche={p.recherche} />
@@ -338,16 +450,14 @@ export function ListeFournisseursVerre(p: ListeFournisseursVerreProps) {
               </dl>
               <div className="fsv-pied">
                 <div>
-                  <span className="fsv-bilan" data-tone={evaluation.ton}>
-                    {evaluation.libelle}
-                  </span>
+                  <BilanDalle f={f} p={p} />
                   {(pc.titre || c.enRetard > 0) && (
                     <small
                       className="fsv-prochain"
                       data-retard={c.enRetard > 0 || pc.texte.startsWith('En retard') || undefined}
                       title={pc.titre ?? undefined}
                     >
-                      Contrôle · {pc.titre ? pc.texte : `${c.enRetard} en retard`}
+                      Contrôle · {pc.titre ? pc.texte : `${pluriel(c.enRetard, 'contrôle')} en retard`}
                       {pc.retard && ' · ' + pc.retard}
                     </small>
                   )}
@@ -358,13 +468,16 @@ export function ListeFournisseursVerre(p: ListeFournisseursVerreProps) {
                   aria-expanded={deplie}
                   aria-controls={deplie ? idDetail : undefined}
                   aria-label={`${deplie ? 'Replier' : 'Déplier'} ${f.name}`}
-                  onClick={() => basculer(f.id)}
+                  onClick={(e: MouseEvent<HTMLButtonElement>) =>
+                    basculer(f.id, e.currentTarget.closest<HTMLElement>('[data-carte]'))
+                  }
                 >
                   {deplie ? 'Replier' : 'Détails'} <Chevron />
                 </button>
               </div>
             </article>
-            {deplie && <Detail f={f} p={p} id={idDetail} />}
+            {/* Détail sous la rangée entière de la dalle ouverte : aucune dalle de cette rangée ne bouge. */}
+            {rang === apres && ficheOuverte && <Detail f={ficheOuverte} p={p} id={idDetail} colonnes={colonnes} />}
           </Fragment>
         );
       })}

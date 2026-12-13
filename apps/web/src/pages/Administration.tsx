@@ -12,7 +12,7 @@ import { useCallback, useState, type ReactNode } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router';
 import { cartesVisibles, type Cote, type Peut } from '../administration-droits';
 import { get } from '../api';
-import { fmtDate } from '../components/common';
+import { fenetreAuDessus, fmtDate } from '../components/common';
 import { PoivrePanel } from '../components/Poivre';
 import { PolitiqueClesPanel } from '../components/PolitiqueCles';
 import { RemiseAVidePanel } from '../components/RemiseAVide';
@@ -628,11 +628,9 @@ function CarteAdmin({
   );
 }
 
-/** Une fenêtre ouverte depuis le panneau d'une carte (configuration, historique, confirmation) se place au-dessus de la
-    fenêtre de la carte. Mantine ferme toutes les fenêtres ouvertes sur Échap (écouteur global) : tant qu'une autre fenêtre
-    est ouverte, la fenêtre de la carte ignore sa fermeture, et Échap ne ferme que celle du dessus. */
-export const fenetreAuDessus = (doc: Pick<Document, 'querySelectorAll'> = document) =>
-  doc.querySelectorAll('.mantine-Modal-content').length > 1;
+/* Fenêtre au-dessus de la fenêtre d'une carte : fonction commune (components/common), aussi employée par la fiche d'un
+   fournisseur en style « Verre ». */
+export { fenetreAuDessus };
 
 export function PageCartes({ cote }: { cote: Cote }) {
   const can = useCan();

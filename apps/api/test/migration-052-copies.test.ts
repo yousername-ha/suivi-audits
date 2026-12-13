@@ -149,6 +149,8 @@ describe('migration 052 : rattachements convertis en copies des périmètres', (
         '106_fournisseurs_raci.sql',
         '107_connexion_unique_saml.sql',
         '108_responsabilites_raci.sql',
+        '109_fournisseurs_logos.sql',
+        '110_fournisseurs_contacts.sql',
       ]);
 
       const { rows } = await t.svc.db.q<{

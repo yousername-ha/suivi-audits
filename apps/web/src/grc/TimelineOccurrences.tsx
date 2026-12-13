@@ -10,7 +10,7 @@
    résultat attendu, en retard, à venir), ligne d'une série en retard teintée, période courante en évidence dans la règle,
    pied « Total » avec le récapitulatif de la période, ligne discrète « Résultats du mois · OK · KO », lien vers les séries
    proposées par la norme. Les autres styles gardent la frise du 20/11/2026. */
-import { ActionIcon, Anchor, Button, Group, Select, Text } from '@mantine/core';
+import { ActionIcon, Anchor, Button, Drawer, Group, Select, Stack, Text, Tooltip } from '@mantine/core';
 import { useElementSize } from '@mantine/hooks';
 import { type BusinessPolicy, type GrcObject, pluriel } from '@suivi/shared';
 import { useState } from 'react';
@@ -92,7 +92,7 @@ const SEGMENTS: Record<ChoixEchelle, string> = {
 };
 const moisCourt = (n: number) => dateFrise(n, { month: 'short' });
 /** Style « Verre » : lignes plus hautes et repères de 22 pixels (dessin), écart minimal sur un étage en conséquence. */
-const LIGNE_VERRE = 46;
+const LIGNE_VERRE = 56;
 const DEMI_VERRE = 11;
 const ECART_VERRE = 25;
 const RESULTATS = 34;
@@ -271,6 +271,8 @@ export function FriseOccurrences({
   usePolicesChargees();
   const bulle = useInfobulle();
   const [horsOuvert, setHorsOuvert] = useState(false);
+  // Style « Verre » : échéances hors frise, actions hors série et séries proposées rangées dans un volet.
+  const [complements, setComplements] = useState(false);
   const regle = useElementSize<HTMLDivElement>();
   const largeur = Math.max(160, Math.floor(regle.width || 640));
   const maintenant = Date.now();
@@ -331,6 +333,7 @@ export function FriseOccurrences({
     debutPeriode.getUTCDate() === 1 &&
     p.fin === Date.UTC(debutPeriode.getUTCFullYear() + 1, 0, 1);
   const voirNorme = verre && can('ecarts', 'modifier');
+  const nbComplements = horsPeriode.length + sansDate.length + incoherentes.length + horsSerie.length;
   const parEcheance = (a: GrcObject, b: GrcObject) => jour(a.data.dueAt) - jour(b.data.dueAt);
   const datee = (o: GrcObject) => Number.isFinite(jour(o.data.dueAt));
   // Pied : nombre d'occurrences par période ; en style « Verre », « Total » et récapitulatif de la période.
@@ -369,7 +372,7 @@ export function FriseOccurrences({
           fin={dateFrise(p.fin - JOUR, { dateStyle: 'short' })}
           suite={
             [
-              choisie === 'auto' ? ' · adapté au rythme affiché' : '',
+              choisie === 'auto' && !verre ? ' · adapté au rythme affiché' : '',
               verre ? ' · trait vertical : aujourd’hui' : '',
             ].join('') || undefined
           }
@@ -414,9 +417,48 @@ export function FriseOccurrences({
             <span aria-hidden="true">›</span>
           </ActionIcon>
         </Group>
-        <Button variant="default" size="compact-sm" aria-pressed={tout === '1'} onClick={() => setTout('1')}>
-          Tout afficher
-        </Button>
+        {verre ? (
+          <Tooltip label="Tout afficher" withArrow>
+            <ActionIcon
+              variant="default"
+              className="frise-complements"
+              aria-label="Tout afficher"
+              aria-pressed={tout === '1'}
+              onClick={() => setTout('1')}
+            >
+              <svg
+                viewBox="0 0 24 24"
+                width="16"
+                height="16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+              </svg>
+            </ActionIcon>
+          </Tooltip>
+        ) : (
+          <Button variant="default" size="compact-sm" aria-pressed={tout === '1'} onClick={() => setTout('1')}>
+            Tout afficher
+          </Button>
+        )}
+        {verre && (nbComplements > 0 || voirNorme) && (
+          <Tooltip label="Autres échéances et séries proposées" withArrow>
+            <ActionIcon
+              variant="default"
+              className="frise-complements"
+              aria-label={`Autres échéances et séries proposées (${nbComplements})`}
+              aria-expanded={complements}
+              onClick={() => setComplements(true)}
+            >
+              <span aria-hidden="true">⋯</span>
+            </ActionIcon>
+          </Tooltip>
+        )}
       </div>
       <div className="frise-legende">
         <div
@@ -661,39 +703,41 @@ export function FriseOccurrences({
           pied
         )}
       </div>
-      <div className="frise-notes">
-        <ListeHors
-          titre={`Hors de la période (${horsPeriode.length})`}
-          message="Ces échéances restent accessibles. « Tout afficher » élargit la période."
-          objets={horsPeriode}
-          onOpen={onOpen}
-        />
-        <ListeHors
-          titre={`Sans échéance (${sansDate.length})`}
-          message="Aucune date n’est inventée : ouvrez la fiche pour la renseigner."
-          objets={sansDate}
-          onOpen={onOpen}
-        />
-        <ListeHors
-          titre={`Dates à vérifier (${incoherentes.length})`}
-          message="Date illisible ou début postérieur à l’échéance : ouvrez la fiche pour la corriger."
-          objets={incoherentes}
-          onOpen={onOpen}
-        />
-        {fond.length > 0 && (
-          <Text size="xs" data-testid="timeline-fond" className="timeline-fond">
-            Jours de fond disponibles ({fond.length}) :{' '}
-            {fond
-              .map(
-                (j) =>
-                  `${dateFrise(jour(j.date), { dateStyle: 'short' })} ${j.label} (${j.famille === 'feries' ? 'férié' : 'fermeture'})`,
-              )
-              .join(' · ')}
-            . Le fond est un repère : il ne change aucune occurrence.
-          </Text>
-        )}
-      </div>
-      {(horsSerie.length > 0 || voirNorme) && (
+      {!verre && (
+        <div className="frise-notes">
+          <ListeHors
+            titre={`Hors de la période (${horsPeriode.length})`}
+            message="Ces échéances restent accessibles. « Tout afficher » élargit la période."
+            objets={horsPeriode}
+            onOpen={onOpen}
+          />
+          <ListeHors
+            titre={`Sans échéance (${sansDate.length})`}
+            message="Aucune date n’est inventée : ouvrez la fiche pour la renseigner."
+            objets={sansDate}
+            onOpen={onOpen}
+          />
+          <ListeHors
+            titre={`Dates à vérifier (${incoherentes.length})`}
+            message="Date illisible ou début postérieur à l’échéance : ouvrez la fiche pour la corriger."
+            objets={incoherentes}
+            onOpen={onOpen}
+          />
+          {fond.length > 0 && (
+            <Text size="xs" data-testid="timeline-fond" className="timeline-fond">
+              Jours de fond disponibles ({fond.length}) :{' '}
+              {fond
+                .map(
+                  (j) =>
+                    `${dateFrise(jour(j.date), { dateStyle: 'short' })} ${j.label} (${j.famille === 'feries' ? 'férié' : 'fermeture'})`,
+                )
+                .join(' · ')}
+              . Le fond est un repère : il ne change aucune occurrence.
+            </Text>
+          )}
+        </div>
+      )}
+      {!verre && horsSerie.length > 0 && (
         <div className="frise-plus">
           {horsSerie.length > 0 && (
             <>
@@ -734,6 +778,84 @@ export function FriseOccurrences({
             </Group>
           )}
         </div>
+      )}
+      {verre && (
+        <Drawer
+          opened={complements}
+          onClose={() => setComplements(false)}
+          title="Autres échéances et séries proposées"
+          position="right"
+          size="lg"
+          lockScroll={false}
+          closeButtonProps={{ 'aria-label': 'Fermer le volet' }}
+        >
+          <Stack gap="lg" className="frise-volet">
+            <ListeHors
+              titre={`Hors de la période (${horsPeriode.length})`}
+              message="Ces échéances restent accessibles. « Tout afficher » élargit la période."
+              objets={horsPeriode}
+              onOpen={onOpen}
+            />
+            <ListeHors
+              titre={`Sans échéance (${sansDate.length})`}
+              message="Aucune date n’est inventée : ouvrez la fiche pour la renseigner."
+              objets={sansDate}
+              onOpen={onOpen}
+            />
+            <ListeHors
+              titre={`Dates à vérifier (${incoherentes.length})`}
+              message="Date illisible ou début postérieur à l’échéance : ouvrez la fiche pour la corriger."
+              objets={incoherentes}
+              onOpen={onOpen}
+            />
+            {fond.length > 0 && (
+              <Text size="xs" data-testid="timeline-fond" className="timeline-fond">
+                Jours de fond disponibles ({fond.length}) :{' '}
+                {fond
+                  .map(
+                    (j) =>
+                      `${dateFrise(jour(j.date), { dateStyle: 'short' })} ${j.label} (${j.famille === 'feries' ? 'férié' : 'fermeture'})`,
+                  )
+                  .join(' · ')}
+                . Le fond est un repère : il ne change aucune occurrence.
+              </Text>
+            )}
+            {horsSerie.length > 0 && (
+              <Stack gap="xs" className="timeline-hors">
+                <Text className="texte-titre" size="sm">
+                  Actions hors série ({horsSerie.length})
+                </Text>
+                <Text size="xs" c="dimmed">
+                  Elles se suivent dans le{' '}
+                  <Anchor component={Link} to="/pilotage/actions?tvue=timeline" inherit>
+                    plan d’actions
+                  </Anchor>
+                  .
+                </Text>
+                <Group gap="xs">
+                  {horsSerie.map((o) => (
+                    <Button key={o.id} variant="subtle" size="compact-sm" onClick={() => onOpen(o)}>
+                      {o.name}
+                    </Button>
+                  ))}
+                </Group>
+              </Stack>
+            )}
+            {voirNorme && (
+              <Group>
+                <Button
+                  variant="default"
+                  onClick={() => {
+                    setComplements(false);
+                    setNorme('1');
+                  }}
+                >
+                  Séries proposées par la norme ({SERIES_PROPOSEES.length})
+                </Button>
+              </Group>
+            )}
+          </Stack>
+        </Drawer>
       )}
     </section>
   );

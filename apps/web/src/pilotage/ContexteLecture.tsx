@@ -74,7 +74,10 @@ export function ContexteLecture({
                 </div>
                 {lignes.map((ligne) => (
                   <div key={ligne.index ?? cible.champ} className="ctx-ligne">
-                    <p>{ligne.contenu}</p>
+                    <div className="ctx-texte">
+                      <p>{ligne.contenu}</p>
+                      {ligne.justification && <p className="ctx-justification">{ligne.justification}</p>}
+                    </div>
                     {editable && (
                       <div className="ctx-outils">
                         {commande(ligne, 'Modifier')}
@@ -100,12 +103,14 @@ export function EditionContexte({
   saving,
 }: {
   cible: ElementContexte;
-  enregistrer: (texte: string) => void;
+  enregistrer: (texte: string, justification?: string) => void;
   fermer: () => void;
   erreur: unknown;
   saving: boolean;
 }) {
-  const [texte, setTexte] = useState(cible.contenu ?? '');
+  const [texte, setTexte] = useState(cible.contenu ?? ''),
+    [justification, setJustification] = useState(cible.justification ?? '');
+  const exclusion = cible.champ === 'exclusions';
   const action = cible.supprimer ? 'Supprimer' : cible.contenu ? 'Modifier' : 'Ajouter';
   const ligne = cible.champ === 'issues' || cible.champ === 'interfaces';
   return (
@@ -121,7 +126,7 @@ export function EditionContexte({
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          if (!saving && (cible.supprimer || texte.trim())) enregistrer(texte);
+          if (!saving && (cible.supprimer || texte.trim())) enregistrer(texte, justification);
         }}
       >
         <Stack>
@@ -130,6 +135,21 @@ export function EditionContexte({
             <>
               <Text>Supprimer cet élément de la fiche ?</Text>
               <Text className="ctx-extrait">{cible.contenu}</Text>
+            </>
+          ) : exclusion ? (
+            <>
+              <TextInput
+                data-autofocus
+                label="Intitulé de l’exclusion"
+                value={texte}
+                onChange={(e) => setTexte(e.currentTarget.value)}
+              />
+              <Textarea
+                rows={3}
+                label="Justification"
+                value={justification}
+                onChange={(e) => setJustification(e.currentTarget.value)}
+              />
             </>
           ) : ligne ? (
             <TextInput

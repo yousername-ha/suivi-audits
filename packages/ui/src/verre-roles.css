@@ -316,3 +316,175 @@ html[data-style='verre'] .qui-decide-quoi .qui-decide-quoi__grille td[data-contr
 html[data-style='verre'] .qui-decide-quoi .qui-decide-quoi__grille td[data-controle='a-revoir'] .mantine-Badge-root {
   --raci-ton: var(--verre-ambre);
 }
+
+/* ---------------------------------------------------------------- Matrice RACI visuelle (« Qui décide quoi ») */
+html[data-style='verre'] .raci-v-legende {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--verre-secondaire);
+  font-size: var(--verre-texte-min);
+  font-weight: 500;
+}
+html[data-style='verre'] .raci-v-legende li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+html[data-style='verre'] .raci-v-legende .raci-v-pastille {
+  width: 1.75rem;
+  height: 1.75rem;
+  font-size: 0.8125rem;
+}
+html[data-style='verre'] .raci-v-cadre {
+  overflow-x: auto;
+  border-radius: 1rem;
+}
+html[data-style='verre'] .raci-v-cadre:focus-visible {
+  outline: 2px solid var(--verre-focus);
+  outline-offset: 2px;
+}
+html[data-style='verre'] .raci-v {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+html[data-style='verre'] .raci-v :is(th, td) {
+  padding: 0.625rem 0.5rem;
+  border-bottom: 1px solid var(--verre-ligne-trait);
+  text-align: center;
+  vertical-align: middle;
+}
+html[data-style='verre'] .raci-v tfoot :is(th, td) {
+  border-bottom: 0;
+}
+html[data-style='verre'] .raci-v thead th {
+  color: var(--verre-secondaire);
+  font-size: var(--verre-texte-min);
+  font-weight: 600;
+  vertical-align: bottom;
+}
+html[data-style='verre'] .raci-v .raci-v-role {
+  display: inline-block;
+  max-width: 100%;
+  color: var(--verre-texte-fort);
+  overflow-wrap: anywhere;
+}
+html[data-style='verre'] .raci-v th[data-retiree] .raci-v-role {
+  color: var(--verre-secondaire);
+  text-decoration: line-through;
+}
+html[data-style='verre'] .raci-v :is(thead, tbody, tfoot) th:first-child {
+  width: 26%;
+  padding-left: 0.25rem;
+  text-align: left;
+}
+html[data-style='verre'] .raci-v tbody th {
+  color: var(--verre-texte-fort);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+html[data-style='verre'] .raci-v tbody tr:hover :is(th, td) {
+  background: color-mix(in srgb, var(--verre-focus) 6%, transparent);
+}
+html[data-style='verre'] .raci-v .raci-v-controle {
+  width: 9.5rem;
+}
+/* Pastille d'une case : teinte de la lettre, pleine pour A (celui qui approuve), en creux quand la case est vide. */
+html[data-style='verre'] .raci-v-pastille {
+  --raci-ton: var(--verre-secondaire);
+  display: inline-grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--raci-ton) 55%, transparent);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--raci-ton) 18%, transparent);
+  color: var(--raci-ton);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1;
+}
+html[data-style='verre'] .raci-v-pastille[data-lettre='R'] {
+  --raci-ton: var(--verre-violet);
+}
+html[data-style='verre'] .raci-v-pastille[data-lettre='A'] {
+  --raci-ton: var(--verre-ambre);
+  background: color-mix(in srgb, var(--raci-ton) 34%, transparent);
+  box-shadow: 0 0 0.875rem -0.25rem var(--raci-ton);
+}
+html[data-style='verre'] .raci-v-pastille[data-lettre=''] {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-color: color-mix(in srgb, var(--verre-secondaire) 35%, transparent);
+  background: none;
+}
+html[data-style='verre'] button.raci-v-pastille {
+  cursor: pointer;
+}
+html[data-style='verre'] button.raci-v-pastille[data-lettre=''] {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-style: dashed;
+}
+html[data-style='verre'] button.raci-v-pastille:hover {
+  border-color: var(--raci-ton);
+  background: color-mix(in srgb, var(--raci-ton) 30%, transparent);
+}
+html[data-style='verre'] button.raci-v-pastille:focus-visible {
+  outline: 2px solid var(--verre-focus);
+  outline-offset: 2px;
+}
+html[data-style='verre'] .raci-v-etat {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--verre-vert);
+  font-size: var(--verre-texte-min);
+  font-weight: 600;
+}
+html[data-style='verre'] .raci-v-etat::before {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+html[data-style='verre'] .raci-v td[data-controle='a-revoir'] .raci-v-etat {
+  color: var(--verre-ambre);
+}
+html[data-style='verre'] .raci-v tfoot th {
+  color: var(--verre-secondaire);
+  font-size: var(--verre-texte-min);
+  font-weight: 500;
+}
+html[data-style='verre'] .raci-v-charge {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 0.5rem;
+  color: var(--verre-secondaire);
+  font-size: var(--verre-texte-min);
+  font-weight: 600;
+}
+html[data-style='verre'] .raci-v-charge [data-lettre='R'] {
+  color: var(--verre-violet);
+}
+html[data-style='verre'] .raci-v-charge [data-lettre='A'] {
+  color: var(--verre-ambre);
+}
+@media (forced-colors: active) {
+  html[data-style='verre'] .raci-v-pastille {
+    border-color: CanvasText;
+    background: Canvas;
+    color: CanvasText;
+    box-shadow: none;
+  }
+}

@@ -166,7 +166,7 @@ describe('Parties intéressées Studio', () => {
     expect(etatPartie(partie('C', { addressed: 'Non' }))).toBe('Non traitées');
     expect(etatPartie(partie('D', {}))).toBe('Non renseigné');
   });
-  it('ouvre la liste en Verre et conserve le panorama en consultation seule', () => {
+  it('n’offre que le panorama en Verre, sans bascule vers la liste, en consultation seule', () => {
     const html = rendu(
       createElement(PartiesInteresseesStudio, {
         objects: [partie('A', { nature: 'Interne', addressed: 'Oui' }), partie('B', {})],
@@ -183,8 +183,12 @@ describe('Parties intéressées Studio', () => {
         pagination: null,
       }),
     );
-    expect(html).toContain('class="pi-list"');
-    expect(html).toContain('Vue panorama');
+    expect(html).toContain('class="pi-panorama"');
+    expect(html).not.toContain('class="pi-list"');
+    expect(html).not.toContain('Vue liste compacte');
+    expect(html).not.toContain('Vue panorama');
+    expect(html).not.toContain('Rechercher dans les parties intéressées');
+    expect(html).not.toContain('Exigences traitées');
     expect(html).toContain('aria-label="Afficher Partie A"');
     expect(html).not.toContain('Ajouter une partie intéressée');
   });

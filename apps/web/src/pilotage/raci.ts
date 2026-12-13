@@ -116,3 +116,27 @@ export function deplacerActivite(c: ContenuRaci, id: string, sens: -1 | 1): Cont
 /** Libellés vides après nettoyage : l'enregistrement est refusé par le serveur, l'écran le dit avant. */
 export const libellesVides = (c: ContenuRaci) =>
   [...c.activites, ...c.acteurs].some((e) => !nettoyerLibelleRaci(e.libelle));
+
+/** Lecture « qui décide quoi » d'une matrice (fiche du fournisseur en style « Verre », critique de la fenêtre, lot 1) : pour
+    chaque activité, les acteurs qui portent une lettre, dans l'ordre R, A, C, I puis celui des colonnes ; les cases vides
+    sont omises. Une colonne inconnue (retirée entre-temps) n'est pas lue, comme dans le contrôle. */
+export interface LigneLectureRaci {
+  id: string;
+  libelle: string;
+  acteurs: { id: string; libelle: string; lettre: LettreRaci }[];
+}
+export function lectureRaci(
+  c: ContenuRaci,
+  colonnes: readonly Pick<ElementRaci, 'id' | 'libelle'>[],
+): LigneLectureRaci[] {
+  const ordre: readonly LettreRaci[] = ['R', 'A', 'C', 'I'];
+  return c.activites.map((act) => ({
+    id: act.id,
+    libelle: act.libelle,
+    acteurs: ordre.flatMap((l) =>
+      colonnes
+        .filter((col) => lettreRaci(c, act.id, col.id) === l)
+        .map((col) => ({ id: col.id, libelle: col.libelle, lettre: l })),
+    ),
+  }));
+}

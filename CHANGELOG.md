@@ -4,6 +4,48 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+- En style Verre, la fiche d’un fournisseur corrige les derniers défauts de sa critique (lot 2) : une bande de synthèse sous le titre résume l’évaluation (évalué le…, à réévaluer, non évalué), la criticité, le SaaS, l’hébergeur HDS, la MFA, le SSO, le nombre de contacts, la prochaine échéance de certificat et les alertes de la matrice RACI ; les onglets portent leurs compteurs, et « Contrats » devient « Contrôles et certificats ». L’onglet « Fiche » règle aussi l’hébergeur HDS, la MFA et le SSO, rappelle le contact principal avec un lien vers l’onglet « Contacts » (le champ « Contact » du registre est gardé), donne une aide courte des termes (bastion, HDS, SaaS, critique, MFA, SSO, RACI), s’enregistre par Entrée, place sur le nom l’erreur qui le vise et dit pourquoi « Enregistrer la fiche » est grisé ; le bandeau « MFA non confirmée » ne vise plus qu’un service SaaS. Les contrôles se lisent en lignes qui se déplient, « Ajouter les contrôles types » n’ajoute plus de doublon, « Retirer le certificat » est un vrai bouton à corbeille. Les évaluations par le clausier apparaissent dans l’onglet « Évaluations », « Évaluer le fournisseur » rouvre la fiche après l’évaluation, « Détacher » un critère demande confirmation, les dates sont au format français. Accessibilité : le nom de la fenêtre est « Fiche de … » (logo hors du titre), l’en-tête ne double plus la bannière de la page, le corps n’est plus un arrêt de tabulation, les cases ont un contour de focus cyan et 24 px, la corbeille du logo (qui remplace la seconde croix) n’apparaît qu’au survol ou au focus ; un seul jeu d’icônes ; en-tête de hauteur fixe. Sur téléphone, les onglets passent sur deux lignes, les champs sur une colonne et le pied garde sa hauteur avec « Enregistrer la fiche » en entier. Les boîtes de confirmation ont un pied plat. (session « Version de test GitHub Codex/Verre-bleu »)
+
+- En style Verre, la fiche d’un fournisseur s’ouvre dans une fenêtre plus grande (72rem au plus, plus haute) et ne perd plus de saisie : tant que des modifications ne sont pas enregistrées (champs de la fiche, matrice RACI, contact en cours), un repère « Modifications non enregistrées » s’affiche au pied et toute sortie (Échap, clic à côté, croix, « Fermer », « Évaluer le fournisseur », « Voir le parc ») demande « Quitter sans enregistrer ? » (« Rester » ou « Quitter sans enregistrer »). « Enregistrer la fiche » reste au pied sur tous les onglets, désactivé sans modification ; il enregistre aussi la matrice RACI et annonce « Fiche enregistrée ». Contacts et critères disent qu’ils s’enregistrent immédiatement et le confirment par une notification. Si quelqu’un d’autre a modifié la fiche entre-temps, l’enregistrement est refusé avec un message clair et un bouton « Recharger la fiche » (l’API accepte un If-Match facultatif sur l’empreinte de la fiche, rendue dans `sourceSha`). La matrice RACI se lit par défaut « qui décide quoi » (acteurs de chaque activité avec leur pastille R, A, C, I, alerte s’il manque un A ou un R) ; « Modifier la matrice » ouvre la grille, aux noms d’activité lisibles, aux flèches désactivées atténuées, et signale quand elle défile. (session « Version de test GitHub Codex/Verre-bleu »)
+
+- En style Verre, la fiche d’un fournisseur garde sa place et sa hauteur d’un onglet à l’autre : la fenêtre est ancrée en haut, seul son contenu défile, l’en-tête, les onglets et le pied restent visibles. Le pied devient plat, sous un simple filet. L’onglet « Fiche » aligne ses champs sur deux colonnes, l’avertissement MFA passe en ton d’attention discret, les titres de section partagent une seule taille, la matrice RACI perd son cadre et « Nouvelle évaluation » devient « Évaluer le fournisseur ». Les boutons réagissent au survol et à l’appui, la croix de fermeture est agrandie. (session « Version de test GitHub Codex/Verre-bleu »)
+
+- En style Verre, la fiche d’un fournisseur gagne un onglet « Contacts » : plusieurs interlocuteurs typés (technique, commercial, contractuel, sécurité, facturation, autre), avec nom, rôle, e-mail et téléphone cliquables, ajoutés par un bouton rond « + », modifiables et retirables. Le champ « Contact » de la fiche reste.
+
+- En style Verre, la page des fournisseurs remplace ses liens et sa ligne de résumé par une rangée d’indicateurs (fournisseurs, non évalués, à réévaluer, critiques, SaaS sans MFA confirmée, contrôles en retard), qui filtrent la liste d’un clic, sauf « Contrôles en retard ». L’ajout devient un bouton rond « + » ; un bouton « … » mène aux critères personnalisés, aux évaluations de sécurité et aux fournisseurs par périmètre.
+
+- En style Verre, les cartes des fournisseurs reprennent le dessin de la session « Codex Verre bleu » (carte entièrement cliquable, initiales en hexagone, accès SSO, MFA et bastion, pied « Non évalué … Détails »). Sur une carte « Non évalué », ce libellé propose l’évaluation par le clausier Conformité Numérique (Club RSSI Santé) ou par les critères personnalisés. Le détail d’une carte s’ouvre sous sa rangée entière : les autres cartes ne sautent plus.
+
+- En style Verre, la fiche d’un fournisseur s’ouvre dans une fenêtre plus compacte ; son logo se change d’un clic sur son carré, marqué d’un petit crayon.
+
+- En style Verre, le planning des tâches récurrentes repose directement sur la page, sans dalle autour.
+
+- En style Verre, la barre d’outils des actions et des tâches récurrentes est épurée : un bouton rond « + » propose les deux ajouts, les actions closes s’affichent par un bouton rond (œil), « Plus de filtres » et « Tout afficher » deviennent des icônes, et la mention « adapté au rythme affiché » disparaît.
+
+- En style Verre, « Tâches récurrentes » n’offre plus que trois vues (Timeline, Liste, Calendrier) et des lignes plus aérées. Les échéances hors période, les actions hors série et les séries proposées par la norme quittent le bas de la page : elles s’ouvrent dans un volet, par le bouton « … » du planning.
+
+- En style Verre, la fiche d’un fournisseur peut porter son logo (PNG ou JPEG, 256 Ko au plus), affiché près de son nom dans la fiche et, à la place des initiales, sur sa carte de la liste.
+
+- En style Verre, « Qui décide quoi » (Rôles et responsabilités) devient une matrice RACI visuelle : une pastille colorée par case, qui change d’un clic, le contrôle de chaque décision et la charge de chaque rôle. « Modifier les décisions » ouvre la grille de saisie pour nommer, ordonner ou retirer les lignes.
+
+- En style Verre, le registre détaillé des parties intéressées s’ouvre dans un volet à gauche, par un bouton rond discret placé à gauche du titre. Il ne s’ajoute plus sous le panorama.
+
+- En style Verre, l’accueil gagne de la hauteur : le « Bonjour » passe dans la barre du haut, à droite, et « Modifier la disposition » et « Partager » deviennent deux boutons ronds à côté des outils du tableau de bord.
+
+- En style Verre, le menu global du haut est centré sur l’écran, entre la marque et les commandes de droite.
+
+- En style Verre, le panorama des parties intéressées est épuré : plus de recherche ni de filtres au-dessus, plus de dalle sous le schéma, qui est centré. La zone n’a plus de défilement propre : la page défile seule.
+
+- En style Verre, « Parties intéressées » n’a plus qu’une vue : le panorama. La liste compacte n’y est plus proposée. Le registre détaillé reste accessible par « … ».
+
+- En style Verre, les exclusions de la fiche « Périmètre et contexte » forment une liste. Chaque exclusion a son intitulé et sa justification dessous, s’ajoute par « + », se modifie au crayon et se supprime après confirmation. Un texte déjà saisi reste affiché tel quel.
+
+- En style Verre, l’onglet « Liens » de la fiche « Périmètre et contexte » se réduit à un champ. Il cherche et relie un élément ou un document de l’application. Les relations déjà posées restent affichées et retirables.
+
+- En style Verre, les courbes du tableau de bord et des tendances sont lissées et portent une lueur de leur couleur sous le trait. Le graphe des périmètres grandit automatiquement pour occuper un grand écran.
+
+- Dans le graphe des périmètres du style Verre, les fournisseurs extérieurs sont reliés par des voies à angles droits, une par périmètre, avec des points d’attache distincts. Les liaisons ne se superposent plus.
+
 - Les fournisseurs disposent du champ facultatif « Accès via un bastion » à la création, en fiche et dans le registre. Le détail Verre regroupe les cinq états de sécurité dans une colonne modifiable (session « Codex Verre bleu »).
 
 - Les dalles fournisseurs de Verre ouvrent la fiche sur toute leur surface. Détails déplie les commandes sur place. Les états SSO et MFA restent alignés et les valeurs manquantes sont explicites (session « Codex Verre bleu »).
@@ -65,6 +107,12 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ### Notes de mise à jour
 
+- Migration automatique additive `110` (table `fournisseurs_contacts`, vide au départ,
+  [ADR 0120](docs/adr/0120-contacts-des-fournisseurs.md)), appliquée au démarrage en quelques secondes ; sans reprise de
+  données ni commande sur le serveur. Aucun flux nouveau vers l'extérieur. Aucune action.
+- Migration automatique additive `109` (table `fournisseurs_logos`, vide au départ,
+  [ADR 0119](docs/adr/0119-logo-des-fournisseurs.md)), appliquée au démarrage en quelques secondes ; sans reprise de données
+  ni commande sur le serveur. Aucun flux nouveau vers l'extérieur. Aucune action.
 - Migration automatique additive `108` (table `responsabilites_raci`, vide au départ), appliquée au démarrage, quelques
   secondes ; sans reprise de données ni commande sur le serveur. Aucun flux nouveau vers l'extérieur. Le style par défaut
   ne change pas : le style « Verre » ne s'applique que si un administrateur le choisit dans Paramètres > Apparence. Aucune

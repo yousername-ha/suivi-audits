@@ -111,6 +111,7 @@ export function CourbeTendance({
           etiquettes={points.map((p) => p.etiquetteLongue)}
           marques
           entieres={entieres}
+          aire={verre}
           axesHors={verre}
         />
       </div>

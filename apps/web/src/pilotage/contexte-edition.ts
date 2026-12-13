@@ -7,7 +7,22 @@ export interface ElementContexte {
   prefixe: string;
   index?: number;
   contenu?: string;
+  /** Exclusion : justification écrite sous l'intitulé. */
+  justification?: string;
   supprimer?: boolean;
+}
+
+/** Une exclusion par ligne du champ « exclusions », qui reste un texte libre : « Intitulé — Justification : texte ». Une
+    ligne écrite avant cette présentation est lue comme un intitulé sans justification, sans être réécrite. */
+const SEPARATEUR_JUSTIFICATION = ' — Justification : ';
+export function lireExclusion(ligne: string): { intitule: string; justification: string } {
+  const m = ligne.trim().match(/^(.*?)\s+—\s+Justification\s*:\s*(.*)$/i);
+  return m ? { intitule: m[1]!.trim(), justification: m[2]!.trim() } : { intitule: ligne.trim(), justification: '' };
+}
+export function ecrireExclusion(intitule: string, justification = ''): string {
+  const propre = (texte: string) => texte.replace(/\s*\r?\n\s*/g, ' ').trim();
+  const j = propre(justification);
+  return propre(intitule) + (j ? SEPARATEUR_JUSTIFICATION + j : '');
 }
 
 export function sectionsContexte(data: Record<string, unknown>) {
@@ -33,15 +48,31 @@ export function sectionsContexte(data: Record<string, unknown>) {
     ['Interfaces', 'Dépendances', 'Interfaces et dépendances à préciser'],
     ['Interfaces : ', 'Dépendances : '],
   );
-  texte('exclusions', 'Exclusions et justification');
+  const exclusion = { champ: 'exclusions' as const, titre: 'Exclusions et justification', prefixe: '' };
+  sections.push({
+    cible: exclusion,
+    lignes: String(data.exclusions ?? '')
+      .split('\n')
+      .flatMap((ligne, index) => {
+        if (!ligne.trim()) return [];
+        const { intitule, justification } = lireExclusion(ligne);
+        return [{ ...exclusion, index, contenu: intitule, justification }];
+      }),
+    ajout: true,
+  });
   return sections;
 }
 
 /** Ne changer que la ligne visée, avec ses séparateurs et son classement d’origine. */
-export function modifierContexte(data: Record<string, unknown>, cible: ElementContexte, saisie: string) {
+export function modifierContexte(
+  data: Record<string, unknown>,
+  cible: ElementContexte,
+  saisie: string,
+  justification = '',
+) {
   const { champ, index, prefixe, supprimer } = cible;
-  const valeur = saisie.trim();
-  if (champ !== 'issues' && champ !== 'interfaces') return { ...data, [champ]: supprimer ? '' : valeur };
+  const valeur = champ === 'exclusions' ? ecrireExclusion(saisie, justification) : saisie.trim();
+  if (champ === 'organisation' || champ === 'scope') return { ...data, [champ]: supprimer ? '' : valeur };
   const source = String(data[champ] ?? '');
   const lignes = source.split('\n');
   if (index === undefined)

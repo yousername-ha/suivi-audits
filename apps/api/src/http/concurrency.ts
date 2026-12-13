@@ -19,9 +19,29 @@ export function requireIfMatch(req: FastifyRequest): number {
   return parseInt(m[1] as string, 10);
 }
 
-export const etag = (version: number) => `"${version}"`;
+/** Empreinte attendue (If-Match "<sha256>") d'un enregistrement sans version propre, comme la fiche d'un fournisseur du
+    registre historique (empreinte de son enregistrement, même calcul que sourceSha). null si l'en-tête est absent : la
+    modification n'est alors pas contrôlée (clients antérieurs, édition d'un seul champ dans la liste) ; 428 s'il est
+    illisible. */
+export function empreinteIfMatch(req: FastifyRequest): string | null {
+  const raw = String(req.headers['if-match'] ?? '').trim();
+  if (!raw) return null;
+  const m = /^(?:W\/)?"?([a-f0-9]{64})"?$/.exec(raw);
+  if (!m) {
+    throw new HttpError(
+      428,
+      'Empreinte attendue illisible (en-tête If-Match) : rechargez la fiche avant de la modifier.',
+      {
+        reason: 'precondition_required',
+      },
+    );
+  }
+  return m[1] as string;
+}
 
-export function setEtag(reply: FastifyReply, version: number) {
+export const etag = (version: number | string) => `"${version}"`;
+
+export function setEtag(reply: FastifyReply, version: number | string) {
   reply.header('ETag', etag(version));
 }
 

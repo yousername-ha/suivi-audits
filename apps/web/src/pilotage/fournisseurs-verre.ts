@@ -1,7 +1,15 @@
 /* Fournisseurs, présentation « Verre » (dessins validés par le RSSI le 27/11/2026 : liste compacte qui se déplie, fiche
    du fournisseur). Fonctions pures, sans React ni requête : elles ne lisent que les champs déjà rendus par
    `GET /api/suppliers` et n'ajoutent ni note, ni seuil, ni verdict qui n'existe pas dans l'outil. */
-import { etatControle, maintenantLocalParis, prochainControle } from '@suivi/shared';
+import {
+  LOGO_OCTETS_MAX,
+  LOGO_REFUS_FORMAT,
+  LOGO_REFUS_TAILLE,
+  etatControle,
+  maintenantLocalParis,
+  prochainControle,
+  typeLogo,
+} from '@suivi/shared';
 import {
   jourFr,
   type CertificatFournisseur,
@@ -12,6 +20,77 @@ import {
 
 /** Une seule ligne dépliée à la fois : cliquer la ligne ouverte la replie, cliquer une autre ligne la remplace. */
 export const basculerDepli = (ouvert: string | null, id: string): string | null => (ouvert === id ? null : id);
+
+/** Nombre de pistes d'une grille, lu dans la valeur calculée de `grid-template-columns` (« 304px 304px 0px ») : les pistes
+    repliées d'un `auto-fit` comptent (0px). 0 si la valeur n'est pas une liste de longueurs (rendu sans mise en page). */
+export function pistesDeGrille(gabarit: string): number {
+  const pistes = gabarit.trim().split(/\s+/).filter(Boolean);
+  return pistes.length && pistes.every((p) => /^\d+(\.\d+)?px$/.test(p)) ? pistes.length : 0;
+}
+
+/** Placement du détail d'une carte dépliée (demande du RSSI du 12/12/2026) : il s'insère après la dernière carte de la
+    rangée de la carte ouverte, pour qu'aucune carte de cette rangée ne bouge. Les cartes se placent dans l'ordre, rangée
+    par rangée : la rangée de la carte de rang `rang` finit à la colonne `colonnes - 1`, ou à la dernière carte. Colonnes
+    inconnues (0) : juste après la carte ouverte. */
+export function finDeRangee(rang: number, nombre: number, colonnes: number): number {
+  if (rang < 0 || rang >= nombre) return rang;
+  if (colonnes < 1) return rang;
+  return Math.min(nombre - 1, Math.floor(rang / colonnes) * colonnes + colonnes - 1);
+}
+/** Colonnes occupées par les cartes : une grille `auto-fit` replie les pistes vides ; le détail ne s'étend que sur les
+    colonnes occupées, sinon il les déplierait et déplacerait les cartes. */
+export const colonnesOccupees = (pistes: number, nombre: number) => (pistes > 0 ? Math.min(pistes, nombre) : 0);
+
+type PourIndicateurs = Pick<Fournisseur, 'current' | 'toReview' | 'critical' | 'saas' | 'mfa' | 'controlSummary'>;
+/** Indicateur de la page des fournisseurs (style « Verre ») : chiffre, libellé court, et le filtre de la liste qu'il
+    applique quand il en existe un (état `filtre` et `type` de la page), sinon aucun (indicateur non cliquable). */
+export interface IndicateurFournisseurs {
+  cle: string;
+  libelle: string;
+  valeur: number;
+  ton?: 'alerte' | 'danger';
+  filtre?: { filtre: string; type: string };
+}
+/** Indicateurs de la page, demandés par le RSSI le 12/12/2026, calculés sur les seuls champs rendus par l'API. */
+export function indicateursFournisseurs(tous: readonly PourIndicateurs[]): IndicateurFournisseurs[] {
+  const n = (f: (x: PourIndicateurs) => boolean) => tous.filter(f).length;
+  const retard = tous.reduce((s, f) => s + f.controlSummary.enRetard, 0);
+  const nonEvalues = n((f) => !f.current);
+  const aReevaluer = n((f) => !!f.current && f.toReview);
+  const critiques = n((f) => f.critical === 'Oui');
+  const sansMfa = n((f) => f.saas && f.mfa !== 'Oui');
+  return [
+    { cle: 'tous', libelle: 'Fournisseurs', valeur: tous.length, filtre: { filtre: 'all', type: 'all' } },
+    {
+      cle: 'non-evalues',
+      libelle: 'Non évalués',
+      valeur: nonEvalues,
+      ...(nonEvalues ? { ton: 'alerte' as const } : {}),
+      filtre: { filtre: 'noneval', type: 'all' },
+    },
+    {
+      cle: 'a-reevaluer',
+      libelle: 'À réévaluer',
+      valeur: aReevaluer,
+      ...(aReevaluer ? { ton: 'danger' as const } : {}),
+      filtre: { filtre: 'reeval', type: 'all' },
+    },
+    { cle: 'critiques', libelle: 'Critiques', valeur: critiques, filtre: { filtre: 'crit', type: 'all' } },
+    {
+      cle: 'saas-sans-mfa',
+      libelle: 'SaaS sans MFA confirmée',
+      valeur: sansMfa,
+      ...(sansMfa ? { ton: 'alerte' as const } : {}),
+      filtre: { filtre: 'nomfa', type: 'saas' },
+    },
+    {
+      cle: 'controles-retard',
+      libelle: 'Contrôles en retard',
+      valeur: retard,
+      ...(retard ? { ton: 'danger' as const } : {}),
+    },
+  ];
+}
 
 /** Initiales de la pastille : premières lettres des deux premiers mots significatifs (« Éditeur fictif » → « ÉF »). */
 export function initiales(nom: string): string {
@@ -38,7 +117,8 @@ export function signeAcces(valeur: string): SigneAcces {
   if (valeur === 'Non') return { signe: '✕', texte: 'non', ton: 'bad' };
   if (valeur === 'N/A') return { signe: '—', texte: 'sans objet', ton: 'neutral' };
   if (valeur === 'En cours') return { signe: '…', texte: 'en cours', ton: 'warn' };
-  return { signe: '?', texte: 'non renseigné', ton: 'neutral' };
+  // Non renseigné : tiret neutre (« SSO — », demande du RSSI du 12/12/2026), dit « non renseigné » aux lecteurs d'écran.
+  return { signe: '—', texte: 'non renseigné', ton: 'neutral' };
 }
 
 /** Résumé de l'évaluation courante en une puce, à partir des seuls décomptes oui / non / non évalué : aucune note. */
@@ -168,3 +248,13 @@ export function teinteInitiales(id: string): number {
   for (const c of id) h = (h * 31 + c.codePointAt(0)!) % 9973;
   return h % 6;
 }
+
+/** Logo du fournisseur (ADR 0119) : contrôle avant l'envoi, sur la taille et le début du fichier (mêmes règles que le
+    serveur, qui reste seul juge). Null si le fichier peut partir, sinon le message de refus. */
+export function refusLogo(taille: number, debut: Uint8Array): string | null {
+  if (taille > LOGO_OCTETS_MAX) return LOGO_REFUS_TAILLE;
+  if (!typeLogo(debut)) return LOGO_REFUS_FORMAT;
+  return null;
+}
+/** Libellé du bouton de dépôt : « Déposer un logo », ou « Remplacer le logo » s'il en existe un. */
+export const libelleDepotLogo = (existe: boolean) => (existe ? 'Remplacer le logo' : 'Déposer un logo');

@@ -3343,6 +3343,89 @@ html[data-style='verre'] .fsv-initiales--grand {
 html[data-style='verre'][data-mantine-color-scheme='dark'] .fsv-initiales {
   background: color-mix(in srgb, var(--fsv-teinte) 14%, transparent);
 }
+/* Logo du fournisseur (ADR 0119), à la place de la pastille aux initiales : même cadre, image entière sur fond blanc
+   (lisible aussi en mode sombre, la plupart des logos étant dessinés pour un fond clair). */
+html[data-style='verre'] .fsv-logo {
+  flex: none;
+  box-sizing: border-box;
+  width: 2rem;
+  height: 2rem;
+  padding: 0.125rem;
+  border: 1px solid var(--verre-bord);
+  border-radius: 0.5rem;
+  background: var(--mantine-color-white);
+  object-fit: contain;
+}
+html[data-style='verre'] .fsv-logo--grand {
+  width: 3.25rem;
+  height: 3.25rem;
+  padding: 0.25rem;
+  border-radius: 1rem;
+}
+/* Logo en tête de la fiche (demande du RSSI du 12/12/2026) : le carré est le bouton qui ouvre le sélecteur de fichier ;
+   petit crayon en surimpression au coin bas droit, visible en permanence, plus marqué au survol et au focus ; croix
+   discrète de retrait à côté ; message de refus sous le nom. */
+html[data-style='verre'] .fsv-logo-edition {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+}
+html[data-style='verre'] .fsv-logo-bouton {
+  position: relative;
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  border-radius: 1rem;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+html[data-style='verre'] .fsv-logo-bouton:focus-visible {
+  outline: 2px solid var(--verre-focus);
+  outline-offset: 3px;
+}
+html[data-style='verre'] .fsv-logo-bouton__crayon {
+  position: absolute;
+  right: -0.25rem;
+  bottom: -0.25rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  border: 1px solid var(--verre-gelule-bord);
+  border-radius: 50%;
+  background: var(--verre-surface-opaque);
+  box-shadow: var(--verre-ombre-douce);
+  color: var(--verre-secondaire);
+  transition:
+    color var(--suivi-motion),
+    border-color var(--suivi-motion),
+    background var(--suivi-motion);
+}
+html[data-style='verre'] .fsv-logo-bouton__crayon > svg {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+html[data-style='verre'] .fsv-logo-bouton:is(:hover, :focus-visible) .fsv-logo-bouton__crayon {
+  border-color: var(--verre-primaire-bord);
+  background: var(--verre-primaire);
+  color: var(--mantine-color-white);
+}
+html[data-style='verre'] .fsv-logo-bouton:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+html[data-style='verre'] .fsv-logo-retirer {
+  align-self: flex-end;
+  color: var(--verre-secondaire);
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-style='verre'] .fsv-logo-bouton__crayon {
+    transition: none;
+  }
+}
 
 /* Puces d'état (bon, attention, problème, information, neutre). */
 html[data-style='verre'] .fsv-puce {
@@ -3673,19 +3756,13 @@ html[data-style='verre'] .fsv-fiche-titre {
   font-size: 1.375rem;
   font-weight: 700;
 }
-html[data-style='verre'] .fsv-fiche__puces {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: calc(var(--mantine-spacing-md) * -1) 0 0 4.25rem;
-}
-/* Pied des fenêtres à onglets (fiche du fournisseur, indicateur) : leur corps défile sous le pied, qui reste lisible sur
-   un verre presque opaque au lieu de la plaque translucide des fenêtres découpées en parties. */
+/* Pied de la fenêtre d'un indicateur : son corps défile sous le pied, qui reste lisible sur un verre presque opaque au
+   lieu de la plaque translucide des fenêtres découpées en parties. La fiche du fournisseur a un pied plat (plus bas). */
 html[data-style='verre']
   .mantine-Modal-root
-  .mantine-Modal-content:is(.fsv-fiche-fenetre, .indv-fenetre)
+  .mantine-Modal-content.indv-fenetre
   .mantine-Modal-body
-  .mantine-Group-root.fenetre-actions:is(.fsv-fiche__pied, .indv-pied) {
+  .mantine-Group-root.fenetre-actions.indv-pied {
   background: var(--verre-surface-opaque);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
@@ -3759,28 +3836,24 @@ html[data-style='verre'] .fsv-groupe__failles[data-tone='good'] .fsv-groupe__nom
   color: var(--verre-vert);
 }
 html[data-style='verre'] .fsv-groupe > a {
-  color: var(--verre-violet);
+  color: var(--verre-bleu);
   font-size: var(--verre-texte-min);
   font-weight: 600;
 }
+/* Fenêtre agrandie (critique de la fiche, lot 1, décision du RSSI du 13/12/2026 ; 44rem auparavant) : 72rem (48 cibles
+   de 24 px) au plus, jamais plus large que l'écran moins une marge de 2rem. */
 html[data-style='verre'] .mantine-Modal-content.fsv-fiche-fenetre {
-  --modal-size: 72rem;
+  --modal-size: min(calc(var(--verre-cible-min) * 48), calc(100vw - var(--verre-cible-min) * 4 / 3));
 }
-/* Matrice RACI : la matrice défile dans son cadre plutôt que d'écraser ses cases ; contrôle sur une ligne. */
+/* Matrice RACI : la grille de saisie occupe la largeur de la fenêtre et défile dans son cadre (avec un indice) plutôt
+   que d'écraser ses cases ; contrôle sur une ligne. */
 html[data-style='verre'] .fsv-raci .mantine-Table-table {
-  min-width: 60rem;
+  min-width: 100%;
 }
 html[data-style='verre'] .fsv-raci :is(.mantine-Badge-root, .mantine-Badge-label) {
   width: max-content;
   max-width: none;
   white-space: nowrap;
-}
-html[data-style='verre'] .fsv-raci {
-  padding: 1.125rem;
-  border: 1px solid var(--verre-bord);
-  border-radius: 1.25rem;
-  background: var(--verre-surface);
-  box-shadow: var(--verre-reflet);
 }
 /* Résumé « Contrôle de la matrice » (matrice RACI d'un fournisseur et « Qui décide quoi », même composant) : alerte de
    verre translucide au lieu de l'aplat orange du thème, comme l'alerte de saisie d'un indicateur (.indv-alerte). Mantine
@@ -4305,7 +4378,7 @@ html[data-style='verre'] .timeline-studio:is([data-mode='occurrences'], [data-mo
 html[data-style='verre']
   .timeline-studio:is([data-mode='occurrences'], [data-mode='plan'])
   .timeline-occurrences__rang {
-  margin-block: 0.375rem;
+  margin-block: 0.625rem;
   overflow: hidden;
   border: 1px solid var(--verre-ligne-trait);
   border-radius: var(--verre-rayon-ligne);
@@ -6631,6 +6704,19 @@ html[data-style='verre'] :is(.ctx-lecture p, .ctx-extrait) {
   line-height: 1.55;
   color: var(--verre-secondaire);
 }
+/* Exclusion : intitulé, puis justification dessous. */
+html[data-style='verre'] .ctx-lecture .ctx-texte {
+  flex: 1;
+  min-width: 0;
+}
+html[data-style='verre'] .ctx-lecture .ctx-texte:has(.ctx-justification) > p:first-child {
+  color: var(--mantine-color-text);
+  font-weight: 500;
+}
+html[data-style='verre'] .ctx-lecture .ctx-justification {
+  margin-top: 0.15rem;
+  font-size: 0.875rem;
+}
 html[data-style='verre'] .ctx-extrait {
   max-height: 40dvh;
   overflow: auto;
@@ -7047,5 +7133,1014 @@ html[data-style='verre'] .auth-connexion[data-mire] button.auth-carte--valider:f
   }
   html[data-style='verre'] .auth-connexion[data-mire] input.auth-champ:focus-visible {
     outline: 2px solid currentColor;
+  }
+}
+
+/* Parties intéressées en Verre : le panorama repose directement sur le fond, centré, sans dalle ni zone de défilement
+   propre ; la page défile seule quand les cartes dépassent l'écran. */
+html[data-style='verre'] .parties-studio .pi-surface {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+html[data-style='verre'] .shell-main:has(.parties-studio):not(:has(.pi-registry-details)) {
+  height: auto;
+  min-height: calc(100dvh - var(--suivi-entete-h));
+}
+html[data-style='verre'] .parties-studio .pi-content,
+html[data-style='verre'] .shell-main:has(.parties-studio):not(:has(.pi-registry-details)) .pi-content {
+  display: grid;
+  height: auto;
+  min-height: 8rem;
+  overflow: visible;
+  padding: 0.75rem 0;
+}
+
+/* Registre détaillé des parties intéressées : bouton rond discret, à gauche du titre, comme les outils du tableau de
+   bord. */
+html[data-style='verre'] .parties-studio .pi-titre-registre {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+html[data-style='verre'] .parties-studio .pi-registre-rond {
+  width: 2.5rem;
+  min-width: 2.5rem;
+  height: 2.5rem;
+  min-height: 2.5rem;
+  border: 1px solid var(--verre-gelule-bord);
+  border-radius: 50%;
+  background: var(--verre-gelule-fond);
+  box-shadow: var(--verre-gelule-reflet);
+  color: var(--verre-texte-fort);
+}
+html[data-style='verre'] .parties-studio .pi-registre-rond[aria-expanded='true'] {
+  border-color: var(--verre-primaire-bord);
+  background: var(--verre-primaire);
+  box-shadow: var(--verre-primaire-ombre);
+  color: #ffffff;
+}
+
+/* Volet du registre détaillé des parties intéressées : large, à gauche. */
+html[data-style='verre'] .pi-registre-volet {
+  flex-basis: min(78rem, 94vw);
+}
+
+/* Volet des compléments de la Timeline des tâches récurrentes, et bouton discret qui l'ouvre. */
+html[data-style='verre'] .frise-complements {
+  border-radius: 50%;
+}
+
+/* Barre d'outils épurée des actions et des tâches récurrentes : commandes en boutons ronds, libellé en info-bulle. */
+html[data-style='verre'] .outil-rond {
+  width: 2.5rem;
+  min-width: 2.5rem;
+  height: 2.5rem;
+  min-height: 2.5rem;
+  border: 1px solid var(--verre-gelule-bord);
+  border-radius: 50%;
+  background: var(--verre-gelule-fond);
+  box-shadow: var(--verre-gelule-reflet);
+  color: var(--verre-texte-fort);
+  font-size: 1.25rem;
+}
+html[data-style='verre'] .outil-rond[data-variant='filled'] {
+  border-color: var(--verre-primaire-bord);
+  background: var(--verre-primaire);
+  box-shadow: var(--verre-primaire-ombre);
+  color: var(--mantine-color-white);
+}
+html[data-style='verre'] .taches-studio .liste-plus {
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border-radius: 50%;
+}
+html[data-style='verre'] .taches-studio .liste-plus > span:not(.liste-puce__nombre) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Tâches récurrentes : le planning repose directement sur la page, sans dalle ni flou autour (décision du 12/12/2026). Les
+   lignes des séries gardent leur propre fond. */
+html[data-style='verre'] .timeline-studio[data-mode='occurrences'] {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* ---------------------------------------------------------------- Fournisseurs (demandes du RSSI du 12/12/2026)
+   Les dalles suivent le dessin de la session Codex (verre-bureau.css). Ici : indicateurs à la place des liens et de la
+   légende ; détail sous la rangée entière de la dalle ouverte ; « Non évalué » en bouton ; logo à la place de l'hexagone ;
+   onglet « Contacts » ; fenêtre de la fiche compacte. */
+/* Rangée d'indicateurs : chiffre et libellé court, sobres ; ceux qui filtrent la liste sont des boutons. */
+html[data-style='verre'] .fs-workspace > .titre-explique:has(> .fsv-kpis) {
+  align-items: center;
+  margin-block-end: var(--mantine-spacing-sm);
+}
+html[data-style='verre'] .fsv-kpis {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: var(--mantine-spacing-xs);
+  min-width: 0;
+}
+html[data-style='verre'] .fsv-kpi {
+  --fsv-kpi-teinte: var(--verre-texte-fort);
+  display: inline-flex;
+  flex: 1 1 8rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.125rem;
+  min-width: 0;
+  padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
+  border: 1px solid var(--verre-bord);
+  border-radius: var(--verre-rayon-ligne);
+  background: var(--verre-surface);
+  color: var(--verre-texte);
+  font: inherit;
+  text-align: start;
+}
+html[data-style='verre'] .fsv-kpi[data-ton='alerte'] {
+  --fsv-kpi-teinte: var(--verre-ambre);
+}
+html[data-style='verre'] .fsv-kpi[data-ton='danger'] {
+  --fsv-kpi-teinte: var(--verre-rouge);
+}
+html[data-style='verre'] .fsv-kpi__valeur {
+  color: var(--fsv-kpi-teinte);
+  font-size: var(--verre-chiffre-s);
+  font-weight: var(--verre-chiffre-graisse);
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+html[data-style='verre'] .fsv-kpi__libelle {
+  color: var(--verre-secondaire);
+  font-size: var(--verre-texte-min);
+  font-weight: 500;
+  line-height: 1.3;
+}
+html[data-style='verre'] .fsv-kpi--filtre {
+  cursor: pointer;
+  transition: border-color var(--suivi-motion);
+}
+html[data-style='verre'] .fsv-kpi--filtre:hover {
+  border-color: var(--verre-bord-fort);
+}
+html[data-style='verre'] .fsv-kpi--filtre[aria-pressed='true'] {
+  border-color: var(--verre-primaire-bord);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--verre-primaire-bord) 45%, transparent);
+}
+html[data-style='verre'] .fsv-kpi--filtre:focus-visible {
+  outline: 2px solid var(--verre-violet);
+  outline-offset: 2px;
+}
+
+/* Détail sous la rangée : il ne s'étend que sur les colonnes occupées, pour ne pas déplier les pistes repliées. */
+html[data-style='verre'][data-mantine-color-scheme] .vb-fournisseurs > .fsv-detail[data-colonnes='1'] {
+  grid-column: 1 / span 1;
+}
+html[data-style='verre'][data-mantine-color-scheme] .vb-fournisseurs > .fsv-detail[data-colonnes='2'] {
+  grid-column: 1 / span 2;
+}
+html[data-style='verre'][data-mantine-color-scheme] .vb-fournisseurs > .fsv-detail[data-colonnes='3'] {
+  grid-column: 1 / span 3;
+}
+html[data-style='verre'][data-mantine-color-scheme] .vb-fournisseurs > .fsv-detail[data-colonnes='4'] {
+  grid-column: 1 / span 4;
+}
+html[data-style='verre'][data-mantine-color-scheme] .vb-fournisseurs > .fsv-detail[data-colonnes='5'] {
+  grid-column: 1 / span 5;
+}
+
+/* « Non évalué » (droit de modifier) : bouton de menu au-dessus de la dalle cliquable, avec le point du bilan. */
+html[data-style='verre'][data-mantine-color-scheme] .vb-fournisseurs .vb-dalle .fsv-bilan--bouton {
+  position: relative;
+  z-index: 2;
+  padding: 0.125rem 0;
+  border-radius: var(--verre-rayon-ligne);
+}
+html[data-style='verre'][data-mantine-color-scheme] .vb-fournisseurs .vb-dalle .fsv-bilan--bouton:hover {
+  color: var(--verre-texte);
+}
+html[data-style='verre'][data-mantine-color-scheme] .vb-fournisseurs .vb-dalle .fsv-bilan--bouton:focus-visible {
+  outline: 2px solid var(--verre-focus);
+  outline-offset: 2px;
+}
+html[data-style='verre'] .fsv-bilan--bouton .fsv-chevron__icone {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+/* Logo du fournisseur sur la dalle : même encombrement que l'hexagone aux initiales. */
+html[data-style='verre'] .vb-fournisseurs .fsv-ouvrir .fsv-logo--dalle {
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-block: 0.125rem;
+  border-radius: var(--verre-rayon-ligne);
+}
+
+/* Contacts du fournisseur (ADR 0120). */
+html[data-style='verre'] .fsv-contacts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-sm);
+}
+html[data-style='verre'] .fsv-contacts__entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mantine-spacing-sm);
+}
+html[data-style='verre'] .fsv-contacts__entete .fsv-etiquette {
+  margin: 0;
+}
+html[data-style='verre'] .fsv-contacts__liste {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+html[data-style='verre'] .fsv-contact {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--mantine-spacing-sm);
+  padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
+  border: 1px solid var(--verre-bord);
+  border-radius: var(--verre-rayon-ligne);
+  background: var(--verre-surface);
+}
+html[data-style='verre'] .fsv-contact > .fsv-contact-form {
+  flex: 1 1 auto;
+}
+html[data-style='verre'] .fsv-contact__corps {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+html[data-style='verre'] .fsv-contact__nom {
+  color: var(--verre-texte-fort);
+}
+html[data-style='verre'] .fsv-contact__coordonnees {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--mantine-spacing-md);
+  font-size: var(--verre-texte-min);
+}
+html[data-style='verre'] .fsv-contact__commandes {
+  display: inline-flex;
+  flex: none;
+  gap: 0.125rem;
+}
+html[data-style='verre'] .fsv-contact-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-sm);
+}
+html[data-style='verre'] .fsv-contact-form__champs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
+}
+
+/* Fenêtre compacte de la fiche : onglets sur une ligne, champs en deux colonnes resserrées, pied sans bandeau vide. */
+html[data-style='verre'] .fsv-fiche-fenetre .fsv-fiche .mantine-Tabs-list {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+}
+html[data-style='verre'] .fsv-fiche-fenetre .fsv-fiche .mantine-Tabs-tab {
+  flex: none;
+  padding-inline: var(--mantine-spacing-sm);
+  white-space: nowrap;
+}
+html[data-style='verre']
+  .fsv-fiche-fenetre
+  :is(.fsv-onglet, .fsv-section)
+  > .mantine-Group-root:has(> .mantine-InputWrapper-root) {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--mantine-spacing-sm) var(--mantine-spacing-md);
+  align-items: end;
+}
+html[data-style='verre']
+  .fsv-fiche-fenetre
+  :is(.fsv-onglet, .fsv-section)
+  > .mantine-Group-root:has(> .mantine-InputWrapper-root)
+  > * {
+  min-width: 0;
+  max-width: none;
+}
+html[data-style='verre'] .fsv-fiche-fenetre .fsv-fiche__pied:has(> span:empty:first-child) {
+  justify-content: flex-end;
+}
+html[data-style='verre'] .fsv-fiche-fenetre .fsv-fiche__pied > span:empty:first-child {
+  display: none;
+}
+
+/* ---------------------------------------------------------------- Fiche du fournisseur : revue de goût visuel
+   Demande du RSSI du 13/12/2026 : un seul système (une paire de boutons, un style de cadre, une échelle de titres), bords
+   égaux, deux niveaux d'encadrement au plus, cibles de 36 px au moins. Mesures en jetons : --verre-cible-min vaut 24 px.
+   - Fenêtre ancrée en haut (centered={false}) et largeur fixe : le titre ne bouge plus d'un onglet à l'autre.
+   - Corps de hauteur stable (--fsv-corps-min, celle de l'onglet usuel le plus haut) ; seul le panneau de l'onglet défile,
+     l'en-tête (logo, nom, fermeture), les onglets et le pied restent en place.
+   - Pied plat : filet fin en haut, fond de la fenêtre, boutons à droite sur le bord du contenu ; ni plaque ni cadre. */
+html[data-style='verre'] .mantine-Modal-content.fsv-fiche-fenetre:not([data-full-screen]) {
+  --fsv-cible: calc(var(--verre-cible-min) * 1.5);
+  /* 36rem (lot 1 ; 30rem auparavant), réduits par la hauteur maximale de la fenêtre sur un écran plus bas. */
+  --fsv-corps-min: calc(var(--verre-cible-min) * 24);
+  width: min(var(--modal-size), 100%);
+  min-width: 0;
+}
+html[data-style='verre'] .mantine-Modal-content.fsv-fiche-fenetre > .mantine-Modal-body {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+html[data-style='verre'] .fsv-fiche-fenetre .fsv-fiche {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+html[data-style='verre'] .fsv-fiche-fenetre .fsv-fiche__onglets {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+html[data-style='verre'] .fsv-fiche-fenetre .fsv-fiche__onglets > .mantine-Tabs-list {
+  flex: none;
+}
+/* Panneau de l'onglet : hauteur de base stable, réduite si l'écran est plus bas, défilement interne. Le retrait latéral
+   (compensé par une marge négative) laisse voir l'anneau de focus des champs posés au bord sans décaler le contenu. */
+html[data-style='verre'] .fsv-fiche-fenetre .fsv-fiche__onglets > .mantine-Tabs-panel {
+  flex: 1 1 var(--fsv-corps-min);
+  min-height: 0;
+  margin-inline: calc(var(--mantine-spacing-2xs) * -1);
+  padding: var(--mantine-spacing-md) var(--mantine-spacing-2xs) var(--mantine-spacing-2xs);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+html[data-style='verre'] .fsv-fiche-fenetre .fsv-fiche__onglets > .mantine-Tabs-panel:focus-visible {
+  outline: var(--suivi-trait-l) solid var(--verre-focus);
+  outline-offset: calc(var(--suivi-trait-l) * -1);
+}
+/* Pied plat. Le :not(#_) passe devant la plaque commune des pieds de fenêtre (et sa variante opaque du mode sombre). */
+html[data-style='verre'][data-mantine-color-scheme]
+  .mantine-Modal-content.fsv-fiche-fenetre
+  .mantine-Modal-body
+  .mantine-Group-root.fenetre-actions.fsv-fiche__pied:not(#_) {
+  position: static;
+  flex: none;
+  margin: 0;
+  padding: var(--mantine-spacing-sm) 0 0;
+  border: 0;
+  border-block-start: var(--suivi-trait-l) solid var(--verre-ligne-trait);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+/* Fermeture : cercle de 36 px, zone d'appui étendue à 44 px par un pseudo-élément transparent. */
+html[data-style='verre'][data-mantine-color-scheme]
+  .mantine-Modal-content.fsv-fiche-fenetre
+  .mantine-Modal-close:not(#_) {
+  position: relative;
+  width: var(--fsv-cible);
+  min-width: var(--fsv-cible);
+  height: var(--fsv-cible);
+  min-height: var(--fsv-cible);
+}
+html[data-style='verre'] .mantine-Modal-content.fsv-fiche-fenetre .mantine-Modal-close::before {
+  position: absolute;
+  inset: calc(var(--mantine-spacing-2xs) * -1);
+  content: '';
+}
+
+/* Une seule échelle de titres de section : celle de l'étiquette « Contacts » (h3.fsv-etiquette), pour Certificats,
+   Contrôles, Critères, Historique, Groupes de machines et Matrice RACI. */
+html[data-style='verre'][data-mantine-color-scheme] .fsv-fiche-fenetre h3.fsv-etiquette:not(#_) {
+  margin: 0;
+  color: var(--verre-texte-fort);
+  font-size: var(--verre-titre-carte);
+  font-weight: var(--verre-titre-carte-graisse);
+  line-height: var(--verre-titre-carte-interligne);
+}
+/* Espacement régulier : large entre sections, serré entre un titre et son contenu. */
+html[data-style='verre'] .fsv-fiche-fenetre .fsv-onglet {
+  gap: var(--mantine-spacing-lg);
+}
+html[data-style='verre'] .fsv-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-sm);
+  min-width: 0;
+}
+html[data-style='verre'] .fsv-section__entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mantine-spacing-sm);
+}
+html[data-style='verre'] .fsv-fiche-fenetre .fsv-texte {
+  margin: 0;
+}
+
+/* Onglet « Fiche » : deux colonnes égales, lignes alignées, Nom et Notes en pleine largeur. */
+html[data-style='verre'] .fsv-identite {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--mantine-spacing-md) var(--mantine-spacing-xl);
+  align-items: start;
+}
+html[data-style='verre'] .fsv-identite > * {
+  min-width: 0;
+  max-width: none;
+}
+html[data-style='verre'] .fsv-identite__large {
+  grid-column: 1 / -1;
+}
+/* Chaque champ occupe toute sa colonne (la largeur par nature du champ ne s'applique pas dans cette grille). */
+html[data-style='verre'] .fsv-identite .mantine-InputWrapper-root {
+  --champ-largeur: 100%;
+}
+/* Les deux cases sur la ligne des champs : décalées de la hauteur d'un libellé, puis centrées sur la hauteur du champ. */
+html[data-style='verre'] .fsv-identite__cases {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--mantine-spacing-xs) var(--mantine-spacing-lg);
+  padding-block-start: calc(
+    var(--verre-texte-libelle) * var(--verre-texte-libelle-interligne) + var(--mantine-spacing-2xs)
+  );
+}
+/* Libellés des champs de la grille en bloc : leur hauteur est exactement celle que reprend le décalage des cases. */
+html[data-style='verre'] .fsv-identite .mantine-InputWrapper-label {
+  display: block;
+}
+html[data-style='verre'] .fsv-identite__cases .mantine-Checkbox-root {
+  flex: none;
+  margin-block-start: calc((var(--fsv-cible) - var(--checkbox-size)) / 2);
+}
+html[data-style='verre'] .fsv-identite__cases .mantine-Checkbox-root:last-child {
+  flex: 1 1 0;
+  min-width: 0;
+}
+/* Cible de 36 px : la zone cliquable du libellé déborde, sans rien déplacer, sur la case et au-dessus et au-dessous. */
+html[data-style='verre'] .fsv-identite__cases .mantine-Checkbox-label {
+  position: relative;
+}
+html[data-style='verre'] .fsv-identite__cases .mantine-Checkbox-label::before {
+  position: absolute;
+  inset-block: calc((100% - var(--fsv-cible)) / 2);
+  inset-inline: calc((var(--checkbox-size) + var(--mantine-spacing-xs)) * -1) 0;
+  content: '';
+}
+html[data-style='verre'][data-mantine-color-scheme] .fsv-identite__cases .mantine-Checkbox-description:not(#_) {
+  color: var(--verre-secondaire-2);
+  font-size: var(--verre-texte-min);
+  font-weight: 400;
+}
+@media (max-width: 36em) {
+  html[data-style='verre'] .fsv-identite {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  html[data-style='verre'] .fsv-identite__cases {
+    padding-block-start: 0;
+  }
+}
+/* Bandeau « MFA non confirmée » : ton « attention » de la charte, fond très léger, filet à gauche, texte inchangé. */
+html[data-style='verre'][data-mantine-color-scheme] .fsv-fiche-fenetre .mantine-Alert-root.fsv-alerte-mfa:not(#_) {
+  padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
+  border: 0;
+  border-inline-start: calc(var(--suivi-trait-l) * 3) solid var(--verre-ambre);
+  border-radius: 0;
+  background: color-mix(in srgb, var(--verre-ambre) 8%, transparent);
+  color: var(--verre-texte);
+}
+html[data-style='verre'][data-mantine-color-scheme] .fsv-fiche-fenetre .fsv-alerte-mfa .mantine-Alert-message:not(#_) {
+  color: var(--verre-texte);
+  font-size: var(--verre-texte-corps);
+  font-weight: 500;
+}
+
+/* Une paire de boutons : secondaire (Fermer, ajouts, « Évaluer le fournisseur », « Créer la matrice RACI ») et
+   principal (Enregistrer la fiche), même hauteur ; réponse visible au survol et à l'appui. */
+html[data-style='verre'][data-mantine-color-scheme]
+  .fsv-fiche-fenetre
+  :is(.mantine-Button-root.fsv-action, .fsv-fiche__pied .mantine-Button-root):not(#_) {
+  min-height: var(--fsv-cible);
+  height: auto;
+  transition:
+    background-color var(--suivi-motion),
+    border-color var(--suivi-motion),
+    transform var(--suivi-motion);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .fsv-fiche-fenetre
+  :is(.mantine-Button-root.fsv-action, .fsv-fiche__pied .mantine-Button-root[data-variant='default']):not(#_) {
+  border: var(--suivi-trait-l) solid var(--verre-gelule-bord);
+  background: var(--verre-gelule-fond);
+  color: var(--verre-texte-fort);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .fsv-fiche-fenetre
+  :is(.mantine-Button-root.fsv-action, .fsv-fiche__pied .mantine-Button-root[data-variant='default']):not(
+    :disabled,
+    [data-disabled]
+  ):is(:hover, :focus-visible):not(#_) {
+  border-color: color-mix(in srgb, var(--verre-bleu) 50%, transparent);
+  background: color-mix(in srgb, var(--verre-bleu) 16%, transparent);
+  color: var(--verre-texte-fort);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .fsv-fiche-fenetre
+  :is(.mantine-Button-root.fsv-action, .fsv-fiche__pied .mantine-Button-root):not(
+    :disabled,
+    [data-disabled]
+  ):active:not(#_) {
+  transform: translateY(var(--suivi-trait-l));
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-style='verre'][data-mantine-color-scheme]
+    .fsv-fiche-fenetre
+    :is(.mantine-Button-root.fsv-action, .fsv-fiche__pied .mantine-Button-root):not(#_) {
+    transition: none;
+  }
+}
+/* Matrice RACI de la fiche : flèches de réordonnancement en bleu de la charte plutôt qu'en lavande (couleur « suivi » du
+   thème) ; les croix de retrait gardent leur rouge. */
+html[data-style='verre']
+  .fsv-fiche-fenetre
+  .fsv-raci
+  .mantine-ActionIcon-root[style*='--mantine-color-suivi-']:not(:disabled, [data-disabled]) {
+  color: var(--verre-bleu);
+}
+
+/* ---------------------------------------------------------------- Fiche du fournisseur : critique de la fenêtre, lot 1
+   Décision du RSSI du 13/12/2026. Pied : repère discret « Modifications non enregistrées » (ton « attention ») à gauche,
+   avec l'auteur de la dernière modification de la matrice. Matrice RACI : lecture « qui décide quoi » par activité
+   (acteurs précédés de leur pastille, alerte au ton « attention »), grille de saisie au nom d'activité lisible, flèches
+   désactivées atténuées, bord estompé et phrase d'indice tant que la grille cache des colonnes à droite. */
+/* Repère et auteur de la dernière modification sur une même ligne : le pied garde la hauteur de ses boutons. */
+html[data-style='verre'] .fsv-fiche-fenetre .fsv-fiche__etat {
+  display: flex;
+  flex: 1 1 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mantine-spacing-2xs) var(--mantine-spacing-md);
+  min-width: 0;
+}
+/* Message d'erreur ou de conflit au-dessus des onglets : jamais écrasé par le corps de hauteur stable. */
+html[data-style='verre'] .fsv-fiche-fenetre .fsv-fiche > .mantine-Alert-root {
+  flex: none;
+}
+html[data-style='verre'] .fsv-fiche-fenetre .fsv-fiche__non-enregistre {
+  color: var(--verre-ambre);
+  font-size: var(--verre-texte-min);
+  font-weight: 600;
+}
+html[data-style='verre'] .fsv-fiche-fenetre .fsv-fiche__non-enregistre:empty {
+  display: none;
+}
+html[data-style='verre'] .fsv-raci-lecture {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+html[data-style='verre'] .fsv-raci-lecture__ligne {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) calc(var(--verre-cible-min) * 7);
+  gap: var(--mantine-spacing-xs) var(--mantine-spacing-md);
+  align-items: center;
+  padding-block: var(--mantine-spacing-xs);
+  border-block-end: var(--suivi-trait-l) solid var(--verre-ligne-trait);
+}
+html[data-style='verre'] .fsv-raci-lecture__ligne:last-child {
+  border-block-end: 0;
+}
+html[data-style='verre'] .fsv-raci-lecture__activite {
+  color: var(--verre-texte-fort);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+html[data-style='verre'] .fsv-raci-lecture__acteurs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mantine-spacing-2xs) var(--mantine-spacing-md);
+  color: var(--verre-texte);
+  font-weight: 500;
+}
+html[data-style='verre'] .fsv-raci-lecture__acteur {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mantine-spacing-2xs);
+}
+html[data-style='verre'] .fsv-raci-lecture .fsv-puce {
+  gap: var(--mantine-spacing-2xs);
+  justify-self: end;
+}
+html[data-style='verre'] .fsv-raci-lecture .raci-v-pastille {
+  width: var(--verre-cible-min);
+  height: var(--verre-cible-min);
+  font-size: var(--verre-texte-min);
+}
+@media (max-width: 36em) {
+  html[data-style='verre'] .fsv-raci-lecture__ligne {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Grille de saisie : le nom de l'activité passe à la ligne dans sa zone (jamais coupé) ; noms des acteurs assez larges
+   pour « Référent métier ». Avec le fournisseur et trois fonctions, la grille tient dans la fenêtre. */
+html[data-style='verre'] .fsv-raci .mantine-Table-tbody th[scope='row'] .mantine-InputWrapper-root {
+  flex: 1 1 auto;
+  min-inline-size: calc(var(--suivi-champ-s) * 1.15);
+}
+html[data-style='verre'] .fsv-raci .mantine-Table-thead th .mantine-InputWrapper-root {
+  min-inline-size: calc(var(--suivi-champ-s) * 0.66);
+  max-inline-size: calc(var(--suivi-champ-s) * 0.66);
+}
+/* Flèches désactivées (première et dernière activité) : atténuées, sans fond ni cadre, jamais plus marquées que les
+   flèches actives. */
+html[data-style='verre'][data-mantine-color-scheme]
+  .fsv-fiche-fenetre
+  .fsv-raci
+  .mantine-ActionIcon-root:is(:disabled, [data-disabled]):not(#_) {
+  border-color: transparent;
+  background: none;
+  color: var(--verre-secondaire-2);
+  opacity: 0.35;
+  cursor: default;
+}
+html[data-style='verre'] .fsv-raci-saisie .table-wrap[data-suite-droite] {
+  -webkit-mask-image: linear-gradient(to right, black calc(100% - var(--verre-cible-min) * 2), transparent);
+  mask-image: linear-gradient(to right, black calc(100% - var(--verre-cible-min) * 2), transparent);
+}
+html[data-style='verre'] .fsv-raci-saisie__indice {
+  margin: 0 0 var(--mantine-spacing-xs);
+}
+
+/* ---------------------------------------------------------------- Fiche du fournisseur : critique de la fenêtre, lot 2
+   Décision du RSSI du 13/12/2026 (« tout »). En-tête de hauteur fixe (logo, titre sur une ligne, fermeture) ; corbeille du
+   logo de 24 px, montrée au survol ou au focus du logo sur un écran à pointeur ; contour de focus cyan des cases ; bande de
+   synthèse et compteurs des onglets ; contact principal rappelé ; contrôles en lignes qui se déplient ; boutons de
+   retrait discrets (rouge au survol) ; pied de hauteur stable, boutons pleine largeur sur téléphone ; onglets sur deux
+   lignes et une colonne de champs sur téléphone ; pied plat des confirmations. Mesures en jetons de la charte. */
+html[data-style='verre'] .mantine-Modal-content.fsv-fiche-fenetre {
+  --fsv-entete-h: calc(var(--verre-cible-min) * 3.5);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .mantine-Modal-content.fsv-fiche-fenetre
+  > .mantine-Modal-header:not(#_) {
+  flex: none;
+  box-sizing: border-box;
+  block-size: var(--fsv-entete-h);
+  min-block-size: var(--fsv-entete-h);
+  gap: var(--mantine-spacing-md);
+}
+html[data-style='verre'] .fsv-fiche-fenetre .fsv-fiche-titre {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--mantine-spacing-lg);
+  min-width: 0;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .fsv-fiche-fenetre
+  .mantine-Modal-title.fsv-fiche-titre__nom:not(#_) {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html[data-style='verre'] .fsv-fiche-fenetre .mantine-Modal-close .fsv-icone {
+  inline-size: calc(var(--verre-cible-min) * 0.75);
+  block-size: calc(var(--verre-cible-min) * 0.75);
+}
+/* Icônes du jeu de la fiche : taille du texte, alignées sur la ligne. */
+html[data-style='verre'] .fsv-icone {
+  flex: none;
+  inline-size: calc(var(--verre-texte-corps) * 1.15);
+  block-size: calc(var(--verre-texte-corps) * 1.15);
+}
+html[data-style='verre'] .fsv-logo-bouton__crayon > .fsv-icone {
+  inline-size: calc(var(--verre-cible-min) / 2);
+  block-size: calc(var(--verre-cible-min) / 2);
+}
+/* Corbeille du logo : 24 px sur le coin haut droit du carré, zone d'appui de 36 px (pseudo-élément) ; au survol ou au
+   focus du logo seulement quand l'écran a un pointeur qui survole (toujours visible au toucher). */
+html[data-style='verre'] .fsv-fiche-fenetre .fsv-logo-edition {
+  position: relative;
+  flex: none;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .fsv-fiche-fenetre
+  .mantine-ActionIcon-root.fsv-logo-retirer:not(#_) {
+  position: absolute;
+  inset-block-start: calc(var(--verre-cible-min) / -4);
+  inset-inline-end: calc(var(--verre-cible-min) / -2);
+  inline-size: var(--verre-cible-min);
+  min-inline-size: var(--verre-cible-min);
+  block-size: var(--verre-cible-min);
+  min-block-size: var(--verre-cible-min);
+  border: var(--suivi-trait-l) solid var(--verre-bord);
+  border-radius: 50%;
+  background: var(--verre-surface-opaque);
+  color: var(--verre-secondaire);
+  transition: opacity var(--suivi-motion);
+}
+html[data-style='verre'] .fsv-fiche-fenetre .mantine-ActionIcon-root.fsv-logo-retirer .fsv-icone {
+  inline-size: calc(var(--verre-cible-min) * 0.6);
+  block-size: calc(var(--verre-cible-min) * 0.6);
+}
+html[data-style='verre'] .fsv-fiche-fenetre .mantine-ActionIcon-root.fsv-logo-retirer::before {
+  position: absolute;
+  inset: calc(var(--verre-cible-min) / -4);
+  content: '';
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .fsv-fiche-fenetre
+  .mantine-ActionIcon-root.fsv-logo-retirer:is(:hover, :focus-visible):not(#_) {
+  border-color: currentcolor;
+  color: var(--verre-rouge);
+}
+@media (hover: hover) {
+  html[data-style='verre'] .fsv-fiche-fenetre .fsv-logo-edition:not(:hover, :focus-within) .fsv-logo-retirer {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-style='verre'][data-mantine-color-scheme]
+    .fsv-fiche-fenetre
+    .mantine-ActionIcon-root.fsv-logo-retirer:not(#_) {
+    transition: none;
+  }
+}
+/* Cases à cocher et boutons radio : contour de focus cyan des autres éléments (le violet du thème donnait 2:1). */
+html[data-style='verre']
+  :is(.mantine-Checkbox-input, .mantine-Radio-radio, .mantine-Switch-input, .mantine-Anchor-root):focus-visible {
+  outline: var(--suivi-trait-l) solid var(--verre-focus);
+  outline-width: calc(var(--suivi-trait-l) * 2);
+  outline-offset: calc(var(--suivi-trait-l) * 2);
+}
+/* Cases de la fiche : 24 px (cible minimale). */
+html[data-style='verre'] .fsv-fiche-fenetre .mantine-Checkbox-root {
+  --checkbox-size: var(--verre-cible-min);
+}
+/* Bande de synthèse sous le titre : pastilles compactes sur une ou deux lignes ; « MFA ✓ » garde son espace. */
+html[data-style='verre'] .fsv-synthese {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: var(--mantine-spacing-2xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+html[data-style='verre'] .fsv-synthese > .fsv-puce {
+  column-gap: var(--mantine-spacing-2xs);
+}
+/* Compteur d'un onglet : petite pastille ; ton « attention » pour une alerte (matrice RACI). */
+html[data-style='verre'] .fsv-onglet-compte {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: calc(var(--verre-cible-min) * 0.8);
+  padding-inline: var(--mantine-spacing-2xs);
+  border: var(--suivi-trait-l) solid var(--verre-bord);
+  border-radius: 999px;
+  color: var(--verre-secondaire);
+  font-size: var(--verre-texte-min);
+  font-weight: 600;
+  line-height: 1.4;
+}
+html[data-style='verre'] .fsv-onglet-compte[data-alerte] {
+  border-color: color-mix(in srgb, var(--verre-ambre) 50%, transparent);
+  background: color-mix(in srgb, var(--verre-ambre) 14%, transparent);
+  color: var(--verre-ambre);
+}
+/* Rappel du contact principal (place de l'ancien champ « Contact ») : libellé de champ, valeur, lien vers l'onglet. */
+html[data-style='verre'] .fsv-rappel-contact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-2xs);
+  min-width: 0;
+}
+html[data-style='verre'] .fsv-rappel-contact__libelle {
+  color: var(--verre-texte);
+  font-size: var(--verre-texte-libelle);
+  font-weight: 600;
+  line-height: var(--verre-texte-libelle-interligne);
+}
+html[data-style='verre'] .fsv-rappel-contact__valeur {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--mantine-spacing-sm);
+  overflow-wrap: anywhere;
+}
+html[data-style='verre'] .fsv-rappel-contact__lien {
+  align-self: flex-start;
+  min-block-size: var(--verre-cible-min);
+  font-size: var(--verre-texte-min);
+  font-weight: 600;
+}
+/* Les cases ont leur propre ligne (lot 2) : plus de décalage d'un libellé. */
+html[data-style='verre'] .fsv-identite__large.fsv-identite__cases {
+  padding-block-start: 0;
+}
+/* Contrôles périodiques : une ligne de résumé par contrôle, champs dépliés sous la ligne. */
+html[data-style='verre'] :is(.fsv-fiche-controles, .fsv-evaluations-clausier) {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+html[data-style='verre'] :is(.fsv-fiche-controle, .fsv-evaluation-clausier) {
+  padding-block: var(--mantine-spacing-xs);
+  border-block-end: var(--suivi-trait-l) solid var(--verre-ligne-trait);
+}
+html[data-style='verre'] :is(.fsv-fiche-controle, .fsv-evaluation-clausier):last-child {
+  border-block-end: 0;
+}
+html[data-style='verre'] .fsv-fiche-controle__resume {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: var(--mantine-spacing-xs) var(--mantine-spacing-md);
+  align-items: center;
+}
+html[data-style='verre'] .fsv-fiche-controle__texte {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+html[data-style='verre'] .fsv-fiche-controle__intitule,
+html[data-style='verre'] .fsv-evaluation-clausier__titre {
+  color: var(--verre-texte-fort);
+  font-weight: 600;
+}
+html[data-style='verre'] .fsv-fiche-controle__champs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--suivi-champ-s) * 0.9)), 1fr));
+  gap: var(--mantine-spacing-sm) var(--mantine-spacing-md);
+  align-items: end;
+  padding-block-start: var(--mantine-spacing-sm);
+}
+html[data-style='verre'] .fsv-fiche-controle__champs > * {
+  min-width: 0;
+  max-width: none;
+}
+html[data-style='verre'] .fsv-fiche-controle__champs .mantine-InputWrapper-root {
+  --champ-largeur: 100%;
+}
+html[data-style='verre'] .fsv-evaluation-clausier {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: var(--mantine-spacing-2xs) var(--mantine-spacing-md);
+  align-items: center;
+}
+html[data-style='verre'] .fsv-evaluation-clausier > .fsv-texte {
+  grid-column: 1;
+  grid-row: 2;
+}
+html[data-style='verre'] .fsv-evaluation-clausier > .fsv-puce {
+  grid-row: 1 / span 2;
+}
+html[data-style='verre'] .fsv-evaluation-clausier > .mantine-Button-root {
+  grid-row: 1 / span 2;
+}
+/* Boutons « Modifier », « Replier » et de retrait : discrets, cible de 36 px ; retrait rouge au survol et au focus. */
+html[data-style='verre'][data-mantine-color-scheme]
+  .fsv-fiche-fenetre
+  .mantine-Button-root:is(.fsv-fiche-deplier, .fsv-retirer):not(#_) {
+  min-block-size: var(--fsv-cible);
+  padding-inline: var(--mantine-spacing-xs);
+  border: var(--suivi-trait-l) solid transparent;
+  background: none;
+  color: var(--verre-secondaire);
+  font-weight: 600;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .fsv-fiche-fenetre
+  .mantine-Button-root.fsv-fiche-deplier:is(:hover, :focus-visible):not(#_) {
+  border-color: color-mix(in srgb, var(--verre-bleu) 50%, transparent);
+  color: var(--verre-texte-fort);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .fsv-fiche-fenetre
+  .mantine-Button-root.fsv-retirer:is(:hover, :focus-visible):not(#_) {
+  border-color: color-mix(in srgb, var(--verre-rouge) 50%, transparent);
+  background: color-mix(in srgb, var(--verre-rouge) 12%, transparent);
+  color: var(--verre-rouge);
+}
+html[data-style='verre'] .fsv-fiche-fenetre .fsv-fiche-controle__champs .mantine-Button-root.fsv-retirer {
+  justify-self: start;
+}
+html[data-style='verre'] .fsv-fiche-fenetre .fsv-fiche-deplier .fsv-icone {
+  transition: transform var(--suivi-motion);
+}
+html[data-style='verre'] .fsv-fiche-fenetre .fsv-fiche-controle[data-ouvert] .fsv-fiche-deplier .fsv-icone {
+  transform: rotate(180deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-style='verre'] .fsv-fiche-fenetre .fsv-fiche-deplier .fsv-icone {
+    transition: none;
+  }
+}
+/* Pied : raison d'un enregistrement impossible, discrète, à côté du repère. */
+html[data-style='verre'] .fsv-fiche-fenetre .fsv-fiche__raison {
+  color: var(--verre-secondaire-2);
+  font-size: var(--verre-texte-min);
+  font-weight: 500;
+}
+html[data-style='verre'] .fsv-fiche-fenetre .fsv-fiche__boutons {
+  flex: none;
+}
+/* Pied plat des confirmations (« Quitter sans enregistrer ? », retrait d'un contact, du logo, d'un critère) : ni plaque
+   ni bloc sombre derrière les boutons. Le :not(#_) passe devant la plaque commune des pieds et sa variante sombre. */
+html[data-style='verre'][data-mantine-color-scheme]
+  :is(.mantine-Modal-content, .mantine-Drawer-content)
+  :is(.mantine-Modal-body, .mantine-Drawer-body)
+  .mantine-Group-root.confirmation-actions:not(#_) {
+  position: static;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-style='verre'] .fsv-fiche-fenetre .fsv-fiche-modif--onglet {
+  display: none;
+}
+/* Téléphone : onglets sur deux lignes (aucun caché à droite), une colonne de champs, pied de hauteur stable aux boutons
+   pleine largeur, auteur de la matrice RACI lu dans l'onglet plutôt qu'au pied. */
+@media (max-width: 36em) {
+  html[data-style='verre'] .fsv-fiche-fenetre .fsv-fiche .mantine-Tabs-list {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+  html[data-style='verre']
+    .fsv-fiche-fenetre
+    :is(.fsv-onglet, .fsv-section)
+    > .mantine-Group-root:has(> .mantine-InputWrapper-root) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  html[data-style='verre'] .fsv-fiche-controle__resume {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  html[data-style='verre'] .fsv-fiche-controle__texte {
+    grid-column: 1 / -1;
+  }
+  html[data-style='verre'] .fsv-evaluation-clausier {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  html[data-style='verre'][data-mantine-color-scheme]
+    .mantine-Modal-content.fsv-fiche-fenetre
+    .mantine-Modal-body
+    .mantine-Group-root.fenetre-actions.fsv-fiche__pied:not(#_) {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: var(--mantine-spacing-xs);
+  }
+  html[data-style='verre'] .fsv-fiche-fenetre .fsv-fiche__etat {
+    flex: none;
+    flex-direction: column;
+    align-items: flex-start;
+    min-block-size: calc(var(--verre-texte-min) * 1.4 * 2);
+  }
+  html[data-style='verre'] .fsv-fiche-fenetre .fsv-fiche__etat > .fsv-fiche-modif {
+    display: none;
+  }
+  html[data-style='verre'] .fsv-fiche-fenetre .fsv-fiche-modif--onglet {
+    display: block;
+  }
+  html[data-style='verre'] .fsv-fiche-fenetre .fsv-fiche__boutons > .mantine-Button-root:last-child {
+    flex: 1 1 auto;
   }
 }

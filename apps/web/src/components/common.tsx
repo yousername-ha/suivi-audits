@@ -109,6 +109,12 @@ export function SecretModal({
 /* Composants de la charte (packages/ui), réexportés pour les écrans existants. */
 export { ConfirmButton, ErrorAlert } from '@suivi/ui';
 
+/** Une fenêtre ouverte depuis une autre (configuration, historique, confirmation) se place au-dessus d'elle. Mantine ferme
+    toutes les fenêtres ouvertes sur Échap (écouteur global) : tant qu'une autre fenêtre est ouverte, la fenêtre du dessous
+    ignore sa fermeture, et Échap ne ferme que celle du dessus. */
+export const fenetreAuDessus = (doc: Pick<Document, 'querySelectorAll'> = document) =>
+  doc.querySelectorAll('.mantine-Modal-content').length > 1;
+
 export const fmtOctets = (n: number) =>
   n >= 1024 ** 4
     ? `${(n / 1024 ** 4).toFixed(1)} To`

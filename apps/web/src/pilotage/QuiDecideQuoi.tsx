@@ -13,6 +13,7 @@ import { ErrorAlert } from '@suivi/ui';
 import { api, ApiError, get } from '../api';
 import { useCan, useMe } from '../session';
 import { GrilleRaci, LegendeRaci, ResumeControleRaci, type MotsRaci } from './MatriceRaci';
+import { LegendeRaciVisuelle, MatriceRaciVisuelle } from './MatriceRaciVisuelle';
 import {
   ajouterDecision,
   colonnesDecisions,
@@ -58,6 +59,8 @@ export function QuiDecideQuoi({ smsi }: { smsi: string }) {
     // Style « Verre » : panneau de verre et lettres en puces colorées (verre-roles.css) ; mêmes opérations et règles.
     verre = useMe().appearance.style === 'verre',
     [brouillon, setBrouillon] = useState<{ version: number; contenu: ContenuRaci } | null>(null),
+    // Style « Verre » : matrice visuelle par défaut ; la grille de saisie sert à nommer, ordonner et retirer les lignes.
+    [saisieLignes, setSaisieLignes] = useState(false),
     [erreur, setErreur] = useState<unknown>(null),
     [envoi, setEnvoi] = useState(false);
   const url = urlQuiDecideQuoi(smsi);
@@ -82,6 +85,7 @@ export function QuiDecideQuoi({ smsi }: { smsi: string }) {
       });
       qc.setQueryData(cle(smsi), r);
       setBrouillon(null);
+      setSaisieLignes(false);
     } catch (e) {
       setErreur(e);
     } finally {
@@ -101,7 +105,11 @@ export function QuiDecideQuoi({ smsi }: { smsi: string }) {
         <Title order={2} size="h3" id={titre}>
           Qui décide quoi
         </Title>
-        <LegendeRaci libelles={RACI_DECISIONS_LETTRES_LIBELLES} className="qui-decide-quoi__legende" />
+        {verre ? (
+          <LegendeRaciVisuelle libelles={RACI_DECISIONS_LETTRES_LIBELLES} />
+        ) : (
+          <LegendeRaci libelles={RACI_DECISIONS_LETTRES_LIBELLES} className="qui-decide-quoi__legende" />
+        )}
         <ErrorAlert error={erreur ?? lue.error} />
         {conflit && (
           <Group>
@@ -128,18 +136,31 @@ export function QuiDecideQuoi({ smsi }: { smsi: string }) {
               </Text>
             ) : (
               <>
-                <GrilleRaci
-                  label="Qui décide quoi : décisions et rôles"
-                  className="qui-decide-quoi__grille"
-                  contenu={contenu}
-                  colonnes={colonnes}
-                  controles={controleSaisieDecisions(contenu)}
-                  modifiable={modifiable}
-                  onChange={modifier}
-                  mots={MOTS_DECISIONS}
-                  taille="sm"
-                  lettresEnPuces={verre}
-                />
+                {verre && !saisieLignes ? (
+                  <MatriceRaciVisuelle
+                    label="Qui décide quoi : décisions et rôles"
+                    contenu={contenu}
+                    colonnes={colonnes}
+                    controles={controleSaisieDecisions(contenu)}
+                    modifiable={modifiable}
+                    onChange={modifier}
+                    mots={MOTS_DECISIONS}
+                    libelles={RACI_DECISIONS_LETTRES_LIBELLES}
+                  />
+                ) : (
+                  <GrilleRaci
+                    label="Qui décide quoi : décisions et rôles"
+                    className="qui-decide-quoi__grille"
+                    contenu={contenu}
+                    colonnes={colonnes}
+                    controles={controleSaisieDecisions(contenu)}
+                    modifiable={modifiable}
+                    onChange={modifier}
+                    mots={MOTS_DECISIONS}
+                    taille="sm"
+                    lettresEnPuces={verre}
+                  />
+                )}
                 <ResumeControleRaci
                   contenu={contenu}
                   controles={controleSaisieDecisions(contenu)}
@@ -154,10 +175,18 @@ export function QuiDecideQuoi({ smsi }: { smsi: string }) {
                 <Button
                   variant="default"
                   disabled={!peutAjouterDecision(contenu)}
-                  onClick={() => modifier(ajouterDecision(contenu))}
+                  onClick={() => {
+                    modifier(ajouterDecision(contenu));
+                    setSaisieLignes(true);
+                  }}
                 >
                   Ajouter une décision
                 </Button>
+                {verre && contenu.activites.length > 0 && (
+                  <Button variant="default" aria-pressed={saisieLignes} onClick={() => setSaisieLignes(!saisieLignes)}>
+                    {saisieLignes ? 'Revenir à la matrice' : 'Modifier les décisions'}
+                  </Button>
+                )}
                 <Group>
                   {brouillon && (
                     <Button variant="default" onClick={() => setBrouillon(null)}>

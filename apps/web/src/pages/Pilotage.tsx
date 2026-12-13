@@ -1,4 +1,5 @@
 import {
+  ActionIcon,
   Alert,
   Anchor,
   Button,
@@ -13,6 +14,7 @@ import {
   Text,
   TextInput,
   Textarea,
+  Tooltip,
 } from '@mantine/core';
 import { APropos, DataTable, Page, PageHeader } from '@suivi/ui';
 import {
@@ -499,7 +501,28 @@ export function PilotagePage() {
               <>
                 <Tasks
                   outils={
-                    can('ecarts', 'modifier') && (
+                    can('ecarts', 'modifier') &&
+                    (verre ? (
+                      // Style « Verre » : un seul bouton rond « + », qui propose les deux ajouts, celui de la vue en tête
+                      // (critique Verre, constat F71, 11/12/2026).
+                      <Menu position="bottom-end" withinPortal={false}>
+                        <Menu.Target>
+                          <Tooltip label="Ajouter" withArrow>
+                            <ActionIcon variant="default" size="lg" className="outil-rond" aria-label="Ajouter">
+                              <span aria-hidden="true">+</span>
+                            </ActionIcon>
+                          </Tooltip>
+                        </Menu.Target>
+                        <Menu.Dropdown>
+                          <Menu.Item onClick={() => create(section === 'recurrences' ? 'task_series' : 'action')}>
+                            {section === 'recurrences' ? 'Ajouter une tâche récurrente' : 'Ajouter une action'}
+                          </Menu.Item>
+                          <Menu.Item onClick={() => create(section === 'recurrences' ? 'action' : 'task_series')}>
+                            {section === 'recurrences' ? 'Ajouter une action' : 'Ajouter une tâche récurrente'}
+                          </Menu.Item>
+                        </Menu.Dropdown>
+                      </Menu>
+                    ) : (
                       // Un seul bouton « Ajouter » au bout de la barre, qui propose l'action ou la tâche récurrente
                       // (critique Verre, constat F71, 11/12/2026) ; libellés verbe et objet dans le menu.
                       <Menu position="bottom-end">
@@ -515,7 +538,7 @@ export function PilotagePage() {
                           </Menu.Item>
                         </Menu.Dropdown>
                       </Menu>
-                    )
+                    ))
                   }
                   key={smsi + section}
                   smsi={smsi}

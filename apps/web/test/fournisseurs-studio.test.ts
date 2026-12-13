@@ -68,6 +68,18 @@ describe('teintes des valeurs de suivi', () => {
   });
 });
 
+const evaluation = (p: Partial<NonNullable<Fournisseur['current']>> = {}): Fournisseur['current'] => ({
+  id: 'e1',
+  evaluatedAt: '2026-10-03',
+  evaluator: 'Personne fictive',
+  nextReviewAt: null,
+  items: 3,
+  meets: 3,
+  notMeets: 0,
+  notAssessed: 0,
+  ...p,
+});
+
 describe('filtres du registre', () => {
   const liste = [
     fournisseur(),
@@ -86,6 +98,14 @@ describe('filtres du registre', () => {
     expect(ids(filtrerFournisseurs(liste, 'nomfa', 'all', ''))).toEqual(['SUP-001']);
     expect(ids(filtrerFournisseurs(liste, 'ctl', 'all', ''))).toEqual(['SUP-003']);
     expect(ids(filtrerFournisseurs(liste, 'crit', 'all', ''))).toEqual(['SUP-001']);
+    // Indicateurs du style « Verre » : jamais évalués, puis évalués et à réévaluer.
+    const evalues = [
+      fournisseur({ id: 'SUP-010' }),
+      fournisseur({ id: 'SUP-011', current: evaluation(), toReview: true }),
+      fournisseur({ id: 'SUP-012', current: evaluation(), toReview: false }),
+    ];
+    expect(ids(filtrerFournisseurs(evalues, 'noneval', 'all', ''))).toEqual(['SUP-010']);
+    expect(ids(filtrerFournisseurs(evalues, 'reeval', 'all', ''))).toEqual(['SUP-011']);
     expect(ids(filtrerFournisseurs(liste, 'all', 'autre', ''))).toEqual(['SUP-002']);
     expect(ids(filtrerFournisseurs(liste, 'all', 'saas', ''))).toEqual(['SUP-001', 'SUP-003']);
   });

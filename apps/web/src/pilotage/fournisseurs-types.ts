@@ -52,6 +52,8 @@ export interface Fournisseur {
   scopes: string[];
   /** Critères rattachés (ADR 0098), retirés compris, avec la dernière réponse donnée pour chacun. */
   criteria: CritereRattache[];
+  /** Empreinte de la fiche lue (If-Match de sa modification) ; absente d'un serveur antérieur. */
+  sourceSha?: string;
 }
 
 export type ChampFournisseur = 'sso' | 'mfa' | 'bastion' | 'critical' | 'hds';
@@ -110,6 +112,8 @@ export function filtrerFournisseurs<
     | 'critical'
     | 'controlSummary'
     | 'certificateState'
+    | 'current'
+    | 'toReview'
   >,
 >(liste: readonly T[], filtre: string, type: string, recherche: string): T[] {
   const q = sansAccents(recherche.trim());
@@ -120,7 +124,10 @@ export function filtrerFournisseurs<
         (filtre === 'ctl' &&
           f.controlSummary.enRetard + f.controlSummary.aRealiser + f.controlSummary.nonConformes > 0) ||
         (filtre === 'cert' && ['bad', 'mid'].includes(f.certificateState[1])) ||
-        (filtre === 'crit' && f.critical === 'Oui')) &&
+        (filtre === 'crit' && f.critical === 'Oui') ||
+        // Filtres des indicateurs du style « Verre » (non évalués, à réévaluer), absents de la liste des situations.
+        (filtre === 'noneval' && !f.current) ||
+        (filtre === 'reeval' && !!f.current && f.toReview)) &&
       (type === 'all' || (type === 'saas' ? f.saas : !f.saas)) &&
       (!q || [f.name, f.id, f.rattachement, f.contact, f.notes].some((t) => !!t && sansAccents(t).includes(q))),
   );

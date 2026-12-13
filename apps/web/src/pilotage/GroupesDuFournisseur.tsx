@@ -3,15 +3,18 @@
    du groupe, machines que la personne lit, mention quand d'autres lui échappent, failles critiques ouvertes de ces seules
    machines (décision du RSSI du 23/11/2026), lien vers le parc filtré sur le groupe. Section affichée seulement avec le droit
    de lire le module Vulnérabilités ; le rattachement se fait depuis la fenêtre du groupe. Style « Verre » (dessin validé
-   par le RSSI le 27/11/2026) : mêmes informations en cartes (nom, machines, failles critiques ouvertes, « Voir le parc »). */
+   par le RSSI le 27/11/2026) : mêmes informations en cartes (nom, machines, failles critiques ouvertes, « Voir le parc »).
+   « Voir le parc » quitte la fiche : avec des modifications non enregistrées, il demande d'abord confirmation (critique de la
+   fiche « Verre », lot 1). */
 import { Stack, Table, Text, Title, VisuallyHidden } from '@mantine/core';
 import { useQuery } from '@tanstack/react-query';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import type { GroupesDuFournisseur } from '@suivi/shared';
 import { DataTable } from '@suivi/ui';
 import { ApiError, get } from '../api';
 import { ErrorAlert } from '../components/common';
 import { useCan } from '../session';
+import { useEditionFiche } from './edition-fiche';
 
 export const urlGroupesDuFournisseur = (id: string) =>
   `/api/vulnerabilites/fournisseurs/${encodeURIComponent(id)}/groupes`;
@@ -39,6 +42,8 @@ export function GroupesDuFournisseurSection({
   cartes?: boolean;
 }) {
   const can = useCan();
+  const edition = useEditionFiche();
+  const navigate = useNavigate();
   const visible = can('vulnerabilites', 'lire') && can('fournisseurs', 'lire');
   const q = useQuery({
     queryKey: ['vulnerabilites', 'groupes', 'fournisseur', fournisseurId],
@@ -50,12 +55,23 @@ export function GroupesDuFournisseurSection({
   const groupes = q.data?.groupes ?? [];
   return (
     <Stack gap="xs">
-      <Title order={3} size="h5">
-        Groupes de machines maintenus
-      </Title>
-      <Text size="sm" c="dimmed">
-        Le rattachement d’un groupe à ce fournisseur se fait depuis la fenêtre du groupe (Vulnérabilités › Machines).
-      </Text>
+      {cartes ? (
+        /* Style « Verre » : étiquette de section de la fiche (même échelle que les autres onglets), aide raccourcie. */
+        <>
+          <h3 className="fsv-etiquette">Groupes de machines maintenus</h3>
+          <p className="fsv-texte">Rattachez un groupe depuis Vulnérabilités › Machines.</p>
+        </>
+      ) : (
+        <>
+          <Title order={3} size="h5">
+            Groupes de machines maintenus
+          </Title>
+          <Text size="sm" c="dimmed">
+            Le rattachement d’un groupe à ce fournisseur se fait depuis la fenêtre du groupe (Vulnérabilités ›
+            Machines).
+          </Text>
+        </>
+      )}
       <ErrorAlert error={q.isError ? q.error : null} />
       {q.isSuccess && !groupes.length && (
         <Text size="sm">Aucun groupe de machines n’est rattaché à ce fournisseur.</Text>
@@ -73,7 +89,16 @@ export function GroupesDuFournisseurSection({
                 <span className="fsv-groupe__nombre">{g.faillesCritiquesOuvertes}</span>
                 <span>{libelleFaillesCritiques(g.faillesCritiquesOuvertes)}</span>
               </p>
-              <Link to={lienParcDuGroupe(g.id)} aria-label={`Voir le parc du groupe « ${g.nom} »`}>
+              <Link
+                to={lienParcDuGroupe(g.id)}
+                aria-label={`Voir le parc du groupe « ${g.nom} »`}
+                onClick={(e) => {
+                  // Ouverture dans un nouvel onglet (touche ou clic du milieu) : la fiche reste ouverte, rien à confirmer.
+                  if (!edition?.modifiee || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+                  e.preventDefault();
+                  edition.quitter(() => void navigate(lienParcDuGroupe(g.id)));
+                }}
+              >
                 Voir le parc
               </Link>
             </li>

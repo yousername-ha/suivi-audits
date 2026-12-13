@@ -182,6 +182,7 @@ export function ConfirmDialog({
   title = 'Confirmation',
   message,
   confirmLabel = 'Confirmer',
+  cancelLabel = 'Annuler',
   color = 'red',
   onConfirm,
   onClose,
@@ -190,17 +191,28 @@ export function ConfirmDialog({
   title?: string;
   message: ReactNode;
   confirmLabel?: string;
+  /** Libellé du bouton qui renonce (« Rester » quand la confirmation porte sur une sortie). */
+  cancelLabel?: string;
   color?: string;
   onConfirm: () => unknown;
   onClose: () => void;
 }) {
   return (
-    <Modal opened={opened} onClose={onClose} title={title} centered>
+    <Modal
+      opened={opened}
+      onClose={onClose}
+      title={title}
+      centered
+      // En-tête en simple bloc : un <header> dans la fenêtre doublerait le repère « banner » de la page (axe,
+      // landmark-no-duplicate-banner ; critique de la fiche fournisseur, lot 2). Le corps, court, ne défile pas.
+      attributes={{ header: { component: 'div' } }}
+    >
       <Stack>
         <Text>{message}</Text>
-        <Group justify="flex-end">
+        {/* confirmation-actions : pied plat en style « Verre » (verre.css), sans effet ailleurs. */}
+        <Group justify="flex-end" className="confirmation-actions">
           <Button variant="default" onClick={onClose}>
-            Annuler
+            {cancelLabel}
           </Button>
           <Button
             color={color}

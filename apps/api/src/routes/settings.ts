@@ -1,9 +1,12 @@
 /* Page Paramètres : lecture et enregistrement par section (permission « paramètres »), logo de l'organisation. */
 import {
   CourrielMotDePasseBody,
+  LOGO_OCTETS_MAX,
+  LOGO_REFUS_FORMAT,
   SETTINGS_SECTIONS,
   SETTINGS_WRITE,
   SettingsSectionOut,
+  typeLogo,
   type SettingsSection,
   type SettingsValues,
 } from '@suivi/shared';
@@ -95,11 +98,6 @@ async function sectionOut(svc: Services, s: SettingsSection, rights: Rights): Pr
   return { section: s, values, version, canWrite: canWrite(rights, s), info: await info(svc, s, values) };
 }
 
-const LOGO_MAX = 256 * 1024;
-const LOGO_TYPES: [string, Buffer][] = [
-  ['image/png', Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])],
-  ['image/jpeg', Buffer.from([0xff, 0xd8, 0xff])],
-];
 /** Logo par défaut, servi tant que l'organisation n'a pas déposé le sien : la marque de l'application (même dessin que
     `apps/web/public/favicon.svg`). Évite une réponse 404, que le navigateur inscrit en erreur à chaque page (R7-01). */
 const LOGO_DEFAUT = Buffer.from(
@@ -277,23 +275,24 @@ export const settingsRoutes = [
     tags: ['Paramètres'],
     access: 'parametres:modifier',
     raw: true,
-    bodyLimit: LOGO_MAX,
+    bodyLimit: LOGO_OCTETS_MAX,
     handler: async ({ svc, s, ip, body }) => {
       const buf = body as unknown as Buffer;
-      const type = LOGO_TYPES.find(([, sig]) => buf.subarray(0, sig.length).equals(sig));
-      if (!type) throw new HttpError(422, 'Logo refusé : seules les images PNG et JPEG sont acceptées.');
+      // Contrôle commun avec le logo des fournisseurs (packages/shared/src/logos-fournisseurs.ts, ADR 0119).
+      const type = Buffer.isBuffer(buf) ? typeLogo(buf) : null;
+      if (!type) throw new HttpError(422, LOGO_REFUS_FORMAT);
       await svc.db.tx(
         (_c, k) =>
           k
             .insertInto('settings')
-            .values({ key: 'logo', value: JSON.stringify({ mime: type[0], data: buf.toString('base64') }) })
+            .values({ key: 'logo', value: JSON.stringify({ mime: type, data: buf.toString('base64') }) })
             .onConflict((oc) =>
               oc.column('key').doUpdateSet((eb) => ({ value: eb.ref('excluded.value'), updated_at: sql<Date>`now()` })),
             )
             .execute(),
         (s as Session).user.username,
       );
-      await svc.db.audit((s as Session).user, ip, 'settings.logo', type[0], { size: buf.length });
+      await svc.db.audit((s as Session).user, ip, 'settings.logo', type, { size: buf.length });
       return undefined;
     },
   }),

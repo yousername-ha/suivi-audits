@@ -470,7 +470,7 @@ export function dallesNeon(
           'Répartition chronologique des 500 derniers événements au plus',
           logs ? (
             <>
-              <NeonCourbes {...journalNeon(logs)} axesHors={!!donnees.verre} />
+              <NeonCourbes {...journalNeon(logs)} axesHors={!!donnees.verre} aire={!!donnees.verre} />
               <Stats
                 valeurs={[
                   ['Événements chargés', logs.length],

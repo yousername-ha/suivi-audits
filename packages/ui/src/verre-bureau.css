@@ -15,6 +15,45 @@ html[data-style='verre'][data-mantine-color-scheme] {
   .shell .bandeau-nav .bandeau-marque {
     margin-right: auto;
   }
+  /* Menu global centré sur l'écran : la marque à gauche et les commandes à droite occupent la même largeur, et l'espace
+     libre se partage de part et d'autre des rubriques. Le « Bonjour » de l'accueil tient dans la zone de droite. */
+  @media (min-width: 85em) {
+    --vb-cote: clamp(16rem, calc((100vw - 60rem) / 2), 30rem);
+    .shell .bandeau-nav .bandeau-marque {
+      flex: 0 0 var(--vb-cote);
+    }
+    .shell .bandeau-nav > button:last-of-type {
+      margin-right: auto;
+    }
+    .shell-header .entete-commandes {
+      flex: 0 0 var(--vb-cote);
+      justify-content: flex-end;
+      min-width: 0;
+    }
+  }
+  .shell-header .entete-bonjour {
+    flex: 0 1 auto;
+    min-width: 0;
+    margin-right: 0.5rem;
+  }
+  .shell-header .entete-bonjour:empty {
+    display: none;
+  }
+  .shell-header .entete-bonjour h1 {
+    margin: 0;
+    overflow: hidden;
+    color: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.4;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  @media (max-width: 62em) {
+    .shell-header .entete-bonjour {
+      display: none;
+    }
+  }
   .entete-module:has(.onglets-rubriques) {
     justify-content: center;
   }
@@ -398,37 +437,6 @@ html[data-style='verre'][data-mantine-color-scheme] {
     background: none;
     box-shadow: none;
     border: 0;
-  }
-  .fs-host .vb-liens a {
-    text-decoration: none;
-    color: var(--verre-secondaire);
-    &:hover {
-      color: var(--verre-focus);
-    }
-  }
-  .fs-host .vb-liens a + a {
-    border-left: 1px solid var(--vb-bord);
-    padding-left: 1.5rem;
-  }
-  .fs-workspace .fsv-total {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 1rem;
-    font-weight: 600;
-    font-size: 1.125rem;
-    small {
-      border-left: 1px solid var(--vb-bord);
-      padding-left: 1rem;
-      color: var(--verre-secondaire);
-      font-size: 0.875rem;
-      font-weight: 400;
-    }
-  }
-  .fs-workspace .fs-ajouter span[aria-hidden] {
-    color: var(--verre-focus);
-    font-size: 1.15rem;
-    margin-right: 0.45rem;
   }
   .vb-dalles.vb-fournisseurs {
     margin-top: 1.25rem;
@@ -919,4 +927,85 @@ html[data-style='verre'][data-mantine-color-scheme='light'] .tdb .tdb-grille .fl
   to {
     stroke-dashoffset: -79;
   }
+}
+
+/* Teintes de l'illustration des flux du tableau de bord (FluxPilotage.tsx), portées par des classes : la charte interdit
+   les couleurs écrites dans les composants. Le suffixe est la teinte d'origine du dessin. */
+.flux-circuit .flux-arret-073462 {
+  stop-color: #073462;
+}
+.flux-circuit .flux-arret-13638f {
+  stop-color: #13638f;
+}
+.flux-circuit .flux-arret-249fbe {
+  stop-color: #249fbe;
+}
+.flux-circuit .flux-arret-2b9bc7 {
+  stop-color: #2b9bc7;
+}
+.flux-circuit .flux-arret-a5ecff {
+  stop-color: #a5ecff;
+}
+.flux-circuit .flux-arret-f4ffff {
+  stop-color: #f4ffff;
+}
+.flux-circuit .flux-fond-062c58 {
+  fill: #062c58;
+}
+.flux-circuit .flux-fond-072e57 {
+  fill: #072e57;
+}
+.flux-circuit .flux-fond-09375f {
+  fill: #09375f;
+}
+.flux-circuit .flux-fond-09395e {
+  fill: #09395e;
+}
+.flux-circuit .flux-fond-0a4166 {
+  fill: #0a4166;
+}
+.flux-circuit .flux-fond-0c537a {
+  fill: #0c537a;
+}
+.flux-circuit .flux-fond-117d9e {
+  fill: #117d9e;
+}
+.flux-circuit .flux-trait-258fb3 {
+  stroke: #258fb3;
+}
+.flux-circuit .flux-trait-317ba6 {
+  stroke: #317ba6;
+}
+.flux-circuit .flux-trait-38d7eb {
+  stroke: #38d7eb;
+}
+.flux-circuit .flux-trait-55d5ea {
+  stroke: #55d5ea;
+}
+.flux-circuit .flux-trait-56dde8 {
+  stroke: #56dde8;
+}
+.flux-circuit .flux-trait-5dffda {
+  stroke: #5dffda;
+}
+.flux-circuit .flux-trait-6ad9e7 {
+  stroke: #6ad9e7;
+}
+.flux-circuit .flux-trait-75eaff {
+  stroke: #75eaff;
+}
+.flux-circuit .flux-trait-78ffe4 {
+  stroke: #78ffe4;
+}
+.flux-circuit .flux-trait-9fe7ff {
+  stroke: #9fe7ff;
+}
+.flux-circuit .flux-trait-e1ffff {
+  stroke: #e1ffff;
+}
+.flux-circuit .flux-trait-f1ffff {
+  stroke: #f1ffff;
+}
+.flux-circuit .flux-trait-ffffff {
+  stroke: #ffffff;
 }

@@ -19,8 +19,19 @@ const APPLICABILITE: Record<string, string> = {
   non_evaluee: 'non évaluée',
 };
 /** sourceKind : type de la fiche source (absent pour une fiche historique) ; il permet de ne proposer que les relations que
-    le serveur accepte pour la paire source/cible. */
-export function Relations({ smsi, source, sourceKind }: { smsi: string; source: string; sourceKind?: string }) {
+    le serveur accepte pour la paire source/cible. `lecture` : seules les relations déjà posées sont affichées, avec leur
+    retrait ; le formulaire d'une relation typée et justifiée n'est pas proposé (rien n'est rendu sans relation). */
+export function Relations({
+  smsi,
+  source,
+  sourceKind,
+  lecture = false,
+}: {
+  smsi: string;
+  source: string;
+  sourceKind?: string;
+  lecture?: boolean;
+}) {
   const qc = useQueryClient(),
     [search, setSearch] = useState(''),
     [target, setTarget] = useState<string | null>(null),
@@ -33,6 +44,7 @@ export function Relations({ smsi, source, sourceKind }: { smsi: string; source: 
       get<{ items: { ref: string; name: string; kind: string }[] }>(
         `/api/grc/${smsi}/sources?search=${encodeURIComponent(search)}`,
       ),
+    enabled: !lecture,
   });
   const links = useQuery({
     queryKey: ['grc', smsi, 'links', source],
@@ -73,6 +85,48 @@ export function Relations({ smsi, source, sourceKind }: { smsi: string; source: 
       setError(e);
     }
   };
+  // En lecture, les références choisies dans la fiche elle-même sont déjà dans son champ : elles ne sont pas répétées.
+  const affiches = lecture ? links.data?.filter((l) => !l.derived || l.sens === 'entrant') : links.data;
+  const cartes = affiches?.map((l) => (
+    <Card withBorder key={l.id}>
+      <Text>
+        {libelleRelation(l.type, l.sens !== 'entrant')} : {l.other.name} ·{' '}
+        {GRC_LABELS[l.other.kind as GrcKind] ?? 'Donnée existante'}
+        {l.other.archived ? ' (archivé)' : ''}
+      </Text>
+      {l.other.kind === 'requirement' && l.other.applicabilite && (
+        <Text size="sm">
+          Applicabilité dans ce périmètre : {APPLICABILITE[l.other.applicabilite] ?? l.other.applicabilite}. Le lien ne
+          change ni l’applicabilité ni la couverture.
+        </Text>
+      )}
+      {l.note && <Text size="sm">{l.note}</Text>}
+      {l.derived ? (
+        <Text size="sm">Modifier cette référence dans la fiche source.</Text>
+      ) : (
+        <Button
+          variant="subtle"
+          onClick={async () => {
+            try {
+              await api('DELETE', `/api/grc/${smsi}/links/${l.id}`);
+              await qc.invalidateQueries({ queryKey: ['grc', smsi] });
+            } catch (e) {
+              setError(e);
+            }
+          }}
+        >
+          Retirer la relation
+        </Button>
+      )}
+    </Card>
+  ));
+  if (lecture)
+    return error || links.error || cartes?.length ? (
+      <Stack>
+        <ErrorAlert error={error ?? links.error} />
+        {cartes}
+      </Stack>
+    ) : null;
   return (
     <Stack>
       <Text className="texte-titre">Relations bidirectionnelles et justificatifs</Text>
@@ -108,39 +162,7 @@ export function Relations({ smsi, source, sourceKind }: { smsi: string; source: 
       <Button disabled={!target} onClick={() => void save()}>
         Enregistrer la relation
       </Button>
-      {links.data?.map((l) => (
-        <Card withBorder key={l.id}>
-          <Text>
-            {libelleRelation(l.type, l.sens !== 'entrant')} : {l.other.name} ·{' '}
-            {GRC_LABELS[l.other.kind as GrcKind] ?? 'Donnée existante'}
-            {l.other.archived ? ' (archivé)' : ''}
-          </Text>
-          {l.other.kind === 'requirement' && l.other.applicabilite && (
-            <Text size="sm">
-              Applicabilité dans ce périmètre : {APPLICABILITE[l.other.applicabilite] ?? l.other.applicabilite}. Le lien
-              ne change ni l’applicabilité ni la couverture.
-            </Text>
-          )}
-          {l.note && <Text size="sm">{l.note}</Text>}
-          {l.derived ? (
-            <Text size="sm">Modifier cette référence dans la fiche source.</Text>
-          ) : (
-            <Button
-              variant="subtle"
-              onClick={async () => {
-                try {
-                  await api('DELETE', `/api/grc/${smsi}/links/${l.id}`);
-                  await qc.invalidateQueries({ queryKey: ['grc', smsi] });
-                } catch (e) {
-                  setError(e);
-                }
-              }}
-            >
-              Retirer la relation
-            </Button>
-          )}
-        </Card>
-      ))}
+      {cartes}
     </Stack>
   );
 }
