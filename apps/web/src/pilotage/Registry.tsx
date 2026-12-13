@@ -21,6 +21,7 @@ import { Link, useLocation } from 'react-router';
 import { download, get } from '../api';
 import { ErrorAlert } from '../components/common';
 import { AlerteLecture, ChargementLecture, lectureDe, type Lecture } from '../components/lecture';
+import { initiales, teinteInitiales } from './fournisseurs-verre';
 import { ficheCliquable } from '../fiche-cliquable';
 import { BoiteOutils, Surligne, type CriterePuces } from '../components/BarreOutils';
 import { compterPuces, correspond, textesFiche } from '../components/recherche-liste';
@@ -604,28 +605,36 @@ export function BusinessRegistry({
       {rows.length > 0 && (
         <>
           {verre && kind === 'governance' ? (
-            <div className="vb-dalles" aria-label="Rôles et responsabilités">
-              {rows.map((o) => (
-                <article key={o.id} className="vb-dalle">
-                  <button className="vb-titre" type="button" onClick={() => onOpen(o)}>
-                    {o.name}
-                  </button>
-                  {o.data.responsibilities || o.data.description ? (
-                    <Text size="sm" lineClamp={3}>
-                      {String(o.data.responsibilities || o.data.description)}
+            <div className="rolev-dalles" aria-label="Rôles et responsabilités">
+              {rows.map((o) => {
+                const titulaire = String(o.data.holder ?? '').trim();
+                const responsable = owner(o);
+                return (
+                  <article key={o.id} className="rolev-dalle">
+                    <button className="rolev-ouvrir" type="button" onClick={() => onOpen(o)}>
+                      <span aria-hidden="true" className="rolev-signe" data-teinte={teinteInitiales(o.id)}>
+                        {initiales(o.name)}
+                      </span>
+                      {o.name}
+                    </button>
+                    <Text className="rolev-mission" size="sm" lineClamp={3}>
+                      {String(o.data.responsibilities || o.data.description || 'Responsabilités à préciser')}
                     </Text>
-                  ) : null}
-                  <Group justify="space-between">
-                    <Text size="sm">{owner(o)}</Text>
-                    {autresActions(
-                      o,
-                      <Button variant="subtle" size="xs" aria-label={'Autres actions pour ' + o.name}>
-                        •••
-                      </Button>,
-                    )}
-                  </Group>
-                </article>
-              ))}
+                    <div className="rolev-bas">
+                      <span data-designe={!!titulaire || responsable !== 'Non attribué'}>
+                        {titulaire ? 'Titulaire' : 'Responsable'}
+                        <strong>{titulaire || responsable}</strong>
+                      </span>
+                      {autresActions(
+                        o,
+                        <Button variant="subtle" size="xs" aria-label={'Autres actions pour ' + o.name}>
+                          •••
+                        </Button>,
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           ) : (
             <>

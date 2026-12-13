@@ -488,3 +488,276 @@ html[data-style='verre'] .raci-v-charge [data-lettre='A'] {
     box-shadow: none;
   }
 }
+
+/* Registre des responsabilités et aperçu des décisions du périmètre. */
+html[data-style='verre'] .rolev-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(20rem, 24vw, 26rem);
+  gap: clamp(1.25rem, 2vw, 2.25rem);
+  align-items: start;
+  width: min(94%, 106rem);
+  margin-inline: auto;
+}
+html[data-style='verre'] .rolev-page > * {
+  min-width: 0;
+}
+html[data-style='verre'] .rolev-dalles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+html[data-style='verre'] .rolev-dalle,
+html[data-style='verre'] .rolev-volet {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  position: relative;
+  border: 1px solid var(--verre-bord);
+  border-radius: var(--verre-rayon-ligne);
+  background: var(--verre-surface);
+  color: var(--verre-texte);
+  padding: 1.25rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+html[data-style='verre'] .rolev-dalle:is(:hover, :focus-within) {
+  border-color: var(--verre-focus);
+  background: var(--verre-survol);
+}
+html[data-style='verre'] .rolev-ouvrir {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--verre-texte-fort);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+html[data-style='verre'] .rolev-ouvrir::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+html[data-style='verre'] .rolev-signe {
+  --ton: var(--verre-bleu);
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.625rem;
+  height: 2.625rem;
+  border-radius: var(--verre-rayon);
+  background: color-mix(in srgb, var(--ton) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ton) 42%, transparent);
+  color: var(--ton);
+  font-size: 0.9375rem;
+}
+html[data-style='verre'] .rolev-signe[data-teinte='1'] {
+  --ton: var(--verre-vert);
+}
+html[data-style='verre'] .rolev-signe[data-teinte='2'] {
+  --ton: var(--verre-ambre);
+}
+html[data-style='verre'] .rolev-signe[data-teinte='3'] {
+  --ton: var(--verre-violet);
+}
+html[data-style='verre'] .rolev-signe[data-teinte='4'] {
+  --ton: var(--verre-rose);
+}
+html[data-style='verre'] .rolev-signe[data-teinte='5'] {
+  --ton: var(--verre-focus);
+}
+html[data-style='verre'] .rolev-dalle .rolev-mission {
+  color: var(--verre-secondaire);
+  min-height: 3em;
+  pointer-events: none;
+}
+html[data-style='verre'] .rolev-bas {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: auto;
+  border-top: 1px solid var(--verre-bord);
+  padding-top: 0.875rem;
+  color: var(--verre-secondaire);
+  font-size: var(--verre-texte-min);
+}
+html[data-style='verre'] .rolev-bas strong {
+  display: block;
+  color: var(--verre-texte);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+html[data-style='verre'] .rolev-bas [data-designe='true'] strong {
+  color: var(--verre-vert);
+}
+html[data-style='verre'] .rolev-bas button {
+  position: relative;
+  z-index: 1;
+  flex: none;
+}
+html[data-style='verre'] .rolev-volet {
+  position: sticky;
+  top: 5rem;
+  max-height: max(21rem, calc(100dvh - 17rem));
+  background: color-mix(in srgb, var(--verre-bleu) 8%, transparent);
+}
+html[data-style='verre'] .rolev-volet h2 {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+html[data-style='verre'] .rolev-bilan {
+  color: var(--verre-vert);
+  margin: 0;
+  font-size: 0.875rem;
+}
+html[data-style='verre'] .rolev-volet :is(.rolev-ecart, [data-alerte='true']) {
+  color: var(--verre-ambre);
+  font-size: 0.875rem;
+}
+html[data-style='verre'] .rolev-decisions {
+  overflow: auto;
+  scrollbar-width: thin;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+html[data-style='verre'] .rolev-decisions li {
+  display: grid;
+  gap: 0.5rem;
+  padding-block: 1rem;
+  border-top: 1px solid var(--verre-bord);
+  font-size: 0.875rem;
+}
+html[data-style='verre'] .rolev-decisions li strong {
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+html[data-style='verre'] .rolev-decisions li > div {
+  display: grid;
+  grid-template-columns: 1.625rem 5rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.5rem;
+}
+html[data-style='verre'] .rolev-decisions li > div > span:nth-child(2) {
+  color: var(--verre-secondaire);
+  font-size: var(--verre-texte-min);
+}
+html[data-style='verre'] .rolev-decisions .rolev-lettre {
+  width: 1.625rem;
+  height: 1.625rem;
+  min-width: 0;
+  padding: 0;
+  justify-content: center;
+}
+html[data-style='verre'] .rolev-entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+html[data-style='verre'] .rolev-entete button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.875rem;
+  cursor: pointer;
+  background: transparent;
+  color: var(--verre-focus);
+  border: 0;
+  padding: 0.375rem 0;
+}
+html[data-style='verre'] .rolev-entete button:hover {
+  color: var(--verre-texte-fort);
+}
+html[data-style='verre'] .rolev-fenetre .rolev-suivi {
+  display: grid;
+  min-width: 0;
+  gap: 1.5rem;
+}
+html[data-style='verre'] .rolev-suivi .rolev-lettres {
+  max-height: 14rem;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+html[data-style='verre'] .rolev-fenetre .rolev-champs > :first-child,
+html[data-style='verre'] .rolev-fenetre .rolev-champs .fenetre-champs > [data-champ='role'] {
+  grid-column: auto;
+}
+html[data-style='verre'] .rolev-fenetre .rolev-champs .fenetre-champs > [data-champ='role'] textarea {
+  block-size: 2.5rem;
+  min-block-size: 2.5rem;
+}
+
+html[data-style='verre'] .rolev-matrice .qui-decide-quoi,
+html[data-style='verre'] .rolev-fenetre .rolev-bloc {
+  border: 0;
+  background: none;
+  box-shadow: none;
+  padding: 0;
+  border-radius: 0;
+}
+html[data-style='verre'] .rolev-fenetre .rolev-corps {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 1.75rem;
+}
+html[data-style='verre'] .rolev-fenetre .rolev-suivi {
+  padding-inline-start: 1.5rem;
+  border-inline-start: 1px solid var(--verre-bord);
+}
+html[data-style='verre'] .rolev-fenetre .rolev-bloc__titre {
+  font-size: 1rem;
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--verre-texte);
+}
+html[data-style='verre'] .rolev-fenetre .rolev-pastille {
+  border-radius: var(--verre-rayon);
+  color: var(--verre-focus);
+  background: var(--verre-survol);
+  border-color: var(--verre-bord);
+}
+html[data-style='verre'] .rolev-fenetre .rolev-tete {
+  flex-direction: row-reverse;
+  border-bottom: 1px solid var(--verre-bord);
+  padding-bottom: 0.75rem;
+}
+html[data-style='verre'] .rolev-fenetre .rolev-puces {
+  margin: 0;
+}
+html[data-style='verre'] .rolev-fenetre .rolev-champs {
+  gap: 0.625rem 1rem;
+}
+@media (max-width: 90em) {
+  html[data-style='verre'] .rolev-page {
+    width: 100%;
+    gap: 1rem;
+  }
+  html[data-style='verre'] .rolev-dalles {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  }
+}
+@media (max-width: 56em) {
+  html[data-style='verre'] .rolev-page,
+  html[data-style='verre'] .rolev-fenetre .rolev-corps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  html[data-style='verre'] .rolev-volet {
+    position: static;
+    grid-row: 1;
+    max-height: 21rem;
+  }
+  html[data-style='verre'] .rolev-fenetre .rolev-suivi {
+    padding: 0;
+    border: 0;
+  }
+}
