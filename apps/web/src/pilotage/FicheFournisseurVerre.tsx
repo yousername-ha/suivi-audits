@@ -194,29 +194,43 @@ interface DonneesClausier {
   evaluations: EvaluationClausierResume[];
 }
 
-/** Bande de synthèse (lot 2, constat F17) : pastilles compactes sous le titre. */
+/** Évaluation et points de vigilance. Les valeurs courantes restent dans les champs. */
 function SyntheseFiche({ elements }: { elements: ReturnType<typeof syntheseFiche> }) {
+  const aller = useContext(OngletFicheContext);
+  const cibles: Partial<Record<string, OngletFiche>> = {
+    evaluation: 'evaluations',
+    certificat: 'contrats',
+    raci: 'responsabilites',
+  };
+  const visibles = elements.filter((x) => x.cle === 'evaluation' || x.ton === 'bad' || x.ton === 'warn');
   return (
     <ul className="fsv-synthese" aria-label="Synthèse du fournisseur">
-      {elements.map((x) => (
-        <li key={x.cle} className="fsv-puce" data-tone={x.ton}>
-          {x.signe !== undefined ? (
-            <>
-              {x.libelle} <span aria-hidden="true">{x.signe}</span>
-              <VisuallyHidden component="span"> : {x.texte}</VisuallyHidden>
-            </>
-          ) : (
-            x.libelle
-          )}
-        </li>
-      ))}
+      {visibles.map((x) => {
+        const cible = cibles[x.cle];
+        return (
+          <li key={x.cle} className="fsv-puce" data-tone={x.ton}>
+            {x.signe !== undefined ? (
+              <>
+                {x.libelle} <span aria-hidden="true">{x.signe}</span>
+                <VisuallyHidden component="span"> : {x.texte}</VisuallyHidden>
+              </>
+            ) : cible && aller ? (
+              <button type="button" onClick={() => aller(cible)}>
+                {x.libelle}
+              </button>
+            ) : (
+              x.libelle
+            )}
+          </li>
+        );
+      })}
     </ul>
   );
 }
 
 /** Compteur d'un onglet (lot 2, constat F16) : chiffre visible, phrase lue par les lecteurs d'écran. */
 function CompteurOnglet({ compte }: { compte?: CompteOnglet }) {
-  if (!compte) return null;
+  if (!compte || compte.texte === '0') return null;
   return (
     <span className="fsv-onglet-compte" data-alerte={compte.alerte || undefined}>
       <span aria-hidden="true">{compte.texte}</span>
@@ -240,32 +254,43 @@ export function RappelContactVerre({
   const principal = contacts[0];
   return (
     <div className="fsv-rappel-contact">
-      <span className="fsv-rappel-contact__libelle">Contact principal</span>
+      <div className="fsv-contact-entete">
+        <span className="fsv-rappel-contact__libelle">Contact principal</span>
+        {aller && q.data && (
+          <Anchor
+            component="button"
+            type="button"
+            className="fsv-rappel-contact__lien"
+            onClick={() => aller('contacts')}
+          >
+            {contacts.length > 1
+              ? `Voir les ${contacts.length} contacts`
+              : contacts.length
+                ? 'Voir le contact'
+                : 'Ajouter un contact'}
+          </Anchor>
+        )}
+      </div>
       <span className="fsv-rappel-contact__valeur">
         {principal ? (
           <>
-            <strong>{nomContact(principal)}</strong>
+            {(principal.nom || principal.prenom) && <strong>{nomContact(principal)}</strong>}
             <span className="fsv-texte--discret">
               {[CONTACT_TYPES_LIBELLES[principal.type], principal.role].filter(Boolean).join(' · ')}
             </span>
             {principal.email && <Anchor href={`mailto:${principal.email}`}>{principal.email}</Anchor>}
           </>
+        ) : q.error ? (
+          <span>Contact indisponible.</span>
         ) : q.data ? (
           <span className="fsv-texte--discret">Aucun contact enregistré.</span>
         ) : (
           <span className="fsv-texte--discret">Chargement des contacts…</span>
         )}
-        {contactRegistre && <span className="fsv-texte--discret">Registre : {contactRegistre}</span>}
+        {contactRegistre && contactRegistre !== principal?.email && (
+          <span className="fsv-texte--discret">Registre : {contactRegistre}</span>
+        )}
       </span>
-      {aller && (
-        <Anchor component="button" type="button" className="fsv-rappel-contact__lien" onClick={() => aller('contacts')}>
-          {contacts.length > 1
-            ? `Voir les ${contacts.length} contacts`
-            : contacts.length
-              ? 'Voir le contact'
-              : 'Ajouter un contact'}
-        </Anchor>
-      )}
     </div>
   );
 }

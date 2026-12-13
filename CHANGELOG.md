@@ -4,6 +4,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+- Dans Verre, la fiche fournisseur regroupe le nom et le rattachement à gauche et le contact principal à droite. Les onglets masquent les compteurs à zéro. L’évaluation et les alertes de certificat ou de matrice RACI ouvrent directement leur onglet. (session « Codex Verre bleu »)
+
 - Dans Verre, les dalles des rôles ouvrent la fiche en un clic. Le volet « Qui décide quoi » présente les approbateurs, les exécutants et les décisions à revoir. La matrice complète s’ouvre depuis ce volet ou depuis la fiche sans en perdre la saisie. (session « Codex Verre bleu »)
 
 - Sécurité des images web et de mise à jour. La compilation de Caddy et de Cosign fixe `github.com/klauspost/compress` à la version 1.20.2 pour CVE-2026-116591. Cosign utilise aussi `github.com/go-openapi/swag/yamlutils` 0.27.1 pour CVE-2026-85280 (session « Codex Verre bleu »).

@@ -1,5 +1,7 @@
 # Reprendre Suivi des audits
 
+> **13/12/2026, Paris — Fiche fournisseur, Codex Verre bleu**. Sur `refonte-verre`, onglets à soulignement turquoise, synthèse limitée à l’évaluation et aux alertes, contact principal à droite. Vérifié dans Chromium Linux à 1 366 et 1 920 pixels sur données fictives. Aucun changement de contrat API.
+
 > **13/12/2026, Paris — Rôles et responsabilités, Codex Verre bleu**. Sur `refonte-verre`, panneau latéral des décisions et dalles du registre. Vérifié dans Chromium Linux sur données fictives à 1 366, 1 440 et 1 920 pixels. Le dialogue de la matrice conserve le brouillon à la fermeture et rend la main à la fiche. Aucun changement de contrat API.
 
 > **13/12/2026, Paris — Images, Codex Verre bleu**. Trivy a signalé CVE-2026-116591 dans Caddy lors du contrôle de la PR 414. Les deux images utilisant cette bibliothèque Go demandent maintenant la version 1.20.2. Le contrôle du frontal passe sur `15f72c5c`. Dans Cosign, Trivy demande aussi yamlutils 0.27.1 pour CVE-2026-85280.

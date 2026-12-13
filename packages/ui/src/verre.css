@@ -8146,25 +8146,115 @@ html[data-style='verre'] .fsv-fiche-fenetre .fsv-fiche-modif--onglet {
 }
 
 /* Fiche fournisseur. Les rubriques restent au même endroit pendant la consultation. */
-html[data-style='verre'] .fsv-fiche-fenetre .fsv-fiche__onglets > .mantine-Tabs-list {
-  gap: var(--mantine-spacing-sm);
+html[data-style='verre'][data-mantine-color-scheme] .fsv-fiche-fenetre .fsv-fiche__onglets > .mantine-Tabs-list {
+  gap: var(--mantine-spacing-md);
+  width: 100%;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
   border-bottom: var(--suivi-trait-l) solid var(--verre-bord);
-  padding-block-end: var(--mantine-spacing-xs);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .fsv-fiche-fenetre
+  .fsv-fiche__onglets
+  > .mantine-Tabs-list
+  > .mantine-Tabs-tab:not(:disabled) {
+  border: none;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  padding: var(--mantine-spacing-sm) var(--mantine-spacing-xs);
+  color: var(--verre-secondaire);
+  border-block-end: var(--mantine-spacing-2xs) solid transparent;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .fsv-fiche-fenetre
+  .fsv-fiche__onglets
+  > .mantine-Tabs-list
+  > .mantine-Tabs-tab:not(:disabled)[data-active] {
+  border-block-end-color: var(--verre-focus);
+  color: var(--verre-texte-fort);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .fsv-fiche-fenetre
+  .fsv-fiche__onglets
+  > .mantine-Tabs-list
+  > .mantine-Tabs-tab:not(:disabled):hover {
+  color: var(--verre-focus);
+}
+html[data-style='verre'] .fsv-fiche-fenetre .fsv-onglet-compte {
+  background: none;
+  border: none;
+  padding: 0;
+  min-inline-size: 0;
 }
 html[data-style='verre'] .fsv-fiche-fenetre .fsv-synthese {
-  gap: var(--mantine-spacing-xs) var(--mantine-spacing-md);
+  gap: var(--mantine-spacing-xs) var(--mantine-spacing-lg);
 }
 html[data-style='verre'] .fsv-fiche-fenetre .fsv-synthese > .fsv-puce {
   border: none;
   padding: 0;
   background: transparent;
+  gap: var(--mantine-spacing-xs);
+}
+html[data-style='verre'] .fsv-synthese button {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  min-height: var(--verre-cible-min);
+}
+html[data-style='verre'] .fsv-synthese button:hover {
+  color: var(--verre-texte-fort);
 }
 html[data-style='verre'] .fsv-fiche-fenetre .fsv-synthese > .fsv-puce::before {
   content: '';
-  inline-size: var(--mantine-spacing-2xs);
-  block-size: var(--mantine-spacing-2xs);
+  inline-size: calc(var(--verre-cible-min) / 4);
+  block-size: calc(var(--verre-cible-min) / 4);
   border-radius: 50%;
   background: currentColor;
+}
+html[data-style='verre'] .fsv-identite__noms {
+  display: grid;
+  gap: var(--mantine-spacing-md);
+  grid-template-columns: minmax(0, 1fr);
+}
+html[data-style='verre'] .fsv-contact-entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mantine-spacing-xs);
+  flex-wrap: wrap;
+}
+html[data-style='verre'] .fsv-rappel-contact .fsv-rappel-contact__valeur {
+  display: grid;
+  gap: var(--mantine-spacing-2xs);
+  font-size: var(--verre-texte-libelle);
+}
+html[data-style='verre'] .fsv-rappel-contact .fsv-rappel-contact__valeur strong {
+  font-size: var(--mantine-font-size-md);
+}
+html[data-style='verre'] .fsv-rappel-contact .mantine-Anchor-root {
+  font-size: inherit;
+  text-decoration: none;
+  color: var(--verre-focus);
+}
+html[data-style='verre'] .fsv-contact-entete .mantine-Anchor-root {
+  font-size: var(--verre-texte-min);
+}
+html[data-style='verre'] .fsv-rappel-contact .mantine-Anchor-root:hover {
+  color: var(--verre-texte-fort);
+}
+@media (min-width: 56em) {
+  html[data-style='verre'] .fsv-identite .fsv-rappel-contact {
+    border-inline-start: var(--suivi-trait-l) solid var(--verre-bord);
+    padding-inline-start: var(--mantine-spacing-xl);
+    align-self: stretch;
+    gap: var(--mantine-spacing-xs);
+  }
 }
 html[data-style='verre'] .fsv-fiche-fenetre :is(.fsv-section + .fsv-section, .fsv-identite h3:not(:first-child)) {
   border-block-start: var(--suivi-trait-l) solid var(--verre-bord);
