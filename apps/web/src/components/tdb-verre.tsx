@@ -613,7 +613,7 @@ export function RisquesVerre({ p, s }: { p: RenduDalle; s: Synthese }) {
                       const cle = `case-${c.colonne}-${c.ligne}`;
                       const classe = `tdbv-case tdbv-chaleur-${teinteNiveau(c.niveau, g.niveaux.length)}`;
                       const position = `${g.axe} ${g.colonnes[c.colonne]}, vraisemblance ${g.lignes[c.ligne]}`;
-                      if (!c.n) return <span key={cle} className={classe} />;
+                      if (!c.n) return <span key={cle} className={`${classe} tdbv-case--vide`} />;
                       const titre = `${pluriel(c.n, 'risque')}${niveau(c.niveau) ? ` · niveau ${niveau(c.niveau)}` : ''}`;
                       const noms = c.risques.map((x) => (x.code ? `${x.code} · ${x.nom}` : x.nom));
                       return (
@@ -1082,15 +1082,16 @@ export function PlanActionVerre({ p, s }: { p: RenduDalle; s: Synthese }) {
         <dl className="tdbv-pied tdbv-pied--legende">
           {(
             [
-              ['À faire', c.aFaire, 'tdbv-t-bleu'],
-              ['En cours', c.enCours, 'tdbv-t-violet'],
-              ['Planifiées', c.planifiees, 'tdbv-t-gris'],
-              ['Terminées', c.terminees, 'tdbv-t-vert'],
-              ['En retard', c.enRetard, 'tdbv-t-retard'],
-              ['Prioritaires', c.prioritaires, 'tdbv-t-or'],
+              ['À faire', c.aFaire, 'tdbv-t-bleu', 'afaire'],
+              ['En cours', c.enCours, 'tdbv-t-violet', 'encours'],
+              ['Planifiées', c.planifiees, 'tdbv-t-gris', 'planifiee'],
+              ['Terminées', c.terminees, 'tdbv-t-vert', 'terminee'],
+              ['En retard', c.enRetard, 'tdbv-t-retard', 'retard'],
+              ['Prioritaires', c.prioritaires, 'tdbv-t-or', 'prioritaire'],
             ] as const
-          ).map(([libelle, valeur, classe]) => (
-            <div key={libelle} data-nul={valeur === 0 ? '' : undefined}>
+          ).map(([libelle, valeur, classe, temoin]) => (
+            // Légende : la pastille de chaque entrée (data-temoin, dessinée par la feuille du style) reprend la case.
+            <div key={libelle} data-nul={valeur === 0 ? '' : undefined} data-temoin={temoin}>
               <dt>{libelle}</dt>
               <dd className={`chiffres ${classe}`}>{valeur ?? '—'}</dd>
             </div>

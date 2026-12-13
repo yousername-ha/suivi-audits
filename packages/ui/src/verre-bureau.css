@@ -816,25 +816,30 @@ html[data-style='verre'][data-mantine-color-scheme] .app-main .perimetres-graphe
   }
 }
 
-/* Synthèse du pilotage. Les chiffres restent des liens HTML, indépendants du dessin. */
+/* Synthèse du pilotage. Les chiffres restent des liens HTML, indépendants du dessin. Demande du RSSI du 13/12/2026 (« un
+   peu tassé et gros pour le haut ») : bandeau moins haut, pile et bouclier réduits, flux fins ponctués d'un nœud lumineux
+   discret au lieu des cylindres, teintes d'alerte et de bon état adoucies, de l'air entre le dessin et la liste. */
 html[data-style='verre'][data-mantine-color-scheme] .tdb .tdb-grille .flux-pilotage {
+  --flux-ok: #5fd0b3;
+  --flux-inconnu: #a9bed8;
   grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(20rem, 29%, 31rem);
+  grid-template-columns: minmax(0, 1fr) clamp(18rem, 26%, 28rem);
+  column-gap: clamp(1rem, 2.5vw, 3rem);
   align-items: stretch;
-  min-height: clamp(19rem, 35vh, 26rem);
-  padding: 0.6rem 1.5rem 0.6rem 0;
+  min-height: clamp(12.5rem, 23vh, 16.5rem);
+  padding: 0.75rem clamp(1rem, 2vw, 2rem) 0.75rem 0;
   background: linear-gradient(110deg, rgb(9 135 183 / 12%), rgb(19 138 216 / 14%), rgb(20 188 178 / 8%));
   border: 1px solid var(--vb-bord);
   border-radius: 5px;
   [data-flux='alerte'] {
-    color: #ff8291;
+    color: var(--tdbv-alerte-douce);
   }
   [data-flux='ok'] {
-    color: #42ebbd;
+    color: var(--flux-ok);
   }
   [data-flux='inconnu'] {
-    color: #afc8e5;
+    color: var(--flux-inconnu);
   }
   .flux-schema {
     position: relative;
@@ -845,35 +850,40 @@ html[data-style='verre'][data-mantine-color-scheme] .tdb .tdb-grille .flux-pilot
     width: 100%;
     height: 100%;
   }
+  /* Légende sous la pile : centrée sur elle (pile à 110 / 1200 du dessin, FluxPilotage.tsx). */
   .flux-refs {
     position: absolute;
-    inset: 64% auto auto 0;
-    width: 28%;
+    inset: 66% auto auto 0;
+    width: 18.4%;
     text-align: center;
-    padding-inline: 5px;
+    padding-inline: 0.25rem;
     overflow-wrap: anywhere;
   }
   .flux-refs strong {
     display: block;
-    font-size: clamp(0.94rem, 1.15vw, 1.35rem);
+    font-size: clamp(var(--verre-texte-min), 0.95vw, 1.0625rem);
     font-weight: 600;
+    line-height: 1.25;
   }
   .flux-refs span,
   .flux-comptes small {
     display: block;
     color: var(--verre-discret);
-    font-size: 0.8125rem;
+    font-size: var(--verre-texte-min);
   }
   .flux-comptes {
     display: grid;
     grid-auto-rows: 1fr;
+    padding-left: clamp(0.75rem, 1.5vw, 1.75rem);
+    border-left: 1px solid var(--vb-bord);
   }
   .flux-comptes > * {
     display: grid;
-    grid-template-columns: 1.5rem minmax(2ch, auto) 1fr;
+    grid-template-columns: 1.25rem minmax(2rem, auto) minmax(0, 1fr);
     align-items: center;
-    gap: 0.85rem;
-    padding: 0.35rem 0.6rem;
+    gap: 0.75rem;
+    padding: 0.125rem 0.5rem;
+    border-radius: 0.375rem;
     text-decoration: none;
     font-variant-numeric: tabular-nums;
   }
@@ -882,27 +892,32 @@ html[data-style='verre'][data-mantine-color-scheme] .tdb .tdb-grille .flux-pilot
     text-decoration: none;
   }
   .flux-comptes strong {
+    justify-self: end;
     font-weight: 500;
-    font-size: clamp(1.45rem, 1.65vw, 2rem);
+    font-size: clamp(1.2rem, 1.25vw, 1.5rem);
+    line-height: 1.1;
     color: var(--neon-titre);
   }
   .flux-comptes span:last-child {
+    min-width: 0;
     color: var(--neon-titre);
     font-weight: 500;
-    font-size: 1rem;
+    font-size: 0.9375rem;
+    line-height: 1.25;
   }
   .flux-signe {
     display: grid;
     place-items: center;
-    width: 1.35rem;
-    height: 1.35rem;
-    border: 2px solid currentColor;
+    width: 1.125rem;
+    height: 1.125rem;
+    border: 1.5px solid currentColor;
     border-radius: 50%;
+    font-size: 0.75rem;
     font-weight: 700;
     line-height: 1;
   }
   .flux-impulsion {
-    stroke-width: 3;
+    stroke-width: 2;
     stroke-linecap: round;
     stroke-dasharray: 1 78;
   }
@@ -913,19 +928,154 @@ html[data-style='verre'][data-mantine-color-scheme] .tdb .tdb-grille .flux-pilot
   }
 }
 html[data-style='verre'][data-mantine-color-scheme='light'] .tdb .tdb-grille .flux-pilotage {
-  [data-flux='alerte'] {
-    color: #b02747;
-  }
-  [data-flux='ok'] {
-    color: #00765c;
-  }
-  [data-flux='inconnu'] {
-    color: #50627a;
-  }
+  --flux-ok: #1d7a64;
+  --flux-inconnu: #55667d;
 }
 @keyframes flux-pilotage {
   to {
     stroke-dashoffset: -79;
+  }
+}
+
+/* Dalles « Niveau de risque » et « Plan d'action » (demande du RSSI du 13/12/2026). Grille des risques : la transparence
+   est gardée ; les cases vides ne portent plus qu'un voile très léger de la teinte de leur niveau (le dégradé vert, ambre,
+   rouge de la matrice se lit sans alourdir), les cases chiffrées gardent le fond de la rampe (contraste vérifié par
+   verre-lisibilite-css.test.ts) et gagnent un liseré lumineux et un halo doux. Plan d'action : cases plus fines, de
+   verre teinté (fond translucide, liseré de la teinte), couleurs des chiffres de la légende, rouge d'alerte adouci ; la
+   priorité est un fin contour or détaché de la case ; une pastille de chaque teinte devant les libellés de la légende. */
+html[data-style='verre'][data-mantine-color-scheme] .tdb {
+  --tdbv-alerte-douce: #f09aa5;
+}
+html[data-style='verre'][data-mantine-color-scheme='light'] .tdb {
+  --tdbv-alerte-douce: #b4475b;
+}
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv-grille .tdbv-case {
+  border-radius: 0.4375rem;
+}
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv-grille .tdbv-case--vide {
+  background: color-mix(in srgb, var(--risque-teinte, var(--verre-texte)) 13%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--risque-teinte, var(--verre-texte)) 30%, transparent);
+}
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv-grille .tdbv-case-boite > .tdbv-case {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--risque-teinte, var(--verre-texte)) 85%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--verre-texte-fort) 22%, transparent),
+    0 0 0.75rem -0.125rem color-mix(in srgb, var(--risque-teinte, var(--verre-texte)) 55%, transparent);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .tdb
+  .tdbv-grille
+  .tdbv-case-boite
+  > .tdbv-cible:is(:hover, :focus-visible) {
+  box-shadow: var(--tdbv-halo);
+}
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv--risques .tdbv-axes {
+  margin-top: 0.125rem;
+  color: var(--verre-secondaire);
+  letter-spacing: 0.01em;
+}
+
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv--actions {
+  --tdbv-act-afaire: var(--verre-bleu);
+  --tdbv-act-encours: var(--verre-violet);
+  --tdbv-act-planifiee: var(--verre-secondaire);
+  --tdbv-act-terminee: var(--verre-vert);
+  --tdbv-t-retard: var(--tdbv-alerte-douce);
+}
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv--actions .tdbv-cases {
+  grid-template-columns: repeat(auto-fill, 1rem);
+  gap: 0.5rem;
+}
+/* Teinte de chaque état, portée par la case et par l'entrée de la légende (sa pastille la reprend). */
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv--actions :is(.tdbv-carre, [data-temoin]) {
+  --carre: var(--tdbv-act-afaire);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .tdb
+  .tdbv--actions
+  :is(.tdbv-action--encours, [data-temoin='encours']) {
+  --carre: var(--tdbv-act-encours);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .tdb
+  .tdbv--actions
+  :is(.tdbv-action--terminee, [data-temoin='terminee']) {
+  --carre: var(--tdbv-act-terminee);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .tdb
+  .tdbv--actions
+  :is(.tdbv-action--planifiee, [data-temoin='planifiee']) {
+  --carre: var(--tdbv-act-planifiee);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .tdb
+  .tdbv--actions
+  :is(.tdbv-action--retard, [data-temoin='retard']) {
+  --carre: var(--tdbv-alerte-douce);
+}
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv--actions .tdbv-carre,
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv--actions [data-temoin] > dt::before {
+  border: 0;
+  border-radius: 0.3125rem;
+  background: color-mix(in srgb, var(--carre) 48%, transparent);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--carre) 80%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--verre-texte-fort) 16%, transparent);
+}
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv--actions .tdbv-carre.tdbv-action--planifiee,
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv--actions [data-temoin='planifiee'] > dt::before {
+  border: 1px dashed color-mix(in srgb, var(--carre) 75%, transparent);
+  background: color-mix(in srgb, var(--carre) 14%, transparent);
+  box-shadow: none;
+}
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv--actions .tdbv-carre.tdbv-action--retard,
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv--actions [data-temoin='retard'] > dt::before {
+  border-style: solid;
+  border-color: transparent;
+  background: color-mix(in srgb, var(--carre) 78%, transparent);
+  box-shadow: inset 0 0 0 1px var(--carre);
+}
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv--actions .tdbv-carre.tdbv-action--prioritaire {
+  outline: 1.5px solid var(--tdbv-or-fixe);
+  outline-offset: 0.125rem;
+  animation: none;
+}
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv--actions [data-temoin='prioritaire'] > dt::before {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--tdbv-or-fixe);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv--actions .tdbv-carre.tdbv-action--prioritaire {
+    animation: tdbv-or-doux 3.2s ease-in-out infinite;
+  }
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .tdb
+  .tdbv--actions
+  .tdbv-carre.tdbv-cible:is(:hover, :focus-visible) {
+  box-shadow: var(--tdbv-halo);
+}
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv--actions .tdbv-carre.tdbv-carre--reste {
+  border: 1px dashed var(--verre-bord-fort);
+  background: var(--verre-survol);
+  box-shadow: none;
+}
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv--actions [data-temoin] > dt::before {
+  content: '';
+  display: inline-block;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin-right: 0.375rem;
+  vertical-align: -0.0625rem;
+}
+@keyframes tdbv-or-doux {
+  0%,
+  100% {
+    outline-color: var(--tdbv-or-fixe);
+  }
+  50% {
+    outline-color: color-mix(in srgb, var(--tdbv-or-b) 60%, transparent);
   }
 }
 
@@ -997,15 +1147,9 @@ html[data-style='verre'][data-mantine-color-scheme='light'] .tdb .tdb-grille .fl
 .flux-circuit .flux-trait-78ffe4 {
   stroke: #78ffe4;
 }
-.flux-circuit .flux-trait-9fe7ff {
-  stroke: #9fe7ff;
-}
 .flux-circuit .flux-trait-e1ffff {
   stroke: #e1ffff;
 }
 .flux-circuit .flux-trait-f1ffff {
   stroke: #f1ffff;
-}
-.flux-circuit .flux-trait-ffffff {
-  stroke: #ffffff;
 }

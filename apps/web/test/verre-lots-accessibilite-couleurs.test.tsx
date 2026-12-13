@@ -60,7 +60,7 @@ describe('dalles « Verre » : un décompte nul est marqué pour la couleur neut
 
   it('légende du plan d’action : même marque sur les décomptes nuls', () => {
     const dalle = source('components/tdb-verre.tsx');
-    expect(dalle).toContain("<div key={libelle} data-nul={valeur === 0 ? '' : undefined}>");
+    expect(dalle).toContain("<div key={libelle} data-nul={valeur === 0 ? '' : undefined} data-temoin={temoin}>");
     expect(dalle).toContain("<div key={c.libelle} data-nul={c.valeur === 0 ? '' : undefined}>");
   });
 });

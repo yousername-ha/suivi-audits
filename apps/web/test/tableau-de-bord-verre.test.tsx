@@ -426,6 +426,9 @@ describe('rendu des dalles cliquables', () => {
     expect(h).toContain('R2 · Risque fictif A');
     // Cases vides : sans chiffre ni lien ; axes et rangée du bas.
     expect(h.match(/class="tdbv-case tdbv-chaleur-[^"]*"><\/span>/g)).toHaveLength(2);
+    // Demande du RSSI du 13/12/2026 : les cases vides sont marquées (voile léger), les cases chiffrées ne le sont pas.
+    expect(h.match(/class="tdbv-case tdbv-chaleur-\d tdbv-case--vide"><\/span>/g)).toHaveLength(2);
+    expect(h.match(/tdbv-case--vide/g)).toHaveLength(2);
     expect(h).toContain('Gravité ↑');
     expect(h).toContain('Vraisemblance →');
     expect(h.indexOf('Gravité ↑')).toBeLessThan(h.indexOf('Vraisemblance →'));
@@ -490,6 +493,15 @@ describe('rendu des dalles cliquables', () => {
       ['Terminées', 'tdbv-t-vert', '1'],
       ['En retard', 'tdbv-t-retard', '1'],
       ['Prioritaires', 'tdbv-t-or', '2'],
+    ]);
+    // Pastille de chaque entrée de la légende (demande du RSSI du 13/12/2026) : la teinte de la case, dans le même ordre.
+    expect([...h.matchAll(/data-temoin="(\w+)"><dt>/g)].map((m) => m[1])).toEqual([
+      'afaire',
+      'encours',
+      'planifiee',
+      'terminee',
+      'retard',
+      'prioritaire',
     ]);
   });
 

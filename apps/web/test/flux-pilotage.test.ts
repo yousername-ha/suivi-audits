@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { bilanObjectifs, type Synthese, type SyntheseCartes } from '@suivi/shared';
-import { fluxPilotage, referentielsActifs } from '../src/components/FluxPilotage';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { Circuit, CIRCUIT, fluxPilotage, referentielsActifs } from '../src/components/FluxPilotage';
 
 const synthese = (modifs: Partial<Synthese> = {}) =>
   ({
@@ -48,6 +50,29 @@ describe('Flux du tableau de bord', () => {
       vers: '/vulnerabilites/alertes?niveau=critique',
     });
     expect(fluxPilotage(synthese(), 0).at(-1)?.etat).toBe('inconnu');
+  });
+  it('dessin (demande du RSSI du 13/12/2026) : un nœud discret par flux, sans cylindre, flux effacés avant la liste', () => {
+    const lignes = fluxPilotage(
+      synthese({ recurrences: { series: 2, occurrencesOuvertes: 3, occurrencesEnRetard: 2 } }),
+      undefined,
+      0,
+    );
+    const h = renderToStaticMarkup(createElement(Circuit, { lignes }));
+    expect(h).toContain(`viewBox="0 0 ${CIRCUIT.largeur} ${CIRCUIT.hauteur}"`);
+    expect(h).toContain('preserveAspectRatio="none"');
+    expect(h).toContain('aria-hidden="true"');
+    // Un nœud par flux, de la teinte de son état ; plus aucun cylindre (corps « M-15 -15V6… »).
+    expect([...h.matchAll(/<g data-flux="(\w+)">/g)].map((m) => m[1])).toEqual(lignes.map((l) => l.etat));
+    expect(h.match(/class="flux-noeud"/g)).toHaveLength(lignes.length);
+    expect(h).not.toContain('M-15 -15V6');
+    // Nœuds avant la fin des flux, flux arrêtés avant le bord du dessin (air avant la liste des chiffres).
+    expect(CIRCUIT.noeud).toBeLessThan(CIRCUIT.fin);
+    expect(CIRCUIT.fin).toBeLessThan(CIRCUIT.largeur);
+    expect(h).toContain(`translate(${CIRCUIT.noeud} `);
+    // Pile et bouclier réduits.
+    expect(h.match(/scale\(\.68\)/g)).toHaveLength(2);
+    // Impulsion animée seulement pour un état connu (« inconnu » : la revue documentaire sans droit).
+    expect(h.match(/class="flux-impulsion"/g)).toHaveLength(lignes.filter((l) => l.etat !== 'inconnu').length);
   });
   it('ne déclare pas un succès si une mesure ou un droit manque', () => {
     expect(

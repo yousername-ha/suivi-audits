@@ -71,11 +71,25 @@ export function referentielsActifs(cartes: SyntheseCartes['cartes']) {
 }
 
 type Lignes = ReturnType<typeof fluxPilotage>;
-function Circuit({ lignes }: { lignes: Lignes }) {
+
+/** Géométrie du dessin (unités du viewBox, étiré à la taille du bandeau : la hauteur suit les lignes de la liste). Pile et
+    bouclier réduits, flux fins qui s'effacent avant la liste, un nœud lumineux discret par flux (demande du RSSI du
+    13/12/2026 : bandeau moins haut, objets plus petits, de l'air avant la liste). */
+export const CIRCUIT = { largeur: 1200, hauteur: 240, pile: 110, bouclier: 300, noeud: 930, fin: 1170 } as const;
+
+export function Circuit({ lignes }: { lignes: Lignes }) {
   const id = useId();
   const fond = (nom: string) => 'url(#' + id + nom + ')';
+  const { largeur, hauteur, pile, bouclier, noeud, fin } = CIRCUIT;
+  const milieu = hauteur / 2;
+  const tronc = 'M' + pile + ' ' + milieu + 'H' + bouclier;
   return (
-    <svg className="flux-circuit" viewBox="0 0 900 264" preserveAspectRatio="none" aria-hidden="true">
+    <svg
+      className="flux-circuit"
+      viewBox={'0 0 ' + largeur + ' ' + hauteur}
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
       <defs>
         <linearGradient id={id + 'metal'} x2="0.85" y2="1">
           <stop className="flux-arret-f4ffff" />
@@ -90,52 +104,63 @@ function Circuit({ lignes }: { lignes: Lignes }) {
         {lignes.map((l) => (
           <linearGradient
             gradientUnits="userSpaceOnUse"
-            x1="345"
-            x2="898"
+            x1={bouclier + 40}
+            x2={fin}
             key={l.page}
             data-flux={l.etat}
             id={id + 'lueur' + l.page}
           >
-            <stop stopColor="currentColor" stopOpacity=".33" />
-            <stop offset=".75" stopColor="currentColor" />
+            <stop stopColor="currentColor" stopOpacity=".3" />
+            <stop offset=".7" stopColor="currentColor" stopOpacity=".9" />
             <stop offset="1" stopColor="currentColor" stopOpacity="0" />
           </linearGradient>
         ))}
-        <filter id={id + 'halo'} filterUnits="userSpaceOnUse" x="100" y="0" width="820" height="264">
-          <feGaussianBlur stdDeviation="4" />
+        <filter id={id + 'halo'} filterUnits="userSpaceOnUse" x="0" y="0" width={largeur} height={hauteur}>
+          <feGaussianBlur stdDeviation="3" />
         </filter>
       </defs>
-      <path className="flux-trait-38d7eb" d="M125 132H350" strokeWidth="10" opacity=".34" filter={fond('halo')} />
-      <path className="flux-trait-56dde8" d="M125 132H350" strokeWidth="5" opacity=".65" />
-      <path className="flux-impulsion flux-trait-e1ffff" d="M125 132H350" />
+      <path className="flux-trait-38d7eb" d={tronc} strokeWidth="7" opacity=".28" filter={fond('halo')} />
+      <path className="flux-trait-56dde8" d={tronc} strokeWidth="3" opacity=".6" />
+      <path className="flux-impulsion flux-trait-e1ffff" d={tronc} />
       {lignes.map(({ etat, page }, i) => {
-        const y = ((i + 0.5) * 264) / lignes.length;
-        const d = 'M345 132 H410 C510 132 486 ' + y + ' 600 ' + y + ' H898';
+        const y = ((i + 0.5) * hauteur) / lignes.length;
+        const d =
+          'M' +
+          bouclier +
+          ' ' +
+          milieu +
+          ' H' +
+          (bouclier + 70) +
+          ' C' +
+          (bouclier + 160) +
+          ' ' +
+          milieu +
+          ' ' +
+          (bouclier + 150) +
+          ' ' +
+          y +
+          ' ' +
+          (bouclier + 250) +
+          ' ' +
+          y +
+          ' H' +
+          fin;
         return (
           <g key={page} data-flux={etat}>
             <g fill="none" stroke={fond('lueur' + page)}>
-              <path d={d} strokeWidth="11" opacity=".38" filter={fond('halo')} />
-              <path d={d} strokeWidth="5" opacity=".82" />
+              <path d={d} strokeWidth="7" opacity=".26" filter={fond('halo')} />
+              <path d={d} strokeWidth="2.5" opacity=".85" />
               {etat !== 'inconnu' && <path d={d} className="flux-impulsion" stroke="currentColor" />}
             </g>
-            <g transform={'translate(700 ' + y + ') scale(.85)'}>
-              <ellipse className="flux-fond-072e57" cy="9" rx="26" ry="10" stroke="currentColor" strokeOpacity=".6" />
-              <ellipse cy="7" rx="20" ry="7" fill="currentColor" opacity=".36" />
-              <path
-                className="flux-trait-9fe7ff"
-                d="M-15 -15V6C-15 17 15 17 15 6V-15Z"
-                fill={fond('verre')}
-                strokeOpacity=".55"
-              />
-              <path d="M-15 -6V2C-15 13 15 13 15 2V-6Z" fill="currentColor" />
-              <ellipse className="flux-trait-ffffff" cy="-6" rx="15" ry="6" fill="currentColor" strokeOpacity=".45" />
-              <ellipse cy="-15" rx="15" ry="6" fill={fond('metal')} />
-              <path d="M-10 -10V5" stroke="white" opacity=".45" strokeWidth="2" />
+            <g className="flux-noeud" transform={'translate(' + noeud + ' ' + y + ')'}>
+              <circle r="9" fill="currentColor" opacity=".14" filter={fond('halo')} />
+              <circle className="flux-fond-072e57" r="5" stroke="currentColor" strokeOpacity=".75" strokeWidth="1.5" />
+              <circle r="2.25" fill="currentColor" />
             </g>
           </g>
         );
       })}
-      <g transform="translate(125 132)">
+      <g transform={'translate(' + pile + ' ' + milieu + ') scale(.68)'}>
         <ellipse className="flux-fond-062c58 flux-trait-317ba6" rx="72" ry="23" cy="3" strokeWidth="3" />
         <ellipse className="flux-fond-0c537a flux-trait-75eaff" rx="65" ry="19" />
         {[0, -17, -34].map((y) => (
@@ -147,7 +172,7 @@ function Circuit({ lignes }: { lignes: Lignes }) {
         ))}
         <path className="flux-fond-117d9e" d="M-16 -48l16 -6 16 6 -16 6Z" />
       </g>
-      <g transform="translate(345 132)">
+      <g transform={'translate(' + bouclier + ' ' + milieu + ') scale(.68)'}>
         <ellipse className="flux-fond-09375f flux-trait-258fb3" rx="88" ry="33" cy="5" strokeWidth="3" />
         <ellipse className="flux-trait-6ad9e7" rx="88" ry="33" fill={fond('verre')} strokeWidth="2" />
         <ellipse className="flux-fond-09395e flux-trait-6ad9e7" rx="73" ry="26" strokeDasharray="4 5" />
@@ -158,7 +183,6 @@ function Circuit({ lignes }: { lignes: Lignes }) {
           <path
             className="flux-fond-0a4166 flux-trait-f1ffff"
             d="M0 -23Q10 -17 22 -17V-4Q22 12 0 24Q-22 12 -22 -4V-17Q-10 -17 0 -23Z"
-
             strokeWidth="2"
           />
           <path
