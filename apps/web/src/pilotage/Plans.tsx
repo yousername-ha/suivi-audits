@@ -22,13 +22,14 @@ import {
 } from '@mantine/core';
 import { useElementSize } from '@mantine/hooks';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useId, useState } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import {
   PLANS,
   RESULTATS_EXERCICE,
   STATUTS_PLAN,
   TYPES_ACTION_PLAN,
   actionPlanEtat,
+  actionPlanVierge,
   decalerDate,
   occurrenceRealisee,
   planStatistiques,
@@ -96,6 +97,37 @@ export function requetePlans(smsi?: string) {
   };
 }
 
+function AjoutPlan({
+  date,
+  ajouter,
+  occupe,
+}: {
+  date?: string;
+  ajouter: (type: TypePlan, date?: string) => void;
+  occupe: boolean;
+}) {
+  return (
+    <Menu position="bottom-end">
+      <Menu.Target>
+        {date ? (
+          <button type="button" className="vb-plus" disabled={occupe} aria-label={'Planifier le ' + jour(date)}>
+            +
+          </button>
+        ) : (
+          <Button loading={occupe}>+ Planifier</Button>
+        )}
+      </Menu.Target>
+      <Menu.Dropdown>
+        {TYPES_ACTION_PLAN.map((t) => (
+          <Menu.Item key={t} onClick={() => ajouter(t, date)}>
+            {PLANS[t].libelle}
+          </Menu.Item>
+        ))}
+      </Menu.Dropdown>
+    </Menu>
+  );
+}
+
 /** `smsi` : périmètre affiché ; les plans et leurs actions relèvent d'un périmètre (BUG-062).
     `lectureSignaleeAilleurs` : l'échec de la lecture des plans est affiché par l'alerte unique de l'écran (registre des
     exercices, finition du 06/12/2026) ; ici, seules les erreurs des actions restent affichées. */
@@ -124,7 +156,17 @@ export function PlansSmsi({
     await qc.invalidateQueries({ queryKey: ['plans'] });
     await qc.invalidateQueries({ queryKey: ['synthese'] });
   };
-  const ajouter = async (type: TypePlan) => {
+  const [brouillon, setBrouillon] = useState<ActionPlan | null>(null);
+  const [filtre, setFiltre] = useState<string>('all');
+  const fermer = () => {
+    setFiche(null);
+    setBrouillon(null);
+  };
+  const ajouter = async (type: TypePlan, date = '') => {
+    if (central) {
+      setBrouillon({ ...actionPlanVierge(type, '', ''), smsi: smsi ?? '', start: date });
+      return;
+    }
     if (occupe) return;
     setOccupe(true);
     try {
@@ -161,7 +203,7 @@ export function PlansSmsi({
       setErreur(e);
     }
   };
-  const ouverte = donnees?.plans.find((p) => p.id === fiche) ?? null;
+  const ouverte = brouillon ?? donnees?.plans.find((p) => p.id === fiche) ?? null;
   const entete = PLAN_DE[vue] ?? {
     titre: PLANS[vue as TypePlan].plan,
     description: `Références : ${PLANS[vue as TypePlan].reference}.`,
@@ -178,7 +220,7 @@ export function PlansSmsi({
     </Group>
   );
   return (
-    <Stack>
+    <Stack className={central ? 'vb-plans' : undefined}>
       <ErrorAlert error={(lectureSignaleeAilleurs ? null : q.error) ?? erreur} />
       {central && (
         <Group justify="center" className="vb-agenda-outils">
@@ -192,34 +234,52 @@ export function PlansSmsi({
               { value: 'planning', label: 'Planning' },
             ]}
           />
-          {periode === 'mois' && (
+          <Group gap="xs" className="vb-periode">
+            {([-1, 1] as const).map((sens) => {
+              const mensuel = periode === 'mois';
+              const changer = () => {
+                const cible = new Date(annee, mois + (mensuel ? sens : 0), 1);
+                setAnnee(mensuel ? cible.getFullYear() : annee + sens);
+                setMois(cible.getMonth());
+              };
+              return (
+                <button
+                  key={sens}
+                  type="button"
+                  aria-label={
+                    mensuel
+                      ? sens < 0
+                        ? 'Mois précédent'
+                        : 'Mois suivant'
+                      : sens < 0
+                        ? 'Année précédente'
+                        : 'Année suivante'
+                  }
+                  onClick={changer}
+                >
+                  {sens < 0 ? '‹' : '›'}
+                </button>
+              );
+            })}
+            <strong aria-live="polite">
+              {periode === 'mois'
+                ? new Date(annee, mois, 1).toLocaleString('fr-FR', { month: 'long', year: 'numeric' })
+                : annee}
+            </strong>
+          </Group>
+          {periode !== 'planning' && (
             <Select
-              className="vb-choix-mois"
-              aria-label="Mois affiché"
+              aria-label="Type de plan"
               allowDeselect={false}
-              value={String(mois)}
-              onChange={(v) => setMois(Number(v))}
-              data={MOIS.map((_, i) => ({
-                value: String(i),
-                label: new Date(annee, i, 1).toLocaleString('fr-FR', { month: 'long' }),
-              }))}
+              value={filtre}
+              onChange={(v) => setFiltre(v ?? 'all')}
+              data={[
+                { value: 'all', label: 'Tous les plans' },
+                ...TYPES_ACTION_PLAN.map((t) => ({ value: t, label: PLANS[t].libelle })),
+              ]}
             />
           )}
-          {choixAnnee}
-          {modifier && (
-            <Menu>
-              <Menu.Target>
-                <Button loading={occupe}>+ Planifier</Button>
-              </Menu.Target>
-              <Menu.Dropdown>
-                {TYPES_ACTION_PLAN.map((t) => (
-                  <Menu.Item key={t} onClick={() => void ajouter(t)}>
-                    {PLANS[t].libelle}
-                  </Menu.Item>
-                ))}
-              </Menu.Dropdown>
-            </Menu>
-          )}
+          {modifier && donnees && <AjoutPlan ajouter={ajouter} occupe={occupe} />}
         </Group>
       )}
       {!central && (
@@ -241,6 +301,8 @@ export function PlansSmsi({
       {central && donnees && periode !== 'planning' && (
         <Agenda
           d={donnees}
+          filtre={filtre}
+          ajouter={modifier ? ajouter : undefined}
           annee={annee}
           mois={periode === 'mois' ? mois : null}
           ouvrir={setFiche}
@@ -252,7 +314,7 @@ export function PlansSmsi({
           occupe={occupe}
         />
       )}
-      {central && (
+      {central && periode !== 'planning' && (
         <Group justify="center" className="vb-liens">
           <Link to="/pilotage/plans-formation">Plan de formation</Link>
           <Link to="/pilotage/plans-sensibilisation">Plan de sensibilisation</Link>
@@ -274,10 +336,10 @@ export function PlansSmsi({
       )}
       <Modal
         opened={!!ouverte}
-        onClose={() => setFiche(null)}
-        size="xl"
+        onClose={fermer}
+        size={central ? '48rem' : 'xl'}
         lockScroll={false}
-        title={ouverte ? `${ouverte.id} — ${PLANS[ouverte.type].plan}` : ''}
+        title={brouillon ? PLANS[brouillon.type].ajout : ouverte ? `${ouverte.id} — ${PLANS[ouverte.type].plan}` : ''}
       >
         {ouverte && donnees && (
           <FicheAction
@@ -285,7 +347,24 @@ export function PlansSmsi({
             action={ouverte}
             d={donnees}
             modifiable={modifier}
-            onDone={() => setFiche(null)}
+            onDone={fermer}
+            compact={central}
+            creer={
+              brouillon
+                ? async (champs) => {
+                    const p = await api<ActionPlan>('POST', '/api/plans', {
+                      body: { type: brouillon.type, ...(brouillon.smsi ? { smsi: brouillon.smsi } : {}), ...champs },
+                    });
+                    const date = p.start || p.done || p.end;
+                    if (date) {
+                      setAnnee(Number(date.slice(0, 4)));
+                      setMois(Number(date.slice(5, 7)) - 1);
+                    }
+                    if (filtre !== p.type) setFiltre('all');
+                    fermer();
+                  }
+                : undefined
+            }
             onChange={rafraichir}
           />
         )}
@@ -295,7 +374,9 @@ export function PlansSmsi({
 }
 
 /* ------------------------------------------------------------------------------------------------ calendrier */
-function Agenda({
+export function Agenda({
+  ajouter,
+  filtre,
   d,
   annee,
   mois,
@@ -309,30 +390,38 @@ function Agenda({
   mois: number | null;
   ouvrir: (id: string) => void;
   choisir: (m: number) => void;
+  ajouter?: (type: TypePlan, date?: string) => void;
+  filtre: string;
   cocher?: (p: ActionPlan) => Promise<void>;
   occupe: boolean;
 }) {
   const date = (p: ActionPlan) => p.start || p.done || p.end;
-  const plans = d.plans.filter((p) => p.status !== 'Annulé').sort((a, b) => date(a).localeCompare(date(b)));
+  const plans = d.plans
+    .filter((p) => p.status !== 'Annulé' && (filtre === 'all' || p.type === filtre))
+    .sort((a, b) => date(a).localeCompare(date(b)));
   const jourJ = aujourdhui();
-  const entree = (p: ActionPlan) => (
-    <div className="vb-action" key={p.id} data-fait={p.status === 'Réalisé'}>
-      <input
-        type="checkbox"
-        checked={p.status === 'Réalisé'}
-        aria-label={'Réalisé · ' + (p.title || p.id)}
-        disabled={!cocher || occupe}
-        onChange={() => void cocher?.(p)}
-      />
-      <button type="button" onClick={() => ouvrir(p.id)}>
-        <small>
-          {mois === null && date(p) ? date(p).slice(8) + ' · ' : ''}
-          {PLANS[p.type].libelle}
-        </small>
-        {p.title || p.id}
-      </button>
-    </div>
-  );
+  const entree = (p: ActionPlan) => {
+    const [etat, niveau] = actionPlanEtat(p, jourJ);
+    return (
+      <div className="vb-action" data-type={p.type} data-niveau={niveau} key={p.id} data-fait={p.status === 'Réalisé'}>
+        <input
+          type="checkbox"
+          checked={p.status === 'Réalisé'}
+          aria-label={'Réalisé · ' + (p.title || p.id)}
+          disabled={!cocher || occupe}
+          onChange={() => void cocher?.(p)}
+        />
+        <button type="button" title={etat} onClick={() => ouvrir(p.id)}>
+          <small>
+            {mois === null && date(p) ? date(p).slice(8) + ' · ' : ''}
+            {PLANS[p.type].libelle}
+            {niveau === 'bad' && <b> · En retard</b>}
+          </small>
+          {p.title || p.id}
+        </button>
+      </div>
+    );
+  };
   const sansDate = plans.filter((p) => !date(p));
   const debut = mois === null ? 0 : (new Date(annee, mois, 1).getDay() + 6) % 7;
   return (
@@ -342,10 +431,14 @@ function Agenda({
           {MOIS.map((_, i) => {
             const prefixe = annee + '-' + String(i + 1).padStart(2, '0');
             const actions = plans.filter((p) => date(p).startsWith(prefixe));
+            const faits = actions.filter((a) => a.status === 'Réalisé').length;
             return (
-              <section className="vb-dalle" key={i}>
+              <section className="vb-dalle" key={i} aria-current={jourJ.startsWith(prefixe) ? 'date' : undefined}>
                 <button className="vb-titre" onClick={() => choisir(i)}>
-                  {new Date(annee, i, 1).toLocaleString('fr-FR', { month: 'long' })} <small>{actions.length}</small>
+                  {new Date(annee, i, 1).toLocaleString('fr-FR', { month: 'long' })}{' '}
+                  <small>
+                    {actions.length ? faits + ' / ' + actions.length + ' réalisé' + (faits > 1 ? 's' : '') : '—'}
+                  </small>
                 </button>
                 {actions.map(entree)}
               </section>
@@ -364,7 +457,10 @@ function Agenda({
             const cle = [annee, String(mois + 1).padStart(2, '0'), String(i + 1).padStart(2, '0')].join('-');
             return (
               <section className="vb-dalle" key={cle} aria-current={cle === jourJ ? 'date' : undefined}>
-                {i + 1}
+                <div className="vb-jour">
+                  {i + 1}
+                  {ajouter && <AjoutPlan date={cle} ajouter={ajouter} occupe={occupe} />}
+                </div>
                 {plans.filter((p) => date(p) === cle).map(entree)}
               </section>
             );
@@ -709,6 +805,7 @@ function Planning({
   let ligne = 0;
   const lignes = groupes.map((g) => ({ ...g, ligneDebut: (ligne += 1), lignes: (ligne += g.actions.length || 1) }));
   const hauteur = ENTETE + ligne * HAUTEUR_LIGNE + 10;
+  const verre = useStyleVerre();
   const jourDansAnnee = jourJ >= `${annee}-01-01` && jourJ < `${annee + 1}-01-01`;
   const terminer = (p: ActionPlan, dx: number, echelleDepart: number) => {
     const delta = Math.round(dx / echelleDepart);
@@ -722,6 +819,7 @@ function Planning({
           label="Affichage et filtres"
           ajout={
             modifiable &&
+            !verre &&
             TYPES_ACTION_PLAN.filter((t) => filtre === 'all' || filtre === t).map((t) => (
               <Button key={t} variant="default" onClick={() => void onAjouter(t)}>
                 {PLANS[t].ajout}
@@ -915,13 +1013,28 @@ const MODIFIABLES: (keyof Champs)[] = [
   'retex',
 ];
 
+function DetailsPlan({ compact, titre, children }: { compact: boolean; titre: string; children: ReactNode }) {
+  return compact ? (
+    <details className="vb-plan-details">
+      <summary>{titre}</summary>
+      {children}
+    </details>
+  ) : (
+    <>{children}</>
+  );
+}
+
 function FicheAction({
+  compact,
+  creer,
   action,
   d,
   modifiable,
   onDone,
   onChange,
 }: {
+  compact: boolean;
+  creer?: (champs: Partial<Champs>) => Promise<void>;
   action: ActionPlan;
   d: Donnees;
   modifiable: boolean;
@@ -951,6 +1064,7 @@ function FicheAction({
     ) : (
       <TextInput
         label={label}
+        required={!!creer && k === 'title'}
         type={o.type}
         disabled={!modifiable}
         value={v[k] as string}
@@ -975,6 +1089,7 @@ function FicheAction({
   const enregistrer = () =>
     lancer(async () => {
       const corps = Object.fromEntries(modifie.map((k) => [k, v[k]]));
+      if (creer) return creer({ ...corps, start: v.start });
       await api('PATCH', `/api/plans/${encodeURIComponent(action.id)}`, { body: corps });
       return 'Modifications enregistrées.';
     });
@@ -985,14 +1100,14 @@ function FicheAction({
   const [libelle, niveau] = actionPlanEtat({ status: v.status, start: v.start, end: v.end }, aujourdhui());
   const action_ = (url: string, texteOk: (r: never) => string) => () =>
     lancer(async () => texteOk((await api('POST', `/api/plans/${encodeURIComponent(action.id)}/${url}`)) as never));
-  const enregistre = modifie.length === 0;
+  const enregistre = !creer && modifie.length === 0;
   const sensi = d.indicateurs;
   const mesures = (['ISO', 'A', 'HDS'] as const).map((ref) => ({
     group: REF_MESURES[ref]!,
     items: d.mesures.filter((m) => m.ref === ref).map((m) => ({ value: m.id, label: `${m.code} ${m.titre}` })),
   }));
   return (
-    <Stack>
+    <Stack className={compact ? 'vb-plan-fiche' : undefined}>
       <ErrorAlert error={erreur} />
       {info && <Alert color="green">{info}</Alert>}
       <Group>
@@ -1016,77 +1131,94 @@ function FicheAction({
           />
           {texte('done', 'Réalisé le', { type: 'date' })}
           {texte('owner', 'Responsable')}
-          {texte('provider', action.type === 'sensi' ? 'Plateforme ou prestataire' : 'Prestataire ou organisme')}
-          {texte('audience', 'Public ou population cible')}
-          <Select
-            label={def.libelleGenre}
-            allowDeselect={false}
-            disabled={!modifiable}
-            data={[...new Set([...def.genres, ...(v.kind ? [v.kind] : [])])]}
-            value={v.kind || def.genres[0]}
-            onChange={(x) => x && regler('kind', x)}
-          />
-          {action.type === 'formation' && (
-            <>
-              {texte('duration', 'Durée (heures)')}
-              {texte('planned', 'Participants prévus')}
-              {texte('attended', 'Participants présents')}
-            </>
-          )}
-          {action.type === 'sensi' && (
-            <>
-              {texte('participation', 'Taux de participation (%)')}
-              {texte('success', 'Taux de réussite (%)')}
-              <Select
-                label="Indicateur alimenté"
-                clearable
-                disabled={!modifiable}
-                data={sensi.map((i) => ({ value: i.id, label: `${i.id} — ${i.name}${i.auto ? ' (calculé)' : ''}` }))}
-                value={v.indicator || null}
-                onChange={(x) => regler('indicator', x ?? '')}
-              />
-            </>
-          )}
-          {action.type === 'audit' && (
-            <>
-              {texte('scope', 'Périmètre ou thème')}
-              {texte('auditor', 'Auditeur (interne ou cabinet)')}
-            </>
-          )}
-          {action.type === 'exo' && (
-            <>
-              {texte('systems', 'Périmètre ou SI concernés')}
-              <Select
-                label="Résultat"
-                clearable
-                disabled={!modifiable}
-                data={[...RESULTATS_EXERCICE]}
-                value={v.result || null}
-                onChange={(x) => regler('result', (x ?? '') as never)}
-              />
-            </>
-          )}
         </div>
       </div>
-      {action.type === 'exo' && (
-        <>
-          {texte('scenario', 'Scénario', { area: true })}
-          {texte('objectives', 'Objectifs (ex. RTO, RPO)', { area: true })}
-          {texte('retex', 'Retour d’expérience (RETEX)', { area: true })}
-        </>
-      )}
-      {action.type === 'audit' && (
-        <MultiSelect
-          label={`Mesures auditées (${v.items.length})`}
-          searchable
-          clearable
-          disabled={!modifiable}
-          data={mesures}
-          value={v.items}
-          onChange={(x) => regler('items', x)}
-          nothingFoundMessage="Aucune mesure"
-        />
-      )}
+      <DetailsPlan
+        compact={compact}
+        titre={
+          action.type === 'formation'
+            ? 'Organisme et participants'
+            : action.type === 'audit'
+              ? 'Auditeur et mesures'
+              : action.type === 'sensi'
+                ? 'Public et résultats'
+                : 'Scénario et résultats'
+        }
+      >
+        <div className="grille-formulaire">
+          <div className="grille-formulaire__champs">
+            {texte('provider', action.type === 'sensi' ? 'Plateforme ou prestataire' : 'Prestataire ou organisme')}
+            {texte('audience', 'Public ou population cible')}
+            <Select
+              label={def.libelleGenre}
+              allowDeselect={false}
+              disabled={!modifiable}
+              data={[...new Set([...def.genres, ...(v.kind ? [v.kind] : [])])]}
+              value={v.kind || def.genres[0]}
+              onChange={(x) => x && regler('kind', x)}
+            />
+            {action.type === 'formation' && (
+              <>
+                {texte('duration', 'Durée (heures)')}
+                {texte('planned', 'Participants prévus')}
+                {texte('attended', 'Participants présents')}
+              </>
+            )}
+            {action.type === 'sensi' && (
+              <>
+                {texte('participation', 'Taux de participation (%)')}
+                {texte('success', 'Taux de réussite (%)')}
+                <Select
+                  label="Indicateur alimenté"
+                  clearable
+                  disabled={!modifiable}
+                  data={sensi.map((i) => ({ value: i.id, label: `${i.id} — ${i.name}${i.auto ? ' (calculé)' : ''}` }))}
+                  value={v.indicator || null}
+                  onChange={(x) => regler('indicator', x ?? '')}
+                />
+              </>
+            )}
+            {action.type === 'audit' && (
+              <>
+                {texte('scope', 'Périmètre ou thème')}
+                {texte('auditor', 'Auditeur (interne ou cabinet)')}
+              </>
+            )}
+            {action.type === 'exo' && (
+              <>
+                {texte('systems', 'Périmètre ou SI concernés')}
+                <Select
+                  label="Résultat"
+                  clearable
+                  disabled={!modifiable}
+                  data={[...RESULTATS_EXERCICE]}
+                  value={v.result || null}
+                  onChange={(x) => regler('result', (x ?? '') as never)}
+                />
+              </>
+            )}
+          </div>
+        </div>
+        {action.type === 'exo' && (
+          <>
+            {texte('scenario', 'Scénario', { area: true })}
+            {texte('objectives', 'Objectifs (ex. RTO, RPO)', { area: true })}
+            {texte('retex', 'Retour d’expérience (RETEX)', { area: true })}
+          </>
+        )}
+        {action.type === 'audit' && (
+          <MultiSelect
+            label={`Mesures auditées (${v.items.length})`}
+            searchable
+            clearable
+            disabled={!modifiable}
+            data={mesures}
+            value={v.items}
+            onChange={(x) => regler('items', x)}
+            nothingFoundMessage="Aucune mesure"
+          />
+        )}
+      </DetailsPlan>
       {texte('proof', 'Preuve (lien : attestation, rapport, compte rendu)', { placeholder: 'https://…' })}
       {estLien(v.proof) && (
         <Anchor href={v.proof} target="_blank" rel="noopener noreferrer">
@@ -1094,7 +1226,7 @@ function FicheAction({
         </Anchor>
       )}
       {texte('notes', 'Notes', { area: true })}
-      {action.type === 'audit' && (
+      {!creer && action.type === 'audit' && (
         <Group>
           <Button
             variant="default"
@@ -1110,7 +1242,7 @@ function FicheAction({
           </Button>
         </Group>
       )}
-      {action.type === 'sensi' && action.status === 'Réalisé' && action.indicator && (
+      {!creer && action.type === 'sensi' && action.status === 'Réalisé' && action.indicator && (
         <Group>
           <Button
             variant="default"
@@ -1126,7 +1258,7 @@ function FicheAction({
           )}
         </Group>
       )}
-      {action.type === 'exo' && (
+      {!creer && action.type === 'exo' && (
         <Group>
           <Button
             variant="default"
@@ -1142,13 +1274,13 @@ function FicheAction({
           )}
         </Group>
       )}
-      {!enregistre && modifiable && (
+      {!creer && !enregistre && modifiable && (
         <Text size="xs" c="dimmed">
           Enregistrez d’abord vos modifications pour utiliser les actions ci-dessus.
         </Text>
       )}
       <Group justify="space-between">
-        {modifiable && peutSupprimer ? (
+        {!creer && modifiable && peutSupprimer ? (
           <ConfirmButton
             message={`Supprimer ${action.id} ? Cette action disparaîtra aussi de l’outil historique.`}
             onConfirm={() =>
@@ -1169,7 +1301,7 @@ function FicheAction({
             Fermer
           </Button>
           {modifiable && (
-            <Button disabled={enregistre || occupe} onClick={() => void enregistrer()}>
+            <Button disabled={enregistre || occupe || (!!creer && !v.title.trim())} onClick={() => void enregistrer()}>
               Enregistrer
             </Button>
           )}

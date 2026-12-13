@@ -1,5 +1,7 @@
 # Reprendre Suivi des audits
 
+> **13/12/2026, Paris — Plans annuels, Codex Verre bleu**. Sur `refonte-verre`, l’agenda crée une action par POST à l’enregistrement du brouillon. Vérifications sur données fictives dans Chromium Linux à 1 366 × 768 (changement d’année, ajout, abandon, coche et décoche). Tests ciblés Vitest web et UI, compilation Vite de la démo. Windows et API réelle non testés.
+
 > **13/12/2026, Paris — Fiche fournisseur, Codex Verre bleu**. Sur `refonte-verre`, onglets à soulignement turquoise, synthèse limitée à l’évaluation et aux alertes, contact principal à droite. Vérifié dans Chromium Linux à 1 366 et 1 920 pixels sur données fictives. Aucun changement de contrat API.
 
 > **13/12/2026, Paris — Rôles et responsabilités, Codex Verre bleu**. Sur `refonte-verre`, panneau latéral des décisions et dalles du registre. Vérifié dans Chromium Linux sur données fictives à 1 366, 1 440 et 1 920 pixels. Le dialogue de la matrice conserve le brouillon à la fermeture et rend la main à la fiche. Aucun changement de contrat API.

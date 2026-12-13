@@ -252,6 +252,152 @@ html[data-style='verre'][data-mantine-color-scheme] {
   .vb-action[data-fait='true'] button {
     color: var(--verre-secondaire);
   }
+  .vb-plans {
+    gap: 10px;
+  }
+  .vb-plans .vb-mois .vb-dalle {
+    min-height: clamp(54px, 8vh, 118px);
+    padding: 4px 8px;
+  }
+  .vb-plans .vb-mois .vb-action {
+    padding: 3px 5px;
+  }
+  .vb-agenda-outils {
+    gap: 1.25rem;
+  }
+  .vb-periode {
+    min-width: 10rem;
+    justify-content: space-between;
+  }
+  .vb-periode strong {
+    text-transform: capitalize;
+    font-weight: 600;
+  }
+  .vb-periode button:last-of-type {
+    order: 1;
+  }
+  .vb-periode button,
+  .vb-plus {
+    background: transparent;
+    border: 0;
+    font: inherit;
+    font-size: 1.35rem;
+    cursor: pointer;
+    color: var(--verre-focus);
+    line-height: 1;
+    width: 1.8rem;
+    height: 1.8rem;
+  }
+  .vb-periode button:hover,
+  .vb-plus:hover {
+    background: var(--vb-fond);
+  }
+  .vb-annee .vb-dalle,
+  .vb-mois .vb-dalle {
+    gap: 6px;
+    border-radius: 4px;
+    background: linear-gradient(110deg, var(--vb-fond), transparent);
+  }
+  .vb-annee .vb-dalle {
+    padding: clamp(10px, 1vw, 18px);
+  }
+  .vb-annee [aria-current='date'],
+  .vb-mois [aria-current='date'] {
+    border-color: var(--verre-focus);
+    background-color: color-mix(in srgb, var(--verre-focus) 7%, transparent);
+  }
+  .vb-annee .vb-titre {
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--vb-bord);
+  }
+  .vb-annee .vb-titre small {
+    text-transform: none;
+    font-weight: 400;
+  }
+  .vb-jour {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.875rem;
+  }
+  .vb-plus {
+    opacity: 0.45;
+    font-size: 1.1rem;
+    height: 1.45rem;
+  }
+  .vb-dalle:hover .vb-plus,
+  .vb-plus:focus-visible {
+    opacity: 1;
+  }
+  .vb-mois > strong {
+    text-align: center;
+    font-weight: 500;
+    color: var(--verre-secondaire);
+  }
+  .vb-action {
+    --plan-ton: var(--verre-focus);
+    border-inline-start: 2px solid var(--plan-ton);
+    padding: 5px 7px;
+    background: color-mix(in srgb, var(--plan-ton) 8%, transparent);
+    font-size: 0.865rem;
+    line-height: 1.35;
+  }
+  .vb-action[data-type='formation'] {
+    --plan-ton: #75b9ff;
+  }
+  .vb-action[data-type='sensi'] {
+    --plan-ton: #c1afff;
+  }
+  .vb-action[data-type='exo'] {
+    --plan-ton: #ffd17d;
+  }
+  .vb-action[data-fait='true'] {
+    --plan-ton: #4cdaba;
+  }
+  .vb-action[data-niveau='bad'] {
+    --plan-ton: #ff8995;
+  }
+  .vb-action:hover {
+    background: color-mix(in srgb, var(--plan-ton) 16%, transparent);
+  }
+  .vb-action button {
+    flex: 1;
+    min-width: 0;
+  }
+  .vb-action small {
+    font-size: 0.77rem;
+    color: var(--plan-ton);
+  }
+  .vb-action input {
+    margin: 0 3px;
+    accent-color: #46d8bf;
+  }
+  .vb-action input:disabled {
+    cursor: default;
+  }
+  .vb-plan-fiche {
+    gap: 12px;
+  }
+  .vb-plan-fiche .grille-formulaire .grille-formulaire__champs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 18px;
+  }
+  .vb-plan-fiche > .grille-formulaire .grille-formulaire__champs > :last-child {
+    grid-column: 1/-1;
+  }
+  .vb-plan-details {
+    border-block: 1px solid var(--vb-bord);
+    padding-block: 10px;
+  }
+  .vb-plan-details summary {
+    cursor: pointer;
+    color: var(--verre-focus);
+    font-weight: 500;
+  }
+  .vb-plan-details[open] > * + * {
+    margin-top: 10px;
+  }
   .contexte-disposition {
     display: flex;
     flex-direction: column;
