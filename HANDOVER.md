@@ -1,5 +1,7 @@
 # Reprendre Suivi des audits
 
+> **13/12/2026, Paris — Fiche fournisseur, Codex Verre bleu**. La branche de Claude et la branche de travail partageaient le commit `1ffd10da`. Les contacts conservent leur API et leur enregistrement indépendant. Vérification sous Chromium Linux avec données fictives des cinq onglets, des deux lectures RACI et de l’ajout, la recherche, la modification et la suppression de contacts. Windows natif non testé.
+
 > **13/12/2026, Paris — Bastion**. Depuis `df877bac`, le registre conserve `bastion` avec les mêmes choix que SSO et MFA. Une absence reste non renseignée. Les modifications depuis Détails sont immédiates. La fiche utilise son bouton d’enregistrement. Vérifications réussies sur 43 tests web et 25 API avec PostgreSQL 18, TypeScript, ESLint et Chromium Linux à 1 366 et 1 920 pixels. Windows natif non testé.
 
 > **13/12/2026, Paris — Dalles fournisseurs**. Depuis `f9590383`, les dalles de Verre séparent l’ouverture de la fiche du bouton Détails. Le compteur MFA suit la sélection visible. Aucun changement de données ou de droits. Vérifications réussies sur 43 tests fournisseurs, TypeScript, ESLint et Chromium Linux à 1 366 et 1 920 pixels (souris et clavier). Windows natif non testé.

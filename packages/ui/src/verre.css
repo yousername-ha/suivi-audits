@@ -8144,3 +8144,143 @@ html[data-style='verre'] .fsv-fiche-fenetre .fsv-fiche-modif--onglet {
     flex: 1 1 auto;
   }
 }
+
+/* Fiche fournisseur. Les rubriques restent au même endroit pendant la consultation. */
+html[data-style='verre'] .fsv-fiche-fenetre .fsv-fiche__onglets > .mantine-Tabs-list {
+  gap: var(--mantine-spacing-sm);
+  border-bottom: var(--suivi-trait-l) solid var(--verre-bord);
+  padding-block-end: var(--mantine-spacing-xs);
+}
+html[data-style='verre'] .fsv-fiche-fenetre .fsv-synthese {
+  gap: var(--mantine-spacing-xs) var(--mantine-spacing-md);
+}
+html[data-style='verre'] .fsv-fiche-fenetre .fsv-synthese > .fsv-puce {
+  border: none;
+  padding: 0;
+  background: transparent;
+}
+html[data-style='verre'] .fsv-fiche-fenetre .fsv-synthese > .fsv-puce::before {
+  content: '';
+  inline-size: var(--mantine-spacing-2xs);
+  block-size: var(--mantine-spacing-2xs);
+  border-radius: 50%;
+  background: currentColor;
+}
+html[data-style='verre'] .fsv-fiche-fenetre :is(.fsv-section + .fsv-section, .fsv-identite h3:not(:first-child)) {
+  border-block-start: var(--suivi-trait-l) solid var(--verre-bord);
+  padding-block-start: var(--mantine-spacing-md);
+}
+html[data-style='verre'] .fsv-acces {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--verre-cible-min) * 8)), 1fr));
+  gap: var(--mantine-spacing-md);
+}
+html[data-style='verre'] .fsv-fiche-fenetre .fsv-contact {
+  align-items: center;
+  padding: var(--mantine-spacing-md);
+  gap: var(--mantine-spacing-md);
+  background: color-mix(in srgb, var(--verre-bleu) 6%, transparent);
+}
+html[data-style='verre'] .fsv-fiche-fenetre .fsv-contact:hover {
+  border-color: var(--verre-bord-fort);
+}
+html[data-style='verre'] .fsv-fiche-fenetre .fsv-contact__commandes .mantine-ActionIcon-root {
+  color: var(--verre-secondaire);
+  width: var(--fsv-cible);
+  height: var(--fsv-cible);
+}
+html[data-style='verre'] .fsv-fiche-fenetre .fsv-contact__coordonnees {
+  gap: var(--mantine-spacing-xs) var(--mantine-spacing-lg);
+}
+html[data-style='verre'] .fsv-fiche-fenetre .fsv-contacts__entete {
+  flex-wrap: wrap;
+}
+html[data-style='verre'] .fsv-fiche-fenetre .fsv-contacts__entete h3 {
+  margin-inline-end: auto;
+}
+html[data-style='verre'] .fsv-fiche-fenetre .fsv-contacts > .fsv-contact-form {
+  padding: var(--mantine-spacing-md);
+  border-inline-start: var(--suivi-trait-l) solid var(--verre-vert);
+  background: var(--verre-survol);
+}
+@media (min-width: 56em) {
+  html[data-style='verre'] .fsv-fiche-fenetre .fsv-contact-form__champs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  html[data-style='verre'] .fsv-fiche-fenetre .fsv-contact__corps {
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+    align-items: center;
+    column-gap: var(--mantine-spacing-md);
+  }
+  html[data-style='verre'] .fsv-fiche-fenetre .fsv-contact__corps > :not(.fsv-contact__coordonnees) {
+    grid-column: 1;
+  }
+  html[data-style='verre'] .fsv-fiche-fenetre .fsv-contact__coordonnees {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    justify-content: space-between;
+  }
+  html[data-style='verre'] .fsv-fiche-fenetre .fsv-contact > .fsv-puce {
+    min-inline-size: calc(var(--verre-cible-min) * 5);
+    justify-content: center;
+  }
+}
+html[data-style='verre'] .fsv-fiche-fenetre .fsv-matrice :is(th, td) {
+  text-align: center;
+  min-inline-size: calc(var(--verre-cible-min) * 4);
+  padding: var(--mantine-spacing-xs);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+html[data-style='verre'] .fsv-fiche-fenetre .fsv-matrice th:first-child {
+  text-align: start;
+  width: 30%;
+  min-inline-size: calc(var(--verre-cible-min) * 9);
+  padding-inline-start: var(--mantine-spacing-md);
+}
+html[data-style='verre'] .fsv-fiche-fenetre .fsv-matrice thead th:not(:first-child) {
+  max-inline-size: calc(var(--verre-cible-min) * 7);
+}
+html[data-style='verre'] .fsv-fiche-fenetre .fsv-matrice tr:has([data-controle='a-revoir']) {
+  background: color-mix(in srgb, var(--verre-ambre) 9%, transparent);
+}
+html[data-style='verre'] .fsv-raci [data-lettre='R'] {
+  --fsv-role: var(--verre-focus);
+}
+html[data-style='verre'] .fsv-raci [data-lettre='A'] {
+  --fsv-role: var(--verre-ambre);
+}
+html[data-style='verre'] .fsv-raci [data-lettre='C'] {
+  --fsv-role: var(--verre-secondaire);
+}
+html[data-style='verre'] .fsv-raci [data-lettre='I'] {
+  --fsv-role: var(--verre-bleu);
+}
+html[data-style='verre']
+  .fsv-fiche-fenetre
+  .fsv-raci
+  :is(.raci-puce[data-lettre], .raci-v-pastille[data-lettre]:not([data-lettre='']), td[data-lettre] select) {
+  color: var(--fsv-role);
+  background: color-mix(in srgb, var(--fsv-role) 12%, transparent);
+  border: var(--suivi-trait-l) solid color-mix(in srgb, var(--fsv-role) 35%, transparent);
+  box-shadow: none;
+  font-weight: 700;
+}
+html[data-style='verre'] .fsv-fiche-fenetre .fsv-raci .raci-puce[data-lettre] {
+  display: inline-grid;
+  place-items: center;
+  width: var(--verre-cible-min);
+  height: var(--verre-cible-min);
+  border-radius: 50%;
+}
+/* Le répertoire suit la hauteur de la liste jusqu’à la limite du dialogue. */
+html[data-style='verre'] .fsv-fiche-fenetre .fsv-fiche__onglets > .mantine-Tabs-panel:has(.fsv-contacts) {
+  flex-basis: auto;
+}
+html[data-style='verre']
+  .fsv-fiche-fenetre
+  .fsv-contact__corps:not(:has(.fsv-contact__nom, .fsv-texte))
+  .fsv-contact__coordonnees {
+  grid-column: 1 / -1;
+}

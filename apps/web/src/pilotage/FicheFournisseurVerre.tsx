@@ -445,7 +445,6 @@ export function FicheFournisseurVerre({
     <EditionFicheContext.Provider value={contexte}>
       <OngletFicheContext.Provider value={setOnglet}>
         <Stack className="fsv-fiche" gap="md">
-          <SyntheseFiche elements={synthese} />
           {erreur}
           <Tabs
             className="fsv-fiche__onglets"
@@ -480,6 +479,7 @@ export function FicheFournisseurVerre({
                   void enregistrerTout();
                 }}
               >
+                <SyntheseFiche elements={synthese} />
                 {identite}
               </form>
             </Tabs.Panel>
@@ -522,16 +522,16 @@ export function FicheFournisseurVerre({
                 />
               </div>
             </Tabs.Panel>
-            {/* Dessin validé par le RSSI le 27/11/2026 : groupes de machines maintenus en cartes, puis « Qui décide quoi »
+            {/* Dessin validé par le RSSI le 27/11/2026 : « Qui décide quoi », puis groupes de machines maintenus en cartes
               (section sans cadre, séparée par l'espacement des sections). */}
             <Tabs.Panel value="responsabilites" tabIndex={0}>
               <div className="fsv-onglet">
                 {/* Sur téléphone, l'auteur de la dernière modification de la matrice se lit ici (le pied garde sa hauteur). */}
                 {raci.ligne && <p className="fsv-texte fsv-texte--discret fsv-fiche-modif--onglet">{raci.ligne}</p>}
-                <GroupesDuFournisseurSection fournisseurId={fournisseur.id} cartes />
                 <section className="fsv-raci" aria-label="Qui décide quoi">
                   <MatriceRaciFournisseur fournisseurId={fournisseur.id} nomFournisseur={fournisseur.name} verre />
                 </section>
+                <GroupesDuFournisseurSection fournisseurId={fournisseur.id} cartes />
               </div>
             </Tabs.Panel>
           </Tabs>
