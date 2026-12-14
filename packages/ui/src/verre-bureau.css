@@ -538,6 +538,92 @@ html[data-style='verre'][data-mantine-color-scheme] {
   .vb-action input:disabled {
     cursor: default;
   }
+  .vb-plan-barre {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .vb-plan-barre > span:not([class]) {
+    margin-right: auto;
+    font-size: 0.8rem;
+    color: var(--verre-secondaire);
+  }
+  .vb-plan-barre > button:not([class*='mantine']) {
+    font: inherit;
+    font-size: 0.875rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: none;
+    border: 0;
+    color: var(--verre-focus);
+    cursor: pointer;
+    padding: 5px;
+  }
+  .vb-plan-barre > button:not([class*='mantine']):hover {
+    background: var(--verre-survol);
+  }
+  .vb-plan-barre button[aria-label='Supprimer l’action'] {
+    background: transparent;
+    color: var(--verre-secondaire);
+    border: 0;
+    box-shadow: none;
+    padding: 6px;
+  }
+  .vb-plan-barre button[aria-label='Supprimer l’action']:hover {
+    color: var(--vb-retard, #ff9daa);
+  }
+  .vb-plan-lecture {
+    overflow-wrap: anywhere;
+    --teinte: var(--verre-focus);
+  }
+  .vb-plan-lecture h3 {
+    margin: 4px 0 20px;
+    font-size: 1.2rem;
+    line-height: 1.35;
+    font-weight: 600;
+  }
+  .vb-plan-lecture dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px 26px;
+    margin: 0;
+  }
+  .vb-plan-lecture dt,
+  .vb-plan-lecture small {
+    display: block;
+    color: var(--verre-secondaire);
+    font-size: 0.8rem;
+    margin-bottom: 3px;
+  }
+  .vb-plan-lecture dd {
+    margin: 0;
+  }
+  .vb-plan-lecture p {
+    white-space: pre-wrap;
+    margin: 14px 0 0;
+  }
+  .vb-plan-lecture .vb-plan-chiffres {
+    margin: 18px 0 0;
+    padding: 14px 0;
+    border-block: 1px solid var(--vb-bord);
+    font-weight: 600;
+  }
+  .vb-plan-lecture .vb-plan-chiffres small {
+    font-weight: 400;
+  }
+  .vb-plan-lecture details {
+    margin-top: 12px;
+  }
+  .vb-plan-lecture summary {
+    color: var(--verre-focus);
+    cursor: pointer;
+  }
+  .vb-plan-details + .vb-plan-details {
+    border-top: 0;
+    padding-top: 0;
+  }
   .vb-plan-fiche {
     gap: 12px;
   }

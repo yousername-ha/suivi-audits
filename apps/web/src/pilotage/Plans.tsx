@@ -1205,6 +1205,83 @@ function DetailsPlan({ compact, titre, children }: { compact: boolean; titre: st
   );
 }
 
+export function LecturePlan({ p, d }: { p: ActionPlan; d: Donnees }) {
+  const dates = p.start
+    ? jour(p.start) + (p.end && p.end !== p.start ? ' – ' + jour(p.end) : '')
+    : p.end
+      ? 'Fin le ' + jour(p.end)
+      : 'À programmer';
+  const donnees: [string, ReactNode][] = [
+    ['Date prévue', dates],
+    ['Responsable', p.owner || 'Non attribué'],
+    [PLANS[p.type].libelleGenre, p.kind],
+    ['Réalisé le', p.done && jour(p.done)],
+    ['Organisme', p.provider],
+    ['Public', p.audience],
+  ];
+  if (p.type === 'audit') donnees.push(['Périmètre ou thème', p.scope]);
+  if (p.type === 'exo') donnees.push(['Systèmes concernés', p.systems]);
+  if (p.type === 'sensi' && p.indicator)
+    donnees.push(['Indicateur', d.indicateurs.find((i) => i.id === p.indicator)?.name || p.indicator]);
+  return (
+    <section className="vb-plan-lecture">
+      <h3>{p.title || 'Action sans intitulé'}</h3>
+      <dl>
+        {donnees.map(([label, valeur]) =>
+          valeur ? (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{valeur}</dd>
+            </div>
+          ) : null,
+        )}
+      </dl>
+      <div className="vb-plan-chiffres">
+        <DetailsDalle p={p} />
+      </div>
+      {p.type === 'audit' && p.items.length > 0 && (
+        <details>
+          <summary>Mesures auditées</summary>
+          <ul>
+            {p.items.map((id) => {
+              const m = d.mesures.find((m) => m.id === id);
+              return <li key={id}>{m ? m.code + ' · ' + m.titre : id}</li>;
+            })}
+          </ul>
+        </details>
+      )}
+      {p.type === 'exo' && (p.scenario || p.objectives || p.retex) && (
+        <details>
+          <summary>Scénario et retour d’expérience</summary>
+          {p.scenario && <p>{p.scenario}</p>}
+          {p.objectives && <p>Objectifs · {p.objectives}</p>}
+          {p.retex && <p>Retour · {p.retex}</p>}
+        </details>
+      )}
+      {p.proof && (
+        <p>
+          {estLien(p.proof) ? (
+            <Anchor href={p.proof} target="_blank" rel="noopener noreferrer">
+              Ouvrir la preuve ↗
+            </Anchor>
+          ) : (
+            <>
+              <small>Preuve</small>
+              {p.proof}
+            </>
+          )}
+        </p>
+      )}
+      {p.notes && (
+        <p>
+          <small>Notes</small>
+          {p.notes}
+        </p>
+      )}
+    </section>
+  );
+}
+
 function FicheAction({
   compact,
   creer,
@@ -1223,6 +1300,8 @@ function FicheAction({
   onChange: () => Promise<void>;
 }) {
   const peutSupprimer = useCan()('pilotage', 'supprimer');
+  const [edition, setEdition] = useState(false);
+  const lecture = compact && !creer && !edition;
   const def = PLANS[action.type];
   const initial = Object.fromEntries(MODIFIABLES.map((k) => [k, action[k]])) as Champs;
   const [v, setV] = useState<Champs>(initial);
@@ -1272,222 +1351,317 @@ function FicheAction({
       const corps = Object.fromEntries(modifie.map((k) => [k, v[k]]));
       if (creer) return creer({ ...corps, start: v.start });
       await api('PATCH', `/api/plans/${encodeURIComponent(action.id)}`, { body: corps });
+      if (compact) {
+        setEdition(false);
+        return;
+      }
       return 'Modifications enregistrées.';
     });
   const changerStatut = (statut: string | null) => {
     if (!statut) return;
     setV((x) => ({ ...x, status: statut, done: statut === 'Réalisé' && !x.done ? aujourdhui() : x.done }));
   };
-  const [libelle, niveau] = actionPlanEtat({ status: v.status, start: v.start, end: v.end }, aujourdhui());
+  const [libelle, niveau] = actionPlanEtat(lecture ? action : v, aujourdhui());
   const action_ = (url: string, texteOk: (r: never) => string) => () =>
     lancer(async () => texteOk((await api('POST', `/api/plans/${encodeURIComponent(action.id)}/${url}`)) as never));
-  const enregistre = !creer && modifie.length === 0;
+  const enregistre = lecture || (!creer && modifie.length === 0);
   const sensi = d.indicateurs;
   const mesures = (['ISO', 'A', 'HDS'] as const).map((ref) => ({
     group: REF_MESURES[ref]!,
     items: d.mesures.filter((m) => m.ref === ref).map((m) => ({ value: m.id, label: `${m.code} ${m.titre}` })),
   }));
+  const supprimer =
+    !creer && modifiable && peutSupprimer ? (
+      <ConfirmButton
+        message={`Supprimer ${action.id} ? Cette action disparaîtra aussi de l’outil historique.`}
+        onConfirm={() =>
+          lancer(async () => {
+            await api('DELETE', `/api/plans/${encodeURIComponent(action.id)}`);
+            onDone();
+          })
+        }
+        disabled={occupe}
+        aria-label="Supprimer l’action"
+        variant={compact ? 'subtle' : 'light'}
+      >
+        {compact ? (
+          <svg
+            width="17"
+            height="17"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            aria-hidden="true"
+          >
+            <path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7" />
+          </svg>
+        ) : (
+          'Supprimer'
+        )}
+      </ConfirmButton>
+    ) : null;
+  const ouvrirEdition = (actif: boolean) => {
+    setV(initial);
+    setInfo('');
+    setErreur(null);
+    setEdition(actif);
+  };
+  const actions =
+    !creer &&
+    (!compact || lecture) &&
+    (action.type === 'audit' ||
+      action.type === 'exo' ||
+      (action.type === 'sensi' && action.status === 'Réalisé' && action.indicator));
   return (
     <Stack className={compact ? 'vb-plan-fiche' : undefined}>
       <ErrorAlert error={erreur} />
       {info && <Alert color="green">{info}</Alert>}
-      <Group>
-        <StatusChip etat={ETAT[niveau]}>{libelle}</StatusChip>
-        <Text size="xs" c="dimmed">
-          Références : {def.reference}
-        </Text>
-      </Group>
-      {texte('title', 'Intitulé de l’action')}
-      <div className="grille-formulaire">
-        <div className="grille-formulaire__champs">
-          {texte('start', 'Date prévue', { type: 'date' })}
-          {texte('end', 'Date de fin (facultatif)', { type: 'date' })}
-          <Select
-            label="Statut"
-            allowDeselect={false}
-            disabled={!modifiable}
-            data={[...STATUTS_PLAN]}
-            value={v.status || 'Planifié'}
-            onChange={changerStatut}
-          />
-          {texte('done', 'Réalisé le', { type: 'date' })}
-          {texte('owner', 'Responsable')}
-        </div>
-      </div>
-      <DetailsPlan
-        compact={compact}
-        titre={
-          action.type === 'formation'
-            ? 'Organisme et participants'
-            : action.type === 'audit'
-              ? 'Auditeur et mesures'
-              : action.type === 'sensi'
-                ? 'Public et résultats'
-                : 'Scénario et résultats'
-        }
-      >
-        <div className="grille-formulaire">
-          <div className="grille-formulaire__champs">
-            {texte('provider', action.type === 'sensi' ? 'Plateforme ou prestataire' : 'Prestataire ou organisme')}
-            {texte('audience', 'Public ou population cible')}
-            <Select
-              label={def.libelleGenre}
-              allowDeselect={false}
-              disabled={!modifiable}
-              data={[...new Set([...def.genres, ...(v.kind ? [v.kind] : [])])]}
-              value={v.kind || def.genres[0]}
-              onChange={(x) => x && regler('kind', x)}
-            />
-            {action.type === 'formation' && (
+      {compact ? (
+        <div className="vb-plan-barre">
+          {!creer && <StatusChip etat={ETAT[niveau]}>{libelle}</StatusChip>}
+          <span>{def.reference}</span>
+          {modifiable &&
+            (lecture ? (
+              <button className="vb-plan-modifier" type="button" onClick={() => ouvrirEdition(true)} disabled={occupe}>
+                <svg
+                  viewBox="0 0 24 24"
+                  width="15"
+                  height="15"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                  aria-hidden="true"
+                >
+                  <path d="m4 16 13-13 4 4-13 13H4zM14 6l4 4" />
+                </svg>
+                Modifier
+              </button>
+            ) : (
               <>
-                {texte('duration', 'Durée (heures)')}
-                {texte('planned', 'Participants prévus')}
-                {texte('attended', 'Participants présents')}
+                {supprimer}
+                {!creer && (
+                  <button type="button" disabled={occupe} onClick={() => ouvrirEdition(false)}>
+                    Annuler
+                  </button>
+                )}
+                <Button
+                  size="compact-sm"
+                  disabled={enregistre || occupe || (!!creer && !v.title.trim())}
+                  onClick={() => void enregistrer()}
+                >
+                  Enregistrer
+                </Button>
               </>
-            )}
-            {action.type === 'sensi' && (
-              <>
-                {texte('participation', 'Taux de participation (%)')}
-                {texte('success', 'Taux de réussite (%)')}
+            ))}
+        </div>
+      ) : (
+        <Group>
+          <StatusChip etat={ETAT[niveau]}>{libelle}</StatusChip>
+          <Text size="xs" c="dimmed">
+            Références : {def.reference}
+          </Text>
+        </Group>
+      )}
+      {lecture ? (
+        <LecturePlan p={action} d={d} />
+      ) : (
+        <>
+          {texte('title', 'Intitulé de l’action')}
+          <div className="grille-formulaire">
+            <div className="grille-formulaire__champs">
+              {texte('start', 'Date prévue', { type: 'date' })}
+              {texte('end', 'Date de fin (facultatif)', { type: 'date' })}
+              <Select
+                label="Statut"
+                allowDeselect={false}
+                disabled={!modifiable}
+                data={[...STATUTS_PLAN]}
+                value={v.status || 'Planifié'}
+                onChange={changerStatut}
+              />
+              {texte('done', 'Réalisé le', { type: 'date' })}
+              {texte('owner', 'Responsable')}
+            </div>
+          </div>
+          <DetailsPlan
+            compact={compact}
+            titre={
+              action.type === 'formation'
+                ? 'Organisme et participants'
+                : action.type === 'audit'
+                  ? 'Auditeur et mesures'
+                  : action.type === 'sensi'
+                    ? 'Public et résultats'
+                    : 'Scénario et résultats'
+            }
+          >
+            <div className="grille-formulaire">
+              <div className="grille-formulaire__champs">
+                {texte('provider', action.type === 'sensi' ? 'Plateforme ou prestataire' : 'Prestataire ou organisme')}
+                {texte('audience', 'Public ou population cible')}
                 <Select
-                  label="Indicateur alimenté"
-                  clearable
+                  label={def.libelleGenre}
+                  allowDeselect={false}
                   disabled={!modifiable}
-                  data={sensi.map((i) => ({ value: i.id, label: `${i.id} — ${i.name}${i.auto ? ' (calculé)' : ''}` }))}
-                  value={v.indicator || null}
-                  onChange={(x) => regler('indicator', x ?? '')}
+                  data={[...new Set([...def.genres, ...(v.kind ? [v.kind] : [])])]}
+                  value={v.kind || def.genres[0]}
+                  onChange={(x) => x && regler('kind', x)}
                 />
+                {action.type === 'formation' && (
+                  <>
+                    {texte('duration', 'Durée (heures)')}
+                    {texte('planned', 'Participants prévus')}
+                    {texte('attended', 'Participants présents')}
+                  </>
+                )}
+                {action.type === 'sensi' && (
+                  <>
+                    {texte('participation', 'Taux de participation (%)')}
+                    {texte('success', 'Taux de réussite (%)')}
+                    <Select
+                      label="Indicateur alimenté"
+                      clearable
+                      disabled={!modifiable}
+                      data={sensi.map((i) => ({
+                        value: i.id,
+                        label: `${i.id} — ${i.name}${i.auto ? ' (calculé)' : ''}`,
+                      }))}
+                      value={v.indicator || null}
+                      onChange={(x) => regler('indicator', x ?? '')}
+                    />
+                  </>
+                )}
+                {action.type === 'audit' && (
+                  <>
+                    {texte('scope', 'Périmètre ou thème')}
+                    {texte('auditor', 'Auditeur (interne ou cabinet)')}
+                  </>
+                )}
+                {action.type === 'exo' && (
+                  <>
+                    {texte('systems', 'Périmètre ou SI concernés')}
+                    <Select
+                      label="Résultat"
+                      clearable
+                      disabled={!modifiable}
+                      data={[...RESULTATS_EXERCICE]}
+                      value={v.result || null}
+                      onChange={(x) => regler('result', (x ?? '') as never)}
+                    />
+                  </>
+                )}
+              </div>
+            </div>
+            {action.type === 'exo' && (
+              <>
+                {texte('scenario', 'Scénario', { area: true })}
+                {texte('objectives', 'Objectifs (ex. RTO, RPO)', { area: true })}
+                {texte('retex', 'Retour d’expérience (RETEX)', { area: true })}
               </>
             )}
             {action.type === 'audit' && (
-              <>
-                {texte('scope', 'Périmètre ou thème')}
-                {texte('auditor', 'Auditeur (interne ou cabinet)')}
-              </>
+              <MultiSelect
+                label={`Mesures auditées (${v.items.length})`}
+                searchable
+                clearable
+                disabled={!modifiable}
+                data={mesures}
+                value={v.items}
+                onChange={(x) => regler('items', x)}
+                nothingFoundMessage="Aucune mesure"
+              />
             )}
-            {action.type === 'exo' && (
-              <>
-                {texte('systems', 'Périmètre ou SI concernés')}
-                <Select
-                  label="Résultat"
-                  clearable
-                  disabled={!modifiable}
-                  data={[...RESULTATS_EXERCICE]}
-                  value={v.result || null}
-                  onChange={(x) => regler('result', (x ?? '') as never)}
-                />
-              </>
+          </DetailsPlan>
+          <DetailsPlan compact={compact} titre="Preuve et notes">
+            {texte('proof', 'Preuve (lien : attestation, rapport, compte rendu)', { placeholder: 'https://…' })}
+            {estLien(v.proof) && (
+              <Anchor href={v.proof} target="_blank" rel="noopener noreferrer">
+                Ouvrir la preuve
+              </Anchor>
             )}
-          </div>
-        </div>
-        {action.type === 'exo' && (
-          <>
-            {texte('scenario', 'Scénario', { area: true })}
-            {texte('objectives', 'Objectifs (ex. RTO, RPO)', { area: true })}
-            {texte('retex', 'Retour d’expérience (RETEX)', { area: true })}
-          </>
-        )}
-        {action.type === 'audit' && (
-          <MultiSelect
-            label={`Mesures auditées (${v.items.length})`}
-            searchable
-            clearable
-            disabled={!modifiable}
-            data={mesures}
-            value={v.items}
-            onChange={(x) => regler('items', x)}
-            nothingFoundMessage="Aucune mesure"
-          />
-        )}
-      </DetailsPlan>
-      {texte('proof', 'Preuve (lien : attestation, rapport, compte rendu)', { placeholder: 'https://…' })}
-      {estLien(v.proof) && (
-        <Anchor href={v.proof} target="_blank" rel="noopener noreferrer">
-          Ouvrir la preuve
-        </Anchor>
+            {texte('notes', 'Notes', { area: true })}
+          </DetailsPlan>
+        </>
       )}
-      {texte('notes', 'Notes', { area: true })}
-      {!creer && action.type === 'audit' && (
-        <Group>
-          <Button
-            variant="default"
-            disabled={!modifiable || occupe || !enregistre || action.status !== 'Réalisé'}
-            title={action.status !== 'Réalisé' ? 'Disponible quand l’audit est réalisé' : undefined}
-            onClick={action_(
-              'couverture',
-              (r: { marquees: number }) =>
-                `${pluriel(r.marquees, 'mesure marquée', 'mesures marquées')} « auditée en interne ${(action.done || action.start).slice(0, 4)} ».`,
-            )}
-          >
-            Reporter dans la couverture du cycle (audit interne {(action.done || action.start).slice(0, 4)})
-          </Button>
-        </Group>
-      )}
-      {!creer && action.type === 'sensi' && action.status === 'Réalisé' && action.indicator && (
-        <Group>
-          <Button
-            variant="default"
-            disabled={!modifiable || occupe || !enregistre}
-            onClick={action_('indicateur', () => `Valeur enregistrée dans ${action.indicator}.`)}
-          >
-            Enregistrer le taux dans {action.indicator}
-          </Button>
-          {action.pushedAt && (
-            <Text size="xs" c="dimmed">
-              Déjà enregistré le {jour(action.pushedAt.slice(0, 10))}
-            </Text>
+      {actions && (
+        <DetailsPlan compact={compact} titre="Actions associées">
+          {action.type === 'audit' && (
+            <Group>
+              <Button
+                variant="default"
+                disabled={!modifiable || occupe || !enregistre || action.status !== 'Réalisé'}
+                title={action.status !== 'Réalisé' ? 'Disponible quand l’audit est réalisé' : undefined}
+                onClick={action_(
+                  'couverture',
+                  (r: { marquees: number }) =>
+                    `${pluriel(r.marquees, 'mesure marquée', 'mesures marquées')} « auditée en interne ${(action.done || action.start).slice(0, 4)} ».`,
+                )}
+              >
+                Reporter dans la couverture du cycle (audit interne {(action.done || action.start).slice(0, 4)})
+              </Button>
+            </Group>
           )}
-        </Group>
-      )}
-      {!creer && action.type === 'exo' && (
-        <Group>
-          <Button
-            variant="default"
-            disabled={!modifiable || occupe || !enregistre}
-            onClick={action_('ecart', (r: { ecart: string }) => `Action ${r.ecart} créée dans le registre des écarts.`)}
-          >
-            Créer une action dans le registre des écarts
-          </Button>
-          {action.findings.length > 0 && (
-            <Text size="xs" c="dimmed">
-              Actions créées : {action.findings.join(', ')}
-            </Text>
+          {!creer && action.type === 'sensi' && action.status === 'Réalisé' && action.indicator && (
+            <Group>
+              <Button
+                variant="default"
+                disabled={!modifiable || occupe || !enregistre}
+                onClick={action_('indicateur', () => `Valeur enregistrée dans ${action.indicator}.`)}
+              >
+                Enregistrer le taux dans {action.indicator}
+              </Button>
+              {action.pushedAt && (
+                <Text size="xs" c="dimmed">
+                  Déjà enregistré le {jour(action.pushedAt.slice(0, 10))}
+                </Text>
+              )}
+            </Group>
           )}
-        </Group>
+          {!creer && action.type === 'exo' && (
+            <Group>
+              <Button
+                variant="default"
+                disabled={!modifiable || occupe || !enregistre}
+                onClick={action_(
+                  'ecart',
+                  (r: { ecart: string }) => `Action ${r.ecart} créée dans le registre des écarts.`,
+                )}
+              >
+                Créer une action dans le registre des écarts
+              </Button>
+              {action.findings.length > 0 && (
+                <Text size="xs" c="dimmed">
+                  Actions créées : {action.findings.join(', ')}
+                </Text>
+              )}
+            </Group>
+          )}
+        </DetailsPlan>
       )}
-      {!creer && !enregistre && modifiable && (
+      {!compact && !creer && !enregistre && modifiable && (
         <Text size="xs" c="dimmed">
           Enregistrez d’abord vos modifications pour utiliser les actions ci-dessus.
         </Text>
       )}
-      <Group justify="space-between">
-        {!creer && modifiable && peutSupprimer ? (
-          <ConfirmButton
-            message={`Supprimer ${action.id} ? Cette action disparaîtra aussi de l’outil historique.`}
-            onConfirm={() =>
-              lancer(async () => {
-                await api('DELETE', `/api/plans/${encodeURIComponent(action.id)}`);
-                onDone();
-              })
-            }
-            variant="light"
-          >
-            Supprimer
-          </ConfirmButton>
-        ) : (
-          <span />
-        )}
-        <Group>
-          <Button variant="default" onClick={onDone}>
-            Fermer
-          </Button>
-          {modifiable && (
-            <Button disabled={enregistre || occupe || (!!creer && !v.title.trim())} onClick={() => void enregistrer()}>
-              Enregistrer
+      {!compact && (
+        <Group justify="space-between">
+          {supprimer || <span />}
+          <Group>
+            <Button variant="default" onClick={onDone}>
+              Fermer
             </Button>
-          )}
+            {modifiable && (
+              <Button
+                disabled={enregistre || occupe || (!!creer && !v.title.trim())}
+                onClick={() => void enregistrer()}
+              >
+                Enregistrer
+              </Button>
+            )}
+          </Group>
         </Group>
-      </Group>
+      )}
     </Stack>
   );
 }

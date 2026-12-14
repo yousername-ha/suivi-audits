@@ -4,6 +4,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+- Dans Verre, les fiches des plans affichent un résumé sans bandeau de boutons en bas. « Modifier » donne accès aux champs, à la corbeille avec confirmation et à l’enregistrement en haut de la fenêtre. (session « Codex Verre bleu »)
+
 - Dans Verre, la vue Fiches des plans annuels réunit formations, sensibilisations, audits et exercices. Chaque dalle ouvre la fiche et propose une coche de réalisation indépendante. Les deux liens sous le calendrier ont été retirés. (session « Codex Verre bleu »)
 
 - Dans Verre, les Plans annuels affichent la progression mensuelle et les retards. Le bouton + de chaque jour prépare une fiche datée. Fermer sans enregistrer ne crée aucune action. Un filtre permet d’isoler un type de plan dans les vues Mois et Année. (session « Codex Verre bleu »)
