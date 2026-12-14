@@ -1099,6 +1099,7 @@ export function ObjectifsProcessus({ smsi, vue = 'processus' }: { smsi: string; 
           key={ouvert.id}
           smsi={smsi}
           objectif={ligne(rObjectifs, ouvert.id)!}
+          enjeuxConnus={rObjectifs.flatMap((o) => (Array.isArray(o.enjeux) ? o.enjeux.map(texte) : []))}
           processus={rProcessus}
           indicateurs={rIndicateurs}
           modifiable={modifiable}

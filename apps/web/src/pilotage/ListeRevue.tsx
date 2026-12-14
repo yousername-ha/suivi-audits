@@ -24,10 +24,9 @@ export function ListeRevue({
   onChange: (texte: string) => void;
   readonly: boolean;
 }) {
-  const [index, setIndex] = useState<number | null>(null);
-  const lignes = value ? value.split(/\r?\n/) : [];
-  const actif = index !== null && !readonly;
-  const texte = actif ? (lignes[index] ?? '') : '';
+  const [recherche, chercher] = useState<string | null>(null);
+  const actif = recherche !== null && !readonly;
+  const texte = recherche ?? '';
   const [search] = useDebouncedValue(participants ? '' : texte.slice(0, 200), 250);
   const personnes = useResponsables(smsi, actif && participants);
   const sources = useQuery({
@@ -41,19 +40,64 @@ export function ListeRevue({
   const propositions = participants
     ? personnes.data?.map((p) => p.displayName || p.username)
     : sources.data?.items.map((s) => s.name);
+  return (
+    <ListeTexte
+      label={label}
+      value={value}
+      onChange={onChange}
+      readonly={readonly}
+      propositions={propositions}
+      rechercher={chercher}
+      ajouter={participants ? 'Ajouter un participant' : 'Ajouter un résultat, un risque ou un indicateur'}
+      champ={participants ? 'Participant' : 'Élément examiné'}
+      exemple={participants ? 'Rechercher ou saisir un nom' : 'Rechercher ou saisir un résultat'}
+      vide={participants ? 'Aucun participant' : 'Aucun élément'}
+    />
+  );
+}
+export function ListeTexte({
+  label,
+  value,
+  onChange,
+  readonly,
+  propositions,
+  ajouter,
+  champ,
+  exemple,
+  vide = 'Aucun élément',
+  rechercher,
+}: {
+  label: string;
+  value: string;
+  onChange: (texte: string) => void;
+  readonly: boolean;
+  propositions?: string[];
+  ajouter: string;
+  champ: string;
+  exemple: string;
+  vide?: string;
+  rechercher?: (texte: string | null) => void;
+}) {
+  const [index, setIndex] = useState<number | null>(null);
+  const lignes = value ? value.split(/\r?\n/) : [];
+  const actif = index !== null && !readonly;
+  const choisir = (i: number | null) => {
+    setIndex(i);
+    rechercher?.(i === null ? null : (lignes[i] ?? ''));
+  };
   const suggestions = [...new Set(propositions)].filter((n) => n && !lignes.includes(n));
-  const ajouter = participants ? 'Ajouter un participant' : 'Ajouter un résultat, un risque ou un indicateur';
   const modifier = (i: number, nom: string) => {
     const copie = [...lignes];
+    rechercher?.(nom);
     copie[i] = nom;
     onChange(copie.join('\n'));
   };
   const retirer = (i: number) => {
     onChange(lignes.filter((_, j) => j !== i).join('\n'));
-    setIndex(null);
+    choisir(null);
   };
   return (
-    <section className="rd-liste" data-champ={participants ? 'participants' : 'inputs'} aria-label={label}>
+    <section className="rd-liste" data-champ={champ} aria-label={label}>
       <header>
         <strong>{label}</strong>
         {!readonly && (
@@ -62,13 +106,13 @@ export function ListeRevue({
             variant="subtle"
             aria-label={ajouter}
             title={ajouter}
-            onClick={() => setIndex(lignes.length)}
+            onClick={() => choisir(lignes.length)}
           >
             <IconePlus />
           </ActionIcon>
         )}
       </header>
-      {!lignes.length && !actif && <small>{participants ? 'Aucun participant' : 'Aucun élément'}</small>}
+      {!lignes.length && !actif && <small>{vide}</small>}
       {(actif && index === lignes.length ? [...lignes, ''] : lignes).map((nom, i) => (
         <div key={i} className="rd-ligne">
           {readonly ? (
@@ -76,16 +120,16 @@ export function ListeRevue({
           ) : actif && i === index ? (
             <Autocomplete
               autoFocus
-              aria-label={participants ? 'Participant' : 'Élément examiné'}
-              placeholder={participants ? 'Rechercher ou saisir un nom' : 'Rechercher ou saisir un résultat'}
+              aria-label={champ}
+              placeholder={exemple}
               data={suggestions}
               limit={8}
               value={nom}
               onChange={(v) => modifier(i, v)}
-              onOptionSubmit={() => setIndex(null)}
+              onOptionSubmit={() => choisir(null)}
               onBlur={() => {
                 if (!nom.trim()) retirer(i);
-                else setIndex(null);
+                else choisir(null);
               }}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && !e.currentTarget.getAttribute('aria-activedescendant')) {
@@ -95,7 +139,7 @@ export function ListeRevue({
               }}
             />
           ) : (
-            <button type="button" onClick={() => setIndex(i)} aria-label={'Modifier ' + nom}>
+            <button type="button" onClick={() => choisir(i)} aria-label={'Modifier ' + nom}>
               {nom || '—'}
             </button>
           )}

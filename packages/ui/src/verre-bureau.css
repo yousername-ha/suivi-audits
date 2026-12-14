@@ -2256,3 +2256,30 @@ html[data-style='verre'] .rd-liste {
     min-width: 0;
   }
 }
+
+html[data-style='verre'] .vb-fiche-objectif {
+  .vb-associations {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
+    gap: 18px;
+  }
+  .vb-planification summary {
+    padding-block: 8px;
+    border-block: 1px solid var(--vb-bord);
+  }
+  .vb-planification summary small {
+    float: right;
+    color: var(--verre-secondaire);
+  }
+  .vb-planification .rd-liste {
+    border: 0;
+    padding: 0;
+  }
+  .objectif-champs:first-of-type legend {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}

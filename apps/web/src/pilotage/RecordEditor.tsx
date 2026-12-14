@@ -1,3 +1,4 @@
+import { AssociationsVerre } from './AssociationsVerre';
 import { FicheRevue } from './RevueVerre';
 import { APropos, ConfirmDialog } from '@suivi/ui';
 import { BarreFiltres } from '../components/BarreFiltres';
@@ -341,20 +342,38 @@ export function RecordEditor({
     </Stack>
   ) : (
     <Stack>
-      <APropos label="Aide et précisions">
-        <Text>Reliez les référentiels, exigences, processus, actifs, risques ou documents déjà présents.</Text>
-      </APropos>
-      <BarreFiltres label="Rechercher une référence">
-        <TextInput label="Rechercher une référence" value={search} onChange={(e) => setSearch(e.currentTarget.value)} />
-      </BarreFiltres>
-      <MultiSelect
-        label="Éléments liés"
-        searchable
-        data={options.map((s) => ({ value: s.ref, label: s.name }))}
-        value={refs}
-        onChange={(v) => set('refs', v)}
-        disabled={readonly}
-      />
+      {verre ? (
+        <AssociationsVerre
+          label="Éléments liés"
+          ajouter="Associer un élément"
+          options={(sources.data?.items ?? []).map((s) => ({ value: s.ref, label: s.name }))}
+          value={refs}
+          onChange={(v) => set('refs', v)}
+          onSearch={(v) => setSearch(v.slice(0, 200))}
+          readonly={readonly}
+        />
+      ) : (
+        <>
+          <APropos label="Aide et précisions">
+            <Text>Reliez les référentiels, exigences, processus, actifs, risques ou documents déjà présents.</Text>
+          </APropos>
+          <BarreFiltres label="Rechercher une référence">
+            <TextInput
+              label="Rechercher une référence"
+              value={search}
+              onChange={(e) => setSearch(e.currentTarget.value)}
+            />
+          </BarreFiltres>
+          <MultiSelect
+            label="Éléments liés"
+            searchable
+            data={options.map((s) => ({ value: s.ref, label: s.name }))}
+            value={refs}
+            onChange={(v) => set('refs', v)}
+            disabled={readonly}
+          />
+        </>
+      )}
       {object && (
         <Relations
           smsi={smsi}

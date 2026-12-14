@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router';
 import { expect, it, vi } from 'vitest';
+import { FicheObjectif } from '../src/pilotage/FichesObjectifs';
 import { ObjectifsProcessus } from '../src/pilotage/ObjectifsProcessus';
 
 vi.mock(import('../src/session'), async (original) => ({
@@ -120,4 +121,43 @@ it.each([
   );
   expect(html).toContain(`data-bilan="${bilan}"`);
   expect(html).toContain(libelle);
+});
+
+it.each([true, false])('affiche seulement les associations de la fiche avant ajout, modification %s', (modifiable) => {
+  const client = new QueryClient();
+  const html = renderToStaticMarkup(
+    <MantineProvider theme={{ components: { Modal: { defaultProps: { withinPortal: false } } } }}>
+      <QueryClientProvider client={client}>
+        <FicheObjectif
+          smsi="demo"
+          objectif={{
+            id: 'OBJ1',
+            name: 'Réduire les délais',
+            processes: ['PR1'],
+            enjeux: ['Accueil'],
+            plan: 'Former les équipes',
+            resources: 'Deux jours',
+            evaluation: 'Enquête',
+          }}
+          enjeuxConnus={['Accueil', 'Continuité']}
+          processus={[
+            { id: 'PR1', name: 'Assistance' },
+            { id: 'PR2', name: 'Direction' },
+          ]}
+          indicateurs={[]}
+          modifiable={modifiable}
+          onClose={vi.fn()}
+          onOpenIndicateur={vi.fn()}
+        />
+      </QueryClientProvider>
+    </MantineProvider>,
+  );
+  expect(html).toContain('PR1 · Assistance');
+  expect(html).not.toContain('PR2 · Direction');
+  expect(html).toContain('Accueil');
+  expect(html).not.toContain('Continuité');
+  for (const texte of ['Former les équipes', 'Deux jours', 'Enquête']) expect(html).toContain(texte);
+  for (const action of ['Associer un processus', 'Associer un enjeu', 'Ajouter une action', 'Dissocier PR1'])
+    expect(html.includes(action)).toBe(modifiable);
+  client.clear();
 });
