@@ -1,5 +1,7 @@
 # Reprendre Suivi des audits
 
+> **14/12/2026, Paris — Synthèse du pilotage, Codex Verre bleu**. Les barres de conformité affichent la mise en œuvre totale sur les exigences applicables. Les plans affichent les réalisations sur le total et les volumes par état. Tests ciblés Vitest (398), TypeScript, ESLint, Vite et Chromium Linux sur données fictives à 1 366, 1 600 et 1 920 pixels. Windows et API réelle non testés.
+
 > **14/12/2026, Paris — Lecture des plans, Codex Verre bleu**. Sur `refonte-verre`, les quatre types de plans s’ouvrent en lecture. La modification et la suppression confirmée restent soumises aux droits existants. Vérifications Vitest (387 tests), TypeScript, ESLint, compilation de la démo et essais de lecture, annulation et enregistrement dans Chromium Linux sur données fictives. Windows et API réelle non testés.
 
 > **14/12/2026, Paris — Fiches des plans, Codex Verre bleu**. Sur `refonte-verre`, la vue Fiches filtre par année et type, inclut les actions à programmer et laisse les actions annulées consultables. Les accès par type gardent toutes les années. Vitest web et UI, TypeScript, ESLint et compilation Vite de la démo. Essais Chromium Linux sur données fictives à 1 366 et 1 600 pixels. Windows et API réelle non testés.

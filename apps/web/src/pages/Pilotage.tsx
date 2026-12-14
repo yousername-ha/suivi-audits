@@ -466,7 +466,7 @@ function ContenuPilotage() {
             {section === 'processus-cartes' && <CartesProcessus key={smsi} smsi={smsi} />}
             {section === 'parcours-iso' && <ParcoursIso key={smsi} smsi={smsi} />}
             {section === 'synthese' && (
-              <>
+              <Stack className={verre ? 'sp-pilotage' : undefined}>
                 {verre ? (
                   <Group justify="center" className="vb-liens">
                     <Link to="/pilotage/parcours-iso">Parcours guidés</Link>
@@ -502,7 +502,7 @@ function ContenuPilotage() {
                   <ObjectifsPerimetre smsi={smsi} />
                 )}
                 <Overview smsi={smsi} />
-              </>
+              </Stack>
             )}
             {section === 'parcours' && (
               <Journey
@@ -708,11 +708,20 @@ function ContenuPilotage() {
 }
 /** Indicateurs, écarts, conformité et plans de l'outil de suivi (périmètre de l'instance), selon les droits. */
 function TableauPilotage({ smsi }: { smsi: string }) {
+  const verre = useStyleVerre();
+  const can = useCan();
   const q = useQuery({ queryKey: ['synthese'], queryFn: () => get<SyntheseApi>('/api/mur/synthese') });
   return (
     <>
       <ErrorAlert error={q.error} />
-      {q.data && <CartesPilotage s={q.data} objectifs={<ObjectifsPerimetre smsi={smsi} integre />} />}
+      {q.data && (
+        <CartesPilotage
+          verre={verre}
+          liens={verre ? { pilotage: can('pilotage', 'lire'), ecarts: can('ecarts', 'lire') } : undefined}
+          s={q.data}
+          objectifs={<ObjectifsPerimetre smsi={smsi} integre />}
+        />
+      )}
       {/* Sans carte d'indicateurs (droits, lecture en échec), les objectifs gardent leur propre carte. */}
       {!q.isPending && !q.data?.indicateurs && <ObjectifsPerimetre smsi={smsi} />}
     </>

@@ -1404,3 +1404,194 @@ html[data-style='verre'][data-mantine-color-scheme='light'] .tdb .tdb-grille .fl
 .flux-circuit .flux-trait-ffffff {
   stroke: #ffffff;
 }
+
+/* Synthèse du pilotage uniquement. */
+html[data-style='verre'][data-mantine-color-scheme] .sp-pilotage {
+  width: min(100%, 108rem);
+  margin-inline: auto;
+  gap: var(--vb-gap);
+  --sp-retard: #ff94a0;
+  --sp-attention: #ffcf77;
+  .synthese-grille,
+  .grc-dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--vb-gap);
+    align-items: stretch;
+  }
+  .grc-dashboard-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  }
+  .synthese-grille > .carte,
+  .mantine-Card-root {
+    padding: clamp(14px, 1.2vw, 22px);
+    background: linear-gradient(115deg, var(--vb-fond), color-mix(in srgb, var(--verre-focus) 4%, transparent));
+    border: 1px solid var(--vb-bord);
+    border-radius: 5px;
+    box-shadow: none;
+    grid-column: auto;
+    min-width: 0;
+  }
+  .synthese-grille > .carte > h2,
+  .mantine-Card-root .texte-titre {
+    margin: 0 0 0.85rem;
+    font-size: 1.04rem;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+  .synthese-grille > .carte > h2::after {
+    display: none;
+  }
+  h2 a.sp-lien:not(#_) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    color: inherit;
+    text-decoration: none;
+  }
+  h2 a.sp-lien svg,
+  h2 a.sp-lien:not(#_):hover {
+    color: var(--verre-focus);
+  }
+  .graph-anneau circle {
+    stroke-width: 6;
+  }
+  .graph-anneau svg {
+    width: clamp(110px, 9vw, 162px);
+    height: auto;
+  }
+  .grc-dashboard-grid .graph-anneau svg {
+    width: clamp(88px, 6.8vw, 130px);
+  }
+  .graph-anneau .graph-legende {
+    gap: 7px;
+  }
+  .graph-carte .graph-jauge {
+    margin-top: 14px;
+    border-top: 1px solid var(--vb-bord);
+  }
+  .graph-jauge {
+    margin-top: auto;
+    padding-top: 12px;
+  }
+  .graph-jauge svg {
+    height: 6px;
+  }
+  .chiffres-grille {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 0;
+    align-content: space-evenly;
+    flex: 1;
+  }
+  .chiffre-cle {
+    padding: 0 12px 0 0;
+    min-height: 0;
+    gap: 4px;
+    justify-content: center;
+  }
+  .chiffre-cle:nth-child(even) {
+    padding: 0 0 0 16px;
+    border-inline-start: 1px solid var(--vb-bord);
+  }
+  .chiffre-cle__libelle {
+    font-size: 0.865rem;
+    line-height: 1.25;
+  }
+  .chiffre-cle__libelle::first-letter {
+    text-transform: uppercase;
+  }
+  .chiffre-cle .chiffre-cle__valeur:not(#_) {
+    font-size: clamp(1.45rem, 1.9vw, 2rem);
+    font-weight: 500;
+    line-height: 1.12;
+  }
+  .chiffre-cle--erreur .chiffre-cle__valeur:not(#_) {
+    color: var(--sp-retard);
+  }
+  .chiffre-cle--attention .chiffre-cle__valeur:not(#_) {
+    color: var(--sp-attention);
+  }
+  .synthese-objectifs {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--vb-bord);
+    gap: 3px;
+  }
+  .synthese-objectifs p {
+    font-size: 0.82rem;
+    line-height: 1.4;
+  }
+  .sp-barres {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    gap: 12px;
+    flex: 1;
+  }
+  .sp-ligne div,
+  .sp-legende,
+  .sp-legende span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .sp-ligne div {
+    justify-content: space-between;
+    font-size: 0.88rem;
+  }
+  .sp-ligne b,
+  .sp-legende b {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .sp-ligne svg {
+    width: 100%;
+    height: 8px;
+    display: block;
+    margin-top: 6px;
+    border-radius: 2px;
+  }
+  .sp-ligne rect {
+    stroke: none;
+  }
+  .sp-legende {
+    flex-wrap: wrap;
+    gap: 5px 16px;
+    font-size: 0.8rem;
+    margin-top: 5px;
+  }
+  .sp-legende i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+  .grc-dashboard-grid .mantine-Stack-root {
+    gap: 6px;
+  }
+  .grc-dashboard-grid .texte-titre {
+    margin: 0;
+  }
+  @media (max-width: 1190px) {
+    .synthese-grille {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 760px) {
+    .synthese-grille {
+      grid-template-columns: 1fr;
+    }
+  }
+}
+html[data-style='verre'][data-mantine-color-scheme='dark'] .sp-pilotage {
+  --carte-vert-accent: #36ddbf;
+  --carte-bleu-accent: #74b9ff;
+  --carte-rouge-accent: #ff8796;
+  --carte-orange-accent: #ffc460;
+  --carte-gris-accent: #92aacb;
+}
+html[data-style='verre'][data-mantine-color-scheme='light'] .sp-pilotage {
+  --sp-attention: #8a5200;
+  --sp-retard: #a3223d;
+}

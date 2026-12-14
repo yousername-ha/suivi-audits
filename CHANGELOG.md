@@ -4,6 +4,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+- Dans Verre, la synthèse du pilotage harmonise les chiffres, les anneaux et les jauges. Les titres ouvrent les registres autorisés. Les barres des plans distinguent les actions réalisées, à venir et en retard. La conformité affiche la part des exigences applicables entièrement mises en œuvre. (session « Codex Verre bleu »)
+
 - Dans Verre, les fiches des plans affichent un résumé sans bandeau de boutons en bas. « Modifier » donne accès aux champs, à la corbeille avec confirmation et à l’enregistrement en haut de la fenêtre. (session « Codex Verre bleu »)
 
 - Dans Verre, la vue Fiches des plans annuels réunit formations, sensibilisations, audits et exercices. Chaque dalle ouvre la fiche et propose une coche de réalisation indépendante. Les deux liens sous le calendrier ont été retirés. (session « Codex Verre bleu »)
