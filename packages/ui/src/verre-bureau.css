@@ -5,7 +5,7 @@ html[data-style='verre'][data-mantine-color-scheme] {
   --vb-gap: clamp(10px, 1vw, 20px);
   .shell .bandeau-nav {
     justify-content: center;
-    column-gap: clamp(10px, 1vw, 22px);
+    column-gap: clamp(6px, calc(3vw - 33px), 20px);
     flex: 1;
   }
   .shell .bandeau-nav > :is(button, a) {
@@ -17,8 +17,8 @@ html[data-style='verre'][data-mantine-color-scheme] {
   }
   /* Menu global centré sur l'écran : la marque à gauche et les commandes à droite occupent la même largeur, et l'espace
      libre se partage de part et d'autre des rubriques. Le « Bonjour » de l'accueil tient dans la zone de droite. */
-  @media (min-width: 85em) {
-    --vb-cote: clamp(16rem, calc((100vw - 60rem) / 2), 30rem);
+  @media (min-width: 110em) {
+    --vb-cote: clamp(12rem, calc((100vw - 64rem) / 2), 28rem);
     .shell .bandeau-nav .bandeau-marque {
       flex: 0 0 var(--vb-cote);
     }
@@ -1594,4 +1594,137 @@ html[data-style='verre'][data-mantine-color-scheme='dark'] .sp-pilotage {
 html[data-style='verre'][data-mantine-color-scheme='light'] .sp-pilotage {
   --sp-attention: #8a5200;
   --sp-retard: #a3223d;
+}
+
+html[data-style='verre'][data-mantine-color-scheme] {
+  .pg-iso,
+  .pg-demarche {
+    margin-inline: auto;
+    width: min(100%, 94rem);
+  }
+  .pg-outils {
+    justify-content: center;
+    column-gap: 1.75rem;
+  }
+  .pg-bureau {
+    display: grid;
+    grid-template-columns: clamp(16rem, 23vw, 22rem) minmax(0, 1fr);
+    gap: clamp(20px, 2vw, 38px);
+    align-items: start;
+  }
+  .pg-index {
+    border-right: 1px solid var(--vb-bord);
+    padding-right: 1rem;
+    max-height: calc(100dvh - 19rem);
+    min-height: 22rem;
+    overflow: auto;
+    scrollbar-width: thin;
+  }
+  .pg-index input {
+    width: 100%;
+    padding: 9px 10px;
+    color: inherit;
+    font: inherit;
+    background: var(--vb-fond);
+    border: 0;
+    border-bottom: 1px solid var(--vb-bord);
+  }
+  .pg-index input::placeholder {
+    color: var(--verre-secondaire);
+  }
+  .pg-index h3 {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.92rem;
+    color: var(--verre-focus);
+    margin: 18px 10px 6px;
+  }
+  .pg-index button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    color: inherit;
+    font: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+    background: none;
+    border: 0;
+    border-left: 3px solid transparent;
+    padding: 0.45rem 0.7rem;
+  }
+  .pg-index button:hover {
+    background: var(--verre-survol);
+  }
+  .pg-index button[aria-current] {
+    background: var(--vb-fond);
+    border-color: var(--verre-focus);
+    font-weight: 600;
+  }
+  .pg-contenu {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .pg-contenu h2 {
+    margin: 0 0 12px;
+    font-size: 1.3rem;
+  }
+  .pg-contenu .parcours-sousaction {
+    background: var(--vb-fond);
+    border: 1px solid var(--vb-bord);
+    border-radius: 5px;
+  }
+  .pg-contenu .parcours-sousaction__titre {
+    padding: 14px 18px;
+    background: transparent;
+  }
+  .pg-contenu .parcours-sousaction__titre:hover {
+    background: var(--verre-survol);
+  }
+  .pg-contenu .parcours-sousaction__contenu {
+    padding: 16px;
+    border-top: 1px solid var(--vb-bord);
+  }
+  .pg-travaux {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: var(--vb-gap);
+  }
+  .pg-demarche .mantine-Card-root {
+    background: var(--vb-fond);
+    border: 1px solid var(--vb-bord);
+    border-radius: 5px;
+    box-shadow: none;
+  }
+  .pg-travaux [data-etat='completed'] {
+    border-top: 2px solid var(--verre-focus);
+  }
+  .pg-travaux .mantine-Stack-root {
+    height: 100%;
+  }
+  .pg-travaux .mantine-Group-root:last-of-type {
+    margin-top: auto;
+  }
+  @media (max-width: 55em) {
+    .pg-bureau {
+      grid-template-columns: 1fr;
+    }
+    .pg-index {
+      max-height: 14rem;
+      min-height: 0;
+    }
+  }
+}
+
+/* Actions des formulaires simples. Le pied masque les champs qui défilent dessous. */
+html[data-style='verre'][data-mantine-color-scheme='dark']
+  :is(.mantine-Modal-content:not(.retex-modal), .mantine-Drawer-content:not(.nav-tiroir))
+  > :is(.mantine-Modal-body, .mantine-Drawer-body)
+  > .mantine-Stack-root
+  > .mantine-Group-root:last-child:has(> .mantine-Button-root):not(.fenetre-actions, .confirmation-actions) {
+  padding-inline: 0;
+  border: 0;
+  border-top: 1px solid var(--vb-bord);
+  border-radius: 0;
+  background: #0e3155;
+  box-shadow: none;
 }
