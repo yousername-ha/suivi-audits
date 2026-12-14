@@ -4,6 +4,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+- Dans Verre, les revues de direction regroupent les dix points à examiner en trois colonnes. La fiche sépare la réunion, les points, les décisions et les justificatifs. Une confirmation protège les modifications avant fermeture. (session « Codex Verre bleu »)
+
 - Dans Verre, la barre et le compteur de chaque objectif signalent un résultat hors cible en rouge, un bilan incomplet en ambre ou un objectif atteint en turquoise. Les chiffres mesurés et les cibles se distinguent davantage. (session « Codex Verre bleu »)
 
 - Dans Verre, les dalles des processus et leurs liens de suivi sont alignés. Une mesure hors cible apparaît en rouge selon le sens du seuil. (session « Codex Verre bleu »)

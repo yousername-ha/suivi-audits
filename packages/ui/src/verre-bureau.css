@@ -2016,3 +2016,190 @@ html[data-style='verre'][data-mantine-color-scheme] {
     }
   }
 }
+
+/* Revues de direction */
+html[data-style='verre'][data-mantine-color-scheme] {
+  .rd-preparation {
+    width: min(100%, 108rem);
+    margin-inline: auto;
+  }
+  .rd-preparation header,
+  .rd-preparation dl {
+    display: flex;
+    align-items: center;
+    gap: clamp(16px, 3vw, 54px);
+    flex-wrap: wrap;
+  }
+  .rd-preparation header {
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .rd-preparation h2,
+  .rd-preparation dl,
+  .rd-preparation dd {
+    margin: 0;
+  }
+  .rd-preparation h2 {
+    font-size: 1.15rem;
+  }
+  .rd-preparation :is(dt, p, header span) {
+    font-size: 0.87rem;
+    color: var(--verre-secondaire);
+  }
+  .rd-preparation dd {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--verre-focus);
+    font-variant-numeric: tabular-nums;
+  }
+  .rd-groupes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--vb-gap);
+  }
+  .rd-groupes section {
+    background: var(--vb-fond);
+    border: 1px solid var(--vb-bord);
+    border-radius: 5px;
+    padding: 0 18px 10px;
+  }
+  .rd-groupes h3 {
+    font-size: 1rem;
+    margin: 14px 0;
+  }
+  .rd-point {
+    border-top: 1px solid var(--vb-bord);
+  }
+  .rd-point summary,
+  .rd-edition button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.92rem;
+    color: inherit;
+    text-align: left;
+    background: none;
+    border: 0;
+    width: 100%;
+    padding: 11px 4px;
+    list-style: none;
+  }
+  .rd-point summary::-webkit-details-marker {
+    display: none;
+  }
+  .rd-point summary strong {
+    font-weight: 500;
+    flex: 1;
+  }
+  .rd-point summary::after {
+    content: '›';
+    font-size: 1.25rem;
+    line-height: 1;
+    color: var(--verre-secondaire);
+  }
+  .rd-point[open] summary::after {
+    transform: rotate(90deg);
+  }
+  .rd-point summary span,
+  .rd-edition button span {
+    color: var(--verre-focus);
+    min-width: 1.8rem;
+    white-space: nowrap;
+  }
+  .rd-point summary small {
+    color: var(--vb-cible);
+    font-weight: 600;
+    font-size: 0.94rem;
+  }
+  .rd-point summary:hover,
+  .rd-point[open] summary,
+  .rd-edition button:is(:hover, [aria-current]) {
+    background: var(--verre-survol);
+    color: var(--verre-focus);
+  }
+  .rd-point > div {
+    padding: 0 8px;
+    overflow-wrap: anywhere;
+  }
+  .rd-point ul {
+    padding-left: 1rem;
+    font-size: 0.9rem;
+    line-height: 1.55;
+  }
+  .rd-point li + li {
+    margin-top: 8px;
+  }
+  .rd-point .revue-chiffre {
+    color: var(--verre-focus);
+  }
+  .rd-fiche .mantine-Tabs-panel {
+    padding-top: 18px;
+  }
+  .rd-edition {
+    display: grid;
+    grid-template-columns: minmax(15rem, 36%) 1fr;
+    gap: 20px;
+  }
+  .rd-edition nav {
+    border-right: 1px solid var(--vb-bord);
+    padding-right: 10px;
+  }
+  .rd-edition button {
+    padding: 8px;
+    border-left: 2px solid transparent;
+    font-size: 0.86rem;
+  }
+  .rd-edition button[aria-current] {
+    border-left-color: var(--verre-focus);
+  }
+  .rd-fiche .fenetre-champs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .rd-fiche .fenetre-champs > [data-champ] {
+    grid-column: auto;
+  }
+  .rd-decisions .fenetre-champs {
+    align-items: end;
+  }
+  .rd-edition .fenetre-champs {
+    display: block;
+  }
+  .rd-edition textarea {
+    min-height: 14rem;
+  }
+  .rd-reunion {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .rd-reunion > :first-child,
+  .rd-reunion > .fenetre-champs {
+    grid-column: 1/-1;
+  }
+  .rd-fenetre .mantine-Tabs-list {
+    flex-wrap: wrap;
+  }
+  @media (max-width: 62em) {
+    .rd-groupes,
+    .rd-reunion,
+    .rd-edition,
+    .rd-fiche .fenetre-champs {
+      grid-template-columns: 1fr;
+    }
+  }
+}
+html[data-style='verre'][data-mantine-color-scheme='dark']
+  .rd-fenetre
+  .mantine-Modal-body
+  .fenetre-actions.pied-fenetre:not(#_) {
+  background: #0e3155;
+  border: 0;
+  border-top: 1px solid var(--vb-bord);
+  box-shadow: none;
+  padding-inline: 0;
+  border-radius: 0;
+}

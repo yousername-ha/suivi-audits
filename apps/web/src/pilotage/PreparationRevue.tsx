@@ -7,7 +7,9 @@ import { useQuery } from '@tanstack/react-query';
 import { cleEntree, type EntreeRevue } from '@suivi/shared';
 import { get } from '../api';
 import { ErrorAlert } from '../components/common';
-import { useCan } from '../session';
+import { Button } from '@mantine/core';
+import { EntreeVerre } from './RevueVerre';
+import { useCan, useStyleVerre } from '../session';
 
 /** Trois temps de lecture, dans l'ordre de 9.3.2 de l'ISO/IEC 27001:2022 (a à c, puis d, puis e à g), chacun dans une
     teinte de la charte. Une entrée se range par la lettre de son point (`c`, `d1`…) : aucune n'est masquée, même si la
@@ -112,6 +114,70 @@ export function PreparationRevue({
   const creer = () =>
     onCreer(
       Object.fromEntries(entrees.filter((e) => e.faits.length).map((e) => [cleEntree(e.id), e.faits.join('\n')])),
+    );
+  const verre = useStyleVerre();
+  if (verre)
+    return (
+      <section className="rd-preparation" aria-label="Entrées de la revue de direction">
+        <ErrorAlert error={q.error} />
+        {q.isPending && <p role="status">Préparation des points à examiner…</p>}
+        {q.data && (
+          <>
+            <header>
+              <div>
+                <h2>Prochaine revue</h2>
+                <span>ISO/IEC 27001:2022 · 9.3.2</span>
+              </div>
+              <dl>
+                <div>
+                  <dt>Dernière revue</dt>
+                  <dd>{precedente ? precedente.date.split('-').reverse().join('/') : 'Aucune'}</dd>
+                </div>
+                <div>
+                  <dt>Points à examiner</dt>
+                  <dd>{entrees.length}</dd>
+                </div>
+                {aApprecier > 0 && (
+                  <div>
+                    <dt>À apprécier</dt>
+                    <dd>{aApprecier}</dd>
+                  </div>
+                )}
+              </dl>
+              {can('pilotage', 'modifier') && entrees.length > 0 && <Button onClick={creer}>Préparer la revue</Button>}
+            </header>
+            {entrees.length ? (
+              <div className="rd-groupes">
+                {TEMPS.map((t, n) => {
+                  const points = entrees.filter((e) => tempsDe(e.id) === n);
+                  return points.length ? (
+                    <section key={t.titre}>
+                      <h3>{t.titre}</h3>
+                      {points.map((e) => (
+                        <EntreeVerre entree={e} key={e.id}>
+                          <ul>
+                            {e.faits.map((f, i) => (
+                              <Fait key={i} texte={f} />
+                            ))}
+                          </ul>
+                        </EntreeVerre>
+                      ))}
+                    </section>
+                  ) : null;
+                })}
+              </div>
+            ) : (
+              <p>Aucun point disponible pour ce périmètre.</p>
+            )}
+            {entrees.length > 0 && (
+              <p>
+                Les chiffres indiquent le nombre de faits par point. La direction consigne ses décisions dans la fiche
+                de revue (9.3.3).
+              </p>
+            )}
+          </>
+        )}
+      </section>
     );
   return (
     <section className="tdb revue-ecran" aria-label="Entrées de la revue de direction">

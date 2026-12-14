@@ -1,4 +1,5 @@
-import { APropos } from '@suivi/ui';
+import { FicheRevue } from './RevueVerre';
+import { APropos, ConfirmDialog } from '@suivi/ui';
 import { BarreFiltres } from '../components/BarreFiltres';
 import { Alert, Button, Group, Modal, MultiSelect, Select, Stack, Text, Textarea, TextInput } from '@mantine/core';
 import {
@@ -69,8 +70,11 @@ export function RecordEditor({
     qc = useQueryClient(),
     // Style « Verre » : la fiche d'un rôle prend la fenêtre du dessin FicheRole (28/11/2026), mêmes champs et écritures.
     verre = useMe().appearance.style === 'verre',
+    revueVerre = verre && kind === 'management_review',
     roleVerre = verre && kind === 'governance',
     contexteVerre = verre && kind === 'context';
+  const [baseRevue, setBaseRevue] = useState('');
+  const [sortieRevue, setSortieRevue] = useState(false);
   const [name, setName] = useState(''),
     [data, setData] = useState<Record<string, unknown>>({}),
     [search, setSearch] = useState(''),
@@ -107,7 +111,8 @@ export function RecordEditor({
   const porteurType = (PILOTAGE_FIELDS[kind] ?? []).some((f) => f.type === 'responsable');
   useEffect(() => {
     if (opened) {
-      setName(object?.name ?? (typeof initial?.name === 'string' ? initial.name : ''));
+      const nomInitial = object?.name ?? (typeof initial?.name === 'string' ? initial.name : '');
+      setName(nomInitial);
       const d: Record<string, unknown> = object
         ? { ...object.data }
         : kind in PILOTAGE_SCHEMAS
@@ -148,6 +153,10 @@ export function RecordEditor({
               ? policy.catalogues.proofCategories
               : policy.catalogues.measureCategories
         )[0]!.id;
+      if (kind === 'management_review') {
+        setBaseRevue(JSON.stringify([nomInitial, d]));
+        setSortieRevue(false);
+      }
       setData(d);
       setError(null);
     }
@@ -290,8 +299,9 @@ export function RecordEditor({
       disabled={readonly}
     />
   );
-  const champsMetier = (
+  const champsFiltres = (filtreRevue?: (cle: string) => boolean) => (
     <Fields
+      filtreRevue={filtreRevue}
       kind={kind}
       data={data}
       onChange={set}
@@ -299,9 +309,10 @@ export function RecordEditor({
       readonly={readonly}
       smsi={smsi}
       champActif={vue?.champ}
-      ordre={roleVerre ? ORDRE_CHAMPS_ROLE : undefined}
+      ordre={roleVerre ? ORDRE_CHAMPS_ROLE : revueVerre ? ['heldAt', 'status', 'participants', 'inputs'] : undefined}
     />
   );
+  const champsMetier = champsFiltres();
   // Style « Verre », fiche « Périmètre et contexte » : un seul champ, qui cherche et relie un élément ou un document déjà
   // présent dans l'application. Les relations déjà posées restent lisibles et retirables dessous.
   const ongletLiens = contexteVerre ? (
@@ -578,80 +589,120 @@ export function RecordEditor({
         </Stack>
       </Modal>
     );
+  const fermerFiche = () => {
+    if (revueVerre && !readonly && baseRevue && baseRevue !== JSON.stringify([name, data])) setSortieRevue(true);
+    else onClose();
+  };
   return (
     <Modal
       opened={opened}
-      onClose={onClose}
+      onClose={fermerFiche}
       title={object ? `${lectureDistincte ? 'Modifier' : 'Fiche'} — ${GRC_LABELS[kind]}` : GRC_LIBELLES_AJOUT[kind]}
-      size={contexteVerre ? 'md' : 'lg'}
-      centered={contexteVerre}
+      size={revueVerre ? 'xl' : contexteVerre ? 'md' : 'lg'}
+      centered={contexteVerre || revueVerre}
       closeButtonProps={{ 'aria-label': 'Fermer la fiche' }}
       classNames={
-        contexteVerre
-          ? { content: 'fiche-compacte fiche-defilement' }
-          : { content: 'fenetre-fiche', body: 'fenetre-fiche-corps' }
+        revueVerre
+          ? { content: 'rd-fenetre fiche-defilement' }
+          : contexteVerre
+            ? { content: 'fiche-compacte fiche-defilement' }
+            : { content: 'fenetre-fiche', body: 'fenetre-fiche-corps' }
       }
     >
       <Stack className={contexteVerre ? 'fiche-saisie' : undefined}>
+        {revueVerre && sortieRevue && (
+          <ConfirmDialog
+            opened
+            title="Quitter sans enregistrer ?"
+            message="Les modifications de cette revue seront perdues."
+            confirmLabel="Quitter sans enregistrer"
+            cancelLabel="Rester"
+            color="orange"
+            onClose={() => setSortieRevue(false)}
+            onConfirm={() => {
+              setSortieRevue(false);
+              onClose();
+            }}
+          />
+        )}
         {erreurFiche}
         {alerteVerification}
         {noteLectureSeule}
-        <Stack className="fenetre-formulaire grille-reguliere">
-          {champIntitule}
-          {champDescription}
-          {champRegistre}
-          {champResponsable}
-          {champsMetier}
-          {kind === 'risk_study' && object && !object.id.startsWith('legacy:') && (
-            <MigrationEtude smsi={smsi} study={object} readonly={readonly} onDone={onClose} />
-          )}
-          {['control', 'evidence', 'measure'].includes(kind) && (
-            <Select
-              allowDeselect={false}
-              label={
-                kind === 'control'
-                  ? 'Type de contrôle'
-                  : kind === 'evidence'
-                    ? 'Catégorie de preuve'
-                    : 'Catégorie de mesure'
-              }
-              data={(kind === 'control'
-                ? policy.catalogues.controlTypes
-                : kind === 'evidence'
-                  ? policy.catalogues.proofCategories
-                  : policy.catalogues.measureCategories
-              ).map((c) => ({ value: c.id, label: c.label }))}
-              value={String(data.category ?? '')}
-              onChange={(v) => set('category', v)}
-              disabled={readonly}
-            />
-          )}
-          {kind === 'control' && (
-            <Select
-              allowDeselect={false}
-              label="Fréquence"
-              data={policy.catalogues.frequencies.map((f) => ({ value: f.id, label: f.label }))}
-              value={String(data.frequency ?? '')}
-              onChange={(v) => set('frequency', v)}
-              disabled={readonly}
-            />
-          )}
-        </Stack>
-        <Text className="texte-titre" data-fiche-section="Liens et justificatifs">
-          Liens et justificatifs
-        </Text>
-        {ongletLiens}
-        {object && (
+        {revueVerre ? (
+          <FicheRevue
+            key={object?.id ?? 'creation'}
+            identite={
+              <>
+                {champIntitule}
+                {champDescription}
+                {champRegistre}
+                {champResponsable}
+              </>
+            }
+            champs={champsFiltres}
+            liens={ongletLiens}
+            historique={object && ongletHistorique}
+          />
+        ) : (
           <>
-            <Text className="texte-titre" data-fiche-section="Historique">
-              Historique
+            <Stack className="fenetre-formulaire grille-reguliere">
+              {champIntitule}
+              {champDescription}
+              {champRegistre}
+              {champResponsable}
+              {champsMetier}
+              {kind === 'risk_study' && object && !object.id.startsWith('legacy:') && (
+                <MigrationEtude smsi={smsi} study={object} readonly={readonly} onDone={onClose} />
+              )}
+              {['control', 'evidence', 'measure'].includes(kind) && (
+                <Select
+                  allowDeselect={false}
+                  label={
+                    kind === 'control'
+                      ? 'Type de contrôle'
+                      : kind === 'evidence'
+                        ? 'Catégorie de preuve'
+                        : 'Catégorie de mesure'
+                  }
+                  data={(kind === 'control'
+                    ? policy.catalogues.controlTypes
+                    : kind === 'evidence'
+                      ? policy.catalogues.proofCategories
+                      : policy.catalogues.measureCategories
+                  ).map((c) => ({ value: c.id, label: c.label }))}
+                  value={String(data.category ?? '')}
+                  onChange={(v) => set('category', v)}
+                  disabled={readonly}
+                />
+              )}
+              {kind === 'control' && (
+                <Select
+                  allowDeselect={false}
+                  label="Fréquence"
+                  data={policy.catalogues.frequencies.map((f) => ({ value: f.id, label: f.label }))}
+                  value={String(data.frequency ?? '')}
+                  onChange={(v) => set('frequency', v)}
+                  disabled={readonly}
+                />
+              )}
+            </Stack>
+            <Text className="texte-titre" data-fiche-section="Liens et justificatifs">
+              Liens et justificatifs
             </Text>
-            {ongletHistorique}
+            {ongletLiens}
+            {object && (
+              <>
+                <Text className="texte-titre" data-fiche-section="Historique">
+                  Historique
+                </Text>
+                {ongletHistorique}
+              </>
+            )}
           </>
         )}
         <PiedFenetre
           // Fiche à lecture distincte : retour à la présentation enregistrée, sans conserver le brouillon.
-          onAnnuler={lectureDistincte ? () => setModification(false) : onClose}
+          onAnnuler={lectureDistincte ? () => setModification(false) : fermerFiche}
           annuler={readonly && !lectureDistincte ? 'Fermer' : 'Annuler'}
           avecEnregistrer={!readonly}
           onEnregistrer={() => void save()}

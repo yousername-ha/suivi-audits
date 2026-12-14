@@ -150,6 +150,7 @@ export function Fields({
   smsi,
   champActif,
   ordre,
+  filtreRevue,
 }: {
   kind: GrcKind;
   data: Record<string, unknown>;
@@ -161,6 +162,7 @@ export function Fields({
   champActif?: string;
   /** Ordre d'affichage des champs (fenêtre d'un rôle en style « Verre ») ; par défaut, celui de PILOTAGE_FIELDS. */
   ordre?: readonly string[];
+  filtreRevue?: (cle: string) => boolean;
 }) {
   const pertinence = usePertinence(kind === 'sr_ov' ? smsi : undefined, data.studyRef);
   // Avec une matrice épinglée par l'étude, motivation et ressources se choisissent sur ses échelles : les anciens champs
@@ -170,6 +172,7 @@ export function Fields({
   const fields = ordonnerChamps(
     (PILOTAGE_FIELDS[kind] ?? []).filter(
       (f) =>
+        (!filtreRevue || filtreRevue(f.key)) &&
         !(pertinence && kind === 'sr_ov' && ['motivation', 'resources'].includes(f.key)) &&
         !(gravite && kind === 'feared_event' && f.key === 'gravity') &&
         !(echelle && estScenario(kind) && f.key === ancienChamp(kind)),
