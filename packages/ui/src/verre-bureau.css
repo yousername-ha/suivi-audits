@@ -2203,3 +2203,56 @@ html[data-style='verre'][data-mantine-color-scheme='dark']
   padding-inline: 0;
   border-radius: 0;
 }
+
+html[data-style='verre'] .rd-liste {
+  min-width: 0;
+  border-top: 1px solid var(--vb-bord);
+  padding-top: 8px;
+  header,
+  .rd-ligne {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  strong {
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  small {
+    color: var(--verre-secondaire);
+  }
+  .mantine-ActionIcon-root {
+    flex: none;
+    color: var(--verre-focus);
+  }
+  .rd-ligne {
+    font-size: 0.9rem;
+    min-height: 36px;
+    border-bottom: 1px solid var(--vb-bord);
+    overflow-wrap: anywhere;
+  }
+  .rd-ligne > button:first-child {
+    background: none;
+    border: none;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    flex: 1;
+    padding: 6px 0;
+    font: inherit;
+  }
+  .rd-ligne > button:first-child:hover {
+    color: var(--verre-focus);
+  }
+  .rd-ligne .mantine-ActionIcon-root {
+    color: var(--verre-secondaire);
+  }
+  .rd-ligne .mantine-ActionIcon-root:hover {
+    color: #ff858e;
+  }
+  .mantine-Autocomplete-root {
+    flex: 1;
+    min-width: 0;
+  }
+}

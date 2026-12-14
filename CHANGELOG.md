@@ -4,6 +4,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+- Dans Verre, la fiche de réunion propose deux listes compactes pour les participants et les éléments examinés. Le bouton + permet de rechercher une suggestion ou de saisir une ligne. (session « Codex Verre bleu »)
+
 - Dans Verre, les revues de direction regroupent les dix points à examiner en trois colonnes. La fiche sépare la réunion, les points, les décisions et les justificatifs. Une confirmation protège les modifications avant fermeture. (session « Codex Verre bleu »)
 
 - Dans Verre, la barre et le compteur de chaque objectif signalent un résultat hors cible en rouge, un bilan incomplet en ambre ou un objectif atteint en turquoise. Les chiffres mesurés et les cibles se distinguent davantage. (session « Codex Verre bleu »)

@@ -274,6 +274,7 @@ export function RecordEditor({
   const champDescription = (
     <Textarea
       label="Description"
+      {...(revueVerre ? { autosize: true, minRows: 1, maxRows: 4 } : {})}
       value={String(data.description ?? '')}
       onChange={(e) => set('description', e.currentTarget.value)}
       disabled={readonly}
@@ -309,7 +310,7 @@ export function RecordEditor({
       readonly={readonly}
       smsi={smsi}
       champActif={vue?.champ}
-      ordre={roleVerre ? ORDRE_CHAMPS_ROLE : revueVerre ? ['heldAt', 'status', 'participants', 'inputs'] : undefined}
+      ordre={roleVerre ? ORDRE_CHAMPS_ROLE : undefined}
     />
   );
   const champsMetier = champsFiltres();

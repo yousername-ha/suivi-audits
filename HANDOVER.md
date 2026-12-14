@@ -1,5 +1,7 @@
 # Reprendre Suivi des audits
 
+> **14/12/2026, Paris — Listes de réunion, Codex Verre bleu**. Sur `refonte-verre` depuis `c6c264da`, saisie ligne par ligne et suggestions du périmètre. Les libellés restent du texte dans les rapports. Vitest ciblé (92 web, 327 UI), ESLint, Vite et Chromium Linux sur données fictives réussis (code 0). Windows et API réelle non testés.
+
 > **14/12/2026, Paris — Revues de direction, Codex Verre bleu**. Sur `refonte-verre` depuis `1519c8c3`, préparation en trois colonnes et fiche à onglets. Vitest ciblé (90 tests web et 327 UI), tsc --noEmit, ESLint et Vite ont réussi (code 0). Chromium Linux sur données fictives à 1 366 et 1 920 pixels. Préremplissage des dix points, conservation des saisies, abandon et revue vierge vérifiés. Windows et écritures sur API réelle non testés.
 
 > **14/12/2026, Paris — Barres des objectifs, Codex Verre bleu**. Sur `refonte-verre`, la couleur de la barre suit le bilan de tous les indicateurs, y compris ceux masqués par le filtre. Contrôles Chromium Linux à 1 366, 1 600 et 1 920 pixels sur données fictives, 415 tests ciblés, TypeScript, Vite et ESLint. Windows et API réelle non testés.

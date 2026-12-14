@@ -1,3 +1,4 @@
+import { ListeRevue } from './ListeRevue';
 import { Checkbox, Fieldset, MultiSelect, NumberInput, Select, Stack, Textarea, TextInput, Text } from '@mantine/core';
 import { jourDuChamp, PILOTAGE_FIELDS, type GrcKind, type PilotageField } from '@suivi/shared';
 import { useQuery } from '@tanstack/react-query';
@@ -177,10 +178,22 @@ export function Fields({
         !(gravite && kind === 'feared_event' && f.key === 'gravity') &&
         !(echelle && estScenario(kind) && f.key === ancienChamp(kind)),
     ),
-    ordre,
+    filtreRevue ? ['heldAt', 'status', 'participants', 'inputs'] : ordre,
   );
   const input = (f: PilotageField) => {
     const value = data[f.key];
+    if (filtreRevue && kind === 'management_review' && smsi && (f.key === 'participants' || f.key === 'inputs'))
+      return (
+        <ListeRevue
+          key={f.key}
+          smsi={smsi}
+          participants={f.key === 'participants'}
+          label={f.label}
+          value={String(value ?? '')}
+          onChange={(v) => onChange(f.key, v)}
+          readonly={readonly}
+        />
+      );
     // Porteur typé (ADR 0118) : une personne reste portée par `ownerId`, un groupe ou une fonction par `responsable`.
     if (f.type === 'responsable' && smsi)
       return (
