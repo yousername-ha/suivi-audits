@@ -765,62 +765,67 @@ export function ObjectifsProcessus({ smsi, vue = 'processus' }: { smsi: string; 
                         })
                         .filter(({ p, directs }) => etat === 'all' || p.objectifs.some(correspond) || directs.length);
                       if (!groupes.length) return null;
+                      const sections = groupes.map(({ p, directs, bilan }) => (
+                        <section key={p.id}>
+                          <button
+                            type="button"
+                            className="vb-titre"
+                            onClick={() => setOuvert({ type: 'processus', id: p.id })}
+                          >
+                            {p.id} · {p.nom}
+                            <span>
+                              {p.pilote || 'Pilote à définir'} ·{' '}
+                              {p.objectifs.length ? pluriel(p.objectifs.length, 'objectif') : 'Sans objectif'}
+                            </span>
+                          </button>
+                          <div className="vb-contenu-processus">
+                            {p.objectifs.some(correspond) && dalles(p.objectifs)}
+                            {directs.map((i) => (
+                              <button
+                                key={i.id}
+                                type="button"
+                                className="vb-direct"
+                                data-resultat={i.etat}
+                                onClick={() => ouvrirIndicateur(i.id)}
+                              >
+                                {i.nom} · {valeurLisible(i.valeur)} · Cible {cibleLisible(i.cible)} ·{' '}
+                                {LIBELLES_ETAT[i.etat]}
+                              </button>
+                            ))}
+                          </div>
+                          {bilan && (
+                            <details className="vb-registre">
+                              <summary>
+                                Suivi du processus{' '}
+                                {!!bilan.actionsEnRetard && <span> · {bilan.actionsEnRetard} en retard</span>}
+                              </summary>
+                              <dl>
+                                <div>
+                                  <dt>Actions ouvertes</dt>
+                                  <dd>{bilan.actionsOuvertes ?? '–'}</dd>
+                                </div>
+                                <div>
+                                  <dt>Risques liés</dt>
+                                  <dd>{bilan.risques ?? '–'}</dd>
+                                </div>
+                                <div>
+                                  <dt>Séries récurrentes</dt>
+                                  <dd>{bilan.series ?? '–'}</dd>
+                                </div>
+                                <div>
+                                  <dt>Prochaine échéance</dt>
+                                  <dd>{bilan.prochaineEcheance ? jour(bilan.prochaineEcheance) : '–'}</dd>
+                                </div>
+                              </dl>
+                            </details>
+                          )}
+                        </section>
+                      ));
                       return (
                         <section className="vb-famille" key={f.famille}>
                           <h3>{f.famille === 'Autres' ? 'Processus non classés' : f.famille}</h3>
-                          {groupes.map(({ p, directs, bilan }) => (
-                            <section key={p.id}>
-                              <button
-                                type="button"
-                                className="vb-titre"
-                                onClick={() => setOuvert({ type: 'processus', id: p.id })}
-                              >
-                                {p.id} · {p.nom}
-                                <span>
-                                  {p.pilote || 'Pilote à définir'} ·{' '}
-                                  {p.objectifs.length ? pluriel(p.objectifs.length, 'objectif') : 'Sans objectif'}
-                                </span>
-                              </button>
-                              {p.objectifs.some(correspond) && dalles(p.objectifs)}
-                              {directs.map((i) => (
-                                <button
-                                  key={i.id}
-                                  type="button"
-                                  className="vb-direct"
-                                  onClick={() => ouvrirIndicateur(i.id)}
-                                >
-                                  {i.nom} · {valeurLisible(i.valeur)} · Cible {cibleLisible(i.cible)} ·{' '}
-                                  {LIBELLES_ETAT[i.etat]}
-                                </button>
-                              ))}
-                              {bilan && (
-                                <details className="vb-registre">
-                                  <summary>
-                                    Suivi du processus{' '}
-                                    {!!bilan.actionsEnRetard && <span> · {bilan.actionsEnRetard} en retard</span>}
-                                  </summary>
-                                  <dl>
-                                    <div>
-                                      <dt>Actions ouvertes</dt>
-                                      <dd>{bilan.actionsOuvertes ?? '–'}</dd>
-                                    </div>
-                                    <div>
-                                      <dt>Risques liés</dt>
-                                      <dd>{bilan.risques ?? '–'}</dd>
-                                    </div>
-                                    <div>
-                                      <dt>Séries récurrentes</dt>
-                                      <dd>{bilan.series ?? '–'}</dd>
-                                    </div>
-                                    <div>
-                                      <dt>Prochaine échéance</dt>
-                                      <dd>{bilan.prochaineEcheance ? jour(bilan.prochaineEcheance) : '–'}</dd>
-                                    </div>
-                                  </dl>
-                                </details>
-                              )}
-                            </section>
-                          ))}
+                          {sections[0]}
+                          {sections.length > 1 && <div className="vb-suite">{sections.slice(1)}</div>}
                         </section>
                       );
                     })}

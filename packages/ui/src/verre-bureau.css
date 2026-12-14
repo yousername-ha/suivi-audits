@@ -1746,7 +1746,7 @@ html[data-style='verre'][data-mantine-color-scheme] {
     font-size: 1rem;
     margin: 10px 0;
   }
-  .vb-famille > section > .vb-titre {
+  .vb-famille section > .vb-titre {
     margin: 1rem 0 0.6rem;
   }
   .vb-famille .vb-titre span,
@@ -1773,8 +1773,23 @@ html[data-style='verre'][data-mantine-color-scheme] {
   .vb-mesure[data-resultat='ok'] {
     --resultat: var(--verre-focus);
   }
+  &[data-mantine-color-scheme='dark'] {
+    --vb-alerte: #ff9399;
+  }
+  --vb-alerte: #b51d36;
   .vb-mesure[data-resultat='ko'] {
-    --resultat: var(--mantine-color-red-4);
+    --resultat: var(--vb-alerte);
+  }
+  .vb-mesure[data-resultat='ko'] .vb-bilan strong,
+  .vb-mesure[data-resultat='ko'] .objectifs-tendance,
+  .vb-direct[data-resultat='ko'],
+  .indv-fenetre .indv-chiffre__valeur[data-etat='ko'] {
+    color: var(--vb-alerte);
+  }
+  .vb-mesure[data-resultat='ko'] .vb-bilan {
+    background: color-mix(in srgb, var(--vb-alerte) 9%, transparent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--vb-alerte) 9%, transparent);
+    border-radius: 2px;
   }
   .vb-mesure[data-resultat='undef'] {
     --resultat: var(--mantine-color-yellow-4);
@@ -1851,7 +1866,7 @@ html[data-style='verre'][data-mantine-color-scheme] {
   .vb-famille .vb-resultats {
     grid-template-columns: 1fr;
   }
-  .vb-famille > section > .vb-titre span {
+  .vb-famille section > .vb-titre span {
     display: block;
   }
   .vb-famille > .mantine-Group-root {
@@ -1909,8 +1924,56 @@ html[data-style='verre'][data-mantine-color-scheme] {
   .vb-objectif details[open] > div {
     margin-top: 0.5rem;
   }
-  .vb-famille > section + section {
+  .vb-suite > section {
     border-top: 1px solid var(--vb-bord);
     margin-top: 1rem;
+  }
+}
+
+/* Les familles d’une même rangée partagent les hauteurs du titre, du pilote,
+   des résultats et du suivi. Les processus suivants gardent leur flux naturel. */
+@supports (grid-template-rows: subgrid) {
+  html[data-style='verre'][data-mantine-color-scheme] {
+    .vb-familles .vb-famille {
+      display: grid;
+      grid-template-rows: subgrid;
+      grid-row: span 5;
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 0;
+    }
+    .vb-famille > section {
+      display: grid;
+      grid-template-rows: subgrid;
+      grid-row: 2 / span 3;
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 0;
+    }
+    .vb-famille > section > .vb-titre {
+      margin-top: 0;
+      align-self: start;
+    }
+    .vb-famille > .vb-resultats {
+      grid-row: 3;
+    }
+    .vb-famille > .vb-suite {
+      grid-row: 5;
+    }
+    .vb-famille > section > .vb-contenu-processus {
+      grid-row: 2;
+    }
+    .vb-famille > section > .vb-registre {
+      grid-row: 3;
+    }
+    .vb-famille > section > .vb-contenu-processus:has(> .vb-resultats:only-child) {
+      display: grid;
+    }
+    .vb-famille > .vb-resultats,
+    .vb-famille > section > .vb-contenu-processus > .vb-resultats:only-child {
+      align-items: stretch;
+      grid-auto-rows: auto;
+    }
+    .vb-famille .vb-resultats {
+      max-width: none;
+    }
   }
 }

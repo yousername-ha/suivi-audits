@@ -25,7 +25,32 @@ it.each(['objectif', 'processus', 'compacte', 'boites'] as const)(
         { id: 'PR2', name: 'Direction' },
       ],
       indicators: [
-        { id: 'IND1', name: 'Temps de réponse', obj: 'OBJ1', dir: '<=', target: 3, processes: ['PR1', 'PR2'] },
+        {
+          id: 'IND1',
+          name: 'Temps de réponse',
+          obj: 'OBJ1',
+          dir: '≤',
+          target: 3,
+          values: [{ date: '2026-01-01', v: 5 }],
+          processes: ['PR1', 'PR2'],
+        },
+        {
+          id: 'IND2',
+          name: 'Satisfaction',
+          obj: 'OBJ1',
+          dir: '≥',
+          target: 0.85,
+          values: [{ date: '2026-01-01', v: 0.8 }],
+        },
+        {
+          id: 'IND3',
+          name: 'Seuil atteint',
+          obj: 'OBJ1',
+          dir: '≥',
+          target: 0.85,
+          values: [{ date: '2026-01-01', v: 0.85 }],
+        },
+        { id: 'IND4', name: 'Sans mesure', obj: 'OBJ1', dir: '≥', target: 0.85 },
       ],
     });
     client.setQueryData(
@@ -49,6 +74,9 @@ it.each(['objectif', 'processus', 'compacte', 'boites'] as const)(
     } else {
       expect(html).not.toContain('Suivi du processus');
     }
+    expect(html.match(/class="vb-mesure" data-resultat="ko"/g)).toHaveLength(2);
+    expect(html).toContain('class="vb-mesure" data-resultat="ok"');
+    expect(html).toContain('class="vb-mesure" data-resultat="na"');
     expect(html).toContain('vb-bilan');
     expect(html).toContain('Réduire les délais');
     expect(html).toContain('Sensibiliser les équipes');

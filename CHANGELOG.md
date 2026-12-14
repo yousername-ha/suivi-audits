@@ -4,6 +4,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+- Dans Verre, les dalles des processus et leurs liens de suivi sont alignés. Une mesure hors cible apparaît en rouge selon le sens du seuil. (session « Codex Verre bleu »)
+
 - Dans Verre, les objectifs et indicateurs se consultent par objectif ou par processus. Les sources et le suivi du processus se déplient sur place. Les anciens liens restent valables. (session « Codex Verre bleu »)
 
 - Dans Verre, les résultats se lisent par objectif ou par famille de processus. Les filtres masquent les dalles sans correspondance. La fiche objectif regroupe les champs de planification et protège les modifications en cours. (session « Codex Verre bleu »)
