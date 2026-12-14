@@ -1728,3 +1728,166 @@ html[data-style='verre'][data-mantine-color-scheme='dark']
   background: #0e3155;
   box-shadow: none;
 }
+
+html[data-style='verre'][data-mantine-color-scheme] {
+  .vb-dalles.vb-resultats {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    align-items: start;
+  }
+  .vb-resultats .vb-objectif {
+    border-radius: 5px;
+    gap: 10px;
+  }
+  .vb-objectif progress {
+    width: 100%;
+    height: 4px;
+    border: 0;
+    appearance: none;
+    background: var(--vb-bord);
+  }
+  .vb-objectif progress::-webkit-progress-bar {
+    background: transparent;
+  }
+  .vb-objectif progress::-webkit-progress-value {
+    background: var(--verre-focus);
+  }
+  .vb-objectif progress::-moz-progress-bar {
+    background: var(--verre-focus);
+  }
+  .vb-famille {
+    width: min(100%, 108rem);
+    margin: auto;
+  }
+  .vb-famille h3 {
+    color: var(--verre-focus);
+    font-size: 1rem;
+    margin: 10px 0;
+  }
+  .vb-famille > section > .vb-titre {
+    margin: 1rem 0 0.6rem;
+  }
+  .vb-famille .vb-titre span,
+  .vb-pilote {
+    font-size: 0.86rem;
+    color: var(--verre-secondaire);
+    font-weight: 400;
+  }
+  .vb-resultats .vb-mesure {
+    padding-top: 10px;
+  }
+  .vb-resultats .vb-valeurs {
+    margin: 8px 0 2px;
+  }
+  .vb-bilan {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 5px;
+    font-size: 0.875rem;
+    color: var(--verre-secondaire);
+  }
+  .vb-bilan span:last-child {
+    margin-left: auto;
+  }
+  .vb-mesure[data-resultat='ok'] {
+    --resultat: var(--verre-focus);
+  }
+  .vb-mesure[data-resultat='ko'] {
+    --resultat: var(--mantine-color-red-4);
+  }
+  .vb-mesure[data-resultat='undef'] {
+    --resultat: var(--mantine-color-yellow-4);
+  }
+  .vb-mesure .vb-bilan span:last-child,
+  .vb-mesure .vb-valeurs .objectifs-etat-libelle {
+    color: var(--resultat, inherit);
+  }
+  .vb-fiche-objectif .objectif-champs {
+    background: none;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+  }
+  .vb-fiche-objectif .objectif-champs > .mantine-Stack-root {
+    gap: 10px;
+  }
+  .vb-fiche-objectif .objectif-champs legend {
+    padding: 0 0 6px;
+  }
+  .vb-fiche-objectif summary,
+  .vb-objectif summary {
+    cursor: pointer;
+    color: var(--verre-focus);
+    font-size: 0.9rem;
+  }
+  .vb-fiche-objectif details[open] summary {
+    margin-bottom: 10px;
+  }
+  .vb-fiche-objectif .mantine-Button-label,
+  .vb-fiche-objectif .mantine-Chip-label {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    height: auto;
+    min-height: 2rem;
+  }
+  .vb-fiche-objectif .mantine-Button-root {
+    height: auto;
+  }
+  .vb-fiche-objectif .mantine-Button-inner {
+    height: auto;
+  }
+}
+html[data-style='verre'][data-mantine-color-scheme='dark'] {
+  .mantine-Modal-content:is(.vb-fiche-objectif, .indv-fenetre)
+    .mantine-Modal-body
+    .fenetre-actions.objectifs-fiche-actions:not(#_) {
+    padding-inline: 0;
+    background: #0e3155;
+    border: 0;
+    border-top: 1px solid var(--vb-bord);
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .indv-fenetre .indv-suivi .indv-bloc {
+    background: var(--vb-fond);
+    border: 1px solid var(--vb-bord);
+    border-radius: 5px;
+    box-shadow: none;
+  }
+}
+html[data-style='verre'][data-mantine-color-scheme] {
+  .vb-familles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    width: min(100%, 108rem);
+    gap: var(--vb-gap);
+    margin-inline: auto;
+  }
+  .vb-familles .vb-famille {
+    margin: 0;
+    min-width: 0;
+  }
+  .vb-famille .vb-resultats {
+    grid-template-columns: 1fr;
+  }
+  .vb-famille > section > .vb-titre span {
+    display: block;
+  }
+  .vb-famille > .mantine-Group-root {
+    margin-top: 12px;
+    font-size: 0.875rem;
+  }
+  .vb-resultats:has(> .vb-objectif:only-child) {
+    max-width: 38rem;
+  }
+  .vb-familles:has(> .vb-famille:only-child) {
+    max-width: 38rem;
+  }
+  .vb-fiche-objectif .mantine-Chip-label[data-checked] {
+    background: var(--vb-fond);
+    color: var(--verre-focus);
+    border-color: var(--verre-focus);
+  }
+}

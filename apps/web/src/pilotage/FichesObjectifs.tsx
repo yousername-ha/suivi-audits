@@ -20,10 +20,10 @@ import { useState, type ReactNode } from 'react';
 import { jourParis, formatValeurIndicateur, type IndicateurObjectif, pluriel } from '@suivi/shared';
 import { actualiserObjectifsEtProcessus } from '../processus/actualisation';
 import { optionsTypesProcessus, useTypesProcessus } from '../processus/types';
-import { ConfirmButton, DataTable } from '@suivi/ui';
+import { ConfirmButton, ConfirmDialog, DataTable } from '@suivi/ui';
 import { api } from '../api';
 import { ErrorAlert } from '../components/common';
-import { useCan, useMe } from '../session';
+import { useCan, useMe, useStyleVerre } from '../session';
 import { FicheIndicateurVerre } from './FicheIndicateurVerre';
 
 export type Ligne = Record<string, unknown>;
@@ -231,6 +231,16 @@ export function FicheProcessus({
 }
 
 /* ------------------------------------------------------------------------------------------ Objectif */
+function PlanObjectif({ repliable, children }: { repliable: boolean; children: ReactNode }) {
+  if (!repliable) return <>{children}</>;
+  return (
+    <details>
+      <summary>Planification et évaluation</summary>
+      {children}
+    </details>
+  );
+}
+
 export function FicheObjectif({
   smsi,
   objectif,
@@ -248,6 +258,7 @@ export function FicheObjectif({
   onClose: () => void;
   onOpenIndicateur: (id: string) => void;
 }) {
+  const verre = useStyleVerre();
   const peutSupprimer = useCan()('pilotage', 'supprimer');
   const id = texte(objectif.id),
     { ecrire, erreur } = useEcriture(smsi),
@@ -260,6 +271,11 @@ export function FicheObjectif({
     [ressources, setRessources] = useState(texte(objectif.resources)),
     [evaluation, setEvaluation] = useState(texte(objectif.evaluation));
   const siens = indicateurs.filter((i) => i.obj === id);
+  const contenu = JSON.stringify([nom, echeance, responsable, liens, enjeux, plan, ressources, evaluation]);
+  const [initial] = useState(contenu);
+  const [sortie, setSortie] = useState<{ action: () => void } | null>(null);
+  const modifie = verre && modifiable && initial !== contenu;
+  const quitter = (action: () => void) => (modifie ? setSortie({ action }) : action());
   const enregistrer = async () => {
     const ok = await ecrire('PATCH', `objectives/${encodeURIComponent(id)}`, {
       name: nom,
@@ -277,14 +293,32 @@ export function FicheObjectif({
     if (ok !== null) onClose();
   };
   return (
-    <Modal opened onClose={onClose} size="xl" classNames={{ content: 'objectifs-fiche' }} title={`Objectif ${id}`}>
+    <Modal
+      opened
+      onClose={() => quitter(onClose)}
+      size="xl"
+      classNames={{ content: verre ? 'objectifs-fiche vb-fiche-objectif fiche-defilement' : 'objectifs-fiche' }}
+      title={`Objectif ${id}`}
+    >
       <Stack>
+        {sortie && (
+          <ConfirmDialog
+            opened
+            title="Quitter sans enregistrer ?"
+            message="Les modifications de cet objectif seront perdues."
+            confirmLabel="Quitter sans enregistrer"
+            cancelLabel="Rester"
+            color="orange"
+            onClose={() => setSortie(null)}
+            onConfirm={sortie.action}
+          />
+        )}
         <ErrorAlert error={erreur} />
         <RubriqueObjectifs titre="Objectif et responsabilité">
           <Textarea
             label="Objectif"
             autosize
-            minRows={2}
+            minRows={verre ? 1 : 2}
             disabled={!modifiable}
             value={nom}
             onChange={(e) => setNom(e.currentTarget.value)}
@@ -313,6 +347,7 @@ export function FicheObjectif({
                 {processus.map((p) => (
                   <Chip key={texte(p.id)} value={texte(p.id)} disabled={!modifiable}>
                     {texte(p.id)}
+                    {verre && texte(p.name) ? ' · ' + texte(p.name) : ''}
                   </Chip>
                 ))}
                 {!processus.length && <Text size="sm">Aucun processus.</Text>}
@@ -322,45 +357,53 @@ export function FicheObjectif({
           <Textarea
             label="Enjeux associés (un par ligne)"
             autosize
-            minRows={3}
+            minRows={verre ? 1 : 3}
             disabled={!modifiable}
             value={enjeux}
             onChange={(e) => setEnjeux(e.currentTarget.value)}
           />
         </RubriqueObjectifs>
-        <RubriqueObjectifs titre="Planification de l’atteinte (ISO 9001:2015, 6.2.2)">
-          <Textarea
-            label="Ce qui sera fait"
-            autosize
-            minRows={2}
-            disabled={!modifiable}
-            value={plan}
-            onChange={(e) => setPlan(e.currentTarget.value)}
-          />
-          <Textarea
-            label="Ressources nécessaires"
-            autosize
-            minRows={2}
-            disabled={!modifiable}
-            value={ressources}
-            onChange={(e) => setRessources(e.currentTarget.value)}
-          />
-          <Textarea
-            label="Comment les résultats seront évalués"
-            autosize
-            minRows={2}
-            disabled={!modifiable}
-            value={evaluation}
-            onChange={(e) => setEvaluation(e.currentTarget.value)}
-          />
-        </RubriqueObjectifs>
+        <PlanObjectif repliable={verre}>
+          <RubriqueObjectifs titre="Planification de l’atteinte (ISO 9001:2015, 6.2.2)">
+            <Textarea
+              label="Ce qui sera fait"
+              autosize
+              minRows={verre ? 1 : 2}
+              disabled={!modifiable}
+              value={plan}
+              onChange={(e) => setPlan(e.currentTarget.value)}
+            />
+            <Textarea
+              label="Ressources nécessaires"
+              autosize
+              minRows={verre ? 1 : 2}
+              disabled={!modifiable}
+              value={ressources}
+              onChange={(e) => setRessources(e.currentTarget.value)}
+            />
+            <Textarea
+              label="Comment les résultats seront évalués"
+              autosize
+              minRows={verre ? 1 : 2}
+              disabled={!modifiable}
+              value={evaluation}
+              onChange={(e) => setEvaluation(e.currentTarget.value)}
+            />
+          </RubriqueObjectifs>
+        </PlanObjectif>
         <RubriqueObjectifs titre="Indicateurs de l’objectif">
           <div>
-            <Text className="texte-titre">Indicateurs</Text>
+            {!verre && <Text className="texte-titre">Indicateurs</Text>}
             <Group gap="xs">
               {siens.map((i) => (
-                <Button key={texte(i.id)} size="xs" variant="default" onClick={() => onOpenIndicateur(texte(i.id))}>
+                <Button
+                  key={texte(i.id)}
+                  size="xs"
+                  variant="default"
+                  onClick={() => quitter(() => onOpenIndicateur(texte(i.id)))}
+                >
                   {texte(i.id)}
+                  {verre && texte(i.name) ? ' · ' + texte(i.name) : ''}
                 </Button>
               ))}
               {!siens.length && <Text size="sm">Aucun.</Text>}
@@ -384,7 +427,12 @@ export function FicheObjectif({
             <span />
           )}
           <Group>
-            <Button variant="default" onClick={onClose}>
+            {modifie && (
+              <Text size="xs" role="status">
+                Modifications en attente
+              </Text>
+            )}
+            <Button variant="default" onClick={() => quitter(onClose)}>
               Fermer
             </Button>
             {modifiable && (

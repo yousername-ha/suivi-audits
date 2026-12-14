@@ -5,7 +5,7 @@
    valeur n'est estimée. Présentation « compact Studio » (refonte Neon, lot 3) : cible violette, valeur mesurée et état en
    blocs colorés, « Non atteint » signalé par un pictogramme et un halo animé, flèches d'évolution animées ; la flèche décrit
    la variation de la valeur, l'état sa comparaison à la cible selon l'opérateur (objectifs-presentation.ts). */
-import { Anchor, Badge, Button, Card, Group, Progress, Stack, Table, Tabs, Text } from '@mantine/core';
+import { Anchor, Badge, Button, Card, Group, Menu, Progress, Stack, Table, Tabs, Text } from '@mantine/core';
 import { useQuery } from '@tanstack/react-query';
 import {
   indicateursSynthese,
@@ -267,6 +267,74 @@ export function ObjectifsProcessus({ smsi, vue = 'processus' }: { smsi: string; 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ficheDemandee, donnees]);
 
+  const correspond = (o: ObjectifPilotage) => etat === 'all' || o.indicateurs.some(garde);
+  const dalles = (liste: ObjectifPilotage[]) => (
+    <div className="vb-dalles vb-resultats">
+      {liste.filter(correspond).map((o) => {
+        const brut = ligne(rObjectifs, o.id);
+        const enjeux = Array.isArray(brut?.enjeux) ? brut.enjeux.map(texte) : [];
+        const total = o.indicateurs.length;
+        return (
+          <article className="vb-dalle vb-objectif" key={o.id}>
+            <button type="button" className="vb-titre" onClick={() => ouvrirObjectif(o.id)}>
+              <small>
+                {o.id}
+                {total > 0 && ` · ${o.atteints}/${total} ${total === 1 ? 'atteint' : 'atteints'}`}
+              </small>
+              {o.nom}
+            </button>
+            {total > 0 && <progress aria-label={`Indicateurs atteints pour ${o.nom}`} value={o.atteints} max={total} />}
+            <Text size="sm" className="vb-pilote">
+              {[
+                vue !== 'processus' && o.processus.map(nomProcessus).join(', '),
+                o.responsable || 'Responsable à définir',
+                o.echeance && jour(o.echeance),
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            </Text>
+            {vue === 'objectif' && enjeux.length > 0 && (
+              <details>
+                <summary>Enjeux associés ({enjeux.length})</summary>
+                <ul>
+                  {enjeux.map((e, index) => (
+                    <li key={index}>{e}</li>
+                  ))}
+                </ul>
+              </details>
+            )}
+            {!total && <Text size="sm">Aucun indicateur</Text>}
+            {o.indicateurs.filter(garde).map((i) => (
+              <div key={i.id} className="vb-mesure" data-resultat={i.etat}>
+                <button type="button" className="vb-titre" onClick={() => ouvrirIndicateur(i.id)}>
+                  {i.nom}
+                  {i.calcule ? ' (auto)' : ''}
+                </button>
+                {vue === 'compacte' ? (
+                  <>
+                    <div className="vb-valeurs">
+                      <CibleIndicateur indicateur={i} compacte />
+                      <MesureIndicateur indicateur={i} compacte />
+                      <EtatIndicateurBloc etat={i.etat} compacte />
+                    </div>
+                    <SourceIndicateur indicateur={i} />
+                  </>
+                ) : (
+                  <div className="vb-bilan">
+                    <strong>
+                      {valeurLisible(i.valeur)} <Tendance valeur={i.tendance} />
+                    </strong>
+                    <span>Cible {cibleLisible(i.cible)}</span>
+                    <span>{LIBELLES_ETAT[i.etat]}</span>
+                  </div>
+                )}
+              </div>
+            ))}
+          </article>
+        );
+      })}
+    </div>
+  );
   const tableauIndicateurs = (o: ObjectifPilotage) => {
     const lignes = o.indicateurs.filter(garde);
     if (!lignes.length)
@@ -385,7 +453,9 @@ export function ObjectifsProcessus({ smsi, vue = 'processus' }: { smsi: string; 
       <Group justify="space-between" className="objectifs-commandes">
         <Explication libelle="À propos des objectifs et indicateurs" size="sm" enTete>
           Processus, objectifs de sécurité et indicateurs associés. Les indicateurs marqués « calculé » sont alimentés
-          par les autres modules ; aucune valeur n’est estimée.
+          par les autres modules. Aucune valeur n’est estimée.
+          {verre &&
+            ' La barre indique la part des indicateurs atteints sur l’ensemble de l’objectif, même en cas de filtre. Les flèches montrent la variation depuis la mesure précédente. L’état dépend du seuil et de son opérateur.'}
         </Explication>
       </Group>
       <ErrorAlert error={erreur ?? q.error} />
@@ -491,7 +561,21 @@ export function ObjectifsProcessus({ smsi, vue = 'processus' }: { smsi: string; 
                 <BoiteOutils
                   label="Outils des indicateurs"
                   ajout={
-                    modifiable && (
+                    modifiable &&
+                    (verre ? (
+                      <Menu position="bottom-end">
+                        <Menu.Target>
+                          <Button>+ Ajouter</Button>
+                        </Menu.Target>
+                        <Menu.Dropdown>
+                          <Menu.Item onClick={() => ajouter('objectives')}>Ajouter un objectif</Menu.Item>
+                          <Menu.Item onClick={() => ajouter('indicators')} disabled={!rObjectifs.length}>
+                            Ajouter un indicateur
+                          </Menu.Item>
+                          <Menu.Item onClick={() => ajouter('processes')}>Ajouter un processus</Menu.Item>
+                        </Menu.Dropdown>
+                      </Menu>
+                    ) : (
                       <>
                         <Button variant="default" onClick={() => ajouter('processes')}>
                           Ajouter un processus
@@ -503,7 +587,7 @@ export function ObjectifsProcessus({ smsi, vue = 'processus' }: { smsi: string; 
                           Ajouter un indicateur
                         </Button>
                       </>
-                    )
+                    ))
                   }
                   filtres={
                     verre
@@ -559,6 +643,7 @@ export function ObjectifsProcessus({ smsi, vue = 'processus' }: { smsi: string; 
                           (i) => directs.some((d) => texte(d.id) === i.id) && !parObjectif.some((x) => x.id === i.id),
                         ),
                     ].filter(garde);
+                    if (verre && etat !== 'all' && !tous.length) return null;
                     const pire = pireEtat(tous);
                     const b = boites.data?.find((x) => x.ref === `legacy:processes:${id}`);
                     const chiffres: [string, string, string?][] = [
@@ -651,125 +736,146 @@ export function ObjectifsProcessus({ smsi, vue = 'processus' }: { smsi: string; 
               </Stack>
             </Tabs.Panel>
             <Tabs.Panel value="processus">
-              <Stack>
-                {parProcessus?.familles.map((f) => (
-                  <Stack key={f.famille} gap="xs">
-                    <Text className="texte-titre objectifs-famille">
-                      {f.famille === 'Autres' ? 'Processus non classés' : `Processus de ${f.famille.toLowerCase()}`}
-                    </Text>
-                    {f.avecObjectif.map((p) => (
-                      <Card key={p.id} withBorder className="objectifs-processus">
-                        <Stack gap="xs">
-                          <Group gap="xs" className="objectifs-processus-entete">
-                            <Button
-                              variant="subtle"
-                              size="compact-sm"
-                              className="objectifs-ouvrir"
-                              aria-label={`Ouvrir le processus ${p.id}`}
+              {verre ? (
+                <div className="vb-familles">
+                  {parProcessus?.familles.map((f) => {
+                    const actifs = f.avecObjectif.filter((p) => p.objectifs.some(correspond));
+                    if (!actifs.length && (etat !== 'all' || !f.sansObjectif.length)) return null;
+                    return (
+                      <section className="vb-famille" key={f.famille}>
+                        <h3>{f.famille === 'Autres' ? 'Processus non classés' : f.famille}</h3>
+                        {actifs.map((p) => (
+                          <section key={p.id}>
+                            <button
+                              type="button"
+                              className="vb-titre"
                               onClick={() => setOuvert({ type: 'processus', id: p.id })}
                             >
-                              <span className="objectifs-code">{p.id}</span>
-                            </Button>
-                            <Text className="texte-titre objectifs-processus-nom">{p.nom}</Text>
-                          </Group>
-                          <Text size="sm" className="objectifs-processus-meta">
-                            Pilote : {p.pilote || 'à définir'} · {pluriel(p.objectifs.length, 'objectif')} ·{' '}
-                            {pluriel(p.atteints, 'atteint')}, {pluriel(p.nonAtteints, 'non atteint', 'non atteints')},{' '}
-                            {p.aMesurer} à mesurer ou définir
-                          </Text>
-                          {p.objectifs.map(blocObjectif)}
-                        </Stack>
-                      </Card>
-                    ))}
-                    {!!f.sansObjectif.length && (
-                      <Group gap="xs" className="objectifs-sans-objectif">
-                        <Text size="sm">Sans objectif de sécurité rattaché :</Text>
-                        {f.sansObjectif.map((p) => (
-                          <Button
-                            key={p.id}
-                            size="compact-sm"
-                            variant="default"
-                            onClick={() => setOuvert({ type: 'processus', id: p.id })}
-                          >
-                            {p.id} {p.nom}
-                          </Button>
+                              {p.id} · {p.nom}{' '}
+                              <span>
+                                {p.pilote || 'Pilote à définir'} · {pluriel(p.objectifs.length, 'objectif')}
+                              </span>
+                            </button>
+                            {dalles(p.objectifs)}
+                          </section>
                         ))}
-                      </Group>
-                    )}
-                  </Stack>
-                ))}
-                {!!parProcessus?.sansProcessus.length && (
-                  <Card withBorder className="objectifs-processus">
-                    <Stack gap="xs">
-                      <Text className="texte-titre objectifs-processus-nom">Objectifs sans processus</Text>
-                      {parProcessus.sansProcessus.map(blocObjectif)}
-                    </Stack>
-                  </Card>
-                )}
-              </Stack>
-            </Tabs.Panel>
-            <Tabs.Panel value="objectif">
-              <Stack>
-                {objectifs.map((o) => {
-                  const brut = ligne(rObjectifs, o.id);
-                  const enjeux = Array.isArray(brut?.enjeux) ? (brut.enjeux as unknown[]).map(texte) : [];
-                  return (
-                    <Card key={o.id} withBorder className="objectifs-carte">
-                      <Stack gap="xs">
-                        {blocObjectif(o)}
-                        {!!enjeux.length && (
-                          <details className="objectifs-enjeux">
-                            <summary>Enjeux associés ({enjeux.length})</summary>
-                            <ul>
-                              {enjeux.map((e) => (
-                                <li key={e}>{e}</li>
-                              ))}
-                            </ul>
-                          </details>
+                        {etat === 'all' && !!f.sansObjectif.length && (
+                          <Group gap="xs">
+                            Sans objectif{' '}
+                            {f.sansObjectif.map((p) => (
+                              <Button
+                                key={p.id}
+                                variant="subtle"
+                                size="compact-sm"
+                                onClick={() => setOuvert({ type: 'processus', id: p.id })}
+                              >
+                                {p.id} · {p.nom}
+                              </Button>
+                            ))}
+                          </Group>
                         )}
+                      </section>
+                    );
+                  })}
+                  {parProcessus?.sansProcessus.some(correspond) && (
+                    <section className="vb-famille">
+                      <h3>Objectifs sans processus</h3>
+                      {dalles(parProcessus.sansProcessus)}
+                    </section>
+                  )}
+                </div>
+              ) : (
+                <Stack>
+                  {parProcessus?.familles.map((f) => (
+                    <Stack key={f.famille} gap="xs">
+                      <Text className="texte-titre objectifs-famille">
+                        {f.famille === 'Autres' ? 'Processus non classés' : `Processus de ${f.famille.toLowerCase()}`}
+                      </Text>
+                      {f.avecObjectif.map((p) => (
+                        <Card key={p.id} withBorder className="objectifs-processus">
+                          <Stack gap="xs">
+                            <Group gap="xs" className="objectifs-processus-entete">
+                              <Button
+                                variant="subtle"
+                                size="compact-sm"
+                                className="objectifs-ouvrir"
+                                aria-label={`Ouvrir le processus ${p.id}`}
+                                onClick={() => setOuvert({ type: 'processus', id: p.id })}
+                              >
+                                <span className="objectifs-code">{p.id}</span>
+                              </Button>
+                              <Text className="texte-titre objectifs-processus-nom">{p.nom}</Text>
+                            </Group>
+                            <Text size="sm" className="objectifs-processus-meta">
+                              Pilote : {p.pilote || 'à définir'} · {pluriel(p.objectifs.length, 'objectif')} ·{' '}
+                              {pluriel(p.atteints, 'atteint')}, {pluriel(p.nonAtteints, 'non atteint', 'non atteints')},{' '}
+                              {p.aMesurer} à mesurer ou définir
+                            </Text>
+                            {p.objectifs.map(blocObjectif)}
+                          </Stack>
+                        </Card>
+                      ))}
+                      {!!f.sansObjectif.length && (
+                        <Group gap="xs" className="objectifs-sans-objectif">
+                          <Text size="sm">Sans objectif de sécurité rattaché :</Text>
+                          {f.sansObjectif.map((p) => (
+                            <Button
+                              key={p.id}
+                              size="compact-sm"
+                              variant="default"
+                              onClick={() => setOuvert({ type: 'processus', id: p.id })}
+                            >
+                              {p.id} {p.nom}
+                            </Button>
+                          ))}
+                        </Group>
+                      )}
+                    </Stack>
+                  ))}
+                  {!!parProcessus?.sansProcessus.length && (
+                    <Card withBorder className="objectifs-processus">
+                      <Stack gap="xs">
+                        <Text className="texte-titre objectifs-processus-nom">Objectifs sans processus</Text>
+                        {parProcessus.sansProcessus.map(blocObjectif)}
                       </Stack>
                     </Card>
-                  );
-                })}
-                {!objectifs.length && <Text>Aucun objectif.</Text>}
-              </Stack>
+                  )}
+                </Stack>
+              )}
+            </Tabs.Panel>
+            <Tabs.Panel value="objectif">
+              {verre ? (
+                dalles(objectifs)
+              ) : (
+                <Stack>
+                  {objectifs.map((o) => {
+                    const brut = ligne(rObjectifs, o.id);
+                    const enjeux = Array.isArray(brut?.enjeux) ? (brut.enjeux as unknown[]).map(texte) : [];
+                    return (
+                      <Card key={o.id} withBorder className="objectifs-carte">
+                        <Stack gap="xs">
+                          {blocObjectif(o)}
+                          {!!enjeux.length && (
+                            <details className="objectifs-enjeux">
+                              <summary>Enjeux associés ({enjeux.length})</summary>
+                              <ul>
+                                {enjeux.map((e) => (
+                                  <li key={e}>{e}</li>
+                                ))}
+                              </ul>
+                            </details>
+                          )}
+                        </Stack>
+                      </Card>
+                    );
+                  })}
+                  {!objectifs.length && <Text>Aucun objectif.</Text>}
+                </Stack>
+              )}
             </Tabs.Panel>
             <Tabs.Panel value="compacte">
               {verre ? (
-                <div className="vb-dalles">
-                  {objectifs.map((o) => {
-                    const visibles = o.indicateurs.filter(garde);
-                    if (!visibles.length && etat !== 'all') return null;
-                    return (
-                      <article className="vb-dalle vb-objectif" key={o.id}>
-                        <button className="vb-titre" onClick={() => ouvrirObjectif(o.id)}>
-                          <small>
-                            {o.id} · {o.atteints}/{o.indicateurs.length} atteints
-                          </small>
-                          {o.nom}
-                        </button>
-                        <Text size="sm">
-                          {[o.processus.join(', '), o.responsable, jour(o.echeance)].filter(Boolean).join(' · ')}
-                        </Text>
-                        {!visibles.length && <Text size="sm">Aucun indicateur</Text>}
-                        {visibles.map((i) => (
-                          <div key={i.id} className="vb-mesure">
-                            <button className="vb-titre" onClick={() => ouvrirIndicateur(i.id)}>
-                              {i.nom}
-                              {i.calcule ? ' (auto)' : ''}
-                            </button>
-                            <div className="vb-valeurs">
-                              <CibleIndicateur indicateur={i} compacte />
-                              <MesureIndicateur indicateur={i} compacte />
-                              <EtatIndicateurBloc etat={i.etat} compacte />
-                            </div>
-                            <SourceIndicateur indicateur={i} />
-                          </div>
-                        ))}
-                      </article>
-                    );
-                  })}
-                </div>
+                dalles(objectifs)
               ) : (
                 <div className="objectifs-table-compacte">
                   <DataTable label="Objectifs, vue compacte">
@@ -887,7 +993,18 @@ export function ObjectifsProcessus({ smsi, vue = 'processus' }: { smsi: string; 
               )}
             </Tabs.Panel>
           </Tabs>
-          {(!verre || vue !== 'boites') && (
+          {verre && etat !== 'all' && !objectifs.some(correspond) && (
+            <Group justify="center" role="status">
+              Aucun indicateur pour ce filtre.
+              <Button variant="subtle" onClick={() => setEtat('all')}>
+                Tous les indicateurs
+              </Button>
+            </Group>
+          )}
+          {verre && etat === 'all' && !objectifs.length && (vue === 'objectif' || vue === 'compacte') && (
+            <Text ta="center">Aucun objectif dans ce périmètre.</Text>
+          )}
+          {!verre && (
             <div className="objectifs-legende">
               <p className="objectifs-legende-etats">
                 <span>États :</span>
