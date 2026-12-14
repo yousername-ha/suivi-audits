@@ -1,5 +1,7 @@
 # Reprendre Suivi des audits
 
+> **14/12/2026, Paris — Fiches des plans, Codex Verre bleu**. Sur `refonte-verre`, la vue Fiches filtre par année et type, inclut les actions à programmer et laisse les actions annulées consultables. Les accès par type gardent toutes les années. Vitest web et UI, TypeScript, ESLint et compilation Vite de la démo. Essais Chromium Linux sur données fictives à 1 366 et 1 600 pixels. Windows et API réelle non testés.
+
 > **13/12/2026, Paris — Plans annuels, Codex Verre bleu**. Sur `refonte-verre`, l’agenda crée une action par POST à l’enregistrement du brouillon. Vérifications sur données fictives dans Chromium Linux à 1 366 × 768 (changement d’année, ajout, abandon, coche et décoche). Tests ciblés Vitest web et UI, compilation Vite de la démo. Windows et API réelle non testés.
 
 > **13/12/2026, Paris — Fiche fournisseur, Codex Verre bleu**. Sur `refonte-verre`, onglets à soulignement turquoise, synthèse limitée à l’évaluation et aux alertes, contact principal à droite. Vérifié dans Chromium Linux à 1 366 et 1 920 pixels sur données fictives. Aucun changement de contrat API.

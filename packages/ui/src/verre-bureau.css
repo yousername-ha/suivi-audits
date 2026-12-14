@@ -252,6 +252,169 @@ html[data-style='verre'][data-mantine-color-scheme] {
   .vb-action[data-fait='true'] button {
     color: var(--verre-secondaire);
   }
+  &[data-mantine-color-scheme='light'] {
+    --vb-formation: #115692;
+    --vb-sensi: #554290;
+    --vb-exo: #845200;
+    --vb-retard: #a21c35;
+  }
+  .vb-registre-plans {
+    width: min(100%, 100rem);
+    margin-inline: auto;
+  }
+  .vb-bilan-plans,
+  .vb-plan-ligne,
+  .vb-plan-pied,
+  .vb-plan-pied label {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+  }
+  .vb-bilan-plans {
+    gap: 1.75rem;
+    margin: 0.5rem 0 1rem;
+    color: var(--verre-secondaire);
+    font-size: 0.875rem;
+  }
+  .vb-bilan-plans b {
+    color: inherit;
+    font-size: 1.125rem;
+    margin-right: 0.25rem;
+    font-weight: 600;
+  }
+  .vb-bilan-plans span:nth-child(2) b {
+    color: var(--verre-focus);
+  }
+  .vb-cartes-plans {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+    gap: var(--vb-gap);
+  }
+  .vb-carte-plan {
+    --teinte: var(--verre-focus);
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--vb-bord);
+    border-radius: 5px;
+    background: var(--vb-fond);
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+  .vb-carte-plan[data-type='formation'] {
+    --teinte: var(--vb-formation, #90caff);
+  }
+  .vb-carte-plan[data-type='sensi'] {
+    --teinte: var(--vb-sensi, #ccbbff);
+  }
+  .vb-carte-plan[data-type='exo'] {
+    --teinte: var(--vb-exo, #ffcf78);
+  }
+  .vb-carte-plan:has(.vb-ouvrir-plan:is(:hover, :focus-visible)) {
+    border-color: var(--teinte);
+  }
+  .vb-ouvrir-plan {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    background: linear-gradient(120deg, color-mix(in srgb, var(--teinte) 9%, transparent), transparent);
+    font: inherit;
+    border: 0;
+    padding: 1rem 1.15rem;
+  }
+  .vb-plan-ligne,
+  .vb-plan-pied {
+    justify-content: space-between;
+    font-size: 0.81rem;
+  }
+  .vb-plan-ligne span {
+    color: var(--teinte);
+    font-weight: 600;
+  }
+  .vb-plan-ligne span::before {
+    content: '';
+    display: inline-block;
+    width: 0.5rem;
+    height: 0.5rem;
+    background: currentColor;
+    border-radius: 50%;
+    margin-right: 0.45rem;
+  }
+  .vb-plan-ligne time,
+  .vb-plan-precision,
+  .vb-plan-chiffres small,
+  .vb-plan-pied > span {
+    color: var(--verre-secondaire);
+  }
+  .vb-ouvrir-plan strong {
+    font-size: 1.025rem;
+    font-weight: 600;
+    line-height: 1.35;
+    margin: 0.8rem 0 0.3rem;
+  }
+  .vb-plan-precision {
+    font-size: 0.83rem;
+    margin-bottom: 1.15rem;
+  }
+  .vb-plan-chiffres {
+    margin-top: auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    font-size: 1rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .vb-plan-chiffres small {
+    display: block;
+    font-size: 0.78rem;
+    margin-bottom: 0.2rem;
+  }
+  .vb-plan-chiffres progress {
+    display: block;
+    width: 100%;
+    height: 4px;
+    margin-top: 0.4rem;
+    border: 0;
+    appearance: none;
+    background: var(--vb-bord);
+    accent-color: var(--teinte);
+  }
+  .vb-plan-chiffres progress::-webkit-progress-bar {
+    background: transparent;
+  }
+  .vb-plan-chiffres progress::-webkit-progress-value {
+    background: var(--teinte);
+  }
+  .vb-plan-pied {
+    padding: 0.75rem 1.15rem;
+    border-top: 1px solid var(--vb-bord);
+  }
+  .vb-plan-pied label {
+    flex: none;
+  }
+  .vb-plan-pied input {
+    width: 1rem;
+    height: 1rem;
+    accent-color: var(--verre-focus);
+    margin: 0;
+  }
+  .vb-plan-pied label:has(input:enabled) {
+    cursor: pointer;
+  }
+  .vb-plan-pied > span {
+    text-align: right;
+    margin-left: auto;
+  }
+  .vb-carte-plan[data-niveau='bad'] label,
+  .vb-bilan-plans [data-retard='true'] b {
+    color: var(--vb-retard, #ff9daa);
+  }
+  .vb-carte-plan[data-niveau='ok'] label {
+    color: var(--verre-focus);
+  }
   .vb-plans {
     gap: 10px;
   }

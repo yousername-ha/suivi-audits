@@ -4,6 +4,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+- Dans Verre, la vue Fiches des plans annuels réunit formations, sensibilisations, audits et exercices. Chaque dalle ouvre la fiche et propose une coche de réalisation indépendante. Les deux liens sous le calendrier ont été retirés. (session « Codex Verre bleu »)
+
 - Dans Verre, les Plans annuels affichent la progression mensuelle et les retards. Le bouton + de chaque jour prépare une fiche datée. Fermer sans enregistrer ne crée aucune action. Un filtre permet d’isoler un type de plan dans les vues Mois et Année. (session « Codex Verre bleu »)
 
 - Dans Verre, la fiche fournisseur regroupe le nom et le rattachement à gauche et le contact principal à droite. Les onglets masquent les compteurs à zéro. L’évaluation et les alertes de certificat ou de matrice RACI ouvrent directement leur onglet. (session « Codex Verre bleu »)

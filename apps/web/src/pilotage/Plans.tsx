@@ -47,7 +47,6 @@ import { ConfirmButton, DataTable, StatusChip, type Etat } from '@suivi/ui';
 import { AideDePage, TitreAide } from '../components/Explication';
 import { api, get } from '../api';
 import { ErrorAlert } from '../components/common';
-import { Link } from 'react-router';
 import { useCan, useStyleVerre } from '../session';
 import { ficheCliquable } from '../fiche-cliquable';
 
@@ -146,7 +145,8 @@ export function PlansSmsi({
     [annee, setAnnee] = useState(new Date().getFullYear()),
     [fiche, setFiche] = useState<string | null>(null),
     [erreur, setErreur] = useState<unknown>(null);
-  const central = useStyleVerre() && (vue === 'calendrier' || vue === 'planning');
+  const verre = useStyleVerre();
+  const central = verre && (vue === 'calendrier' || vue === 'planning');
   const [periode, setPeriode] = useState(vue === 'planning' ? 'planning' : 'annee');
   const [mois, setMois] = useState(new Date().getMonth());
   const [occupe, setOccupe] = useState(false);
@@ -158,12 +158,13 @@ export function PlansSmsi({
   };
   const [brouillon, setBrouillon] = useState<ActionPlan | null>(null);
   const [filtre, setFiltre] = useState<string>('all');
+  const typeChoisi = TYPES_ACTION_PLAN.find((t) => t === filtre);
   const fermer = () => {
     setFiche(null);
     setBrouillon(null);
   };
   const ajouter = async (type: TypePlan, date = '') => {
-    if (central) {
+    if (verre) {
       setBrouillon({ ...actionPlanVierge(type, '', ''), smsi: smsi ?? '', start: date });
       return;
     }
@@ -232,6 +233,7 @@ export function PlansSmsi({
               { value: 'mois', label: 'Mois' },
               { value: 'annee', label: 'Année' },
               { value: 'planning', label: 'Planning' },
+              { value: 'fiches', label: 'Fiches' },
             ]}
           />
           <Group gap="xs" className="vb-periode">
@@ -279,7 +281,15 @@ export function PlansSmsi({
               ]}
             />
           )}
-          {modifier && donnees && <AjoutPlan ajouter={ajouter} occupe={occupe} />}
+          {modifier &&
+            donnees &&
+            (typeChoisi && periode !== 'planning' ? (
+              <Button disabled={occupe} onClick={() => void ajouter(typeChoisi)}>
+                + {PLANS[typeChoisi].ajout}
+              </Button>
+            ) : (
+              <AjoutPlan ajouter={ajouter} occupe={occupe} />
+            ))}
         </Group>
       )}
       {!central && (
@@ -298,7 +308,7 @@ export function PlansSmsi({
           )}
         </Group>
       )}
-      {central && donnees && periode !== 'planning' && (
+      {central && donnees && (periode === 'annee' || periode === 'mois') && (
         <Agenda
           d={donnees}
           filtre={filtre}
@@ -314,11 +324,15 @@ export function PlansSmsi({
           occupe={occupe}
         />
       )}
-      {central && periode !== 'planning' && (
-        <Group justify="center" className="vb-liens">
-          <Link to="/pilotage/plans-formation">Plan de formation</Link>
-          <Link to="/pilotage/plans-sensibilisation">Plan de sensibilisation</Link>
-        </Group>
+      {verre && donnees && (!central || periode === 'fiches') && (
+        <FichesPlans
+          plans={donnees.plans}
+          annee={central ? annee : undefined}
+          filtre={central ? filtre : vue}
+          ouvrir={setFiche}
+          cocher={modifier ? cocher : undefined}
+          occupe={occupe}
+        />
       )}
       {donnees && !central && vue === 'calendrier' && <Calendrier d={donnees} annee={annee} onOuvrir={setFiche} />}
       {donnees && (central ? periode === 'planning' : vue === 'planning') && (
@@ -331,13 +345,14 @@ export function PlansSmsi({
           onAjouter={ajouter}
         />
       )}
-      {donnees && vue !== 'calendrier' && vue !== 'planning' && (
+      {!verre && donnees && vue !== 'calendrier' && vue !== 'planning' && (
         <Liste d={donnees} type={vue} annee={annee} onOuvrir={setFiche} />
       )}
       <Modal
+        classNames={verre ? { content: 'fiche-defilement' } : undefined}
         opened={!!ouverte}
         onClose={fermer}
-        size={central ? '48rem' : 'xl'}
+        size={verre ? '48rem' : 'xl'}
         lockScroll={false}
         title={brouillon ? PLANS[brouillon.type].ajout : ouverte ? `${ouverte.id} — ${PLANS[ouverte.type].plan}` : ''}
       >
@@ -348,7 +363,7 @@ export function PlansSmsi({
             d={donnees}
             modifiable={modifier}
             onDone={fermer}
-            compact={central}
+            compact={verre}
             creer={
               brouillon
                 ? async (champs) => {
@@ -395,7 +410,7 @@ export function Agenda({
   cocher?: (p: ActionPlan) => Promise<void>;
   occupe: boolean;
 }) {
-  const date = (p: ActionPlan) => p.start || p.done || p.end;
+  const date = datePlan;
   const plans = d.plans
     .filter((p) => p.status !== 'Annulé' && (filtre === 'all' || p.type === filtre))
     .sort((a, b) => date(a).localeCompare(date(b)));
@@ -606,10 +621,11 @@ const taux = (v: string) => {
   const s = v.trim();
   return /^\d+(?:[.,]\d+)?$/.test(s) ? pourcentage(Number(s.replace(',', '.')), 1) : s;
 };
+const participants = (p: ActionPlan) => `${p.attended || '–'} / ${p.planned || '–'}`;
 const COLONNES: Record<TypePlan, { titre: string; valeur: (p: ActionPlan) => string }[]> = {
   formation: [
     { titre: 'Modalité', valeur: (p) => p.kind },
-    { titre: 'Participants (présents / prévus)', valeur: (p) => `${p.attended || '–'} / ${p.planned || '–'}` },
+    { titre: 'Participants (présents / prévus)', valeur: participants },
   ],
   sensi: [
     { titre: 'Campagne', valeur: (p) => p.kind },
@@ -629,6 +645,171 @@ const COLONNES: Record<TypePlan, { titre: string; valeur: (p: ActionPlan) => str
     { titre: 'Résultat', valeur: (p) => p.result || '–' },
   ],
 };
+const datePlan = (p: ActionPlan) => p.start || p.done || p.end;
+
+function MesurePlan({
+  label,
+  valeur,
+  max = 100,
+  texte,
+}: {
+  label: string;
+  valeur: string;
+  max?: number;
+  texte: string;
+}) {
+  const nombre = Number(valeur.replace(/%\s*$/, '').trim().replace(',', '.'));
+  return (
+    <span>
+      <small>{label}</small>
+      {texte}
+      {valeur.trim() && Number.isFinite(nombre) && nombre >= 0 && max > 0 && Number.isFinite(max) && (
+        <progress aria-label={label} max={max} value={Math.min(max, nombre)} />
+      )}
+    </span>
+  );
+}
+
+function DetailsDalle({ p }: { p: ActionPlan }) {
+  switch (p.type) {
+    case 'formation':
+      return (
+        <>
+          <MesurePlan label="Présents / prévus" texte={participants(p)} valeur={p.attended} max={Number(p.planned)} />
+          <span>
+            <small>Durée</small>
+            {/^\d+([.,]\d+)?$/.test(p.duration) ? p.duration + ' h' : p.duration || '–'}
+          </span>
+        </>
+      );
+    case 'sensi':
+      return (
+        <>
+          <MesurePlan label="Participation" valeur={p.participation} texte={taux(p.participation) || '–'} />
+          <MesurePlan label="Réussite" valeur={p.success} texte={taux(p.success) || '–'} />
+        </>
+      );
+    case 'audit':
+      return (
+        <>
+          <span>
+            <small>Auditeur</small>
+            {p.auditor || '–'}
+          </span>
+          <span>
+            <small>Mesures</small>
+            {p.items.length}
+          </span>
+        </>
+      );
+    case 'exo':
+      return (
+        <>
+          <span>
+            <small>Résultat</small>
+            {p.result || '–'}
+          </span>
+          <span>
+            <small>Actions liées</small>
+            {p.findings.length}
+          </span>
+        </>
+      );
+  }
+}
+
+export function FichesPlans({
+  plans,
+  annee,
+  filtre,
+  ouvrir,
+  cocher,
+  occupe,
+}: {
+  plans: ActionPlan[];
+  annee?: number;
+  filtre: string;
+  ouvrir: (id: string) => void;
+  cocher?: (p: ActionPlan) => Promise<void>;
+  occupe: boolean;
+}) {
+  const date = aujourdhui();
+  const liste = plans
+    .filter(
+      (p) => (filtre === 'all' || p.type === filtre) && (!annee || !datePlan(p) || datePlan(p).startsWith(annee + '-')),
+    )
+    .sort((a, b) => (datePlan(a) || '9').localeCompare(datePlan(b) || '9'));
+  if (!liste.length) return <Text ta="center">Aucune action pour cette sélection.</Text>;
+  const actives = liste.filter((p) => p.status !== 'Annulé');
+  const realisees = actives.filter((p) => p.status === 'Réalisé').length;
+  const retards = actives.filter((p) => actionPlanEtat(p, date)[1] === 'bad').length;
+  return (
+    <section className="vb-registre-plans" aria-label="Fiches des plans">
+      <div className="vb-bilan-plans" aria-live="polite">
+        <span>
+          <b>{liste.length}</b> {accord(liste.length, 'fiche')}
+        </span>
+        <span>
+          <b>
+            {realisees} / {actives.length}
+          </b>{' '}
+          {realisees > 1 ? 'actions réalisées' : 'action réalisée'}
+        </span>
+        <span data-retard={retards > 0}>
+          <b>{retards}</b> en retard
+        </span>
+      </div>
+      <div className="vb-cartes-plans">
+        {liste.map((p) => {
+          const [etat, niveau] = actionPlanEtat(p, date);
+          const detail = p.type === 'audit' ? p.scope : p.type === 'exo' ? p.systems : p.audience || p.provider;
+          return (
+            <article className="vb-carte-plan" key={p.id} data-type={p.type} data-niveau={niveau}>
+              <button type="button" className="vb-ouvrir-plan" onClick={() => ouvrir(p.id)}>
+                <span className="vb-plan-ligne">
+                  <span>{PLANS[p.type].libelle}</span>
+                  <time>
+                    {p.start
+                      ? jour(p.start)
+                      : p.done
+                        ? 'Réalisé le ' + jour(p.done)
+                        : p.end
+                          ? 'Fin le ' + jour(p.end)
+                          : 'À programmer'}
+                  </time>
+                </span>
+                <strong>{p.title || p.id}</strong>
+                <span className="vb-plan-precision">{[p.kind, detail].filter(Boolean).join(' · ')}</span>
+                <span className="vb-plan-chiffres">
+                  <DetailsDalle p={p} />
+                </span>
+              </button>
+              <div className="vb-plan-pied">
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={p.status === 'Réalisé'}
+                    aria-label={'Réalisé · ' + (p.title || p.id)}
+                    disabled={!cocher || occupe || p.status === 'Annulé'}
+                    onChange={() => void cocher?.(p)}
+                  />
+                  {etat}
+                </label>
+                <span>{p.owner || 'Non attribué'}</span>
+                {estLien(p.proof) && (
+                  <a href={p.proof} target="_blank" rel="noopener noreferrer">
+                    Preuve
+                  </a>
+                )}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
 function Liste({
   d,
   type,
