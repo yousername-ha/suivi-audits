@@ -4,6 +4,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+- Dans Verre, la barre et le compteur de chaque objectif signalent un résultat hors cible en rouge, un bilan incomplet en ambre ou un objectif atteint en turquoise. Les chiffres mesurés et les cibles se distinguent davantage. (session « Codex Verre bleu »)
+
 - Dans Verre, les dalles des processus et leurs liens de suivi sont alignés. Une mesure hors cible apparaît en rouge selon le sens du seuil. (session « Codex Verre bleu »)
 
 - Dans Verre, les objectifs et indicateurs se consultent par objectif ou par processus. Les sources et le suivi du processus se déplient sur place. Les anciens liens restent valables. (session « Codex Verre bleu »)

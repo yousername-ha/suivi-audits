@@ -1,5 +1,7 @@
 # Reprendre Suivi des audits
 
+> **14/12/2026, Paris — Barres des objectifs, Codex Verre bleu**. Sur `refonte-verre`, la couleur de la barre suit le bilan de tous les indicateurs, y compris ceux masqués par le filtre. Contrôles Chromium Linux à 1 366, 1 600 et 1 920 pixels sur données fictives, 415 tests ciblés, TypeScript, Vite et ESLint. Windows et API réelle non testés.
+
 > **14/12/2026, Paris — Alignement des objectifs, Codex Verre bleu**. Sur `refonte-verre`, première rangée alignée par famille de processus. Les mesures hors cible utilisent le résultat du calcul partagé. Contrôles Chromium Linux à 1 366, 1 600 et 1 920 pixels sur données fictives, 412 tests ciblés, TypeScript, Vite et ESLint. Windows et API réelle non testés.
 
 > **14/12/2026, Paris — Deux vues des objectifs, Codex Verre bleu**. Sur `refonte-verre`, les quatre routes historiques donnent accès à deux onglets en style Verre. Vérification des filtres, fiches, sources et suivis dans Chromium Linux sur données fictives. 412 tests ciblés, TypeScript, ESLint et Vite. Windows et API réelle non testés.

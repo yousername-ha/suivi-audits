@@ -1721,21 +1721,61 @@ html[data-style='verre'][data-mantine-color-scheme] {
     border-radius: 5px;
     gap: 10px;
   }
+  --vb-cible: var(--verre-focus);
+  --vb-incomplet: #956000;
+  &[data-mantine-color-scheme='dark'] {
+    --vb-cible: #92d6ff;
+    --vb-incomplet: #ffce75;
+  }
+  .vb-objectif {
+    --avancement: var(--verre-focus);
+    font-variant-numeric: tabular-nums;
+  }
+  .vb-objectif[data-bilan='ko'] {
+    --avancement: var(--vb-alerte);
+  }
+  .vb-objectif[data-bilan='incomplet'] {
+    --avancement: var(--vb-incomplet);
+  }
+  .vb-objectif .vb-titre .vb-repere {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    color: var(--vb-cible);
+    font-weight: 600;
+  }
+  .vb-objectif .vb-titre .vb-repere span {
+    color: var(--avancement);
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
   .vb-objectif progress {
     width: 100%;
-    height: 4px;
+    height: 5px;
     border: 0;
     appearance: none;
-    background: var(--vb-bord);
+    background: color-mix(in srgb, var(--avancement) 30%, transparent);
   }
   .vb-objectif progress::-webkit-progress-bar {
     background: transparent;
   }
   .vb-objectif progress::-webkit-progress-value {
-    background: var(--verre-focus);
+    background: var(--avancement);
   }
   .vb-objectif progress::-moz-progress-bar {
-    background: var(--verre-focus);
+    background: var(--avancement);
+  }
+  .vb-bilan b {
+    color: var(--vb-cible);
+    font-weight: 600;
+  }
+  .vb-bilan strong {
+    color: var(--resultat, inherit);
+  }
+  .vb-mesure:is([data-resultat='ok'], [data-resultat='ko']) .vb-bilan strong {
+    font-size: 1.04rem;
+    line-height: 1.25;
   }
   .vb-famille {
     width: min(100%, 108rem);
@@ -1780,7 +1820,6 @@ html[data-style='verre'][data-mantine-color-scheme] {
   .vb-mesure[data-resultat='ko'] {
     --resultat: var(--vb-alerte);
   }
-  .vb-mesure[data-resultat='ko'] .vb-bilan strong,
   .vb-mesure[data-resultat='ko'] .objectifs-tendance,
   .vb-direct[data-resultat='ko'],
   .indv-fenetre .indv-chiffre__valeur[data-etat='ko'] {
@@ -1792,7 +1831,7 @@ html[data-style='verre'][data-mantine-color-scheme] {
     border-radius: 2px;
   }
   .vb-mesure[data-resultat='undef'] {
-    --resultat: var(--mantine-color-yellow-4);
+    --resultat: var(--vb-incomplet);
   }
   .vb-mesure .vb-bilan span:last-child {
     color: var(--resultat, inherit);

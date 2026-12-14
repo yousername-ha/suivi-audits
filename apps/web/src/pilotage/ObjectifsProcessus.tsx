@@ -276,12 +276,23 @@ export function ObjectifsProcessus({ smsi, vue = 'processus' }: { smsi: string; 
         const brut = ligne(rObjectifs, o.id);
         const enjeux = Array.isArray(brut?.enjeux) ? brut.enjeux.map(texte) : [];
         const total = o.indicateurs.length;
+        // Même priorité que bilanObjectifs, indépendamment du filtre de la page.
+        const bilan = o.indicateurs.some((i) => i.etat === 'ko')
+          ? 'ko'
+          : total && o.atteints === total
+            ? 'ok'
+            : 'incomplet';
+        const statut = bilan === 'ko' ? 'Hors cible' : bilan === 'ok' ? 'Atteint' : 'À compléter';
         return (
-          <article className="vb-dalle vb-objectif" key={o.id}>
+          <article className="vb-dalle vb-objectif" key={o.id} data-bilan={bilan}>
             <button type="button" className="vb-titre" onClick={() => ouvrirObjectif(o.id)}>
-              <small>
+              <small className="vb-repere">
                 {o.id}
-                {total > 0 && ` · ${o.atteints}/${total} ${total === 1 ? 'atteint' : 'atteints'}`}
+                {total > 0 && (
+                  <span>
+                    {o.atteints}/{total} · {statut}
+                  </span>
+                )}
               </small>
               {o.nom}
             </button>
@@ -316,7 +327,9 @@ export function ObjectifsProcessus({ smsi, vue = 'processus' }: { smsi: string; 
                   <strong>
                     {valeurLisible(i.valeur)} <Tendance valeur={i.tendance} />
                   </strong>
-                  <span>Cible {cibleLisible(i.cible)}</span>
+                  <span>
+                    Cible <b>{cibleLisible(i.cible)}</b>
+                  </span>
                   <span>{LIBELLES_ETAT[i.etat]}</span>
                 </div>
               </div>

@@ -77,6 +77,8 @@ it.each(['objectif', 'processus', 'compacte', 'boites'] as const)(
     expect(html.match(/class="vb-mesure" data-resultat="ko"/g)).toHaveLength(2);
     expect(html).toContain('class="vb-mesure" data-resultat="ok"');
     expect(html).toContain('class="vb-mesure" data-resultat="na"');
+    expect(html).toContain('data-bilan="ko"');
+    expect(html).toContain('1/4 · Hors cible');
     expect(html).toContain('vb-bilan');
     expect(html).toContain('Réduire les délais');
     expect(html).toContain('Sensibiliser les équipes');
@@ -87,3 +89,35 @@ it.each(['objectif', 'processus', 'compacte', 'boites'] as const)(
     expect(html).not.toContain('+ Ajouter');
   },
 );
+
+it.each([
+  [80, 'ko', '0/1 · Hors cible'],
+  [85, 'ok', '1/1 · Atteint'],
+  [undefined, 'incomplet', '0/1 · À compléter'],
+] as const)('Barre pour une mesure de %s et un minimum de 85', (v, bilan, libelle) => {
+  const client = new QueryClient();
+  client.setQueryData(['grc', 'demo', 'legacy-objectifs'], {
+    objectives: [{ id: 'OBJ', name: 'Disponibilité' }],
+    indicators: [
+      {
+        id: 'IND',
+        name: 'Taux',
+        obj: 'OBJ',
+        dir: '≥',
+        target: 85,
+        values: v === undefined ? [] : [{ date: '2026-01-01', v }],
+      },
+    ],
+  });
+  const html = renderToStaticMarkup(
+    <QueryClientProvider client={client}>
+      <MantineProvider>
+        <MemoryRouter>
+          <ObjectifsProcessus smsi="demo" vue="objectif" />
+        </MemoryRouter>
+      </MantineProvider>
+    </QueryClientProvider>,
+  );
+  expect(html).toContain(`data-bilan="${bilan}"`);
+  expect(html).toContain(libelle);
+});
