@@ -394,7 +394,11 @@ function ContenuPilotage() {
     <Page>
       <PageHeader
         title={titreRubrique(section)}
-        description={config?.description ?? DESCRIPTIONS_RISQUES[section]}
+        description={
+          verre && ['objectifs', 'indicateurs', 'processus', 'boites'].includes(section)
+            ? undefined
+            : (config?.description ?? DESCRIPTIONS_RISQUES[section])
+        }
         actions={
           (selecteurPerimetre || nouvelleAnalyse) && (
             <>

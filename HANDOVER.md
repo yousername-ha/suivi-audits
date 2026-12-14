@@ -1,5 +1,7 @@
 # Reprendre Suivi des audits
 
+> **14/12/2026, Paris — Deux vues des objectifs, Codex Verre bleu**. Sur `refonte-verre`, les quatre routes historiques donnent accès à deux onglets en style Verre. Vérification des filtres, fiches, sources et suivis dans Chromium Linux sur données fictives. 412 tests ciblés, TypeScript, ESLint et Vite. Windows et API réelle non testés.
+
 > **14/12/2026, Paris — Objectifs et indicateurs, Codex Verre bleu**. Sur `refonte-verre`, les dalles reprennent les calculs existants et les accès directs par identifiant. La fiche objectif demande confirmation avant de quitter une saisie modifiée. Essais de filtrage des quatre vues, ouverture par lien, navigation et abandon dans Chromium Linux sur données fictives. Windows et écritures sur API réelle non testés.
 
 > **14/12/2026, Paris — Parcours guidé et revue du bureau, Codex Verre bleu**. Sur `refonte-verre`, la liste ISO présente une seule fiche à côté des étapes. Contrôles sur 21 vues à 1 366 et 1 920 pixels et sept fenêtres dans Chromium Linux. Le menu a été vérifié de 1 280 à 1 920 pixels. Vitest ciblé (873 tests), TypeScript, ESLint et Vite. La démo autonome corrige cinq réponses simulées hors dépôt. Windows, API réelle et toutes les variantes de droits restent à vérifier.

@@ -164,23 +164,6 @@ html[data-style='verre'][data-mantine-color-scheme] {
   .vb-mesure .vb-titre {
     font-size: 0.92rem;
   }
-  .vb-valeurs {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: 6px;
-    margin-block: 12px;
-  }
-  .objectifs-module .vb-valeurs .objectifs-donnee {
-    min-width: 0;
-    padding: 0;
-    background: none;
-    border: 0;
-    box-shadow: none;
-    animation: none;
-  }
-  .vb-valeurs .objectifs-donnee-label {
-    display: block;
-  }
   .objectifs-module .objectifs-outils {
     justify-content: center;
     gap: 16px;
@@ -1775,9 +1758,6 @@ html[data-style='verre'][data-mantine-color-scheme] {
   .vb-resultats .vb-mesure {
     padding-top: 10px;
   }
-  .vb-resultats .vb-valeurs {
-    margin: 8px 0 2px;
-  }
   .vb-bilan {
     display: flex;
     gap: 12px;
@@ -1799,8 +1779,7 @@ html[data-style='verre'][data-mantine-color-scheme] {
   .vb-mesure[data-resultat='undef'] {
     --resultat: var(--mantine-color-yellow-4);
   }
-  .vb-mesure .vb-bilan span:last-child,
-  .vb-mesure .vb-valeurs .objectifs-etat-libelle {
+  .vb-mesure .vb-bilan span:last-child {
     color: var(--resultat, inherit);
   }
   .vb-fiche-objectif .objectif-champs {
@@ -1889,5 +1868,49 @@ html[data-style='verre'][data-mantine-color-scheme] {
     background: var(--vb-fond);
     color: var(--verre-focus);
     border-color: var(--verre-focus);
+  }
+}
+
+html[data-style='verre'][data-mantine-color-scheme] {
+  .vb-registre summary,
+  .vb-direct {
+    font: inherit;
+    font-size: 0.86rem;
+    color: var(--verre-focus);
+    cursor: pointer;
+    margin-top: 0.45rem;
+  }
+  .vb-registre summary span {
+    color: var(--mantine-color-orange-4);
+  }
+  .vb-registre dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin: 0.5rem 0;
+    padding: 0.75rem;
+    background: var(--vb-fond);
+  }
+  .vb-registre dt {
+    font-size: 0.84rem;
+    color: var(--verre-secondaire);
+  }
+  .vb-registre dd {
+    margin: 0;
+    font-weight: 600;
+  }
+  .vb-direct {
+    display: block;
+    text-align: left;
+    border: 0;
+    padding: 8px;
+    background: var(--vb-fond);
+  }
+  .vb-objectif details[open] > div {
+    margin-top: 0.5rem;
+  }
+  .vb-famille > section + section {
+    border-top: 1px solid var(--vb-bord);
+    margin-top: 1rem;
   }
 }

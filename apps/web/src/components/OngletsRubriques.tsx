@@ -105,6 +105,20 @@ export function OngletsRubriques() {
   if (!lieu) return null;
   const rubriques = rubriquesVisibles(lieu.destination, can);
   if (rubriques.length < 2) return null;
+  if (verre && lieu.destination.id === 'objectifs') {
+    const processus = ['processus', 'boites'].includes(lieu.rubrique.id);
+    return (
+      <nav className="onglets-rubriques" aria-label="Objectifs et indicateurs">
+        {rubriques
+          .filter((r) => ['indicateurs', 'processus'].includes(r.id))
+          .map((r) => (
+            <Link key={r.id} to={r.to} aria-current={(r.id === 'processus') === processus ? 'page' : undefined}>
+              {r.id === 'processus' ? 'Par processus' : 'Par objectif'}
+            </Link>
+          ))}
+      </nav>
+    );
+  }
   if (verre && ['plans', 'fournisseurs'].includes(lieu.destination.id)) {
     const accueil = rubriques[0]!;
     if (lieu.rubrique.id === accueil.id || (lieu.destination.id === 'plans' && lieu.rubrique.id === 'plans-planning'))
