@@ -47,7 +47,8 @@ function settingsDefaults(cfg: Config): { [K in Stored]: SettingsValues[K] } {
       site: '',
       rssi: '',
     },
-    apparence: { theme: 'auto', densite: 'normale', style: 'sage', fenetres: 'barre', police: 'lexend' },
+    // Style « Verre » unique, thème sombre par défaut (décision du RSSI du 15/12/2026, ADR 0121).
+    apparence: { theme: 'sombre', densite: 'normale', style: 'verre', fenetres: 'barre', police: 'lexend' },
     notifications: { echeancesJours: 30, conventionJours: 90, alerterImports: true, alerterDroits: true },
     import_export: { formatRevue: 'xlsx' },
     sauvegardes: { emplacement: '/srv/sauvegardes/suivi-audits', dernierTestRestauration: '', frequenceTestMois: 12 },

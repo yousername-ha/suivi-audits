@@ -221,7 +221,7 @@ const DEFINITIONS: Omit<Carte, 'peut'>[] = [
     id: 'apparence',
     cote: 'plateforme',
     titre: 'Apparence',
-    resume: 'Thème, densité et style par défaut pour l’organisation.',
+    resume: 'Thème, densité, fenêtres et police par défaut pour l’organisation.',
     icone: 'palette',
     teinte: 'orange',
     detail: (m) => <SectionLoader section="apparence" onDirty={m} titreVisible={false} />,

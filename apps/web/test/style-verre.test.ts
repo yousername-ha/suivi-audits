@@ -1,5 +1,6 @@
-/* Style d'instance « Verre » (refonte verre, lot 1, décision du RSSI du 26/11/2026) : choisi dans Paramètres > Apparence à
-   côté de « Sauge » et « Clair bleuté », appliqué par html[data-style], feuille de la charte chargée en dernier. */
+/* Style d'instance « Verre » (refonte verre, lot 1, décision du RSSI du 26/11/2026), style unique et officiel depuis le
+   15/12/2026 (ADR 0121) : plus de choix dans Paramètres > Apparence, appliqué par html[data-style] dès le premier rendu
+   (index.html), thème sombre par défaut, feuille de la charte chargée en dernier. */
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,19 +11,28 @@ const ICI = path.dirname(fileURLToPath(import.meta.url));
 const lire = (...p: string[]) => readFileSync(path.resolve(ICI, ...p), 'utf8');
 
 describe('style « Verre »', () => {
-  it('valeur lue telle quelle ; absente ou inconnue : le style par défaut', () => {
-    expect(styleInstance('verre')).toBe('verre');
-    expect(styleInstance('clair')).toBe('clair');
-    expect(styleInstance('sage')).toBe('sage');
-    for (const v of [undefined, null, '', 'Verre', 'glass', 3]) expect(styleInstance(v), String(v)).toBe('sage');
+  it('toujours « verre » : ancienne valeur (« sage », « clair »), absente ou inconnue comprise', () => {
+    for (const v of ['verre', 'sage', 'clair', undefined, null, '', 'Verre', 'glass', 3])
+      expect(styleInstance(v), String(v)).toBe('verre');
   });
 
-  it('proposé dans Paramètres > Apparence, à côté des deux autres styles', () => {
+  it('plus de sélecteur de style dans Paramètres > Apparence ; thème, densité, fenêtres et police restent réglables', () => {
     const settings = lire('../src/pages/Settings.tsx');
-    expect(settings).toMatch(/<Radio\s+value="verre"\s+label="Verre"/);
-    expect(settings).toMatch(/<Radio\s+value="sage"/);
-    expect(settings).toMatch(/<Radio\s+value="clair"/);
-    expect(settings).toContain('const choisi = styleInstance(p.values.style);');
+    expect(settings).not.toMatch(/<Radio\s+value="(?:verre|sage|clair)"/);
+    expect(settings).not.toContain('StyleGlobal');
+    expect(settings).not.toContain("p.set('style'");
+    expect(settings).not.toMatch(/Clair bleuté|Référence 08|Sauge/);
+    expect(settings).toContain('aria-label="Thème par défaut"');
+    expect(settings).toContain('aria-label="Densité par défaut"');
+    expect(settings).toContain('<FenetresEssai p={p} />');
+    expect(settings).toContain('<PoliceEssaiChoix p={p} />');
+    expect(lire('../src/help.ts')).not.toMatch(/Clair bleuté|Référence 08/);
+  });
+
+  it('posé dès le premier rendu, en thème sombre par défaut (connexion, installation, erreurs comprises)', () => {
+    const index = lire('../index.html');
+    expect(index).toContain('<html lang="fr" data-style="verre" data-mantine-color-scheme="dark">');
+    expect(lire('../src/main.tsx')).toMatch(/<MantineProvider[^>]*defaultColorScheme="dark"/);
   });
 
   it('feuille exportée par la charte et chargée après toutes les autres', () => {

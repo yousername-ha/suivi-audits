@@ -45,7 +45,6 @@ import { api, ApiError, download, errorMessage, get } from '../api';
 import { CopyCommand, ErrorAlert } from '../components/common';
 import { appliquerStyleFenetres, styleFenetres } from '../fenetres';
 import { appliquerPolice, policeEssai } from '../police';
-import { styleInstance } from '../style-instance';
 import { CLE_FLUX_EXTERNES, FluxFermeAlerte } from '../components/FluxExternes';
 import { useValidationFlux } from '../components/ValidationFlux';
 import { CLE_LOGO_ORGANISATION } from '../components/MarqueOrganisation';
@@ -592,47 +591,6 @@ function ApercuConservationPanel() {
   );
 }
 
-/** Style global de l'instance : aperçu local tant que la section n'est pas enregistrée ; abandonné en quittant le panneau. */
-function StyleGlobal({ p }: { p: P }) {
-  const enregistre = useMe().appearance.style;
-  const choisi = styleInstance(p.values.style);
-  useEffect(() => {
-    document.documentElement.dataset.style = choisi;
-    return () => {
-      document.documentElement.dataset.style = enregistre;
-    };
-  }, [choisi, enregistre]);
-  return (
-    <Radio.Group
-      label="Style de l’application (global)"
-      description="Pour tous les comptes de l’instance. Le thème clair, sombre ou automatique reste un choix personnel."
-      value={choisi}
-      onChange={(v) => p.set('style', v)}
-    >
-      <Stack gap="xs" mt="xs">
-        <Radio
-          value="sage"
-          label="Référence 08 — Sauge"
-          description="Fonds sauge chauds (par défaut)."
-          disabled={p.ro}
-        />
-        <Radio
-          value="clair"
-          label="Clair bleuté"
-          description="Fonds et bordures bleutés ; navigation vert profond conservée."
-          disabled={p.ro}
-        />
-        <Radio
-          value="verre"
-          label="Verre"
-          description="Surfaces translucides sur fond sombre à halos, menu en gélules ; variante claire en mode clair."
-          disabled={p.ro}
-        />
-      </Stack>
-    </Radio.Group>
-  );
-}
-
 /** Style des fenêtres à l'essai (addendum du 19/11/2026 à l'ADR 0093), pour toute l'instance : aperçu immédiat (la fenêtre
     de réglage elle-même change de cadre) tant que la section n'est pas enregistrée ; abandonné en quittant le panneau. */
 function FenetresEssai({ p }: { p: P }) {
@@ -748,12 +706,11 @@ const SECTIONS: Record<SettingsSection, (p: P) => ReactNode> = {
           disabled={p.ro}
         />
       </Stack>
-      <StyleGlobal p={p} />
       <FenetresEssai p={p} />
       <PoliceEssaiChoix p={p} />
       <Text size="sm" c="dimmed">
-        Thème et densité s’appliquent à toute personne qui n’a pas choisi ses propres préférences d’affichage. Le style
-        et les fenêtres sont les mêmes pour tous les comptes.
+        Thème et densité s’appliquent à toute personne qui n’a pas choisi ses propres préférences d’affichage. Les
+        fenêtres et la police sont les mêmes pour tous les comptes.
       </Text>
     </Stack>
   ),

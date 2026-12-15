@@ -8,7 +8,7 @@ const apparence = { theme: 'auto', densite: 'normale' } as const;
 describe('apparence : style des fenêtres', () => {
   it('deux styles seulement, la barre d’accent par défaut (ancien enregistrement sans le champ compris)', () => {
     expect(FENETRES).toEqual(['barre', 'lisere']);
-    expect(ApparenceSettings.parse(apparence)).toEqual({ ...apparence, style: 'sage', fenetres: 'barre' });
+    expect(ApparenceSettings.parse(apparence)).toEqual({ ...apparence, style: 'verre', fenetres: 'barre' });
     expect(ApparenceSettings.parse({ ...apparence, style: 'clair' }).fenetres).toBe('barre');
     expect(SETTINGS_SCHEMAS.apparence.parse({ ...apparence, fenetres: 'lisere' }).fenetres).toBe('lisere');
   });
@@ -19,7 +19,7 @@ describe('apparence : style des fenêtres', () => {
   it('réglé avec le droit qui règle déjà l’apparence ; transmis à tous les comptes par /api/auth/me', () => {
     expect(SETTINGS_WRITE.apparence).toBe('parametres:modifier');
     const schema = MeOut.shape.appearance;
-    expect(schema.parse({ ...apparence, style: 'sage', fenetres: 'lisere' }).fenetres).toBe('lisere');
-    expect(schema.safeParse({ ...apparence, style: 'sage', fenetres: 'hexagone' }).success).toBe(false);
+    expect(schema.parse({ ...apparence, style: 'verre', fenetres: 'lisere' }).fenetres).toBe('lisere');
+    expect(schema.safeParse({ ...apparence, style: 'verre', fenetres: 'hexagone' }).success).toBe(false);
   });
 });

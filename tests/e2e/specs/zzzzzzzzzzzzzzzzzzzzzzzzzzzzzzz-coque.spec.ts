@@ -1,6 +1,6 @@
 /* Coque de l'application (dossiers 020 et 012) : en-tête et menu fixes pendant le défilement du contenu (ordinateur,
-   tablette, téléphone), style global Clair appliqué en direct aux sessions ouvertes, sans écart d'accessibilité.
-   Le style Sauge est rétabli à la fin : les autres parcours le supposent. */
+   tablette, téléphone) ; style « Verre » unique (ADR 0121, 15/12/2026) posé dès le premier rendu, connexion comprise, sans
+   sélecteur de style dans Paramètres > Apparence, sans écart d'accessibilité en thème clair. */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { sessionAdmin, watchPage } from '../helpers';
@@ -75,35 +75,37 @@ for (const [nom, largeur, hauteur] of AFFICHAGES) {
   });
 }
 
-test('Style Clair : enregistré par l’administrateur, appliqué sans rechargement à une session ouverte, accessible', async ({
+test('Style Verre unique : posé dès la connexion et sur chaque écran, aucun sélecteur de style, accessible en clair', async ({
   browser,
 }) => {
-  const etat = (await sessionAdmin(browser)).state;
-  const ouvrir = (viewport = { width: 1366, height: 768 }) =>
-    browser.newContext({
-      storageState: etat,
-      ignoreHTTPSErrors: true,
-      viewport,
-      colorScheme: 'light',
-      reducedMotion: 'reduce', // comme le contrôle axe des autres écrans : les transitions d'entrée faussent les contrastes
-    });
-  const [a, b] = [await ouvrir(), await ouvrir()];
-  const [pa, pb] = [await a.newPage(), await b.newPage()];
-  const problems = watchPage(pb);
-  const choisir = async (libelle: RegExp) => {
-    await pa.goto('/parametres/apparence');
-    await pa.getByRole('radio', { name: libelle }).check();
-    await pa.getByRole('button', { name: /Enregistrer/ }).click();
-  };
+  // Page de connexion, sans session : l'attribut vient d'index.html avant toute réponse du serveur.
+  const anonyme = await browser.newContext({ ignoreHTTPSErrors: true, viewport: { width: 1366, height: 768 } });
   try {
-    await pb.goto('/');
-    await expect(pb.locator('html')).toHaveAttribute('data-style', 'sage');
-    await choisir(/Clair bleuté/);
-    // La seconde session reçoit le changement par le flux temps réel, sans rechargement.
-    await expect(pb.locator('html')).toHaveAttribute('data-style', 'clair', { timeout: 15_000 });
+    const p = await anonyme.newPage();
+    await p.goto('/');
+    await expect(p.locator('html')).toHaveAttribute('data-style', 'verre');
+  } finally {
+    await anonyme.close();
+  }
+  const ctx = await browser.newContext({
+    storageState: (await sessionAdmin(browser)).state,
+    ignoreHTTPSErrors: true,
+    viewport: { width: 1366, height: 768 },
+    colorScheme: 'light',
+    reducedMotion: 'reduce', // comme le contrôle axe des autres écrans : les transitions d'entrée faussent les contrastes
+  });
+  // Thème clair choisi par la personne (le thème sombre est celui par défaut).
+  await ctx.addInitScript(() => localStorage.setItem('mantine-color-scheme-value', 'light'));
+  const pb = await ctx.newPage();
+  const problems = watchPage(pb);
+  try {
+    await pb.goto('/parametres/apparence');
+    await expect(pb.getByRole('heading', { level: 1 }).first()).toBeVisible();
+    await expect(pb.getByRole('radio', { name: /Verre|Sauge|Clair bleuté|Référence 08/ })).toHaveCount(0);
+    await expect(pb.getByText(/Style de l’application/)).toHaveCount(0);
     for (const url of ['/', '/parametres', '/pilotage/synthese']) {
       await pb.goto(url);
-      await expect(pb.locator('html')).toHaveAttribute('data-style', 'clair');
+      await expect(pb.locator('html')).toHaveAttribute('data-style', 'verre');
       // Un indicateur de chargement encore affiché n'est pas l'écran : on attend la fin du chargement avant le contrôle.
       await expect(pb.locator('.mantine-Loader-root')).toHaveCount(0, { timeout: 15_000 });
       const r = await new AxeBuilder({ page: pb }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
@@ -121,12 +123,6 @@ test('Style Clair : enregistré par l’administrateur, appliqué sans rechargem
     }
     expect(problems).toEqual([]);
   } finally {
-    await choisir(/Référence 08/).catch(() => undefined);
-    await pb
-      .locator('html')
-      .getAttribute('data-style')
-      .catch(() => undefined);
-    await a.close();
-    await b.close();
+    await ctx.close();
   }
 });

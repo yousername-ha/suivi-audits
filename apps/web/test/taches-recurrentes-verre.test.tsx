@@ -44,9 +44,10 @@ describe('vue d’ouverture', () => {
   it('en style « Verre », les tâches récurrentes et le plan d’actions s’ouvrent sur la Timeline', () => {
     expect(vueParDefaut('verre', 'list')).toBe('timeline');
   });
-  it('les autres styles gardent la vue par défaut de la politique', () => {
-    expect(vueParDefaut('sage', 'list')).toBe('list');
-    expect(vueParDefaut('clair', 'kanban')).toBe('kanban');
+  it('style « Verre » unique (ADR 0121) : la Timeline, quelle que soit la vue par défaut de la politique', () => {
+    // Les styles « Sauge » et « Clair bleuté », qui gardaient la vue de la politique, sont retirés le 15/12/2026.
+    expect(vueParDefaut('verre', 'list')).toBe('timeline');
+    expect(vueParDefaut('verre', 'kanban')).toBe('timeline');
   });
 });
 

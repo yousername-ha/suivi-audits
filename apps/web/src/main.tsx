@@ -33,8 +33,8 @@ import '@suivi/ui/neon-fiches-pages.css';
 import '@suivi/ui/neon-fiches-sobres.css';
 // Vulnérabilités et veille réglementaire : feuille limitée à ces modules (zone principale), chargée en dernier.
 import '@suivi/ui/neon-vulnerabilites.css';
-// Style d'instance « Verre » (décision du RSSI du 26/11/2026) : chaque règle est limitée à html[data-style='verre'].
-// Chargé en dernier, sans effet sur les autres styles.
+// Style « Verre » (décision du RSSI du 26/11/2026), style unique depuis le 15/12/2026 (ADR 0121) : chaque règle est limitée
+// à html[data-style='verre'], attribut posé dans index.html dès le premier rendu. Chargé en dernier.
 import '@suivi/ui/verre.css';
 // Complément « Verre » de la famille Documents (dessins validés par le RSSI le 28/11/2026), mêmes règles que verre.css.
 import '@suivi/ui/verre-documents.css';
@@ -249,8 +249,9 @@ oublierEssaisRetires();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    {/* Aucune balise <style> injectée (CSP stricte) : variables et classes dans src/generated/mantine-vars.css. */}
-    <MantineProvider theme={theme} defaultColorScheme="auto" withCssVariables={false} withGlobalClasses={false}>
+    {/* Aucune balise <style> injectée (CSP stricte) : variables et classes dans src/generated/mantine-vars.css. Thème sombre
+        par défaut (style « Verre » unique, ADR 0121), comme l'attribut posé dans index.html avant le premier rendu. */}
+    <MantineProvider theme={theme} defaultColorScheme="dark" withCssVariables={false} withGlobalClasses={false}>
       <Notifications position="top-right" />
       <FichesSansDefilement />
       <QueryClientProvider client={queryClient}>

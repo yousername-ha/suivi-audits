@@ -102,6 +102,7 @@ function useAffichage() {
     const html = document.documentElement;
     html.dataset.taille = prefs.taille;
     html.dataset.densite = densite;
+    // Style « Verre » unique (ADR 0121), déjà posé par index.html : réaffirmé ici, la valeur du serveur est toujours « verre ».
     html.dataset.style = me.appearance.style;
     // Fenêtres : style à l'essai pour toute l'instance (Plateforme > Apparence, barre d'accent par défaut).
     appliquerStyleFenetres(html, me.appearance.fenetres);

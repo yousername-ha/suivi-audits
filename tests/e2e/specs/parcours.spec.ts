@@ -151,6 +151,21 @@ test('installation : jeton, création de l’administrateur, activation de la do
     modules: { module: string; ouvert: boolean }[];
   };
   expect(flux.modules.filter((m) => m.ouvert)).toEqual([]);
+  // Style « Verre » unique et thème sombre par défaut (ADR 0121), même dans un navigateur réglé en clair. La suite règle
+  // ensuite le thème de l'instance sur « Automatique » : les captures claires et sombres suivent le thème émulé du
+  // navigateur, comme avant.
+  await expect(page.locator('html')).toHaveAttribute('data-style', 'verre');
+  await expect(page.locator('html')).toHaveAttribute('data-mantine-color-scheme', 'dark');
+  const apparence = (await (await page.request.get('/api/settings/apparence')).json()) as {
+    values: Record<string, unknown>;
+    version: number;
+  };
+  expect(apparence.values).toMatchObject({ style: 'verre', theme: 'sombre' });
+  const auto = await page.request.put('/api/settings/apparence', {
+    headers: { 'x-csrf-token': await csrfOf(page.request), 'if-match': String(apparence.version) },
+    data: { ...apparence.values, theme: 'auto' },
+  });
+  expect(auto.ok(), await auto.text()).toBe(true);
   // L'étape n'est plus reposée : son adresse renvoie à l'accueil.
   await page.goto('/installation/flux-externes');
   await expect(page.getByRole('heading', { name: /^Bonjour Responsable SSI/ })).toBeVisible();

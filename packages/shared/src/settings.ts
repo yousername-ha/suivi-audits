@@ -79,11 +79,18 @@ export const ReferentielsSettings = z.object({
 });
 export const THEMES = ['auto', 'clair', 'sombre'] as const;
 export const DENSITES = ['compacte', 'normale', 'confortable'] as const;
-/** Style global de l'instance (identique pour tous les comptes) : « sage » = Référence 08 (défaut), « clair » = clair bleuté,
-    « verre » = surfaces translucides de la refonte « verre » (décision du RSSI du 26/11/2026, feuille verre.css de la charte).
-    Le mode clair/sombre reste une préférence distincte. */
-export const STYLES = ['sage', 'clair', 'verre'] as const;
+/** Style de l'instance : « Verre », style unique et officiel de l'application (décision du RSSI du 15/12/2026, ADR 0121).
+    Les anciens styles « Sauge » (sage) et « Clair bleuté » (clair) sont retirés. Le mode clair/sombre reste une préférence
+    distincte (sombre par défaut). */
+export const STYLES = ['verre'] as const;
 export type StyleInstance = (typeof STYLES)[number];
+export const STYLE_DEFAUT: StyleInstance = 'verre';
+/** Lecture tolérante du style : une valeur enregistrée avant le 15/12/2026 (« sage », « clair ») ou absente est relue comme
+    « verre », sans erreur ; toute autre valeur reste refusée. */
+export const StyleInstanceSchema = z.preprocess(
+  (v) => (v === undefined || v === 'sage' || v === 'clair' ? STYLE_DEFAUT : v),
+  z.enum(STYLES),
+);
 /** Style des fenêtres et panneaux, à l'essai pour toute l'instance (addendum du 19/11/2026 à l'ADR 0093, à réduire à un
     seul style une fois le choix fait) : « barre » = barre d'accent dégradée en haut (B, défaut), « lisere » = liseré
     dégradé sur tout le contour (A). Appliqué par l'attribut data-fenetres de <html>. */
@@ -96,7 +103,7 @@ export type PoliceEssai = (typeof POLICES)[number];
 export const ApparenceSettings = z.object({
   theme: z.enum(THEMES),
   densite: z.enum(DENSITES),
-  style: z.enum(STYLES).default('sage'),
+  style: StyleInstanceSchema,
   fenetres: z.enum(FENETRES).default('barre'),
   /** Absente (enregistrement antérieur à l'essai, relu tel quel) : Lexend. */
   police: z.enum(POLICES).optional(),

@@ -34,7 +34,7 @@ const moi = (preferences: Preferences | null, id = '1'): MeOut => ({
   appName: 'Suivi',
   orgName: 'Test',
   orgSite: '',
-  appearance: { theme: 'auto', densite: 'normale', style: 'sage', fenetres: 'barre' },
+  appearance: { theme: 'auto', densite: 'normale', style: 'verre', fenetres: 'barre' },
   version: '3.0.0',
 });
 
