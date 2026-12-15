@@ -53,6 +53,7 @@ import { PrioriteFaits } from './FaillesDetectees';
 import { ouvertureProduit } from './recherche';
 import { MarquesSources } from './SourcesFaille';
 import { libelleTechnologieRapprochee } from './surface';
+import { MiniBarre } from './Vocabulaire';
 import { appliquerChoixCpe, appliquerCpeColle, appliquerVersionCpe, messageVersionsCpe } from './dictionnaire-cpe';
 import { ChampVersionCpe, RechercheProduitCpe, useSaisieCpe, useVersionsCpe } from './SaisieCpe';
 import {
@@ -105,6 +106,8 @@ export function ProduitsTable({
   onOuvrir?: (p: ProduitSurveilleDto) => void;
 }) {
   const actions = peutModifier || peutSupprimer;
+  // Refonte du 15/12/2026 : mini-barre des failles rattachées, relative au produit qui en a le plus.
+  const plusSuivi = Math.max(1, ...produits.map((p) => p.suivi.rattachees));
   return (
     <DataTable label="Produits surveillés">
       <Table>
@@ -123,20 +126,26 @@ export function ProduitsTable({
         <Table.Tbody>
           {produits.map((p) => (
             <Table.Tr key={p.id}>
-              <Table.Td>
+              <Table.Td className="vx-cellule-titre">
                 {onOuvrir ? (
-                  <Anchor className="texte-titre" component="button" type="button" onClick={() => onOuvrir(p)}>
+                  <Anchor
+                    className="texte-titre vx-une-ligne"
+                    component="button"
+                    type="button"
+                    onClick={() => onOuvrir(p)}
+                    title={p.nom}
+                  >
                     {p.nom}
                   </Anchor>
                 ) : (
-                  <Text className="texte-titre">{p.nom}</Text>
+                  <Text className="texte-titre vx-une-ligne">{p.nom}</Text>
                 )}
                 <Text size="xs" c="dimmed">
                   {p.editeur}
                   {p.fournisseurId && ` · fournisseur ${fournisseurs.get(p.fournisseurId) ?? p.fournisseurId}`}
                 </Text>
                 {p.cpe && (
-                  <Text size="xs" c="dimmed" className="produit-cpe">
+                  <Text size="xs" c="dimmed" className="produit-cpe" title={p.cpe}>
                     {p.cpe}
                   </Text>
                 )}
@@ -157,9 +166,9 @@ export function ProduitsTable({
                 </Text>
               </Table.Td>
               <Table.Td>
-                <Text size="sm">
+                <MiniBarre valeur={p.suivi.rattachees} max={plusSuivi} teinte="bleu">
                   {p.suivi.rattachees} rattachée{p.suivi.rattachees > 1 ? 's' : ''}
-                </Text>
+                </MiniBarre>
                 {p.suivi.aDecider > 0 && <StatusChip etat="attention">{p.suivi.aDecider} à décider</StatusChip>}
               </Table.Td>
               <Table.Td>

@@ -49,6 +49,11 @@ import '@suivi/ui/verre-scenarios.css';
 // Typographie sobre du style « Verre », modes clair et sombre (demandes du RSSI du 02/12/2026) : chaque règle est limitée
 // à html[data-style='verre'][data-mantine-color-scheme] ; graisses de 500 à 700, 13 px au moins, capitales peu espacées.
 import '@suivi/ui/verre-sobre.css';
+// Module Vulnérabilités, refonte visuelle du 15/12/2026 (demande du RSSI) : feuille propre au module (zone principale du
+// module et fenêtres ouvertes depuis elle), chaque règle limitée à html[data-style='verre'][data-mantine-color-scheme]
+// .app-main[data-module='vulnerabilites']. Chargée avant le mode clair, le système, la gouvernance, la lisibilité et la
+// typographie, qui restent en dernier (ses sélecteurs, plus précis, gardent la main dans le module).
+import '@suivi/ui/verre-vulnerabilites.css';
 // Mode clair sobre du style « Verre » (02/12/2026) : couleurs et surfaces propres au mode clair, chaque règle limitée à
 // html[data-style='verre'][data-mantine-color-scheme='light']. Chargé en dernier.
 import '@suivi/ui/verre-clair.css';

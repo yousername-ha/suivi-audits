@@ -56,6 +56,7 @@ import {
   jourFr,
 } from '@suivi/shared';
 import { DataTable, ErrorAlert, Page, StatusChip } from '@suivi/ui';
+import { MiniBarre, TEINTE_VX_PRIORITE } from './Vocabulaire';
 import { TitreExplique } from '../components/Explication';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
@@ -204,6 +205,8 @@ export function ConstatsTable({
   constats: ConstatResumeDto[];
   onOuvrir: (id: string) => void;
 }) {
+  // Refonte du 15/12/2026 : mini-barre du nombre de machines, relative au contrôle le plus répandu de la page.
+  const plusRepandu = Math.max(1, ...constats.map((c) => c.machines));
   return (
     <DataTable label="Failles détectées">
       {/* Critique Verre, constat F29 (11/12/2026) : lignes denses, numéro du contrôle, source et faits sur une ligne. */}
@@ -226,13 +229,14 @@ export function ConstatsTable({
               <Table.Td>
                 <PrioriteCourte p={c.priorite} />
               </Table.Td>
-              <Table.Td>
+              <Table.Td className="vx-cellule-titre">
                 <Anchor
                   component="button"
                   type="button"
                   onClick={() => onOuvrir(c.id)}
-                  className="veille-texte"
+                  className="veille-texte vx-une-ligne"
                   lang={langueSource(c.nom)}
+                  title={c.nom}
                 >
                   {c.nom}
                 </Anchor>
@@ -275,7 +279,7 @@ export function ConstatsTable({
                 )}
               </Table.Td>
               <Table.Td>
-                {c.machines}
+                <MiniBarre valeur={c.machines} max={plusRepandu} teinte={TEINTE_VX_PRIORITE[c.priorite.niveau]} />
                 {!c.present && (
                   <Text size="xs" c="dimmed">
                     vue en dernier

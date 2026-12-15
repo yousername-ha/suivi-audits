@@ -1,0 +1,1951 @@
+/* ========================================================================
+   MODULE VULNÉRABILITÉS — refonte visuelle du 15/12/2026 (demande du RSSI, images de référence d'une console de sécurité,
+   reprises dans l'esprit, sans marque). Feuille propre au module : chaque règle est limitée à la zone principale du module
+   (html[data-style='verre'][data-mantine-color-scheme] .app-main[data-module='vulnerabilites']:not(#_)) ou aux fenêtres ouvertes
+   depuis elle (body:has(…) .mantine-Modal-root) ; aucune autre rubrique n'est touchée. Chargée après toutes les feuilles
+   « Verre » de fond, avant le mode clair, le système, la gouvernance, la lisibilité et la typographie (apps/web/src/main.tsx),
+   dont elle respecte les règles communes (pas de capitales espacées).
+   - Surfaces : fond bleu indigo profond, panneaux à peine plus clairs et opaques, angles nets, sans ombre ; filets fins ;
+     hiérarchie par la taille et la graisse, pas par des cadres empilés.
+   - Vocabulaire (Vocabulaire.tsx) : onglets à deux niveaux soulignés de cyan, tableau à rangées alternées sans bordure,
+     mini-barre à côté d'un nombre, pastille contournée, carte « inventaire », ligne d'événement à liseré, bande d'alerte.
+   - Teintes en traits fins et petites surfaces : rose (critique, dépassement), jaune (élevé, attention), cyan (en règle),
+     bleu (neutre), gris (faible). Le texte porte toujours le sens.
+   Couleurs : jetons --vx-* ci-dessous (sombre, puis clair), contrastes vérifiés par
+   packages/ui/test/verre-vulnerabilites-css.test.ts (texte 4,5:1, traits 3:1). Ni px ni rem ; aucun style en ligne
+   (ADR 0006) ; animations coupées par le mouvement réduit.
+   ======================================================================== */
+
+/* ---------------------------------------------------------------- Jetons, mode sombre */
+html[data-style='verre'][data-mantine-color-scheme]
+  :is(
+    .app-main[data-module='vulnerabilites']:not(#_),
+    body:has(.app-main[data-module='vulnerabilites']:not(#_)) .mantine-Modal-root
+  ) {
+  --vx-fond: #131850;
+  --vx-panneau: #1e266f;
+  --vx-rangee: #222a77;
+  --vx-rangee-2: #1b2268;
+  --vx-survol: #28327f;
+  --vx-filet: #36418f;
+  --vx-texte: #f2f4ff;
+  --vx-gris: #b4bce4;
+  --vx-cyan: #3fd9e6;
+  --vx-rose: #ff7a96;
+  --vx-jaune: #ffc95e;
+  --vx-bleu: #7eaaff;
+  --vx-gris-trait: #9199c9;
+  --vx-rose-pale: #3a2463;
+  --vx-trait: var(--suivi-trait-l);
+  --vx-trait-fort: calc(var(--suivi-trait-l) * 3);
+  --vx-rayon: var(--mantine-radius-xs);
+  --vx-air: var(--mantine-spacing-lg);
+  --mantine-color-dimmed: var(--vx-gris);
+}
+/* ---------------------------------------------------------------- Jetons, mode clair (mêmes structures) */
+html[data-style='verre'][data-mantine-color-scheme='light']
+  :is(
+    .app-main[data-module='vulnerabilites']:not(#_),
+    body:has(.app-main[data-module='vulnerabilites']:not(#_)) .mantine-Modal-root
+  ) {
+  --vx-fond: #eef1f9;
+  --vx-panneau: #ffffff;
+  --vx-rangee: #ffffff;
+  --vx-rangee-2: #f3f5fb;
+  --vx-survol: #e8edf9;
+  --vx-filet: #d3d9ec;
+  --vx-texte: #161b45;
+  --vx-gris: #4b5378;
+  --vx-cyan: #007280;
+  --vx-rose: #c5214b;
+  --vx-jaune: #8f5b00;
+  --vx-bleu: #2a55c2;
+  --vx-gris-trait: #6b7396;
+  --vx-rose-pale: #fbe7ec;
+}
+
+/* Teintes du vocabulaire : une variable, lue par les traits, les puces et les pastilles. */
+html[data-style='verre'][data-mantine-color-scheme] .app-main[data-module='vulnerabilites']:not(#_) .vx-teinte--rose,
+html[data-style='verre'][data-mantine-color-scheme] .app-main[data-module='vulnerabilites']:not(#_) .pc-teinte--rouge {
+  --vx-c: var(--vx-rose);
+}
+html[data-style='verre'][data-mantine-color-scheme] .app-main[data-module='vulnerabilites']:not(#_) .vx-teinte--jaune,
+html[data-style='verre'][data-mantine-color-scheme] .app-main[data-module='vulnerabilites']:not(#_) .pc-teinte--orange {
+  --vx-c: var(--vx-jaune);
+}
+html[data-style='verre'][data-mantine-color-scheme] .app-main[data-module='vulnerabilites']:not(#_) .vx-teinte--cyan,
+html[data-style='verre'][data-mantine-color-scheme] .app-main[data-module='vulnerabilites']:not(#_) .pc-teinte--vert {
+  --vx-c: var(--vx-cyan);
+}
+html[data-style='verre'][data-mantine-color-scheme] .app-main[data-module='vulnerabilites']:not(#_) .vx-teinte--bleu,
+html[data-style='verre'][data-mantine-color-scheme] .app-main[data-module='vulnerabilites']:not(#_) .pc-teinte--bleu,
+html[data-style='verre'][data-mantine-color-scheme] .app-main[data-module='vulnerabilites']:not(#_) .pc-teinte--violet {
+  --vx-c: var(--vx-bleu);
+}
+html[data-style='verre'][data-mantine-color-scheme] .app-main[data-module='vulnerabilites']:not(#_) .vx-teinte--gris,
+html[data-style='verre'][data-mantine-color-scheme] .app-main[data-module='vulnerabilites']:not(#_) .pc-teinte--gris {
+  --vx-c: var(--vx-gris-trait);
+}
+
+/* ---------------------------------------------------------------- Zone principale : fond profond, beaucoup d'air */
+html[data-style='verre'][data-mantine-color-scheme] .app-main.app-main[data-module='vulnerabilites']:not(#_) {
+  background: var(--vx-fond);
+  color: var(--vx-texte);
+}
+html[data-style='verre'][data-mantine-color-scheme] .app-main.app-main[data-module='vulnerabilites']:not(#_) h1 {
+  color: var(--vx-texte);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+/* ---------------------------------------------------------------- Onglets à deux niveaux (groupe, puis page) */
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .onglets-rubriques.onglets-rubriques--niveaux {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main[data-module='vulnerabilites']:not(#_)
+  .onglets-niveaux__groupes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 calc(var(--mantine-spacing-xl) * 1.25);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main[data-module='vulnerabilites']:not(#_)
+  .onglets-niveaux__groupe {
+  position: relative;
+  min-block-size: var(--verre-cible-min);
+  padding: var(--mantine-spacing-2xs) 0 var(--mantine-spacing-xs);
+  border: 0;
+  background: none;
+  color: var(--vx-gris);
+  font: inherit;
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main[data-module='vulnerabilites']:not(#_)
+  .onglets-niveaux__groupe:hover {
+  color: var(--vx-texte);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main[data-module='vulnerabilites']:not(#_)
+  .onglets-niveaux__groupe[aria-expanded='true'] {
+  color: var(--vx-texte);
+}
+/* Trait cyan sous l'onglet affiché ; le groupe de la page courante garde un trait fin s'il n'est pas affiché. */
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main[data-module='vulnerabilites']:not(#_)
+  :is(.onglets-niveaux__groupe, .onglets-groupe > a)::after {
+  content: '';
+  display: block;
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: var(--vx-trait-fort);
+  border-radius: var(--vx-trait-fort);
+  background: transparent;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main[data-module='vulnerabilites']:not(#_)
+  :is(.onglets-niveaux__groupe[aria-expanded='true'], .onglets-groupe > a[aria-current='page'])::after {
+  background: var(--vx-cyan);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main[data-module='vulnerabilites']:not(#_)
+  .onglets-niveaux__groupe[data-courant]:not([aria-expanded='true'])::after {
+  block-size: var(--vx-trait);
+  background: var(--vx-cyan);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .onglets-rubriques--niveaux
+  .onglets-groupe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--mantine-spacing-lg);
+  margin-block-start: var(--mantine-spacing-sm);
+  padding: 0;
+  border-block-end: var(--vx-trait) solid var(--vx-filet);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .onglets-rubriques--niveaux
+  .onglets-groupe[hidden] {
+  display: none;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .onglets-rubriques--niveaux
+  .onglets-groupe
+  > a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mantine-spacing-2xs);
+  min-block-size: var(--verre-cible-min);
+  padding: var(--mantine-spacing-2xs) 0 var(--mantine-spacing-xs);
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--vx-gris);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .onglets-rubriques--niveaux
+  .onglets-groupe
+  > a:hover {
+  background: none;
+  color: var(--vx-texte);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .onglets-rubriques--niveaux
+  .onglets-groupe
+  > a[aria-current='page'] {
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--vx-texte);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main[data-module='vulnerabilites']:not(#_)
+  .onglets-rubriques--niveaux
+  :is(.onglets-niveaux__groupe, .onglets-groupe > a):focus-visible {
+  outline: var(--suivi-trait-focus) solid var(--vx-cyan);
+  outline-offset: var(--vx-trait-fort);
+  border-radius: var(--vx-rayon);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main[data-module='vulnerabilites']:not(#_)
+  .onglets-rubriques--niveaux
+  .onglet-rubrique__icone {
+  color: inherit;
+  opacity: 0.85;
+}
+html[data-style='verre'][data-mantine-color-scheme] .app-main[data-module='vulnerabilites']:not(#_) .entete-module {
+  align-items: flex-start;
+  margin-block-end: var(--vx-air);
+}
+
+/* ---------------------------------------------------------------- Panneaux à plat */
+html[data-style='verre'][data-mantine-color-scheme] .app-main.app-main[data-module='vulnerabilites']:not(#_) .poste {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  :is(.poste, .data-table)::before,
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  :is(.poste, .data-table)::after {
+  content: none;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  :is(.pc-niveau, .pc-ecran, .pc-panneau, .pc-cible, .pc-variation, .vx-apercu, .mantine-Paper-root, .ps-carte) {
+  border: 0;
+  border-radius: var(--vx-rayon);
+  background: var(--vx-panneau);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  :is(.pc-niveau, .pc-ecran, .pc-panneau, .pc-cible, .pc-variation)::before,
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  :is(.pc-niveau, .pc-ecran, .pc-panneau, .pc-cible, .pc-variation)::after {
+  content: none;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  :is(.pc-etiquette, .pc-panneau__titre, .poste__tete .pc-etiquette) {
+  color: var(--vx-gris);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  :is(.pc-section-titre h2, .pc-cibles h2, .pc-capteurs h2) {
+  color: var(--vx-texte);
+  font-size: var(--mantine-font-size-lg);
+  font-weight: 700;
+}
+
+/* ---------------------------------------------------------------- Bande d'alerte (liseré et texte, toujours visible) */
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  :is(.pc-bandeau, .ac-rappel) {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-sm);
+  margin-block-end: var(--vx-air);
+  padding: var(--mantine-spacing-xs) var(--mantine-spacing-md);
+  border: 0;
+  border-inline-start: var(--vx-trait-fort) solid var(--vx-rose);
+  border-radius: 0 var(--vx-rayon) var(--vx-rayon) 0;
+  background: var(--vx-rose-pale);
+  box-shadow: none;
+  color: var(--vx-texte);
+  font-size: var(--mantine-font-size-sm);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  :is(.pc-bandeau, .ac-rappel)::before {
+  content: none;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .pc-bandeau
+  .pc-bandeau__icone {
+  flex: none;
+  inline-size: 1.25em;
+  block-size: 1.25em;
+  fill: none;
+  stroke: var(--vx-rose);
+  stroke-width: 2;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .pc-bandeau
+  p {
+  flex: 1 1 16em;
+  min-inline-size: 0;
+  margin: 0;
+}
+@media (min-width: 48em) {
+  html[data-style='verre'][data-mantine-color-scheme]
+    .app-main.app-main[data-module='vulnerabilites']:not(#_)
+    :is(.pc-bandeau, .ac-rappel) {
+    flex-wrap: nowrap;
+  }
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  :is(.pc-bandeau__lien, .ac-rappel a) {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--vx-texte);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--vx-rose);
+  text-underline-offset: 0.25em;
+}
+
+/* ---------------------------------------------------------------- Tableaux : rangées alternées, sans bordure */
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .data-table,
+html[data-style='verre'][data-mantine-color-scheme]
+  body:has(.app-main[data-module='vulnerabilites']:not(#_))
+  .mantine-Modal-root
+  .data-table {
+  padding: 0;
+  border: 0;
+  border-radius: var(--vx-rayon);
+  background: transparent;
+  box-shadow: none;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  :is(
+    .app-main.app-main[data-module='vulnerabilites']:not(#_),
+    body:has(.app-main[data-module='vulnerabilites']:not(#_)) .mantine-Modal-root
+  )
+  .data-table
+  :is(table, .mantine-Table-table) {
+  border: 0;
+  border-collapse: collapse;
+  background: transparent;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  :is(
+    .app-main.app-main[data-module='vulnerabilites']:not(#_),
+    body:has(.app-main[data-module='vulnerabilites']:not(#_)) .mantine-Modal-root
+  )
+  .data-table
+  :is(thead, thead tr, .mantine-Table-thead) {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  :is(
+    .app-main.app-main[data-module='vulnerabilites']:not(#_),
+    body:has(.app-main[data-module='vulnerabilites']:not(#_)) .mantine-Modal-root
+  )
+  :is(.data-table, .mantine-Table-table)
+  :is(thead th, thead th:first-child, .mantine-Table-th) {
+  padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
+  border: 0;
+  border-block-end: var(--vx-trait) solid var(--vx-filet);
+  background: transparent;
+  color: var(--vx-gris);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  :is(
+    .app-main.app-main[data-module='vulnerabilites']:not(#_),
+    body:has(.app-main[data-module='vulnerabilites']:not(#_)) .mantine-Modal-root
+  )
+  :is(.data-table, .mantine-Table-table)
+  tbody
+  tr {
+  border: 0;
+  background: var(--vx-rangee);
+  box-shadow: none;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  :is(
+    .app-main.app-main[data-module='vulnerabilites']:not(#_),
+    body:has(.app-main[data-module='vulnerabilites']:not(#_)) .mantine-Modal-root
+  )
+  :is(.data-table, .mantine-Table-table)
+  tbody
+  tr:nth-child(even) {
+  background: var(--vx-rangee-2);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  :is(
+    .app-main.app-main[data-module='vulnerabilites']:not(#_),
+    body:has(.app-main[data-module='vulnerabilites']:not(#_)) .mantine-Modal-root
+  )
+  :is(.data-table, .mantine-Table-table)
+  tbody
+  tr:hover {
+  background: var(--vx-survol);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  :is(
+    .app-main.app-main[data-module='vulnerabilites']:not(#_),
+    body:has(.app-main[data-module='vulnerabilites']:not(#_)) .mantine-Modal-root
+  )
+  :is(.data-table, .mantine-Table-table)
+  tbody
+  :is(td, td:first-child, td:last-child) {
+  padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  vertical-align: middle;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  :is(
+    .app-main.app-main[data-module='vulnerabilites']:not(#_),
+    body:has(.app-main[data-module='vulnerabilites']:not(#_)) .mantine-Modal-root
+  )
+  :is(.data-table, .mantine-Table-table)
+  tbody
+  td
+  :is(.mantine-Anchor-root, .pc-table__nom, .veille-texte) {
+  color: var(--vx-texte);
+  font-weight: 600;
+  text-decoration: none;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  :is(
+    .app-main.app-main[data-module='vulnerabilites']:not(#_),
+    body:has(.app-main[data-module='vulnerabilites']:not(#_)) .mantine-Modal-root
+  )
+  :is(.data-table, .mantine-Table-table)
+  tbody
+  td
+  :is(.mantine-Anchor-root, .pc-table__nom):hover {
+  color: var(--vx-cyan);
+  text-decoration: underline;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  :is(
+    .app-main.app-main[data-module='vulnerabilites']:not(#_),
+    body:has(.app-main[data-module='vulnerabilites']:not(#_)) .mantine-Modal-root
+  )
+  :is(.data-table, .mantine-Table-table)
+  tbody
+  td
+  :is(.mantine-Text-root[data-size='xs'], .vu-meta, .vu-raison) {
+  color: var(--vx-gris);
+}
+/* Titre sur une ligne, tronqué proprement (le nom entier reste dans le texte lu et l'info-bulle) ; détails dessous. */
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .data-table
+  td.vx-cellule-titre {
+  inline-size: 45%;
+  max-inline-size: 0;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .vx-une-ligne {
+  display: block;
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .data-table
+  td.vx-cellule-titre
+  > .mantine-Text-root {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- Pastilles contournées (puces d'état) */
+html[data-style='verre'][data-mantine-color-scheme]
+  :is(
+    .app-main.app-main[data-module='vulnerabilites']:not(#_),
+    body:has(.app-main[data-module='vulnerabilites']:not(#_)) .mantine-Modal-root
+  )
+  .mantine-Badge-root[data-etat] {
+  --vx-c: var(--vx-gris-trait);
+  min-block-size: 0;
+  block-size: auto;
+  padding: 0.125em 0.625em;
+  border: var(--vx-trait) solid var(--vx-c);
+  border-radius: 999em;
+  background: transparent;
+  color: var(--vx-texte);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+  line-height: 1.5;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  :is(
+    .app-main.app-main[data-module='vulnerabilites']:not(#_),
+    body:has(.app-main[data-module='vulnerabilites']:not(#_)) .mantine-Modal-root
+  )
+  .mantine-Badge-root[data-etat='erreur'] {
+  --vx-c: var(--vx-rose);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  :is(
+    .app-main.app-main[data-module='vulnerabilites']:not(#_),
+    body:has(.app-main[data-module='vulnerabilites']:not(#_)) .mantine-Modal-root
+  )
+  .mantine-Badge-root[data-etat='attention'] {
+  --vx-c: var(--vx-jaune);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  :is(
+    .app-main.app-main[data-module='vulnerabilites']:not(#_),
+    body:has(.app-main[data-module='vulnerabilites']:not(#_)) .mantine-Modal-root
+  )
+  .mantine-Badge-root[data-etat='succes'] {
+  --vx-c: var(--vx-cyan);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  :is(
+    .app-main.app-main[data-module='vulnerabilites']:not(#_),
+    body:has(.app-main[data-module='vulnerabilites']:not(#_)) .mantine-Modal-root
+  )
+  .mantine-Badge-root[data-etat='info'] {
+  --vx-c: var(--vx-bleu);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  :is(
+    .app-main.app-main[data-module='vulnerabilites']:not(#_),
+    body:has(.app-main[data-module='vulnerabilites']:not(#_)) .mantine-Modal-root
+  )
+  .mantine-Badge-root[data-etat]
+  .mantine-Badge-label {
+  overflow: visible;
+  color: inherit;
+}
+/* Pastille de priorité (P1 à P4) : le texte dit la priorité, le contour la double. */
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  :is(.vx-pastille, .pc-prio) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 2.4em;
+  padding: 0.0625em 0.5em;
+  border: var(--vx-trait) solid var(--vx-c, var(--vx-gris-trait));
+  border-radius: 999em;
+  background: transparent;
+  box-shadow: none;
+  color: var(--vx-texte);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 700;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .pc-p--P1
+  .pc-prio {
+  --vx-c: var(--vx-rose);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .pc-p--P2
+  .pc-prio {
+  --vx-c: var(--vx-jaune);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .pc-p--P3
+  .pc-prio {
+  --vx-c: var(--vx-bleu);
+}
+/* Puces « Faits » : petites, contournées de gris, la teinte en pastille. */
+html[data-style='verre'][data-mantine-color-scheme] .app-main.app-main[data-module='vulnerabilites']:not(#_) .pc-faits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mantine-spacing-2xs);
+}
+html[data-style='verre'][data-mantine-color-scheme] .app-main.app-main[data-module='vulnerabilites']:not(#_) .pc-puce {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.0625em 0.5em;
+  border: var(--vx-trait) solid var(--vx-filet);
+  border-radius: 999em;
+  background: transparent;
+  color: var(--vx-texte);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 500;
+  white-space: nowrap;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .pc-puce::before {
+  content: '';
+  flex: none;
+  inline-size: 0.45em;
+  block-size: 0.45em;
+  border-radius: 50%;
+  background: var(--vx-c, var(--vx-gris-trait));
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .pc-puce.pc-teinte--gris::before {
+  content: none;
+}
+
+/* ---------------------------------------------------------------- Mini-barre, barre segmentée, puce d'évolution */
+html[data-style='verre'][data-mantine-color-scheme] .app-main[data-module='vulnerabilites']:not(#_) .vx-nombre {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+  white-space: nowrap;
+}
+html[data-style='verre'][data-mantine-color-scheme] .app-main[data-module='vulnerabilites']:not(#_) .vx-nombre__valeur {
+  min-inline-size: 2.2em;
+  color: var(--vx-texte);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main[data-module='vulnerabilites']:not(#_)
+  :is(.vx-barre, .vx-segments, .vx-carte__progression svg) {
+  display: block;
+  flex: none;
+  overflow: visible;
+  inline-size: 5em;
+  block-size: 0.375em;
+}
+html[data-style='verre'][data-mantine-color-scheme] .app-main[data-module='vulnerabilites']:not(#_) .vx-segments {
+  inline-size: 100%;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main[data-module='vulnerabilites']:not(#_)
+  :is(.vx-barre__plein, .vx-segments__part, .vx-segments__fond) {
+  fill: none;
+  stroke: var(--vx-c, var(--vx-bleu));
+  stroke-linecap: round;
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
+}
+html[data-style='verre'][data-mantine-color-scheme] .app-main[data-module='vulnerabilites']:not(#_) .vx-segments__fond {
+  stroke: var(--vx-filet);
+}
+html[data-style='verre'][data-mantine-color-scheme] .app-main[data-module='vulnerabilites']:not(#_) .vx-evolution {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 0.55em;
+  border: var(--vx-trait) solid var(--vx-c);
+  border-radius: 999em;
+  color: var(--vx-texte);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main[data-module='vulnerabilites']:not(#_)
+  .vx-evolution--hausse {
+  --vx-c: var(--vx-rose);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main[data-module='vulnerabilites']:not(#_)
+  .vx-evolution--baisse {
+  --vx-c: var(--vx-cyan);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main[data-module='vulnerabilites']:not(#_)
+  .vx-evolution--stable {
+  --vx-c: var(--vx-gris-trait);
+}
+html[data-style='verre'][data-mantine-color-scheme] .app-main[data-module='vulnerabilites']:not(#_) .vx-puce {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 0.6em;
+  border: var(--vx-trait) solid var(--vx-gris-trait);
+  border-radius: 999em;
+  color: var(--vx-texte);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 500;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- Carte « inventaire » */
+html[data-style='verre'][data-mantine-color-scheme] .app-main[data-module='vulnerabilites']:not(#_) .vx-carte {
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+  border: var(--vx-trait) solid var(--vx-filet);
+  border-radius: var(--vx-rayon);
+  background: var(--vx-panneau);
+  color: var(--vx-texte);
+}
+html[data-style='verre'][data-mantine-color-scheme] .app-main[data-module='vulnerabilites']:not(#_) .vx-carte__tete {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--mantine-spacing-sm);
+  padding: var(--mantine-spacing-md);
+  border-block-end: var(--vx-trait) solid var(--vx-filet);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main[data-module='vulnerabilites']:not(#_)
+  .vx-carte__icone
+  svg {
+  display: block;
+  inline-size: 1.75em;
+  block-size: 1.75em;
+  fill: none;
+  stroke: var(--vx-texte);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+}
+html[data-style='verre'][data-mantine-color-scheme] .app-main[data-module='vulnerabilites']:not(#_) .vx-carte__noms {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main[data-module='vulnerabilites']:not(#_)
+  .vx-carte__surtitre {
+  color: var(--vx-gris);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 500;
+}
+html[data-style='verre'][data-mantine-color-scheme] .app-main[data-module='vulnerabilites']:not(#_) .vx-carte__titre {
+  color: var(--vx-texte);
+  font-size: var(--mantine-font-size-md);
+  font-weight: 700;
+  line-height: 1.3;
+}
+html[data-style='verre'][data-mantine-color-scheme] .app-main[data-module='vulnerabilites']:not(#_) .vx-carte__mesures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mantine-spacing-xl);
+  margin: 0;
+  padding: var(--mantine-spacing-md);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main[data-module='vulnerabilites']:not(#_)
+  .vx-carte__mesures
+  div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main[data-module='vulnerabilites']:not(#_)
+  .vx-carte__mesures
+  dt {
+  color: var(--vx-gris);
+  font-size: var(--mantine-font-size-xs);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main[data-module='vulnerabilites']:not(#_)
+  .vx-carte__mesures
+  dd {
+  margin: 0;
+  font-size: var(--mantine-font-size-lg);
+  font-variant-numeric: tabular-nums;
+}
+html[data-style='verre'][data-mantine-color-scheme] .app-main[data-module='vulnerabilites']:not(#_) .vx-carte__alerte {
+  margin: 0;
+  padding: var(--mantine-spacing-2xs) var(--mantine-spacing-md);
+  border-block-start: var(--vx-trait) solid var(--vx-rose);
+  background: var(--vx-rose-pale);
+  color: var(--vx-texte);
+  font-size: var(--mantine-font-size-xs);
+  text-align: center;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main[data-module='vulnerabilites']:not(#_)
+  .vx-carte__progression {
+  margin-block-start: auto;
+  padding: var(--mantine-spacing-sm) var(--mantine-spacing-md) var(--mantine-spacing-md);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main[data-module='vulnerabilites']:not(#_)
+  .vx-carte__progression
+  p {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--mantine-spacing-sm);
+  margin: 0 0 var(--mantine-spacing-2xs);
+  font-size: var(--mantine-font-size-sm);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main[data-module='vulnerabilites']:not(#_)
+  .vx-carte__progression
+  svg {
+  inline-size: 100%;
+}
+html[data-style='verre'][data-mantine-color-scheme] .app-main[data-module='vulnerabilites']:not(#_) .vx-carte__pied {
+  margin-block-start: auto;
+  padding: var(--mantine-spacing-sm) var(--mantine-spacing-md);
+}
+
+/* ---------------------------------------------------------------- Ligne d'événement (liseré gauche) */
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main[data-module='vulnerabilites']:not(#_)
+  .vx-ligne-evenement {
+  border-inline-start: var(--vx-trait-fort) solid var(--vx-c, var(--vx-cyan));
+  background: var(--vx-rangee);
+}
+
+/* ================================================================ Vue d'ensemble */
+/* Bandeau d'aperçu : un seul panneau à plat, trois zones séparées d'un filet. */
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .vx-apercu {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--mantine-spacing-xl) 0;
+  margin-block-end: var(--vx-air);
+  padding: var(--mantine-spacing-lg) 0;
+}
+/* Écran moyen (1366, 1440) : niveau et chiffres côte à côte, répartition par priorité dessous, sur quatre colonnes. */
+@media (min-width: 64em) {
+  html[data-style='verre'][data-mantine-color-scheme]
+    .app-main.app-main[data-module='vulnerabilites']:not(#_)
+    .vx-apercu {
+    grid-template-columns: minmax(16em, 0.9fr) minmax(0, 2fr);
+  }
+  html[data-style='verre'][data-mantine-color-scheme]
+    .app-main.app-main[data-module='vulnerabilites']:not(#_)
+    .vx-apercu
+    > .pc-tuiles {
+    border-inline-start: var(--vx-trait) solid var(--vx-filet);
+  }
+  html[data-style='verre'][data-mantine-color-scheme]
+    .app-main.app-main[data-module='vulnerabilites']:not(#_)
+    .vx-apercu
+    > .vx-priorites {
+    grid-column: 1 / -1;
+  }
+  html[data-style='verre'][data-mantine-color-scheme]
+    .app-main.app-main[data-module='vulnerabilites']:not(#_)
+    .vx-apercu
+    > .vx-priorites
+    ul {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  html[data-style='verre'][data-mantine-color-scheme]
+    .app-main.app-main[data-module='vulnerabilites']:not(#_)
+    .vx-apercu
+    .pc-tuiles.pc-tuiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+/* Grand écran (1920) : trois zones sur une rangée, séparées d'un filet. */
+@media (min-width: 100em) {
+  html[data-style='verre'][data-mantine-color-scheme]
+    .app-main.app-main[data-module='vulnerabilites']:not(#_)
+    .vx-apercu {
+    grid-template-columns: minmax(16em, 0.9fr) minmax(0, 2fr) minmax(17em, 0.9fr);
+  }
+  html[data-style='verre'][data-mantine-color-scheme]
+    .app-main.app-main[data-module='vulnerabilites']:not(#_)
+    .vx-apercu
+    > .vx-priorites {
+    grid-column: auto;
+    border-inline-start: var(--vx-trait) solid var(--vx-filet);
+  }
+  html[data-style='verre'][data-mantine-color-scheme]
+    .app-main.app-main[data-module='vulnerabilites']:not(#_)
+    .vx-apercu
+    > .vx-priorites
+    ul {
+    display: flex;
+  }
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .vx-apercu
+  > * {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0 var(--mantine-spacing-lg);
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+/* Niveau d'alerte : anneau épuré, chiffre au centre, échelle dessous. */
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .vx-apercu
+  .pc-niveau {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+  text-align: center;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .vx-apercu
+  .pc-niveau
+  > .pc-etiquette {
+  align-self: flex-start;
+  margin: 0;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .vx-niveau.vu-niveau {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 9.5em;
+  block-size: 9.5em;
+  margin: 0;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .vx-anneau {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .vx-anneau__cran {
+  fill: none;
+  stroke: var(--vx-filet);
+  stroke-linecap: round;
+  stroke-width: 9;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .vx-anneau__cran--atteint {
+  stroke: var(--vx-c);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .vx-niveau
+  :is(.pc-niveau__gros, .pc-niveau__libelle):not(#_) {
+  position: static;
+  grid-area: 1 / 1;
+  margin: 0;
+  transform: none;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .vx-niveau
+  .pc-niveau__gros {
+  align-self: center;
+  color: var(--vx-texte);
+  font-size: calc(var(--mantine-font-size-xl) * 1.9);
+  font-weight: 700;
+  line-height: 1;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .vx-niveau
+  .pc-niveau__gros
+  b {
+  color: inherit;
+  font-weight: inherit;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .vx-niveau
+  .pc-niveau__gros
+  span {
+  color: var(--vx-gris);
+  font-size: 0.45em;
+  font-weight: 600;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .vx-niveau
+  .pc-niveau__libelle:not(#_) {
+  align-self: end;
+  margin-block-end: 0.4em;
+  color: var(--vx-texte);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 700;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .vx-apercu
+  .pc-jauge {
+  display: flex;
+  justify-content: center;
+  gap: var(--mantine-spacing-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .vx-apercu
+  .pc-jauge__cran {
+  display: inline-flex;
+  white-space: nowrap;
+  align-items: center;
+  gap: 0.35em;
+  color: var(--vx-gris);
+  font-size: var(--mantine-font-size-xs);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .vx-apercu
+  .pc-jauge__cran
+  i {
+  inline-size: 0.5em;
+  block-size: 0.5em;
+  border: var(--vx-trait) solid var(--vx-c);
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .vx-apercu
+  .pc-jauge__cran[aria-current='step'] {
+  color: var(--vx-texte);
+  font-weight: 700;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .vx-apercu
+  .pc-jauge__cran[aria-current='step']
+  i {
+  background: var(--vx-c);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .vx-apercu
+  :is(.pc-niveau__explication, .pc-niveau__regle) {
+  margin: 0;
+  color: var(--vx-gris);
+  font-size: var(--mantine-font-size-xs);
+}
+/* Chiffres clés : grands chiffres, libellé gris au-dessus, puce d'évolution ; ni cadre ni pictogramme. */
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .vx-apercu
+  .pc-tuiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9em), 1fr));
+  align-content: center;
+  gap: var(--mantine-spacing-lg) var(--mantine-spacing-xl);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .vx-apercu
+  .pc-tuile {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  align-content: flex-start;
+  gap: 0 var(--mantine-spacing-xs);
+  min-inline-size: 0;
+  padding: var(--mantine-spacing-2xs) 0;
+  border: 0;
+  border-radius: var(--vx-rayon);
+  background: none;
+  box-shadow: none;
+  color: var(--vx-texte);
+  text-decoration: none;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .vx-apercu
+  .pc-tuile::before,
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .vx-apercu
+  .pc-tuile::after {
+  content: none;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .vx-apercu
+  .pc-tuile
+  :is(.vu-case__icone, .vu-case__ondes, .vu-case__rang) {
+  display: none;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .vx-apercu
+  .pc-tuile
+  > .pc-etiquette {
+  flex: 1 0 100%;
+  order: 0;
+  color: var(--vx-gris);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 500;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .vx-apercu
+  .pc-tuile
+  b {
+  color: var(--vx-texte);
+  font-size: calc(var(--mantine-font-size-xl) * 1.45);
+  font-weight: 600;
+  line-height: 1.15;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .vx-apercu
+  .pc-tuile.vu-case--active
+  > b {
+  color: var(--vx-c);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .vx-apercu
+  .pc-tuile
+  > .pc-tuile__detail {
+  flex: 1 0 100%;
+  margin: 0;
+  color: var(--vx-gris);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 500;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .vx-apercu
+  .pc-tuile__liens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mantine-spacing-md);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .vx-apercu
+  .pc-tuile__liens
+  a {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35em;
+  padding: 0;
+  border-radius: var(--vx-rayon);
+  background: none;
+  color: var(--vx-gris);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+  text-decoration: none;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .vx-apercu
+  :is(a.pc-tuile, .pc-tuile__liens a, .vx-priorite__lien):hover {
+  background: none;
+  text-decoration: underline;
+  text-decoration-color: var(--vx-cyan);
+  text-underline-offset: 0.25em;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  :is(a.pc-tuile, .pc-tuile__liens a, .vx-priorite__lien, .pc-liste-prio__nom, .pc-cible__bouton):focus-visible {
+  outline: var(--suivi-trait-focus) solid var(--vx-cyan);
+  outline-offset: var(--vx-trait-fort);
+}
+/* Répartition par priorité : drapeau, nombre, libellé, puce. */
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .vx-priorites
+  ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-sm);
+  margin: var(--mantine-spacing-sm) 0 0;
+  padding: 0;
+  list-style: none;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .vx-priorite {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-sm);
+  padding: var(--mantine-spacing-2xs) var(--mantine-spacing-sm);
+  border: var(--vx-trait) solid var(--vx-filet);
+  border-radius: 999em;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .vx-priorite__drapeau {
+  flex: none;
+  inline-size: 1.25em;
+  block-size: 1.25em;
+  fill: none;
+  stroke: var(--vx-c);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .vx-priorite__lien {
+  display: inline-flex;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  white-space: nowrap;
+  align-items: baseline;
+  gap: 0.35em;
+  color: var(--vx-texte);
+  text-decoration: none;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .vx-priorite__lien
+  b {
+  min-inline-size: 1.6em;
+  font-size: var(--mantine-font-size-xl);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  :is(.vx-priorite__libelle, .vx-priorite__niveau) {
+  color: var(--vx-gris);
+  font-size: var(--mantine-font-size-sm);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .vx-priorite__niveau {
+  color: var(--vx-texte);
+  font-weight: 700;
+}
+
+/* Grille : situation à gauche, panneaux à droite. */
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .poste__grille {
+  gap: var(--vx-air);
+  margin-block-end: var(--vx-air);
+}
+@media (min-width: 64em) {
+  html[data-style='verre'][data-mantine-color-scheme]
+    .app-main.app-main[data-module='vulnerabilites']:not(#_)
+    .poste__grille {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: start;
+  }
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .poste__colonne {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vx-air);
+  min-inline-size: 0;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .poste__tete {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--mantine-spacing-md);
+  margin: 0 0 var(--mantine-spacing-sm);
+  padding: 0;
+  border: 0;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  :is(.pc-ecran, .pc-panneau, .pc-cible, .pc-variation) {
+  padding: var(--mantine-spacing-lg);
+}
+/* Liste par priorité (à la place du radar) : groupes à plat, titres sur une ligne. */
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .pc-ecran__tete {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 var(--mantine-spacing-xs);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--vx-gris);
+  font-size: var(--mantine-font-size-sm);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .pc-ecran__tete
+  b {
+  color: var(--vx-texte);
+  font-size: var(--mantine-font-size-lg);
+  font-weight: 700;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .pc-liste-prio__raison {
+  margin: 0 0 var(--mantine-spacing-md);
+  color: var(--vx-gris);
+  font-size: var(--mantine-font-size-xs);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .pc-liste-prio__niveaux {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .pc-liste-prio__niveau {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .pc-liste-prio__titre {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+  margin: 0 0 var(--mantine-spacing-2xs);
+  color: var(--vx-gris);
+  font-size: var(--mantine-font-size-sm);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .pc-liste-prio__niveau
+  ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .pc-liste-prio__niveau
+  ul
+  li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--mantine-spacing-md);
+  padding: var(--mantine-spacing-2xs) var(--mantine-spacing-sm);
+  background: var(--vx-rangee);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .pc-liste-prio__niveau
+  ul
+  li:nth-child(even) {
+  background: var(--vx-rangee-2);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .pc-liste-prio__nom {
+  overflow: hidden;
+  color: var(--vx-texte);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+  text-align: start;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .pc-liste-prio__detail {
+  color: var(--vx-gris);
+  font-size: var(--mantine-font-size-xs);
+  white-space: nowrap;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .pc-liste-prio__reste {
+  margin-block-start: var(--mantine-spacing-2xs);
+  color: var(--vx-cyan);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+}
+/* Failles par secteur : barres segmentées fines, légende des priorités. */
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .pc-panneau__titre {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 var(--mantine-spacing-sm);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .vx-secteurs
+  .pc-secteurs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .vx-secteurs
+  .pc-secteurs
+  li {
+  display: grid;
+  grid-template-columns: 10.5em minmax(0, 1fr) 2.5em;
+  align-items: center;
+  gap: var(--mantine-spacing-sm);
+  color: var(--vx-texte);
+  font-size: var(--mantine-font-size-sm);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .vx-secteurs
+  .pc-secteurs
+  li
+  b {
+  text-align: end;
+  font-weight: 600;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .vx-secteurs
+  .pc-secteurs__barre.vx-segments {
+  inline-size: 100%;
+  block-size: 0.375em;
+}
+html[data-style='verre'][data-mantine-color-scheme] .app-main[data-module='vulnerabilites']:not(#_) .vx-legende {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mantine-spacing-md);
+  margin: var(--mantine-spacing-md) 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--vx-gris);
+  font-size: var(--mantine-font-size-xs);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main[data-module='vulnerabilites']:not(#_)
+  .vx-legende
+  li::before {
+  content: '';
+  display: inline-block;
+  inline-size: 0.55em;
+  block-size: 0.55em;
+  margin-inline-end: 0.4em;
+  border-radius: 50%;
+  background: var(--vx-c);
+}
+/* Cible prioritaire : titre gras, grille libellé gris / valeur. */
+html[data-style='verre'][data-mantine-color-scheme] .app-main.app-main[data-module='vulnerabilites']:not(#_) .pc-cible {
+  border-inline-start: var(--vx-trait-fort) solid var(--vx-c, var(--vx-cyan));
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .pc-cible__bouton {
+  color: var(--vx-texte);
+  font-size: var(--mantine-font-size-md);
+  font-weight: 700;
+  text-align: start;
+  text-decoration: none;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .pc-cible__texte {
+  color: var(--vx-gris);
+  font-size: var(--mantine-font-size-xs);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .pc-mesures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mantine-spacing-xl);
+  margin: var(--mantine-spacing-sm) 0 0;
+  padding: 0;
+  border: 0;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .pc-mesures
+  dt {
+  color: var(--vx-gris);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 500;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .pc-mesures
+  dd {
+  margin: 0;
+  color: var(--vx-texte);
+  font-size: var(--mantine-font-size-md);
+}
+/* Journal de veille : lignes d'événement, heure grise, étiquette teintée, texte clair. */
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .pc-journal
+  ol {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-2xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .pc-journal
+  li.vx-ligne-evenement {
+  display: grid;
+  grid-template-columns: 6.5em minmax(0, 1fr);
+  gap: var(--mantine-spacing-sm);
+  padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
+  border-inline-start-color: var(--vx-c);
+  color: var(--vx-texte);
+  font-size: var(--mantine-font-size-sm);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .pc-journal
+  li.vx-ligne-evenement
+  time {
+  color: var(--vx-gris);
+  font-size: var(--mantine-font-size-xs);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .pc-journal__etiquette {
+  color: var(--vx-texte);
+  font-weight: 700;
+}
+/* Sur 7 jours : liste à plat. */
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .pc-variation
+  ul {
+  margin: var(--mantine-spacing-xs) 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--vx-texte);
+  font-size: var(--mantine-font-size-sm);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .pc-variation
+  li {
+  padding: var(--mantine-spacing-2xs) 0;
+  border-block-end: var(--vx-trait) solid var(--vx-filet);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .pc-variation__ref {
+  color: var(--vx-gris);
+  font-size: var(--mantine-font-size-xs);
+}
+/* Cibles par priorité et capteurs. */
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  :is(.pc-cibles, .pc-capteurs) {
+  margin-block-end: var(--vx-air);
+  padding: 0;
+  border: 0;
+  background: none;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .pc-section-titre {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mantine-spacing-md);
+  margin-block-end: var(--mantine-spacing-sm);
+  padding: 0;
+  border: 0;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .pc-capteurs
+  h3 {
+  margin: var(--mantine-spacing-md) 0 var(--mantine-spacing-xs);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .pc-capteurs__liste {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(18em, 1fr));
+  gap: var(--mantine-spacing-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .pc-capteur {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .pc-capteur::before {
+  content: none;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .pc-capteur__pied {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mantine-spacing-xs);
+  color: var(--vx-gris);
+  font-size: var(--mantine-font-size-xs);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .poste__note {
+  margin: 0;
+  padding: var(--mantine-spacing-sm) 0 0;
+  border-block-start: var(--vx-trait) solid var(--vx-filet);
+  color: var(--vx-gris);
+  font-size: var(--mantine-font-size-xs);
+}
+
+/* ================================================================ Fenêtres ouvertes depuis le module */
+html[data-style='verre'][data-mantine-color-scheme]
+  body:has(.app-main[data-module='vulnerabilites']:not(#_))
+  .mantine-Modal-root
+  .mantine-Modal-content {
+  border: var(--vx-trait) solid var(--vx-filet);
+  border-radius: var(--vx-rayon);
+  background: var(--vx-panneau);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  body:has(.app-main[data-module='vulnerabilites']:not(#_))
+  .mantine-Modal-root
+  .mantine-Modal-header {
+  border-block-end: var(--vx-trait) solid var(--vx-filet);
+  background: var(--vx-panneau);
+}
+
+/* ================================================================ Mouvement réduit */
+@media (prefers-reduced-motion: reduce) {
+  html[data-style='verre'][data-mantine-color-scheme] .app-main[data-module='vulnerabilites']:not(#_) *,
+  html[data-style='verre'][data-mantine-color-scheme] .app-main[data-module='vulnerabilites']:not(#_) *::before,
+  html[data-style='verre'][data-mantine-color-scheme] .app-main[data-module='vulnerabilites']:not(#_) *::after {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* ================================================================ Tableaux des pages : une ligne par élément */
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .data-table
+  :is(.horodatage, .vx-compteurs, .vx-nombre) {
+  white-space: nowrap;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .data-table
+  td
+  .vx-segments {
+  inline-size: 7em;
+  margin-block-start: var(--mantine-spacing-2xs);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .data-table
+  td.vx-cellule-titre {
+  inline-size: 38%;
+}
+/* Faits d'une priorité (Alertes) : deux lignes au plus ; le texte entier reste lu et figure dans la fiche. */
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .vx-alertes
+  td
+  .mantine-Stack-root
+  > .mantine-Text-root {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  :is(.vu-failles td:nth-child(5) .mantine-Text-root, .vu-raison) {
+  white-space: nowrap;
+}
+
+/* ================================================================ Onglets des pages (Mantine Tabs) : trait cyan */
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .mantine-Tabs-list:not([data-orientation='vertical']) {
+  gap: 0 var(--mantine-spacing-lg);
+  padding: 0;
+  border: 0;
+  border-block-end: var(--vx-trait) solid var(--vx-filet);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .mantine-Tabs-list:not([data-orientation='vertical'])
+  > .mantine-Tabs-tab {
+  position: relative;
+  padding: var(--mantine-spacing-xs) 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--vx-gris);
+  font-weight: 600;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .mantine-Tabs-list:not([data-orientation='vertical'])
+  > .mantine-Tabs-tab:hover {
+  background: none;
+  color: var(--vx-texte);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .mantine-Tabs-list:not([data-orientation='vertical'])
+  > .mantine-Tabs-tab[data-active] {
+  border: 0;
+  background: none;
+  color: var(--vx-texte);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .mantine-Tabs-list:not([data-orientation='vertical'])
+  > .mantine-Tabs-tab::after {
+  content: '';
+  display: block;
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: calc(var(--vx-trait) * -1);
+  block-size: var(--vx-trait-fort);
+  border-radius: var(--vx-trait-fort);
+  background: transparent;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .mantine-Tabs-list:not([data-orientation='vertical'])
+  > .mantine-Tabs-tab[data-active]::after {
+  background: var(--vx-cyan);
+}
+
+/* ================================================================ Panneaux des autres pages, à plat */
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  :is(.ss-source, .veille-etat, .vt-indicateur, .vt-graphique, .sc-collant) {
+  border: 0;
+  border-inline-start: var(--vx-trait-fort) solid var(--vx-c, var(--vx-filet));
+  border-radius: var(--vx-rayon);
+  background: var(--vx-panneau);
+  box-shadow: none;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  :is(.vt-indicateur, .vt-graphique, .sc-collant) {
+  border-inline-start: 0;
+}
+/* Cartes des périmètres : modèle « inventaire » (filet, angles nets, teinte en liseré haut fin). */
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .perim-carte {
+  border: var(--vx-trait) solid var(--vx-filet);
+  border-block-start: var(--vx-trait-fort) solid var(--parc-c, var(--vx-filet));
+  border-radius: var(--vx-rayon);
+  background: var(--vx-panneau);
+  box-shadow: none;
+}
+
+/* ================================================================ Machines : parc en cartes à plat */
+html[data-style='verre'][data-mantine-color-scheme] .app-main.app-main[data-module='vulnerabilites']:not(#_) .parc {
+  --parc-boite: var(--vx-rangee);
+  --parc-texte: var(--vx-texte);
+  --parc-doux: var(--vx-gris);
+  --parc-trait: var(--vx-filet);
+  padding: var(--mantine-spacing-lg);
+  border: 0;
+  border-radius: var(--vx-rayon);
+  background: var(--vx-panneau);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .parc-zone {
+  padding: var(--mantine-spacing-md);
+  border: 0;
+  border-block-start: var(--vx-trait-fort) solid var(--parc-z);
+  border-radius: var(--vx-rayon);
+  background: var(--vx-rangee-2);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .parc-zone
+  .parc-etiquette {
+  color: var(--vx-gris);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .parc-grille {
+  grid-template-columns: repeat(auto-fill, minmax(10.5em, 1fr));
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  :is(.parc-tuile, .parc-plus) {
+  border: var(--vx-trait) solid var(--vx-filet);
+  border-radius: var(--vx-rayon);
+  background: var(--vx-rangee);
+  box-shadow: none;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .parc-tuile:hover {
+  background: var(--vx-survol);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .parc-tuile--zd {
+  border-block-start: var(--vx-trait-fort) solid var(--vx-rose);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .parc-tuile__nom {
+  overflow: hidden;
+  font-family: inherit;
+  font-size: var(--mantine-font-size-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  :is(.parc-tuile__prio, .parc-mention) {
+  padding: 0 0.55em;
+  border-style: solid;
+  border-radius: 999em;
+  color: var(--vx-texte);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .parc-tuile__prio {
+  border-color: var(--parc-c);
+}
+html[data-style='verre'][data-mantine-color-scheme] .app-main.app-main[data-module='vulnerabilites']:not(#_) .parc-g {
+  background: transparent;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .parc-mur__hachures {
+  inline-size: 0;
+  border-inline-width: var(--vx-trait) 0;
+  opacity: 0.7;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .parc-mur__hachures::before {
+  content: none;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .parc-mur__nom {
+  border-radius: 999em;
+  background: var(--vx-panneau);
+}
+
+/* Barres de progression (Active Directory, rapport) : trait fin cyan sur un filet. */
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .mantine-Progress-root {
+  --progress-size: 0.375em;
+  border-radius: 999em;
+  background: var(--vx-filet);
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .app-main.app-main[data-module='vulnerabilites']:not(#_)
+  .mantine-Progress-section {
+  border-radius: 999em;
+  background: var(--vx-cyan);
+}
+
+/* Téléphone : liste par priorité sur deux lignes (nom, puis détail), échelle du niveau repliée. */
+@media (max-width: 48em) {
+  html[data-style='verre'][data-mantine-color-scheme]
+    .app-main.app-main[data-module='vulnerabilites']:not(#_)
+    .pc-liste-prio__niveau
+    ul
+    li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  html[data-style='verre'][data-mantine-color-scheme]
+    .app-main.app-main[data-module='vulnerabilites']:not(#_)
+    .pc-liste-prio__detail {
+    white-space: normal;
+  }
+  html[data-style='verre'][data-mantine-color-scheme]
+    .app-main.app-main[data-module='vulnerabilites']:not(#_)
+    .vx-apercu
+    .pc-jauge {
+    flex-wrap: wrap;
+  }
+  html[data-style='verre'][data-mantine-color-scheme]
+    .app-main.app-main[data-module='vulnerabilites']:not(#_)
+    .vx-secteurs
+    .pc-secteurs
+    li {
+    grid-template-columns: 7.5em minmax(0, 1fr) 2em;
+  }
+}

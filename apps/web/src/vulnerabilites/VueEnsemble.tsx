@@ -45,7 +45,7 @@ import { useCan } from '../session';
 import { CLE_ALERTES, lienFicheAlerte, urlAlertes } from './alertes';
 import { FicheConstat, FicheDeclaree } from './FaillesDetectees';
 import { FicheFaille } from './FicheFaille';
-import { Ondes, Reacteur, TeteCase } from './Instruments';
+import { arcCran, Ondes, TeteCase } from './Instruments';
 import {
   ANNEAUX,
   disposerRadar,
@@ -58,6 +58,7 @@ import {
   VUE,
 } from './radar';
 import { SuiviFaille } from './SuiviFaille';
+import { BarreSegmentee, CarteInventaire, Evolution, MiniBarre, TEINTE_VX_PRIORITE, teinteEpss } from './Vocabulaire';
 import { ADRESSE_TENDANCES } from './tendances';
 import { etatSource } from './veille';
 import { etatConnecteur as etatConnecteurCommun, etatImport } from '../integrations/etat-integration';
@@ -127,9 +128,10 @@ export function NiveauAlerteBloc({ niveau }: { niveau: VueEnsembleDto['niveau'] 
       <h2 className="pc-etiquette" id={id}>
         Niveau d’alerte
       </h2>
-      {/* Réacteur (choix du RSSI du 22/11/2026) : le dessin est décoratif, le niveau et son libellé restent écrits. */}
-      <div className="vu-niveau">
-        <Reacteur niveau={niveau.niveau} />
+      {/* Refonte du 15/12/2026 : anneau épuré à quatre crans à la place du réacteur ; le dessin est décoratif, le niveau
+          et son libellé restent écrits. */}
+      <div className="vu-niveau vx-niveau">
+        <AnneauNiveau niveau={niveau.niveau} />
         <p className="pc-niveau__gros">
           <b>{niveau.niveau}</b>
           <span>/ 4</span>
@@ -159,6 +161,22 @@ export function NiveauAlerteBloc({ niveau }: { niveau: VueEnsembleDto['niveau'] 
   );
 }
 
+/** Anneau du niveau d'alerte (refonte du 15/12/2026) : quatre crans sur 270 degrés, ouverts en bas ; les crans atteints
+    prennent la teinte du niveau. Décor seulement (aria-hidden) : le niveau et l'échelle sont écrits à côté. */
+export function AnneauNiveau({ niveau }: { niveau: VueEnsembleDto['niveau']['niveau'] }) {
+  return (
+    <svg className="vx-anneau" viewBox="20 20 200 200" aria-hidden="true" focusable="false">
+      {NIVEAUX_ALERTE_GLOBAL.map((n) => (
+        <path
+          key={n}
+          d={arcCran(n)}
+          className={`vx-anneau__cran${n <= niveau ? ` vx-anneau__cran--atteint pc-teinte--${TEINTE_NIVEAU[niveau]}` : ''}`}
+        />
+      ))}
+    </svg>
+  );
+}
+
 /** Lot S3 : nombre lu, avec la mention des autres sans nombre : « 3 lues (et d'autres) ». */
 function libelleLu(n: { lisibles: number; horsLecture: boolean }, feminin: boolean): string {
   const lu = feminin ? 'lue' : 'lu';
@@ -167,8 +185,20 @@ function libelleLu(n: { lisibles: number; horsLecture: boolean }, feminin: boole
 
 /** Chiffres clés, liens vers les listes filtrées : libellé, chiffre, précision (décision du RSSI du 08/12/2026) ; la tuile
     double garde ses deux liens (P1, P2). */
-export function Tuiles({ tuiles }: { tuiles: VueEnsembleDto['tuiles'] }) {
+export function Tuiles({
+  tuiles,
+  variation = null,
+}: {
+  tuiles: VueEnsembleDto['tuiles'];
+  /** Refonte du 15/12/2026 : petite puce d'évolution sur sept jours à côté des chiffres qui en ont une. */
+  variation?: VueEnsembleDto['variation'];
+}) {
   // Constat F19 : nombres sans zéro de tête, sans index de tuile (rang nul).
+  const ecart = (cle: string) => variation?.lignes.find((l) => l.cle === cle)?.ecart;
+  const puce = (cle: string) => {
+    const e = ecart(cle);
+    return e === undefined ? null : <Evolution ecart={e} />;
+  };
   return (
     <nav className="pc-tuiles" aria-label="Chiffres clés : listes filtrées">
       <Link
@@ -178,6 +208,7 @@ export function Tuiles({ tuiles }: { tuiles: VueEnsembleDto['tuiles'] }) {
         <TeteCase icone="exploitees" rang={null} />
         <span className="pc-etiquette">Exploitées et présentes</span>
         <b>{String(tuiles.exploiteesPresentes)}</b>
+        {puce('exploitees')}
         {tuiles.exploiteesPresentes > 0 && (
           <small className="pc-tuile__detail">
             dont {tuiles.exploiteesSansCorrectif} sans correctif connu, {tuiles.exploiteesCorrectifNonRenseigne}{' '}
@@ -194,9 +225,11 @@ export function Tuiles({ tuiles }: { tuiles: VueEnsembleDto['tuiles'] }) {
         <span className="pc-tuile__liens">
           <Link to={LIENS_TUILES.p1} aria-label={`P1 : ${tuiles.aTraiter.p1}`}>
             P1 <b>{String(tuiles.aTraiter.p1)}</b>
+            {puce('p1')}
           </Link>
           <Link to={LIENS_TUILES.p2} aria-label={`P2 : ${tuiles.aTraiter.p2}`}>
             P2 <b>{String(tuiles.aTraiter.p2)}</b>
+            {puce('p2')}
           </Link>
         </span>
       </div>
@@ -216,6 +249,7 @@ export function Tuiles({ tuiles }: { tuiles: VueEnsembleDto['tuiles'] }) {
         <TeteCase icone="depassement" rang={null} />
         <span className="pc-etiquette">En dépassement</span>
         <b>{String(tuiles.enDepassement)}</b>
+        {puce('depassements')}
         <small className="pc-tuile__detail">délai de correction dépassé</small>
         {tuiles.enDepassement > 0 && <Ondes />}
       </Link>
@@ -273,27 +307,80 @@ export function VariationSeptJours({ variation }: { variation: VueEnsembleDto['v
   );
 }
 
+/** Failles par secteur (refonte du 15/12/2026) : une barre segmentée fine par secteur, un segment par priorité (P1 à P4),
+    longueur relative au secteur le plus chargé ; le total est écrit, et le détail par priorité est lu par les lecteurs
+    d'écran (la couleur ne porte pas seule le sens). */
 export function Secteurs({ vue }: { vue: VueEnsembleDto }) {
   const id = useId();
   const lignes = totauxSecteurs(vue.cases, SECTEURS_RADAR);
   const max = Math.max(1, ...lignes.map((l) => l.total));
+  const parCase = (secteur: SecteurRadar, n: (typeof NIVEAUX_PRIORITE)[number]) =>
+    vue.cases.find((c) => c.secteur === secteur && c.priorite === n)?.total ?? 0;
   return (
-    <section className="pc-panneau" aria-labelledby={id}>
+    <section className="pc-panneau vx-secteurs" aria-labelledby={id}>
       <h2 className="pc-etiquette pc-panneau__titre" id={id}>
         <span>Failles par secteur</span>
         <span className="pc-mono">{String(vue.total)}</span>
       </h2>
       <ul className="pc-secteurs">
-        {lignes.map((l) => (
-          <li key={l.secteur}>
-            <span>{l.libelle}</span>
-            <svg viewBox="0 0 100 4" preserveAspectRatio="none" className="pc-secteurs__barre" aria-hidden="true">
-              <rect x={0} y={0} width={100} height={4} className="pc-secteurs__fond" />
-              <rect x={0} y={0} width={(l.total / max) * 100} height={4} className="pc-secteurs__plein" />
-            </svg>
-            <b className="pc-mono">{String(l.total)}</b>
+        {lignes.map((l) => {
+          const parts = NIVEAUX_PRIORITE.map((n) => ({
+            cle: n,
+            valeur: parCase(l.secteur, n),
+            teinte: TEINTE_VX_PRIORITE[n],
+          }));
+          const detail = parts.filter((x) => x.valeur > 0).map((x) => `${x.cle} : ${x.valeur}`);
+          return (
+            <li key={l.secteur}>
+              <span>{l.libelle}</span>
+              <BarreSegmentee segments={parts} total={max} className="pc-secteurs__barre" />
+              <b className="pc-mono">{String(l.total)}</b>
+              {detail.length > 0 && <VisuallyHidden>({detail.join(', ')})</VisuallyHidden>}
+            </li>
+          );
+        })}
+      </ul>
+      <ul className="vx-legende" aria-label="Légende des barres">
+        {NIVEAUX_PRIORITE.map((n) => (
+          <li key={n} className={`vx-teinte--${TEINTE_VX_PRIORITE[n]}`}>
+            {n}
           </li>
         ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Répartition par priorité (refonte du 15/12/2026) : une ligne par priorité, drapeau, nombre, libellé et puce des failles
+    à l'état « Nouvelle » parmi les failles rendues (« au moins » quand la vue est bornée). La ligne mène à la liste des
+    failles détectées filtrée sur la priorité, comme les tuiles P1 et P2. */
+export function RepartitionPriorites({ vue }: { vue: Pick<VueEnsembleDto, 'parPriorite' | 'cibles' | 'tronquee'> }) {
+  const id = useId();
+  return (
+    <section className="vx-priorites" aria-labelledby={id}>
+      <h2 className="pc-etiquette" id={id}>
+        Failles suivies par priorité
+      </h2>
+      <ul>
+        {NIVEAUX_PRIORITE.map((n) => {
+          const nouvelles = vue.cibles.filter((c) => c.priorite.niveau === n && c.etat === 'nouvelle').length;
+          return (
+            <li key={n} className={`vx-priorite vx-teinte--${TEINTE_VX_PRIORITE[n]}`}>
+              <svg viewBox="0 0 24 24" className="vx-priorite__drapeau" aria-hidden="true" focusable="false">
+                <path d="M6 21V4m0 0h10l-2 4 2 4H6" />
+              </svg>
+              <Link to={`/vulnerabilites/failles?priorite=${n}`} className="vx-priorite__lien">
+                <b>{String(vue.parPriorite[n])}</b>{' '}
+                <span className="vx-priorite__libelle">{vue.parPriorite[n] > 1 ? 'failles' : 'faille'} en</span>{' '}
+                <span className="vx-priorite__niveau">{n}</span>
+              </Link>
+              <span className="vx-puce">
+                {vue.tronquee && nouvelles > 0 ? 'au moins ' : ''}
+                {nouvelles} nouvelle{nouvelles > 1 ? 's' : ''}
+              </span>
+            </li>
+          );
+        })}
       </ul>
     </section>
   );
@@ -695,7 +782,7 @@ export function Journal({ entrees }: { entrees: VueEnsembleDto['journal'] }) {
           {entrees.map((e, i) => {
             const l = ligneJournal(e);
             return (
-              <li key={`${e.nature}-${e.le}-${i}`}>
+              <li key={`${e.nature}-${e.le}-${i}`} className={`vx-ligne-evenement pc-teinte--${l.teinte}`}>
                 <time dateTime={e.le} className="horodatage">
                   {l.heure}
                 </time>
@@ -740,10 +827,18 @@ export function CiblesTable({
           {cibles.map((c) => (
             <Table.Tr key={c.cle} className={`pc-ligne pc-p--${c.priorite.niveau}`}>
               <Table.Td>
-                <span className="pc-prio">{c.priorite.niveau}</span>
+                <span className={`pc-prio vx-pastille vx-teinte--${TEINTE_VX_PRIORITE[c.priorite.niveau]}`}>
+                  {c.priorite.niveau}
+                </span>
               </Table.Td>
-              <Table.Td>
-                <Anchor component="button" type="button" onClick={() => onOuvrir(c)} className="pc-table__nom">
+              <Table.Td className="vx-cellule-titre">
+                <Anchor
+                  component="button"
+                  type="button"
+                  onClick={() => onOuvrir(c)}
+                  className="pc-table__nom vx-une-ligne"
+                  title={c.titre}
+                >
                   {c.titre}
                 </Anchor>
                 <Text size="xs" c="dimmed" className="pc-mono">
@@ -763,7 +858,13 @@ export function CiblesTable({
                 </span>
               </Table.Td>
               <Table.Td className="pc-mono">
-                {c.epss === null ? '—' : c.epss.toLocaleString('fr-FR', { maximumFractionDigits: 2 })}
+                {c.epss === null ? (
+                  '—'
+                ) : (
+                  <MiniBarre valeur={c.epss} max={1} teinte={teinteEpss(c.epss)}>
+                    {c.epss.toLocaleString('fr-FR', { maximumFractionDigits: 2 })}
+                  </MiniBarre>
+                )}
               </Table.Td>
               <Table.Td>{c.etat ? ETAT_SUIVI_LIBELLES[c.etat] : '—'}</Table.Td>
               <Table.Td>{(c.produitId && responsables.get(c.produitId)) || '—'}</Table.Td>
@@ -785,6 +886,21 @@ export function CiblesTable({
 }
 
 /* ------------------------------------------------------------------ Capteurs */
+/** Pictogramme décoratif d'une carte de capteur : antenne (source de veille) ou prise (connecteur). */
+function IconeCapteur({ nature }: { nature: 'source' | 'connecteur' }) {
+  return (
+    <svg viewBox="0 0 24 24" focusable="false">
+      <path
+        d={
+          nature === 'source'
+            ? 'M12 13v8M9 21h6M8.5 9.5a5 5 0 0 1 7 0M5.5 6.5a9 9 0 0 1 13 0M12 11.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3'
+            : 'M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4'
+        }
+      />
+    </svg>
+  );
+}
+
 const heureCourte = (iso: string | null) => (iso ? fmtDate(iso) : 'jamais');
 
 /** Capteurs : état en lecture seule des sources de veille et des connecteurs (ADR 0076, addendum du 19/11/2026 : aucun
@@ -824,11 +940,18 @@ export function Capteurs({
             const e = etatSource(s, !!veille?.flux.ouvert);
             return (
               <li key={s.source} className={`pc-capteur pc-capteur--${e.etat}`}>
-                <strong>{s.libelle}</strong>
-                <span className="pc-capteur__pied">
-                  <StatusChip etat={e.etat}>{e.libelle}</StatusChip>
-                  <span className="horodatage">{heureCourte(s.derniereReussite)}</span>
-                </span>
+                <CarteInventaire
+                  icone={<IconeCapteur nature="source" />}
+                  surtitre="Source de veille"
+                  titre={s.libelle}
+                  etat={e.etat}
+                  pied={
+                    <span className="pc-capteur__pied">
+                      <StatusChip etat={e.etat}>{e.libelle}</StatusChip>
+                      <span className="horodatage">{heureCourte(s.derniereReussite)}</span>
+                    </span>
+                  }
+                />
               </li>
             );
           })}
@@ -846,13 +969,19 @@ export function Capteurs({
             const erreur = erreurSynchronisation(c);
             return (
               <li key={c.integrationId} className={`pc-capteur pc-capteur--${e.etat}`}>
-                <strong>{c.nom}</strong>
-                <small>{type}</small>
-                {erreur && <small>Erreur : {erreur}</small>}
-                <span className="pc-capteur__pied">
-                  <StatusChip etat={e.etat}>{e.libelle}</StatusChip>
-                  <span className="horodatage">{heureCourte(e.reussie)}</span>
-                </span>
+                <CarteInventaire
+                  icone={<IconeCapteur nature="connecteur" />}
+                  surtitre={type}
+                  titre={c.nom}
+                  etat={e.etat}
+                  alerte={erreur ? `Erreur : ${erreur}` : undefined}
+                  pied={
+                    <span className="pc-capteur__pied">
+                      <StatusChip etat={e.etat}>{e.libelle}</StatusChip>
+                      <span className="horodatage">{heureCourte(e.reussie)}</span>
+                    </span>
+                  }
+                />
               </li>
             );
           })}
@@ -995,13 +1124,14 @@ export function VueEnsemblePage() {
               exploiteesPresentes={v.tuiles.exploiteesPresentes}
             />
           )}
+          {/* Refonte du 15/12/2026 : bandeau d'aperçu à plat (niveau d'alerte, chiffres clés avec leur évolution,
+              répartition par priorité), puis la situation et ses panneaux, sans cadres empilés. */}
+          <div className="vx-apercu">
+            <NiveauAlerteBloc niveau={v.niveau} />
+            <Tuiles tuiles={v.tuiles} variation={v.variation} />
+            <RepartitionPriorites vue={v} />
+          </div>
           <div className="poste__grille">
-            <div className="poste__colonne">
-              <NiveauAlerteBloc niveau={v.niveau} />
-              <Tuiles tuiles={v.tuiles} />
-              <VariationSeptJours variation={v.variation} />
-              <CiblePrioritaire cible={v.cibles[0]} onOuvrir={() => v.cibles[0] && ouvrir(v.cibles[0])} />
-            </div>
             <div className="poste__colonne">
               {v.total === 0 ? (
                 <RadarVide />
@@ -1022,10 +1152,12 @@ export function VueEnsemblePage() {
               ) : (
                 <RadarTactique scene={scene} total={v.total} onPoint={ouvrir} onGroupe={choisirCase} />
               )}
-              <div className="poste__paire">
-                <Journal entrees={v.journal} />
-                <Secteurs vue={v} />
-              </div>
+              <Journal entrees={v.journal} />
+            </div>
+            <div className="poste__colonne">
+              <Secteurs vue={v} />
+              <CiblePrioritaire cible={v.cibles[0]} onOuvrir={() => v.cibles[0] && ouvrir(v.cibles[0])} />
+              <VariationSeptJours variation={v.variation} />
             </div>
           </div>
           <section className="pc-cibles" aria-labelledby="pc-cibles-titre">

@@ -21,6 +21,7 @@ import {
   NIVEAUX_ALERTE,
   type NiveauAlerte,
   type PageAlertesVulnerabilites,
+  pluriel,
 } from '@suivi/shared';
 import { DataTable, ErrorAlert, Page, StatusChip } from '@suivi/ui';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -52,6 +53,7 @@ import { pictosExploitation } from './pictos-sources';
 import { nombrePages } from './veille';
 import { texteAlertesCritiquesEnCours } from './vue-ensemble';
 import { NOMS_PAGINATION } from './pagination';
+import { MiniBarre } from './Vocabulaire';
 
 /** Niveau commun à toutes les alertes de la liste (au moins une), sinon null. */
 export function niveauCommun(alertes: readonly Pick<AlerteVulnerabiliteDto, 'niveau'>[]): NiveauAlerte | null {
@@ -70,9 +72,11 @@ export function AlertesTable({
   onOuvrir: (id: string) => void;
 }) {
   const colonneNiveau = niveauCommun(alertes) === null;
+  // Refonte du 15/12/2026 : mini-barre des machines touchées que la personne lit, relative à l'alerte la plus étendue.
+  const plusTouchee = Math.max(1, ...alertes.map((a) => a.machines.lisibles));
   return (
     <DataTable label="Alertes du module Vulnérabilités">
-      <Table>
+      <Table className="vx-alertes">
         <Table.Thead>
           <Table.Tr>
             {colonneNiveau && <Table.Th>Niveau</Table.Th>}
@@ -91,8 +95,14 @@ export function AlertesTable({
                   {a.risqueAccepte && <StatusChip etat="neutre">{MARQUE_RISQUE_ACCEPTE}</StatusChip>}
                 </Table.Td>
               )}
-              <Table.Td>
-                <Anchor component="button" type="button" onClick={() => onOuvrir(a.id)} className="veille-texte">
+              <Table.Td className="vx-cellule-titre">
+                <Anchor
+                  component="button"
+                  type="button"
+                  onClick={() => onOuvrir(a.id)}
+                  className="veille-texte vx-une-ligne"
+                  title={a.titre}
+                >
                   {a.titre}
                 </Anchor>
                 <Text size="xs" className="veille-code">
@@ -108,6 +118,15 @@ export function AlertesTable({
                 <PrioriteFaits p={a.priorite} />
               </Table.Td>
               <Table.Td>
+                {a.etat !== 'close' && a.machines.lisibles > 0 && (
+                  <MiniBarre
+                    valeur={a.machines.lisibles}
+                    max={plusTouchee}
+                    teinte={a.niveau === 'critique' ? 'rose' : 'jaune'}
+                  >
+                    {pluriel(a.machines.lisibles, 'machine', 'machines')}
+                  </MiniBarre>
+                )}
                 <Text size="xs">{libellePresences(a)}</Text>
                 {resumePresence(a).map((l) => (
                   <Text key={l} size="xs" c="dimmed">

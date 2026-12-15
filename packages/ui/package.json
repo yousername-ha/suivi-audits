@@ -59,7 +59,8 @@
     "./verre-lisibilite.css": "./src/verre-lisibilite.css",
     "./verre-bureau.css": "./src/verre-bureau.css",
     "./verre-typo.css": "./src/verre-typo.css",
-    "./verre-gouvernance.css": "./src/verre-gouvernance.css"
+    "./verre-gouvernance.css": "./src/verre-gouvernance.css",
+    "./verre-vulnerabilites.css": "./src/verre-vulnerabilites.css"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json --noEmit",
