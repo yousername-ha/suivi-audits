@@ -281,9 +281,15 @@ export function ValidationOccurrence({
             </Table.Thead>
             <Table.Tbody>
               {journal.data.items.map((l) => (
-                <Table.Tr key={l.id}>
+                // Repères de présentation (liseré et pastille du résultat), utilisés par la page Tâches récurrentes
+                // (verre-recurrences.css) ; sans règle ailleurs.
+                <Table.Tr key={l.id} className="journal-validation__ligne" data-resultat={l.result ?? 'reouverture'}>
                   <Table.Td>{l.seq}</Table.Td>
-                  <Table.Td>{l.result ? RESULTAT_LABELS[l.result] : 'Réouverture'}</Table.Td>
+                  <Table.Td>
+                    <span className="journal-validation__evenement">
+                      {l.result ? RESULTAT_LABELS[l.result] : 'Réouverture'}
+                    </span>
+                  </Table.Td>
                   <Table.Td>{l.comment || '—'}</Table.Td>
                   <Table.Td>{l.proofRef ? (l.proofName ?? `${l.proofRef} (non consultable)`) : '—'}</Table.Td>
                   <Table.Td>

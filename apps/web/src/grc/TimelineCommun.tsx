@@ -216,17 +216,20 @@ export function ElementLegende({
   forme,
   ton,
   icone,
+  fine = false,
   children,
 }: {
   forme?: string;
   ton?: string;
   icone?: EtatCarre;
+  /** Icône fine (page Tâches récurrentes, refonte du 15/12/2026). */
+  fine?: boolean;
   children: ReactNode;
 }) {
   return (
     <span className="frise-legende__item">
       {icone ? (
-        <IconeLegende etat={icone} />
+        <IconeLegende etat={icone} fine={fine} />
       ) : (
         <span className={`frise-pastille frise-pastille--${forme}`} data-ton={ton} aria-hidden="true" />
       )}
@@ -442,7 +445,8 @@ export function etatCarre(o: GrcObject, maintenant: number, retard: boolean): Et
 /** Icônes des occurrences (dessin TachesTimeline validé par le RSSI le 27/11/2026) : carrés arrondis de même forme,
     OK vert à coche, KO rose à croix, NA gris à tiret, résultat attendu en anneau orange, retard rose lumineux « ! » (la
     lueur animée des repères en retard), à venir en pointillés. Couleurs par les classes de verre.css. */
-export function DessinOccurrenceVerre({ etat }: { etat: EtatCarre }) {
+export function DessinOccurrenceVerre({ etat, fine = false }: { etat: EtatCarre; fine?: boolean }) {
+  if (fine) return <DessinOccurrenceFin etat={etat} />;
   const corps = <rect className="frise-v__corps" x="1" y="1" width="18" height="18" rx="6" />;
   const glyphe = (d: string, epaisseur = 2.6) => (
     <path className="frise-v__glyphe" d={d} strokeWidth={epaisseur} strokeLinecap="round" strokeLinejoin="round" />
@@ -489,18 +493,73 @@ export function DessinOccurrenceVerre({ etat }: { etat: EtatCarre }) {
   return <g className={`frise-v frise-v--${etat}`}>{dessin}</g>;
 }
 
+/** Icônes fines des occurrences (page Tâches récurrentes, refonte visuelle du 15/12/2026, demande du RSSI) : anneaux
+    au trait fin, la forme dit le sens sans la couleur : coche (réalisée), croix (non réalisée), tiret (non applicable),
+    anneau pointé (résultat attendu), point d'exclamation (en retard, lueur conservée), anneau en pointillés (à venir).
+    Couleurs par la feuille de la page (verre-recurrences.css). */
+function DessinOccurrenceFin({ etat }: { etat: EtatCarre }) {
+  const anneau = (epaisseur = 1.5, pointilles?: string) => (
+    <circle className="frise-v__corps" cx="10" cy="10" r="8.25" strokeWidth={epaisseur} strokeDasharray={pointilles} />
+  );
+  const glyphe = (d: string, epaisseur = 1.8) => (
+    <path className="frise-v__glyphe" d={d} strokeWidth={epaisseur} strokeLinecap="round" strokeLinejoin="round" />
+  );
+  const dessin =
+    etat === 'ok' ? (
+      <>
+        {anneau()}
+        {glyphe('M6.3 10.3l2.5 2.5 4.9-5.1')}
+      </>
+    ) : etat === 'ko' ? (
+      <>
+        {anneau()}
+        {glyphe('M7.3 7.3l5.4 5.4M12.7 7.3l-5.4 5.4')}
+      </>
+    ) : etat === 'na' ? (
+      <>
+        {anneau()}
+        {glyphe('M6.8 10h6.4')}
+      </>
+    ) : etat === 'attendu' ? (
+      <>
+        {anneau(1.6)}
+        <circle className="frise-v__point" cx="10" cy="10" r="2.6" />
+      </>
+    ) : etat === 'retard' ? (
+      <g className="frise-lueur">
+        {anneau(1.6)}
+        {glyphe('M10 5.7v5.1', 1.9)}
+        <circle className="frise-v__point" cx="10" cy="14" r="1.15" />
+      </g>
+    ) : (
+      anneau(1.3, '2.2 2.1')
+    );
+  return <g className={`frise-v frise-v--fine frise-v--${etat}`}>{dessin}</g>;
+}
+
 /** Icône d'une occurrence centrée sur son échéance (position par l'attribut `transform`, jamais par un style). */
-export function CarreOccurrence({ cx, cy, etat }: { cx: number; cy: number; etat: EtatCarre }) {
-  // Carrés de 22 pixels, comme le dessin.
-  const e = 22 / 20;
+export function CarreOccurrence({
+  cx,
+  cy,
+  etat,
+  fine = false,
+}: {
+  cx: number;
+  cy: number;
+  etat: EtatCarre;
+  /** Anneau fin de 18 pixels (page Tâches récurrentes) au lieu du carré de 22 pixels. */
+  fine?: boolean;
+}) {
+  // Carrés de 22 pixels, comme le dessin ; anneaux fins de 18 pixels.
+  const e = (fine ? 18 : 22) / 20;
   return (
     <g className="grc-timeline__occurrence" transform={`translate(${cx} ${cy}) scale(${e}) translate(-10 -10)`}>
-      <DessinOccurrenceVerre etat={etat} />
+      <DessinOccurrenceVerre etat={etat} fine={fine} />
     </g>
   );
 }
 /** Icône d'occurrence pour la légende (même dessin, décoratif). */
-export function IconeLegende({ etat }: { etat: EtatCarre }) {
+export function IconeLegende({ etat, fine = false }: { etat: EtatCarre; fine?: boolean }) {
   return (
     <svg
       className="frise-icone-legende"
@@ -510,7 +569,7 @@ export function IconeLegende({ etat }: { etat: EtatCarre }) {
       aria-hidden="true"
       focusable="false"
     >
-      <DessinOccurrenceVerre etat={etat} />
+      <DessinOccurrenceVerre etat={etat} fine={fine} />
     </svg>
   );
 }

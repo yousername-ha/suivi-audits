@@ -55,6 +55,9 @@ describe('style « Verre »', () => {
       // Refonte visuelle du module Vulnérabilités (15/12/2026) : feuille propre au module, avant le mode clair, le système,
       // la gouvernance, la lisibilité et la typographie, qui restent en dernier.
       '@suivi/ui/verre-vulnerabilites.css',
+      // Refonte visuelle de la page Tâches récurrentes (15/12/2026) : feuille propre à la page, juste après le module
+      // Vulnérabilités dont elle reprend le vocabulaire.
+      '@suivi/ui/verre-recurrences.css',
       '@suivi/ui/verre-clair.css',
       // Critique Verre, lot S (11/12/2026) : cohérence du système visuel, avant la gouvernance.
       '@suivi/ui/verre-systeme.css',

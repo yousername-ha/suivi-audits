@@ -319,6 +319,7 @@ export function Tasks({
   ];
   const totalActions = summary.isPending ? 0 : summary.data?.summary.total;
   const parMois = view === 'calendar' || view === 'gantt' || view === 'dashboard';
+  const aujourdhui = jourParis();
   const days = Array.from({ length: last.getUTCDate() }, (_, i) => `${month}-${String(i + 1).padStart(2, '0')}`);
   return (
     <Stack className="taches-studio" data-mouvement={ongletVisible ? 'anime' : 'pause'}>
@@ -339,10 +340,17 @@ export function Tasks({
         partiel={all.hasNextPage || (occurrences && series.hasNextPage)}
         label={occurrences ? 'Synthèse des tâches récurrentes' : 'Synthèse du plan d’actions'}
         indisponible={fichesIndisponibles}
+        progression={occurrences}
       />
       <BoiteOutils
         label={occurrences ? 'Outils des occurrences' : 'Outils des actions'}
-        vues={vuesOffertes.map((v) => ({ value: v.value, label: v.label, icone: <IconeVue vue={v.value} /> }))}
+        // Tâches récurrentes (refonte visuelle du 15/12/2026) : vues en onglets écrits (pictogramme et nom), soulignés.
+        vues={vuesOffertes.map((v) => ({
+          value: v.value,
+          label: v.label,
+          icone: <IconeVue vue={v.value} />,
+          ...(occurrences ? { court: v.label } : {}),
+        }))}
         vue={view}
         onVue={(v) => setView(v as Vue)}
         total={totalActions}
@@ -524,6 +532,9 @@ export function Tasks({
                 withBorder
                 key={d}
                 className={fond.jours.some((j) => j.date === d) ? 'grc-calendar__fond' : undefined}
+                // Tâches récurrentes : jour courant repéré (filet cyan de la page, nom lu « date du jour »).
+                data-aujourdhui={occurrences && d === aujourdhui ? '' : undefined}
+                aria-current={occurrences && d === aujourdhui ? 'date' : undefined}
               >
                 <Text className="texte-titre">{d.slice(-2)}</Text>
                 {fond.jours

@@ -188,9 +188,12 @@ describe('feuille du module à sa place, sans couleur en dur dans le vocabulaire
     const imports = [...main.matchAll(/^import '(@suivi\/ui\/[^']+\.css)';/gm)].map((m) => m[1]);
     const rang = imports.indexOf('@suivi/ui/verre-vulnerabilites.css');
     expect(imports.filter((f) => f === '@suivi/ui/verre-vulnerabilites.css')).toHaveLength(1);
-    expect(imports.slice(rang - 1, rang + 2)).toEqual([
+    // Page Tâches récurrentes (15/12/2026) : sa feuille, au même vocabulaire, suit celle du module, toujours avant le mode
+    // clair.
+    expect(imports.slice(rang - 1, rang + 3)).toEqual([
       '@suivi/ui/verre-sobre.css',
       '@suivi/ui/verre-vulnerabilites.css',
+      '@suivi/ui/verre-recurrences.css',
       '@suivi/ui/verre-clair.css',
     ]);
     expect(imports.at(-1)).toBe('@suivi/ui/verre-typo.css');

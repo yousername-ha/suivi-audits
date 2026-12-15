@@ -54,6 +54,10 @@ import '@suivi/ui/verre-sobre.css';
 // .app-main[data-module='vulnerabilites']. Chargée avant le mode clair, le système, la gouvernance, la lisibilité et la
 // typographie, qui restent en dernier (ses sélecteurs, plus précis, gardent la main dans le module).
 import '@suivi/ui/verre-vulnerabilites.css';
+// Page Tâches récurrentes, refonte visuelle du 15/12/2026 (demande du RSSI), même vocabulaire que le module Vulnérabilités :
+// feuille propre à la page (enveloppe .page-recurrences, fenêtres et volet ouverts depuis elle), chaque règle limitée à
+// html[data-style='verre'][data-mantine-color-scheme] … .page-recurrences:not(#_). Même place que la feuille du module.
+import '@suivi/ui/verre-recurrences.css';
 // Mode clair sobre du style « Verre » (02/12/2026) : couleurs et surfaces propres au mode clair, chaque règle limitée à
 // html[data-style='verre'][data-mantine-color-scheme='light']. Chargé en dernier.
 import '@suivi/ui/verre-clair.css';

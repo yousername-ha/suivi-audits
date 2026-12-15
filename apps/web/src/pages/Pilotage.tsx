@@ -50,7 +50,7 @@ import { RiskEvaluation } from '../grc/Risks';
 import { RiskMap } from '../grc/RiskMap';
 import { Imports } from '../grc/Imports';
 import { BusinessPolicyPanel } from '../grc/BusinessPolicy';
-import { Registry } from './Grc';
+import { RegistreDesSeries } from '../grc/RegistreSeries';
 import { BusinessRegistry } from '../pilotage/Registry';
 import { cheminRetourSur } from '../retour';
 import { RecordEditor, type VueFiche } from '../pilotage/RecordEditor';
@@ -209,6 +209,11 @@ const REGISTERS: Record<string, { kind: GrcKind; legacy?: string; description: s
     description: 'Préparez les résultats à examiner et conservez les décisions de la direction.',
   },
 };
+/** Tâches récurrentes : enveloppe de la page (classe « page-recurrences », portée de verre-recurrences.css) ; ailleurs, le
+    contenu tel quel (même disposition qu'avant). */
+function EnveloppeRecurrences({ actif, children }: { actif: boolean; children: ReactNode }) {
+  return actif ? <Stack className="page-recurrences">{children}</Stack> : <>{children}</>;
+}
 function ColonnesRoles({ children }: { children: ReactNode }) {
   return <div className="rolev-page">{children}</div>;
 }
@@ -490,7 +495,9 @@ function ContenuPilotage() {
               />
             )}
             {['actions', 'recurrences'].includes(section) && can('ecarts', 'lire') && (
-              <>
+              // Tâches récurrentes : la page est enveloppée de « page-recurrences », portée de sa feuille propre
+              // (verre-recurrences.css, refonte visuelle du 15/12/2026) ; le plan d'actions n'est pas touché.
+              <EnveloppeRecurrences actif={section === 'recurrences'}>
                 <Tasks
                   outils={
                     can('ecarts', 'modifier') && (
@@ -525,15 +532,15 @@ function ContenuPilotage() {
                   <SeriesProposees onPreparer={(name, data) => createPreset('task_series', name, data)} />
                 )}
                 {section === 'recurrences' && (
-                  <Registry
+                  <RegistreDesSeries
                     smsi={smsi}
-                    fixedKind="task_series"
+                    policy={policy.data.definition}
                     onOpen={open}
                     onEvaluation={setEvaluation}
                     onRelation={setRelation}
                   />
                 )}
-              </>
+              </EnveloppeRecurrences>
             )}
             {section === 'risques' && can('pilotage', 'lire') && (
               <>

@@ -9,7 +9,10 @@
    Dessin TachesTimeline validé par le RSSI le 27/11/2026 : repères en carrés arrondis (OK, KO, NA,
    résultat attendu, en retard, à venir), ligne d'une série en retard teintée, période courante en évidence dans la règle,
    pied « Total » avec le récapitulatif de la période, ligne discrète « Résultats du mois · OK · KO », lien vers les séries
-   proposées par la norme. */
+   proposées par la norme.
+   Refonte visuelle du 15/12/2026 (demande du RSSI, images de référence) : repères en anneaux fins (même sens, même forme
+   distinctive), rythme et responsable écrits en gris sous le nom de la série, mini-barres plus fines ; présentation par
+   verre-recurrences.css, limitée à la page. */
 import { ActionIcon, Anchor, Button, Drawer, Group, Select, Stack, Text, Tooltip } from '@mantine/core';
 import { useElementSize } from '@mantine/hooks';
 import { type BusinessPolicy, type GrcObject, pluriel } from '@suivi/shared';
@@ -53,7 +56,6 @@ import {
   InfobulleRepere,
   etatCarre,
   ListeHors,
-  PastilleResponsable,
   PastilleResultat,
   PeriodeAffichee,
   PiedTemps,
@@ -139,12 +141,12 @@ export function LigneResultats({
           <g key={c.debut} className="frise-resultats__colonne">
             {r.ok + r.ko > 0 ? (
               <>
-                <rect className="frise-resultats__fond" x={cx - l / 2} y={y} width={l} height="4" rx="2" />
+                <rect className="frise-resultats__fond" x={cx - l / 2} y={y} width={l} height="3" rx="1.5" />
                 {f.ok > 0 && (
-                  <rect className="frise-resultats__ok" x={cx - l / 2} y={y} width={f.ok} height="4" rx="2" />
+                  <rect className="frise-resultats__ok" x={cx - l / 2} y={y} width={f.ok} height="3" rx="1.5" />
                 )}
                 {f.ko > 0 && (
-                  <rect className="frise-resultats__ko" x={cx - l / 2 + f.ok} y={y} width={f.ko} height="4" rx="2" />
+                  <rect className="frise-resultats__ko" x={cx - l / 2 + f.ok} y={y} width={f.ko} height="3" rx="1.5" />
                 )}
                 <text x={cx} y={hauteur - 6} textAnchor="middle" className="frise-resultats__nombres">
                   <tspan className="frise-resultats__nb-ok">{r.ok}</tspan>
@@ -440,12 +442,24 @@ export function FriseOccurrences({
           role="group"
           aria-label="Légende : résultat et échéance des occurrences"
         >
-          <ElementLegende icone="ok">Réalisée</ElementLegende>
-          <ElementLegende icone="ko">Non réalisée</ElementLegende>
-          <ElementLegende icone="na">Non applicable</ElementLegende>
-          <ElementLegende icone="attendu">Résultat attendu</ElementLegende>
-          <ElementLegende icone="retard">En retard</ElementLegende>
-          <ElementLegende icone="avenir">À venir</ElementLegende>
+          <ElementLegende icone="ok" fine>
+            Réalisée
+          </ElementLegende>
+          <ElementLegende icone="ko" fine>
+            Non réalisée
+          </ElementLegende>
+          <ElementLegende icone="na" fine>
+            Non applicable
+          </ElementLegende>
+          <ElementLegende icone="attendu" fine>
+            Résultat attendu
+          </ElementLegende>
+          <ElementLegende icone="retard" fine>
+            En retard
+          </ElementLegende>
+          <ElementLegende icone="avenir" fine>
+            À venir
+          </ElementLegende>
         </div>
         <div className="frise-legende__droite">
           <div className="frise-bascules" role="group" aria-label="Affichage de la frise">
@@ -472,11 +486,18 @@ export function FriseOccurrences({
       >
         <div className="timeline-occurrences__axe">
           <div className="timeline-occurrences__coin frise-cols-series">
-            <span>Série</span>
-            <span className="frise-col-rythme">Rythme</span>
-            {/* Libellés écrits en entier, sans abréviation (critique Verre, constat F65, 11/12/2026) ; le libellé
-                complet de la colonne en infobulle. */}
-            <span className="frise-col-resp">Responsable</span>
+            {/* Refonte visuelle du 15/12/2026 : le nom de la série prend la place libre, son rythme et son responsable
+                sont écrits en gris dessous (en-tête « Rythme · Responsable » au même endroit). */}
+            <span className="timeline-occurrences__intitule">
+              <span>Série</span>
+              <span className="timeline-occurrences__detail">
+                <span className="frise-col-rythme">Rythme</span>
+                <span aria-hidden="true"> · </span>
+                {/* Libellés écrits en entier, sans abréviation (critique Verre, constat F65, 11/12/2026) ; le libellé
+                    complet de la colonne en infobulle. */}
+                <span className="frise-col-resp">Responsable</span>
+              </span>
+            </span>
             <span className="frise-col-prochaine" title="Prochaine échéance">
               Prochaine
             </span>
@@ -522,12 +543,21 @@ export function FriseOccurrences({
                 aria-description={`${rythme} ; ${resume}${retard ? ', en retard' : ''}${prochaine ? ` ; prochaine échéance le ${date(String(prochaine.data.dueAt))}` : ''}${dernier ? ` ; dernier résultat ${validationDe(dernier)?.toLowerCase()}` : ''}, responsable : ${responsable} ; ouvre la fiche${serie ? ' de la série' : ''}`}
                 title={nom}
               >
-                <span className="timeline-occurrences__nom">{nom}</span>
-                <span className="frise-col-rythme timeline-occurrences__rythme" title={rythme}>
-                  {rythme}
-                </span>
-                <span className="frise-col-resp">
-                  <PastilleResponsable libelle={responsable} vide={sansResponsable(cible)} />
+                <span className="timeline-occurrences__intitule">
+                  <span className="timeline-occurrences__nom">{nom}</span>
+                  <span className="timeline-occurrences__detail">
+                    <span className="frise-col-rythme timeline-occurrences__rythme">{rythme}</span>
+                    <span aria-hidden="true"> · </span>
+                    <span
+                      className={
+                        sansResponsable(cible)
+                          ? 'frise-col-resp timeline-occurrences__resp timeline-occurrences__resp--vide'
+                          : 'frise-col-resp timeline-occurrences__resp'
+                      }
+                    >
+                      {responsable}
+                    </span>
+                  </span>
                 </span>
                 <span
                   className={
@@ -605,6 +635,7 @@ export function FriseOccurrences({
                           cx={cx}
                           cy={cy}
                           etat={etatCarre(o, maintenant, enRetard(o, policy, maintenant))}
+                          fine
                         />
                       </g>
                     );
