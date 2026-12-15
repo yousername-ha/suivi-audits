@@ -179,7 +179,9 @@ describe('bande de synthèse (F17)', () => {
     );
     expect(h).toContain('<ul class="fsv-synthese" aria-label="Synthèse du fournisseur">');
     expect(h).toMatch(/MFA <span aria-hidden="true">✕<\/span><span class="[^"]*"> : non<\/span>/);
-    expect(h).toContain('Non évalué');
+    expect(h).toContain('<button type="button">Non évalué</button>');
+    expect(h).not.toContain('SSO <span aria-hidden="true">');
+    expect(h).not.toContain('<span aria-hidden="true">0</span>');
     expect(h).not.toContain('fsv-fiche__puces');
   });
 });

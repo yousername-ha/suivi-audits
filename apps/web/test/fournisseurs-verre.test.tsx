@@ -428,11 +428,12 @@ describe('fiche du fournisseur « Verre » : revue de goût visuel (demande du R
     expect(raci).toContain('Créer la matrice RACI part d’un modèle de sept activités, modifiable ensuite.');
     expect(raci).toContain('(sept activités ; le fournisseur, RSSI, DSI et Référent métier), modifiable ensuite.');
   });
-  it('onglet « Fiche » : grille à deux colonnes, Nom et Notes en pleine largeur ; lot 2 : contact principal rappelé, HDS, MFA et SSO réglables, cases sur leur ligne', () => {
+  it('onglet « Fiche » : grille à deux colonnes, nom et rattachement face au contact, notes en pleine largeur ; lot 2 : contact principal rappelé, HDS, MFA et SSO réglables, cases sur leur ligne', () => {
     const src = lire('Fournisseurs.tsx');
     const grille = src.slice(src.indexOf('const identiteVerre'), src.indexOf('const titreSection'));
     const ordre = [
-      '<div className="fsv-identite__large">{champNom}</div>',
+      '<div className="fsv-identite__noms">',
+      '{champNom}',
       '{champRattachement}',
       '<RappelContactVerre fournisseurId={fournisseur.id} contactRegistre={contact} />',
       '{champBastion}',

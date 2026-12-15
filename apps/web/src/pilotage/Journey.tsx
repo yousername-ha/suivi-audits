@@ -1,11 +1,11 @@
 import { Accordion, Anchor, Button, Card, Group, Select, Stack, Text } from '@mantine/core';
 import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { pluriel, type JOURNEY_STEPS, type GrcObject } from '@suivi/shared';
 import { Link } from 'react-router';
 import { get } from '../api';
 import { ErrorAlert } from '../components/common';
-import { useCan } from '../session';
+import { useCan, useStyleVerre } from '../session';
 export function Journey({
   smsi,
   onCreate,
@@ -17,6 +17,8 @@ export function Journey({
   onOpen: (o: GrcObject) => void;
   onValidate: (o: GrcObject, step: string) => void;
 }) {
+  const verre = useStyleVerre();
+  const Grille = verre ? 'div' : Fragment;
   const can = useCan(),
     [id, setId] = useState<string | null>(null);
   const journeys = useQuery({
@@ -47,7 +49,7 @@ export function Journey({
   });
   const completed = data.data?.steps.filter((s) => s.state === 'completed').length ?? 0;
   return (
-    <Stack>
+    <Stack className={verre ? 'pg-demarche' : undefined}>
       <Text>
         Avancez étape par étape en réutilisant vos référentiels, documents, risques et actions. Vous pouvez quitter et
         reprendre à tout moment.
@@ -83,46 +85,48 @@ export function Journey({
             max={data.data.steps.length}
             className="pilotage-progress"
           />
-          {data.data.steps.map((step, index) => (
-            <Card key={step.id} withBorder>
-              <Stack gap="xs">
-                <Group justify="space-between">
-                  <Text className="texte-titre">
-                    {index + 1}. {step.label}
-                  </Text>
-                  <Text>{step.state === 'completed' ? 'Travaux validés' : 'À réaliser'}</Text>
-                </Group>
-                <Text>{step.why}</Text>
-                <Text>{step.todo}</Text>
-                <Text size="sm">
-                  À mobiliser : {step.actors}. À préparer : {step.document}.
-                </Text>
-                {step.decision && (
+          <Grille {...(verre ? { className: 'pg-travaux' } : {})}>
+            {data.data.steps.map((step, index) => (
+              <Card key={step.id} withBorder data-etat={step.state}>
+                <Stack gap="xs">
+                  <Group justify="space-between">
+                    <Text className="texte-titre">
+                      {index + 1}. {step.label}
+                    </Text>
+                    <Text>{step.state === 'completed' ? 'Travaux validés' : 'À réaliser'}</Text>
+                  </Group>
+                  <Text>{step.why}</Text>
+                  <Text>{step.todo}</Text>
                   <Text size="sm">
-                    Validé par {step.decision.createdBy} le{' '}
-                    {new Date(step.decision.createdAt).toLocaleDateString('fr-FR')} · {step.decision.note}
+                    À mobiliser : {step.actors}. À préparer : {step.document}.
                   </Text>
-                )}
-                <Group>
-                  <Anchor component={Link} to={'/pilotage/' + step.href}>
-                    Ouvrir les travaux
-                  </Anchor>
-                  {can('pilotage', 'administrer') && step.state !== 'completed' && (
-                    <Button
-                      variant="light"
-                      disabled={index > completed}
-                      onClick={() => onValidate(data.data!.object, step.id)}
-                    >
-                      Valider cette étape
-                    </Button>
+                  {step.decision && (
+                    <Text size="sm">
+                      Validé par {step.decision.createdBy} le{' '}
+                      {new Date(step.decision.createdAt).toLocaleDateString('fr-FR')} · {step.decision.note}
+                    </Text>
                   )}
-                </Group>
-                {index > completed && step.state !== 'completed' && (
-                  <Text size="sm">Terminez et validez les étapes précédentes pour poursuivre.</Text>
-                )}
-              </Stack>
-            </Card>
-          ))}
+                  <Group>
+                    <Anchor component={Link} to={'/pilotage/' + step.href}>
+                      Ouvrir les travaux
+                    </Anchor>
+                    {can('pilotage', 'administrer') && step.state !== 'completed' && (
+                      <Button
+                        variant="light"
+                        disabled={index > completed}
+                        onClick={() => onValidate(data.data!.object, step.id)}
+                      >
+                        Valider cette étape
+                      </Button>
+                    )}
+                  </Group>
+                  {index > completed && step.state !== 'completed' && (
+                    <Text size="sm">Terminez et validez les étapes précédentes pour poursuivre.</Text>
+                  )}
+                </Stack>
+              </Card>
+            ))}
+          </Grille>
           <Text size="sm">
             Une modification de l’organisation, du périmètre ou des objectifs demande une nouvelle revue des travaux.
             Les validations précédentes sont conservées.

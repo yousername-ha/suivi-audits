@@ -245,7 +245,8 @@ describe('Audits et exercices : deux blocs, deux libellés distincts', () => {
     expect(PLANS.exo.ajout).not.toBe(GRC_LIBELLES_AJOUT.continuity_exercise);
     for (const vue of ['audit', 'exo'] as const) expect(boutons(rendre(vue))).not.toContain('Ajouter');
     // Le registre de la page prend son libellé dans la table partagée.
-    expect(lire('../src/pilotage/Registry.tsx')).toContain('{GRC_LIBELLES_AJOUT[kind]}');
+    // (En Verre, la revue de direction garde son « + Revue vierge » ; les autres registres lisent la table partagée.)
+    expect(lire('../src/pilotage/Registry.tsx')).toContain(': GRC_LIBELLES_AJOUT[kind]}');
     const page = lire('../src/pages/Pilotage.tsx');
     expect(page).toContain('<PlansSmsi vue="audit" smsi={smsi} />');
     expect(page).toContain('<PlansSmsi vue="exo" smsi={smsi} lectureSignaleeAilleurs />');

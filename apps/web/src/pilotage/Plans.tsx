@@ -22,13 +22,14 @@ import {
 } from '@mantine/core';
 import { useElementSize } from '@mantine/hooks';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useId, useState } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import {
   PLANS,
   RESULTATS_EXERCICE,
   STATUTS_PLAN,
   TYPES_ACTION_PLAN,
   actionPlanEtat,
+  actionPlanVierge,
   decalerDate,
   occurrenceRealisee,
   planStatistiques,
@@ -46,7 +47,6 @@ import { ConfirmButton, DataTable, StatusChip, type Etat } from '@suivi/ui';
 import { AideDePage, TitreAide } from '../components/Explication';
 import { api, get } from '../api';
 import { ErrorAlert } from '../components/common';
-import { Link } from 'react-router';
 import { useCan, useStyleVerre } from '../session';
 import { ficheCliquable } from '../fiche-cliquable';
 
@@ -96,6 +96,37 @@ export function requetePlans(smsi?: string) {
   };
 }
 
+function AjoutPlan({
+  date,
+  ajouter,
+  occupe,
+}: {
+  date?: string;
+  ajouter: (type: TypePlan, date?: string) => void;
+  occupe: boolean;
+}) {
+  return (
+    <Menu position="bottom-end">
+      <Menu.Target>
+        {date ? (
+          <button type="button" className="vb-plus" disabled={occupe} aria-label={'Planifier le ' + jour(date)}>
+            +
+          </button>
+        ) : (
+          <Button loading={occupe}>+ Planifier</Button>
+        )}
+      </Menu.Target>
+      <Menu.Dropdown>
+        {TYPES_ACTION_PLAN.map((t) => (
+          <Menu.Item key={t} onClick={() => ajouter(t, date)}>
+            {PLANS[t].libelle}
+          </Menu.Item>
+        ))}
+      </Menu.Dropdown>
+    </Menu>
+  );
+}
+
 /** `smsi` : périmètre affiché ; les plans et leurs actions relèvent d'un périmètre (BUG-062).
     `lectureSignaleeAilleurs` : l'échec de la lecture des plans est affiché par l'alerte unique de l'écran (registre des
     exercices, finition du 06/12/2026) ; ici, seules les erreurs des actions restent affichées. */
@@ -114,7 +145,8 @@ export function PlansSmsi({
     [annee, setAnnee] = useState(new Date().getFullYear()),
     [fiche, setFiche] = useState<string | null>(null),
     [erreur, setErreur] = useState<unknown>(null);
-  const central = useStyleVerre() && (vue === 'calendrier' || vue === 'planning');
+  const verre = useStyleVerre();
+  const central = verre && (vue === 'calendrier' || vue === 'planning');
   const [periode, setPeriode] = useState(vue === 'planning' ? 'planning' : 'annee');
   const [mois, setMois] = useState(new Date().getMonth());
   const [occupe, setOccupe] = useState(false);
@@ -124,7 +156,18 @@ export function PlansSmsi({
     await qc.invalidateQueries({ queryKey: ['plans'] });
     await qc.invalidateQueries({ queryKey: ['synthese'] });
   };
-  const ajouter = async (type: TypePlan) => {
+  const [brouillon, setBrouillon] = useState<ActionPlan | null>(null);
+  const [filtre, setFiltre] = useState<string>('all');
+  const typeChoisi = TYPES_ACTION_PLAN.find((t) => t === filtre);
+  const fermer = () => {
+    setFiche(null);
+    setBrouillon(null);
+  };
+  const ajouter = async (type: TypePlan, date = '') => {
+    if (verre) {
+      setBrouillon({ ...actionPlanVierge(type, '', ''), smsi: smsi ?? '', start: date });
+      return;
+    }
     if (occupe) return;
     setOccupe(true);
     try {
@@ -161,7 +204,7 @@ export function PlansSmsi({
       setErreur(e);
     }
   };
-  const ouverte = donnees?.plans.find((p) => p.id === fiche) ?? null;
+  const ouverte = brouillon ?? donnees?.plans.find((p) => p.id === fiche) ?? null;
   const entete = PLAN_DE[vue] ?? {
     titre: PLANS[vue as TypePlan].plan,
     description: `Références : ${PLANS[vue as TypePlan].reference}.`,
@@ -178,7 +221,7 @@ export function PlansSmsi({
     </Group>
   );
   return (
-    <Stack>
+    <Stack className={central ? 'vb-plans' : undefined}>
       <ErrorAlert error={(lectureSignaleeAilleurs ? null : q.error) ?? erreur} />
       {central && (
         <Group justify="center" className="vb-agenda-outils">
@@ -190,36 +233,63 @@ export function PlansSmsi({
               { value: 'mois', label: 'Mois' },
               { value: 'annee', label: 'Année' },
               { value: 'planning', label: 'Planning' },
+              { value: 'fiches', label: 'Fiches' },
             ]}
           />
-          {periode === 'mois' && (
+          <Group gap="xs" className="vb-periode">
+            {([-1, 1] as const).map((sens) => {
+              const mensuel = periode === 'mois';
+              const changer = () => {
+                const cible = new Date(annee, mois + (mensuel ? sens : 0), 1);
+                setAnnee(mensuel ? cible.getFullYear() : annee + sens);
+                setMois(cible.getMonth());
+              };
+              return (
+                <button
+                  key={sens}
+                  type="button"
+                  aria-label={
+                    mensuel
+                      ? sens < 0
+                        ? 'Mois précédent'
+                        : 'Mois suivant'
+                      : sens < 0
+                        ? 'Année précédente'
+                        : 'Année suivante'
+                  }
+                  onClick={changer}
+                >
+                  {sens < 0 ? '‹' : '›'}
+                </button>
+              );
+            })}
+            <strong aria-live="polite">
+              {periode === 'mois'
+                ? new Date(annee, mois, 1).toLocaleString('fr-FR', { month: 'long', year: 'numeric' })
+                : annee}
+            </strong>
+          </Group>
+          {periode !== 'planning' && (
             <Select
-              className="vb-choix-mois"
-              aria-label="Mois affiché"
+              aria-label="Type de plan"
               allowDeselect={false}
-              value={String(mois)}
-              onChange={(v) => setMois(Number(v))}
-              data={MOIS.map((_, i) => ({
-                value: String(i),
-                label: new Date(annee, i, 1).toLocaleString('fr-FR', { month: 'long' }),
-              }))}
+              value={filtre}
+              onChange={(v) => setFiltre(v ?? 'all')}
+              data={[
+                { value: 'all', label: 'Tous les plans' },
+                ...TYPES_ACTION_PLAN.map((t) => ({ value: t, label: PLANS[t].libelle })),
+              ]}
             />
           )}
-          {choixAnnee}
-          {modifier && (
-            <Menu>
-              <Menu.Target>
-                <Button loading={occupe}>+ Planifier</Button>
-              </Menu.Target>
-              <Menu.Dropdown>
-                {TYPES_ACTION_PLAN.map((t) => (
-                  <Menu.Item key={t} onClick={() => void ajouter(t)}>
-                    {PLANS[t].libelle}
-                  </Menu.Item>
-                ))}
-              </Menu.Dropdown>
-            </Menu>
-          )}
+          {modifier &&
+            donnees &&
+            (typeChoisi && periode !== 'planning' ? (
+              <Button disabled={occupe} onClick={() => void ajouter(typeChoisi)}>
+                + {PLANS[typeChoisi].ajout}
+              </Button>
+            ) : (
+              <AjoutPlan ajouter={ajouter} occupe={occupe} />
+            ))}
         </Group>
       )}
       {!central && (
@@ -238,9 +308,11 @@ export function PlansSmsi({
           )}
         </Group>
       )}
-      {central && donnees && periode !== 'planning' && (
+      {central && donnees && (periode === 'annee' || periode === 'mois') && (
         <Agenda
           d={donnees}
+          filtre={filtre}
+          ajouter={modifier ? ajouter : undefined}
           annee={annee}
           mois={periode === 'mois' ? mois : null}
           ouvrir={setFiche}
@@ -252,11 +324,15 @@ export function PlansSmsi({
           occupe={occupe}
         />
       )}
-      {central && (
-        <Group justify="center" className="vb-liens">
-          <Link to="/pilotage/plans-formation">Plan de formation</Link>
-          <Link to="/pilotage/plans-sensibilisation">Plan de sensibilisation</Link>
-        </Group>
+      {verre && donnees && (!central || periode === 'fiches') && (
+        <FichesPlans
+          plans={donnees.plans}
+          annee={central ? annee : undefined}
+          filtre={central ? filtre : vue}
+          ouvrir={setFiche}
+          cocher={modifier ? cocher : undefined}
+          occupe={occupe}
+        />
       )}
       {donnees && !central && vue === 'calendrier' && <Calendrier d={donnees} annee={annee} onOuvrir={setFiche} />}
       {donnees && (central ? periode === 'planning' : vue === 'planning') && (
@@ -269,15 +345,16 @@ export function PlansSmsi({
           onAjouter={ajouter}
         />
       )}
-      {donnees && vue !== 'calendrier' && vue !== 'planning' && (
+      {!verre && donnees && vue !== 'calendrier' && vue !== 'planning' && (
         <Liste d={donnees} type={vue} annee={annee} onOuvrir={setFiche} />
       )}
       <Modal
+        classNames={verre ? { content: 'fiche-defilement' } : undefined}
         opened={!!ouverte}
-        onClose={() => setFiche(null)}
-        size="xl"
+        onClose={fermer}
+        size={verre ? '48rem' : 'xl'}
         lockScroll={false}
-        title={ouverte ? `${ouverte.id} — ${PLANS[ouverte.type].plan}` : ''}
+        title={brouillon ? PLANS[brouillon.type].ajout : ouverte ? `${ouverte.id} — ${PLANS[ouverte.type].plan}` : ''}
       >
         {ouverte && donnees && (
           <FicheAction
@@ -285,7 +362,24 @@ export function PlansSmsi({
             action={ouverte}
             d={donnees}
             modifiable={modifier}
-            onDone={() => setFiche(null)}
+            onDone={fermer}
+            compact={verre}
+            creer={
+              brouillon
+                ? async (champs) => {
+                    const p = await api<ActionPlan>('POST', '/api/plans', {
+                      body: { type: brouillon.type, ...(brouillon.smsi ? { smsi: brouillon.smsi } : {}), ...champs },
+                    });
+                    const date = p.start || p.done || p.end;
+                    if (date) {
+                      setAnnee(Number(date.slice(0, 4)));
+                      setMois(Number(date.slice(5, 7)) - 1);
+                    }
+                    if (filtre !== p.type) setFiltre('all');
+                    fermer();
+                  }
+                : undefined
+            }
             onChange={rafraichir}
           />
         )}
@@ -295,7 +389,9 @@ export function PlansSmsi({
 }
 
 /* ------------------------------------------------------------------------------------------------ calendrier */
-function Agenda({
+export function Agenda({
+  ajouter,
+  filtre,
   d,
   annee,
   mois,
@@ -309,30 +405,38 @@ function Agenda({
   mois: number | null;
   ouvrir: (id: string) => void;
   choisir: (m: number) => void;
+  ajouter?: (type: TypePlan, date?: string) => void;
+  filtre: string;
   cocher?: (p: ActionPlan) => Promise<void>;
   occupe: boolean;
 }) {
-  const date = (p: ActionPlan) => p.start || p.done || p.end;
-  const plans = d.plans.filter((p) => p.status !== 'Annulé').sort((a, b) => date(a).localeCompare(date(b)));
+  const date = datePlan;
+  const plans = d.plans
+    .filter((p) => p.status !== 'Annulé' && (filtre === 'all' || p.type === filtre))
+    .sort((a, b) => date(a).localeCompare(date(b)));
   const jourJ = aujourdhui();
-  const entree = (p: ActionPlan) => (
-    <div className="vb-action" key={p.id} data-fait={p.status === 'Réalisé'}>
-      <input
-        type="checkbox"
-        checked={p.status === 'Réalisé'}
-        aria-label={'Réalisé · ' + (p.title || p.id)}
-        disabled={!cocher || occupe}
-        onChange={() => void cocher?.(p)}
-      />
-      <button type="button" onClick={() => ouvrir(p.id)}>
-        <small>
-          {mois === null && date(p) ? date(p).slice(8) + ' · ' : ''}
-          {PLANS[p.type].libelle}
-        </small>
-        {p.title || p.id}
-      </button>
-    </div>
-  );
+  const entree = (p: ActionPlan) => {
+    const [etat, niveau] = actionPlanEtat(p, jourJ);
+    return (
+      <div className="vb-action" data-type={p.type} data-niveau={niveau} key={p.id} data-fait={p.status === 'Réalisé'}>
+        <input
+          type="checkbox"
+          checked={p.status === 'Réalisé'}
+          aria-label={'Réalisé · ' + (p.title || p.id)}
+          disabled={!cocher || occupe}
+          onChange={() => void cocher?.(p)}
+        />
+        <button type="button" title={etat} onClick={() => ouvrir(p.id)}>
+          <small>
+            {mois === null && date(p) ? date(p).slice(8) + ' · ' : ''}
+            {PLANS[p.type].libelle}
+            {niveau === 'bad' && <b> · En retard</b>}
+          </small>
+          {p.title || p.id}
+        </button>
+      </div>
+    );
+  };
   const sansDate = plans.filter((p) => !date(p));
   const debut = mois === null ? 0 : (new Date(annee, mois, 1).getDay() + 6) % 7;
   return (
@@ -342,10 +446,14 @@ function Agenda({
           {MOIS.map((_, i) => {
             const prefixe = annee + '-' + String(i + 1).padStart(2, '0');
             const actions = plans.filter((p) => date(p).startsWith(prefixe));
+            const faits = actions.filter((a) => a.status === 'Réalisé').length;
             return (
-              <section className="vb-dalle" key={i}>
+              <section className="vb-dalle" key={i} aria-current={jourJ.startsWith(prefixe) ? 'date' : undefined}>
                 <button className="vb-titre" onClick={() => choisir(i)}>
-                  {new Date(annee, i, 1).toLocaleString('fr-FR', { month: 'long' })} <small>{actions.length}</small>
+                  {new Date(annee, i, 1).toLocaleString('fr-FR', { month: 'long' })}{' '}
+                  <small>
+                    {actions.length ? faits + ' / ' + actions.length + ' réalisé' + (faits > 1 ? 's' : '') : '—'}
+                  </small>
                 </button>
                 {actions.map(entree)}
               </section>
@@ -364,7 +472,10 @@ function Agenda({
             const cle = [annee, String(mois + 1).padStart(2, '0'), String(i + 1).padStart(2, '0')].join('-');
             return (
               <section className="vb-dalle" key={cle} aria-current={cle === jourJ ? 'date' : undefined}>
-                {i + 1}
+                <div className="vb-jour">
+                  {i + 1}
+                  {ajouter && <AjoutPlan date={cle} ajouter={ajouter} occupe={occupe} />}
+                </div>
                 {plans.filter((p) => date(p) === cle).map(entree)}
               </section>
             );
@@ -510,10 +621,11 @@ const taux = (v: string) => {
   const s = v.trim();
   return /^\d+(?:[.,]\d+)?$/.test(s) ? pourcentage(Number(s.replace(',', '.')), 1) : s;
 };
+const participants = (p: ActionPlan) => `${p.attended || '–'} / ${p.planned || '–'}`;
 const COLONNES: Record<TypePlan, { titre: string; valeur: (p: ActionPlan) => string }[]> = {
   formation: [
     { titre: 'Modalité', valeur: (p) => p.kind },
-    { titre: 'Participants (présents / prévus)', valeur: (p) => `${p.attended || '–'} / ${p.planned || '–'}` },
+    { titre: 'Participants (présents / prévus)', valeur: participants },
   ],
   sensi: [
     { titre: 'Campagne', valeur: (p) => p.kind },
@@ -533,6 +645,171 @@ const COLONNES: Record<TypePlan, { titre: string; valeur: (p: ActionPlan) => str
     { titre: 'Résultat', valeur: (p) => p.result || '–' },
   ],
 };
+const datePlan = (p: ActionPlan) => p.start || p.done || p.end;
+
+function MesurePlan({
+  label,
+  valeur,
+  max = 100,
+  texte,
+}: {
+  label: string;
+  valeur: string;
+  max?: number;
+  texte: string;
+}) {
+  const nombre = Number(valeur.replace(/%\s*$/, '').trim().replace(',', '.'));
+  return (
+    <span>
+      <small>{label}</small>
+      {texte}
+      {valeur.trim() && Number.isFinite(nombre) && nombre >= 0 && max > 0 && Number.isFinite(max) && (
+        <progress aria-label={label} max={max} value={Math.min(max, nombre)} />
+      )}
+    </span>
+  );
+}
+
+function DetailsDalle({ p }: { p: ActionPlan }) {
+  switch (p.type) {
+    case 'formation':
+      return (
+        <>
+          <MesurePlan label="Présents / prévus" texte={participants(p)} valeur={p.attended} max={Number(p.planned)} />
+          <span>
+            <small>Durée</small>
+            {/^\d+([.,]\d+)?$/.test(p.duration) ? p.duration + ' h' : p.duration || '–'}
+          </span>
+        </>
+      );
+    case 'sensi':
+      return (
+        <>
+          <MesurePlan label="Participation" valeur={p.participation} texte={taux(p.participation) || '–'} />
+          <MesurePlan label="Réussite" valeur={p.success} texte={taux(p.success) || '–'} />
+        </>
+      );
+    case 'audit':
+      return (
+        <>
+          <span>
+            <small>Auditeur</small>
+            {p.auditor || '–'}
+          </span>
+          <span>
+            <small>Mesures</small>
+            {p.items.length}
+          </span>
+        </>
+      );
+    case 'exo':
+      return (
+        <>
+          <span>
+            <small>Résultat</small>
+            {p.result || '–'}
+          </span>
+          <span>
+            <small>Actions liées</small>
+            {p.findings.length}
+          </span>
+        </>
+      );
+  }
+}
+
+export function FichesPlans({
+  plans,
+  annee,
+  filtre,
+  ouvrir,
+  cocher,
+  occupe,
+}: {
+  plans: ActionPlan[];
+  annee?: number;
+  filtre: string;
+  ouvrir: (id: string) => void;
+  cocher?: (p: ActionPlan) => Promise<void>;
+  occupe: boolean;
+}) {
+  const date = aujourdhui();
+  const liste = plans
+    .filter(
+      (p) => (filtre === 'all' || p.type === filtre) && (!annee || !datePlan(p) || datePlan(p).startsWith(annee + '-')),
+    )
+    .sort((a, b) => (datePlan(a) || '9').localeCompare(datePlan(b) || '9'));
+  if (!liste.length) return <Text ta="center">Aucune action pour cette sélection.</Text>;
+  const actives = liste.filter((p) => p.status !== 'Annulé');
+  const realisees = actives.filter((p) => p.status === 'Réalisé').length;
+  const retards = actives.filter((p) => actionPlanEtat(p, date)[1] === 'bad').length;
+  return (
+    <section className="vb-registre-plans" aria-label="Fiches des plans">
+      <div className="vb-bilan-plans" aria-live="polite">
+        <span>
+          <b>{liste.length}</b> {accord(liste.length, 'fiche')}
+        </span>
+        <span>
+          <b>
+            {realisees} / {actives.length}
+          </b>{' '}
+          {realisees > 1 ? 'actions réalisées' : 'action réalisée'}
+        </span>
+        <span data-retard={retards > 0}>
+          <b>{retards}</b> en retard
+        </span>
+      </div>
+      <div className="vb-cartes-plans">
+        {liste.map((p) => {
+          const [etat, niveau] = actionPlanEtat(p, date);
+          const detail = p.type === 'audit' ? p.scope : p.type === 'exo' ? p.systems : p.audience || p.provider;
+          return (
+            <article className="vb-carte-plan" key={p.id} data-type={p.type} data-niveau={niveau}>
+              <button type="button" className="vb-ouvrir-plan" onClick={() => ouvrir(p.id)}>
+                <span className="vb-plan-ligne">
+                  <span>{PLANS[p.type].libelle}</span>
+                  <time>
+                    {p.start
+                      ? jour(p.start)
+                      : p.done
+                        ? 'Réalisé le ' + jour(p.done)
+                        : p.end
+                          ? 'Fin le ' + jour(p.end)
+                          : 'À programmer'}
+                  </time>
+                </span>
+                <strong>{p.title || p.id}</strong>
+                <span className="vb-plan-precision">{[p.kind, detail].filter(Boolean).join(' · ')}</span>
+                <span className="vb-plan-chiffres">
+                  <DetailsDalle p={p} />
+                </span>
+              </button>
+              <div className="vb-plan-pied">
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={p.status === 'Réalisé'}
+                    aria-label={'Réalisé · ' + (p.title || p.id)}
+                    disabled={!cocher || occupe || p.status === 'Annulé'}
+                    onChange={() => void cocher?.(p)}
+                  />
+                  {etat}
+                </label>
+                <span>{p.owner || 'Non attribué'}</span>
+                {estLien(p.proof) && (
+                  <a href={p.proof} target="_blank" rel="noopener noreferrer">
+                    Preuve
+                  </a>
+                )}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
 function Liste({
   d,
   type,
@@ -709,6 +986,7 @@ function Planning({
   let ligne = 0;
   const lignes = groupes.map((g) => ({ ...g, ligneDebut: (ligne += 1), lignes: (ligne += g.actions.length || 1) }));
   const hauteur = ENTETE + ligne * HAUTEUR_LIGNE + 10;
+  const verre = useStyleVerre();
   const jourDansAnnee = jourJ >= `${annee}-01-01` && jourJ < `${annee + 1}-01-01`;
   const terminer = (p: ActionPlan, dx: number, echelleDepart: number) => {
     const delta = Math.round(dx / echelleDepart);
@@ -722,6 +1000,7 @@ function Planning({
           label="Affichage et filtres"
           ajout={
             modifiable &&
+            !verre &&
             TYPES_ACTION_PLAN.filter((t) => filtre === 'all' || filtre === t).map((t) => (
               <Button key={t} variant="default" onClick={() => void onAjouter(t)}>
                 {PLANS[t].ajout}
@@ -915,13 +1194,105 @@ const MODIFIABLES: (keyof Champs)[] = [
   'retex',
 ];
 
+function DetailsPlan({ compact, titre, children }: { compact: boolean; titre: string; children: ReactNode }) {
+  return compact ? (
+    <details className="vb-plan-details">
+      <summary>{titre}</summary>
+      {children}
+    </details>
+  ) : (
+    <>{children}</>
+  );
+}
+
+export function LecturePlan({ p, d }: { p: ActionPlan; d: Donnees }) {
+  const dates = p.start
+    ? jour(p.start) + (p.end && p.end !== p.start ? ' – ' + jour(p.end) : '')
+    : p.end
+      ? 'Fin le ' + jour(p.end)
+      : 'À programmer';
+  const donnees: [string, ReactNode][] = [
+    ['Date prévue', dates],
+    ['Responsable', p.owner || 'Non attribué'],
+    [PLANS[p.type].libelleGenre, p.kind],
+    ['Réalisé le', p.done && jour(p.done)],
+    ['Organisme', p.provider],
+    ['Public', p.audience],
+  ];
+  if (p.type === 'audit') donnees.push(['Périmètre ou thème', p.scope]);
+  if (p.type === 'exo') donnees.push(['Systèmes concernés', p.systems]);
+  if (p.type === 'sensi' && p.indicator)
+    donnees.push(['Indicateur', d.indicateurs.find((i) => i.id === p.indicator)?.name || p.indicator]);
+  return (
+    <section className="vb-plan-lecture">
+      <h3>{p.title || 'Action sans intitulé'}</h3>
+      <dl>
+        {donnees.map(([label, valeur]) =>
+          valeur ? (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{valeur}</dd>
+            </div>
+          ) : null,
+        )}
+      </dl>
+      <div className="vb-plan-chiffres">
+        <DetailsDalle p={p} />
+      </div>
+      {p.type === 'audit' && p.items.length > 0 && (
+        <details>
+          <summary>Mesures auditées</summary>
+          <ul>
+            {p.items.map((id) => {
+              const m = d.mesures.find((m) => m.id === id);
+              return <li key={id}>{m ? m.code + ' · ' + m.titre : id}</li>;
+            })}
+          </ul>
+        </details>
+      )}
+      {p.type === 'exo' && (p.scenario || p.objectives || p.retex) && (
+        <details>
+          <summary>Scénario et retour d’expérience</summary>
+          {p.scenario && <p>{p.scenario}</p>}
+          {p.objectives && <p>Objectifs · {p.objectives}</p>}
+          {p.retex && <p>Retour · {p.retex}</p>}
+        </details>
+      )}
+      {p.proof && (
+        <p>
+          {estLien(p.proof) ? (
+            <Anchor href={p.proof} target="_blank" rel="noopener noreferrer">
+              Ouvrir la preuve ↗
+            </Anchor>
+          ) : (
+            <>
+              <small>Preuve</small>
+              {p.proof}
+            </>
+          )}
+        </p>
+      )}
+      {p.notes && (
+        <p>
+          <small>Notes</small>
+          {p.notes}
+        </p>
+      )}
+    </section>
+  );
+}
+
 function FicheAction({
+  compact,
+  creer,
   action,
   d,
   modifiable,
   onDone,
   onChange,
 }: {
+  compact: boolean;
+  creer?: (champs: Partial<Champs>) => Promise<void>;
   action: ActionPlan;
   d: Donnees;
   modifiable: boolean;
@@ -929,6 +1300,8 @@ function FicheAction({
   onChange: () => Promise<void>;
 }) {
   const peutSupprimer = useCan()('pilotage', 'supprimer');
+  const [edition, setEdition] = useState(false);
+  const lecture = compact && !creer && !edition;
   const def = PLANS[action.type];
   const initial = Object.fromEntries(MODIFIABLES.map((k) => [k, action[k]])) as Champs;
   const [v, setV] = useState<Champs>(initial);
@@ -951,6 +1324,7 @@ function FicheAction({
     ) : (
       <TextInput
         label={label}
+        required={!!creer && k === 'title'}
         type={o.type}
         disabled={!modifiable}
         value={v[k] as string}
@@ -975,206 +1349,319 @@ function FicheAction({
   const enregistrer = () =>
     lancer(async () => {
       const corps = Object.fromEntries(modifie.map((k) => [k, v[k]]));
+      if (creer) return creer({ ...corps, start: v.start });
       await api('PATCH', `/api/plans/${encodeURIComponent(action.id)}`, { body: corps });
+      if (compact) {
+        setEdition(false);
+        return;
+      }
       return 'Modifications enregistrées.';
     });
   const changerStatut = (statut: string | null) => {
     if (!statut) return;
     setV((x) => ({ ...x, status: statut, done: statut === 'Réalisé' && !x.done ? aujourdhui() : x.done }));
   };
-  const [libelle, niveau] = actionPlanEtat({ status: v.status, start: v.start, end: v.end }, aujourdhui());
+  const [libelle, niveau] = actionPlanEtat(lecture ? action : v, aujourdhui());
   const action_ = (url: string, texteOk: (r: never) => string) => () =>
     lancer(async () => texteOk((await api('POST', `/api/plans/${encodeURIComponent(action.id)}/${url}`)) as never));
-  const enregistre = modifie.length === 0;
+  const enregistre = lecture || (!creer && modifie.length === 0);
   const sensi = d.indicateurs;
   const mesures = (['ISO', 'A', 'HDS'] as const).map((ref) => ({
     group: REF_MESURES[ref]!,
     items: d.mesures.filter((m) => m.ref === ref).map((m) => ({ value: m.id, label: `${m.code} ${m.titre}` })),
   }));
+  const supprimer =
+    !creer && modifiable && peutSupprimer ? (
+      <ConfirmButton
+        message={`Supprimer ${action.id} ? Cette action disparaîtra aussi de l’outil historique.`}
+        onConfirm={() =>
+          lancer(async () => {
+            await api('DELETE', `/api/plans/${encodeURIComponent(action.id)}`);
+            onDone();
+          })
+        }
+        disabled={occupe}
+        aria-label="Supprimer l’action"
+        variant={compact ? 'subtle' : 'light'}
+      >
+        {compact ? (
+          <svg
+            width="17"
+            height="17"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            aria-hidden="true"
+          >
+            <path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7" />
+          </svg>
+        ) : (
+          'Supprimer'
+        )}
+      </ConfirmButton>
+    ) : null;
+  const ouvrirEdition = (actif: boolean) => {
+    setV(initial);
+    setInfo('');
+    setErreur(null);
+    setEdition(actif);
+  };
+  const actions =
+    !creer &&
+    (!compact || lecture) &&
+    (action.type === 'audit' ||
+      action.type === 'exo' ||
+      (action.type === 'sensi' && action.status === 'Réalisé' && action.indicator));
   return (
-    <Stack>
+    <Stack className={compact ? 'vb-plan-fiche' : undefined}>
       <ErrorAlert error={erreur} />
       {info && <Alert color="green">{info}</Alert>}
-      <Group>
-        <StatusChip etat={ETAT[niveau]}>{libelle}</StatusChip>
-        <Text size="xs" c="dimmed">
-          Références : {def.reference}
-        </Text>
-      </Group>
-      {texte('title', 'Intitulé de l’action')}
-      <div className="grille-formulaire">
-        <div className="grille-formulaire__champs">
-          {texte('start', 'Date prévue', { type: 'date' })}
-          {texte('end', 'Date de fin (facultatif)', { type: 'date' })}
-          <Select
-            label="Statut"
-            allowDeselect={false}
-            disabled={!modifiable}
-            data={[...STATUTS_PLAN]}
-            value={v.status || 'Planifié'}
-            onChange={changerStatut}
-          />
-          {texte('done', 'Réalisé le', { type: 'date' })}
-          {texte('owner', 'Responsable')}
-          {texte('provider', action.type === 'sensi' ? 'Plateforme ou prestataire' : 'Prestataire ou organisme')}
-          {texte('audience', 'Public ou population cible')}
-          <Select
-            label={def.libelleGenre}
-            allowDeselect={false}
-            disabled={!modifiable}
-            data={[...new Set([...def.genres, ...(v.kind ? [v.kind] : [])])]}
-            value={v.kind || def.genres[0]}
-            onChange={(x) => x && regler('kind', x)}
-          />
-          {action.type === 'formation' && (
-            <>
-              {texte('duration', 'Durée (heures)')}
-              {texte('planned', 'Participants prévus')}
-              {texte('attended', 'Participants présents')}
-            </>
-          )}
-          {action.type === 'sensi' && (
-            <>
-              {texte('participation', 'Taux de participation (%)')}
-              {texte('success', 'Taux de réussite (%)')}
-              <Select
-                label="Indicateur alimenté"
-                clearable
-                disabled={!modifiable}
-                data={sensi.map((i) => ({ value: i.id, label: `${i.id} — ${i.name}${i.auto ? ' (calculé)' : ''}` }))}
-                value={v.indicator || null}
-                onChange={(x) => regler('indicator', x ?? '')}
-              />
-            </>
-          )}
-          {action.type === 'audit' && (
-            <>
-              {texte('scope', 'Périmètre ou thème')}
-              {texte('auditor', 'Auditeur (interne ou cabinet)')}
-            </>
-          )}
-          {action.type === 'exo' && (
-            <>
-              {texte('systems', 'Périmètre ou SI concernés')}
-              <Select
-                label="Résultat"
-                clearable
-                disabled={!modifiable}
-                data={[...RESULTATS_EXERCICE]}
-                value={v.result || null}
-                onChange={(x) => regler('result', (x ?? '') as never)}
-              />
-            </>
-          )}
+      {compact ? (
+        <div className="vb-plan-barre">
+          {!creer && <StatusChip etat={ETAT[niveau]}>{libelle}</StatusChip>}
+          <span>{def.reference}</span>
+          {modifiable &&
+            (lecture ? (
+              <button className="vb-plan-modifier" type="button" onClick={() => ouvrirEdition(true)} disabled={occupe}>
+                <svg
+                  viewBox="0 0 24 24"
+                  width="15"
+                  height="15"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                  aria-hidden="true"
+                >
+                  <path d="m4 16 13-13 4 4-13 13H4zM14 6l4 4" />
+                </svg>
+                Modifier
+              </button>
+            ) : (
+              <>
+                {supprimer}
+                {!creer && (
+                  <button type="button" disabled={occupe} onClick={() => ouvrirEdition(false)}>
+                    Annuler
+                  </button>
+                )}
+                <Button
+                  size="compact-sm"
+                  disabled={enregistre || occupe || (!!creer && !v.title.trim())}
+                  onClick={() => void enregistrer()}
+                >
+                  Enregistrer
+                </Button>
+              </>
+            ))}
         </div>
-      </div>
-      {action.type === 'exo' && (
+      ) : (
+        <Group>
+          <StatusChip etat={ETAT[niveau]}>{libelle}</StatusChip>
+          <Text size="xs" c="dimmed">
+            Références : {def.reference}
+          </Text>
+        </Group>
+      )}
+      {lecture ? (
+        <LecturePlan p={action} d={d} />
+      ) : (
         <>
-          {texte('scenario', 'Scénario', { area: true })}
-          {texte('objectives', 'Objectifs (ex. RTO, RPO)', { area: true })}
-          {texte('retex', 'Retour d’expérience (RETEX)', { area: true })}
+          {texte('title', 'Intitulé de l’action')}
+          <div className="grille-formulaire">
+            <div className="grille-formulaire__champs">
+              {texte('start', 'Date prévue', { type: 'date' })}
+              {texte('end', 'Date de fin (facultatif)', { type: 'date' })}
+              <Select
+                label="Statut"
+                allowDeselect={false}
+                disabled={!modifiable}
+                data={[...STATUTS_PLAN]}
+                value={v.status || 'Planifié'}
+                onChange={changerStatut}
+              />
+              {texte('done', 'Réalisé le', { type: 'date' })}
+              {texte('owner', 'Responsable')}
+            </div>
+          </div>
+          <DetailsPlan
+            compact={compact}
+            titre={
+              action.type === 'formation'
+                ? 'Organisme et participants'
+                : action.type === 'audit'
+                  ? 'Auditeur et mesures'
+                  : action.type === 'sensi'
+                    ? 'Public et résultats'
+                    : 'Scénario et résultats'
+            }
+          >
+            <div className="grille-formulaire">
+              <div className="grille-formulaire__champs">
+                {texte('provider', action.type === 'sensi' ? 'Plateforme ou prestataire' : 'Prestataire ou organisme')}
+                {texte('audience', 'Public ou population cible')}
+                <Select
+                  label={def.libelleGenre}
+                  allowDeselect={false}
+                  disabled={!modifiable}
+                  data={[...new Set([...def.genres, ...(v.kind ? [v.kind] : [])])]}
+                  value={v.kind || def.genres[0]}
+                  onChange={(x) => x && regler('kind', x)}
+                />
+                {action.type === 'formation' && (
+                  <>
+                    {texte('duration', 'Durée (heures)')}
+                    {texte('planned', 'Participants prévus')}
+                    {texte('attended', 'Participants présents')}
+                  </>
+                )}
+                {action.type === 'sensi' && (
+                  <>
+                    {texte('participation', 'Taux de participation (%)')}
+                    {texte('success', 'Taux de réussite (%)')}
+                    <Select
+                      label="Indicateur alimenté"
+                      clearable
+                      disabled={!modifiable}
+                      data={sensi.map((i) => ({
+                        value: i.id,
+                        label: `${i.id} — ${i.name}${i.auto ? ' (calculé)' : ''}`,
+                      }))}
+                      value={v.indicator || null}
+                      onChange={(x) => regler('indicator', x ?? '')}
+                    />
+                  </>
+                )}
+                {action.type === 'audit' && (
+                  <>
+                    {texte('scope', 'Périmètre ou thème')}
+                    {texte('auditor', 'Auditeur (interne ou cabinet)')}
+                  </>
+                )}
+                {action.type === 'exo' && (
+                  <>
+                    {texte('systems', 'Périmètre ou SI concernés')}
+                    <Select
+                      label="Résultat"
+                      clearable
+                      disabled={!modifiable}
+                      data={[...RESULTATS_EXERCICE]}
+                      value={v.result || null}
+                      onChange={(x) => regler('result', (x ?? '') as never)}
+                    />
+                  </>
+                )}
+              </div>
+            </div>
+            {action.type === 'exo' && (
+              <>
+                {texte('scenario', 'Scénario', { area: true })}
+                {texte('objectives', 'Objectifs (ex. RTO, RPO)', { area: true })}
+                {texte('retex', 'Retour d’expérience (RETEX)', { area: true })}
+              </>
+            )}
+            {action.type === 'audit' && (
+              <MultiSelect
+                label={`Mesures auditées (${v.items.length})`}
+                searchable
+                clearable
+                disabled={!modifiable}
+                data={mesures}
+                value={v.items}
+                onChange={(x) => regler('items', x)}
+                nothingFoundMessage="Aucune mesure"
+              />
+            )}
+          </DetailsPlan>
+          <DetailsPlan compact={compact} titre="Preuve et notes">
+            {texte('proof', 'Preuve (lien : attestation, rapport, compte rendu)', { placeholder: 'https://…' })}
+            {estLien(v.proof) && (
+              <Anchor href={v.proof} target="_blank" rel="noopener noreferrer">
+                Ouvrir la preuve
+              </Anchor>
+            )}
+            {texte('notes', 'Notes', { area: true })}
+          </DetailsPlan>
         </>
       )}
-      {action.type === 'audit' && (
-        <MultiSelect
-          label={`Mesures auditées (${v.items.length})`}
-          searchable
-          clearable
-          disabled={!modifiable}
-          data={mesures}
-          value={v.items}
-          onChange={(x) => regler('items', x)}
-          nothingFoundMessage="Aucune mesure"
-        />
-      )}
-      {texte('proof', 'Preuve (lien : attestation, rapport, compte rendu)', { placeholder: 'https://…' })}
-      {estLien(v.proof) && (
-        <Anchor href={v.proof} target="_blank" rel="noopener noreferrer">
-          Ouvrir la preuve
-        </Anchor>
-      )}
-      {texte('notes', 'Notes', { area: true })}
-      {action.type === 'audit' && (
-        <Group>
-          <Button
-            variant="default"
-            disabled={!modifiable || occupe || !enregistre || action.status !== 'Réalisé'}
-            title={action.status !== 'Réalisé' ? 'Disponible quand l’audit est réalisé' : undefined}
-            onClick={action_(
-              'couverture',
-              (r: { marquees: number }) =>
-                `${pluriel(r.marquees, 'mesure marquée', 'mesures marquées')} « auditée en interne ${(action.done || action.start).slice(0, 4)} ».`,
-            )}
-          >
-            Reporter dans la couverture du cycle (audit interne {(action.done || action.start).slice(0, 4)})
-          </Button>
-        </Group>
-      )}
-      {action.type === 'sensi' && action.status === 'Réalisé' && action.indicator && (
-        <Group>
-          <Button
-            variant="default"
-            disabled={!modifiable || occupe || !enregistre}
-            onClick={action_('indicateur', () => `Valeur enregistrée dans ${action.indicator}.`)}
-          >
-            Enregistrer le taux dans {action.indicator}
-          </Button>
-          {action.pushedAt && (
-            <Text size="xs" c="dimmed">
-              Déjà enregistré le {jour(action.pushedAt.slice(0, 10))}
-            </Text>
+      {actions && (
+        <DetailsPlan compact={compact} titre="Actions associées">
+          {action.type === 'audit' && (
+            <Group>
+              <Button
+                variant="default"
+                disabled={!modifiable || occupe || !enregistre || action.status !== 'Réalisé'}
+                title={action.status !== 'Réalisé' ? 'Disponible quand l’audit est réalisé' : undefined}
+                onClick={action_(
+                  'couverture',
+                  (r: { marquees: number }) =>
+                    `${pluriel(r.marquees, 'mesure marquée', 'mesures marquées')} « auditée en interne ${(action.done || action.start).slice(0, 4)} ».`,
+                )}
+              >
+                Reporter dans la couverture du cycle (audit interne {(action.done || action.start).slice(0, 4)})
+              </Button>
+            </Group>
           )}
-        </Group>
-      )}
-      {action.type === 'exo' && (
-        <Group>
-          <Button
-            variant="default"
-            disabled={!modifiable || occupe || !enregistre}
-            onClick={action_('ecart', (r: { ecart: string }) => `Action ${r.ecart} créée dans le registre des écarts.`)}
-          >
-            Créer une action dans le registre des écarts
-          </Button>
-          {action.findings.length > 0 && (
-            <Text size="xs" c="dimmed">
-              Actions créées : {action.findings.join(', ')}
-            </Text>
+          {!creer && action.type === 'sensi' && action.status === 'Réalisé' && action.indicator && (
+            <Group>
+              <Button
+                variant="default"
+                disabled={!modifiable || occupe || !enregistre}
+                onClick={action_('indicateur', () => `Valeur enregistrée dans ${action.indicator}.`)}
+              >
+                Enregistrer le taux dans {action.indicator}
+              </Button>
+              {action.pushedAt && (
+                <Text size="xs" c="dimmed">
+                  Déjà enregistré le {jour(action.pushedAt.slice(0, 10))}
+                </Text>
+              )}
+            </Group>
           )}
-        </Group>
+          {!creer && action.type === 'exo' && (
+            <Group>
+              <Button
+                variant="default"
+                disabled={!modifiable || occupe || !enregistre}
+                onClick={action_(
+                  'ecart',
+                  (r: { ecart: string }) => `Action ${r.ecart} créée dans le registre des écarts.`,
+                )}
+              >
+                Créer une action dans le registre des écarts
+              </Button>
+              {action.findings.length > 0 && (
+                <Text size="xs" c="dimmed">
+                  Actions créées : {action.findings.join(', ')}
+                </Text>
+              )}
+            </Group>
+          )}
+        </DetailsPlan>
       )}
-      {!enregistre && modifiable && (
+      {!compact && !creer && !enregistre && modifiable && (
         <Text size="xs" c="dimmed">
           Enregistrez d’abord vos modifications pour utiliser les actions ci-dessus.
         </Text>
       )}
-      <Group justify="space-between">
-        {modifiable && peutSupprimer ? (
-          <ConfirmButton
-            message={`Supprimer ${action.id} ? Cette action disparaîtra aussi de l’outil historique.`}
-            onConfirm={() =>
-              lancer(async () => {
-                await api('DELETE', `/api/plans/${encodeURIComponent(action.id)}`);
-                onDone();
-              })
-            }
-            variant="light"
-          >
-            Supprimer
-          </ConfirmButton>
-        ) : (
-          <span />
-        )}
-        <Group>
-          <Button variant="default" onClick={onDone}>
-            Fermer
-          </Button>
-          {modifiable && (
-            <Button disabled={enregistre || occupe} onClick={() => void enregistrer()}>
-              Enregistrer
+      {!compact && (
+        <Group justify="space-between">
+          {supprimer || <span />}
+          <Group>
+            <Button variant="default" onClick={onDone}>
+              Fermer
             </Button>
-          )}
+            {modifiable && (
+              <Button
+                disabled={enregistre || occupe || (!!creer && !v.title.trim())}
+                onClick={() => void enregistrer()}
+              >
+                Enregistrer
+              </Button>
+            )}
+          </Group>
         </Group>
-      </Group>
+      )}
     </Stack>
   );
 }

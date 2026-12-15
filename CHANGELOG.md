@@ -8,6 +8,34 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 - Recette locale (poste de test sur `localhost`, double authentification désactivée) : le compte administrateur est toujours `recette`, mot de passe `recette`, sans changement imposé. Relancer `sudo docker compose exec app suivi recette-locale` (ou le script `scripts/dev/recette-locale.sh`) remet ce mot de passe et déverrouille le compte ; la commande reste refusée hors de `localhost` ou si la double authentification est exigée, et l'action est inscrite au journal d'audit. Ne jamais l'utiliser sur un serveur réel. (session « Version de test GitHub Codex/Verre-bleu »)
 
+- Dans Verre, le bouton + permet d’associer un processus, un enjeu ou un élément lié. La fiche objectif regroupe les actions, les moyens et les critères de réussite dans un volet repliable. (session « Codex Verre bleu »)
+
+- Dans Verre, la fiche de réunion propose deux listes compactes pour les participants et les éléments examinés. Le bouton + permet de rechercher une suggestion ou de saisir une ligne. (session « Codex Verre bleu »)
+
+- Dans Verre, les revues de direction regroupent les dix points à examiner en trois colonnes. La fiche sépare la réunion, les points, les décisions et les justificatifs. Une confirmation protège les modifications avant fermeture. (session « Codex Verre bleu »)
+
+- Dans Verre, la barre et le compteur de chaque objectif signalent un résultat hors cible en rouge, un bilan incomplet en ambre ou un objectif atteint en turquoise. Les chiffres mesurés et les cibles se distinguent davantage. (session « Codex Verre bleu »)
+
+- Dans Verre, les dalles des processus et leurs liens de suivi sont alignés. Une mesure hors cible apparaît en rouge selon le sens du seuil. (session « Codex Verre bleu »)
+
+- Dans Verre, les objectifs et indicateurs se consultent par objectif ou par processus. Les sources et le suivi du processus se déplient sur place. Les anciens liens restent valables. (session « Codex Verre bleu »)
+
+- Dans Verre, les résultats se lisent par objectif ou par famille de processus. Les filtres masquent les dalles sans correspondance. La fiche objectif regroupe les champs de planification et protège les modifications en cours. (session « Codex Verre bleu »)
+
+- Dans Verre, le parcours ISO 27001 et HDS affiche le détail à côté des étapes filtrables. Les démarches regroupent les travaux en dalles. Le menu laisse la place aux commandes et les formulaires simples ont un pied allégé. (session « Codex Verre bleu »)
+
+- Dans Verre, la synthèse du pilotage harmonise les chiffres, les anneaux et les jauges. Les titres ouvrent les registres autorisés. Les barres des plans distinguent les actions réalisées, à venir et en retard. La conformité affiche la part des exigences applicables entièrement mises en œuvre. (session « Codex Verre bleu »)
+
+- Dans Verre, les fiches des plans affichent un résumé sans bandeau de boutons en bas. « Modifier » donne accès aux champs, à la corbeille avec confirmation et à l’enregistrement en haut de la fenêtre. (session « Codex Verre bleu »)
+
+- Dans Verre, la vue Fiches des plans annuels réunit formations, sensibilisations, audits et exercices. Chaque dalle ouvre la fiche et propose une coche de réalisation indépendante. Les deux liens sous le calendrier ont été retirés. (session « Codex Verre bleu »)
+
+- Dans Verre, les Plans annuels affichent la progression mensuelle et les retards. Le bouton + de chaque jour prépare une fiche datée. Fermer sans enregistrer ne crée aucune action. Un filtre permet d’isoler un type de plan dans les vues Mois et Année. (session « Codex Verre bleu »)
+
+- Dans Verre, la fiche fournisseur regroupe le nom et le rattachement à gauche et le contact principal à droite. Les onglets masquent les compteurs à zéro. L’évaluation et les alertes de certificat ou de matrice RACI ouvrent directement leur onglet. (session « Codex Verre bleu »)
+
+- Dans Verre, les dalles des rôles ouvrent la fiche en un clic. Le volet « Qui décide quoi » présente les approbateurs, les exécutants et les décisions à revoir. La matrice complète s’ouvre depuis ce volet ou depuis la fiche sans en perdre la saisie. (session « Codex Verre bleu »)
+
 - Sécurité des images web et de mise à jour. La compilation de Caddy et de Cosign fixe `github.com/klauspost/compress` à la version 1.20.2 pour CVE-2026-116591. Cosign utilise aussi `github.com/go-openapi/swag/yamlutils` 0.27.1 pour CVE-2026-85280 (session « Codex Verre bleu »).
 
 - Dans Verre, la fiche fournisseur regroupe les accès, ajuste la hauteur du répertoire et propose une recherche dès six contacts. La matrice RACI aligne les responsabilités par acteur et propose aussi une lecture par activité, privilégiée au-delà de six colonnes d’acteurs. (session « Codex Verre bleu »)

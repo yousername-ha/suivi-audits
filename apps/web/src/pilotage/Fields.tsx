@@ -1,3 +1,4 @@
+import { ListeRevue } from './ListeRevue';
 import { Checkbox, Fieldset, MultiSelect, NumberInput, Select, Stack, Textarea, TextInput, Text } from '@mantine/core';
 import { jourDuChamp, PILOTAGE_FIELDS, type GrcKind, type PilotageField } from '@suivi/shared';
 import { useQuery } from '@tanstack/react-query';
@@ -150,6 +151,7 @@ export function Fields({
   smsi,
   champActif,
   ordre,
+  filtreRevue,
 }: {
   kind: GrcKind;
   data: Record<string, unknown>;
@@ -161,6 +163,7 @@ export function Fields({
   champActif?: string;
   /** Ordre d'affichage des champs (fenêtre d'un rôle en style « Verre ») ; par défaut, celui de PILOTAGE_FIELDS. */
   ordre?: readonly string[];
+  filtreRevue?: (cle: string) => boolean;
 }) {
   const pertinence = usePertinence(kind === 'sr_ov' ? smsi : undefined, data.studyRef);
   // Avec une matrice épinglée par l'étude, motivation et ressources se choisissent sur ses échelles : les anciens champs
@@ -170,14 +173,27 @@ export function Fields({
   const fields = ordonnerChamps(
     (PILOTAGE_FIELDS[kind] ?? []).filter(
       (f) =>
+        (!filtreRevue || filtreRevue(f.key)) &&
         !(pertinence && kind === 'sr_ov' && ['motivation', 'resources'].includes(f.key)) &&
         !(gravite && kind === 'feared_event' && f.key === 'gravity') &&
         !(echelle && estScenario(kind) && f.key === ancienChamp(kind)),
     ),
-    ordre,
+    filtreRevue ? ['heldAt', 'status', 'participants', 'inputs'] : ordre,
   );
   const input = (f: PilotageField) => {
     const value = data[f.key];
+    if (filtreRevue && kind === 'management_review' && smsi && (f.key === 'participants' || f.key === 'inputs'))
+      return (
+        <ListeRevue
+          key={f.key}
+          smsi={smsi}
+          participants={f.key === 'participants'}
+          label={f.label}
+          value={String(value ?? '')}
+          onChange={(v) => onChange(f.key, v)}
+          readonly={readonly}
+        />
+      );
     // Porteur typé (ADR 0118) : une personne reste portée par `ownerId`, un groupe ou une fonction par `responsable`.
     if (f.type === 'responsable' && smsi)
       return (

@@ -29,7 +29,7 @@ import {
 } from '@suivi/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { notifications } from '@mantine/notifications';
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useParams, useNavigate, useSearchParams } from 'react-router';
 import { api, get } from '../api';
 import { ErrorAlert } from '../components/common';
@@ -209,7 +209,19 @@ const REGISTERS: Record<string, { kind: GrcKind; legacy?: string; description: s
     description: 'Préparez les résultats à examiner et conservez les décisions de la direction.',
   },
 };
+function ColonnesRoles({ children }: { children: ReactNode }) {
+  return <div className="rolev-page">{children}</div>;
+}
+
 export function PilotagePage() {
+  return (
+    <Modal.Stack>
+      <ContenuPilotage />
+    </Modal.Stack>
+  );
+}
+
+function ContenuPilotage() {
   const { section = 'synthese' } = useParams(),
     can = useCan(),
     verre = useMe().appearance.style === 'verre',
@@ -349,6 +361,7 @@ export function PilotagePage() {
       onChange={chooseScope}
     />
   );
+  const DispositionRegistre = verre && section === 'responsabilites' ? ColonnesRoles : Fragment;
   // SWOT, style « Verre » (décision du RSSI du 28/11/2026) : le bouton d'ajout d'une analyse quitte la vue compacte pour
   // l'en-tête de la page, en bouton principal violet ; mêmes droits que le registre (module des analyses). Autres styles
   // inchangés. Libellé « Ajouter une analyse SWOT » (décision du RSSI du 09/12/2026).
@@ -381,7 +394,11 @@ export function PilotagePage() {
     <Page>
       <PageHeader
         title={titreRubrique(section)}
-        description={config?.description ?? DESCRIPTIONS_RISQUES[section]}
+        description={
+          verre && ['objectifs', 'indicateurs', 'processus', 'boites', 'revues'].includes(section)
+            ? undefined
+            : (config?.description ?? DESCRIPTIONS_RISQUES[section])
+        }
         actions={
           (selecteurPerimetre || nouvelleAnalyse) && (
             <>
@@ -427,23 +444,25 @@ export function PilotagePage() {
                 {section === 'boites' && <ObjectifsProcessus smsi={smsi} vue="boites" />}
                 {section === 'audits' && can('pilotage', 'lire') && <PlansSmsi vue="audit" smsi={smsi} />}
                 {section === 'exercices' && <PlansSmsi vue="exo" smsi={smsi} lectureSignaleeAilleurs />}
-                {!['processus', 'objectifs', 'indicateurs', 'boites'].includes(section) && (
-                  <DispositionContexte actif={section === 'contexte'} smsi={smsi}>
-                    <BusinessRegistry
-                      key={smsi + section}
-                      smsi={smsi}
-                      kind={config.kind}
-                      legacyKey={config.legacy}
-                      onOpen={open}
-                      onCreate={create}
-                      onDecision={decide}
-                      onSchedule={setSchedule}
-                      lecturesAnnexes={lecturesAnnexes}
-                    />
-                  </DispositionContexte>
-                )}
-                {/* « Qui décide quoi » (ADR 0115) : matrice RACI des décisions, sous la liste des fiches du registre. */}
-                {section === 'responsabilites' && <QuiDecideQuoi key={smsi} smsi={smsi} />}
+                <DispositionRegistre>
+                  {!['processus', 'objectifs', 'indicateurs', 'boites'].includes(section) && (
+                    <DispositionContexte actif={section === 'contexte'} smsi={smsi}>
+                      <BusinessRegistry
+                        key={smsi + section}
+                        smsi={smsi}
+                        kind={config.kind}
+                        legacyKey={config.legacy}
+                        onOpen={open}
+                        onCreate={create}
+                        onDecision={decide}
+                        onSchedule={setSchedule}
+                        lecturesAnnexes={lecturesAnnexes}
+                      />
+                    </DispositionContexte>
+                  )}
+                  {/* « Qui décide quoi » (ADR 0115) : matrice RACI des décisions, à droite du registre en style Verre. */}
+                  {section === 'responsabilites' && <QuiDecideQuoi key={smsi} smsi={smsi} />}
+                </DispositionRegistre>
                 {['continuite', 'exercices', 'preuves', 'controles', 'amelioration', 'revues'].includes(section) &&
                   can('import_export', 'exporter') && <ExportRegister smsi={smsi} kind={config.kind} />}
               </>
@@ -451,7 +470,7 @@ export function PilotagePage() {
             {section === 'processus-cartes' && <CartesProcessus key={smsi} smsi={smsi} />}
             {section === 'parcours-iso' && <ParcoursIso key={smsi} smsi={smsi} />}
             {section === 'synthese' && (
-              <>
+              <Stack className={verre ? 'sp-pilotage' : undefined}>
                 {verre ? (
                   <Group justify="center" className="vb-liens">
                     <Link to="/pilotage/parcours-iso">Parcours guidés</Link>
@@ -487,7 +506,7 @@ export function PilotagePage() {
                   <ObjectifsPerimetre smsi={smsi} />
                 )}
                 <Overview smsi={smsi} />
-              </>
+              </Stack>
             )}
             {section === 'parcours' && (
               <Journey
@@ -693,11 +712,20 @@ export function PilotagePage() {
 }
 /** Indicateurs, écarts, conformité et plans de l'outil de suivi (périmètre de l'instance), selon les droits. */
 function TableauPilotage({ smsi }: { smsi: string }) {
+  const verre = useStyleVerre();
+  const can = useCan();
   const q = useQuery({ queryKey: ['synthese'], queryFn: () => get<SyntheseApi>('/api/mur/synthese') });
   return (
     <>
       <ErrorAlert error={q.error} />
-      {q.data && <CartesPilotage s={q.data} objectifs={<ObjectifsPerimetre smsi={smsi} integre />} />}
+      {q.data && (
+        <CartesPilotage
+          verre={verre}
+          liens={verre ? { pilotage: can('pilotage', 'lire'), ecarts: can('ecarts', 'lire') } : undefined}
+          s={q.data}
+          objectifs={<ObjectifsPerimetre smsi={smsi} integre />}
+        />
+      )}
       {/* Sans carte d'indicateurs (droits, lecture en échec), les objectifs gardent leur propre carte. */}
       {!q.isPending && !q.data?.indicateurs && <ObjectifsPerimetre smsi={smsi} />}
     </>

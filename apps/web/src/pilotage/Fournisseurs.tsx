@@ -712,9 +712,10 @@ function FicheFournisseur({
      gardé tel quel (envoyé inchangé). */
   const identiteVerre = (
     <div className="fsv-identite">
-      <h3 className="fsv-etiquette fsv-identite__large">Identité et rattachement</h3>
-      <div className="fsv-identite__large">{champNom}</div>
-      {champRattachement}
+      <div className="fsv-identite__noms">
+        {champNom}
+        {champRattachement}
+      </div>
       <RappelContactVerre fournisseurId={fournisseur.id} contactRegistre={contact} />
       <h3 className="fsv-etiquette fsv-identite__large">Accès et sécurité</h3>
       <div className="fsv-identite__large fsv-acces">

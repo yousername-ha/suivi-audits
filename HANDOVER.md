@@ -1,5 +1,33 @@
 # Reprendre Suivi des audits
 
+> **14/12/2026, Paris — Associations de la fiche objectif, Codex Verre bleu**. Sur `refonte-verre` depuis `a31c369e`, les liens et les processus gardent leurs identifiants. Enjeux et planification utilisent les formats existants. Vérifications avec Vitest, TypeScript, ESLint, Vite et Chromium Linux à 1 366 × 768 sur données fictives. Windows et écritures sur API réelle non testés.
+
+> **14/12/2026, Paris — Listes de réunion, Codex Verre bleu**. Sur `refonte-verre` depuis `c6c264da`, saisie ligne par ligne et suggestions du périmètre. Les libellés restent du texte dans les rapports. Vitest ciblé (92 web, 327 UI), ESLint, Vite et Chromium Linux sur données fictives réussis (code 0). Windows et API réelle non testés.
+
+> **14/12/2026, Paris — Revues de direction, Codex Verre bleu**. Sur `refonte-verre` depuis `1519c8c3`, préparation en trois colonnes et fiche à onglets. Vitest ciblé (90 tests web et 327 UI), tsc --noEmit, ESLint et Vite ont réussi (code 0). Chromium Linux sur données fictives à 1 366 et 1 920 pixels. Préremplissage des dix points, conservation des saisies, abandon et revue vierge vérifiés. Windows et écritures sur API réelle non testés.
+
+> **14/12/2026, Paris — Barres des objectifs, Codex Verre bleu**. Sur `refonte-verre`, la couleur de la barre suit le bilan de tous les indicateurs, y compris ceux masqués par le filtre. Contrôles Chromium Linux à 1 366, 1 600 et 1 920 pixels sur données fictives, 415 tests ciblés, TypeScript, Vite et ESLint. Windows et API réelle non testés.
+
+> **14/12/2026, Paris — Alignement des objectifs, Codex Verre bleu**. Sur `refonte-verre`, première rangée alignée par famille de processus. Les mesures hors cible utilisent le résultat du calcul partagé. Contrôles Chromium Linux à 1 366, 1 600 et 1 920 pixels sur données fictives, 412 tests ciblés, TypeScript, Vite et ESLint. Windows et API réelle non testés.
+
+> **14/12/2026, Paris — Deux vues des objectifs, Codex Verre bleu**. Sur `refonte-verre`, les quatre routes historiques donnent accès à deux onglets en style Verre. Vérification des filtres, fiches, sources et suivis dans Chromium Linux sur données fictives. 412 tests ciblés, TypeScript, ESLint et Vite. Windows et API réelle non testés.
+
+> **14/12/2026, Paris — Objectifs et indicateurs, Codex Verre bleu**. Sur `refonte-verre`, les dalles reprennent les calculs existants et les accès directs par identifiant. La fiche objectif demande confirmation avant de quitter une saisie modifiée. Essais de filtrage des quatre vues, ouverture par lien, navigation et abandon dans Chromium Linux sur données fictives. Windows et écritures sur API réelle non testés.
+
+> **14/12/2026, Paris — Parcours guidé et revue du bureau, Codex Verre bleu**. Sur `refonte-verre`, la liste ISO présente une seule fiche à côté des étapes. Contrôles sur 21 vues à 1 366 et 1 920 pixels et sept fenêtres dans Chromium Linux. Le menu a été vérifié de 1 280 à 1 920 pixels. Vitest ciblé (873 tests), TypeScript, ESLint et Vite. La démo autonome corrige cinq réponses simulées hors dépôt. Windows, API réelle et toutes les variantes de droits restent à vérifier.
+
+> **14/12/2026, Paris — Synthèse du pilotage, Codex Verre bleu**. Les barres de conformité affichent la mise en œuvre totale sur les exigences applicables. Les plans affichent les réalisations sur le total et les volumes par état. Tests ciblés Vitest (398), TypeScript, ESLint, Vite et Chromium Linux sur données fictives à 1 366, 1 600 et 1 920 pixels. Windows et API réelle non testés.
+
+> **14/12/2026, Paris — Lecture des plans, Codex Verre bleu**. Sur `refonte-verre`, les quatre types de plans s’ouvrent en lecture. La modification et la suppression confirmée restent soumises aux droits existants. Vérifications Vitest (387 tests), TypeScript, ESLint, compilation de la démo et essais de lecture, annulation et enregistrement dans Chromium Linux sur données fictives. Windows et API réelle non testés.
+
+> **14/12/2026, Paris — Fiches des plans, Codex Verre bleu**. Sur `refonte-verre`, la vue Fiches filtre par année et type, inclut les actions à programmer et laisse les actions annulées consultables. Les accès par type gardent toutes les années. Vitest web et UI, TypeScript, ESLint et compilation Vite de la démo. Essais Chromium Linux sur données fictives à 1 366 et 1 600 pixels. Windows et API réelle non testés.
+
+> **13/12/2026, Paris — Plans annuels, Codex Verre bleu**. Sur `refonte-verre`, l’agenda crée une action par POST à l’enregistrement du brouillon. Vérifications sur données fictives dans Chromium Linux à 1 366 × 768 (changement d’année, ajout, abandon, coche et décoche). Tests ciblés Vitest web et UI, compilation Vite de la démo. Windows et API réelle non testés.
+
+> **13/12/2026, Paris — Fiche fournisseur, Codex Verre bleu**. Sur `refonte-verre`, onglets à soulignement turquoise, synthèse limitée à l’évaluation et aux alertes, contact principal à droite. Vérifié dans Chromium Linux à 1 366 et 1 920 pixels sur données fictives. Aucun changement de contrat API.
+
+> **13/12/2026, Paris — Rôles et responsabilités, Codex Verre bleu**. Sur `refonte-verre`, panneau latéral des décisions et dalles du registre. Vérifié dans Chromium Linux sur données fictives à 1 366, 1 440 et 1 920 pixels. Le dialogue de la matrice conserve le brouillon à la fermeture et rend la main à la fiche. Aucun changement de contrat API.
+
 > **13/12/2026, Paris — Images, Codex Verre bleu**. Trivy a signalé CVE-2026-116591 dans Caddy lors du contrôle de la PR 414. Les deux images utilisant cette bibliothèque Go demandent maintenant la version 1.20.2. Le contrôle du frontal passe sur `15f72c5c`. Dans Cosign, Trivy demande aussi yamlutils 0.27.1 pour CVE-2026-85280.
 
 > **13/12/2026, Paris — Fiche fournisseur, Codex Verre bleu**. La branche de Claude et la branche de travail partageaient le commit `1ffd10da`. Les contacts conservent leur API et leur enregistrement indépendant. Vérification sous Chromium Linux avec données fictives des cinq onglets, des deux lectures RACI et de l’ajout, la recherche, la modification et la suppression de contacts. Windows natif non testé.
