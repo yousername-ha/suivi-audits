@@ -252,20 +252,17 @@ describe('Audits et exercices : deux blocs, deux libellés distincts', () => {
     expect(page).toContain('<PlansSmsi vue="exo" smsi={smsi} lectureSignaleeAilleurs />');
   });
 
-  it('planning annuel : un ajout par plan, au bout de la barre', () => {
+  it('planning annuel (Verre) : un seul « + Planifier » qui propose les quatre plans', () => {
+    // Décision du RSSI du 15/12/2026 : la présentation de l'agenda de Codex remplace celle du 09/12 (quatre boutons au
+    // bout de la barre) ; en Verre, un menu « + Planifier » propose formation, sensibilisation, audit et exercice, et
+    // chaque jour de l'agenda porte son propre « + ».
     const html = rendre('planning');
-    // Décision du RSSI du 09/12/2026 : la barre du planning n'a que son filtre « Plan affiché » (dans « Plus de
-    // filtres ») et ses ajouts ; ceux-ci ferment la barre, après « Plus de filtres », au lieu d'ouvrir une ligne avant.
-    expect(enfantsDirects(html, 'liste-outils').at(-1)).toBe('barre-outils__ajout');
-    expect(html.indexOf('Planifier une formation')).toBeGreaterThan(html.indexOf('Plus de filtres'));
-    const ajout = boutons(contenu(html, 'barre-outils__ajout'));
-    expect(ajout).toEqual([
-      'Planifier une formation',
-      'Planifier une action de sensibilisation',
-      'Planifier un audit',
-      'Planifier un exercice',
-    ]);
+    expect(boutons(html)).toContain('+ Planifier');
+    for (const libelle of ['Planifier une formation', 'Planifier un audit'])
+      expect(boutons(html)).not.toContain(libelle);
     expect(html).not.toContain('Ajouter :');
+    const src = lire('../src/pilotage/Plans.tsx');
+    expect(src).toMatch(/TYPES_ACTION_PLAN\.map\(\(t\) => \(\s*<Menu\.Item/);
   });
 });
 
