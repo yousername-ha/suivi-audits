@@ -16,20 +16,29 @@ export const COMPTE_RECETTE = 'recette';
 /** Mot de passe fixe du compte de recette locale (poste de test jetable, jamais sur un serveur réel). */
 export const MOT_DE_PASSE_RECETTE = 'recette';
 
-/** Refus hors d'un poste de test : adresse « localhost » et double authentification désactivée exigées. */
-function exigerPosteDeTest(svc: Services) {
+/** Raison du refus hors d'un poste de test (adresse « localhost » et double authentification désactivée exigées), ou null
+    sur un poste de test. Sert à la commande et aux actions « Instance de test » de l'administration (ADR 0065, addendum du
+    15/12/2026). */
+export function refusPosteDeTest(svc: Pick<Services, 'cfg'>): string | null {
   let hote = '';
   try {
     hote = new URL(svc.cfg.publicUrl).hostname;
   } catch {
     /* adresse absente ou invalide : refus ci-dessous */
   }
-  if (hote !== 'localhost')
-    throw new Error('Commande réservée à une recette locale : l’adresse du site doit être « localhost ».');
+  if (hote !== 'localhost') return 'Réservé à une recette locale : l’adresse du site doit être « localhost ».';
   if (svc.cfg.mfaRequired)
-    throw new Error(
-      'Commande réservée à une recette locale : la double authentification doit être désactivée (MFA_REQUIRED=false).',
-    );
+    return 'Réservé à une recette locale : la double authentification doit être désactivée (MFA_REQUIRED=false).';
+  return null;
+}
+
+/** Recette locale active : même condition que la commande `suivi recette-locale`. */
+export const recetteLocaleActive = (svc: Pick<Services, 'cfg'>): boolean => refusPosteDeTest(svc) === null;
+
+/** Refus hors d'un poste de test. */
+function exigerPosteDeTest(svc: Services) {
+  const refus = refusPosteDeTest(svc);
+  if (refus) throw new Error(refus.replace(/^Réservé/, 'Commande réservée'));
 }
 
 /** Pose le mot de passe fixe du compte de recette, sans changement imposé, et le déverrouille ; ferme ses sessions. */

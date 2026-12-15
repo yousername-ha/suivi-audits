@@ -34,6 +34,22 @@ describe('jeu de données de test', () => {
       evaluations: 2,
     });
     expect(bilan.liens).toBeGreaterThanOrEqual(6);
+    // Rubriques complétées le 15/12/2026 : machines, produits, surface externe, Active Directory, tendances, contacts des
+    // fournisseurs, « Qui décide quoi », documents et liens.
+    expect(bilan.rubriques).toMatchObject({
+      rolesMachines: 16,
+      groupesMachines: 5,
+      produits: 6,
+      liensProduitsMachines: 15,
+      hotesSilene: 6,
+      importsAd: 2,
+      instantanes: 9,
+      contactsFournisseurs: 7,
+      decisionsRaci: 5,
+      documents: 3,
+      liens: 3,
+      avertissements: [],
+    });
     // ISO 27001 / HDS : référentiels de la bibliothèque, couverture par exigence, déclaration d'applicabilité, étude EBIOS RM.
     expect(bilan.normes).toMatchObject({
       referentiels: ['iso-27001-2022', 'hds'],

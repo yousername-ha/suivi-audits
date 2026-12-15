@@ -16,6 +16,7 @@ import { fenetreAuDessus, fmtDate } from '../components/common';
 import { PoivrePanel } from '../components/Poivre';
 import { PolitiqueClesPanel } from '../components/PolitiqueCles';
 import { RemiseAVidePanel } from '../components/RemiseAVide';
+import { InstanceDeTestPanel } from '../components/InstanceDeTest';
 import { UpdatesPanel } from '../components/Updates';
 import { useCan, useStyleVerre } from '../session';
 import { DetailsTechniques, Audit, InstantanesEtat, Sessions } from './Admin';
@@ -653,6 +654,8 @@ export function PageCartes({ cote }: { cote: Cote }) {
   return (
     <Page>
       <PageHeader title={info.titre} description={info.description} />
+      {/* Instance de test (ADR 0065, addendum du 15/12/2026) : recette locale seulement, au-dessus des cartes du système. */}
+      {cote === 'systeme' && <InstanceDeTestPanel />}
       {verre && cote === 'plateforme' ? (
         sectionsPlateforme(cartes).map((s, i) => (
           <section key={s.titre} className="cartes-admin-section" aria-labelledby={`cartes-admin-section-${i}`}>

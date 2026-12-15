@@ -10,7 +10,7 @@ import {
   type RemiseAVidePortee,
 } from '@suivi/shared';
 import { sql } from 'kysely';
-import type { Actor, Db } from './db/db.js';
+import type { Actor, Db, Kdb } from './db/db.js';
 import { HttpError } from './http/errors.js';
 import { exploitationOccupee } from './operations.js';
 
@@ -306,6 +306,31 @@ export function tablesAVider(portee: RemiseAVidePortee): string[] {
   return t;
 }
 
+/** « Tout effacer » de l'instance de test : les réglages à valeur unique que la portée « tout » garde (TABLES_SYSTEME)
+    reviennent à leur état d'installation neuve, dans la transaction de l'effacement. Modules tous actifs ; assistant non
+    réglé et profils par défaut ; politique de sauvegarde et niveau du journal technique par défaut ; flux vers l'extérieur
+    voulus fermés (l'état appliqué, rapporté par l'exécutant d'exploitation, n'est pas réécrit : l'exécutant ferme). Restent
+    tels quels : journal d'audit, historique des migrations, sauvegardes et opérations, politique métier publiée (versions
+    immuables) et types de processus. */
+async function reglagesInstallationNeuve(k: Kdb, par: string) {
+  await sql`UPDATE module_activation
+    SET disabled = DEFAULT, updated_at = now(), updated_by = ${par}, version = version + 1`.execute(k);
+  await sql`UPDATE assistant_reglages
+    SET actif = DEFAULT, adresse = DEFAULT, modele = DEFAULT, budget_jetons_jour = DEFAULT, en_pause = DEFAULT,
+        heure_ronde = DEFAULT, plafond_rappels_jour = DEFAULT, contexte = DEFAULT, delai_relance_jours = DEFAULT,
+        jour_synthese = DEFAULT, rondes_sur_evenement = DEFAULT, updated_at = NULL, updated_by = DEFAULT,
+        version = version + 1`.execute(k);
+  await sql`UPDATE assistant_profils
+    SET actif = DEFAULT, perimetres = DEFAULT, ronde_quotidienne = DEFAULT, referent_id = NULL, documents = DEFAULT,
+        classification_max = DEFAULT, tous_perimetres = DEFAULT`.execute(k);
+  await sql`UPDATE backup_policy
+    SET enabled = DEFAULT, hour_utc = DEFAULT, minute_utc = DEFAULT, days = DEFAULT, retention_days = DEFAULT,
+        max_backups = DEFAULT, pre_update_backups = DEFAULT, version = version + 1`.execute(k);
+  await sql`UPDATE journal_technique_config
+    SET niveau = DEFAULT, debug_jusqua = NULL, modifie_par = ${par}, modifie_le = now()`.execute(k);
+  await sql`UPDATE flux_externes SET ouvert = false, decide_par = NULL, decide_le = NULL WHERE ouvert`.execute(k);
+}
+
 export class RemiseAVide {
   constructor(private readonly db: Db) {}
 
@@ -354,15 +379,27 @@ export class RemiseAVide {
   }
 
   /** Efface les données de la portée. Les contrôles (interrupteur, code, phrase) sont faits par la route ; ceux qui
-      dépendent de l'état de la base (sauvegarde récente, exploitation libre) sont refaits ici, sous verrou. */
-  async executer(portee: RemiseAVidePortee, actor: Actor, ip: string): Promise<{ tables: number }> {
+      dépendent de l'état de la base (sauvegarde récente, exploitation libre) sont refaits ici, sous verrou.
+      `installationNeuve` (portée « tout » seulement) : « Tout effacer » de l'instance de test (addendum du 15/12/2026),
+      appelé UNIQUEMENT par la route réservée à une recette locale (adresse « localhost », double authentification
+      désactivée), qui contrôle elle-même cette condition et la phrase. Ni interrupteur ni sauvegarde récente ne sont
+      exigés ; les réglages à valeur unique créés par les migrations reviennent en plus à leur état d'installation neuve
+      (voir `reglagesInstallationNeuve`). L'exploitation doit toujours être libre. */
+  async executer(
+    portee: RemiseAVidePortee,
+    actor: Actor,
+    ip: string,
+    opts: { installationNeuve?: boolean } = {},
+  ): Promise<{ tables: number }> {
+    const neuve = opts.installationNeuve === true;
+    if (neuve && portee !== 'tout') throw new Error('Installation neuve : portée « tout » seulement.');
     const aVider = tablesAVider(portee);
     await this.db.tx(async (c, k) => {
       await c.query('SELECT pg_advisory_xact_lock($1)', [LOCK]);
       const e = await this.etat();
-      if (!e.autorisee) throw new HttpError(403, 'La remise à vide n’est pas autorisée sur ce serveur.');
+      if (!neuve && !e.autorisee) throw new HttpError(403, 'La remise à vide n’est pas autorisée sur ce serveur.');
       if (e.occupee) throw new HttpError(409, 'Une sauvegarde ou une opération d’exploitation est en cours.');
-      if (!e.sauvegarde.recente)
+      if (!neuve && !e.sauvegarde.recente)
         throw new HttpError(
           409,
           `Aucune sauvegarde réussie depuis moins de ${e.sauvegarde.delaiMinutes} minutes : lancez-en une, puis recommencez.`,
@@ -404,8 +441,16 @@ export class RemiseAVide {
         await k.deleteFrom('sso_fournisseurs').execute();
         await k.deleteFrom('roles').where('system', '=', false).execute();
       }
+      if (neuve) await reglagesInstallationNeuve(k, actor.username);
       for (const t of touchees) await sql`ALTER TABLE ${sql.table(t)} ENABLE TRIGGER USER`.execute(k);
-      await this.db.audit(actor, ip, 'remise_a_vide.executee', portee, { tables: aVider.length }, c);
+      await this.db.audit(
+        actor,
+        ip,
+        'remise_a_vide.executee',
+        portee,
+        { tables: aVider.length, ...(neuve ? { installationNeuve: true } : {}) },
+        c,
+      );
     });
     return { tables: aVider.length };
   }

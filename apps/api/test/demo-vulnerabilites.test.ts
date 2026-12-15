@@ -51,10 +51,14 @@ describe('jeu de démonstration : module Vulnérabilités', () => {
     expect(i.json()).toMatchObject({ type: 'tenable', nom: NOM_INSTANCE_DEMO, actif: false });
     expect(Object.values(i.json().secrets as Record<string, boolean>).some(Boolean)).toBe(false);
     expect(await t.svc.flux.ouvert('tenable')).toBe(false);
+    // Exécutions de l'instance Tenable fictive (les imports Silène fictifs du 15/12/2026 ont les leurs, également reçues).
     const executions = await t.svc.db.q<{ etat: string; n: number }>(
-      'SELECT etat, count(*)::int AS n FROM integration_executions GROUP BY etat ORDER BY etat',
+      'SELECT etat, count(*)::int AS n FROM integration_executions WHERE integration_id = $1 GROUP BY etat ORDER BY etat',
+      [bilan.vulnerabilites!.instance],
     );
     expect(executions.rows).toEqual([{ etat: 'recu', n: 2 }]);
+    // Aucune exécution, quelle que soit l'instance, n'est restée en file ni en cours.
+    expect((await t.svc.db.q("SELECT 1 FROM integration_executions WHERE etat NOT IN ('recu')")).rowCount).toBe(0);
     // Même flux ouvert : instance inactive et sans clé, jamais planifiée ni réclamée.
     await t.svc.flux.changer('tenable', true, { username: 'test' }, '127.0.0.1');
     try {
