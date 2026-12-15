@@ -6,10 +6,10 @@
    (hors période, sans échéance, dates incohérentes, actions hors série) restent listées et ouvrables.
    - Ligne (intitulé, fond) : fiche complète de la série (planning, iCalendar, réglages).
    - Repère : petite fenêtre de résultat (OK, KO, NA) de l'occurrence.
-   Style « Verre » (dessin TachesTimeline validé par le RSSI le 27/11/2026) : repères en carrés arrondis (OK, KO, NA,
+   Dessin TachesTimeline validé par le RSSI le 27/11/2026 : repères en carrés arrondis (OK, KO, NA,
    résultat attendu, en retard, à venir), ligne d'une série en retard teintée, période courante en évidence dans la règle,
    pied « Total » avec le récapitulatif de la période, ligne discrète « Résultats du mois · OK · KO », lien vers les séries
-   proposées par la norme. Les autres styles gardent la frise du 20/11/2026. */
+   proposées par la norme. */
 import { ActionIcon, Anchor, Button, Drawer, Group, Select, Stack, Text, Tooltip } from '@mantine/core';
 import { useElementSize } from '@mantine/hooks';
 import { type BusinessPolicy, type GrcObject, pluriel } from '@suivi/shared';
@@ -49,7 +49,6 @@ import {
 import {
   Bascule,
   CarreOccurrence,
-  DefsVerre,
   ElementLegende,
   InfobulleRepere,
   etatCarre,
@@ -69,13 +68,14 @@ import {
 } from './TimelineCommun';
 import { colonneCourante, filetResultats, libelleRecap, recapPeriode, resultatsParColonne } from './taches-recurrentes';
 
-/** Géométrie du dessin (pixels du SVG) : ligne, étage supplémentaire, règle, pied, écart minimal sur un étage. */
-const LIGNE = 40;
+/** Géométrie du dessin (pixels du SVG) : ligne, étage supplémentaire, règle, pied, écart minimal sur un étage. Lignes
+    hautes et repères de 22 pixels (dessin TachesTimeline), écart minimal sur un étage en conséquence. */
+const LIGNE = 56;
 const ETAGE = 20;
 const ENTETE = 46;
-const PIED = 38;
-const DEMI = 8;
-const ECART = 19;
+const PIED = 50;
+const DEMI = 11;
+const ECART = 25;
 const PIED_TITRE: Record<Echelle, string> = {
   day: 'Occurrences du jour',
   week: 'Occurrences de la semaine',
@@ -91,12 +91,7 @@ const SEGMENTS: Record<ChoixEchelle, string> = {
   year: 'Années',
 };
 const moisCourt = (n: number) => dateFrise(n, { month: 'short' });
-/** Style « Verre » : lignes plus hautes et repères de 22 pixels (dessin), écart minimal sur un étage en conséquence. */
-const LIGNE_VERRE = 56;
-const DEMI_VERRE = 11;
-const ECART_VERRE = 25;
 const RESULTATS = 34;
-const PIED_VERRE = 50;
 const FILET = 30;
 /** Adresse du bloc des séries proposées par la norme, replié derrière son lien en style « Verre » (paramètre « tnorme »). */
 export const ID_SERIES_PROPOSEES = 'series-proposees';
@@ -244,7 +239,6 @@ export function FriseOccurrences({
   fond,
   fondActif,
   onFond,
-  verre = false,
 }: {
   items: GrcObject[];
   series: GrcObject[];
@@ -255,23 +249,20 @@ export function FriseOccurrences({
   fond: readonly JourFond[];
   fondActif: Readonly<Record<FamilleFond, boolean>>;
   onFond: (famille: FamilleFond, actif: boolean) => void;
-  /** Style « Verre » : dessin TachesTimeline du 27/11/2026. */
-  verre?: boolean;
 }) {
   // Réglages conservés dans l'adresse, comme les autres filtres des tâches.
   const [echelle, setEchelle] = useFiltreUrl('techelle', 'auto'),
     [focus, setFocus] = useFiltreUrl('tserie', ''),
     [depart, setDepart] = useFiltreUrl('tdebut', ''),
     [tout, setTout] = useFiltreUrl('ttout', '0'),
-    [norme, setNorme] = useFiltreUrl('tnorme', '0');
+    [, setNorme] = useFiltreUrl('tnorme', '0');
   const can = useCan();
-  const ligne = verre ? LIGNE_VERRE : LIGNE,
-    demi = verre ? DEMI_VERRE : DEMI,
-    ecart = verre ? ECART_VERRE : ECART;
+  const ligne = LIGNE,
+    demi = DEMI,
+    ecart = ECART;
   usePolicesChargees();
   const bulle = useInfobulle();
-  const [horsOuvert, setHorsOuvert] = useState(false);
-  // Style « Verre » : échéances hors frise, actions hors série et séries proposées rangées dans un volet.
+  // Échéances hors frise, actions hors série et séries proposées rangées dans un volet.
   const [complements, setComplements] = useState(false);
   const regle = useElementSize<HTMLDivElement>();
   const largeur = Math.max(160, Math.floor(regle.width || 640));
@@ -325,28 +316,24 @@ export function FriseOccurrences({
     visibles.map((e) => e.fin),
   );
   const jours = (p.fin - p.debut) / JOUR;
-  // Récapitulatif du pied (style « Verre ») : « sur l'année » quand la période est une année civile entière.
+  // Récapitulatif du pied : « sur l'année » quand la période est une année civile entière.
   const recap = recapPeriode(visibles, policy, maintenant);
   const debutPeriode = new Date(p.debut);
   const surAnnee =
     debutPeriode.getUTCMonth() === 0 &&
     debutPeriode.getUTCDate() === 1 &&
     p.fin === Date.UTC(debutPeriode.getUTCFullYear() + 1, 0, 1);
-  const voirNorme = verre && can('ecarts', 'modifier');
+  const voirNorme = can('ecarts', 'modifier');
   const nbComplements = horsPeriode.length + sansDate.length + incoherentes.length + horsSerie.length;
   const parEcheance = (a: GrcObject, b: GrcObject) => jour(a.data.dueAt) - jour(b.data.dueAt);
   const datee = (o: GrcObject) => Number.isFinite(jour(o.data.dueAt));
-  // Pied : nombre d'occurrences par période ; en style « Verre », « Total » et récapitulatif de la période.
+  // Pied : nombre d'occurrences par période, « Total » et récapitulatif de la période.
   const pied = (
     <div className="timeline-occurrences__pied">
-      {verre ? (
-        <div className="frise-pied frise-pied--total">
-          <span className="frise-pied__titre">Total · {PIED_TITRE[unite].toLowerCase()}</span>
-          <span className="frise-pied__recap">{libelleRecap(recap, surAnnee)}</span>
-        </div>
-      ) : (
-        <div className="frise-pied">{PIED_TITRE[unite]}</div>
-      )}
+      <div className="frise-pied frise-pied--total">
+        <span className="frise-pied__titre">Total · {PIED_TITRE[unite].toLowerCase()}</span>
+        <span className="frise-pied__recap">{libelleRecap(recap, surAnnee)}</span>
+      </div>
       <div className="timeline-occurrences__regle">
         <PiedTemps
           titre={PIED_TITRE[unite]}
@@ -354,28 +341,21 @@ export function FriseOccurrences({
           comptes={comptes}
           x={x}
           largeur={largeur}
-          hauteur={verre ? PIED_VERRE : PIED}
-          courante={verre ? colonneCourante(colonnes, aujourdhui) : -1}
-          verre={verre}
+          hauteur={PIED}
+          courante={colonneCourante(colonnes, aujourdhui)}
         />
       </div>
     </div>
   );
   return (
     <section className="timeline-studio frise" data-mode="occurrences">
-      <DefsVerre />
       <InfobulleRepere infobulle={bulle.infobulle} />
       <div className="frise-barre">
         <span className="frise-barre__titre">Planning des séries</span>
         <PeriodeAffichee
           debut={dateFrise(p.debut, { dateStyle: 'short' })}
           fin={dateFrise(p.fin - JOUR, { dateStyle: 'short' })}
-          suite={
-            [
-              choisie === 'auto' && !verre ? ' · adapté au rythme affiché' : '',
-              verre ? ' · trait vertical : aujourd’hui' : '',
-            ].join('') || undefined
-          }
+          suite=" · trait vertical : aujourd’hui"
           souple
         />
         <Select
@@ -417,36 +397,30 @@ export function FriseOccurrences({
             <span aria-hidden="true">›</span>
           </ActionIcon>
         </Group>
-        {verre ? (
-          <Tooltip label="Tout afficher" withArrow>
-            <ActionIcon
-              variant="default"
-              className="frise-complements"
-              aria-label="Tout afficher"
-              aria-pressed={tout === '1'}
-              onClick={() => setTout('1')}
+        <Tooltip label="Tout afficher" withArrow>
+          <ActionIcon
+            variant="default"
+            className="frise-complements"
+            aria-label="Tout afficher"
+            aria-pressed={tout === '1'}
+            onClick={() => setTout('1')}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
             >
-              <svg
-                viewBox="0 0 24 24"
-                width="16"
-                height="16"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
-              </svg>
-            </ActionIcon>
-          </Tooltip>
-        ) : (
-          <Button variant="default" size="compact-sm" aria-pressed={tout === '1'} onClick={() => setTout('1')}>
-            Tout afficher
-          </Button>
-        )}
-        {verre && (nbComplements > 0 || voirNorme) && (
+              <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+            </svg>
+          </ActionIcon>
+        </Tooltip>
+        {(nbComplements > 0 || voirNorme) && (
           <Tooltip label="Autres échéances et séries proposées" withArrow>
             <ActionIcon
               variant="default"
@@ -466,24 +440,12 @@ export function FriseOccurrences({
           role="group"
           aria-label="Légende : résultat et échéance des occurrences"
         >
-          <ElementLegende verre={verre} icone="ok">
-            Réalisée
-          </ElementLegende>
-          <ElementLegende verre={verre} icone="ko">
-            Non réalisée
-          </ElementLegende>
-          <ElementLegende verre={verre} icone="na">
-            Non applicable
-          </ElementLegende>
-          <ElementLegende verre={verre} icone="attendu">
-            Résultat attendu
-          </ElementLegende>
-          <ElementLegende verre={verre} icone="retard">
-            En retard
-          </ElementLegende>
-          <ElementLegende verre={verre} icone="avenir">
-            À venir
-          </ElementLegende>
+          <ElementLegende icone="ok">Réalisée</ElementLegende>
+          <ElementLegende icone="ko">Non réalisée</ElementLegende>
+          <ElementLegende icone="na">Non applicable</ElementLegende>
+          <ElementLegende icone="attendu">Résultat attendu</ElementLegende>
+          <ElementLegende icone="retard">En retard</ElementLegende>
+          <ElementLegende icone="avenir">À venir</ElementLegende>
         </div>
         <div className="frise-legende__droite">
           <div className="frise-bascules" role="group" aria-label="Affichage de la frise">
@@ -523,14 +485,7 @@ export function FriseOccurrences({
             </span>
           </div>
           <div ref={regle.ref} className="timeline-occurrences__regle">
-            <RegleTemps
-              colonnes={colonnes}
-              x={x}
-              largeur={largeur}
-              hauteur={ENTETE}
-              aujourdhui={aujourdhui}
-              verre={verre}
-            />
+            <RegleTemps colonnes={colonnes} x={x} largeur={largeur} hauteur={ENTETE} aujourdhui={aujourdhui} />
           </div>
         </div>
         {[...groupes.entries()].map(([cle, brutes]) => {
@@ -558,12 +513,7 @@ export function FriseOccurrences({
           const responsable = ownerOf(cible);
           const xs = positions.filter((_, i) => etages[i] === 0);
           return (
-            <div
-              key={cle}
-              className="timeline-occurrences__rang"
-              data-ton={ton}
-              data-retard={verre && retard ? '' : undefined}
-            >
+            <div key={cle} className="timeline-occurrences__rang" data-ton={ton} data-retard={retard ? '' : undefined}>
               <div
                 {...ficheCliquable(() => onOpen(cible), `Afficher ${nom}`)}
                 role="button"
@@ -655,7 +605,6 @@ export function FriseOccurrences({
                           cx={cx}
                           cy={cy}
                           etat={etatCarre(o, maintenant, enRetard(o, policy, maintenant))}
-                          verre={verre}
                         />
                       </g>
                     );
@@ -677,8 +626,8 @@ export function FriseOccurrences({
               : 'Aucune occurrence de cette série dans cette période.'}
           </Text>
         )}
-        {verre ? (
-          // Bas de la frise (style « Verre ») : le total et la ligne discrète des résultats restent ensemble au bas de la
+        {
+          // Bas de la frise : le total et la ligne discrète des résultats restent ensemble au bas de la
           // région qui défile.
           <div className="timeline-occurrences__bas">
             {pied}
@@ -699,12 +648,18 @@ export function FriseOccurrences({
               </div>
             </div>
           </div>
-        ) : (
-          pied
-        )}
+        }
       </div>
-      {!verre && (
-        <div className="frise-notes">
+      <Drawer
+        opened={complements}
+        onClose={() => setComplements(false)}
+        title="Autres échéances et séries proposées"
+        position="right"
+        size="lg"
+        lockScroll={false}
+        closeButtonProps={{ 'aria-label': 'Fermer le volet' }}
+      >
+        <Stack gap="lg" className="frise-volet">
           <ListeHors
             titre={`Hors de la période (${horsPeriode.length})`}
             message="Ces échéances restent accessibles. « Tout afficher » élargit la période."
@@ -735,128 +690,42 @@ export function FriseOccurrences({
               . Le fond est un repère : il ne change aucune occurrence.
             </Text>
           )}
-        </div>
-      )}
-      {!verre && horsSerie.length > 0 && (
-        <div className="frise-plus">
           {horsSerie.length > 0 && (
-            <>
-              <button
-                type="button"
-                className="frise-plus__bouton"
-                aria-expanded={horsOuvert}
-                onClick={() => setHorsOuvert((v) => !v)}
-              >
-                <span aria-hidden="true">{horsOuvert ? '▾' : '▸'}</span> Actions hors série ({horsSerie.length})
-              </button>{' '}
-              · elles se suivent dans le{' '}
-              <Anchor component={Link} to="/pilotage/actions?tvue=timeline" inherit>
-                plan d’actions
-              </Anchor>
-              .
-            </>
+            <Stack gap="xs" className="timeline-hors">
+              <Text className="texte-titre" size="sm">
+                Actions hors série ({horsSerie.length})
+              </Text>
+              <Text size="xs" c="dimmed">
+                Elles se suivent dans le{' '}
+                <Anchor component={Link} to="/pilotage/actions?tvue=timeline" inherit>
+                  plan d’actions
+                </Anchor>
+                .
+              </Text>
+              <Group gap="xs">
+                {horsSerie.map((o) => (
+                  <Button key={o.id} variant="subtle" size="compact-sm" onClick={() => onOpen(o)}>
+                    {o.name}
+                  </Button>
+                ))}
+              </Group>
+            </Stack>
           )}
           {voirNorme && (
-            <button
-              type="button"
-              className="frise-plus__norme"
-              aria-expanded={norme === '1'}
-              aria-controls={ID_SERIES_PROPOSEES}
-              onClick={() => setNorme(norme === '1' ? '0' : '1')}
-            >
-              Séries proposées par la norme ({SERIES_PROPOSEES.length}){' '}
-              <span aria-hidden="true">{norme === '1' ? '▾' : '›'}</span>
-            </button>
-          )}
-          {horsOuvert && (
-            <Group gap="xs" className="frise-plus__liste">
-              {horsSerie.map((o) => (
-                <Button key={o.id} variant="subtle" size="compact-sm" onClick={() => onOpen(o)}>
-                  {o.name}
-                </Button>
-              ))}
+            <Group>
+              <Button
+                variant="default"
+                onClick={() => {
+                  setComplements(false);
+                  setNorme('1');
+                }}
+              >
+                Séries proposées par la norme ({SERIES_PROPOSEES.length})
+              </Button>
             </Group>
           )}
-        </div>
-      )}
-      {verre && (
-        <Drawer
-          opened={complements}
-          onClose={() => setComplements(false)}
-          title="Autres échéances et séries proposées"
-          position="right"
-          size="lg"
-          lockScroll={false}
-          closeButtonProps={{ 'aria-label': 'Fermer le volet' }}
-        >
-          <Stack gap="lg" className="frise-volet">
-            <ListeHors
-              titre={`Hors de la période (${horsPeriode.length})`}
-              message="Ces échéances restent accessibles. « Tout afficher » élargit la période."
-              objets={horsPeriode}
-              onOpen={onOpen}
-            />
-            <ListeHors
-              titre={`Sans échéance (${sansDate.length})`}
-              message="Aucune date n’est inventée : ouvrez la fiche pour la renseigner."
-              objets={sansDate}
-              onOpen={onOpen}
-            />
-            <ListeHors
-              titre={`Dates à vérifier (${incoherentes.length})`}
-              message="Date illisible ou début postérieur à l’échéance : ouvrez la fiche pour la corriger."
-              objets={incoherentes}
-              onOpen={onOpen}
-            />
-            {fond.length > 0 && (
-              <Text size="xs" data-testid="timeline-fond" className="timeline-fond">
-                Jours de fond disponibles ({fond.length}) :{' '}
-                {fond
-                  .map(
-                    (j) =>
-                      `${dateFrise(jour(j.date), { dateStyle: 'short' })} ${j.label} (${j.famille === 'feries' ? 'férié' : 'fermeture'})`,
-                  )
-                  .join(' · ')}
-                . Le fond est un repère : il ne change aucune occurrence.
-              </Text>
-            )}
-            {horsSerie.length > 0 && (
-              <Stack gap="xs" className="timeline-hors">
-                <Text className="texte-titre" size="sm">
-                  Actions hors série ({horsSerie.length})
-                </Text>
-                <Text size="xs" c="dimmed">
-                  Elles se suivent dans le{' '}
-                  <Anchor component={Link} to="/pilotage/actions?tvue=timeline" inherit>
-                    plan d’actions
-                  </Anchor>
-                  .
-                </Text>
-                <Group gap="xs">
-                  {horsSerie.map((o) => (
-                    <Button key={o.id} variant="subtle" size="compact-sm" onClick={() => onOpen(o)}>
-                      {o.name}
-                    </Button>
-                  ))}
-                </Group>
-              </Stack>
-            )}
-            {voirNorme && (
-              <Group>
-                <Button
-                  variant="default"
-                  onClick={() => {
-                    setComplements(false);
-                    setNorme('1');
-                  }}
-                >
-                  Séries proposées par la norme ({SERIES_PROPOSEES.length})
-                </Button>
-              </Group>
-            )}
-          </Stack>
-        </Drawer>
-      )}
+        </Stack>
+      </Drawer>
     </section>
   );
 }

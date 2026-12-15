@@ -2,7 +2,7 @@
    reste entière ; quand le nom d'une case ferait moins de 13 px à l'écran, il est écrit sur une ligne à 13 px à l'écran
    (13 / zoom unités, graisse 600), coupé par « … » s'il ne tient pas dans la case, masqué si la case est trop petite ; les
    autres libellés sont masqués sous leur seuil ; le nom complet s'affiche au survol ou au focus clavier quand le nom écrit
-   est coupé ou masqué. Au-delà du seuil, rendu normal. Hors du style « Verre » et dans les exports, rien ne change.
+   est coupé ou masqué. Au-delà du seuil, rendu normal. Dans les exports, rien ne change.
    Objets fictifs, rendu statique sans réseau (mesure des textes : estimation prudente). */
 import { texteRendu } from './rendu-statique';
 import type { CartoObject, FrameObject, MapNode } from '@suivi/shared/carto';
@@ -80,7 +80,7 @@ describe('libellés de la carte : seuil de 13 px à l’écran', () => {
     expect(libelleLisible(10.5, 1.2)).toBe(false);
   });
 
-  it('sans contexte (exports, autres styles) : tout est dessiné comme avant, sans marque de coupe', () => {
+  it('sans contexte (exports) : tout est dessiné comme avant, sans marque de coupe', () => {
     expect(libelleLisible(10.5, null)).toBe(true);
     const h = noeud();
     expect(textes(h)).toEqual(['PR9', 'Achats', 'Processus de support', 'Dans le périmètre']);
@@ -284,7 +284,7 @@ describe('étiquette du nom au survol ou au focus : taille fixe, au-dessus de l�
 });
 
 const src = (f: string) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8');
-describe('style « Verre » seulement, cartographie seulement', () => {
+describe('cartographie seulement', () => {
   it('le canevas ne masque et n’étiquette que sur demande (lisibilite), sinon rendu inchangé', () => {
     const c = src('carto/Canevas.tsx');
     expect(c).toContain('lisibilite?: boolean;');
@@ -295,9 +295,8 @@ describe('style « Verre » seulement, cartographie seulement', () => {
     );
   });
 
-  it('la page Cartographie la demande en style « Verre » ; la carte des risques et les exports restent inchangés', () => {
-    expect(src('pages/Cartographie.tsx')).toContain('lisibilite={verre}');
-    expect(src('pages/Cartographie.tsx')).toContain("useMe().appearance.style === 'verre'");
+  it('la page Cartographie la demande ; la carte des risques et les exports restent inchangés', () => {
+    expect(src('pages/Cartographie.tsx')).toMatch(/<Canevas[\s\S]*\n\s+lisibilite\n/);
     expect(src('grc/RiskMap.tsx')).not.toContain('lisibilite');
     expect(src('carto/exports.tsx')).not.toContain('ZoomLibelles');
   });

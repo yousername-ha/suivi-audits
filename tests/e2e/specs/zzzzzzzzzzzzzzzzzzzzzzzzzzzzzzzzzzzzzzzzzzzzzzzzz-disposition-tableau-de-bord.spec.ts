@@ -71,7 +71,8 @@ test('disposition du tableau de bord : créer, clavier, glisser, largeur, masque
 
     await creerTableau(page, 'Recette disposition');
     const depart = await ordreEdition(page);
-    // Disposition standard : celle de la vue analytique, bandeau en tête (ADR 0108).
+    // Disposition standard : celle de la vue analytique, bandeau en tête (ADR 0108). Le bandeau (identifiant « bandeau »)
+    // est la dalle « À traiter » du style « Verre », seul style depuis l'ADR 0121.
     expect(depart[0]).toBe('bandeau');
 
     // Clavier : la deuxième dalle passe en tête, annoncée « position 1 ».
@@ -140,7 +141,7 @@ test('disposition du tableau de bord : créer, clavier, glisser, largeur, masque
     await catalogue.getByRole('button', { name: 'Ajouter « Audits & constats »', exact: true }).click();
     await expect(page.locator('[data-dalle="constats"]')).toHaveCount(1);
     await catalogue.getByRole('button', { name: 'Ajouter « Écarts par statut »', exact: true }).click();
-    await catalogue.getByRole('button', { name: 'Ajouter encore « Bandeau ISO 27001 / HDS »', exact: true }).click();
+    await catalogue.getByRole('button', { name: 'Ajouter encore « À traiter »', exact: true }).click();
     await expect(page.locator('[data-cle="bandeau~2"]')).toHaveCount(1);
     await page.keyboard.press('Escape');
     await expect(catalogue).toHaveCount(0);
@@ -169,7 +170,7 @@ test('disposition du tableau de bord : créer, clavier, glisser, largeur, masque
       await expect(page.locator('.tdb-grille > section[aria-label="Audits & constats"]')).toHaveCount(0);
       await expect(page.locator('.tdb-grille > section[aria-label="Plan d’action"]')).toHaveClass(/tdb-l12/);
       await expect(page.locator('.tdb-grille > section[aria-label="Plan d’action"]')).toHaveClass(/tdb-h6/);
-      await expect(page.locator('.tdb-grille > section[aria-label="Bandeau ISO 27001 / HDS"]')).toHaveCount(2);
+      await expect(page.locator('.tdb-grille > section[aria-label="À traiter"]')).toHaveCount(2);
       await expect(page.locator('.tdb-grille > section[aria-label="Écarts par statut"] .graph-anneau')).toHaveCount(1);
     };
     await verifier();
@@ -248,7 +249,7 @@ test('partage du tableau de bord : un compte Lecteur l’affiche depuis sa liste
     await page.getByRole('button', { name: 'Enregistrer' }).click();
     await expect(page.getByRole('button', { name: 'Partager' })).toBeVisible();
     const voulu = await ordreLecture(page);
-    expect(voulu.at(-1)).toBe('Bandeau ISO 27001 / HDS');
+    expect(voulu.at(-1)).toBe('À traiter');
 
     await page.getByRole('button', { name: 'Partager' }).click();
     const zone = page.getByRole('region', { name: 'Partager mon tableau de bord' });
@@ -283,7 +284,7 @@ test('partage du tableau de bord : un compte Lecteur l’affiche depuis sa liste
       await boutonListe(lp).click();
       const liste = lp.getByRole('list', { name: 'Mes tableaux de bord' });
       await liste.getByRole('button', { name: /^Recette partage/ }).click();
-      await expect.poll(async () => (await ordreLecture(lp)).at(-1)).toBe('Bandeau ISO 27001 / HDS');
+      await expect.poll(async () => (await ordreLecture(lp)).at(-1)).toBe('À traiter');
       await expect(lp.getByRole('note').filter({ hasText: 'Tableau partagé par' })).toBeVisible();
       await expect(lp.getByRole('heading', { level: 2, name: 'Recette partage', exact: true })).toBeVisible();
       await expect(lp.getByText(/^Tableau partagé de .+, en lecture seule$/)).toBeVisible();
@@ -299,14 +300,14 @@ test('partage du tableau de bord : un compte Lecteur l’affiche depuis sa liste
       await expect(favoris(lp).getByRole('tab', { name: /^Recette partage/ })).toHaveAttribute('aria-selected', 'true');
       await expect(lp.getByRole('heading', { level: 2, name: 'Recette partage', exact: true })).toHaveCount(0);
       await expect(lp.getByRole('button', { name: 'Retirer de mes favoris' })).toBeVisible();
-      await expect.poll(async () => (await ordreLecture(lp)).at(-1)).toBe('Bandeau ISO 27001 / HDS');
+      await expect.poll(async () => (await ordreLecture(lp)).at(-1)).toBe('À traiter');
       await expect(lp.getByRole('button', { name: 'Modifier la disposition' })).toHaveCount(0);
       await lp.reload();
       await expect(lp.getByRole('heading', { level: 1, name: /^Bonjour/ })).toBeVisible();
       await favoris(lp)
         .getByRole('tab', { name: /^Recette partage/ })
         .click();
-      await expect.poll(async () => (await ordreLecture(lp)).at(-1)).toBe('Bandeau ISO 27001 / HDS');
+      await expect.poll(async () => (await ordreLecture(lp)).at(-1)).toBe('À traiter');
       // Sans le droit, il ne peut ni le copier ni créer de tableau (le serveur refuse aussi).
       await expect(lp.getByRole('button', { name: 'Copier comme mon tableau' })).toHaveCount(0);
       const refus = await lecteur.request.post('/api/tableaux-de-bord', {

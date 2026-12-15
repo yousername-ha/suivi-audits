@@ -1,16 +1,14 @@
 /* PESTEL Studio (refonte Neon, lot 5, ADR 0093) : constellation des facteurs validée par le RSSI. Présentation seulement : la
    vue, la nomenclature et les classements viennent de l'API PESTEL existante, les écritures passent par `onClasser` (PUT
    existant, dans Pestel.tsx). Les enjeux internes restent à part et ne se classent pas. Aucun rattachement n'est fabriqué.
-   Style « Verre » (décisions du RSSI du 29/11/2026) : même grille que le SWOT par processus compact (SwotVerre.tsx), à la
-   hauteur de l'écran ; rail des facteurs à gauche, constellation en grand au centre (comme la matrice du SWOT), enjeux du
-   facteur choisi à droite avec classement en ligne ; enjeux à classer
-   signalés par une alerte qui ouvre le registre filtré.
-   Mêmes données, mêmes commandes, mêmes droits ; autres styles inchangés.
-   Registre des enjeux (ADR 0116, décisions du RSSI du 29/11/2026), style « Verre » comme le SWOT construit depuis les
-   fiches (autres styles inchangés) : liste « Sens » à côté de « Classement » (reprise par le SWOT des processus) et, sous
-   chaque enjeu, « N risques liés » (risques et pistes de progrès qui en découlent, traçabilité 4.1 → 6.1), rattachés
-   depuis le registre ou la liste du facteur. Le PESTEL ne range que des enjeux. Une
-   adresse `?enjeu=<référence>` (lien d'un élément du SWOT) ouvre le registre sur sa ligne, dans tous les styles. */
+   Décisions du RSSI du 29/11/2026 : même grille que le SWOT par processus compact (SwotVerre.tsx), à la hauteur de
+   l'écran ; rail des facteurs à gauche, constellation en grand au centre (comme la matrice du SWOT), enjeux du facteur
+   choisi à droite avec classement en ligne ; enjeux à classer signalés par une alerte qui ouvre le registre filtré.
+   Registre des enjeux (ADR 0116, décisions du RSSI du 29/11/2026), comme le SWOT construit depuis les fiches : liste
+   « Sens » à côté de « Classement » (reprise par le SWOT des processus) et, sous chaque enjeu, « N risques liés » (risques
+   et pistes de progrès qui en découlent, traçabilité 4.1 → 6.1), rattachés depuis le registre ou la liste du facteur.
+   Le PESTEL ne range que des enjeux. Une adresse `?enjeu=<référence>` (lien d'un élément du SWOT) ouvre le registre sur
+   sa ligne. */
 import { Symbole } from './ContexteLecture';
 import { ActionIcon, Select, Tooltip, VisuallyHidden } from '@mantine/core';
 import { BoiteOutils, Surligne } from '../components/BarreOutils';
@@ -18,7 +16,6 @@ import { useReducedMotion } from '@mantine/hooks';
 import { type EnjeuPestel, type FacteurPestel, type VuePestel, pluriel } from '@suivi/shared';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { useMe } from '../session';
 import { FichesLiees, SensEnjeuChamp, type Orienter, type Relier } from './PestelFiches';
 import { useHauteurRestante } from './SwotVerre';
 import { nombreFiches } from './swot-presentation';
@@ -31,7 +28,6 @@ import {
   groupesPestel,
   optionsClassement,
   processusEnjeu,
-  titrePerspectives,
 } from './pestel-presentation';
 
 const ICONES: Record<string, ReactNode> = {
@@ -158,23 +154,6 @@ function Classement({
     </div>
   );
 }
-function Enjeu({ enjeu, ...props }: ProprietesEnjeu & { enjeu: EnjeuPestel }) {
-  return (
-    <article className="pestel-focus-issue">
-      <div className="pestel-issue-title">
-        <span className="pestel-issue-pin">
-          <Icone nom="document" />
-        </span>
-        <h3>{enjeu.label}</h3>
-      </div>
-      {enjeu.description && <p className="pestel-issue-description">{enjeu.description}</p>}
-      <div className="pestel-issue-bottom">
-        <Processus enjeu={enjeu} noms={props.noms} />
-        <Classement enjeu={enjeu} {...props} />
-      </div>
-    </article>
-  );
-}
 
 const sansEffet = async () => false;
 
@@ -205,15 +184,14 @@ export function PestelStudio({
   const [registre, setRegistre] = useState(false),
     [recherche, setRecherche] = useState(''),
     [statut, setStatut] = useState(''),
-    // Style « Verre » : filtre « Classement » du registre (facteur ou « Non classé ») et enjeu désigné depuis la liste.
+    // Filtre « Classement » du registre (facteur ou « Non classé ») et enjeu désigné depuis la liste.
     [classement, setClassement] = useState<string | null>(null),
     [cible, setCible] = useState<string | null>(null),
     [panneau, montrer] = useState<'internes' | 'methode' | null>(null),
     [edition, modifier] = useState<{ ref: string; retrait: boolean } | null>(null),
     [ajout, ajouter] = useState(false);
-  // Style « Verre » : vue compacte, à la hauteur de l'écran (décisions du RSSI du 29/11/2026). Autres styles inchangés.
-  const verre = useMe().appearance.style === 'verre';
-  const grille = useHauteurRestante<HTMLDivElement>(verre, true);
+  // Vue compacte, à la hauteur de l'écran (décisions du RSSI du 29/11/2026).
+  const grille = useHauteurRestante<HTMLDivElement>(true, true);
   // Animations en continu (ADR 0099) : seule la préférence système de mouvement réduit les arrête.
   const reduit = useReducedMotion();
   const anime = !reduit;
@@ -235,11 +213,10 @@ export function PestelStudio({
   const groupes = groupesPestel(vue);
   const selection = facteurAffiche(groupes, params.get('facteur'));
   const externes = enjeuxExternes(vue);
-  const classes = vue.parFacteur.reduce((n, g) => n + g.enjeux.length, 0);
   const dense = constellationDense(groupes);
-  // Verre : le registre liste aussi les enjeux internes (sens et risques liés, sans classement PESTEL ; décision du RSSI du
+  // Le registre liste aussi les enjeux internes (sens et risques liés, sans classement PESTEL ; décision du RSSI du
   // 29/11/2026), après les externes ; un filtre « Classement » ne retient que des externes.
-  const duRegistre = verre ? [...externes, ...vue.internes] : externes;
+  const duRegistre = [...externes, ...vue.internes];
   const filtres =
     classement === null
       ? duRegistre
@@ -267,10 +244,9 @@ export function PestelStudio({
     const actif = document.activeElement as HTMLElement | null;
     const origine = actif?.closest('.pestel-assignment')?.querySelector<HTMLInputElement>('input') ?? actif;
     const depuisNonClasses = !!origine?.closest('.pestel-unclassified');
-    // Verre : le classement se fait dans le registre ; une ligne qui sort du filtre « Classement » rend le focus au titre
+    // Le classement se fait dans le registre ; une ligne qui sort du filtre « Classement » rend le focus au titre
     // du registre (elle est retirée après l'enregistrement).
     const sortDuFiltre =
-      verre &&
       !!origine?.closest('.pestel-registry') &&
       classement !== null &&
       (classement === NON_CLASSE ? !!facteur : facteur !== classement);
@@ -312,14 +288,12 @@ export function PestelStudio({
     onOrienter: orienter,
     onRelier: relier,
   };
-  /** Ouvre le registre ; en Verre, éventuellement filtré sur un classement, ou sur la ligne d'un enjeu désigné. */
+  /** Ouvre le registre, éventuellement filtré sur un classement, ou sur la ligne d'un enjeu désigné. */
   const ouvrirRegistre = (options: { classement?: string; enjeu?: string } = {}) => {
     setRegistre(true);
-    if (verre) {
-      setClassement(options.classement ?? null);
-      setRecherche('');
-      setCible(options.enjeu ?? null);
-    }
+    setClassement(options.classement ?? null);
+    setRecherche('');
+    setCible(options.enjeu ?? null);
     requestAnimationFrame(() => {
       const ligne = options.enjeu ? lignes.current.get(options.enjeu) : undefined;
       if (ligne) {
@@ -356,51 +330,9 @@ export function PestelStudio({
     // Une seule fois par référence demandée.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enjeuDemande]);
-  const voirNonClasses = () => {
-    // Verre : plus d'encadré des enjeux à classer, le registre s'ouvre filtré sur eux.
-    if (verre) return ouvrirRegistre({ classement: NON_CLASSE });
-    nonClassesRef.current?.scrollIntoView({ block: 'center', behavior: defilement });
-    nonClassesRef.current?.focus({ preventScroll: true });
-  };
+  // Plus d'encadré des enjeux à classer : le registre s'ouvre filtré sur eux.
+  const voirNonClasses = () => ouvrirRegistre({ classement: NON_CLASSE });
 
-  const barreOutils = (
-    <div className="pestel-toolbar">
-      <span className="pestel-status" role="status">
-        {enCours ? 'Enregistrement du classement…' : statut}
-      </span>
-      <button
-        type="button"
-        className="pestel-button"
-        ref={commandeRegistre}
-        aria-expanded={registre}
-        aria-controls={ids.registre}
-        onClick={registre ? replierRegistre : () => ouvrirRegistre()}
-      >
-        <Icone nom="list" />
-        Registre complet
-      </button>
-    </div>
-  );
-  const synthese = (
-    <div className="pestel-overview" role="group" aria-label="Synthèse des enjeux">
-      {[
-        { valeur: externes.length, libelle: 'Enjeux externes', icone: 'globe', ton: 'pestel-metric-blue' },
-        { valeur: classes, libelle: 'Classés par facteur', icone: 'check', ton: 'pestel-metric-green' },
-        { valeur: vue.nonClasses.length, libelle: 'À classer', icone: 'warning', ton: 'pestel-metric-amber' },
-        { valeur: vue.internes.length, libelle: 'Internes · hors PESTEL', icone: 'tree', ton: 'pestel-metric-muted' },
-      ].map((m) => (
-        <div key={m.libelle} className={m.ton}>
-          <span className="pestel-metric-icon">
-            <Icone nom={m.icone} />
-          </span>
-          <span>
-            <b>{m.valeur}</b>
-            <small>{m.libelle}</small>
-          </span>
-        </div>
-      ))}
-    </div>
-  );
   const constellation = (
     <div className={`pestel-constellation${dense ? ' pestel-constellation-dense' : ''}`} data-count={groupes.length}>
       {!dense && groupes.length > 0 && (
@@ -485,8 +417,8 @@ export function PestelStudio({
         <h3>{e.label}</h3>
         {e.description && <p>{e.description}</p>}
         <Processus enjeu={e} noms={processus} />
-        {/* Verre : risques liés à l'enjeu interne (4.1 → 6.1), en lecture ; ils se rattachent dans le registre. */}
-        {verre && <FichesLiees smsi={smsi} enjeu={e} edition={false} enCours={enCours} onRelier={relier} />}
+        {/* Risques liés à l'enjeu interne (4.1 → 6.1), en lecture ; ils se rattachent dans le registre. */}
+        <FichesLiees smsi={smsi} enjeu={e} edition={false} enCours={enCours} onRelier={relier} />
       </article>
     ))
   ) : (
@@ -502,38 +434,34 @@ export function PestelStudio({
     >
       <header>
         <div>
-          <span className="pestel-eyebrow">{verre ? 'Enjeux externes et internes' : 'Tous les enjeux externes'}</span>
+          <span className="pestel-eyebrow">Enjeux externes et internes</span>
           <h2 id={ids.titreRegistre} ref={titreRegistreRef} tabIndex={-1}>
             Registre complet <span>{duRegistre.length}</span>
           </h2>
         </div>
-        {verre && (
-          <span className="pestel-status" role="status">
-            {enCours ? 'Enregistrement du classement…' : statut}
-          </span>
-        )}
+        <span className="pestel-status" role="status">
+          {enCours ? 'Enregistrement du classement…' : statut}
+        </span>
         <BoiteOutils
-          label={verre ? 'Outils du registre des enjeux' : 'Outils du registre des enjeux externes'}
+          label="Outils du registre des enjeux"
           total={duRegistre.length}
           affiches={visibles.length}
           recherche={{
-            label: verre ? 'Rechercher dans les enjeux' : 'Rechercher dans les enjeux externes',
+            label: 'Rechercher dans les enjeux',
             value: recherche,
             onChange: setRecherche,
             placeholder: 'Intitulé, facteur ou processus…',
           }}
-          {...(verre && {
-            puces: [
-              {
-                cle: 'classement',
-                libelle: 'Classement',
-                valeur: classement,
-                options: optionsClassement(vue),
-                onChange: setClassement,
-              },
-            ],
-            libelleTout: 'Tous',
-          })}
+          puces={[
+            {
+              cle: 'classement',
+              libelle: 'Classement',
+              valeur: classement,
+              options: optionsClassement(vue),
+              onChange: setClassement,
+            },
+          ]}
+          libelleTout="Tous"
         />
       </header>
       <div>
@@ -545,8 +473,8 @@ export function PestelStudio({
               if (ligne) lignes.current.set(e.ref, ligne);
               else lignes.current.delete(e.ref);
             }}
-            tabIndex={verre && cible === e.ref ? -1 : undefined}
-            data-cible={verre && cible === e.ref ? 'oui' : undefined}
+            tabIndex={cible === e.ref ? -1 : undefined}
+            data-cible={cible === e.ref ? 'oui' : undefined}
           >
             <div>
               <h3>
@@ -554,24 +482,20 @@ export function PestelStudio({
               </h3>
               {e.description && <p className="pestel-issue-description">{e.description}</p>}
               <Processus enjeu={e} noms={processus} />
-              {verre && <FichesLiees smsi={smsi} enjeu={e} edition={modifiable} enCours={enCours} onRelier={relier} />}
+              <FichesLiees smsi={smsi} enjeu={e} edition={modifiable} enCours={enCours} onRelier={relier} />
             </div>
-            {verre ? (
-              // Verre : « Classement » et « Sens » côte à côte, à droite de la ligne ; un enjeu interne n'a pas de
-              // classement (le PESTEL reste externe).
-              <div className="pestel-registry-reglages">
-                {e.nature === 'int' ? (
-                  <div className="pestel-assignment">
-                    <span className="pestel-static-factor">Interne · hors PESTEL</span>
-                  </div>
-                ) : (
-                  <Classement enjeu={e} {...proprietes} registre />
-                )}
-                <SensEnjeuChamp enjeu={e} modifiable={modifiable} enCours={enCours} onOrienter={orienter} />
-              </div>
-            ) : (
-              <Classement enjeu={e} {...proprietes} registre />
-            )}
+            {/* « Classement » et « Sens » côte à côte, à droite de la ligne ; un enjeu interne n'a pas de classement (le
+                PESTEL reste externe). */}
+            <div className="pestel-registry-reglages">
+              {e.nature === 'int' ? (
+                <div className="pestel-assignment">
+                  <span className="pestel-static-factor">Interne · hors PESTEL</span>
+                </div>
+              ) : (
+                <Classement enjeu={e} {...proprietes} registre />
+              )}
+              <SensEnjeuChamp enjeu={e} modifiable={modifiable} enCours={enCours} onOrienter={orienter} />
+            </div>
           </article>
         ))}
       </div>
@@ -582,7 +506,7 @@ export function PestelStudio({
       )}
       <footer>
         <span>
-          {visibles.length} sur {duRegistre.length} {verre ? 'enjeux' : 'enjeux externes'}
+          {visibles.length} sur {duRegistre.length} enjeux
         </span>
         <button type="button" className="pestel-button pestel-small" onClick={replierRegistre}>
           Revenir à la vue graphique <Icone nom="arrow" />
@@ -595,346 +519,104 @@ export function PestelStudio({
       Aucun enjeu : ils proviennent des objectifs (enjeux associés), des analyses SWOT et de la carte de contexte.
     </p>
   );
-  const texteMethode = (
-    <p>
-      Le PESTEL n’est pas exigé par la norme ISO 9001:2015 : c’est une présentation facultative des enjeux externes de
-      l’article 4.1. La note 2 de 4.1 cite l’environnement juridique, technologique, concurrentiel, commercial,
-      culturel, social et économique ; les facteurs « politique » et « environnemental » vont au-delà. Les facteurs sont
-      ceux de votre nomenclature. Les enjeux internes (valeurs, culture, connaissances, performance, note 3) restent
-      dans le contexte et le SWOT.
-    </p>
-  );
 
-  if (verre) {
-    const nEnjeux = (n: number) => `${n} enjeu${n > 1 ? 'x' : ''}`;
-    return (
-      <section
-        className="pestel-studio swotc pestelc"
-        aria-label="PESTEL des enjeux externes"
-        data-motion={anime ? 'on' : 'off'}
-      >
-        <div className="swotc-grille" ref={grille}>
-          <nav className="swotc-rail" aria-label="Choisir un facteur">
-            <h2 className="swotc-titre">
-              Facteurs <span>· {groupes.length}</span>
-            </h2>
-            {groupes.length ? (
-              <ul className="swotc-rail-liste">
-                {groupes.map((g) => (
-                  <li key={g.facteur.id}>
-                    <button
-                      type="button"
-                      className="swotc-processus"
-                      data-tone={g.teinte}
-                      aria-current={g === selection ? 'true' : undefined}
-                      aria-controls={ids.focus}
-                      onClick={() => choisir(g.facteur.id)}
-                    >
-                      <span className="swotc-processus-code">
-                        <Icone nom={g.icone} />
-                      </span>
-                      <span className="swotc-processus-texte">
-                        <span className="swotc-processus-nom">{g.facteur.label}</span>
-                      </span>
-                      <span className="swotc-indicateur swotc-nombre">
-                        {g.enjeux.length}
-                        <VisuallyHidden> {g.enjeux.length > 1 ? 'enjeux' : 'enjeu'}</VisuallyHidden>
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="swotc-vide">Aucun facteur défini dans la nomenclature.</p>
-            )}
-          </nav>
-          <div className="swotc-centre">
-            {/* Centre : la constellation en grand, cliquable, comme la matrice au centre du SWOT. */}
-            <section className="pestel-stage pestelc-scene" aria-labelledby={ids.scene}>
-              <header className="pestelc-scene-entete">
-                <h2 className="swotc-titre" id={ids.scene}>
-                  {panneau ? (
-                    <button type="button" className="pestel-button" onClick={() => montrer(null)}>
-                      Revenir à la vue d’ensemble
-                    </button>
-                  ) : (
-                    'Vue d’ensemble'
-                  )}
-                </h2>
-                {aClasser > 0 && (
-                  <Tooltip
-                    label={`${nEnjeux(aClasser)} à classer : ouvrir les fiches à compléter`}
-                    withArrow
-                    openDelay={250}
-                    events={{ hover: true, focus: true, touch: false }}
-                  >
-                    <button
-                      type="button"
-                      className="pestelc-alerte"
-                      aria-label={`${nEnjeux(aClasser)} à classer : ouvrir les fiches à compléter`}
-                      onClick={voirNonClasses}
-                    >
-                      <Icone nom="warning" />
-                      {aClasser}
-                    </button>
-                  </Tooltip>
-                )}
-              </header>
-              {panneau === 'internes' ? (
-                <section className="pestel-internal-shelf" aria-label="Enjeux internes">
-                  <h3>Enjeux internes · hors PESTEL</h3>
-                  <div>{enjeuxInternes}</div>
-                </section>
-              ) : panneau === 'methode' ? (
-                <aside className="pestel-methodology" aria-label="À propos de la lecture PESTEL">
-                  <h3>PESTEL et ISO/IEC 27001</h3>
-                  <p>
-                    Le PESTEL aide à examiner les enjeux externes du SMSI (article 4.1). La norme laisse le choix de la
-                    méthode. Les enjeux internes restent dans le contexte.
-                  </p>
-                  <p>
-                    Un enjeu favorable peut alimenter les opportunités du SWOT, un enjeu défavorable les menaces. Les
-                    risques et les pistes de progrès se rattachent à l’enjeu (article 6.1).
-                  </p>
-                </aside>
-              ) : (
-                constellation
-              )}
-            </section>
-          </div>
-          <aside className="swotc-colonne pestelc-colonne" aria-label="Enjeux du facteur et accès">
-            <section
-              className="pestel-factor-focus"
-              id={ids.focus}
-              data-tone={selection?.teinte ?? 'technologique'}
-              aria-labelledby={ids.titreFocus}
-            >
-              <header>
-                <div className="pestel-focus-icon">
-                  <Icone nom={selection?.icone ?? 'globe'} />
-                </div>
-                <h2 id={ids.titreFocus}>{selection?.facteur.label ?? 'Aucun facteur défini'}</h2>
-                {selection && <span className="pestel-focus-count">{nEnjeux(selection.enjeux.length)}</span>}
-                {selection && modifiable && (
-                  <ActionIcon
-                    variant="subtle"
-                    aria-expanded={ajout}
-                    title="Classer un enjeu externe"
-                    aria-label={'Ajouter un enjeu · ' + selection.facteur.label}
-                    disabled={enCours}
-                    onClick={() => {
-                      modifier(null);
-                      ajouter(!ajout);
-                    }}
-                  >
-                    <Symbole action="Ajouter" />
-                  </ActionIcon>
-                )}
-              </header>
-              {selection && ajout && modifiable && (
-                <div className="pe-ajout">
-                  {vue.nonClasses.length > 3 ? (
-                    <Select
-                      allowDeselect={false}
-                      searchable
-                      autoFocus
-                      aria-label="Enjeu externe à classer"
-                      placeholder="Choisir un enjeu à classer"
-                      nothingFoundMessage="Aucun enjeu trouvé"
-                      value={null}
-                      disabled={enCours}
-                      data={vue.nonClasses.map((e) => ({ value: e.ref, label: e.label }))}
-                      onChange={async (ref) => {
-                        const e = vue.nonClasses.find((e) => e.ref === ref);
-                        if (e) await affecter(e);
-                      }}
-                    />
-                  ) : vue.nonClasses.length ? (
-                    <div className="pe-choix">
-                      <strong>Enjeux à classer</strong>
-                      {vue.nonClasses.map((e) => (
-                        <button type="button" key={e.ref} disabled={enCours} onClick={() => void affecter(e)}>
-                          <Symbole action="Ajouter" />
-                          {e.label}
-                        </button>
-                      ))}
-                    </div>
-                  ) : (
-                    <p>Tous les enjeux externes sont classés.</p>
-                  )}
-                  <Link to={`/pilotage/contexte?perimetre=${encodeURIComponent(smsi)}`}>
-                    Créer un enjeu dans le contexte
-                  </Link>
-                  <button type="button" onClick={() => ajouter(false)}>
-                    Annuler
-                  </button>
-                </div>
-              )}
-              {selection?.enjeux.length ? (
-                <ul className="pestel-focus-list">
-                  {selection.enjeux.map((e) => (
-                    <li className="pestel-focus-issue pestelc-enjeu" key={e.ref} data-source={e.source}>
-                      <div className="pe-ligne">
-                        <h3>
-                          <button
-                            type="button"
-                            className="pestelc-enjeu-ouvrir"
-                            onClick={() => ouvrirRegistre({ enjeu: e.ref })}
-                          >
-                            {e.label}
-                            <VisuallyHidden> : ouvrir dans le registre</VisuallyHidden>
-                          </button>
-                        </h3>
-                        {modifiable && (
-                          <div className="ctx-outils">
-                            <ActionIcon
-                              aria-expanded={edition?.ref === e.ref && !edition.retrait}
-                              aria-label={'Modifier · ' + e.label}
-                              title="Modifier le classement et le sens"
-                              variant="subtle"
-                              disabled={enCours}
-                              onClick={() => {
-                                ajouter(false);
-                                modifier(
-                                  edition?.ref === e.ref && !edition.retrait ? null : { ref: e.ref, retrait: false },
-                                );
-                              }}
-                            >
-                              <Symbole action="Modifier" />
-                            </ActionIcon>
-                            <ActionIcon
-                              aria-label={'Déclasser · ' + e.label}
-                              title="Retirer du facteur"
-                              variant="subtle"
-                              className="ctx-retirer"
-                              disabled={enCours}
-                              onClick={() => {
-                                ajouter(false);
-                                modifier({ ref: e.ref, retrait: true });
-                              }}
-                            >
-                              <Symbole action="Supprimer" />
-                            </ActionIcon>
-                          </div>
-                        )}
-                      </div>
-                      {modifiable &&
-                        edition?.ref === e.ref &&
-                        (edition.retrait ? (
-                          <div className="pe-confirm">
-                            Retirer du facteur et garder l’enjeu ?
-                            <button type="button" disabled={enCours} onClick={() => modifier(null)}>
-                              Annuler
-                            </button>
-                            <button
-                              type="button"
-                              disabled={enCours}
-                              onClick={async () => {
-                                if (await classer(e, null)) modifier(null);
-                              }}
-                            >
-                              Retirer
-                            </button>
-                          </div>
-                        ) : (
-                          <div className="pe-reglages">
-                            <Classement
-                              enjeu={e}
-                              {...proprietes}
-                              onClasser={async (enjeu, facteur) => {
-                                const ok = await classer(enjeu, facteur);
-                                if (ok) modifier(null);
-                                return ok;
-                              }}
-                            />
-                            <SensEnjeuChamp
-                              enjeu={e}
-                              modifiable={modifiable}
-                              enCours={enCours}
-                              onOrienter={orienter}
-                              dansFacteur
-                            />
-                          </div>
-                        ))}
-                      {e.description && <p className="pestel-issue-description">{e.description}</p>}
-                      {/* Liste épurée : sans processus, rien n'est affiché (la mention reste dans le registre). */}
-                      {e.processus.length > 0 && <Processus enjeu={e} noms={processus} />}
-                      <FichesLiees smsi={smsi} enjeu={e} edition={modifiable} enCours={enCours} onRelier={relier} />
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                facteurVide
-              )}
-            </section>
-            <button
-              type="button"
-              className="swotc-bloc swotc-registre pestelc-acces"
-              aria-pressed={panneau === 'internes'}
-              onClick={() => montrer(panneau === 'internes' ? null : 'internes')}
-            >
-              <Icone nom="tree" />
-              <span className="swotc-registre-texte">
-                <span className="swotc-registre-titre">Enjeux internes · {vue.internes.length}</span>
-              </span>
-              <Icone nom="arrow" />
-            </button>
-            <button
-              type="button"
-              className="swotc-bloc swotc-registre pestelc-acces"
-              aria-pressed={panneau === 'methode'}
-              onClick={() => montrer(panneau === 'methode' ? null : 'methode')}
-            >
-              <Icone nom="info" />
-              <span className="swotc-registre-texte">
-                <span className="swotc-registre-titre">Comprendre cette lecture</span>
-              </span>
-              <Icone nom="arrow" />
-            </button>
-            <button
-              type="button"
-              className="swotc-bloc swotc-registre pestelc-acces"
-              ref={commandeRegistre}
-              aria-expanded={registre}
-              aria-controls={ids.registre}
-              onClick={registre ? replierRegistre : () => ouvrirRegistre()}
-            >
-              <Icone nom="list" />
-              <span className="swotc-registre-texte">
-                <span className="swotc-registre-titre">Registre des enjeux</span>
-                <span className="swotc-registre-detail">{nombreFiches(duRegistre.length)} · plus bas</span>
-              </span>
-              <Icone nom="arrow" />
-            </button>
-          </aside>
-        </div>
-        {registreComplet}
-        {sourceVide}
-      </section>
-    );
-  }
-
+  const nEnjeux = (n: number) => `${n} enjeu${n > 1 ? 'x' : ''}`;
   return (
-    <section className="pestel-studio" aria-label="PESTEL des enjeux externes" data-motion={anime ? 'on' : 'off'}>
-      {barreOutils}
-      {synthese}
-      <section className="pestel-stage" aria-labelledby={ids.scene}>
-        <header className="pestel-stage-heading">
-          <div>
-            <span className="pestel-eyebrow">Lecture de l’environnement</span>
-            <h2 id={ids.scene}>{titrePerspectives(groupes.length)}</h2>
-          </div>
-        </header>
-        <div className="pestel-explorer">
-          <div className="pestel-graph-panel">
-            {constellation}
-            <p className="pestel-graph-caption">
-              <Icone nom="info" />
-              {groupes.length
-                ? 'Sélectionnez un facteur pour explorer ses enjeux.'
-                : 'Aucun facteur défini dans la nomenclature.'}
-            </p>
-          </div>
+    <section
+      className="pestel-studio swotc pestelc"
+      aria-label="PESTEL des enjeux externes"
+      data-motion={anime ? 'on' : 'off'}
+    >
+      <div className="swotc-grille" ref={grille}>
+        <nav className="swotc-rail" aria-label="Choisir un facteur">
+          <h2 className="swotc-titre">
+            Facteurs <span>· {groupes.length}</span>
+          </h2>
+          {groupes.length ? (
+            <ul className="swotc-rail-liste">
+              {groupes.map((g) => (
+                <li key={g.facteur.id}>
+                  <button
+                    type="button"
+                    className="swotc-processus"
+                    data-tone={g.teinte}
+                    aria-current={g === selection ? 'true' : undefined}
+                    aria-controls={ids.focus}
+                    onClick={() => choisir(g.facteur.id)}
+                  >
+                    <span className="swotc-processus-code">
+                      <Icone nom={g.icone} />
+                    </span>
+                    <span className="swotc-processus-texte">
+                      <span className="swotc-processus-nom">{g.facteur.label}</span>
+                    </span>
+                    <span className="swotc-indicateur swotc-nombre">
+                      {g.enjeux.length}
+                      <VisuallyHidden> {g.enjeux.length > 1 ? 'enjeux' : 'enjeu'}</VisuallyHidden>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="swotc-vide">Aucun facteur défini dans la nomenclature.</p>
+          )}
+        </nav>
+        <div className="swotc-centre">
+          {/* Centre : la constellation en grand, cliquable, comme la matrice au centre du SWOT. */}
+          <section className="pestel-stage pestelc-scene" aria-labelledby={ids.scene}>
+            <header className="pestelc-scene-entete">
+              <h2 className="swotc-titre" id={ids.scene}>
+                {panneau ? (
+                  <button type="button" className="pestel-button" onClick={() => montrer(null)}>
+                    Revenir à la vue d’ensemble
+                  </button>
+                ) : (
+                  'Vue d’ensemble'
+                )}
+              </h2>
+              {aClasser > 0 && (
+                <Tooltip
+                  label={`${nEnjeux(aClasser)} à classer : ouvrir les fiches à compléter`}
+                  withArrow
+                  openDelay={250}
+                  events={{ hover: true, focus: true, touch: false }}
+                >
+                  <button
+                    type="button"
+                    className="pestelc-alerte"
+                    aria-label={`${nEnjeux(aClasser)} à classer : ouvrir les fiches à compléter`}
+                    onClick={voirNonClasses}
+                  >
+                    <Icone nom="warning" />
+                    {aClasser}
+                  </button>
+                </Tooltip>
+              )}
+            </header>
+            {panneau === 'internes' ? (
+              <section className="pestel-internal-shelf" aria-label="Enjeux internes">
+                <h3>Enjeux internes · hors PESTEL</h3>
+                <div>{enjeuxInternes}</div>
+              </section>
+            ) : panneau === 'methode' ? (
+              <aside className="pestel-methodology" aria-label="À propos de la lecture PESTEL">
+                <h3>PESTEL et ISO/IEC 27001</h3>
+                <p>
+                  Le PESTEL aide à examiner les enjeux externes du SMSI (article 4.1). La norme laisse le choix de la
+                  méthode. Les enjeux internes restent dans le contexte.
+                </p>
+                <p>
+                  Un enjeu favorable peut alimenter les opportunités du SWOT, un enjeu défavorable les menaces. Les
+                  risques et les pistes de progrès se rattachent à l’enjeu (article 6.1).
+                </p>
+              </aside>
+            ) : (
+              constellation
+            )}
+          </section>
+        </div>
+        <aside className="swotc-colonne pestelc-colonne" aria-label="Enjeux du facteur et accès">
           <section
             className="pestel-factor-focus"
             id={ids.focus}
@@ -945,110 +627,203 @@ export function PestelStudio({
               <div className="pestel-focus-icon">
                 <Icone nom={selection?.icone ?? 'globe'} />
               </div>
-              <div className="pestel-factor-heading">
-                <span className="pestel-eyebrow">
-                  {selection
-                    ? `${String(groupes.indexOf(selection) + 1).padStart(2, '0')} / Facteur sélectionné`
-                    : 'Nomenclature'}
-                </span>
-                <h2 id={ids.titreFocus}>{selection?.facteur.label ?? 'Aucun facteur défini'}</h2>
-              </div>
-              {selection && (
-                <span className="pestel-focus-count">
-                  <b>{selection.enjeux.length}</b> enjeu{selection.enjeux.length > 1 ? 'x' : ''}
-                </span>
+              <h2 id={ids.titreFocus}>{selection?.facteur.label ?? 'Aucun facteur défini'}</h2>
+              {selection && <span className="pestel-focus-count">{nEnjeux(selection.enjeux.length)}</span>}
+              {selection && modifiable && (
+                <ActionIcon
+                  variant="subtle"
+                  aria-expanded={ajout}
+                  title="Classer un enjeu externe"
+                  aria-label={'Ajouter un enjeu · ' + selection.facteur.label}
+                  disabled={enCours}
+                  onClick={() => {
+                    modifier(null);
+                    ajouter(!ajout);
+                  }}
+                >
+                  <Symbole action="Ajouter" />
+                </ActionIcon>
               )}
             </header>
-            <div className="pestel-focus-list">
-              {selection?.enjeux.length
-                ? selection.enjeux.map((e) => <Enjeu key={e.ref} enjeu={e} {...proprietes} />)
-                : facteurVide}
-            </div>
-            <footer>
-              <span className="pestel-factor-dot" aria-hidden="true" />
-              Enjeux externes du contexte de l’organisation
-            </footer>
+            {selection && ajout && modifiable && (
+              <div className="pe-ajout">
+                {vue.nonClasses.length > 3 ? (
+                  <Select
+                    allowDeselect={false}
+                    searchable
+                    autoFocus
+                    aria-label="Enjeu externe à classer"
+                    placeholder="Choisir un enjeu à classer"
+                    nothingFoundMessage="Aucun enjeu trouvé"
+                    value={null}
+                    disabled={enCours}
+                    data={vue.nonClasses.map((e) => ({ value: e.ref, label: e.label }))}
+                    onChange={async (ref) => {
+                      const e = vue.nonClasses.find((e) => e.ref === ref);
+                      if (e) await affecter(e);
+                    }}
+                  />
+                ) : vue.nonClasses.length ? (
+                  <div className="pe-choix">
+                    <strong>Enjeux à classer</strong>
+                    {vue.nonClasses.map((e) => (
+                      <button type="button" key={e.ref} disabled={enCours} onClick={() => void affecter(e)}>
+                        <Symbole action="Ajouter" />
+                        {e.label}
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <p>Tous les enjeux externes sont classés.</p>
+                )}
+                <Link to={`/pilotage/contexte?perimetre=${encodeURIComponent(smsi)}`}>
+                  Créer un enjeu dans le contexte
+                </Link>
+                <button type="button" onClick={() => ajouter(false)}>
+                  Annuler
+                </button>
+              </div>
+            )}
+            {selection?.enjeux.length ? (
+              <ul className="pestel-focus-list">
+                {selection.enjeux.map((e) => (
+                  <li className="pestel-focus-issue pestelc-enjeu" key={e.ref} data-source={e.source}>
+                    <div className="pe-ligne">
+                      <h3>
+                        <button
+                          type="button"
+                          className="pestelc-enjeu-ouvrir"
+                          onClick={() => ouvrirRegistre({ enjeu: e.ref })}
+                        >
+                          {e.label}
+                          <VisuallyHidden> : ouvrir dans le registre</VisuallyHidden>
+                        </button>
+                      </h3>
+                      {modifiable && (
+                        <div className="ctx-outils">
+                          <ActionIcon
+                            aria-expanded={edition?.ref === e.ref && !edition.retrait}
+                            aria-label={'Modifier · ' + e.label}
+                            title="Modifier le classement et le sens"
+                            variant="subtle"
+                            disabled={enCours}
+                            onClick={() => {
+                              ajouter(false);
+                              modifier(
+                                edition?.ref === e.ref && !edition.retrait ? null : { ref: e.ref, retrait: false },
+                              );
+                            }}
+                          >
+                            <Symbole action="Modifier" />
+                          </ActionIcon>
+                          <ActionIcon
+                            aria-label={'Déclasser · ' + e.label}
+                            title="Retirer du facteur"
+                            variant="subtle"
+                            className="ctx-retirer"
+                            disabled={enCours}
+                            onClick={() => {
+                              ajouter(false);
+                              modifier({ ref: e.ref, retrait: true });
+                            }}
+                          >
+                            <Symbole action="Supprimer" />
+                          </ActionIcon>
+                        </div>
+                      )}
+                    </div>
+                    {modifiable &&
+                      edition?.ref === e.ref &&
+                      (edition.retrait ? (
+                        <div className="pe-confirm">
+                          Retirer du facteur et garder l’enjeu ?
+                          <button type="button" disabled={enCours} onClick={() => modifier(null)}>
+                            Annuler
+                          </button>
+                          <button
+                            type="button"
+                            disabled={enCours}
+                            onClick={async () => {
+                              if (await classer(e, null)) modifier(null);
+                            }}
+                          >
+                            Retirer
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="pe-reglages">
+                          <Classement
+                            enjeu={e}
+                            {...proprietes}
+                            onClasser={async (enjeu, facteur) => {
+                              const ok = await classer(enjeu, facteur);
+                              if (ok) modifier(null);
+                              return ok;
+                            }}
+                          />
+                          <SensEnjeuChamp
+                            enjeu={e}
+                            modifiable={modifiable}
+                            enCours={enCours}
+                            onOrienter={orienter}
+                            dansFacteur
+                          />
+                        </div>
+                      ))}
+                    {e.description && <p className="pestel-issue-description">{e.description}</p>}
+                    {/* Liste épurée : sans processus, rien n'est affiché (la mention reste dans le registre). */}
+                    {e.processus.length > 0 && <Processus enjeu={e} noms={processus} />}
+                    <FichesLiees smsi={smsi} enjeu={e} edition={modifiable} enCours={enCours} onRelier={relier} />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              facteurVide
+            )}
           </section>
-        </div>
-        {!!groupes.length && (
-          <div className="pestel-factor-legend" role="group" aria-label="Facteurs de la nomenclature">
-            {groupes.map((g) => (
-              <button
-                type="button"
-                key={g.facteur.id}
-                data-tone={g.teinte}
-                aria-pressed={g === selection}
-                aria-controls={ids.focus}
-                onClick={() => choisir(g.facteur.id)}
-              >
-                <span aria-hidden="true">{g.lettre}</span>
-                {g.facteur.label}
-                <b>{g.enjeux.length}</b>
-              </button>
-            ))}
-          </div>
-        )}
-      </section>
-      <section
-        className="pestel-unclassified"
-        aria-label="Enjeux externes non classés"
-        ref={nonClassesRef}
-        tabIndex={-1}
-      >
-        <header>
-          <span className="pestel-metric-icon">
-            <Icone nom="warning" />
-          </span>
-          <div>
-            <span className="pestel-eyebrow">À compléter</span>
-            <h2>
-              Enjeux externes à classer <b>{vue.nonClasses.length}</b>
-            </h2>
-          </div>
-        </header>
-        <div className="pestel-unknown-rows">
-          {vue.nonClasses.length ? (
-            vue.nonClasses.map((e) => (
-              <article className="pestel-unknown-row" key={e.ref}>
-                <div>
-                  <h3>{e.label}</h3>
-                  {e.description && <p className="pestel-issue-description">{e.description}</p>}
-                  <Processus enjeu={e} noms={processus} />
-                </div>
-                <Classement enjeu={e} {...proprietes} />
-              </article>
-            ))
-          ) : (
-            <p className="pestel-all-classified">
-              {externes.length ? 'Tous les enjeux externes sont classés.' : 'Aucun enjeu externe à classer.'}
-            </p>
-          )}
-        </div>
-      </section>
-      <details className="pestel-internal-shelf" aria-label="Enjeux internes">
-        <summary>
-          <span className="pestel-metric-icon">
+          <button
+            type="button"
+            className="swotc-bloc swotc-registre pestelc-acces"
+            aria-pressed={panneau === 'internes'}
+            onClick={() => montrer(panneau === 'internes' ? null : 'internes')}
+          >
             <Icone nom="tree" />
-          </span>
-          <span>
-            <strong>
-              Enjeux internes, hors PESTEL <b>{vue.internes.length}</b>
-            </strong>
-            <small>Conservés dans le contexte et le SWOT, sans classement PESTEL.</small>
-          </span>
-          <span className="pestel-shelf-plus" aria-hidden="true" />
-        </summary>
-        <div>{enjeuxInternes}</div>
-      </details>
+            <span className="swotc-registre-texte">
+              <span className="swotc-registre-titre">Enjeux internes · {vue.internes.length}</span>
+            </span>
+            <Icone nom="arrow" />
+          </button>
+          <button
+            type="button"
+            className="swotc-bloc swotc-registre pestelc-acces"
+            aria-pressed={panneau === 'methode'}
+            onClick={() => montrer(panneau === 'methode' ? null : 'methode')}
+          >
+            <Icone nom="info" />
+            <span className="swotc-registre-texte">
+              <span className="swotc-registre-titre">Comprendre cette lecture</span>
+            </span>
+            <Icone nom="arrow" />
+          </button>
+          <button
+            type="button"
+            className="swotc-bloc swotc-registre pestelc-acces"
+            ref={commandeRegistre}
+            aria-expanded={registre}
+            aria-controls={ids.registre}
+            onClick={registre ? replierRegistre : () => ouvrirRegistre()}
+          >
+            <Icone nom="list" />
+            <span className="swotc-registre-texte">
+              <span className="swotc-registre-titre">Registre des enjeux</span>
+              <span className="swotc-registre-detail">{nombreFiches(duRegistre.length)} · plus bas</span>
+            </span>
+            <Icone nom="arrow" />
+          </button>
+        </aside>
+      </div>
       {registreComplet}
       {sourceVide}
-      <aside className="pestel-methodology" aria-label="À propos de la lecture PESTEL">
-        <p className="pestel-methodology-title">
-          <Icone nom="info" />
-          Comprendre cette lecture PESTEL
-        </p>
-        {texteMethode}
-      </aside>
     </section>
   );
 }

@@ -1,6 +1,6 @@
 /* SWOT par processus en vue compacte, style « Verre » (décision du RSSI du 28/11/2026) : rail des processus (repère S, W,
    O, T de l'analyse affichée, « aucune », ou nombre d'analyses), matrice au même visuel, colonne des analyses et lien vers le
-   registre complet ; « Nouvelle analyse » dans l'en-tête de la page. Les autres styles gardent la disposition actuelle.
+   registre complet ; « Nouvelle analyse » dans l'en-tête de la page.
    Données fictives, rendu statique sans réseau ni base (requêtes préremplies). */
 import { MantineProvider } from '@mantine/core';
 import type { GrcObject, MeOut, ProcessusCartes, Rattache } from '@suivi/shared';
@@ -117,7 +117,7 @@ const CARTES = {
   candidats: vides,
 } as unknown as ProcessusCartes;
 
-function client(style: 'verre' | 'sage') {
+function client(style: 'verre') {
   const qc = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, retry: false } } });
   qc.setQueryData(ME_KEY, {
     stage: 'ok',
@@ -134,7 +134,7 @@ function client(style: 'verre' | 'sage') {
   qc.setQueryData(['grc', P, 'swot-matrice', 'legacy:swots:SW1'], SW1);
   return qc;
 }
-const rendu = (e: ReactElement, style: 'verre' | 'sage' = 'verre', adresse = '/pilotage/swot') =>
+const rendu = (e: ReactElement, style: 'verre' = 'verre', adresse = '/pilotage/swot') =>
   renderToStaticMarkup(
     createElement(
       QueryClientProvider,
@@ -157,7 +157,6 @@ const matrice = (total?: number, writable = true) =>
     owners: [],
     writable,
     onOpen: () => undefined,
-    onCreate: () => undefined,
     onHistory: () => undefined,
     total,
     children: createElement('p', null, 'Registre fictif'),
@@ -387,36 +386,21 @@ describe('SWOT par processus : rendu selon le style', () => {
     expect(texte(h)).toContain('Les analyses chargées · 2');
   });
 
-  it('autres styles : disposition actuelle inchangée (carte du processus, listes de choix, bandeau des analyses)', () => {
-    const h = rendu(matrice(4), 'sage');
-    expect(h).toContain('class="swot-studio swot-vue"');
-    expect(h).toContain('swot-process-hero');
-    expect(h).toContain('swot-analysis-strip');
-    expect(texte(h)).toContain('Choisir un processus');
-    expect(texte(h)).toContain('Analyse affichée');
-    // Décision du RSSI du 09/12/2026 : le bouton d'ajout s'appelle « Ajouter une analyse SWOT » dans tous les styles.
-    expect(texte(h)).toContain('Ajouter une analyse SWOT');
-    expect(texte(h)).toContain('Analyse SWOT · SW1');
-    expect(h).not.toContain('swotc');
-    expect(h).toContain('<ul>');
-    expect(h).not.toContain('tabindex="0" aria-label="Éléments');
-  });
-
-  it('« Nouvelle analyse » : bouton principal violet de l’en-tête de page, en Verre et sur la page SWOT seulement', () => {
+  it('« Nouvelle analyse » : bouton principal violet de l’en-tête de page, sur la page SWOT seulement', () => {
     const page = lire('../src/pages/Pilotage.tsx');
-    expect(page).toContain("verre = useMe().appearance.style === 'verre'");
+    expect(page).not.toContain('appearance.style');
     const bloc = page.slice(
       page.indexOf('const nouvelleAnalyse ='),
       page.indexOf('return (', page.indexOf('const nouvelleAnalyse =')),
     );
-    expect(bloc).toMatch(/verre &&\s+section === 'swot' &&\s+allowed &&/);
+    expect(bloc).toMatch(/section === 'swot' &&\s+allowed &&/);
     expect(bloc).toContain("can(GRC_MODULES.swot, 'modifier')");
     expect(bloc).toContain('<Button variant="filled"');
     expect(bloc).toContain("onClick={() => create('swot')}");
-    // Décision du RSSI du 09/12/2026 : libellé harmonisé avec les autres ajouts, dans l'en-tête comme dans la matrice.
+    // Décision du RSSI du 09/12/2026 : libellé harmonisé avec les autres ajouts ; le seul ajout est celui de l'en-tête.
     expect(bloc).toContain('Ajouter une analyse SWOT');
     const matrice = lire('../src/pilotage/SwotMatrice.tsx');
-    expect(matrice).toContain('Ajouter une analyse SWOT');
+    expect(matrice).not.toContain('Ajouter une analyse SWOT');
     for (const source of [page, matrice]) expect(source).not.toContain('Nouvelle analyse SWOT');
     // Sans sélecteur ni bouton, l'en-tête reste sans groupe d'actions (autres pages inchangées).
     expect(page).toContain('(selecteurPerimetre || nouvelleAnalyse) && (');

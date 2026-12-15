@@ -68,7 +68,7 @@ import { EtatIntegration } from '../integrations/EtatIntegration';
 import { peutConfigurerIntegration } from '../integrations/etat-integration';
 import { resumeExecution } from '../integrations/integrations';
 import { machinesImportees, resumeBilanImport } from '../integrations/nessus';
-import { useCan, useStyleVerre } from '../session';
+import { useCan } from '../session';
 import {
   ETAT_PRIORITE,
   faitsPriorite,
@@ -204,7 +204,6 @@ export function ConstatsTable({
   constats: ConstatResumeDto[];
   onOuvrir: (id: string) => void;
 }) {
-  const verre = useStyleVerre();
   return (
     <DataTable label="Failles détectées">
       {/* Critique Verre, constat F29 (11/12/2026) : lignes denses, numéro du contrôle, source et faits sur une ligne. */}
@@ -266,7 +265,7 @@ export function ConstatsTable({
               </Table.Td>
               <Table.Td>
                 <Text size="xs" className="veille-code">
-                  {verre ? cvesInsecables(resumeCves(c)) : resumeCves(c)}
+                  {cvesInsecables(resumeCves(c))}
                 </Text>
                 {c.finSupportLe && (
                   <Text size="xs" c="dimmed">
@@ -303,8 +302,8 @@ export function ConstatsTable({
   );
 }
 
-/** Style « Verre » : identifiants CVE en éléments à part, gardés d'un seul tenant (une liste se coupe après la virgule,
-    jamais au tiret d'un identifiant). Texte inchangé ; hors « Verre », la liste reste un texte simple. */
+/** Identifiants CVE en éléments à part, gardés d'un seul tenant (une liste se coupe après la virgule, jamais au tiret
+    d'un identifiant). Texte inchangé. */
 function cvesInsecables(texte: string) {
   return texte.split(/(CVE-\d{4}-\d+)/).map((morceau, i) =>
     i % 2 ? (

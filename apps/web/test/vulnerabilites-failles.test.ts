@@ -309,7 +309,10 @@ describe('rendu', () => {
     // Ligne allégée (choix du RSSI du 22/11/2026) : un seul fait par sujet, sans le détail des sources (donné par la fiche).
     expect(html).toContain('Exploitation avérée');
     expect(html).not.toContain('Exploitée (KEV)');
-    expect(html).toContain('CVE-2026-90005, CVE-2026-90004 et 5 autres');
+    // Identifiants CVE d'un seul tenant (lot typographie du 07/12/2026), texte inchangé.
+    expect(html).toContain(
+      '<span class="cve-id">CVE-2026-90005</span>, <span class="cve-id">CVE-2026-90004</span> et 5 autres',
+    );
     // Lot V4a : priorité calculée et sa raison courte ; la source reste nommée (pastille et nom, type lu à l'écran).
     expect(html).toContain('>P1<');
     expect(html).toMatch(/class="[^"]*vu-raison[^"]*">Exploitation avérée</);

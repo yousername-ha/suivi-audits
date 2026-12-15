@@ -25,7 +25,7 @@ import { initiales, teinteInitiales } from './fournisseurs-verre';
 import { ficheCliquable } from '../fiche-cliquable';
 import { BoiteOutils, Surligne, type CriterePuces } from '../components/BarreOutils';
 import { compterPuces, correspond, textesFiche } from '../components/recherche-liste';
-import { useCan, useStyleVerre } from '../session';
+import { useCan } from '../session';
 import { etatFiche } from '../registres/statut-element';
 import { OPERATION_LABELS } from './Decision';
 import { useFiltreUrl } from '../components/filtre-url';
@@ -84,7 +84,6 @@ export function BusinessRegistry({
       registre, après celui des fiches (finition du 06/12/2026, tous styles). */
   lecturesAnnexes?: Lecture[];
 }) {
-  const verre = useStyleVerre();
   const can = useCan(),
     emplacement = useLocation(),
     [search, setSearch] = useFiltreUrl('q', ''),
@@ -201,11 +200,11 @@ export function BusinessRegistry({
       : (o.data.status ?? o.data.result ?? '') === ''
         ? NON_RENSEIGNE
         : stateLabel(o.data.status ?? o.data.result);
-  // Critique Verre, constat F40 (11/12/2026) : en style « Verre », la colonne « État » est une puce d'état (StatusChip),
-  // comme partout ailleurs ; les autres styles gardent le texte de leur capture de référence (Contrôles du Pilotage).
+  // Critique Verre, constat F40 (11/12/2026) : la colonne « État » est une puce d'état (StatusChip), comme partout
+  // ailleurs ; « Non renseigné » reste en texte.
   const celluleEtat = (o: GrcObject) => {
     const libelle = state(o);
-    return verre && libelle !== NON_RENSEIGNE ? <StatusChip etat={etatFiche(o)}>{libelle}</StatusChip> : libelle;
+    return libelle !== NON_RENSEIGNE ? <StatusChip etat={etatFiche(o)}>{libelle}</StatusChip> : libelle;
   };
   const echeanceDe = (o: GrcObject) =>
     String(o.data.dueAt ?? o.data.reviewAt ?? o.data.validUntil ?? o.data.plannedAt ?? '').slice(0, 10);
@@ -531,7 +530,6 @@ export function BusinessRegistry({
       <Stack>
         <AlerteLecture lectures={[...lectures, lectureDe('Les responsables n’ont pas pu être lus.', owners)]} />
         <ContexteDossier
-          verre={verre}
           fiches={toutes}
           chargement={native.isPending || historical.isLoading}
           erreur={!!(native.error ?? historical.error)}
@@ -554,12 +552,12 @@ export function BusinessRegistry({
     );
   /* Style Verre : le registre détaillé des parties intéressées s'ouvre dans un volet à gauche, au lieu de s'ajouter
      sous le panorama. */
-  const volet = verre && kind === 'stakeholder';
+  const volet = kind === 'stakeholder';
   const corpsRegistre = (
     <>
       <BoiteOutils
         label="Outils du registre"
-        titre={verre && kind === 'management_review' && fichesLues ? `Revues enregistrées (${total})` : titreListe}
+        titre={kind === 'management_review' && fichesLues ? `Revues enregistrées (${total})` : titreListe}
         total={total}
         affiches={rows.length}
         recherche={{
@@ -568,18 +566,15 @@ export function BusinessRegistry({
           onChange: setSearch,
           placeholder: 'Intitulé, description, responsable…',
         }}
-        puces={verre && kind === 'governance' ? [] : puces}
+        puces={kind === 'governance' ? [] : puces}
         onToutEffacer={() => {
           setSearch('');
           reinitialiserFiltres();
         }}
         ajout={
           writable && (
-            <Button
-              variant={verre && kind === 'management_review' ? 'subtle' : undefined}
-              onClick={() => onCreate(kind)}
-            >
-              {verre && kind === 'management_review' ? '+ Revue vierge' : GRC_LIBELLES_AJOUT[kind]}
+            <Button variant={kind === 'management_review' ? 'subtle' : undefined} onClick={() => onCreate(kind)}>
+              {kind === 'management_review' ? '+ Revue vierge' : GRC_LIBELLES_AJOUT[kind]}
             </Button>
           )
         }
@@ -605,7 +600,7 @@ export function BusinessRegistry({
           <Text>
             {terme || filtresActifs
               ? 'Aucune fiche ne correspond à la recherche ou aux filtres.'
-              : verre && kind === 'management_review'
+              : kind === 'management_review'
                 ? 'Aucune revue enregistrée pour ce périmètre.'
                 : 'Aucune fiche pour le moment. Ajoutez votre premier élément ou recherchez dans les données existantes.'}
           </Text>
@@ -615,7 +610,7 @@ export function BusinessRegistry({
           (critique Verre, constat F62, 11/12/2026). */}
       {rows.length > 0 && (
         <>
-          {verre && kind === 'governance' ? (
+          {kind === 'governance' ? (
             <div className="rolev-dalles" aria-label="Rôles et responsabilités">
               {rows.map((o) => {
                 const titulaire = String(o.data.holder ?? '').trim();
@@ -785,10 +780,8 @@ export function BusinessRegistry({
               <AlerteLecture lectures={[...lectures, lectureDe('Les responsables n’ont pas pu être lus.', owners)]} />
             )}
             <PartiesInteresseesStudio
-              verre={verre}
               objects={toutes}
               scopeName={nomPerimetre || 'Périmètre sélectionné'}
-              owner={owner}
               writable={writable}
               loading={native.isPending || historical.isLoading}
               total={(native.data?.pages[0]?.total ?? 0) + (historical.data?.pages[0]?.total ?? 0)}
@@ -868,7 +861,6 @@ export function BusinessRegistry({
       peutArchiver={can(GRC_MODULES.swot, 'supprimer')}
       writable={writable}
       onOpen={onOpen}
-      onCreate={() => onCreate(kind)}
       onHistory={setHistory}
       total={native.isPending || (historiqueLisible && historical.isPending) ? undefined : total}
     >

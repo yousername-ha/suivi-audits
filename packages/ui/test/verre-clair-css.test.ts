@@ -1,5 +1,5 @@
 /* Mode clair sobre du style « Verre » (demande du RSSI du 02/12/2026 : « la clarté avant tout, pas de texte gras inutile »).
-   La feuille verre-clair.css ne touche jamais le mode sombre ni les autres styles : chaque règle est limitée à
+   La feuille verre-clair.css ne touche jamais le mode sombre : chaque règle est limitée à
    html[data-style='verre'][data-mantine-color-scheme='light']. Elle ne porte que des couleurs et des aplats : la typographie
    (graisses de 500 à 700, 13 px au moins) vaut pour les deux modes et se trouve dans verre-sobre.css
    (verre-sobre-css.test.ts). Jetons clairs de verre.css contrastés (AA) et sans reflet ni lueur. Sur le modèle de

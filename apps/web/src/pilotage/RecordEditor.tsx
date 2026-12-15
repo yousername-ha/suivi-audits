@@ -1,7 +1,6 @@
 import { AssociationsVerre } from './AssociationsVerre';
 import { FicheRevue } from './RevueVerre';
-import { APropos, ConfirmDialog } from '@suivi/ui';
-import { BarreFiltres } from '../components/BarreFiltres';
+import { ConfirmDialog } from '@suivi/ui';
 import { Alert, Button, Group, Modal, MultiSelect, Select, Stack, Text, Textarea, TextInput } from '@mantine/core';
 import {
   GRC_LABELS,
@@ -17,7 +16,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { api, get } from '../api';
 import { ErrorAlert, fmtDate } from '../components/common';
-import { useCan, useMe } from '../session';
+import { useCan } from '../session';
 import { Fields, type Source } from './Fields';
 import { Relations } from '../grc/Relations';
 import { MigrationEtude } from '../config-grc/MigrationEtude';
@@ -69,11 +68,10 @@ export function RecordEditor({
 }) {
   const can = useCan(),
     qc = useQueryClient(),
-    // Style « Verre » : la fiche d'un rôle prend la fenêtre du dessin FicheRole (28/11/2026), mêmes champs et écritures.
-    verre = useMe().appearance.style === 'verre',
-    revueVerre = verre && kind === 'management_review',
-    roleVerre = verre && kind === 'governance',
-    contexteVerre = verre && kind === 'context';
+    // La fiche d'un rôle prend la fenêtre du dessin FicheRole (28/11/2026), mêmes champs et écritures.
+    revueVerre = kind === 'management_review',
+    roleVerre = kind === 'governance',
+    contexteVerre = kind === 'context';
   const [baseRevue, setBaseRevue] = useState('');
   const [sortieRevue, setSortieRevue] = useState(false);
   const [name, setName] = useState(''),
@@ -227,7 +225,7 @@ export function RecordEditor({
     ) : null;
   }
   const lectureDistincte = LECTURE_DISTINCTE.includes(kind) && !!object;
-  if (lectureDistincte && object && !(verre && kind === 'stakeholder') && (!modification || readonly)) {
+  if (lectureDistincte && object && kind !== 'stakeholder' && (!modification || readonly)) {
     const responsable = owners.data?.find((o) => o.id === object.data.ownerId);
     const presentation = {
       smsi,
@@ -260,7 +258,7 @@ export function RecordEditor({
       <PartiePresentation {...presentation} />
     );
   }
-  // Champs et onglets de la fiche, communs à la fenêtre habituelle et à celle d'un rôle en style « Verre » (mêmes
+  // Champs et onglets de la fiche, communs à la fenêtre habituelle et à celle d'un rôle (mêmes
   // valeurs, mêmes écritures, mêmes droits) ; seule leur disposition change.
   const erreurFiche = <ErrorAlert error={error ?? sources.error ?? owners.error} />;
   const alerteVerification = object &&
@@ -315,7 +313,7 @@ export function RecordEditor({
     />
   );
   const champsMetier = champsFiltres();
-  // Style « Verre », fiche « Périmètre et contexte » : un seul champ, qui cherche et relie un élément ou un document déjà
+  // Fiche « Périmètre et contexte » : un seul champ, qui cherche et relie un élément ou un document déjà
   // présent dans l'application. Les relations déjà posées restent lisibles et retirables dessous.
   const ongletLiens = contexteVerre ? (
     <Stack>
@@ -342,38 +340,15 @@ export function RecordEditor({
     </Stack>
   ) : (
     <Stack>
-      {verre ? (
-        <AssociationsVerre
-          label="Éléments liés"
-          ajouter="Associer un élément"
-          options={(sources.data?.items ?? []).map((s) => ({ value: s.ref, label: s.name }))}
-          value={refs}
-          onChange={(v) => set('refs', v)}
-          onSearch={(v) => setSearch(v.slice(0, 200))}
-          readonly={readonly}
-        />
-      ) : (
-        <>
-          <APropos label="Aide et précisions">
-            <Text>Reliez les référentiels, exigences, processus, actifs, risques ou documents déjà présents.</Text>
-          </APropos>
-          <BarreFiltres label="Rechercher une référence">
-            <TextInput
-              label="Rechercher une référence"
-              value={search}
-              onChange={(e) => setSearch(e.currentTarget.value)}
-            />
-          </BarreFiltres>
-          <MultiSelect
-            label="Éléments liés"
-            searchable
-            data={options.map((s) => ({ value: s.ref, label: s.name }))}
-            value={refs}
-            onChange={(v) => set('refs', v)}
-            disabled={readonly}
-          />
-        </>
-      )}
+      <AssociationsVerre
+        label="Éléments liés"
+        ajouter="Associer un élément"
+        options={(sources.data?.items ?? []).map((s) => ({ value: s.ref, label: s.name }))}
+        value={refs}
+        onChange={(v) => set('refs', v)}
+        onSearch={(v) => setSearch(v.slice(0, 200))}
+        readonly={readonly}
+      />
       {object && (
         <Relations
           smsi={smsi}
@@ -399,12 +374,10 @@ export function RecordEditor({
       ))}
     </Stack>
   );
-  // Style « Verre », fenêtre d'un rôle : bouton principal plein (violet de verre.css) ; ailleurs, la variante du thème.
+  // Fenêtre d'un rôle : bouton principal plein (violet de verre.css) ; ailleurs, la variante du thème.
   const boutonEnregistrer = !readonly && (
     <BoutonRaison
-      className={
-        contexteVerre || (verre && (kind === 'stakeholder' || kind === 'swot')) ? 'fiche-enregistrer' : undefined
-      }
+      className={contexteVerre || kind === 'stakeholder' || kind === 'swot' ? 'fiche-enregistrer' : undefined}
       variant={roleVerre ? 'filled' : undefined}
       loading={saving}
       raison={!name.trim() && 'Saisissez l’intitulé de la fiche pour l’enregistrer.'}
@@ -413,7 +386,7 @@ export function RecordEditor({
       Enregistrer
     </BoutonRaison>
   );
-  if (verre && kind === 'swot' && object && vue?.swot) {
+  if (kind === 'swot' && object && vue?.swot) {
     const rubrique = vue.swot;
     const archive = rubrique === 'archiver';
     if (!opened || (archive && !archivable)) return null;
@@ -478,7 +451,7 @@ export function RecordEditor({
       </Modal>
     );
   }
-  if (verre && kind === 'swot')
+  if (kind === 'swot')
     return opened ? (
       <SwotEdition
         key={object?.id ?? 'ajout'}
@@ -514,7 +487,7 @@ export function RecordEditor({
         enregistrer={boutonEnregistrer}
       />
     ) : null;
-  if (verre && kind === 'stakeholder') {
+  if (kind === 'stakeholder') {
     const responsable = owners.data?.find((o) => o.id === object?.data.ownerId);
     return opened ? (
       <PartieVerre

@@ -3,7 +3,7 @@
    en bas, probabilité croissante de gauche à droite. Les couleurs viennent des données : la CSP interdit les styles en
    ligne, le fond de case est donc un SVG. Une méthode sans matrice (jugement, règles) n'en reçoit pas. Dessin du
    27/11/2026 : score de la case quand la matrice publiée en porte un, cases d'un niveau inacceptable marquées (seuil
-   d'acceptation de la méthode). Style « Verre » (critique du 05/12/2026, constats F2 et F3) : axe « Vraisemblance »,
+   d'acceptation de la méthode). Critique du 05/12/2026 (constats F2 et F3) : axe « Vraisemblance »,
    nom de l'échelle de la plateforme, et rampe graduée des niveaux (teinte de la méthode, clarté imposée par le rang du
    niveau : rampe-niveaux.ts de la charte), avec un texte blanc ou encre selon la case. */
 import { Button, Group, Stack, Table, Text } from '@mantine/core';
@@ -57,8 +57,8 @@ export function MatriceRisques({
   const impacts = [...dimension.levels].sort((a, b) => b.value - a.value);
   const likelihoods = [...methode.likelihood].sort((a, b) => a.value - b.value);
   const choisis = sel ? placed(sel.impact, sel.likelihood) : mine;
-  // Nom de l'échelle des colonnes : « Vraisemblance » (catégorie de la plateforme) dans le style « Verre ».
-  const echelle = rampe ? 'Vraisemblance' : 'Probabilité';
+  // Nom de l'échelle des colonnes : « Vraisemblance » (catégorie de la plateforme).
+  const echelle = 'Vraisemblance';
   return (
     <Stack gap="xs">
       <div className="matrice-defilement">
@@ -68,21 +68,12 @@ export function MatriceRisques({
           <Table.Thead>
             <Table.Tr>
               <Table.Th scope="col">
-                {rampe ? (
-                  // Style « Verre » : un axe par ligne (verre-lisibilite.css), le point séparateur réservé aux lecteurs
-                  // d'écran pour ne pas rester suspendu en fin de ligne. La gravité croît vers le haut (lignes triées
-                  // par gravité décroissante) : flèche ↑, comme la grille du tableau de bord.
-                  <>
-                    <span className="matrice-axe">{dimension.label} ↑</span>
-                    <span className="sr-only"> · </span>
-                    <span className="matrice-axe">{echelle} →</span>
-                  </>
-                ) : (
-                  <>
-                    {dimension.label}
-                    {` ↓ · ${echelle} →`}
-                  </>
-                )}
+                {/* Un axe par ligne (verre-lisibilite.css), le point séparateur réservé aux lecteurs d'écran pour ne pas
+                    rester suspendu en fin de ligne. La gravité croît vers le haut (lignes triées par gravité
+                    décroissante) : flèche ↑, comme la grille du tableau de bord. */}
+                <span className="matrice-axe">{dimension.label} ↑</span>
+                <span className="sr-only"> · </span>
+                <span className="matrice-axe">{echelle} →</span>
               </Table.Th>
               {likelihoods.map((l) => (
                 <Table.Th key={l.id} scope="col">
@@ -101,8 +92,7 @@ export function MatriceRisques({
                   const ici = placed(impact.id, l.id);
                   const actif = sel?.impact === impact.id && sel.likelihood === l.id;
                   const rang = niveau ? methode.levels.indexOf(niveau) : -1;
-                  const gradue =
-                    rampe && niveau ? couleurRampe(niveau.color, rang, methode.levels.length, rampe) : null;
+                  const gradue = niveau ? couleurRampe(niveau.color, rang, methode.levels.length, rampe) : null;
                   const fond = gradue?.fond ?? niveau?.color ?? MATRICE.neutre;
                   return (
                     <Table.Td key={l.id} className="matrice-cellule-td">

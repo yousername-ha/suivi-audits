@@ -121,7 +121,7 @@
     },
     {
       "id": "FCT-005",
-      "name": "Paramètres et charte Sauge",
+      "name": "Paramètres et charte Verre",
       "module": "parametres",
       "historical_key": "branding / settings",
       "historical_source": "ancien outil (branche archive/outil-legacy-autonome)",
@@ -1742,7 +1742,7 @@
     {
       "id": "TEST-005",
       "feature": "FCT-005",
-      "title": "Paramètres et charte Sauge",
+      "title": "Paramètres et charte Verre",
       "priority": "P2",
       "prerequisites": "Jeu fictif ; rôles adaptés ; environnement dédié si API ou Docker.",
       "data": "Données synthétiques et identifiants créés par le test ; aucune donnée de production.",

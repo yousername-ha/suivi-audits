@@ -66,12 +66,6 @@ export function useMe(): MeOut {
   return me;
 }
 
-/** Style « Verre » : vrai en session (style unique depuis le 15/12/2026, ADR 0121) ; faux hors session (rendu isolé d'un
-    composant, tests), en attendant le retrait des rendus des anciens styles. */
-export function useStyleVerre(): boolean {
-  return useContext(Ctx)?.appearance?.style === 'verre';
-}
-
 /** Recharge la session (après connexion, double authentification, déconnexion…). */
 export function useRefreshMe() {
   const qc = useQueryClient();

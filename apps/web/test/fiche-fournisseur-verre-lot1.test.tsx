@@ -178,14 +178,14 @@ describe('sorties de la fiche et enregistrement (sources)', () => {
     expect(src).toContain('confirmLabel="Quitter sans enregistrer"');
     expect(src).toContain('cancelLabel="Rester"');
     // Échap, voile et croix (onClose de la fenêtre « Verre »), Fermer, « Évaluer le fournisseur ». Lot 2 : la fenêtre
-    // « Verre » est composée à part (FenetreFicheVerre) ; les autres styles ferment directement.
+    // « Verre » est composée à part (FenetreFicheVerre).
     expect(src).toMatch(
       /<FenetreFicheVerre[\s\S]{0,400}if \(fenetreAuDessus\(\)\) return;[\s\S]{0,200}window\.setTimeout\(\(\) => demanderSortie\(fermerFiche\)\);/,
     );
-    expect(src).toMatch(/<Modal\s+opened=\{!!ficheOuverte\}\s+onClose=\{fermerFiche\}/);
+    expect(src).not.toMatch(/<Modal\s+opened=\{!!ficheOuverte\}/);
     expect(src).toContain('onDone={() => demanderSortie(fermerFiche)}');
     expect(src).toMatch(/demanderSortie\(\(\) => \{\s*fermerFiche\(\);\s*setEvaluer\(f\);/);
-    expect(src).toContain('if (verre && ficheEnCours) setSortie({ action });');
+    expect(src).toContain('if (ficheEnCours) setSortie({ action });');
     // « Voir le parc » : confirmation seulement avec des modifications, nouvel onglet laissé libre.
     const groupes = lire('GroupesDuFournisseur.tsx');
     expect(groupes).toContain('edition.quitter(() => void navigate(lienParcDuGroupe(g.id)));');
@@ -199,7 +199,7 @@ describe('sorties de la fiche et enregistrement (sources)', () => {
     expect(fiche).toContain('if (ficheModifiee && !(await enregistrerFiche())) return;');
     expect(fiche).not.toContain('champsFiche');
     const raci = lire('MatriceRaci.tsx');
-    expect(raci).toContain("useSignalerModification('raci', verre && modifiable && !!brouillon, {");
+    expect(raci).toContain("useSignalerModification('raci', modifiable && !!brouillon, {");
   });
   it('les enregistrements immédiats le disent et sont notifiés', () => {
     const contacts = lire('ContactsFournisseur.tsx');
@@ -243,7 +243,7 @@ describe('matrice RACI : lecture « qui décide quoi »', () => {
     const client = new QueryClient();
     const afficher = (matrice: ContenuRaci) => {
       client.setQueryData(cleMatriceRaci('SUP-001'), { matrice, controle: controleRaci(matrice) });
-      return html(<MatriceRaciFournisseur fournisseurId="SUP-001" nomFournisseur="Éditeur fictif" verre />, client);
+      return html(<MatriceRaciFournisseur fournisseurId="SUP-001" nomFournisseur="Éditeur fictif" />, client);
     };
     const h = afficher(contenu);
     expect(h).toContain('Vue par activité');
@@ -277,17 +277,15 @@ describe('matrice RACI : lecture « qui décide quoi »', () => {
     expect(h).toContain('Aucun A');
     expect(h).toContain('Aucun acteur désigné');
   });
-  it('« Modifier la matrice » ouvre la grille de saisie ; plus de bouton d’enregistrement propre en Verre', () => {
+  it('« Modifier la matrice » ouvre la grille de saisie ; plus de bouton d’enregistrement propre', () => {
     const raci = lire('MatriceRaci.tsx');
     expect(raci).toContain("{saisie ? 'Revenir à la lecture' : 'Modifier la matrice'}");
-    const verre = raci.slice(raci.indexOf(') : verre ? ('), raci.indexOf('<LegendeRaci />'));
+    const verre = raci.slice(raci.indexOf('{modifiable && saisie ? ('));
     expect(verre).toContain('<CadreDefilementRaci>');
     // Noms d'activités jamais coupés : zone qui passe à la ligne, Entrée sans saut de ligne.
     expect(verre).toContain('libellesSurPlusieursLignes');
     expect(raci).toContain("onKeyDown={(e) => e.key === 'Enter' && e.preventDefault()}");
-    expect(verre).not.toContain('Enregistrer la matrice RACI');
-    // Les autres styles gardent leur bouton.
-    expect(raci).toContain('Enregistrer la matrice RACI');
+    expect(raci).not.toContain('Enregistrer la matrice RACI');
   });
   it('indice de défilement : vrai tant qu’une partie de la grille reste cachée à droite', () => {
     expect(resteADroite({ scrollWidth: 1200, clientWidth: 1000, scrollLeft: 0 })).toBe(true);

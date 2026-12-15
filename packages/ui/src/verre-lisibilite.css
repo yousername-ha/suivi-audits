@@ -1,7 +1,7 @@
 /* Lisibilité et sobriété du style « Verre » (critique Impeccable du 05/12/2026, lot décidé par le RSSI : fiabilité des
    chiffres, ton sobre « comme la vue Scénarios », accessibilité ; finition des parcours clés le 06/12/2026). Chaque règle
-   est limitée à html[data-style='verre'][data-mantine-color-scheme] (variantes claires : [data-mantine-color-scheme='light'])
-   : les styles « Sauge » et « Clair bleuté » ne changent pas. Chargée après toutes les autres feuilles
+   est limitée à html[data-style='verre'][data-mantine-color-scheme] (variantes claires : [data-mantine-color-scheme='light']).
+   Chargée après toutes les autres feuilles
    (apps/web/src/main.tsx). Jetons de la charte ; les seules couleurs écrites ici sont celles de la rampe graduée des
    niveaux, calculées par rampe-niveaux.ts et vérifiées par test/verre-lisibilite-css.test.ts. */
 
@@ -499,7 +499,7 @@ html[data-style='verre'][data-mantine-color-scheme]
   font-size: var(--verre-texte-min);
 }
 /* Titres des branches du parcours ISO (« Cadrer », « Évaluer & améliorer »…), écrits en casse de phrase et affichés en
-   capitales par la classe commune .texte-capitales (styles.css) dans les autres styles : casse de phrase sans espacement
+   capitales par la classe commune .texte-capitales (styles.css) hors du verre : casse de phrase sans espacement
    des lettres. */
 html[data-style='verre'][data-mantine-color-scheme] .texte-capitales {
   letter-spacing: normal;
@@ -529,7 +529,7 @@ html[data-style='verre'][data-mantine-color-scheme] .tache-etat[data-pouls]::aft
 
 /* ---------------------------------------------------------------- Report des lots 1 à 4 du 06/12/2026 (critique) */
 /* Incidents : une échéance réglementaire dépassée et le signalement santé en attente (bandeau de la fiche, mention du
-   registre) prennent l'orange du retard, réservé au retard ; rouges dans les autres styles (app.css). */
+   registre) prennent l'orange du retard, réservé au retard (rouges dans app.css, hors du verre). */
 html[data-style='verre'][data-mantine-color-scheme] .texte-echeance-incident--retard {
   color: var(--verre-orange);
 }
@@ -577,8 +577,8 @@ html[data-style='verre'][data-mantine-color-scheme] .vr-verre__droite:empty {
 
 /* ========================================================================
    RACCORDS DES FRACTURES VISIBLES (critique Impeccable de la refonte « Verre », priorité P1 du RSSI, 08/12/2026)
-   Surfaces héritées des autres styles qui survivaient sous « Verre », en clair et en sombre. Variables redéfinies plutôt
-   que règles des autres feuilles reprises : « Sauge » et « Clair bleuté » ne sont pas touchés, et les règles d'app.css
+   Surfaces héritées des anciens styles qui survivaient sous « Verre », en clair et en sombre. Variables redéfinies plutôt
+   que règles des autres feuilles reprises : les règles d'app.css
    (téléphone, couleurs forcées) continuent de s'appliquer. Jetons du verre seulement ; sous-section tenue par
    verre-raccords-css.test.ts.
    ======================================================================== */

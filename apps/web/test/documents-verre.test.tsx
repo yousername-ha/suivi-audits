@@ -297,11 +297,13 @@ describe('liste et document choisi', () => {
   });
 });
 
-describe('branchement sur le style d’instance', () => {
+describe('branchement de la page', () => {
   const source = readFileSync(new URL('../src/pages/Documents.tsx', import.meta.url), 'utf8');
-  it('rendu Verre seulement pour le style « Verre », rendu classique inchangé sinon', () => {
-    expect(source).toContain("const verre = useMe().appearance.style === 'verre';");
-    expect(source).toContain('return verre ? <DocumentsPageVerre /> : <DocumentsPageClassique />;');
+  it('rendu Verre seul : plus de rendu classique ni de bascule sur le style', () => {
+    expect(source).toContain('export function DocumentsPage() {');
+    expect(source).not.toContain('DocumentsPageClassique');
+    expect(source).not.toContain('function DocumentList');
+    expect(source).not.toContain('appearance.style');
   });
   it('mêmes appels : dépôt, nouvelle version, corbeille, liens ; rail « Documents · N | Liens · N »', () => {
     expect(source).toContain("await api('POST', '/api/documents', {");
@@ -311,11 +313,12 @@ describe('branchement sur le style d’instance', () => {
     expect(source).toContain('<Tabs.Tab value="links">Liens{nombre(liens.data?.length)}</Tabs.Tab>');
     expect(source).toContain('Corbeille{nombre(corbeille.data?.length)}');
   });
-  it('« Déposer des documents » : bouton principal plein (dégradé violet du Verre) dans l’en-tête Verre seulement', () => {
-    const verre = source.slice(source.indexOf('function DocumentsPageVerre'), source.indexOf('function DocumentList'));
-    const classique = source.slice(source.indexOf('function DocumentList'), source.indexOf('function DocumentDetail'));
-    expect(verre).toContain('<Button {...props} variant="filled" loading={uploading}>');
-    expect(classique).toContain('<Button {...props} loading={uploading}>');
-    expect(classique).not.toContain('variant="filled"');
+  it('« Déposer des documents » : bouton principal plein (dégradé violet du Verre) dans l’en-tête', () => {
+    const page = source.slice(
+      source.indexOf('export function DocumentsPage'),
+      source.indexOf('function DocumentDetail'),
+    );
+    expect(page).toContain('<Button {...props} variant="filled" loading={uploading}>');
+    expect(page).not.toContain('<Button {...props} loading={uploading}>');
   });
 });

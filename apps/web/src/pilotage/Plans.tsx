@@ -47,8 +47,7 @@ import { ConfirmButton, DataTable, StatusChip, type Etat } from '@suivi/ui';
 import { AideDePage, TitreAide } from '../components/Explication';
 import { api, get } from '../api';
 import { ErrorAlert } from '../components/common';
-import { useCan, useStyleVerre } from '../session';
-import { ficheCliquable } from '../fiche-cliquable';
+import { useCan } from '../session';
 
 export type VuePlans = 'calendrier' | 'planning' | TypePlan;
 interface Mesure {
@@ -75,19 +74,6 @@ const aujourdhui = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
 const estLien = (v: string) => /^https?:\/\//i.test(v);
-const PLAN_DE: Record<string, { titre: string; description: string }> = {
-  calendrier: {
-    titre: 'Calendrier des plans',
-    description:
-      'Formation, sensibilisation, audit interne et exercices PRA ou de crise. Une action est « en retard » quand sa date est passée sans être réalisée.',
-  },
-  planning: {
-    titre: 'Planning annuel des plans',
-    description:
-      'Diagramme annuel des actions. Glissez une barre (ou utilisez les flèches du clavier) pour décaler ses dates ; ouvrez la fiche en la sélectionnant. Le trait marque aujourd’hui, la coche la date de réalisation.',
-  },
-};
-
 /** Lecture des plans du périmètre, partagée avec l'écran qui signale son erreur ailleurs (même cache). */
 export function requetePlans(smsi?: string) {
   return {
@@ -145,8 +131,7 @@ export function PlansSmsi({
     [annee, setAnnee] = useState(new Date().getFullYear()),
     [fiche, setFiche] = useState<string | null>(null),
     [erreur, setErreur] = useState<unknown>(null);
-  const verre = useStyleVerre();
-  const central = verre && (vue === 'calendrier' || vue === 'planning');
+  const central = vue === 'calendrier' || vue === 'planning';
   const [periode, setPeriode] = useState(vue === 'planning' ? 'planning' : 'annee');
   const [mois, setMois] = useState(new Date().getMonth());
   const [occupe, setOccupe] = useState(false);
@@ -164,22 +149,7 @@ export function PlansSmsi({
     setBrouillon(null);
   };
   const ajouter = async (type: TypePlan, date = '') => {
-    if (verre) {
-      setBrouillon({ ...actionPlanVierge(type, '', ''), smsi: smsi ?? '', start: date });
-      return;
-    }
-    if (occupe) return;
-    setOccupe(true);
-    try {
-      setErreur(null);
-      const p = await api<ActionPlan>('POST', '/api/plans', { body: smsi ? { type, smsi } : { type } });
-      await rafraichir();
-      setFiche(p.id);
-    } catch (e) {
-      setErreur(e);
-    } finally {
-      setOccupe(false);
-    }
+    setBrouillon({ ...actionPlanVierge(type, '', ''), smsi: smsi ?? '', start: date });
   };
   const cocher = async (p: ActionPlan) => {
     setOccupe(true);
@@ -205,21 +175,7 @@ export function PlansSmsi({
     }
   };
   const ouverte = brouillon ?? donnees?.plans.find((p) => p.id === fiche) ?? null;
-  const entete = PLAN_DE[vue] ?? {
-    titre: PLANS[vue as TypePlan].plan,
-    description: `Références : ${PLANS[vue as TypePlan].reference}.`,
-  };
-  const choixAnnee = (
-    <Group gap="xs">
-      <Button variant="default" aria-label="Année précédente" onClick={() => setAnnee(annee - 1)}>
-        ‹
-      </Button>
-      <Text className="texte-appuye">{annee}</Text>
-      <Button variant="default" aria-label="Année suivante" onClick={() => setAnnee(annee + 1)}>
-        ›
-      </Button>
-    </Group>
-  );
+  const entete = central ? null : { titre: PLANS[vue].plan, description: `Références : ${PLANS[vue].reference}.` };
   return (
     <Stack className={central ? 'vb-plans' : undefined}>
       <ErrorAlert error={(lectureSignaleeAilleurs ? null : q.error) ?? erreur} />
@@ -296,16 +252,13 @@ export function PlansSmsi({
         <Group justify="space-between" align="flex-end">
           <div>
             {vue === 'audit' || vue === 'exo' ? (
-              <TitreAide titre={<Text className="texte-moyen">{entete.titre}</Text>}>{entete.description}</TitreAide>
+              <TitreAide titre={<Text className="texte-moyen">{entete?.titre}</Text>}>{entete?.description}</TitreAide>
             ) : (
-              <AideDePage>{entete.description}</AideDePage>
+              <AideDePage>{entete?.description}</AideDePage>
             )}
           </div>
-          {(vue === 'calendrier' || vue === 'planning') && choixAnnee}
           {/* Libellé verbe et objet selon le plan : « Planifier un audit »… (décision du RSSI du 08/12/2026). */}
-          {vue !== 'calendrier' && vue !== 'planning' && modifier && (
-            <Button onClick={() => void ajouter(vue)}>{PLANS[vue].ajout}</Button>
-          )}
+          {modifier && <Button onClick={() => void ajouter(vue)}>{PLANS[vue].ajout}</Button>}
         </Group>
       )}
       {central && donnees && (periode === 'annee' || periode === 'mois') && (
@@ -324,7 +277,7 @@ export function PlansSmsi({
           occupe={occupe}
         />
       )}
-      {verre && donnees && (!central || periode === 'fiches') && (
+      {donnees && (!central || periode === 'fiches') && (
         <FichesPlans
           plans={donnees.plans}
           annee={central ? annee : undefined}
@@ -334,25 +287,14 @@ export function PlansSmsi({
           occupe={occupe}
         />
       )}
-      {donnees && !central && vue === 'calendrier' && <Calendrier d={donnees} annee={annee} onOuvrir={setFiche} />}
-      {donnees && (central ? periode === 'planning' : vue === 'planning') && (
-        <Planning
-          d={donnees}
-          annee={annee}
-          modifiable={modifier}
-          onOuvrir={setFiche}
-          onDecaler={decaler}
-          onAjouter={ajouter}
-        />
-      )}
-      {!verre && donnees && vue !== 'calendrier' && vue !== 'planning' && (
-        <Liste d={donnees} type={vue} annee={annee} onOuvrir={setFiche} />
+      {donnees && central && periode === 'planning' && (
+        <Planning d={donnees} annee={annee} modifiable={modifier} onOuvrir={setFiche} onDecaler={decaler} />
       )}
       <Modal
-        classNames={verre ? { content: 'fiche-defilement' } : undefined}
+        classNames={{ content: 'fiche-defilement' }}
         opened={!!ouverte}
         onClose={fermer}
-        size={verre ? '48rem' : 'xl'}
+        size="48rem"
         lockScroll={false}
         title={brouillon ? PLANS[brouillon.type].ajout : ouverte ? `${ouverte.id} — ${PLANS[ouverte.type].plan}` : ''}
       >
@@ -363,7 +305,6 @@ export function PlansSmsi({
             d={donnees}
             modifiable={modifier}
             onDone={fermer}
-            compact={verre}
             creer={
               brouillon
                 ? async (champs) => {
@@ -622,29 +563,6 @@ const taux = (v: string) => {
   return /^\d+(?:[.,]\d+)?$/.test(s) ? pourcentage(Number(s.replace(',', '.')), 1) : s;
 };
 const participants = (p: ActionPlan) => `${p.attended || '–'} / ${p.planned || '–'}`;
-const COLONNES: Record<TypePlan, { titre: string; valeur: (p: ActionPlan) => string }[]> = {
-  formation: [
-    { titre: 'Modalité', valeur: (p) => p.kind },
-    { titre: 'Participants (présents / prévus)', valeur: participants },
-  ],
-  sensi: [
-    { titre: 'Campagne', valeur: (p) => p.kind },
-    { titre: 'Plateforme', valeur: (p) => p.provider },
-    { titre: 'Participation', valeur: (p) => (p.participation ? taux(p.participation) : '–') },
-    { titre: 'Réussite', valeur: (p) => (p.success ? taux(p.success) : '–') },
-  ],
-  audit: [
-    { titre: 'Type', valeur: (p) => p.kind },
-    { titre: 'Périmètre', valeur: (p) => p.scope },
-    { titre: 'Mesures', valeur: (p) => String(p.items.length) },
-    { titre: 'Auditeur', valeur: (p) => p.auditor },
-  ],
-  exo: [
-    { titre: 'Type', valeur: (p) => p.kind },
-    { titre: 'Périmètre ou SI', valeur: (p) => p.systems },
-    { titre: 'Résultat', valeur: (p) => p.result || '–' },
-  ],
-};
 const datePlan = (p: ActionPlan) => p.start || p.done || p.end;
 
 function MesurePlan({
@@ -810,124 +728,6 @@ export function FichesPlans({
   );
 }
 
-function Liste({
-  d,
-  type,
-  annee,
-  onOuvrir,
-}: {
-  d: Donnees;
-  type: TypePlan;
-  annee: number;
-  onOuvrir: (id: string) => void;
-}) {
-  const jourJ = aujourdhui();
-  const liste = d.plans.filter((p) => p.type === type).sort((a, b) => (a.start || '9').localeCompare(b.start || '9'));
-  const s = planStatistiques(d.plans, type, annee, jourJ);
-  return (
-    <Stack>
-      <Group>
-        <Card withBorder padding="xs" className="carte-chiffre">
-          <Text size="xs" c="dimmed" className="carte-chiffre__libelle">
-            {accord(s.realises, 'réalisé')} en {annee}
-          </Text>
-          <Text className="texte-appuye carte-chiffre__valeur" size="lg">
-            {s.realises}/{s.total}
-          </Text>
-        </Card>
-        <Card withBorder padding="xs" className="carte-chiffre">
-          <Text size="xs" c="dimmed" className="carte-chiffre__libelle">
-            en retard
-          </Text>
-          <Text className="texte-appuye carte-chiffre__valeur" size="lg">
-            {s.enRetard}
-          </Text>
-        </Card>
-        <Card withBorder padding="xs" className="carte-chiffre">
-          <Text size="xs" c="dimmed" className="carte-chiffre__libelle">
-            au total
-          </Text>
-          <Text className="texte-appuye carte-chiffre__valeur" size="lg">
-            {liste.length}
-          </Text>
-        </Card>
-      </Group>
-      {!liste.length && <Text size="sm">Aucune action dans ce plan.</Text>}
-      {!!liste.length && (
-        <DataTable label={PLANS[type].plan}>
-          <Table>
-            <Table.Thead>
-              <Table.Tr>
-                <Table.Th>Réf.</Table.Th>
-                <Table.Th>Intitulé</Table.Th>
-                <Table.Th>Date prévue</Table.Th>
-                <Table.Th>Réalisé le</Table.Th>
-                <Table.Th>État</Table.Th>
-                <Table.Th className="col-p2">Responsable</Table.Th>
-                {COLONNES[type].map((c) => (
-                  <Table.Th key={c.titre} className="col-p3">
-                    {c.titre}
-                  </Table.Th>
-                ))}
-                <Table.Th className="col-p3">Preuve</Table.Th>
-              </Table.Tr>
-            </Table.Thead>
-            <Table.Tbody>
-              {liste.map((p) => {
-                const [libelle, niveau] = actionPlanEtat(p, jourJ);
-                return (
-                  <Table.Tr key={p.id} {...ficheCliquable(() => onOuvrir(p.id), `Afficher le plan ${p.id}`)}>
-                    <Table.Td>
-                      <Anchor component="button" type="button" onClick={() => onOuvrir(p.id)}>
-                        {p.id}
-                      </Anchor>
-                    </Table.Td>
-                    <Table.Td>
-                      {p.title || '(sans titre)'}
-                      {p.audience && (
-                        <Text size="xs" c="dimmed">
-                          {p.audience}
-                        </Text>
-                      )}
-                    </Table.Td>
-                    <Table.Td>
-                      {jour(p.start)}
-                      {p.end && p.end !== p.start && (
-                        <Text size="xs" c="dimmed">
-                          au {jour(p.end)}
-                        </Text>
-                      )}
-                    </Table.Td>
-                    <Table.Td>{jour(p.done)}</Table.Td>
-                    <Table.Td>
-                      <StatusChip etat={ETAT[niveau]}>{libelle}</StatusChip>
-                    </Table.Td>
-                    <Table.Td className="col-p2">{p.owner || '–'}</Table.Td>
-                    {COLONNES[type].map((c) => (
-                      <Table.Td key={c.titre} className="col-p3">
-                        {c.valeur(p) || '–'}
-                      </Table.Td>
-                    ))}
-                    <Table.Td className="col-p3">
-                      {estLien(p.proof) ? (
-                        <Anchor href={p.proof} target="_blank" rel="noopener noreferrer">
-                          Preuve
-                        </Anchor>
-                      ) : (
-                        p.proof || ''
-                      )}
-                    </Table.Td>
-                  </Table.Tr>
-                );
-              })}
-            </Table.Tbody>
-          </Table>
-        </DataTable>
-      )}
-    </Stack>
-  );
-}
-
 /* ------------------------------------------------------------------------------------------------ planning (SVG) */
 const LARGEUR_MIN = 960,
   HAUTEUR_LIGNE = 28,
@@ -940,14 +740,12 @@ function Planning({
   modifiable,
   onOuvrir,
   onDecaler,
-  onAjouter,
 }: {
   d: Donnees;
   annee: number;
   modifiable: boolean;
   onOuvrir: (id: string) => void;
   onDecaler: (id: string, jours: number) => Promise<void>;
-  onAjouter: (type: TypePlan) => Promise<void>;
 }) {
   const [filtre, setFiltre] = useState<string>('all');
   const [glisse, setGlisse] = useState<{
@@ -986,7 +784,6 @@ function Planning({
   let ligne = 0;
   const lignes = groupes.map((g) => ({ ...g, ligneDebut: (ligne += 1), lignes: (ligne += g.actions.length || 1) }));
   const hauteur = ENTETE + ligne * HAUTEUR_LIGNE + 10;
-  const verre = useStyleVerre();
   const jourDansAnnee = jourJ >= `${annee}-01-01` && jourJ < `${annee + 1}-01-01`;
   const terminer = (p: ActionPlan, dx: number, echelleDepart: number) => {
     const delta = Math.round(dx / echelleDepart);
@@ -995,19 +792,7 @@ function Planning({
   return (
     <Stack>
       <Group justify="space-between" className="plan-planning-outils">
-        {/* Un ajout par plan affiché, au bout de la barre (décision du RSSI du 08/12/2026, « Au bout de la barre »). */}
-        <BarreFiltres
-          label="Affichage et filtres"
-          ajout={
-            modifiable &&
-            !verre &&
-            TYPES_ACTION_PLAN.filter((t) => filtre === 'all' || filtre === t).map((t) => (
-              <Button key={t} variant="default" onClick={() => void onAjouter(t)}>
-                {PLANS[t].ajout}
-              </Button>
-            ))
-          }
-        >
+        <BarreFiltres label="Affichage et filtres">
           <Select
             label="Plan affiché"
             allowDeselect={false}
@@ -1194,14 +979,12 @@ const MODIFIABLES: (keyof Champs)[] = [
   'retex',
 ];
 
-function DetailsPlan({ compact, titre, children }: { compact: boolean; titre: string; children: ReactNode }) {
-  return compact ? (
+function DetailsPlan({ titre, children }: { titre: string; children: ReactNode }) {
+  return (
     <details className="vb-plan-details">
       <summary>{titre}</summary>
       {children}
     </details>
-  ) : (
-    <>{children}</>
   );
 }
 
@@ -1283,7 +1066,6 @@ export function LecturePlan({ p, d }: { p: ActionPlan; d: Donnees }) {
 }
 
 function FicheAction({
-  compact,
   creer,
   action,
   d,
@@ -1291,7 +1073,6 @@ function FicheAction({
   onDone,
   onChange,
 }: {
-  compact: boolean;
   creer?: (champs: Partial<Champs>) => Promise<void>;
   action: ActionPlan;
   d: Donnees;
@@ -1301,7 +1082,7 @@ function FicheAction({
 }) {
   const peutSupprimer = useCan()('pilotage', 'supprimer');
   const [edition, setEdition] = useState(false);
-  const lecture = compact && !creer && !edition;
+  const lecture = !creer && !edition;
   const def = PLANS[action.type];
   const initial = Object.fromEntries(MODIFIABLES.map((k) => [k, action[k]])) as Champs;
   const [v, setV] = useState<Champs>(initial);
@@ -1351,11 +1132,7 @@ function FicheAction({
       const corps = Object.fromEntries(modifie.map((k) => [k, v[k]]));
       if (creer) return creer({ ...corps, start: v.start });
       await api('PATCH', `/api/plans/${encodeURIComponent(action.id)}`, { body: corps });
-      if (compact) {
-        setEdition(false);
-        return;
-      }
-      return 'Modifications enregistrées.';
+      setEdition(false);
     });
   const changerStatut = (statut: string | null) => {
     if (!statut) return;
@@ -1382,23 +1159,19 @@ function FicheAction({
         }
         disabled={occupe}
         aria-label="Supprimer l’action"
-        variant={compact ? 'subtle' : 'light'}
+        variant="subtle"
       >
-        {compact ? (
-          <svg
-            width="17"
-            height="17"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.7"
-            aria-hidden="true"
-          >
-            <path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7" />
-          </svg>
-        ) : (
-          'Supprimer'
-        )}
+        <svg
+          width="17"
+          height="17"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.7"
+          aria-hidden="true"
+        >
+          <path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7" />
+        </svg>
       </ConfirmButton>
     ) : null;
   const ouvrirEdition = (actif: boolean) => {
@@ -1409,60 +1182,51 @@ function FicheAction({
   };
   const actions =
     !creer &&
-    (!compact || lecture) &&
+    lecture &&
     (action.type === 'audit' ||
       action.type === 'exo' ||
       (action.type === 'sensi' && action.status === 'Réalisé' && action.indicator));
   return (
-    <Stack className={compact ? 'vb-plan-fiche' : undefined}>
+    <Stack className="vb-plan-fiche">
       <ErrorAlert error={erreur} />
       {info && <Alert color="green">{info}</Alert>}
-      {compact ? (
-        <div className="vb-plan-barre">
-          {!creer && <StatusChip etat={ETAT[niveau]}>{libelle}</StatusChip>}
-          <span>{def.reference}</span>
-          {modifiable &&
-            (lecture ? (
-              <button className="vb-plan-modifier" type="button" onClick={() => ouvrirEdition(true)} disabled={occupe}>
-                <svg
-                  viewBox="0 0 24 24"
-                  width="15"
-                  height="15"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.7"
-                  aria-hidden="true"
-                >
-                  <path d="m4 16 13-13 4 4-13 13H4zM14 6l4 4" />
-                </svg>
-                Modifier
-              </button>
-            ) : (
-              <>
-                {supprimer}
-                {!creer && (
-                  <button type="button" disabled={occupe} onClick={() => ouvrirEdition(false)}>
-                    Annuler
-                  </button>
-                )}
-                <Button
-                  size="compact-sm"
-                  disabled={enregistre || occupe || (!!creer && !v.title.trim())}
-                  onClick={() => void enregistrer()}
-                >
-                  Enregistrer
-                </Button>
-              </>
-            ))}
-        </div>
-      ) : (
-        <Group>
-          <StatusChip etat={ETAT[niveau]}>{libelle}</StatusChip>
-          <Text size="xs" c="dimmed">
-            Références : {def.reference}
-          </Text>
-        </Group>
-      )}
+      <div className="vb-plan-barre">
+        {!creer && <StatusChip etat={ETAT[niveau]}>{libelle}</StatusChip>}
+        <span>{def.reference}</span>
+        {modifiable &&
+          (lecture ? (
+            <button className="vb-plan-modifier" type="button" onClick={() => ouvrirEdition(true)} disabled={occupe}>
+              <svg
+                viewBox="0 0 24 24"
+                width="15"
+                height="15"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                aria-hidden="true"
+              >
+                <path d="m4 16 13-13 4 4-13 13H4zM14 6l4 4" />
+              </svg>
+              Modifier
+            </button>
+          ) : (
+            <>
+              {supprimer}
+              {!creer && (
+                <button type="button" disabled={occupe} onClick={() => ouvrirEdition(false)}>
+                  Annuler
+                </button>
+              )}
+              <Button
+                size="compact-sm"
+                disabled={enregistre || occupe || (!!creer && !v.title.trim())}
+                onClick={() => void enregistrer()}
+              >
+                Enregistrer
+              </Button>
+            </>
+          ))}
+      </div>
       {lecture ? (
         <LecturePlan p={action} d={d} />
       ) : (
@@ -1485,7 +1249,6 @@ function FicheAction({
             </div>
           </div>
           <DetailsPlan
-            compact={compact}
             titre={
               action.type === 'formation'
                 ? 'Organisme et participants'
@@ -1573,7 +1336,7 @@ function FicheAction({
               />
             )}
           </DetailsPlan>
-          <DetailsPlan compact={compact} titre="Preuve et notes">
+          <DetailsPlan titre="Preuve et notes">
             {texte('proof', 'Preuve (lien : attestation, rapport, compte rendu)', { placeholder: 'https://…' })}
             {estLien(v.proof) && (
               <Anchor href={v.proof} target="_blank" rel="noopener noreferrer">
@@ -1585,7 +1348,7 @@ function FicheAction({
         </>
       )}
       {actions && (
-        <DetailsPlan compact={compact} titre="Actions associées">
+        <DetailsPlan titre="Actions associées">
           {action.type === 'audit' && (
             <Group>
               <Button
@@ -1638,29 +1401,6 @@ function FicheAction({
             </Group>
           )}
         </DetailsPlan>
-      )}
-      {!compact && !creer && !enregistre && modifiable && (
-        <Text size="xs" c="dimmed">
-          Enregistrez d’abord vos modifications pour utiliser les actions ci-dessus.
-        </Text>
-      )}
-      {!compact && (
-        <Group justify="space-between">
-          {supprimer || <span />}
-          <Group>
-            <Button variant="default" onClick={onDone}>
-              Fermer
-            </Button>
-            {modifiable && (
-              <Button
-                disabled={enregistre || occupe || (!!creer && !v.title.trim())}
-                onClick={() => void enregistrer()}
-              >
-                Enregistrer
-              </Button>
-            )}
-          </Group>
-        </Group>
       )}
     </Stack>
   );

@@ -40,7 +40,7 @@ import { BoiteOutils, Surligne, type CriterePuces } from '../components/BarreOut
 import { compterPuces } from '../components/recherche-liste';
 import { ErrorAlert, fmtDate } from '../components/common';
 import { ficheCliquable } from '../fiche-cliquable';
-import { useCan, useStyleVerre } from '../session';
+import { useCan } from '../session';
 import { AideDePage } from '../components/Explication';
 import { libelleDesignation, SelecteurResponsableTypé, useProposables } from '../components/selecteurs';
 import { AccesSujets } from './AccesSujets';
@@ -106,7 +106,6 @@ const AIDE_REGISTRES =
 
 function ListeRegistres() {
   const can = useCan();
-  const verre = useStyleVerre();
   const nav = useNavigate();
   const qc = useQueryClient();
   const [kind, setKind] = useState<string | null>(null);
@@ -136,12 +135,10 @@ function ListeRegistres() {
   ];
   return (
     <Page>
-      {/* Critique Verre, constat F54 (11/12/2026) : sous le style « Verre », l'explication passe dans l'aide « ? » de
-          l'en-tête ; ailleurs, elle reste la description de la page. */}
+      {/* Critique Verre, constat F54 (11/12/2026) : l'explication passe dans l'aide « ? » de l'en-tête. */}
       <PageHeader
         // Libellé du menu (critique Verre, constat F56, 11/12/2026).
         title="Registres et droits"
-        description={verre ? undefined : AIDE_REGISTRES}
         actions={
           // Critique Verre, constat F43 (11/12/2026) : l'action principale de la page est le bouton plein.
           <Button variant="filled" onClick={() => setCreation(true)}>
@@ -149,7 +146,7 @@ function ListeRegistres() {
           </Button>
         }
       />
-      {verre && <AideDePage libelle="À propos des registres">{AIDE_REGISTRES}</AideDePage>}
+      <AideDePage libelle="À propos des registres">{AIDE_REGISTRES}</AideDePage>
       <Tabs defaultValue="registres" keepMounted={false}>
         <Tabs.List>
           <Tabs.Tab value="registres">Registres</Tabs.Tab>

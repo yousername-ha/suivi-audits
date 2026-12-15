@@ -157,23 +157,22 @@ export function Layout({ children }: { children: ReactNode }) {
   const { save } = usePreferences();
   const theme = useAffichage();
   const schema = useComputedColorScheme('light');
-  // Essai des fenêtres et icônes en verre (29/11/2026) : style « Verre » en mode sombre seulement.
+  // Essai des fenêtres et icônes en verre (29/11/2026) : en mode sombre seulement.
   const [fenetres, basculerFenetres] = useFenetresVerre();
   // Essai du menu épuré (« Rail fixe + sous-pages en onglets », 02/12/2026) : même bascule, en mode sombre comme en mode
   // clair ; effet sur ordinateur seulement.
   const [menu, basculerMenu] = useMenuEpure();
-  const essaiMenu = me.appearance.style === 'verre';
-  const essaiFenetres = me.appearance.style === 'verre' && schema === 'dark';
+  const essaiFenetres = schema === 'dark';
   const tablette = useMediaQuery('(min-width: 36em) and (max-width: 63.99em)');
-  // Style « Verre » sur ordinateur : « Compte et administration » devient une rangée de boutons ronds à icône seule
+  // Sur ordinateur : « Compte et administration » devient une rangée de boutons ronds à icône seule
   // (verre.css) ; le libellé reste lu par les lecteurs d'écran et s'affiche en info-bulle au survol ou au focus.
   const ordinateur = useMediaQuery('(min-width: 64em)');
-  const rangeeVerre = me.appearance.style === 'verre' && !!ordinateur;
+  const rangeeVerre = !!ordinateur;
   // Pictogrammes animés en continu, sans bouton de pause (ADR 0099) : arrêtés quand l'onglet est masqué ; le mouvement
   // réduit du système et l'impression les arrêtent par neon-menu.css.
   const ongletVisible = useOngletVisible();
 
-  /** Adresse, libellé, pictogramme, libellé court (rangée « Compte et administration » du style « Verre », sous le
+  /** Adresse, libellé, pictogramme, libellé court (rangée « Compte et administration », sous le
       bouton rond : critique Verre, constat F23, 11/12/2026) et mots trouvés aussi par la recherche du menu (F24). */
   type Item = [string, string, IdentiteMenu | 'retex', string, string?];
   const accueil: Item[] = [['/', 'Tableau de bord', 'dashboard', 'Accueil']];
@@ -273,7 +272,7 @@ export function Layout({ children }: { children: ReactNode }) {
   };
   // Menu épuré (rail fixe) : sur ordinateur, avec le style « Verre » et l'essai activé. Le nom de chaque entrée du rail
   // s'affiche en info-bulle, à droite, au survol ou au focus clavier ; rien d'autre ne s'ouvre.
-  const menuEpureActif = menu === 'epure' && essaiMenu && !!ordinateur;
+  const menuEpureActif = menu === 'epure' && !!ordinateur;
   const rail = menuEpureActif;
   const horizontal = essaiFenetres && ordinateur && !rail;
   const withTip = (label: string, node: ReactNode, rangee = false) => (
@@ -544,7 +543,7 @@ export function Layout({ children }: { children: ReactNode }) {
             )}
             <Group gap="xs" wrap="nowrap" className="entete-commandes">
               {/* Emplacement du « Bonjour » de l'accueil en style Verre (Home.tsx l'y place par un portail). */}
-              {essaiMenu && <div id="entete-bonjour" className="entete-bonjour" />}
+              <div id="entete-bonjour" className="entete-bonjour" />
               {coupure && (
                 <Tooltip label="Temps réel déconnecté : reconnexion en cours. Les changements des autres personnes n’apparaissent plus sans recharger la page.">
                   <Badge color="orange" variant="dot" className="live-badge" role="status">
@@ -608,27 +607,25 @@ export function Layout({ children }: { children: ReactNode }) {
                   </ActionIcon>
                 </Tooltip>
               )}
-              {essaiMenu && (
-                <Tooltip
-                  label={menu === 'epure' ? 'Menu épuré (essai) · revenir au menu complet' : 'Essayer le menu épuré'}
-                  events={{ hover: true, focus: true, touch: false }}
+              <Tooltip
+                label={menu === 'epure' ? 'Menu épuré (essai) · revenir au menu complet' : 'Essayer le menu épuré'}
+                events={{ hover: true, focus: true, touch: false }}
+              >
+                <ActionIcon
+                  variant="default"
+                  className="theme-bascule menu-bascule"
+                  aria-label="Menu épuré (essai)"
+                  aria-pressed={menu === 'epure'}
+                  onClick={basculerMenu}
                 >
-                  <ActionIcon
-                    variant="default"
-                    className="theme-bascule menu-bascule"
-                    aria-label="Menu épuré (essai)"
-                    aria-pressed={menu === 'epure'}
-                    onClick={basculerMenu}
-                  >
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                      <circle cx="6" cy="6" r="1.8" />
-                      <circle cx="6" cy="12" r="1.8" />
-                      <circle cx="6" cy="18" r="1.8" />
-                      <path d="M11 6h9" />
-                    </svg>
-                  </ActionIcon>
-                </Tooltip>
-              )}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                    <circle cx="6" cy="6" r="1.8" />
+                    <circle cx="6" cy="12" r="1.8" />
+                    <circle cx="6" cy="18" r="1.8" />
+                    <path d="M11 6h9" />
+                  </svg>
+                </ActionIcon>
+              </Tooltip>
               {can('pilotage', 'lire') && <ClocheRappels />}
               {horizontal ? (
                 <>

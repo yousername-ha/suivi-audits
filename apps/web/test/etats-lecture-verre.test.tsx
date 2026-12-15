@@ -1,5 +1,5 @@
 /* États de lecture en style « Verre » (report des lots 2 et 3 du 06/12/2026 dans la refonte Verre) : les vues propres au
-   Verre (Veille réglementaire, Documents et liens) suivent la même règle que les autres styles : une seule alerte par
+   Verre (Veille réglementaire, Documents et liens) suivent la même règle que les autres vues : une seule alerte par
    écran, avec « Réessayer », un indicateur pendant la lecture, ni « jamais » ni invitation à choisir tant que rien n'est
    lu. Rendu statique, données fictives, sans réseau (cache prérempli ; une requête en erreur y reste en erreur). */
 import { MantineProvider } from '@mantine/core';

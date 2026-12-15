@@ -74,7 +74,7 @@ describe('style « Verre »', () => {
     );
   });
 
-  it('connexion : maquette 1 du canevas avec la touche acrylique, en-tête masqué hors du style « Verre »', () => {
+  it('connexion : maquette 1 du canevas avec la touche acrylique, en-tête masqué par la règle de base et affiché par verre.css', () => {
     const login = lire('../src/pages/Login.tsx');
     expect(login).toContain('const style = styleInstance(me.appearance?.style);');
     expect(login).toContain('document.documentElement.dataset.style = style;');

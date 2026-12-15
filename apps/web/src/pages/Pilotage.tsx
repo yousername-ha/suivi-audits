@@ -36,7 +36,7 @@ import { ErrorAlert } from '../components/common';
 import { lectureDe } from '../components/lecture';
 import { listePyramide } from '../components/selecteurs';
 import { ObjectifsPerimetre } from '../pilotage/ObjectifsPerimetre';
-import { useCan, useMe, useStyleVerre } from '../session';
+import { useCan } from '../session';
 import { Icone } from '../pilotage/swot-icones';
 import { PILOTAGE_LABELS } from '../pilotage-navigation';
 import { localiser } from '../navigation';
@@ -69,7 +69,7 @@ import { EtudesEbios } from '../grc/Ebios';
 import { RegistreRisques } from '../grc/RegistreRisques';
 import { ObjectifsProcessus } from '../pilotage/ObjectifsProcessus';
 import { CartesProcessus } from '../processus/CartesProcessus';
-import { Pestel, SynthesePartiesBandeau } from '../pilotage/Pestel';
+import { Pestel } from '../pilotage/Pestel';
 import { DispositionContexte } from '../pilotage/ContexteEnBref';
 import { PreparationRevue } from '../pilotage/PreparationRevue';
 import { SeriesProposees } from '../pilotage/SeriesProposees';
@@ -96,8 +96,8 @@ const RUBRIQUES_COMMUNES = new Set([
   'fournisseurs',
   'criteres-fournisseurs',
 ]);
-/** Rubriques dont le contenu pose déjà l'aide « ? » de la page (AideDePage ou Explication en en-tête) : sous le style
-    « Verre », les autres reçoivent l'aide qui renvoie au guide (AideGuide, critique Verre, constat F70, 11/12/2026). */
+/** Rubriques dont le contenu pose déjà l'aide « ? » de la page (AideDePage ou Explication en en-tête) : les autres
+    reçoivent l'aide qui renvoie au guide (AideGuide, critique Verre, constat F70, 11/12/2026). */
 const RUBRIQUES_AVEC_AIDE = new Set([
   'perimetres',
   'parcours-iso',
@@ -224,7 +224,6 @@ export function PilotagePage() {
 function ContenuPilotage() {
   const { section = 'synthese' } = useParams(),
     can = useCan(),
-    verre = useMe().appearance.style === 'verre',
     navigate = useNavigate(),
     [params, setParams] = useSearchParams();
   // `?perimetre=<id>` (lien d'une carte de périmètre) l'emporte sur le dernier choix mémorisé.
@@ -361,12 +360,11 @@ function ContenuPilotage() {
       onChange={chooseScope}
     />
   );
-  const DispositionRegistre = verre && section === 'responsabilites' ? ColonnesRoles : Fragment;
-  // SWOT, style « Verre » (décision du RSSI du 28/11/2026) : le bouton d'ajout d'une analyse quitte la vue compacte pour
-  // l'en-tête de la page, en bouton principal violet ; mêmes droits que le registre (module des analyses). Autres styles
-  // inchangés. Libellé « Ajouter une analyse SWOT » (décision du RSSI du 09/12/2026).
-  const nouvelleAnalyse = verre &&
-    section === 'swot' &&
+  const DispositionRegistre = section === 'responsabilites' ? ColonnesRoles : Fragment;
+  // SWOT (décision du RSSI du 28/11/2026) : le bouton d'ajout d'une analyse quitte la vue compacte pour l'en-tête de la
+  // page, en bouton principal violet ; mêmes droits que le registre (module des analyses). Libellé « Ajouter une analyse
+  // SWOT » (décision du RSSI du 09/12/2026).
+  const nouvelleAnalyse = section === 'swot' &&
     allowed &&
     !!smsi &&
     !!policy.data &&
@@ -395,7 +393,7 @@ function ContenuPilotage() {
       <PageHeader
         title={titreRubrique(section)}
         description={
-          verre && ['objectifs', 'indicateurs', 'processus', 'boites', 'revues'].includes(section)
+          ['objectifs', 'indicateurs', 'processus', 'boites', 'revues'].includes(section)
             ? undefined
             : (config?.description ?? DESCRIPTIONS_RISQUES[section])
         }
@@ -408,7 +406,7 @@ function ContenuPilotage() {
           )
         }
       />
-      {verre && !RUBRIQUES_AVEC_AIDE.has(section) && <AideGuide chemin={'/pilotage/' + section} />}
+      {!RUBRIQUES_AVEC_AIDE.has(section) && <AideGuide chemin={'/pilotage/' + section} />}
       <Stack>
         {retour && (
           <Anchor component={Link} to={retour}>
@@ -433,7 +431,6 @@ function ContenuPilotage() {
             {config && (
               <>
                 {section === 'amelioration' && <ImprovementIndicators smsi={smsi} />}
-                {section === 'parties' && !verre && <SynthesePartiesBandeau smsi={smsi} />}
                 {section === 'revues' && (
                   <PreparationRevue smsi={smsi} onCreer={(initial) => create('management_review', initial)} />
                 )}
@@ -460,7 +457,7 @@ function ContenuPilotage() {
                       />
                     </DispositionContexte>
                   )}
-                  {/* « Qui décide quoi » (ADR 0115) : matrice RACI des décisions, à droite du registre en style Verre. */}
+                  {/* « Qui décide quoi » (ADR 0115) : matrice RACI des décisions, à droite du registre. */}
                   {section === 'responsabilites' && <QuiDecideQuoi key={smsi} smsi={smsi} />}
                 </DispositionRegistre>
                 {['continuite', 'exercices', 'preuves', 'controles', 'amelioration', 'revues'].includes(section) &&
@@ -470,36 +467,12 @@ function ContenuPilotage() {
             {section === 'processus-cartes' && <CartesProcessus key={smsi} smsi={smsi} />}
             {section === 'parcours-iso' && <ParcoursIso key={smsi} smsi={smsi} />}
             {section === 'synthese' && (
-              <Stack className={verre ? 'sp-pilotage' : undefined}>
-                {verre ? (
-                  <Group justify="center" className="vb-liens">
-                    <Link to="/pilotage/parcours-iso">Parcours guidés</Link>
-                    <Link to="/pilotage/actions">Actions</Link>
-                    <Link to="/pilotage/bibliotheque">Référentiels</Link>
-                  </Group>
-                ) : (
-                  <Card withBorder>
-                    <Stack>
-                      <Text className="texte-titre">Vos travaux de pilotage</Text>
-                      <Text>
-                        Commencez par vos référentiels et votre contexte, ou reprenez les actions et contrôles en cours.
-                        Les parcours guidés (ISO 27001 / HDS, ou par démarche qualité, sécurité ou intégrée) vous
-                        accompagnent étape par étape.
-                      </Text>
-                      <Group>
-                        <Button component={Link} to="/pilotage/parcours-iso">
-                          Ouvrir les parcours guidés
-                        </Button>
-                        <Button component={Link} to="/pilotage/actions" variant="light">
-                          Voir les actions
-                        </Button>
-                        <Button component={Link} to="/pilotage/bibliotheque" variant="default">
-                          Voir les référentiels
-                        </Button>
-                      </Group>
-                    </Stack>
-                  </Card>
-                )}
+              <Stack className="sp-pilotage">
+                <Group justify="center" className="vb-liens">
+                  <Link to="/pilotage/parcours-iso">Parcours guidés</Link>
+                  <Link to="/pilotage/actions">Actions</Link>
+                  <Link to="/pilotage/bibliotheque">Référentiels</Link>
+                </Group>
                 {smsi === '00000000-0000-4000-8000-000000000001' ? (
                   <TableauPilotage smsi={smsi} />
                 ) : (
@@ -520,10 +493,9 @@ function ContenuPilotage() {
               <>
                 <Tasks
                   outils={
-                    can('ecarts', 'modifier') &&
-                    (verre ? (
-                      // Style « Verre » : un seul bouton rond « + », qui propose les deux ajouts, celui de la vue en tête
-                      // (critique Verre, constat F71, 11/12/2026).
+                    can('ecarts', 'modifier') && (
+                      // Un seul bouton rond « + », qui propose les deux ajouts, celui de la vue en tête (critique Verre,
+                      // constat F71, 11/12/2026).
                       <Menu position="bottom-end" withinPortal={false}>
                         <Menu.Target>
                           <Tooltip label="Ajouter" withArrow>
@@ -541,23 +513,7 @@ function ContenuPilotage() {
                           </Menu.Item>
                         </Menu.Dropdown>
                       </Menu>
-                    ) : (
-                      // Un seul bouton « Ajouter » au bout de la barre, qui propose l'action ou la tâche récurrente
-                      // (critique Verre, constat F71, 11/12/2026) ; libellés verbe et objet dans le menu.
-                      <Menu position="bottom-end">
-                        <Menu.Target>
-                          <Button rightSection={<span aria-hidden="true">▾</span>}>Ajouter</Button>
-                        </Menu.Target>
-                        <Menu.Dropdown>
-                          <Menu.Item onClick={() => create(section === 'recurrences' ? 'task_series' : 'action')}>
-                            {section === 'recurrences' ? 'Ajouter une tâche récurrente' : 'Ajouter une action'}
-                          </Menu.Item>
-                          <Menu.Item onClick={() => create(section === 'recurrences' ? 'action' : 'task_series')}>
-                            {section === 'recurrences' ? 'Ajouter une action' : 'Ajouter une tâche récurrente'}
-                          </Menu.Item>
-                        </Menu.Dropdown>
-                      </Menu>
-                    ))
+                    )
                   }
                   key={smsi + section}
                   smsi={smsi}
@@ -712,7 +668,6 @@ function ContenuPilotage() {
 }
 /** Indicateurs, écarts, conformité et plans de l'outil de suivi (périmètre de l'instance), selon les droits. */
 function TableauPilotage({ smsi }: { smsi: string }) {
-  const verre = useStyleVerre();
   const can = useCan();
   const q = useQuery({ queryKey: ['synthese'], queryFn: () => get<SyntheseApi>('/api/mur/synthese') });
   return (
@@ -720,8 +675,7 @@ function TableauPilotage({ smsi }: { smsi: string }) {
       <ErrorAlert error={q.error} />
       {q.data && (
         <CartesPilotage
-          verre={verre}
-          liens={verre ? { pilotage: can('pilotage', 'lire'), ecarts: can('ecarts', 'lire') } : undefined}
+          liens={{ pilotage: can('pilotage', 'lire'), ecarts: can('ecarts', 'lire') }}
           s={q.data}
           objectifs={<ObjectifsPerimetre smsi={smsi} integre />}
         />
@@ -752,8 +706,7 @@ function requeteIndicateursAmelioration(smsi: string) {
 /** Indicateurs d'amélioration. Leur erreur de lecture est affichée par l'alerte unique du registre des constats, placé
     dessous (finition du 06/12/2026) : rien ici tant qu'ils ne sont pas lus. */
 function ImprovementIndicators({ smsi }: { smsi: string }) {
-  // Style « Verre » (décision du RSSI du 02/12/2026) : la note sur les délais devient l'aide « ? » de la tuile du délai.
-  const verre = useStyleVerre();
+  // Décision du RSSI du 02/12/2026 : la note sur les délais devient l'aide « ? » de la tuile du délai.
   const q = useQuery(requeteIndicateursAmelioration(smsi));
   return (
     <Stack>
@@ -781,14 +734,10 @@ function ImprovementIndicators({ smsi }: { smsi: string }) {
               </Text>
             </Card>
             <Card withBorder>
-              {verre ? (
-                <Group gap="xs" wrap="nowrap" justify="space-between">
-                  <Text className="texte-fort">Délai moyen de traitement</Text>
-                  <APropos label="Précisions sur les délais">{q.data.note}</APropos>
-                </Group>
-              ) : (
+              <Group gap="xs" wrap="nowrap" justify="space-between">
                 <Text className="texte-fort">Délai moyen de traitement</Text>
-              )}
+                <APropos label="Précisions sur les délais">{q.data.note}</APropos>
+              </Group>
               <Text>
                 {q.data.meanDays === null
                   ? 'Dates insuffisantes'
@@ -801,7 +750,6 @@ function ImprovementIndicators({ smsi }: { smsi: string }) {
               Cause récurrente : {c.cause} · {pluriel(c.count, 'constat')}
             </Text>
           ))}
-          {!verre && <Text size="sm">{q.data.note}</Text>}
         </>
       )}
     </Stack>

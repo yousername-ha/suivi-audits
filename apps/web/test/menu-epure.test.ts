@@ -69,12 +69,13 @@ describe('essai du menu épuré (refonte Verre)', () => {
     expect(html.dataset.fenetresVerre).toBe('verre2');
     expect(html.dataset.style).toBe('verre');
   });
-  it('bouton rond de l’en-tête, après le bouton des fenêtres, réservé au style « Verre », sombre ou clair', () => {
+  it('bouton rond de l’en-tête, après le bouton des fenêtres, sombre ou clair', () => {
     const layout = readFileSync(new URL('../src/components/Layout.tsx', import.meta.url), 'utf8');
     expect(layout).toContain('const [menu, basculerMenu] = useMenuEpure();');
-    // Variante B : l'essai vaut en mode clair aussi (le mode sombre seul restait la condition de la variante A).
-    expect(layout).toContain("const essaiMenu = me.appearance.style === 'verre';");
-    expect(layout).toMatch(/\{essaiMenu && \(\s*<Tooltip[\s\S]*?className="theme-bascule menu-bascule"/);
+    // Variante B : l'essai vaut en mode clair aussi (le mode sombre seul restait la condition de la variante A) ; le
+    // style « Verre » étant unique (ADR 0121), le bouton n'a plus de condition.
+    expect(layout).not.toContain('essaiMenu');
+    expect(layout).toMatch(/<Tooltip[\s\S]*?className="theme-bascule menu-bascule"/);
     expect(layout).toContain('aria-label="Menu épuré (essai)"');
     expect(layout).toContain("aria-pressed={menu === 'epure'}");
     expect(layout).toContain("'Menu épuré (essai) · revenir au menu complet'");
@@ -83,15 +84,13 @@ describe('essai du menu épuré (refonte Verre)', () => {
     expect(layout.indexOf('fenetres-bascule')).toBeGreaterThan(layout.indexOf('className="theme-bascule"'));
     // Goutte du fond bleu nuit et bouton de la teinte Nuit technique retirés le 06/12/2026.
     expect(layout).not.toMatch(/fond-bascule|teinte-bascule/);
-    // Le dernier bloc conditionnel qui précède le bouton du menu est celui de l'essai du menu, pas « essaiFenetres »
-    // (sombre).
+    // Le bouton du menu n'est pas dans le bloc de l'essai des fenêtres (sombre) : ce bloc est refermé avant lui.
     const bouton = layout.indexOf('menu-bascule');
-    expect(layout.lastIndexOf('{essaiMenu && (', bouton)).toBeGreaterThan(layout.indexOf('fenetres-bascule'));
-    expect(layout.lastIndexOf('{essaiFenetres && (', bouton)).toBeLessThan(
-      layout.lastIndexOf('{essaiMenu && (', bouton),
-    );
-    // Le repli des familles en quittant le menu suit la même condition, sur ordinateur seulement.
-    expect(layout).toContain("const menuEpureActif = menu === 'epure' && essaiMenu && !!ordinateur;");
+    const blocFenetres = layout.lastIndexOf('{essaiFenetres && (', bouton);
+    expect(blocFenetres).toBeGreaterThan(-1);
+    expect(layout.indexOf('\n              )}\n', blocFenetres)).toBeLessThan(bouton);
+    // Le repli des familles en quittant le menu, sur ordinateur seulement.
+    expect(layout).toContain("const menuEpureActif = menu === 'epure' && !!ordinateur;");
   });
 });
 

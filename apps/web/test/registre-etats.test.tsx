@@ -1,6 +1,6 @@
-/* Registres du Pilotage (Périmètre et contexte compris), tous styles : lecture des fiches en échec (finition du
-   06/12/2026). L'alerte d'erreur reste seule : pas d'invitation « Aucune fiche pour le moment. Ajoutez votre premier
-   élément… », qui mènerait à une fiche en double ; une fois les fiches lues, la liste vide le dit toujours. Rendu
+/* Registres du Pilotage (Périmètre et contexte compris) : lecture des fiches en échec (finition du 06/12/2026). L'alerte
+   d'erreur reste seule : pas de message de liste vide (« Aucune revue enregistrée pour ce périmètre. » pour les revues),
+   qui inviterait à créer une fiche en double ; une fois les fiches lues, la liste vide le dit toujours. Rendu
    statique, données fictives, sans réseau (cache prérempli).
    Branche de la refonte : le registre « Périmètre et contexte » s'y lit en dossier (ContexteDossier, sans cette
    invitation) ; le test porte donc sur un registre en liste, celui des revues de direction. */
@@ -17,7 +17,7 @@ import { ME_KEY, SessionProvider } from '../src/session';
 
 const SMSI = '00000000-0000-4000-8000-0000000000cc';
 const CLE = ['grc', SMSI, 'business-register', 'management_review', ''];
-const INVITATION = 'Aucune fiche pour le moment.';
+const INVITATION = 'Aucune revue enregistrée pour ce périmètre.';
 const decode = (h: string) => h.replace(/&#x27;/g, '’').replace(/&amp;/g, '&');
 
 function rendu(etat: 'chargement' | 'erreur' | 'vide') {
@@ -28,7 +28,7 @@ function rendu(etat: 'chargement' | 'erreur' | 'vide') {
     stage: 'ok',
     permissions: ['pilotage:lire', 'pilotage:modifier'],
     preferences: null,
-    appearance: { theme: 'sombre', densite: 'normale', style: 'sage', fenetres: 'sobres' },
+    appearance: { theme: 'sombre', densite: 'normale', style: 'verre', fenetres: 'sobres' },
   } as unknown as MeOut);
   if (etat === 'vide') qc.setQueryData(CLE, { pages: [{ items: [], total: 0, nextOffset: null }], pageParams: [0] });
   if (etat === 'erreur')
@@ -63,8 +63,8 @@ function rendu(etat: 'chargement' | 'erreur' | 'vide') {
   );
 }
 
-describe('registre du Pilotage (tous styles) : pas d’invitation à créer quand la lecture échoue', () => {
-  it('lecture en échec : l’alerte d’erreur, sans « Aucune fiche pour le moment »', () => {
+describe('registre du Pilotage : pas d’invitation à créer quand la lecture échoue', () => {
+  it('lecture en échec : l’alerte d’erreur, sans message de liste vide', () => {
     const h = rendu('erreur');
     expect(h).toContain('Erreur interne du serveur.');
     expect(h).not.toContain(INVITATION);

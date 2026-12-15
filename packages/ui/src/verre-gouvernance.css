@@ -3,8 +3,7 @@
    Complément chargé après verre-clair.css, avant verre-lisibilite.css et verre-typo.css (apps/web/src/main.tsx), qui
    restent les dernières. Mêmes règles que les autres feuilles verre*.css : chaque sélecteur commence par
    html[data-style='verre'][data-mantine-color-scheme] (test packages/ui/test/verre-gouvernance-css.test.ts), teintes
-   tirées des jetons, ni px ni rem (jetons de la charte et mots clés), sans effet sur les styles « Sauge » et « Clair
-   bleuté ».
+   tirées des jetons, ni px ni rem (jetons de la charte et mots clés).
    - F53, déclaration d'applicabilité : tableau à plat (lignes de verre des autres listes) au lieu de cartes de lignes et
      de cellules encadrées ; les choix « Oui », « Total »… se lisent comme du texte coloré, le cadre du champ revient au
      survol et au focus.

@@ -586,45 +586,36 @@ describe('rendu des dalles cliquables', () => {
   });
 });
 
-describe('cartes du style « Verre » seulement quand le style de l’instance est « Verre »', () => {
-  const donnees = (verre: boolean): DonneesNeon => ({
+describe('cartes au dessin validé', () => {
+  const donnees: DonneesNeon = {
     incidents: { lisible: true, pending: false, error: null, data: { total: 0, enCours: 0, clos: 0, parMois: [] } },
     journal: { lisible: false, pending: false, error: null },
     portee: 'global',
-    verre,
-  });
+  };
   const VERRE = ['conformite', 'applicabilite', 'niveau-risque', 'incidents', 'constats', 'plan-action', 'maturite'];
-  const rendre = (verre: boolean, id: string) => {
-    const d = dallesNeon(synthese(), donnees(verre), () => ({ pourcent: 50 })).find((x) => x.id === id)!;
+  const rendre = (id: string) => {
+    const d = dallesNeon(synthese(), donnees, () => ({ pourcent: 50 })).find((x) => x.id === id)!;
     return html(d.rendu({ id: d.id, largeur: 3, interactif: true }));
   };
-  it('style « Verre » : les sept cartes au dessin validé', () => {
-    for (const id of VERRE) expect(rendre(true, id), id).toContain('class="tdb-dalle tdb-l3 tdb-neon tdbv tdbv--');
+  it('les sept cartes au dessin validé', () => {
+    for (const id of VERRE) expect(rendre(id), id).toContain('class="tdb-dalle tdb-l3 tdb-neon tdbv tdbv--');
     // Critique du 05/12/2026 (constat F4) : le bandeau décoratif laisse sa place à la dalle sobre « À traiter ».
-    expect(rendre(true, 'bandeau')).toContain('tdbv--traiter');
-    expect(rendre(false, 'bandeau')).not.toContain('tdbv');
-  });
-  it('autres styles : cartes inchangées, sans classe ni lien du dessin', () => {
-    for (const id of VERRE) {
-      const h = rendre(false, id);
-      expect(h, id).not.toContain('tdbv');
-      expect(h, id).not.toContain('role="tooltip"');
-    }
+    expect(rendre('bandeau')).toContain('tdbv--traiter');
+    expect(rendre('bandeau')).not.toContain('na-hero');
   });
 });
 
 /* ---------------------------------------------------------------- Critique Impeccable du 05/12/2026 */
 
 describe('accueil « Verre » : « À traiter » et « Vulnérabilités » (constats F4 et F5)', () => {
-  const donnees = (verre: boolean, vulnerabilites: boolean): DonneesNeon => ({
+  const donnees = (vulnerabilites: boolean): DonneesNeon => ({
     incidents: { lisible: true, pending: false, error: null, data: { total: 0, enCours: 0, clos: 0, parMois: [] } },
     journal: { lisible: false, pending: false, error: null },
     portee: 'global',
-    verre,
     vulnerabilites,
   });
-  const ids = (verre: boolean, vulnerabilites: boolean) =>
-    dallesNeon(synthese(), donnees(verre, vulnerabilites), () => ({ pourcent: 50 })).map((d) => d.id);
+  const ids = (vulnerabilites: boolean) =>
+    dallesNeon(synthese(), donnees(vulnerabilites), () => ({ pourcent: 50 })).map((d) => d.id);
   const fenetre = (enCours: number): FenetreAlertesDto => ({
     alertes: [],
     total: enCours,
@@ -689,13 +680,12 @@ describe('accueil « Verre » : « À traiter » et « Vulnérabilités » (cons
     expect(sansRetard).not.toContain('alertes critiques');
   });
 
-  it('dalle « Vulnérabilités » proposée seulement en « Verre » avec le droit de lire le module, en première rangée', () => {
-    expect(ids(true, true)).toContain('vulnerabilites');
-    expect(ids(true, false)).not.toContain('vulnerabilites');
-    expect(ids(false, true)).not.toContain('vulnerabilites');
-    const d = dallesNeon(synthese(), donnees(true, true), () => ({ pourcent: 50 })).find(
-      (x) => x.id === 'vulnerabilites',
-    )!;
+  it('dalle « Vulnérabilités » proposée seulement avec le droit de lire le module, en première rangée', () => {
+    expect(ids(true)).toContain('vulnerabilites');
+    expect(ids(false)).not.toContain('vulnerabilites');
+    // « À traiter » prend la place du bandeau (même identifiant), une seule fois.
+    expect(ids(true).filter((id) => id === 'bandeau')).toHaveLength(1);
+    const d = dallesNeon(synthese(), donnees(true), () => ({ pourcent: 50 })).find((x) => x.id === 'vulnerabilites')!;
     expect(d.droit).toEqual(['vulnerabilites', 'lire']);
     expect(d.route).toBe('/vulnerabilites/vue');
   });

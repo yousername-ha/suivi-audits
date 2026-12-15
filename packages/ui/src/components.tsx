@@ -85,7 +85,7 @@ const ETAT_COULEUR: Record<Etat, string> = {
 };
 /** Puce d'état : couleur selon le sens (succès, attention, erreur, information, neutre). `data-etat` porte le sens : le
     style « Verre » y lit la teinte, le violet étant réservé à l'interaction (succès en vert, information en bleu ;
-    critique Verre, constat F41, 11/12/2026, verre-systeme.css) ; sans effet dans les autres styles. */
+    critique Verre, constat F41, 11/12/2026, verre-systeme.css). */
 export function StatusChip({ etat, children }: { etat: Etat; children: ReactNode }) {
   return (
     <Badge color={ETAT_COULEUR[etat]} variant="light" data-etat={etat}>
@@ -227,7 +227,7 @@ export function ConfirmDialog({
             onChange={(e) => setSaisie(e.currentTarget.value)}
           />
         )}
-        {/* confirmation-actions : pied plat en style « Verre » (verre.css), sans effet ailleurs. */}
+        {/* confirmation-actions : pied plat en style « Verre » (verre.css). */}
         <Group justify="flex-end" className="confirmation-actions">
           <Button variant="default" onClick={fermer}>
             {cancelLabel}

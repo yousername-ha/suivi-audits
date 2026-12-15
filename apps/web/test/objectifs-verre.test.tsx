@@ -8,7 +8,6 @@ import { ObjectifsProcessus } from '../src/pilotage/ObjectifsProcessus';
 
 vi.mock(import('../src/session'), async (original) => ({
   ...(await original()),
-  useStyleVerre: () => true,
   useCan: () => () => false,
 }));
 

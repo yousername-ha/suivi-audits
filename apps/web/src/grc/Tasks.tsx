@@ -1,8 +1,7 @@
 /* Plan d'actions et tâches récurrentes (refonte Neon, lot 6, ADR 0093) : vues synchronisées (Timeline Studio, liste
    compacte, Kanban, calendrier, Gantt, tableau de bord) sur les mêmes données, filtres et commandes que la version
-   précédente. La vue par défaut reste celle de la politique métier du périmètre (« Vue des actions par défaut ») ; en style
-   « Verre », les deux pages s'ouvrent sur la Timeline, sous quatre tuiles de synthèse (dessins TachesTimeline et
-   PlanTimeline validés par le RSSI le 27/11/2026) ; la Timeline du plan d'actions y suit le dessin PlanTimeline. */
+   précédente. Les deux pages s'ouvrent sur la Timeline, sous quatre tuiles de synthèse (dessins TachesTimeline et
+   PlanTimeline validés par le RSSI le 27/11/2026) ; la Timeline du plan d'actions suit le dessin PlanTimeline. */
 import { Alert, Badge, Button, Card, Checkbox, Group, Select, Stack, Table, Text, TextInput } from '@mantine/core';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useEffect, useState, type ReactNode } from 'react';
@@ -15,18 +14,17 @@ import { BoiteOutils, Surligne, type CritereActif, type CriterePuces } from '../
 import { libelleDesignation, SelecteurResponsable, useProposables, useResponsables } from '../components/selecteurs';
 import { ficheCliquable } from '../fiche-cliquable';
 import { useOngletVisible } from '../parcours-iso/mouvement';
-import { useMe } from '../session';
 import { definirListeCourante } from '../registres/liste-courante';
-import { enRetard, estOccurrence, tonStatut, tonTache, tonValidation, validationDe } from './etat-action';
+import { enRetard, tonTache, tonValidation, validationDe } from './etat-action';
 import { BasculesFond, useJoursDeFond, type FamilleFond } from './jours-de-fond';
 import { EtatTache, ResultatTache, type OuvrirResultat } from './TimelineCommun';
-import { TimelineStudio } from './TimelineStudio';
+import { FriseOccurrences } from './TimelineOccurrences';
 import {
   anneeAffichee,
   syntheseOccurrences,
   syntheseSeries,
   tuilesRecurrences,
-  vueParDefaut,
+  VUE_PAR_DEFAUT,
 } from './taches-recurrentes';
 import { TuilesRecurrences } from './TuilesRecurrences';
 import { tuilesPlan } from './plan-actions';
@@ -98,12 +96,8 @@ export function Tasks({
   /** Page Tâches récurrentes : Timeline adaptée à la périodicité, regroupée par série. */
   occurrences?: boolean;
 }) {
-  const style = useMe().appearance.style,
-    verre = style === 'verre',
-    // Tuiles du style « Verre » (tâches récurrentes) : calculées sur les fiches chargées, quelle que soit la vue.
-    tuilesVerre = verre;
   // Filtres conservés dans l'adresse (retour depuis une fiche, lien partagé) : vue, mois, recherche, responsable, état, registre.
-  const [vue, setVue] = useFiltreUrl('tvue', vueParDefaut(style, policy.display.defaultTaskView)),
+  const [vue, setVue] = useFiltreUrl('tvue', VUE_PAR_DEFAUT),
     [month, setMonth] = useFiltreUrl('tmois', jourParis().slice(0, 7)),
     [search, setSearch] = useFiltreUrl('tq', ''),
     [responsable, setResponsable] = useFiltreUrl('tresp', ''),
@@ -112,14 +106,9 @@ export function Tasks({
     [clos, setClos] = useFiltreUrl('tclos', policy.display.showClosed ? '1' : '0'),
     [feries, setFeries] = useFiltreUrl('tferies', '0'),
     [fermetures, setFermetures] = useFiltreUrl('tfermetures', '0');
-  // Tâches récurrentes en style « Verre » : trois vues seulement (Timeline, Liste, Calendrier).
-  const vuesOffertes =
-    verre && occurrences ? views.filter((v) => ['timeline', 'list', 'calendar'].includes(v.value)) : views;
-  const view: Vue = vuesOffertes.some((v) => v.value === vue)
-      ? (vue as Vue)
-      : verre && occurrences
-        ? 'timeline'
-        : 'list',
+  // Tâches récurrentes : trois vues seulement (Timeline, Liste, Calendrier).
+  const vuesOffertes = occurrences ? views.filter((v) => ['timeline', 'list', 'calendar'].includes(v.value)) : views;
+  const view: Vue = vuesOffertes.some((v) => v.value === vue) ? (vue as Vue) : occurrences ? 'timeline' : 'list',
     setView = setVue,
     owner = responsable || null,
     setOwner = (v: string | null) => setResponsable(v ?? ''),
@@ -202,8 +191,8 @@ export function Tasks({
       get<Page>(
         `/api/grc/${smsi}/tasks?${new URLSearchParams({ search, offset: String(pageParam), ...(status ? { status } : {}), ...(owner ? { ownerId: owner } : {}) })}`,
       ),
+    // Toujours lue : les tuiles de synthèse sont calculées sur les fiches chargées, quelle que soit la vue.
     getNextPageParam: (p) => p.nextOffset ?? undefined,
-    enabled: view === 'list' || view === 'kanban' || view === 'timeline' || tuilesVerre,
   });
   // Séries de la Timeline des récurrences (nom, rythme, échelle Auto) : même requête que le registre des séries de la page.
   const series = useInfiniteQuery({
@@ -211,7 +200,7 @@ export function Tasks({
     initialPageParam: 0,
     queryFn: ({ pageParam }) => get<Page>(`/api/grc/${smsi}/objects?kind=task_series&search=&offset=${pageParam}`),
     getNextPageParam: (p) => p.nextOffset ?? undefined,
-    enabled: occurrences && (view === 'timeline' || verre),
+    enabled: occurrences,
   });
   const seriesItems = series.data?.pages.flatMap((p) => p.items) ?? [];
   const summary = useQuery({
@@ -253,84 +242,30 @@ export function Tasks({
     return () => definirListeCourante([]);
   }, [idsAffiches]);
   // Source de la vue affichée : fiches chargées (liste, Kanban, Timeline) ou fenêtre du mois (calendrier, planning, tableau
-  // de bord). Tant qu'elle n'est pas lue, ou si sa lecture échoue, ni la synthèse ni l'alerte « Aucune action… » ne
-  // comptent les fiches absentes : « — » et l'alerte d'erreur plutôt que des zéros (finition du 06/12/2026, tous styles).
+  // de bord). Tant qu'elle n'est pas lue, ou si sa lecture échoue, l'alerte « Aucune action… » ne compte pas les fiches
+  // absentes (finition du 06/12/2026).
   const sourceVue = view === 'list' || view === 'kanban' || view === 'timeline' ? all : list;
   const sourceVueLue = !!sourceVue.data;
-  const syntheseIndisponible = sourceVueLue ? null : sourceVue.isError ? ('erreur' as const) : ('chargement' as const);
-  // Synthèse des fiches chargées et filtrées (les totaux du serveur sont dans le tableau de bord).
-  const recurrentes = items.filter(estOccurrence);
-  const metriques = occurrences
-    ? [
-        {
-          label: 'Occurrences affichées',
-          valeur: recurrentes.length,
-          note: 'Fiches chargées et filtrées',
-          ton: 'blue',
-        },
-        {
-          label: 'Résultat en attente',
-          valeur: recurrentes.filter((o) => !validationDe(o)).length,
-          note: 'Ni réalisée, ni non réalisée, ni non applicable',
-          ton: 'amber',
-        },
-        {
-          label: 'Échéances dépassées',
-          valeur: recurrentes.filter((o) => enRetard(o, policy)).length,
-          note: 'Sans résultat enregistré',
-          ton: 'red',
-        },
-        {
-          label: 'Résultats enregistrés',
-          valeur: recurrentes.filter((o) => validationDe(o)).length,
-          note: 'Réalisée, non réalisée ou non applicable, au journal',
-          ton: 'teal',
-        },
-      ]
-    : [
-        { label: 'Actions affichées', valeur: items.length, note: 'Fiches chargées et filtrées', ton: 'blue' },
-        {
-          label: 'À faire',
-          valeur: items.filter((o) => tonStatut(policy, o.data.status) === 'amber' && !validationDe(o)).length,
-          note: 'Premier état du parcours',
-          ton: 'amber',
-        },
-        {
-          label: 'Échéances dépassées',
-          valeur: items.filter((o) => enRetard(o, policy)).length,
-          note: 'Actions ouvertes',
-          ton: 'red',
-        },
-        {
-          label: 'Terminées ou validées',
-          valeur: items.filter((o) => validationDe(o) || policy.statuses.find((s) => s.id === o.data.status)?.terminal)
-            .length,
-          note: 'Parmi les fiches affichées',
-          ton: 'teal',
-        },
-      ];
-  // Tuiles du style « Verre » : occurrences chargées (toutes vues), mêmes filtres que la Timeline (actions closes selon la
+  // Tuiles de synthèse : occurrences chargées (toutes vues), mêmes filtres que la Timeline (actions closes selon la
   // case de la page) ; année : celle de la période affichée par la Timeline.
   const [debutFrise] = useFiltreUrl('tdebut', '');
   const maintenant = Date.now();
   // Plan d'actions : toutes les actions chargées et filtrées, closes comprises (tuile « Terminées »).
-  // Style « Verre » : tant que les fiches ne sont pas chargées, ou si leur lecture échoue, ni les tuiles ni la frise du plan
+  // Tant que les fiches ne sont pas chargées, ou si leur lecture échoue, ni les tuiles ni la frise du plan
   // d'actions ne comptent les fiches absentes (« — » et l'alerte d'erreur plutôt que des zéros ou « aucune action »).
   const fichesIndisponibles = all.data ? null : all.isError ? ('erreur' as const) : ('chargement' as const);
-  const tuiles = !tuilesVerre
-    ? []
-    : !occurrences
-      ? tuilesPlan(filtrer(chargees), policy, maintenant)
-      : tuilesRecurrences(
-          syntheseSeries(seriesItems),
-          syntheseOccurrences(
-            filtrer(chargees).filter(ouvertesOuVoulues),
-            seriesItems,
-            policy,
-            maintenant,
-            anneeAffichee(debutFrise, maintenant),
-          ),
-        );
+  const tuiles = !occurrences
+    ? tuilesPlan(filtrer(chargees), policy, maintenant)
+    : tuilesRecurrences(
+        syntheseSeries(seriesItems),
+        syntheseOccurrences(
+          filtrer(chargees).filter(ouvertesOuVoulues),
+          seriesItems,
+          policy,
+          maintenant,
+          anneeAffichee(debutFrise, maintenant),
+        ),
+      );
   /* Carte d'une action. Dans une colonne du Kanban (`colonne`), l'état est celui de la colonne : il n'est pas répété sur
      la carte ; les mentions (retard, occurrence, validation) passent par la puce d'état commune, sans teinte propre au
      Kanban (critique Verre, constat F61, 11/12/2026). */
@@ -399,36 +334,12 @@ export function Tasks({
           onOpen={onOpen}
         />
       )}
-      {tuilesVerre ? (
-        <TuilesRecurrences
-          tuiles={tuiles}
-          partiel={all.hasNextPage || (occurrences && series.hasNextPage)}
-          label={occurrences ? 'Synthèse des tâches récurrentes' : 'Synthèse du plan d’actions'}
-          indisponible={fichesIndisponibles}
-        />
-      ) : (
-        <div className="taches-entete">
-          <div
-            className="taches-metriques"
-            role="group"
-            aria-label={occurrences ? 'Synthèse des occurrences affichées' : 'Synthèse des actions affichées'}
-            aria-busy={syntheseIndisponible === 'chargement' || undefined}
-          >
-            {metriques.map((m) => (
-              <div
-                className="taches-metrique"
-                data-ton={m.ton}
-                data-indisponible={syntheseIndisponible ?? undefined}
-                key={m.label}
-              >
-                <span className="taches-metrique__libelle">{m.label}</span>
-                <span className="taches-metrique__valeur">{syntheseIndisponible ? '—' : m.valeur}</span>
-                <span className="taches-metrique__note">{m.note}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
+      <TuilesRecurrences
+        tuiles={tuiles}
+        partiel={all.hasNextPage || (occurrences && series.hasNextPage)}
+        label={occurrences ? 'Synthèse des tâches récurrentes' : 'Synthèse du plan d’actions'}
+        indisponible={fichesIndisponibles}
+      />
       <BoiteOutils
         label={occurrences ? 'Outils des occurrences' : 'Outils des actions'}
         vues={vuesOffertes.map((v) => ({ value: v.value, label: v.label, icone: <IconeVue vue={v.value} /> }))}
@@ -513,12 +424,12 @@ export function Tasks({
       {(view === 'calendar' || view === 'timeline') && <ErrorAlert error={fond.erreur} />}
       <ErrorAlert error={list.error ?? all.error} />
       {occurrences && view === 'timeline' && <ErrorAlert error={series.error} />}
-      {(view === 'list' || view === 'kanban' || view === 'timeline' || tuilesVerre) && all.hasNextPage && (
+      {all.hasNextPage && (
         <Button variant="light" onClick={() => void all.fetchNextPage()}>
           Charger les 50 actions suivantes
         </Button>
       )}
-      {occurrences && (view === 'timeline' || verre) && series.hasNextPage && (
+      {occurrences && series.hasNextPage && (
         <Button variant="light" onClick={() => void series.fetchNextPage()}>
           Charger les 50 séries suivantes
         </Button>
@@ -643,10 +554,10 @@ export function Tasks({
           {items.filter((o) => !o.data.dueAt).map((o) => card(o))}
         </>
       )}
-      {view === 'timeline' && verre && !occurrences && fichesIndisponibles === 'chargement' && (
+      {view === 'timeline' && !occurrences && fichesIndisponibles === 'chargement' && (
         <Text role="status">Chargement des actions…</Text>
       )}
-      {view === 'timeline' && verre && !occurrences && !fichesIndisponibles && (
+      {view === 'timeline' && !occurrences && !fichesIndisponibles && (
         <PlanActionsVerre
           items={itemsFrise}
           policy={policy}
@@ -656,11 +567,10 @@ export function Tasks({
           origineDe={(o) => (registres.data?.items ?? []).find((r) => r.id === o.registreId)?.name ?? null}
         />
       )}
-      {view === 'timeline' && !(verre && !occurrences) && (
-        <TimelineStudio
+      {view === 'timeline' && occurrences && (
+        <FriseOccurrences
           items={itemsFrise}
           series={seriesItems}
-          occurrences={occurrences}
           policy={policy}
           onOpen={onOpen}
           onResultat={ouvrirResultat}
@@ -668,8 +578,6 @@ export function Tasks({
           fond={fond.jours}
           fondActif={fondActif}
           onFond={basculerFond}
-          closes={showClosed}
-          verre={verre}
         />
       )}
       {view === 'gantt' && (

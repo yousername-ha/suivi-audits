@@ -41,7 +41,7 @@ import {
 } from '@suivi/shared';
 import { api, get } from '../api';
 import { ErrorAlert } from '../components/common';
-import { useCan, useStyleVerre } from '../session';
+import { useCan } from '../session';
 import { ConfigurationEditor } from './ConfigurationEditor';
 import type { MethodVersion } from './Risks';
 import { ChampLien } from '../pilotage/Fields';
@@ -287,8 +287,7 @@ export function ObjectEditor({
     }
   };
 
-  const verre = useStyleVerre();
-  const risqueCompact = verre && kind === 'risk' && !object?.id.startsWith('legacy:');
+  const risqueCompact = kind === 'risk' && !object?.id.startsWith('legacy:');
   const nom = (
     <TextInput
       className={risqueCompact ? 'risque-nom' : undefined}

@@ -229,21 +229,21 @@ describe('liste et lien choisi', () => {
 
 describe('branchement de l’onglet Liens', () => {
   const source = readFileSync(new URL('../src/pages/Documents.tsx', import.meta.url), 'utf8');
-  const verre = source.slice(source.indexOf('function DocumentsPageVerre'), source.indexOf('function DocumentList'));
+  const verre = source.slice(
+    source.indexOf('export function DocumentsPage'),
+    source.indexOf('function DocumentDetail'),
+  );
   const liensVerre = source.slice(source.indexOf('function LiensPageVerre'));
-  const classique = source.slice(source.indexOf('function LinkList'), source.indexOf('function LiensPageVerre'));
 
-  it('style « Verre » : onglet Liens en lignes de verre, rendu classique (LinkList) gardé hors du Verre', () => {
+  it('onglet Liens en lignes de verre ; plus de rendu classique (LinkList)', () => {
     expect(verre).toContain('<LiensPageVerre');
-    expect(verre).not.toContain('<LinkList');
-    expect(source).toContain('<LinkList canWrite={canWrite} />');
+    expect(source).not.toContain('LinkList');
   });
 
   it('« Ajouter un lien » : bouton principal plein dans l’en-tête, onglet Liens et droit de modifier seulement', () => {
     expect(verre).toContain("{canWrite && tab === 'links' && (");
     expect(verre).toContain('<Button variant="filled" onClick={() => setLienEdite({ refs: [], tags: [] })}>');
     expect(verre).toContain('<FenetreLien edit={lienEdite} setEdit={setLienEdite} />');
-    expect(classique).toContain('<FenetreLien edit={edit} setEdit={setEdit} />');
   });
 
   it('lien choisi dans l’adresse (/documents?lien=…), qui ouvre l’onglet Liens', () => {
@@ -258,9 +258,8 @@ describe('branchement de l’onglet Liens', () => {
     expect(liensVerre).toContain("api('DELETE', `/api/links/${lien.id}`)");
   });
 
-  it('mêmes appels : liste et base partagées avec le rendu classique, recherche validée et puces de genre', () => {
+  it('mêmes appels : liste et base lues par useListeLiens, recherche validée et puces de genre', () => {
     expect(liensVerre).toContain('const { list, base } = useListeLiens({ q, tags, tri });');
-    expect(classique).toContain('const { list, base } = useListeLiens({ q, tags, tri });');
     expect(liensVerre).toContain(
       "{ cle: 'genre', libelle: 'Genre', valeur: genre, options: pucesGenre(tous), onChange: setGenre }",
     );

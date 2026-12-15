@@ -163,7 +163,11 @@ describe('F57 et F71 : boîte d’outils', () => {
 
   it('plan d’actions : un seul « Ajouter », les actions closes dans les filtres', () => {
     const pilotage = lire('../src/pages/Pilotage.tsx');
-    expect(pilotage).toContain('<Button rightSection={<span aria-hidden="true">▾</span>}>Ajouter</Button>');
+    // Un seul « Ajouter » : bouton rond du menu des ajouts (action ou tâche récurrente).
+    expect(pilotage).toMatch(
+      /<Menu\.Target>\s*<Tooltip label="Ajouter" withArrow>\s*<ActionIcon variant="default" size="lg" className="outil-rond" aria-label="Ajouter">/,
+    );
+    expect(pilotage.match(/aria-label="Ajouter"/g)).toHaveLength(1);
     const taches = lire('../src/grc/Tasks.tsx');
     expect(taches).toContain('filtresEnLigne');
     expect(taches.indexOf('label="Afficher les actions closes"')).toBeLessThan(taches.indexOf('</BoiteOutils>'));
@@ -239,12 +243,9 @@ describe('F68, F69, F98, F104', () => {
     );
     expect(lire('../src/grc/Publication.tsx')).toMatch(/<Group>\s*<Button\s+variant="light"/);
   });
-  it('F69 : légende des états en pied de tableau, plus dans la barre des filtres', () => {
+  it('F69 : plus de légende des états dans la barre des filtres', () => {
     const objectifs = lire('../src/pilotage/ObjectifsProcessus.tsx');
     expect(objectifs).not.toContain('aria-label="Légende des états"');
-    expect(objectifs.indexOf('className="objectifs-legende-etats"')).toBeGreaterThan(
-      objectifs.indexOf('<div className="objectifs-legende">'),
-    );
   });
   it('F98 : rappels en lignes de tableau, message en texte secondaire', () => {
     const pilotage = lire('../src/pages/Pilotage.tsx');

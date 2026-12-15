@@ -77,7 +77,7 @@ function AuthCard({ title, etape = true, children }: { title: string; etape?: bo
   const titre = useRef<HTMLHeadingElement>(null);
   const disposition = useDispositionOnde(panneau, titre);
   const me = useMe();
-  // Style de l'instance dès la connexion : le style « Verre » a sa propre page (maquette 1 du canevas de la refonte).
+  // Style de l'instance dès la connexion (« Verre », ADR 0121) : sa page propre vient de la maquette 1 du canevas de la refonte.
   const style = styleInstance(me.appearance?.style);
   useEffect(() => {
     document.documentElement.dataset.style = style;
@@ -86,9 +86,9 @@ function AuthCard({ title, etape = true, children }: { title: string; etape?: bo
   return (
     <main
       className="auth-wrap auth-connexion"
-      data-mire={!etape && style === 'verre' ? 'verre' : undefined}
+      data-mire={!etape ? 'verre' : undefined}
       onPointerMove={
-        !etape && style === 'verre'
+        !etape
           ? (e) => {
               if (e.pointerType !== 'mouse') return;
               const surface = panneau.current;
@@ -107,7 +107,7 @@ function AuthCard({ title, etape = true, children }: { title: string; etape?: bo
         {disposition && <OndeMenu connexion={disposition} />}
         <Sceau />
         <VisuallyHidden component="h1">{title}</VisuallyHidden>
-        {/* En-tête du style « Verre » (masqué dans les autres styles) : décoratif, le h1 porte le nom de l'étape. */}
+        {/* En-tête du style « Verre » : décoratif, le h1 porte le nom de l'étape. */}
         <div className="auth-verre-tete" aria-hidden="true">
           <span className="auth-verre-pastille">
             <IconeBouclier />

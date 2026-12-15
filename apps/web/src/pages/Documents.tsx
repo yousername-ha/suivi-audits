@@ -1,26 +1,21 @@
 /* Documents (chiffrés, versionnés) et liens, avec rattachements, présence et contrôle de concurrence.
-   Liste et fiche : tiroir sur petit écran ; côte à côte à partir de 1440 px ; troisième panneau (versions,
-   rattachements) à partir de 2560 px.
-   Style « Verre » (dessin DocDocuments validé par le RSSI le 28/11/2026, DocumentsVerre.tsx) : onglets en rail avec leur
+   Dessin DocDocuments (validé par le RSSI le 28/11/2026, DocumentsVerre.tsx) : onglets en rail avec leur
    nombre, quatre tuiles, liste en lignes de verre avec puces de classification et corbeille, document choisi à droite
    (le premier par défaut), zone de dépôt par glisser-déposer ; la fiche existante s'ouvre dans un tiroir. Onglet Liens
    (dessin DocLiens validé par le RSSI le 28/11/2026, LiensVerre.tsx) : quatre tuiles, liste en lignes de verre avec puces
    de genre (site web, partage, fichier), lien choisi à droite (le premier par défaut, sinon celui de l'adresse
-   /documents?lien=…), même fenêtre d'ajout et de modification. Les autres styles gardent le rendu ci-dessous. */
+   /documents?lien=…), même fenêtre d'ajout et de modification. */
 import {
   Alert,
   Anchor,
   Badge,
   Button,
-  Card,
   CopyButton,
   Drawer,
   FileButton,
   Group,
   Modal,
   ActionIcon,
-  MultiSelect,
-  SegmentedControl,
   Select,
   Stack,
   Table,
@@ -30,7 +25,6 @@ import {
   Textarea,
   TextInput,
   Title,
-  UnstyledButton,
 } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import {
@@ -44,25 +38,15 @@ import {
 } from '@suivi/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Page, PageHeader } from '@suivi/ui';
-import { useMediaQuery } from '@mantine/hooks';
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { api, ApiError, download, errorMessage, get } from '../api';
-import {
-  BoiteOutils,
-  ListeFiltreMultiple,
-  Surligne,
-  type CritereActif,
-  type CriterePuces,
-} from '../components/BarreOutils';
+import { BoiteOutils, ListeFiltreMultiple, type CritereActif, type CriterePuces } from '../components/BarreOutils';
 import { compterPuces } from '../components/recherche-liste';
 import { ConfirmButton, ErrorAlert, fmtDate, fmtSize, PresenceBar } from '../components/common';
 import { AlerteLecture, ChargementLecture, lectureDe } from '../components/lecture';
-import { useColonnes, type Colonne } from '../components/Colonnes';
 import { usePresence } from '../realtime';
-import { useCan, useMe } from '../session';
-import { ficheCliquable } from '../fiche-cliquable';
-import { DataTable } from '@suivi/ui';
+import { useCan } from '../session';
 import { registreDocuments } from './registre-documents';
 import { aRevoir, filtrerClassification, pucesClassification, tuilesDocuments } from './documents-verre';
 import { ListeDocumentsVerre, PanneauDocumentVerre, TuilesDocumentsVerre, ZoneDepotVerre } from './DocumentsVerre';
@@ -195,142 +179,7 @@ function useDepotDocuments() {
   return { uploading, upload };
 }
 
-/** En-tête de colonne triable : un second clic inverse le sens ; l'état est annoncé par aria-sort. Plus d'entonnoir
-    (refonte Verre, 27/11/2026) : les filtres sont dans la barre de la liste. */
-function EnteteTri({
-  cle,
-  libelle,
-  courant,
-  onChange,
-  className,
-}: {
-  cle: CleTri;
-  libelle: string;
-  courant: OrdreTri;
-  onChange: (o: OrdreTri) => void;
-  className?: string;
-}) {
-  const actif = courant.tri === cle;
-  const suivant = actif
-    ? courant.ordre === 'asc'
-      ? 'desc'
-      : 'asc'
-    : cle === 'modifie' || cle === 'taille'
-      ? 'desc'
-      : 'asc';
-  const tri = (
-    <UnstyledButton type="button" className="entete-tri" onClick={() => onChange({ tri: cle, ordre: suivant })}>
-      {libelle}
-      {actif ? (courant.ordre === 'asc' ? ' ▲' : ' ▼') : ''}
-    </UnstyledButton>
-  );
-  return (
-    <Table.Th className={className} aria-sort={actif ? (courant.ordre === 'asc' ? 'ascending' : 'descending') : 'none'}>
-      {tri}
-    </Table.Th>
-  );
-}
-
-/** Pastilles d'étiquettes ; un clic ajoute l'étiquette au filtre de la liste. */
-function Etiquettes({ tags, onChoisir }: { tags: string[]; onChoisir?: (t: string) => void }) {
-  return (
-    <Group gap="2xs">
-      {tags.map((t) =>
-        onChoisir ? (
-          <Badge
-            key={t}
-            component="button"
-            type="button"
-            variant="outline"
-            size="sm"
-            aria-label={`Filtrer sur l’étiquette ${t}`}
-            onClick={() => onChoisir(t)}
-          >
-            {t}
-          </Badge>
-        ) : (
-          <Badge key={t} variant="outline" size="sm">
-            {t}
-          </Badge>
-        ),
-      )}
-    </Group>
-  );
-}
-
 export function DocumentsPage() {
-  const verre = useMe().appearance.style === 'verre';
-  return verre ? <DocumentsPageVerre /> : <DocumentsPageClassique />;
-}
-
-function DocumentsPageClassique() {
-  const can = useCan();
-  const canWrite = can('documents', 'modifier');
-  const { id } = useParams();
-  const nav = useNavigate();
-  const [tab, setTab] = useState<string | null>('docs');
-  usePresence(id ? `documents/${id}` : 'documents');
-  const large = useMediaQuery('(min-width: 90em)');
-  const ultra = useMediaQuery('(min-width: 160em)');
-  const close = () => nav('/documents');
-  const detail = (annexe: boolean) =>
-    id && (
-      <DocumentDetail
-        key={id}
-        id={id}
-        canWrite={canWrite}
-        isAdmin={can('documents', 'administrer')}
-        onClose={close}
-        annexe={annexe}
-      />
-    );
-  return (
-    <Stack className="page">
-      <PageHeader title="Documents et liens" actions={<PresenceBar resource="documents" />} />
-      <div className={id && large ? 'maitre-detail maitre-detail--ouvert' : 'maitre-detail'}>
-        <Tabs value={tab} onChange={setTab}>
-          <Tabs.List>
-            <Tabs.Tab value="docs">Documents</Tabs.Tab>
-            <Tabs.Tab value="links">Liens</Tabs.Tab>
-          </Tabs.List>
-          <Tabs.Panel value="docs" pt="md">
-            <DocumentList canWrite={canWrite} selected={id} onOpen={(d) => nav(`/documents/${d}`)} />
-          </Tabs.Panel>
-          <Tabs.Panel value="links" pt="md">
-            <LinkList canWrite={canWrite} />
-          </Tabs.Panel>
-        </Tabs>
-        {id && large && (
-          <aside className="maitre-detail__fiche" aria-label="Fiche du document">
-            <Card withBorder>
-              <Group justify="space-between" mb="xs">
-                <Text className="texte-titre">Fiche du document</Text>
-                <Button variant="subtle" size="xs" onClick={close}>
-                  Fermer
-                </Button>
-              </Group>
-              {detail(!!ultra)}
-            </Card>
-          </aside>
-        )}
-        {id && ultra && (
-          <aside className="maitre-detail__annexe" aria-label="Versions et rattachements">
-            <DocumentAnnexe id={id} />
-          </aside>
-        )}
-      </div>
-      <Drawer opened={!!id && !large} onClose={close} position="right" size="lg" title="Fiche du document">
-        {id && !large && detail(false)}
-      </Drawer>
-    </Stack>
-  );
-}
-
-/* ---------------------------------------------------------------- Style « Verre » */
-/** Page en style « Verre » : mêmes requêtes, mêmes droits et même fiche que le rendu classique. Le document montré à
-    droite est celui de l'adresse (/documents/:id), à défaut le premier de la liste affichée ; de même pour le lien
-    (/documents?lien=…), qui ouvre l'onglet Liens. */
-function DocumentsPageVerre() {
   const can = useCan();
   const canWrite = can('documents', 'modifier');
   const canDelete = can('documents', 'supprimer');
@@ -616,210 +465,6 @@ function DocumentsPageVerre() {
         )}
       </Drawer>
     </Page>
-  );
-}
-
-/* ---------------------------------------------------------------- Liste et dépôt */
-const COLONNES_DOCS: Colonne[] = [
-  { cle: 'titre', libelle: 'Titre', priorite: 1, fixe: true },
-  { cle: 'rattachements', libelle: 'Rattachements', priorite: 1 },
-  { cle: 'etiquettes', libelle: 'Étiquettes', priorite: 2 },
-  { cle: 'classification', libelle: 'Classification', priorite: 2 },
-  { cle: 'categorie', libelle: 'Catégorie', priorite: 3 },
-  { cle: 'taille', libelle: 'Taille et version', priorite: 3 },
-  { cle: 'modifie', libelle: 'Modifié', priorite: 1 },
-];
-
-function DocumentList({
-  canWrite,
-  onOpen,
-  selected,
-}: {
-  canWrite: boolean;
-  onOpen: (id: string) => void;
-  selected?: string;
-}) {
-  const { cls, selecteur } = useColonnes('documents', COLONNES_DOCS);
-  const canDelete = useCan()('documents', 'supprimer');
-  const [q, setQ] = useState('');
-  const [category, setCategory] = useState<string | null>(null);
-  const [tags, setTags] = useState<string[]>([]);
-  const [ordre, setOrdre] = useState<OrdreTri>(TRI_DEFAUT);
-  const [trash, setTrash] = useState('0');
-  const etiquettes = useEtiquettes('documents');
-  const { list, base } = useListeDocuments({ q, category, tags, ordre, trash });
-  const { uploading, upload } = useDepotDocuments();
-
-  const toutEffacer = () => {
-    setQ('');
-    setCategory(null);
-    setTags([]);
-    setTrash('0');
-  };
-  const puces: CriterePuces[] = [
-    {
-      cle: 'categorie',
-      libelle: 'Catégorie',
-      valeur: category,
-      options: compterPuces(base.data ?? [], (d) => d.category),
-      onChange: setCategory,
-    },
-  ];
-  return (
-    <Stack>
-      {/* Recherche et filtres des listes (refonte Verre, 27/11/2026) : recherche, catégorie en puces avec leur nombre,
-          étiquettes (cases à cocher, toutes exigées) dans « Plus de filtres » ; la corbeille, le choix des colonnes et le
-          dépôt restent toujours visibles. */}
-      <BoiteOutils
-        label="Outils des documents"
-        total={base.isPending ? 0 : base.data?.length}
-        affiches={list.data?.length}
-        recherche={{
-          label: 'Rechercher dans les documents',
-          placeholder: 'Titre, fichier, rattachement…',
-          value: q,
-          onChange: setQ,
-        }}
-        puces={puces}
-        criteres={criteresEtiquettes(tags, setTags)}
-        onToutEffacer={toutEffacer}
-        filtres={{
-          actifs: tags.length ? 1 : 0,
-          onReinitialiser: () => setTags([]),
-          contenu: (
-            <ListeFiltreMultiple
-              libelle="Étiquettes"
-              description="Toutes les étiquettes cochées sont exigées."
-              valeurs={tags}
-              options={optionsEtiquettes(etiquettes.data)}
-              onChange={setTags}
-            />
-          ),
-        }}
-        ajout={
-          canWrite &&
-          trash === '0' && (
-            <FileButton onChange={(f) => f.length && void upload(f, { category, tags })} multiple>
-              {(props) => (
-                <Button {...props} loading={uploading}>
-                  Déposer des documents
-                </Button>
-              )}
-            </FileButton>
-          )
-        }
-      >
-        {canDelete && (
-          <SegmentedControl
-            value={trash}
-            onChange={setTrash}
-            data={[
-              { value: '0', label: 'Documents' },
-              { value: '1', label: 'Corbeille' },
-            ]}
-            aria-label="Afficher"
-          />
-        )}
-        {/* Choix des colonnes : commande annexe, avant l'ajout qui reste au bout de la barre (08/12/2026). */}
-        {selecteur}
-      </BoiteOutils>
-      {/* Lecture : indicateur, puis une alerte avec « Réessayer » (finition du 06/12/2026, tous styles). */}
-      <AlerteLecture lectures={[lectureDe('Les documents n’ont pas pu être lus.', list)]} />
-      <DataTable label="Documents">
-        <Table highlightOnHover>
-          <Table.Thead>
-            <Table.Tr>
-              <EnteteTri cle="titre" libelle="Titre" courant={ordre} onChange={setOrdre} />
-              <Table.Th className={cls('rattachements')}>Rattachements</Table.Th>
-              <Table.Th className={cls('etiquettes')}>Étiquettes</Table.Th>
-              <EnteteTri
-                cle="classification"
-                libelle="Classification"
-                courant={ordre}
-                onChange={setOrdre}
-                className={cls('classification')}
-              />
-              <EnteteTri
-                cle="categorie"
-                libelle="Catégorie"
-                courant={ordre}
-                onChange={setOrdre}
-                className={cls('categorie')}
-              />
-              <EnteteTri cle="taille" libelle="Taille" courant={ordre} onChange={setOrdre} className={cls('taille')} />
-              <EnteteTri
-                cle="modifie"
-                libelle="Modifié"
-                courant={ordre}
-                onChange={setOrdre}
-                className={cls('modifie')}
-              />
-            </Table.Tr>
-          </Table.Thead>
-          <Table.Tbody>
-            {(list.data ?? []).map((d) => (
-              <Table.Tr
-                key={d.id}
-                {...ficheCliquable(() => onOpen(d.id), `Afficher ${d.title}`)}
-                aria-selected={d.id === selected}
-                className={d.id === selected ? 'ligne-choisie' : undefined}
-              >
-                <Table.Td>
-                  <Anchor className="texte-fort" component="button" type="button" onClick={() => onOpen(d.id)}>
-                    <Surligne texte={d.title} recherche={q} />
-                  </Anchor>
-                  <Text size="xs" c="dimmed">
-                    {d.filename} · {fmtSize(d.size)} · v{d.current_version}
-                  </Text>
-                </Table.Td>
-                <Table.Td className={cls('rattachements')}>
-                  <Group gap="2xs">
-                    {d.refs.slice(0, 6).map((r) => (
-                      <Badge key={r} variant="light" size="sm">
-                        {r}
-                      </Badge>
-                    ))}
-                  </Group>
-                </Table.Td>
-                <Table.Td className={cls('etiquettes')}>
-                  <Etiquettes
-                    tags={d.tags.slice(0, 6)}
-                    onChoisir={(t) => setTags((cur) => (cur.includes(t) ? cur : [...cur, t]))}
-                  />
-                </Table.Td>
-                <Table.Td className={cls('classification')}>{CLASSIFICATION_LABELS[d.classification]}</Table.Td>
-                <Table.Td className={cls('categorie')}>{d.category}</Table.Td>
-                <Table.Td className={[cls('taille'), 'nowrap'].filter(Boolean).join(' ')}>
-                  {fmtSize(d.size)} · v{d.current_version}
-                </Table.Td>
-                <Table.Td className={[cls('modifie'), 'nowrap'].filter(Boolean).join(' ')}>
-                  <span className="horodatage">{fmtDate(d.updated_at)}</span>
-                  <Text size="xs" c="dimmed">
-                    {d.updated_by}
-                  </Text>
-                </Table.Td>
-              </Table.Tr>
-            ))}
-            {list.isPending && (
-              <Table.Tr>
-                <Table.Td colSpan={7}>
-                  <ChargementLecture libelle="Chargement des documents…" />
-                </Table.Td>
-              </Table.Tr>
-            )}
-            {list.data && !list.data.length && (
-              <Table.Tr>
-                <Table.Td colSpan={7}>
-                  <Text c="dimmed" ta="center" py="md">
-                    Aucun document.
-                  </Text>
-                </Table.Td>
-              </Table.Tr>
-            )}
-          </Table.Tbody>
-        </Table>
-      </DataTable>
-    </Stack>
   );
 }
 
@@ -1123,48 +768,10 @@ function VersionsTable({ d }: { d: DocumentDetailOut }) {
   );
 }
 
-/** Troisième panneau (très grands écrans) : historique des versions et rattachements du document. */
-function DocumentAnnexe({ id }: { id: string }) {
-  const q = useQuery({ queryKey: ['document', id], queryFn: () => get<DocumentDetailOut>(`/api/documents/${id}`) });
-  const d = q.data;
-  if (!d) return null;
-  return (
-    <Stack>
-      <Card withBorder>
-        <Title order={2} size="h5" mb="xs">
-          Historique des versions
-        </Title>
-        <VersionsTable d={d} />
-      </Card>
-      <Card withBorder>
-        <Title order={2} size="h5" mb="xs">
-          Rattachements
-        </Title>
-        {d.refs.length ? (
-          <Group gap="2xs">
-            {d.refs.map((r) => (
-              <Badge key={r} variant="light">
-                {r}
-              </Badge>
-            ))}
-          </Group>
-        ) : (
-          <Text size="sm" c="dimmed">
-            Aucun rattachement.
-          </Text>
-        )}
-        <Text size="sm" c="dimmed" mt="sm">
-          Créé le <span className="horodatage">{fmtDate(d.created_at)}</span> par {d.created_by}.
-        </Text>
-      </Card>
-    </Stack>
-  );
-}
-
 /* ---------------------------------------------------------------- Liens */
 type LienEdite = Partial<LinkOut> & { refs: string[]; tags: string[] };
 
-/** Fenêtre d'ajout ou de modification d'un lien (rendu classique et style « Verre ») : mêmes champs, même appel, même
+/** Fenêtre d'ajout ou de modification d'un lien : mêmes champs, même appel, même
     contrôle de concurrence (If-Match). `edit` vide : fenêtre fermée. */
 function FenetreLien({ edit, setEdit }: { edit: LienEdite | null; setEdit: (e: LienEdite | null) => void }) {
   const qc = useQueryClient();
@@ -1288,143 +895,10 @@ function useListeLiens(f: { q: string; tags: string[]; tri: TriLiens }) {
   return { list, base };
 }
 
-function LinkList({ canWrite }: { canWrite: boolean }) {
-  const canDelete = useCan()('documents', 'supprimer');
-  const qc = useQueryClient();
-  const [q, setQ] = useState('');
-  const [tags, setTags] = useState<string[]>([]);
-  const [tri, setTri] = useState<TriLiens>('modifie');
-  const etiquettes = useEtiquettes('liens');
-  const { list, base } = useListeLiens({ q, tags, tri });
-  const [edit, setEdit] = useState<LienEdite | null>(null);
-
-  return (
-    <Stack>
-      {/* Recherche et filtres des listes (refonte Verre, 27/11/2026) : recherche, étiquettes (toutes exigées) dans « Plus de
-          filtres », tri toujours visible ; la liste des liens n'a pas de titres de colonnes. L'ajout au bout de la ligne. */}
-      <BoiteOutils
-        label="Outils des liens"
-        total={base.isPending ? 0 : base.data?.length}
-        affiches={list.data?.length}
-        recherche={{ label: 'Rechercher dans les liens', value: q, onChange: setQ }}
-        criteres={criteresEtiquettes(tags, setTags)}
-        onToutEffacer={() => {
-          setQ('');
-          setTags([]);
-        }}
-        filtres={{
-          actifs: tags.length ? 1 : 0,
-          onReinitialiser: () => setTags([]),
-          contenu: (
-            <MultiSelect
-              label="Étiquettes"
-              description="Toutes les étiquettes choisies"
-              placeholder={tags.length ? undefined : 'Toutes'}
-              data={optionsEtiquettes(etiquettes.data)}
-              value={tags}
-              onChange={setTags}
-              searchable
-              clearable
-              nothingFoundMessage="Aucune étiquette"
-              comboboxProps={{ withinPortal: false }}
-            />
-          ),
-        }}
-        ajout={canWrite && <Button onClick={() => setEdit({ refs: [], tags: [] })}>Ajouter un lien</Button>}
-      >
-        <Select
-          label="Trier par"
-          className="liste-outils__tri"
-          data={LIBELLES_TRI_LIENS}
-          value={tri}
-          onChange={(v) => setTri((v as typeof tri) ?? 'modifie')}
-          allowDeselect={false}
-        />
-      </BoiteOutils>
-      <AlerteLecture lectures={[lectureDe('Les liens n’ont pas pu être lus.', list)]} />
-      <Card withBorder p={0}>
-        <div className="table-wrap" role="region" aria-label="Liens du document" tabIndex={0}>
-          <Table highlightOnHover>
-            <Table.Tbody>
-              {(list.data ?? []).map((l) => (
-                <Table.Tr key={l.id}>
-                  <Table.Td>
-                    <Anchor className="texte-fort" href={l.url} target="_blank" rel="noopener noreferrer">
-                      <Surligne texte={l.title} recherche={q} />
-                    </Anchor>
-                    <Text size="xs" c="dimmed" className="mono">
-                      {l.url}
-                    </Text>
-                  </Table.Td>
-                  <Table.Td>
-                    <Group gap="2xs">
-                      {l.refs.map((r) => (
-                        <Badge key={r} variant="light" size="sm">
-                          {r}
-                        </Badge>
-                      ))}
-                    </Group>
-                  </Table.Td>
-                  <Table.Td>
-                    <Etiquettes
-                      tags={l.tags}
-                      onChoisir={(t) => setTags((cur) => (cur.includes(t) ? cur : [...cur, t]))}
-                    />
-                  </Table.Td>
-                  <Table.Td className="nowrap">
-                    {canWrite && (
-                      <Group gap="2xs">
-                        <Button size="compact-sm" variant="default" onClick={() => setEdit({ ...l })}>
-                          Modifier
-                        </Button>
-                        {canDelete && (
-                          <ConfirmButton
-                            size="compact-sm"
-                            variant="light"
-                            message={`Supprimer le lien « ${l.title} » ?`}
-                            onConfirm={() =>
-                              api('DELETE', `/api/links/${l.id}`).then(() =>
-                                qc.invalidateQueries({ queryKey: ['links'] }),
-                              )
-                            }
-                          >
-                            Supprimer
-                          </ConfirmButton>
-                        )}
-                      </Group>
-                    )}
-                  </Table.Td>
-                </Table.Tr>
-              ))}
-              {list.isPending && (
-                <Table.Tr>
-                  <Table.Td>
-                    <ChargementLecture libelle="Chargement des liens…" />
-                  </Table.Td>
-                </Table.Tr>
-              )}
-              {list.data && !list.data.length && (
-                <Table.Tr>
-                  <Table.Td>
-                    <Text c="dimmed" ta="center" py="md">
-                      Aucun lien.
-                    </Text>
-                  </Table.Td>
-                </Table.Tr>
-              )}
-            </Table.Tbody>
-          </Table>
-        </div>
-      </Card>
-      <FenetreLien edit={edit} setEdit={setEdit} />
-    </Stack>
-  );
-}
-
 /* ---------------------------------------------------------------- Liens en style « Verre » */
-/** Onglet Liens en style « Verre » : mêmes requêtes et mêmes droits que le rendu classique (ajout et modification par
+/** Onglet Liens en style « Verre » : mêmes requêtes et mêmes droits qu'avant la refonte (ajout et modification par
     la même fenêtre, suppression avec le droit de supprimer). Le genre (site web, partage, fichier) est filtré dans le
-    navigateur ; la recherche et les étiquettes le sont par l'API, comme dans le rendu classique. */
+    navigateur ; la recherche et les étiquettes le sont par l'API. */
 function LiensPageVerre({
   canWrite,
   canDelete,

@@ -1,8 +1,7 @@
 /* PESTEL des enjeux externes en vue compacte, style « Verre » (décisions du RSSI du 29/11/2026) : même grille que le SWOT par
    processus compact ; rail des facteurs à gauche, constellation en grand et cliquable au centre (avec l'alerte ambre des
    enjeux à classer, qui ouvre le registre filtré), enjeux du facteur choisi à droite (épurés, sans classement : il se fait
-   dans le registre) puis les accès. Pictogramme « Économique » redessiné pour tous les styles. Les autres styles gardent
-   la disposition actuelle. Données fictives, rendu statique sans réseau ni base (session préremplie). */
+   dans le registre) puis les accès. Pictogramme « Économique » redessiné. Données fictives, rendu statique sans réseau ni base (session préremplie). */
 import { MantineProvider } from '@mantine/core';
 import { PESTEL_PAR_DEFAUT, regrouperPestel, type EnjeuPestel, type MeOut } from '@suivi/shared';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -59,7 +58,7 @@ const VUE = regrouperPestel(
   PESTEL_PAR_DEFAUT.map((f) => ({ ...f })),
 );
 
-function rendu(style: 'verre' | 'sage', modifiable = true, adresse = '/pilotage/pestel?facteur=legal', vue = VUE) {
+function rendu(style: 'verre', modifiable = true, adresse = '/pilotage/pestel?facteur=legal', vue = VUE) {
   const qc = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, retry: false } } });
   qc.setQueryData(ME_KEY, {
     stage: 'ok',
@@ -216,21 +215,15 @@ describe('PESTEL compact (Verre) : grille du SWOT', () => {
     );
     const registre = texte(bloc(rendu('verre', true, '/pilotage/pestel', grand), 'class="pestel-registry"'));
     expect(registre).toContain('Tous 9 Non classé 2 Technologique 1 Légal 6');
-    expect(texte(bloc(rendu('sage', true, '/pilotage/pestel', grand), 'class="pestel-registry"'))).not.toContain(
-      'Non classé 2',
-    );
     expect(optionsClassement(VUE).slice(0, 1)).toEqual([{ value: NON_CLASSE, label: 'Non classé', compte: 1 }]);
     expect(optionsClassement(VUE).map((o) => o.compte)).toEqual([1, 0, 0, 0, 1, 0, 2]);
   });
 
-  it('pictogramme « Économique » redessiné dans tous les styles ; l’ancien tracé a disparu', () => {
+  it('pictogramme « Économique » redessiné ; l’ancien tracé a disparu', () => {
     const eco = rendu('verre', true, '/pilotage/pestel?facteur=economique');
     // Rail, constellation, en-tête du panneau et message du facteur sans enjeu.
     expect(eco.split(`d="${EURO}"`).length - 1).toBe(4);
-    const sage = rendu('sage', true, '/pilotage/pestel?facteur=economique');
-    // Constellation, en-tête du panneau et message du facteur sans enjeu.
-    expect(sage.split(`d="${EURO}"`).length - 1).toBe(3);
-    for (const r of [eco, sage]) expect(r).not.toContain(EURO_ANCIEN);
+    expect(eco).not.toContain(EURO_ANCIEN);
     expect(lire('../src/pilotage/PestelStudio.tsx')).not.toContain(EURO_ANCIEN);
   });
 
@@ -246,8 +239,8 @@ describe('PESTEL compact (Verre) : grille du SWOT', () => {
 
   it('source : hauteur de l’écran jusqu’au bas de la page, consultation et rattachement sans fenêtre supplémentaire', () => {
     const src = lire('../src/pilotage/PestelStudio.tsx');
-    expect(src).toContain("verre = useMe().appearance.style === 'verre'");
-    expect(src).toContain('useHauteurRestante<HTMLDivElement>(verre, true)');
+    expect(src).not.toContain('appearance.style');
+    expect(src).toContain('useHauteurRestante<HTMLDivElement>(true, true)');
     expect(src).not.toContain('<Modal');
     expect(lire('../src/pilotage/PestelFiches.tsx')).not.toContain('<Modal');
     expect(src).toContain('<section className="pestel-internal-shelf" aria-label="Enjeux internes">');
@@ -256,35 +249,5 @@ describe('PESTEL compact (Verre) : grille du SWOT', () => {
     const hook = lire('../src/components/useHauteurRestante.ts');
     expect(hook).toContain('useHauteurRestante<T extends HTMLElement>(actif: boolean, jusquAuBas = false)');
     expect(hook).toContain("const zone = jusquAuBas ? el.closest('.app-main') : null;");
-  });
-});
-
-describe('PESTEL : autres styles inchangés', () => {
-  it('disposition actuelle : barre, tuiles, scène et barre des facteurs, encadré, pli des internes, note', () => {
-    const h = rendu('sage');
-    expect(h).toContain('class="pestel-studio"');
-    expect(h).not.toContain('pestelc');
-    expect(h).not.toContain('aria-haspopup="dialog"');
-    expect(h).not.toMatch(/tabindex="0" aria-label="Enjeux/);
-    expect(h).toContain('<details class="pestel-internal-shelf" aria-label="Enjeux internes">');
-    expect(h).toContain('<aside class="pestel-methodology" aria-label="À propos de la lecture PESTEL">');
-    expect(texte(h)).toContain('Le PESTEL n’est pas exigé par la norme ISO 9001:2015');
-    expect(texte(h)).toContain('À compléter Enjeux externes à classer 1');
-    expect(texte(bloc(h, 'class="pestel-factor-legend"'))).toBe(
-      'P Politique 0 É Économique 0 S Social 0 T Technologique 1 E Environnemental 0 L Légal 2',
-    );
-    // Ordre : barre d'outils, tuiles, scène (la barre des facteurs dedans), encadré, pli, registre, note.
-    const ordre = [
-      'class="pestel-toolbar"',
-      'class="pestel-overview"',
-      'class="pestel-stage"',
-      'class="pestel-factor-legend"',
-      'class="pestel-unclassified"',
-      '<details',
-      'class="pestel-registry"',
-      'class="pestel-methodology"',
-    ].map((m) => h.indexOf(m));
-    expect(ordre.every((v) => v > -1)).toBe(true);
-    expect([...ordre].sort((a, b) => a - b)).toEqual(ordre);
   });
 });

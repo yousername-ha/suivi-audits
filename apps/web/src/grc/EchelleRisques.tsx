@@ -42,7 +42,7 @@ export function useMethodePerimetre(smsi: string): { methode: RiskMethod | null;
 }
 
 /** Pastille de couleur d'un niveau (disque SVG rempli de la couleur publiée). Avec son rang dans l'échelle (0 : le plus
-    faible), le style « Verre » la passe sur la rampe graduée des niveaux (constat F3), cerclée pour rester visible sur
+    faible), elle passe sur la rampe graduée des niveaux (constat F3), cerclée pour rester visible sur
     le fond. */
 export function Pastille({
   couleur,
@@ -56,8 +56,7 @@ export function Pastille({
   niveaux?: number;
 }) {
   const rampe = useRampeVerre();
-  const gradue =
-    rampe && rang !== null && rang >= 0 && niveaux > 0 ? couleurRampe(couleur, rang, niveaux, rampe) : null;
+  const gradue = rang !== null && rang >= 0 && niveaux > 0 ? couleurRampe(couleur, rang, niveaux, rampe) : null;
   return (
     <svg
       className={className}
@@ -101,7 +100,7 @@ export function NiveauRisque({
 }
 
 /** Barre de répartition (segments de la couleur de chaque niveau), décorative : les nombres sont écrits à côté. Une part
-    qui porte son rang dans l'échelle (`rang`, avec `niveaux`) prend, dans le style « Verre », la couleur graduée de la
+    qui porte son rang dans l'échelle (`rang`, avec `niveaux`) prend la couleur graduée de la
     rampe, comme sa pastille et sa case de matrice (constat F59). */
 export function BarreRepartition({
   parts,
@@ -115,7 +114,7 @@ export function BarreRepartition({
   const rampe = useRampeVerre();
   const segments = segmentsRepartition(
     parts.map((p) =>
-      rampe && p.rang !== undefined && p.rang >= 0 && niveaux > 0 && p.color !== 'transparent'
+      p.rang !== undefined && p.rang >= 0 && niveaux > 0 && p.color !== 'transparent'
         ? { ...p, color: couleurRampe(p.color, p.rang, niveaux, rampe).fond }
         : p,
     ),

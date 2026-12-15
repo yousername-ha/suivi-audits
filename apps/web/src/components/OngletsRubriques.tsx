@@ -14,7 +14,7 @@ import {
 import type { ComponentType, ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
 import { localiser, rubriquesVisibles } from '../navigation';
-import { useCan, useStyleVerre } from '../session';
+import { useCan } from '../session';
 
 function Pictogramme({ children }: { children: ReactNode }) {
   return (
@@ -99,13 +99,12 @@ export function rubriquesParGroupe<R extends { id: string }>(
 
 export function OngletsRubriques() {
   const can = useCan();
-  const verre = useStyleVerre();
   const { pathname } = useLocation();
   const lieu = localiser(pathname);
   if (!lieu) return null;
   const rubriques = rubriquesVisibles(lieu.destination, can);
   if (rubriques.length < 2) return null;
-  if (verre && lieu.destination.id === 'objectifs') {
+  if (lieu.destination.id === 'objectifs') {
     const processus = ['processus', 'boites'].includes(lieu.rubrique.id);
     return (
       <nav className="onglets-rubriques" aria-label="Objectifs et indicateurs">
@@ -119,7 +118,7 @@ export function OngletsRubriques() {
       </nav>
     );
   }
-  if (verre && ['plans', 'fournisseurs'].includes(lieu.destination.id)) {
+  if (['plans', 'fournisseurs'].includes(lieu.destination.id)) {
     const accueil = rubriques[0]!;
     if (lieu.rubrique.id === accueil.id || (lieu.destination.id === 'plans' && lieu.rubrique.id === 'plans-planning'))
       return null;

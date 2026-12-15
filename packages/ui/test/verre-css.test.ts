@@ -1,5 +1,5 @@
-/* Style d'instance « Verre » (refonte verre, lot 1, décision du RSSI du 26/11/2026) : la feuille verre.css ne touche
-   jamais les autres styles. Chaque règle est limitée à html[data-style='verre'] ; les seules règles conditionnelles sont
+/* Style d'instance « Verre » (refonte verre, lot 1, décision du RSSI du 26/11/2026) : la feuille verre.css ne s'applique
+   que sous html[data-style='verre']. Chaque règle est limitée à html[data-style='verre'] ; les seules règles conditionnelles sont
    @media et @supports (mêmes contraintes à l'intérieur). Le repli opaque (transparence réduite, contraste renforcé,
    navigateur sans backdrop-filter) passe par les variables du verre. Sur le modèle de charte-css.test.ts. */
 import { readFileSync } from 'node:fs';
@@ -154,7 +154,7 @@ describe('dalle « Incidents de sécurité » : repères de mois bornés au trac
   });
 });
 
-describe('dalle du tableau de bord : attribut data-dalle inerte hors du style « Verre »', () => {
+describe('dalle du tableau de bord : attribut data-dalle posé seulement quand la dalle le demande', () => {
   const section = (p: Parameters<typeof Dalle>[0]) => Dalle(p) as ReactElement<Record<string, unknown>>;
   it('absent quand la dalle ne le demande pas (React n’écrit pas un attribut indéfini), présent sinon', () => {
     const sans = section({ titre: 'Essai', children: 'x' });

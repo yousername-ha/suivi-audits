@@ -2,7 +2,7 @@
    Grille « grille-cartes » : on ajoute des colonnes sur les grands écrans au lieu d'élargir les cartes. */
 import { Card, Stack, Table, Text, Title } from '@mantine/core';
 import { type Synthese, pourcentage, pluriel } from '@suivi/shared';
-import { Anneau, Histogramme, IconeAdministration, Jauge, StatusChip, type TeinteGraphique } from '@suivi/ui';
+import { Anneau, IconeAdministration, Jauge, StatusChip, type TeinteGraphique } from '@suivi/ui';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 
@@ -327,52 +327,27 @@ function BarresPilotage({
   );
 }
 
-function Conformite({ verre, lien, s }: { verre?: boolean; lien?: string; s: Synthese }) {
+function Conformite({ lien, s }: { lien?: string; s: Synthese }) {
   const c = s.conformite;
   if (!c || !c.some((r) => r.exigences)) return null;
   return (
     <Carte lien={lien} titre="Conformité par référentiel" className="graph-carte">
-      {verre ? (
-        <BarresPilotage
-          proportion
-          series={[
-            ['Mise en œuvre totale', 'vert'],
-            ['Partielle', 'orange'],
-            ['Insuffisante', 'rouge'],
-            ['Non renseignée', 'gris'],
-          ]}
-          lignes={c
-            .filter((r) => r.exigences)
-            .map((r) => ({
-              nom: r.libelle,
-              base: r.applicables,
-              valeurs: [r.total, r.partiel, r.insuffisant, r.nonRenseigne],
-            }))}
-        />
-      ) : (
-        <Histogramme
-          titre="Niveau de mise en œuvre des exigences applicables, en pourcentage (déclaration d’applicabilité)"
-          categories={c
-            .filter((r) => r.exigences)
-            .map((r) => ({
-              libelle: r.libelle,
-              valeurs: {
-                t: pc(r.total, r.applicables),
-                p: pc(r.partiel, r.applicables),
-                i: pc(r.insuffisant, r.applicables),
-                n: pc(r.nonRenseigne, r.applicables),
-              },
-            }))}
-          series={[
-            { cle: 't', libelle: 'Total', teinte: 'vert' },
-            { cle: 'p', libelle: 'Partiel', teinte: 'orange' },
-            { cle: 'i', libelle: 'Insuffisant', teinte: 'rouge' },
-            { cle: 'n', libelle: 'Non renseigné', teinte: 'gris' },
-          ]}
-          max={100}
-          format={(v) => pourcentage(v)}
-        />
-      )}
+      <BarresPilotage
+        proportion
+        series={[
+          ['Mise en œuvre totale', 'vert'],
+          ['Partielle', 'orange'],
+          ['Insuffisante', 'rouge'],
+          ['Non renseignée', 'gris'],
+        ]}
+        lignes={c
+          .filter((r) => r.exigences)
+          .map((r) => ({
+            nom: r.libelle,
+            base: r.applicables,
+            valeurs: [r.total, r.partiel, r.insuffisant, r.nonRenseigne],
+          }))}
+      />
       <Text size="xs" c="dimmed" mt="xs">
         Déclaration interne : ce n’est ni un taux de conformité certifié ni le résultat d’un audit.
       </Text>
@@ -380,42 +355,26 @@ function Conformite({ verre, lien, s }: { verre?: boolean; lien?: string; s: Syn
   );
 }
 
-function Plans({ verre, lien, s }: { verre?: boolean; lien?: string; s: Synthese }) {
+function Plans({ lien, s }: { lien?: string; s: Synthese }) {
   const p = s.plans;
   if (!p) return null;
   return (
     <Carte lien={lien} titre={`Plans du SMSI ${p.annee}`} className="graph-carte">
-      {verre ? (
-        p.types.some((t) => t.realises + t.aVenir + t.enRetard > 0) ? (
-          <BarresPilotage
-            series={[
-              ['Réalisé', 'vert'],
-              ['À venir', 'bleu'],
-              ['En retard', 'rouge'],
-            ]}
-            lignes={p.types.map((t) => ({
-              nom: t.libelle,
-              base: t.realises + t.aVenir + t.enRetard,
-              valeurs: [t.realises, t.aVenir, t.enRetard],
-            }))}
-          />
-        ) : (
-          <p>Aucune action planifiée en {p.annee}.</p>
-        )
-      ) : (
-        <Histogramme
-          titre={`Actions des plans ${p.annee} par type et par état`}
-          categories={p.types.map((t) => ({
-            libelle: t.libelle,
-            valeurs: { r: t.realises, v: t.aVenir, l: t.enRetard },
-          }))}
+      {p.types.some((t) => t.realises + t.aVenir + t.enRetard > 0) ? (
+        <BarresPilotage
           series={[
-            { cle: 'r', libelle: 'Réalisé', teinte: 'vert' },
-            { cle: 'v', libelle: 'À venir', teinte: 'bleu' },
-            { cle: 'l', libelle: 'En retard', teinte: 'rouge' },
+            ['Réalisé', 'vert'],
+            ['À venir', 'bleu'],
+            ['En retard', 'rouge'],
           ]}
-          vide={`Aucune action planifiée en ${p.annee}.`}
+          lignes={p.types.map((t) => ({
+            nom: t.libelle,
+            base: t.realises + t.aVenir + t.enRetard,
+            valeurs: [t.realises, t.aVenir, t.enRetard],
+          }))}
         />
+      ) : (
+        <p>Aucune action planifiée en {p.annee}.</p>
       )}
     </Carte>
   );
@@ -509,9 +468,7 @@ export function CartesPilotage({
   s,
   objectifs,
   liens,
-  verre,
 }: {
-  verre?: boolean;
   liens?: { pilotage: boolean; ecarts: boolean };
   s: Synthese;
   objectifs?: ReactNode;
@@ -520,8 +477,8 @@ export function CartesPilotage({
     <div className="grille-cartes synthese-grille">
       <Indicateurs lien={liens?.pilotage ? '/pilotage/indicateurs' : undefined} s={s} objectifs={objectifs} />
       <EcartsOuverts lien={liens?.ecarts ? '/pilotage/amelioration' : undefined} s={s} />
-      <Conformite verre={verre} lien={liens?.pilotage ? '/pilotage/applicabilite' : undefined} s={s} />
-      <Plans verre={verre} lien={liens?.pilotage ? '/pilotage/plans-calendrier' : undefined} s={s} />
+      <Conformite lien={liens?.pilotage ? '/pilotage/applicabilite' : undefined} s={s} />
+      <Plans lien={liens?.pilotage ? '/pilotage/plans-calendrier' : undefined} s={s} />
       <Actions lien={liens?.ecarts ? '/pilotage/actions' : undefined} s={s} libelleEnTete />
       <Risques lien={liens?.pilotage ? '/pilotage/risques' : undefined} s={s} libelleEnTete />
     </div>

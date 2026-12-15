@@ -1,8 +1,8 @@
 /* Fiche du fournisseur en style « Verre » : suivi des modifications non enregistrées (critique de la fenêtre, lot 1, décision
    du RSSI du 13/12/2026). Chaque partie de la fiche qui garde une saisie en mémoire (brouillon de la matrice RACI,
    formulaire de contact en cours) se signale ici ; la fiche en déduit le repère « Modifications non enregistrées » du pied,
-   l'état du bouton « Enregistrer la fiche » et la confirmation demandée avant toute sortie. Hors de la fiche « Verre »
-   (aucun fournisseur de contexte), les fonctions ne font rien : les autres styles ne changent pas.
+   l'état du bouton « Enregistrer la fiche » et la confirmation demandée avant toute sortie. Hors de la fiche
+   (aucun fournisseur de contexte), les fonctions ne font rien.
    Lot 2 : une partie enregistrée par son propre bouton (contact en cours) porte un repère, que le pied affiche à la place
    de « Modifications non enregistrées » quand rien d'autre n'est à enregistrer. */
 import { createContext, useContext, useEffect, useRef } from 'react';

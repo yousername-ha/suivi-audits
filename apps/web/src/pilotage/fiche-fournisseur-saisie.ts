@@ -2,7 +2,7 @@
    détection des modifications non enregistrées (critique de la fiche « Verre », lot 1, décision du RSSI du 13/12/2026).
    Fonctions pures : le corps est celui qu'envoyait déjà la fiche, la comparaison porte sur ce même corps.
    Lot 2 (constat F10) : SSO, MFA et hébergeur HDS se règlent aussi dans la fiche « Verre » ; comme le bastion, ils ne
-   sont envoyés que s'ils ont changé (corps inchangé pour les autres styles, qui ne les modifient pas ici). */
+   sont envoyés que s'ils ont changé. */
 import type { CertificatFournisseur, ControleFournisseur, Fournisseur } from './fournisseurs-types';
 
 export interface SaisieFiche {

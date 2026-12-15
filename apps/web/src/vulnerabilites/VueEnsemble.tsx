@@ -1,6 +1,6 @@
 /* Module Vulnérabilités (ADR 0100, point 18 ; lot PC1) : « Vue d'ensemble », premier onglet du module, dans l'esprit d'un
    poste de commandement (V8), d'après la maquette 01-vue de docs/unification/maquettes-vulnerabilites. Niveau d'alerte de 1
-   à 4, tuiles, radar « Situation tactique » (chaque point est une faille suivie réelle, placée par radar.ts), cible
+   à 4, tuiles, radar « Situation » (chaque point est une faille suivie réelle, placée par radar.ts), cible
    prioritaire, journal des traces existantes, tableau « Cibles par priorité » (équivalent accessible du radar) et capteurs
    (sources de veille d'un côté, connecteurs de l'autre). Sous la CSP stricte (ADR 0006) : aucun style en ligne ; positions
    par attributs SVG ; couleurs, traits et animations par les classes de packages/ui/src/neon-commandement.css (jetons de la
@@ -41,7 +41,7 @@ import { get } from '../api';
 import { fmtDate } from '../components/common';
 import { LienConfigurerIntegration } from '../integrations/EtatIntegration';
 import { erreurSynchronisation, peutConfigurerIntegration } from '../integrations/etat-integration';
-import { useCan, useStyleVerre } from '../session';
+import { useCan } from '../session';
 import { CLE_ALERTES, lienFicheAlerte, urlAlertes } from './alertes';
 import { FicheConstat, FicheDeclaree } from './FaillesDetectees';
 import { FicheFaille } from './FicheFaille';
@@ -65,7 +65,6 @@ import {
   type CaseChoisie,
   CIBLES_PAR_PAGE,
   CLE_VUE,
-  deuxChiffres,
   faitsCible,
   FILTRE_CIBLES_LIBELLES,
   FILTRES_CIBLES,
@@ -169,19 +168,16 @@ function libelleLu(n: { lisibles: number; horsLecture: boolean }, feminin: boole
 /** Chiffres clés, liens vers les listes filtrées : libellé, chiffre, précision (décision du RSSI du 08/12/2026) ; la tuile
     double garde ses deux liens (P1, P2). */
 export function Tuiles({ tuiles }: { tuiles: VueEnsembleDto['tuiles'] }) {
-  // Style « Verre » (constat F19) : nombres sans zéro de tête, sans index de tuile.
-  const verre = useStyleVerre();
-  const nombre = verre ? String : deuxChiffres;
-  const rang = (n: number) => (verre ? null : n);
+  // Constat F19 : nombres sans zéro de tête, sans index de tuile (rang nul).
   return (
     <nav className="pc-tuiles" aria-label="Chiffres clés : listes filtrées">
       <Link
         to={LIENS_TUILES.exploitees}
         className={`pc-tuile pc-teinte--rouge${tuiles.exploiteesPresentes > 0 ? ' vu-case--active' : ''}`}
       >
-        <TeteCase icone="exploitees" rang={rang(1)} />
+        <TeteCase icone="exploitees" rang={null} />
         <span className="pc-etiquette">Exploitées et présentes</span>
-        <b>{nombre(tuiles.exploiteesPresentes)}</b>
+        <b>{String(tuiles.exploiteesPresentes)}</b>
         {tuiles.exploiteesPresentes > 0 && (
           <small className="pc-tuile__detail">
             dont {tuiles.exploiteesSansCorrectif} sans correctif connu, {tuiles.exploiteesCorrectifNonRenseigne}{' '}
@@ -193,21 +189,21 @@ export function Tuiles({ tuiles }: { tuiles: VueEnsembleDto['tuiles'] }) {
       <div
         className={`pc-tuile pc-tuile--double pc-teinte--orange${tuiles.aTraiter.p1 + tuiles.aTraiter.p2 > 0 ? ' vu-case--active' : ''}`}
       >
-        <TeteCase icone="aTraiter" rang={rang(2)} />
+        <TeteCase icone="aTraiter" rang={null} />
         <span className="pc-etiquette">À traiter (P1 et P2)</span>
         <span className="pc-tuile__liens">
           <Link to={LIENS_TUILES.p1} aria-label={`P1 : ${tuiles.aTraiter.p1}`}>
-            P1 <b>{nombre(tuiles.aTraiter.p1)}</b>
+            P1 <b>{String(tuiles.aTraiter.p1)}</b>
           </Link>
           <Link to={LIENS_TUILES.p2} aria-label={`P2 : ${tuiles.aTraiter.p2}`}>
-            P2 <b>{nombre(tuiles.aTraiter.p2)}</b>
+            P2 <b>{String(tuiles.aTraiter.p2)}</b>
           </Link>
         </span>
       </div>
       <Link to={LIENS_TUILES.aConfirmer} className="pc-tuile pc-teinte--violet">
-        <TeteCase icone="aConfirmer" rang={rang(3)} />
+        <TeteCase icone="aConfirmer" rang={null} />
         <span className="pc-etiquette">Produits à confirmer</span>
-        <b>{nombre(tuiles.aConfirmer.failles)}</b>
+        <b>{String(tuiles.aConfirmer.failles)}</b>
         <small className="pc-tuile__detail">
           {tuiles.aConfirmer.failles} faille{tuiles.aConfirmer.failles > 1 ? 's' : ''}, {tuiles.aConfirmer.produits}{' '}
           produit{tuiles.aConfirmer.produits > 1 ? 's' : ''}
@@ -217,25 +213,25 @@ export function Tuiles({ tuiles }: { tuiles: VueEnsembleDto['tuiles'] }) {
         to={LIENS_TUILES.depassement}
         className={`pc-tuile pc-teinte--rouge${tuiles.enDepassement > 0 ? ' vu-case--active' : ''}`}
       >
-        <TeteCase icone="depassement" rang={rang(4)} />
+        <TeteCase icone="depassement" rang={null} />
         <span className="pc-etiquette">En dépassement</span>
-        <b>{nombre(tuiles.enDepassement)}</b>
+        <b>{String(tuiles.enDepassement)}</b>
         <small className="pc-tuile__detail">délai de correction dépassé</small>
         {tuiles.enDepassement > 0 && <Ondes />}
       </Link>
       <Link to={LIENS_TUILES.finSupport} className="pc-tuile pc-teinte--orange">
-        <TeteCase icone="finSupport" rang={rang(5)} />
+        <TeteCase icone="finSupport" rang={null} />
         <span className="pc-etiquette">Fin de support</span>
-        <b>{nombre(tuiles.finDeSupport.constats)}</b>
+        <b>{String(tuiles.finDeSupport.constats)}</b>
         <small className="pc-tuile__detail">
           contrôles de Tenable · machines : {libelleLu(tuiles.finDeSupport.machines, true)} · services exposés :{' '}
           {libelleLu(tuiles.finDeSupport.services, false)}
         </small>
       </Link>
       <Link to={LIENS_TUILES.corrigees} className="pc-tuile pc-teinte--vert">
-        <TeteCase icone="corrigees" rang={rang(6)} />
+        <TeteCase icone="corrigees" rang={null} />
         <span className="pc-etiquette">Corrigées ce mois</span>
-        <b>{nombre(tuiles.corrigeesCeMois)}</b>
+        <b>{String(tuiles.corrigeesCeMois)}</b>
       </Link>
     </nav>
   );
@@ -279,14 +275,13 @@ export function VariationSeptJours({ variation }: { variation: VueEnsembleDto['v
 
 export function Secteurs({ vue }: { vue: VueEnsembleDto }) {
   const id = useId();
-  const nombre = useStyleVerre() ? String : deuxChiffres;
   const lignes = totauxSecteurs(vue.cases, SECTEURS_RADAR);
   const max = Math.max(1, ...lignes.map((l) => l.total));
   return (
     <section className="pc-panneau" aria-labelledby={id}>
       <h2 className="pc-etiquette pc-panneau__titre" id={id}>
         <span>Failles par secteur</span>
-        <span className="pc-mono">{nombre(vue.total)}</span>
+        <span className="pc-mono">{String(vue.total)}</span>
       </h2>
       <ul className="pc-secteurs">
         {lignes.map((l) => (
@@ -296,7 +291,7 @@ export function Secteurs({ vue }: { vue: VueEnsembleDto }) {
               <rect x={0} y={0} width={100} height={4} className="pc-secteurs__fond" />
               <rect x={0} y={0} width={(l.total / max) * 100} height={4} className="pc-secteurs__plein" />
             </svg>
-            <b className="pc-mono">{nombre(l.total)}</b>
+            <b className="pc-mono">{String(l.total)}</b>
           </li>
         ))}
       </ul>
@@ -304,7 +299,7 @@ export function Secteurs({ vue }: { vue: VueEnsembleDto }) {
   );
 }
 
-/* ------------------------------------------------------------------ Radar « Situation tactique » */
+/* ------------------------------------------------------------------ Radar « Situation » */
 function Graduations() {
   const traits: string[] = [];
   for (let d = 0; d < 360; d += 10) {
@@ -366,15 +361,14 @@ export function RadarTactique({
     else noeuds.current.delete(cle);
   };
   const etiquettes = new Map(scene.etiquettes.map((e) => [e.cle, e]));
-  // Style « Verre » (constats F18 à F20, F44) : « Situation », sans balayage, secteurs vides sans nom, polices et zones
-  // cliquables du réglage lisible (scene.reglage).
-  const verre = useStyleVerre();
+  // Constats F18 à F20, F44 : « Situation », sans balayage, secteurs vides sans nom, polices et zones cliquables du
+  // réglage lisible (scene.reglage).
   const police = scene.reglage.police;
   return (
     <div className="pc-ecran">
       <p className="pc-ecran__tete">
         <span>
-          <b>{verre ? 'Situation' : 'Situation tactique'}</b> · {total} faille{total > 1 ? 's' : ''} suivie
+          <b>Situation</b> · {total} faille{total > 1 ? 's' : ''} suivie
           {total > 1 ? 's' : ''}
         </span>
         <span>
@@ -412,19 +406,6 @@ export function RadarTactique({
             {scene.secteurs.map((s) => (
               <path key={s.secteur} d={`M0 0L${s.bord.x} ${s.bord.y}`} className="pc-r-rayon" />
             ))}
-            {!verre && (
-              <g className="pc-balayage">
-                <circle r={RAYON} className="pc-r-invisible" />
-                <path
-                  d={`M0 0L0 ${-RAYON}A${RAYON} ${RAYON} 0 0 1 ${(RAYON * Math.sin(0.6)).toFixed(1)} ${(-RAYON * Math.cos(0.6)).toFixed(1)}Z`}
-                  className="pc-balayage__secteur"
-                />
-                <path
-                  d={`M0 0L${(RAYON * Math.sin(0.6)).toFixed(1)} ${(-RAYON * Math.cos(0.6)).toFixed(1)}`}
-                  className="pc-balayage__trait"
-                />
-              </g>
-            )}
             {NIVEAUX_PRIORITE.map((n) => (
               <text
                 key={n}
@@ -437,7 +418,7 @@ export function RadarTactique({
               </text>
             ))}
             {scene.secteurs
-              .filter((s) => !verre || s.total > 0)
+              .filter((s) => s.total > 0)
               .map((s) => (
                 <text
                   key={s.secteur}
@@ -641,12 +622,11 @@ export function ListePriorites({
 
 /** Radar sans aucune faille suivie : aucun point n'est inventé. */
 export function RadarVide() {
-  const verre = useStyleVerre();
   return (
     <div className="pc-ecran">
       <p className="pc-ecran__tete">
         <span>
-          <b>{verre ? 'Situation' : 'Situation tactique'}</b> · aucune faille suivie
+          <b>Situation</b> · aucune faille suivie
         </span>
       </p>
       <p className="pc-vide" role="status">
@@ -824,8 +804,7 @@ export function Capteurs({
   peutConfigurer?: boolean;
 }) {
   const id = useId();
-  // Style « Verre » (constat F19) : pas d'index décoratif « 01 », « 02 » devant chaque capteur.
-  const index = !useStyleVerre();
+  // Constat F19 : pas d'index décoratif « 01 », « 02 » devant chaque capteur.
   const sources: EtatSourceVeilleDto[] = veille?.sources ?? [];
   const connecteurs = [
     ...(tenable ?? []).map((c) => ({ c, type: 'Tenable Security Center', imp: false })),
@@ -841,11 +820,10 @@ export function Capteurs({
       <h3 className="pc-etiquette">Sources de veille</h3>
       {sources.length ? (
         <ul className="pc-capteurs__liste">
-          {sources.map((s, i) => {
+          {sources.map((s) => {
             const e = etatSource(s, !!veille?.flux.ouvert);
             return (
               <li key={s.source} className={`pc-capteur pc-capteur--${e.etat}`}>
-                {index && <span className="pc-capteur__num pc-mono">{deuxChiffres(i + 1)}</span>}
                 <strong>{s.libelle}</strong>
                 <span className="pc-capteur__pied">
                   <StatusChip etat={e.etat}>{e.libelle}</StatusChip>
@@ -863,12 +841,11 @@ export function Capteurs({
       <h3 className="pc-etiquette">Connecteurs</h3>
       {connecteurs.length ? (
         <ul className="pc-capteurs__liste">
-          {connecteurs.map(({ c, type, imp }, i) => {
+          {connecteurs.map(({ c, type, imp }) => {
             const e = imp ? etatImport(c) : etatConnecteurCommun(c);
             const erreur = erreurSynchronisation(c);
             return (
               <li key={c.integrationId} className={`pc-capteur pc-capteur--${e.etat}`}>
-                {index && <span className="pc-capteur__num pc-mono">{deuxChiffres(i + 1)}</span>}
                 <strong>{c.nom}</strong>
                 <small>{type}</small>
                 {erreur && <small>Erreur : {erreur}</small>}
@@ -952,13 +929,9 @@ export function VueEnsemblePage() {
     queryFn: () => get<FicheDeclareeDto>(`/api/vulnerabilites/declarees/${(ouverte as { id: string }).id}`),
     enabled: lire && ouverte?.nature === 'declaree',
   });
-  const verre = useStyleVerre();
   const scene = useMemo(
-    () =>
-      vue.data
-        ? disposerRadar(vue.data.cibles, vue.data.cases, ETIQUETTES_MAX, verre ? REGLAGE_RADAR_LISIBLE : undefined)
-        : null,
-    [vue.data, verre],
+    () => (vue.data ? disposerRadar(vue.data.cibles, vue.data.cases, ETIQUETTES_MAX, REGLAGE_RADAR_LISIBLE) : null),
+    [vue.data],
   );
   const responsables = useMemo(
     () =>
@@ -989,8 +962,8 @@ export function VueEnsemblePage() {
     tableau.current?.focus();
   };
   const v = vue.data;
-  // Style « Verre » (constat F18) : liste par priorité quand un seul secteur porte plus de 80 % des failles.
-  const radar = v && verre ? modeRadar(v.cases, v.total) : { mode: 'radar' as const, secteur: null, dansLeSecteur: 0 };
+  // Constat F18 : liste par priorité quand un seul secteur porte plus de 80 % des failles.
+  const radar = v ? modeRadar(v.cases, v.total) : { mode: 'radar' as const, secteur: null, dansLeSecteur: 0 };
   const filtrees = v ? filtrerCibles(v.cibles, filtre, caseChoisie) : [];
   const pages = Math.max(1, Math.ceil(filtrees.length / CIBLES_PAR_PAGE));
   const affichees = filtrees.slice((page - 1) * CIBLES_PAR_PAGE, page * CIBLES_PAR_PAGE);
@@ -1128,9 +1101,7 @@ export function VueEnsemblePage() {
             peutConfigurer={peutConfigurerIntegration(can)}
           />
           <p className="poste__note">
-            {verre
-              ? 'Chaque point du radar est une faille suivie, placée par la plateforme. '
-              : 'Chaque point du radar est une faille suivie, placée par la plateforme ; seul le balayage est décoratif. '}
+            {'Chaque point du radar est une faille suivie, placée par la plateforme. '}
             La plateforme décide des alertes ; une personne décide du traitement.
           </p>
         </div>

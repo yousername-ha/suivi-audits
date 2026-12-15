@@ -46,7 +46,7 @@ function client(permissions: string[], cache: Cache) {
     stage: 'ok',
     permissions,
     preferences: null,
-    appearance: { theme: 'sombre', densite: 'normale', style: 'sage', fenetres: 'sobres' },
+    appearance: { theme: 'sombre', densite: 'normale', style: 'verre', fenetres: 'sobres' },
   } as unknown as MeOut);
   for (const { cle, etat } of cache) {
     if (etat === 'erreur')
@@ -392,20 +392,24 @@ describe('phrases de passage entre les deux échelles (F14)', () => {
   });
   it('le studio seul (sans phrase fournie) reste inchangé', () => {
     const h = renderToStaticMarkup(
-      createElement(BibliothequeStudio, {
-        catalogue: [],
-        chargement: false,
-        smsi: SMSI,
-        couverture: [],
-        couvertureChargement: false,
-        couvertureErreur: false,
-        modifier: false,
-        onImporter: () => undefined,
-        onExigences: () => undefined,
-        onEdition: () => undefined,
-        onCouverture: () => undefined,
-        outils: null,
-      }),
+      createElement(
+        MantineProvider,
+        null,
+        createElement(BibliothequeStudio, {
+          catalogue: [],
+          chargement: false,
+          smsi: SMSI,
+          couverture: [],
+          couvertureChargement: false,
+          couvertureErreur: false,
+          modifier: false,
+          onImporter: () => undefined,
+          onExigences: () => undefined,
+          onEdition: () => undefined,
+          onCouverture: () => undefined,
+          outils: null,
+        }),
+      ),
     );
     expect(h).not.toContain('passage-echelles');
   });

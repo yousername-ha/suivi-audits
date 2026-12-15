@@ -650,7 +650,7 @@ describe('lot 1 du 06/12/2026 : accessibilité', () => {
       expect(r!.prelude.replace(/\s+/g, ' '), libelle).toContain(libelle);
   });
 
-  it('capitales calculées hors « Verre » (.texte-capitales de styles.css), casse de phrase en « Verre »', () => {
+  it('capitales calculées par la règle de base (.texte-capitales de styles.css), casse de phrase en « Verre »', () => {
     expect(lire('styles.css')).toMatch(/\n\.texte-capitales \{\s*text-transform: uppercase;\s*\}/);
     const bloc = corps(`${PORTEE} .texte-capitales`);
     expect(valeur(bloc, 'text-transform')).toBe('none');

@@ -1,20 +1,7 @@
 /* Fiches des processus, objectifs et indicateurs du Pilotage : mêmes informations que l'outil de suivi historique, plus les
    points que l'ISO 9001:2015 demande de définir (4.4.1 a à h, 6.2.2, 9.1.1, 9.1.2). Tous ces champs sont facultatifs et vides
    par défaut : la norme n'impose ni valeur, ni fréquence, ni méthode. Les écritures passent par l'API du Pilotage. */
-import {
-  Alert,
-  Button,
-  Checkbox,
-  Chip,
-  Group,
-  Modal,
-  Select,
-  Stack,
-  Table,
-  Text,
-  Textarea,
-  TextInput,
-} from '@mantine/core';
+import { Button, Checkbox, Chip, Group, Modal, Select, Stack, Table, Text, Textarea, TextInput } from '@mantine/core';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
 import { jourParis, formatValeurIndicateur, type IndicateurObjectif, pluriel } from '@suivi/shared';
@@ -23,7 +10,7 @@ import { optionsTypesProcessus, useTypesProcessus } from '../processus/types';
 import { ConfirmButton, ConfirmDialog, DataTable } from '@suivi/ui';
 import { api } from '../api';
 import { ErrorAlert } from '../components/common';
-import { useCan, useMe, useStyleVerre } from '../session';
+import { useCan } from '../session';
 import { AssociationsVerre } from './AssociationsVerre';
 import { IconeCorbeille } from './icones-fiche';
 import { ListeTexte } from './ListeRevue';
@@ -253,7 +240,6 @@ export function FicheObjectif({
   onClose: () => void;
   onOpenIndicateur: (id: string) => void;
 }) {
-  const verre = useStyleVerre();
   const peutSupprimer = useCan()('pilotage', 'supprimer');
   const id = texte(objectif.id),
     { ecrire, erreur } = useEcriture(smsi),
@@ -269,7 +255,7 @@ export function FicheObjectif({
   const contenu = JSON.stringify([nom, echeance, responsable, liens, enjeux, plan, ressources, evaluation]);
   const [initial] = useState(contenu);
   const [sortie, setSortie] = useState<{ action: () => void } | null>(null);
-  const modifie = verre && modifiable && initial !== contenu;
+  const modifie = modifiable && initial !== contenu;
   const quitter = (action: () => void) => (modifie ? setSortie({ action }) : action());
   const enregistrer = async () => {
     const ok = await ecrire('PATCH', `objectives/${encodeURIComponent(id)}`, {
@@ -292,7 +278,7 @@ export function FicheObjectif({
       opened
       onClose={() => quitter(onClose)}
       size="xl"
-      classNames={{ content: verre ? 'objectifs-fiche vb-fiche-objectif fiche-defilement' : 'objectifs-fiche' }}
+      classNames={{ content: 'objectifs-fiche vb-fiche-objectif fiche-defilement' }}
       title={`Objectif ${id}`}
     >
       <Stack>
@@ -313,7 +299,7 @@ export function FicheObjectif({
           <Textarea
             label="Objectif"
             autosize
-            minRows={verre ? 1 : 2}
+            minRows={1}
             disabled={!modifiable}
             value={nom}
             onChange={(e) => setNom(e.currentTarget.value)}
@@ -334,131 +320,76 @@ export function FicheObjectif({
             />
           </Group>
         </RubriqueObjectifs>
-        {verre ? (
-          <>
+        <>
+          <div className="vb-associations">
+            <AssociationsVerre
+              label="Processus associés"
+              ajouter="Associer un processus"
+              value={liens}
+              onChange={setLiens}
+              readonly={!modifiable}
+              options={processus.map((p) => ({
+                value: texte(p.id),
+                label: [texte(p.id), texte(p.name)].filter(Boolean).join(' · '),
+              }))}
+            />
+            <ListeTexte
+              label="Enjeux associés"
+              ajouter="Associer un enjeu"
+              champ="Enjeu"
+              exemple="Choisir ou saisir un enjeu"
+              propositions={enjeuxConnus}
+              value={enjeux}
+              onChange={setEnjeux}
+              readonly={!modifiable}
+              vide="Aucun enjeu"
+            />
+          </div>
+          <details className="vb-planification">
+            <summary>
+              Planification et évaluation{' '}
+              <small>
+                {[plan.trim() && 'Actions', ressources.trim() && 'Moyens', evaluation.trim() && 'Évaluation']
+                  .filter(Boolean)
+                  .join(' · ') || 'À définir'}
+              </small>
+            </summary>
             <div className="vb-associations">
-              <AssociationsVerre
-                label="Processus associés"
-                ajouter="Associer un processus"
-                value={liens}
-                onChange={setLiens}
+              <ListeTexte
+                label="Actions prévues"
+                ajouter="Ajouter une action"
+                champ="Action"
+                exemple="Ex. Former les équipes"
+                value={plan}
+                onChange={setPlan}
                 readonly={!modifiable}
-                options={processus.map((p) => ({
-                  value: texte(p.id),
-                  label: [texte(p.id), texte(p.name)].filter(Boolean).join(' · '),
-                }))}
+                vide="Que faut-il faire ?"
               />
               <ListeTexte
-                label="Enjeux associés"
-                ajouter="Associer un enjeu"
-                champ="Enjeu"
-                exemple="Choisir ou saisir un enjeu"
-                propositions={enjeuxConnus}
-                value={enjeux}
-                onChange={setEnjeux}
+                label="Moyens nécessaires"
+                ajouter="Ajouter un moyen"
+                champ="Moyen"
+                exemple="Ex. Deux jours de formation"
+                value={ressources}
+                onChange={setRessources}
                 readonly={!modifiable}
-                vide="Aucun enjeu"
+                vide="Avec quelles ressources ?"
+              />
+              <ListeTexte
+                label="Critères de réussite"
+                ajouter="Ajouter un critère"
+                champ="Critère"
+                exemple="Ex. 95 % des agents formés"
+                value={evaluation}
+                onChange={setEvaluation}
+                readonly={!modifiable}
+                vide="Comment vérifier le résultat ?"
               />
             </div>
-            <details className="vb-planification">
-              <summary>
-                Planification et évaluation{' '}
-                <small>
-                  {[plan.trim() && 'Actions', ressources.trim() && 'Moyens', evaluation.trim() && 'Évaluation']
-                    .filter(Boolean)
-                    .join(' · ') || 'À définir'}
-                </small>
-              </summary>
-              <div className="vb-associations">
-                <ListeTexte
-                  label="Actions prévues"
-                  ajouter="Ajouter une action"
-                  champ="Action"
-                  exemple="Ex. Former les équipes"
-                  value={plan}
-                  onChange={setPlan}
-                  readonly={!modifiable}
-                  vide="Que faut-il faire ?"
-                />
-                <ListeTexte
-                  label="Moyens nécessaires"
-                  ajouter="Ajouter un moyen"
-                  champ="Moyen"
-                  exemple="Ex. Deux jours de formation"
-                  value={ressources}
-                  onChange={setRessources}
-                  readonly={!modifiable}
-                  vide="Avec quelles ressources ?"
-                />
-                <ListeTexte
-                  label="Critères de réussite"
-                  ajouter="Ajouter un critère"
-                  champ="Critère"
-                  exemple="Ex. 95 % des agents formés"
-                  value={evaluation}
-                  onChange={setEvaluation}
-                  readonly={!modifiable}
-                  vide="Comment vérifier le résultat ?"
-                />
-              </div>
-            </details>
-          </>
-        ) : (
-          <>
-            <RubriqueObjectifs titre="Processus et enjeux">
-              <div>
-                <Text className="texte-titre">Processus associés</Text>
-                <Chip.Group multiple value={liens} onChange={setLiens}>
-                  <Group gap="xs">
-                    {processus.map((p) => (
-                      <Chip key={texte(p.id)} value={texte(p.id)} disabled={!modifiable}>
-                        {texte(p.id)}
-                      </Chip>
-                    ))}
-                    {!processus.length && <Text size="sm">Aucun processus.</Text>}
-                  </Group>
-                </Chip.Group>
-              </div>
-              <Textarea
-                label="Enjeux associés (un par ligne)"
-                autosize
-                minRows={3}
-                disabled={!modifiable}
-                value={enjeux}
-                onChange={(e) => setEnjeux(e.currentTarget.value)}
-              />
-            </RubriqueObjectifs>
-            <RubriqueObjectifs titre="Planification de l’atteinte (ISO 9001:2015, 6.2.2)">
-              <Textarea
-                label="Ce qui sera fait"
-                autosize
-                minRows={2}
-                disabled={!modifiable}
-                value={plan}
-                onChange={(e) => setPlan(e.currentTarget.value)}
-              />
-              <Textarea
-                label="Ressources nécessaires"
-                autosize
-                minRows={2}
-                disabled={!modifiable}
-                value={ressources}
-                onChange={(e) => setRessources(e.currentTarget.value)}
-              />
-              <Textarea
-                label="Comment les résultats seront évalués"
-                autosize
-                minRows={2}
-                disabled={!modifiable}
-                value={evaluation}
-                onChange={(e) => setEvaluation(e.currentTarget.value)}
-              />
-            </RubriqueObjectifs>
-          </>
-        )}
+          </details>
+        </>
         <RubriqueObjectifs titre="Indicateurs de l’objectif">
           <div>
-            {!verre && <Text className="texte-titre">Indicateurs</Text>}
             <Group gap="xs">
               {siens.map((i) => (
                 <Button
@@ -468,7 +399,7 @@ export function FicheObjectif({
                   onClick={() => quitter(() => onOpenIndicateur(texte(i.id)))}
                 >
                   {texte(i.id)}
-                  {verre && texte(i.name) ? ' · ' + texte(i.name) : ''}
+                  {texte(i.name) ? ' · ' + texte(i.name) : ''}
                 </Button>
               ))}
               {!siens.length && <Text size="sm">Aucun.</Text>}
@@ -480,14 +411,14 @@ export function FicheObjectif({
             <ConfirmButton
               size="xs"
               aria-label="Supprimer l’objectif"
-              variant={verre ? 'subtle' : 'light'}
+              variant="subtle"
               message={`Supprimer l’objectif ${id}${siens.length === 0 ? '' : siens.length === 1 ? ' et son indicateur' : ` et ses ${pluriel(siens.length, 'indicateur')}`} ?`}
               onConfirm={async () => {
                 if ((await ecrire('DELETE', `objectives/${encodeURIComponent(id)}?confirm=SUPPRIMER`)) !== null)
                   onClose();
               }}
             >
-              {verre ? <IconeCorbeille /> : 'Supprimer l’objectif'}
+              <IconeCorbeille />
             </ConfirmButton>
           ) : (
             <span />
@@ -532,12 +463,11 @@ export function FicheIndicateur({
   onClose: () => void;
   /** Valeur et source du calcul automatique, si l'indicateur est calculé par l'outil. */
   automatique: string | null;
-  /** Valeur courante, état et source calculés par les règles partagées (style « Verre » : en-tête et série). */
+  /** Valeur courante, état et source calculés par les règles partagées (en-tête et série). */
   synthese?: IndicateurObjectif;
 }) {
   const peutSupprimer = useCan()('pilotage', 'supprimer');
-  // Style « Verre » : fenêtre du dessin validé par le RSSI le 27/11/2026 (FicheIndicateurVerre), mêmes champs et écritures.
-  const verre = useMe().appearance.style === 'verre';
+  // Fenêtre du dessin validé par le RSSI le 27/11/2026 (FicheIndicateurVerre).
   const id = texte(indicateur.id),
     { ecrire, erreur } = useEcriture(smsi),
     [v, setV] = useState({
@@ -790,27 +720,6 @@ export function FicheIndicateur({
   ) : (
     <Text size="sm">Aucune valeur saisie.</Text>
   );
-  const saisieMesure = modifiable && !calcule && (
-    <Group align="flex-end" wrap="wrap" className="objectif-grille">
-      <TextInput label="Date de la mesure" type="date" value={date} onChange={(e) => setDate(e.currentTarget.value)} />
-      <TextInput
-        label="Valeur"
-        placeholder={v.dir === '=' ? 'Oui ou Non' : 'ex. 88\u202f%'}
-        value={valeur}
-        onChange={(e) => setValeur(e.currentTarget.value)}
-      />
-      <TextInput label="Commentaire" value={note} onChange={(e) => setNote(e.currentTarget.value)} />
-      <TextInput
-        label="Période historique"
-        placeholder="ex. 2025-2026 (facultatif)"
-        value={hist}
-        onChange={(e) => setHist(e.currentTarget.value)}
-      />
-      <Button variant="default" disabled={!valeur.trim() || !date} onClick={ajouter}>
-        Ajouter la mesure
-      </Button>
-    </Group>
-  );
   const supprimer =
     modifiable && peutSupprimer ? (
       <ConfirmButton
@@ -831,53 +740,25 @@ export function FicheIndicateur({
       Enregistrer
     </Button>
   );
-  const commandesFin = (
-    <>
-      <Button variant="default" onClick={onClose}>
-        Fermer
-      </Button>
-      {boutonEnregistrer}
-    </>
-  );
-  if (verre)
-    return (
-      <FicheIndicateurVerre
-        indicateur={indicateur}
-        synthese={synthese}
-        modifiable={modifiable}
-        calcule={calcule}
-        erreur={<ErrorAlert error={erreur} />}
-        definition={
-          <>
-            {rubriqueDefinition}
-            {rubriqueSurveillance}
-            {rubriquePlan}
-          </>
-        }
-        historique={tableMesures}
-        saisie={{ date, setDate, valeur, setValeur, note, setNote, hist, setHist, ajouter }}
-        supprimer={supprimer}
-        enregistrer={boutonEnregistrer}
-        onClose={onClose}
-      />
-    );
   return (
-    <Modal opened onClose={onClose} size="xl" classNames={{ content: 'objectifs-fiche' }} title={`Indicateur ${id}`}>
-      <Stack>
-        <ErrorAlert error={erreur} />
-        {rubriqueDefinition}
-        {rubriqueSurveillance}
-        <RubriqueObjectifs titre="Valeurs mesurées">
-          {tableMesures}
-          {saisieMesure}
-          {calcule && <Alert>Indicateur calculé automatiquement : sa valeur ne se saisit pas manuellement.</Alert>}
-        </RubriqueObjectifs>
-        {rubriquePlan}
-        <Group justify="space-between" className="fenetre-actions objectifs-fiche-actions">
-          {supprimer}
-          <Group>{commandesFin}</Group>
-        </Group>
-      </Stack>
-    </Modal>
+    <FicheIndicateurVerre
+      indicateur={indicateur}
+      synthese={synthese}
+      modifiable={modifiable}
+      calcule={calcule}
+      erreur={<ErrorAlert error={erreur} />}
+      definition={
+        <>
+          {rubriqueDefinition}
+          {rubriqueSurveillance}
+          {rubriquePlan}
+        </>
+      }
+      historique={tableMesures}
+      saisie={{ date, setDate, valeur, setValeur, note, setNote, hist, setHist, ajouter }}
+      supprimer={supprimer}
+      enregistrer={boutonEnregistrer}
+      onClose={onClose}
+    />
   );
 }

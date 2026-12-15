@@ -9,7 +9,6 @@ import { PreparationRevue } from '../src/pilotage/PreparationRevue';
 const autorisation = vi.hoisted(() => ({ modifier: false }));
 vi.mock(import('../src/session'), async (original) => ({
   ...(await original()),
-  useStyleVerre: () => true,
   useCan: () => () => autorisation.modifier,
 }));
 

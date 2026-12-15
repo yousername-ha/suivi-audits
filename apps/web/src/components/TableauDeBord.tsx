@@ -49,7 +49,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Fragment, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { get } from '../api';
-import { useCan, useMe } from '../session';
+import { useCan } from '../session';
 import type { EvenementNeon } from './neon-donnees';
 import { fmtJour, TEINTE_ECART } from './Synthese';
 import { agregerIncidents, dallesNeon, type DonneesNeon } from './tdb-neon';
@@ -846,8 +846,6 @@ export function useDallesTableauDeBord(
   ouverts: ChiffresPublics | null = null,
 ): DalleTableauDeBord[] {
   const can = useCan();
-  // Style d'instance de la session (Paramètres > Apparence) : le style « Verre » a ses propres cartes (tdb-verre.tsx).
-  const verre = useMe().appearance.style === 'verre';
   const lireIncidents = can('incidents', 'lire') && !ouverts;
   const lireJournal = can('administration', 'lire');
   const incidents = useQuery({
@@ -879,7 +877,6 @@ export function useDallesTableauDeBord(
     },
     journal: { lisible: lireJournal, data: journal.data, pending: journal.isPending, error: journal.error },
     portee,
-    verre,
     vulnerabilites: can('vulnerabilites', 'lire') && !ouverts,
   });
 }
@@ -1022,8 +1019,7 @@ export function TableauDeBordConformite({
   const visibles = filtre
     ? placees.filter((x) => `${x.dalle.titre} ${x.dalle.description}`.toLocaleLowerCase().includes(filtre))
     : placees;
-  const verre = useMe().appearance.style === 'verre';
-  const grille = useHauteurRestante<HTMLDivElement>(verre, true);
+  const grille = useHauteurRestante<HTMLDivElement>(true, true);
   const selection = placees.find((x) => x.cle === detail);
   return (
     <div className="tdb">
@@ -1089,7 +1085,7 @@ export function TableauDeBordConformite({
         </div>
       )}
       <div ref={grille} className="grille-cartes tdb-grille" tabIndex={0} role="region" aria-label="Tableau de bord">
-        {verre && !ouverts && !filtre && <FluxPilotage s={s} />}
+        {!ouverts && !filtre && <FluxPilotage s={s} />}
         {visibles.map((x) => (
           <Fragment key={x.cle}>
             {x.dalle.rendu({

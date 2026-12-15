@@ -67,7 +67,7 @@ par existence du code.
 - Dernier statut : PASSÉ ; preuve : EXE-015.
 - Limite : Recette du serveur utilisateur non reçue.
 
-## TEST-005 — Paramètres et charte Sauge
+## TEST-005 — Paramètres et charte Verre
 
 - Fonction : FCT-005 ; priorité : P2.
 - Prérequis : Jeu fictif ; rôles adaptés ; environnement dédié si API ou Docker.

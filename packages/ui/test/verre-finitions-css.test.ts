@@ -2,8 +2,7 @@
    qualité plutôt que de la quantité ») : mini-menu des fiches, tableau des comptes, barre de filtres sur une ligne, aide
    « ? » dans l'en-tête, connexion en mode clair, pied des fenêtres, espacement sous la barre de sous-pages. La teinte
    « Nuit technique » (pied et onglets à deux niveaux qui lui étaient propres) est retirée le 06/12/2026 : les tests qui
-   la vérifiaient vérifient désormais son absence. Chaque règle est limitée au style « Verre » : les styles « Sauge » et « Clair
-   bleuté » ne changent pas. */
+   la vérifiaient vérifient désormais son absence. Chaque règle est limitée au style « Verre » (html[data-style='verre']). */
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { contrast } from '../src/tokens.ts';

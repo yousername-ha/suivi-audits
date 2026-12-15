@@ -91,7 +91,7 @@ export function TeteCase({ icone, rang }: { icone: IconeTuile; rang: number | nu
           <path d={ICONES[icone]} />
         </svg>
       </span>
-      {/* Index décoratif (« 01 » à « 06 ») ; absent dans le style « Verre » (constat F19). */}
+      {/* Index décoratif (« 01 » à « 06 ») ; la vue d'ensemble n'en met pas (constat F19). */}
       {rang !== null && (
         <span className="vu-case__rang" aria-hidden="true">
           {String(rang).padStart(2, '0')}

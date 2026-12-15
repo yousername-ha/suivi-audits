@@ -3,7 +3,7 @@
    publics) restent en lecture seule, avec les chiffres de leur auteur quand ils sont ouverts. Puis accès aux modules et
    activité en cours. Sans droit métier, seuls les tableaux aux chiffres ouverts ont des données. */
 import { ActionIcon, Button, Card, Stack, Text, Title, Tooltip, VisuallyHidden } from '@mantine/core';
-import { ErrorAlert, IconeAdministration, IconeDocuments, IconeHistorique, Page, PageHeader } from '@suivi/ui';
+import { ErrorAlert, IconeAdministration, IconeDocuments, IconeHistorique, Page } from '@suivi/ui';
 import type { ChiffresPublics, TableauDetail } from '@suivi/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState, type ReactNode } from 'react';
@@ -216,7 +216,6 @@ export function HomePage() {
     </>
   );
 
-  const verre = me.appearance.style === 'verre';
   const salut = `Bonjour ${me.user?.displayName || me.user?.username}`;
   const peutModifier = !!(s && actif && mode === 'lecture' && actif.modifiable);
   const peutOuvrirPartage = !!(actif && mode === 'lecture' && peutPartager);
@@ -226,32 +225,7 @@ export function HomePage() {
   };
   return (
     <Page>
-      {!verre && <Text className="page-eyebrow">Vue d’ensemble</Text>}
-      {verre ? (
-        bonjour && createPortal(<Title order={1}>{salut}</Title>, bonjour)
-      ) : (
-        <PageHeader
-          title={salut}
-          description={s ? `Tableau de bord — ${s.organisation}` : undefined}
-          actions={
-            (site || peutModifier || peutOuvrirPartage) && (
-              <>
-                {peutModifier && (
-                  <Button variant="default" onClick={modifier}>
-                    Modifier la disposition
-                  </Button>
-                )}
-                {peutOuvrirPartage && (
-                  <Button variant="default" onClick={() => setMode('partage')}>
-                    Partager
-                  </Button>
-                )}
-                {site && <LienSite url={site} nom={me.orgName} />}
-              </>
-            )
-          }
-        />
-      )}
+      {bonjour && createPortal(<Title order={1}>{salut}</Title>, bonjour)}
       {synthese.error && <ErrorAlert error={synthese.error} />}
       <ErrorAlert error={ouverts.error ?? erreurOnglet} />
       {actif && mode === 'lecture' && (
@@ -295,12 +269,12 @@ export function HomePage() {
                 <>
                   <MenuTableaux donnees={t} actif={actif?.id ?? ''} onChoisir={choisir} />
                   {t.droits.creer && <BoutonCreer onCreer={() => setCreation(true)} />}
-                  {verre && peutModifier && (
+                  {peutModifier && (
                     <OutilAccueil label="Modifier la disposition" onClick={modifier}>
                       <path d="M2.5 13.5l.6-2.9 7.6-7.6 2.3 2.3-7.6 7.6-2.9.6zM9.6 4.1l2.3 2.3" />
                     </OutilAccueil>
                   )}
-                  {verre && peutOuvrirPartage && (
+                  {peutOuvrirPartage && (
                     <OutilAccueil label="Partager" onClick={() => setMode('partage')}>
                       <circle cx="4" cy="8" r="1.8" />
                       <circle cx="12" cy="3.8" r="1.8" />
@@ -308,7 +282,7 @@ export function HomePage() {
                       <path d="M5.6 7.2l4.8-2.6M5.6 8.8l4.8 2.6" />
                     </OutilAccueil>
                   )}
-                  {verre && site && <LienSite url={site} nom={me.orgName} />}
+                  {site && <LienSite url={site} nom={me.orgName} />}
                 </>
               )
             }

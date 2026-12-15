@@ -83,8 +83,8 @@ export function Dalle({
   className?: string;
   /** Commande placée à droite du titre (détail de la dalle). */
   action?: ReactNode;
-  /** Identifiant de la dalle (attribut data-dalle) : sert seulement au style « Verre » (verre.css), qui colore ses grands
-      chiffres selon leur sens ; sans effet sur les autres styles. */
+  /** Identifiant de la dalle (attribut data-dalle) : le style « Verre » (verre.css) y lit la couleur de ses grands
+      chiffres selon leur sens. */
   dalle?: string;
   children: ReactNode;
 }) {

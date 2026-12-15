@@ -7,8 +7,9 @@
    et rien ne s'ouvre par-dessus la page au survol ni au focus. Un clic sur une famille mène à la dernière destination
    visitée de cette famille (mémorisée dans ce navigateur), sinon à sa première destination. Les destinations d'une
    famille deviennent des onglets en haut de la page (SousPages.tsx), quand la personne en lit plus d'une. Le choix est
-   une commodité d'affichage propre au navigateur (stockage local), pas un réglage de l'instance ; il vaut avec le style
-   « Verre », en mode sombre comme en mode clair (packages/ui/src/verre.css, attribut data-menu-verre de <html>). Tablette et téléphone gardent leur menu. */
+   une commodité d'affichage propre au navigateur (stockage local), pas un réglage de l'instance ; il vaut en mode sombre
+   comme en mode clair (packages/ui/src/verre.css, attribut data-menu-verre de <html>). Tablette et téléphone gardent leur
+   menu. */
 import { useCallback, useEffect, useState } from 'react';
 import { localiser, type Destination, type Famille } from './navigation';
 

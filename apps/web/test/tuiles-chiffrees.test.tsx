@@ -42,7 +42,7 @@ function rendre(n: ReactNode, prepare?: (qc: QueryClient) => void) {
     stage: 'ok',
     permissions: ['pilotage:lire'],
     preferences: null,
-    appearance: { theme: 'sombre', densite: 'normale', style: 'sage', fenetres: 'sobres' },
+    appearance: { theme: 'sombre', densite: 'normale', style: 'verre', fenetres: 'sobres' },
   } as unknown as MeOut);
   prepare?.(qc);
   return decode(
@@ -175,22 +175,16 @@ describe('tuiles pleines : libellé, chiffre (« / total »), précision', () =>
       onPerimetres: () => undefined,
       cellule: (f, champ) => f[champ],
     };
-    const verre = tuilesCommunes(rendre(<FournisseursStudio {...props} verre />));
+    const verre = tuilesCommunes(rendre(<FournisseursStudio {...props} />));
     expect(verre.map((x) => [x.titre, x.valeur, x.sur, x.detail])).toEqual([
       ['Répertoire', '0', undefined, 'fournisseurs dans l’organisation'],
       ['Services SaaS', '14', undefined, 'services déclarés'],
       ['SaaS avec MFA', '11', '14', '3 sans MFA confirmée'],
       ['SaaS avec SSO', '8', '14', '6 sans SSO confirmé'],
     ]);
-    const sage = rendre(<FournisseursStudio {...props} />);
-    expect(tuilesCommunes(sage).map((x) => [x.titre, x.valeur, x.sur])[2]).toEqual([
-      'SaaS avec MFA',
-      // critique Verre, constat F67 (11/12/2026) : avant « 79 % » (espace simple).
-      '79\u202f%',
-      undefined,
-    ]);
-    expect(dansLOrdre(sage, ['ris-tuile__detail">11 / 14 services SaaS', 'class="fs-icon"'])).toBe(true);
-    expect(sage).toContain('class="ris-tuile fs-stat" data-tone="vert"');
+    const h = rendre(<FournisseursStudio {...props} />);
+    expect(dansLOrdre(h, ['ris-tuile__detail">3 sans MFA confirmée', 'class="fs-icon"'])).toBe(true);
+    expect(h).toContain('class="ris-tuile fs-stat" data-tone="vert"');
   });
 
   it('Veille réglementaire : boutons de filtre, libellé puis chiffre, filtre actif enfoncé, aucun titre dans un bouton', () => {
@@ -253,10 +247,11 @@ describe('tuiles des Vulnérabilités : libellé, chiffre, précision', () => {
       />,
     );
     for (const [libelle, chiffre, detail] of [
-      ['Exploitées et présentes', '01', 'dont 1 sans correctif connu'],
-      ['Produits à confirmer', '04', '4 failles, 2 produits'],
-      ['En dépassement', '03', 'délai de correction dépassé'],
-      ['Fin de support', '04', 'contrôles de Tenable'],
+      // Constat F19 : chiffres sobres, sans zéro de tête.
+      ['Exploitées et présentes', '1', 'dont 1 sans correctif connu'],
+      ['Produits à confirmer', '4', '4 failles, 2 produits'],
+      ['En dépassement', '3', 'délai de correction dépassé'],
+      ['Fin de support', '4', 'contrôles de Tenable'],
     ])
       expect(
         dansLOrdre(h, [
@@ -363,8 +358,16 @@ describe('chiffres de la synthèse et cartes de chiffres : libellé, chiffre, pr
     ).toBe(true);
   });
 
-  it('plans annuels (calendrier et plan) : libellé puis chiffre', () => {
-    const donnees = { version: 1, plans: [], recurrences: [], annees: [], indicateurs: [], mesures: [] };
+  it('plans annuels (calendrier croisé) : libellé puis chiffre', () => {
+    // Une tâche récurrente (inactive) : le calendrier croisé, et sa synthèse, s'affichent sous la vue de l'année.
+    const donnees = {
+      version: 1,
+      plans: [],
+      recurrences: [{ id: 'REC-FICTIVE', title: 'Tâche fictive', active: false }],
+      annees: [],
+      indicateurs: [],
+      mesures: [],
+    };
     const prepare = (qc: QueryClient) => qc.setQueryData(['plans', SOCLE], donnees);
     const calendrier = rendre(<PlansSmsi vue="calendrier" smsi={SOCLE} />, prepare);
     for (const libelle of ['actions planifiées', 'réalisées', 'en retard', 'à venir'])
@@ -372,17 +375,6 @@ describe('chiffres de la synthèse et cartes de chiffres : libellé, chiffre, pr
         dansLOrdre(calendrier, [texteDe('carte-chiffre__libelle', libelle), texteDe('carte-chiffre__valeur', '0')]),
         libelle,
       ).toBe(true);
-    const plan = rendre(<PlansSmsi vue="formation" smsi={SOCLE} />, prepare);
-    expect(
-      dansLOrdre(plan, [
-        // critique Verre, constat F36 (11/12/2026) : accordé au nombre (0) ; avant « réalisé(s) en … ».
-        texteDe('carte-chiffre__libelle', `réalisé en ${new Date().getFullYear()}`),
-        texteDe('carte-chiffre__valeur', '0/0'),
-      ]),
-    ).toBe(true);
-    expect(
-      dansLOrdre(plan, [texteDe('carte-chiffre__libelle', 'au total'), texteDe('carte-chiffre__valeur', '0')]),
-    ).toBe(true);
   });
 
   it('parties intéressées et fournisseurs du périmètre : libellé puis chiffre', () => {

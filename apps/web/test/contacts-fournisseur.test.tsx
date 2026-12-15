@@ -90,10 +90,13 @@ describe('liste des contacts', () => {
 
 describe('fiche du fournisseur', () => {
   const lire = (f: string) => readFileSync(new URL(`../src/pilotage/${f}`, import.meta.url), 'utf8');
-  it('onglet « Contacts » ; le champ texte « Contact » de la fiche reste', () => {
+  it('onglet « Contacts » ; le champ texte « Contact » du registre reste, rappelé dans la fiche', () => {
     expect(lire('FicheFournisseurVerre.tsx')).toContain("['contacts', 'Contacts']");
     expect(lire('FicheFournisseurVerre.tsx')).toContain('<ContactsFournisseur fournisseurId={fournisseur.id}');
-    expect(lire('Fournisseurs.tsx')).toContain('label="Contact"');
+    expect(lire('Fournisseurs.tsx')).toContain(
+      '<RappelContactVerre fournisseurId={fournisseur.id} contactRegistre={contact} />',
+    );
+    expect(lire('Fournisseurs.tsx')).toMatch(/\n\s+contact,\n/);
   });
   it('modification et retrait avec If-Match sur la version du contact', () => {
     const src = lire('ContactsFournisseur.tsx');

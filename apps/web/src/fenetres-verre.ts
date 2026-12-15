@@ -2,7 +2,7 @@
    un bouton de l'en-tête, après celui du thème, bascule entre le rendu actuel et le nouveau rendu sur toute la plateforme,
    pour comparer : fenêtres en bleu nuit profond à halos, blocs et champs teintés de bleu, icônes du menu et des en-têtes
    de fiche en tuiles de verre dépoli. Le choix est une commodité d'affichage propre au navigateur (stockage local), pas
-   un réglage de l'instance ; il ne vaut qu'avec le style « Verre » en mode sombre (packages/ui/src/verre.css, attribut
+   un réglage de l'instance ; il ne vaut qu'en mode sombre (packages/ui/src/verre.css, attribut
    data-fenetres-verre de <html>). L'attribut data-fenetres est déjà pris par le style des fenêtres de l'instance
    (fenetres.ts, Plateforme > Apparence) : l'essai en porte un autre. */
 import { useCallback, useEffect, useState } from 'react';

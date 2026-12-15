@@ -1,18 +1,16 @@
-/* Tâches récurrentes, style « Verre » (dessin TachesTimeline validé par le RSSI le 27/11/2026) : calculs purs des tuiles
+/* Tâches récurrentes (dessin TachesTimeline validé par le RSSI le 27/11/2026) : calculs purs des tuiles
    d'en-tête, du total de la Timeline (occurrences par période, récapitulatif) et de la ligne discrète « Résultats du
    mois · OK · KO ». Tout est calculé sur les fiches déjà chargées par la page : aucune occurrence, aucune date ni aucun
    résultat n'est créé ; une donnée absente reste absente (null, « — »). */
-import { type BusinessPolicy, type GrcObject, type StyleInstance, pourcentage, pluriel } from '@suivi/shared';
+import { type BusinessPolicy, type GrcObject, pourcentage, pluriel } from '@suivi/shared';
 import { classeResultat, enRetard, estOccurrence, validationDe } from './etat-action';
 import { dateCourte } from './Timeline';
 import { jour, type Placement } from './timeline-calendrier';
 
-/** Vue d'ouverture de la page : en style « Verre », les tâches récurrentes et le plan d'actions s'ouvrent sur la Timeline
-    (décisions du RSSI du 27/11/2026) ; ailleurs, la vue par défaut de la politique métier du périmètre. La vue choisie
-    reste dans l'adresse (« tvue »), prioritaire. */
-export function vueParDefaut(style: StyleInstance, defautPolitique: string): string {
-  return style === 'verre' ? 'timeline' : defautPolitique;
-}
+/** Vue d'ouverture de la page : les tâches récurrentes et le plan d'actions s'ouvrent sur la Timeline (décisions du RSSI
+    du 27/11/2026, style unique « Verre » depuis le 15/12/2026, ADR 0121). La vue choisie reste dans l'adresse (« tvue »),
+    prioritaire. */
+export const VUE_PAR_DEFAUT = 'timeline';
 
 /* ---------- Séries ---------- */
 

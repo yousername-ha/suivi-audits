@@ -22,6 +22,7 @@ import {
   rubriquesContexte,
 } from '../src/pilotage/contexte-dossier';
 import { Fields } from '../src/pilotage/Fields';
+import { sectionsContexte } from '../src/pilotage/contexte-edition';
 
 const P = '11111111-1111-4111-8111-111111111111';
 const lire = (p: string) => readFileSync(new URL(p, import.meta.url), 'utf8');
@@ -175,40 +176,38 @@ describe('fiche affichée et date de mise à jour', () => {
 describe('rendu du dossier', () => {
   const quatre = fiche('f1', 'Établissement fictif (démonstration)', { ...COMPLET, exclusions: '  ' });
 
-  it('en tête : anneau nommé, nom en h2, responsable, date, historique, autres actions et « Modifier la fiche »', () => {
+  it('en tête : anneau nommé, nom en h2, responsable, date, historique, autres actions, titre et liens modifiables', () => {
     const h = dossier({ fiches: [quatre] });
     expect(h).toMatch(/<svg[^>]*role="img"[^>]*aria-label="4 rubriques renseignées sur 5"/);
     expect(h).toMatch(/>4(<!-- -->)?\/(<!-- -->)?5<\/text>/);
-    expect(h).toMatch(/<h2[^>]*>Établissement fictif \(démonstration\)<\/h2>/);
+    expect(h).toMatch(/<h2[^>]*>Établissement fictif \(démonstration\)</);
+    expect(h).toContain('aria-label="Modifier le titre et le responsable"');
+    expect(h).toContain('aria-label="Informations et liens de la fiche"');
     expect(h).toContain('Responsable : Responsable SSI');
     expect(h).toContain('Mis à jour le 12/03/2026');
     expect(h).toContain('aria-label="Historique de la fiche"');
     expect(h).toContain('aria-label="Autres actions pour Établissement fictif (démonstration)"');
-    expect(h).toContain('Modifier la fiche');
     // Pas de recherche ni de puces (moins de huit fiches), pas de choix de fiche pour une seule fiche.
     expect(h).not.toContain('type="search"');
     expect(h).not.toContain('Fiches de contexte du périmètre');
     expect(h).not.toContain('<table');
   });
 
-  it('corps : une case par rubrique, titre en h3, état « Renseigné » ou « À compléter », lignes conservées', () => {
+  it('corps : une section par rubrique, titre en h3, lignes conservées, ajout dans la rubrique vide', () => {
     const h = dossier({ fiches: [quatre] });
-    expect(compter(h, /<h3 /)).toBe(5);
-    expect(compter(h, />Renseigné</)).toBe(4);
-    expect(compter(h, />À compléter</)).toBe(1);
+    expect(compter(h, /<h3>/)).toBe(sectionsContexte(quatre.data).length);
+    expect(h).toContain('<h3>Exclusions et justification</h3>');
     expect(h).toContain('Groupement fictif : trois sites.\nGouvernance par un comité de direction.');
-    expect(h).toMatch(/data-rubrique="exclusions" data-etat="a-completer" data-etendue="true"/);
-    expect(h).toContain(AIDES_RUBRIQUES.exclusions);
-    expect(h).toContain('aria-label="Compléter : Exclusions et justification"');
-    expect(compter(h, /aria-label="Compléter : /)).toBe(1);
+    expect(h).toContain('aria-label="Ajouter · Exclusions et justification"');
+    expect(h).toContain('aria-label="Modifier · Organisation · Groupement fictif');
     expect(h).not.toContain('Lire la suite');
   });
 
-  it('texte très long : aperçu et « Lire la suite »', () => {
+  it('texte très long : chaque ligne lue en entier, sans « Lire la suite »', () => {
     const long = Array.from({ length: 10 }, (_, i) => `Ligne fictive ${i}`).join('\n');
     const h = dossier({ fiches: [fiche('f', 'Fiche longue', { ...COMPLET, issues: long })] });
-    expect(h).toContain('aria-label="Lire la suite : Enjeux internes et externes"');
-    expect(h).not.toContain('Ligne fictive 9');
+    expect(h).toContain('Ligne fictive 9');
+    expect(h).not.toContain('Lire la suite');
   });
 
   it('fiche reprise de l’outil de suivi : pastille « Existant » ; sans responsable : « Non attribué »', () => {
@@ -247,7 +246,7 @@ describe('rendu du dossier', () => {
     expect(h).toContain('role="group" aria-label="Fiches de contexte du périmètre"');
     expect(h).toMatch(/aria-pressed="true"[^>]*>(<[^>]+>)*Établissement fictif \(démonstration\)/);
     expect(h).toMatch(/aria-pressed="false"[^>]*>(<[^>]+>)*Seconde fiche fictive/);
-    expect(h).toMatch(/<h2[^>]*>Établissement fictif \(démonstration\)<\/h2>/);
+    expect(h).toMatch(/<h2[^>]*>Établissement fictif \(démonstration\)</);
     expect(h).toContain('Ajouter une fiche de contexte');
   });
 
@@ -260,8 +259,9 @@ describe('rendu du dossier', () => {
   it('lecture seule : ni « Modifier », ni « Compléter », ni « Ajouter » ; la fiche reste consultable', () => {
     const une = dossier({ fiches: [quatre], writable: false });
     expect(une).not.toContain('Modifier la fiche');
-    expect(une).not.toContain('Compléter :');
-    expect(une).toContain('Afficher la fiche');
+    expect(une).not.toContain('aria-label="Modifier le titre et le responsable"');
+    expect(une).not.toMatch(/aria-label="(Ajouter|Modifier|Supprimer) · /);
+    expect(une).toContain('Groupement fictif : trois sites.');
     expect(une).toContain('aria-label="Historique de la fiche"');
     const plusieurs = dossier({ fiches: [quatre, fiche('f2', 'Seconde fiche fictive', COMPLET)], writable: false });
     expect(plusieurs).not.toContain('Ajouter une fiche de contexte');
@@ -300,7 +300,6 @@ describe('commandes de l’en-tête (décisions du RSSI du 28/11/2026)', () => {
     const source = lire('../src/pilotage/ContexteDossier.tsx');
     expect(source).toContain('onOpen(fiche, commandes.historique)');
     expect(source).toContain('commandes.ajoutDansMenu ? entreeAjout : null');
-    expect(source).toContain('{commandes.principal}');
     expect(source).toMatch(/radius="xl"\s+aria-label=\{`Autres actions pour \$\{fiche\.name\}`\}/);
   });
 });

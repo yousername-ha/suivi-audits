@@ -12,7 +12,7 @@ it.each([false, true])('Verre présente une seule fiche et les étapes du périm
   const html = renderToStaticMarkup(
     <MantineProvider>
       <MemoryRouter>
-        <ListeEtapes verre hds={hds} smsi="demo" travaux={{}} onOuvrirEtape={vi.fn()} />
+        <ListeEtapes hds={hds} smsi="demo" travaux={{}} />
       </MemoryRouter>
     </MantineProvider>,
   );

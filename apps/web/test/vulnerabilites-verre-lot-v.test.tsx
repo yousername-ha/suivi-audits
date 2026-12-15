@@ -330,6 +330,6 @@ describe('règles de style du lot (Verre, clair et sombre)', () => {
   it('F31 et F84 : légende repliable, initiales des gravités, largeur commune des graphiques', () => {
     expect(lire(UI, 'neon-parc.css')).toContain('.parc-legende-repli > summary');
     expect(lire(UI, 'neon-tendances.css')).toMatch(/\.vt-bloc \{[^}]*max-inline-size: 60em/);
-    expect(lire(SRC, 'vulnerabilites', 'Tendances.tsx')).toContain('axesHors={verre}');
+    expect(lire(SRC, 'vulnerabilites', 'Tendances.tsx')).toMatch(/\baxesHors\b/);
   });
 });

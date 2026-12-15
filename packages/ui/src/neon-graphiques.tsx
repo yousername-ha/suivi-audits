@@ -105,53 +105,6 @@ export function NeonAnneau({
     </figure>
   );
 }
-export function NeonColonnes({ titre, valeurs }: { titre: string; valeurs: readonly ValeurNeon[] }) {
-  const id = useId(),
-    max = Math.max(1, ...valeurs.map((v) => nombreNeon(v.valeur))),
-    pas = 320 / Math.max(1, valeurs.length);
-  return (
-    <figure className="neon-colonnes">
-      <svg viewBox="0 0 360 180" role="img" aria-label={titre}>
-        <defs>
-          <Degrade id={id} inverse />
-        </defs>
-        {[0, 1, 2, 3].map((i) => (
-          <g key={i}>
-            <line x1="25" x2="350" y1={140 - i * 40} y2={140 - i * 40} className="neon-grille" />
-            <text x="21" y={144 - i * 40} textAnchor="end" className="neon-axe">
-              {Math.round((max * i) / 3)}
-            </text>
-          </g>
-        ))}
-        {valeurs.map((v, i) => {
-          const h = (nombreNeon(v.valeur) / max) * 120,
-            x = 30 + i * pas;
-          return (
-            <g key={v.libelle}>
-              <rect
-                x={x}
-                y={140 - h}
-                width={pas * 0.82}
-                height={h}
-                rx="3"
-                fill={`url(#${id})`}
-                className="neon-colonne"
-              >
-                <title>
-                  {v.libelle} : {v.valeur}
-                </title>
-              </rect>
-              <text x={x + pas * 0.41} y="163" textAnchor="middle" className="neon-axe">
-                {v.libelle}
-              </text>
-            </g>
-          );
-        })}
-      </svg>
-      <Alternative>{valeurs.map((v) => `${v.libelle} : ${v.valeur}`).join(' ; ') || 'Aucune donnée'}</Alternative>
-    </figure>
-  );
-}
 export function NeonRadar({ titre, axes }: { titre: string; axes: readonly AxeNeon[] }) {
   const id = useId();
   const point = (r: number) =>
@@ -198,51 +151,6 @@ export function NeonRadar({ titre, axes }: { titre: string; axes: readonly AxeNe
         {axes
           .map((a) => `${a.libelle} : ${a.valeur === null ? 'non renseigné' : `${Math.round(a.valeur)}\u202f%`}`)
           .join(' ; ')}
-      </Alternative>
-    </figure>
-  );
-}
-export function NeonEcheances({ lignes }: { lignes: readonly { libelle: string; date: string }[] }) {
-  const id = useId(),
-    dates = positionsDates(lignes).slice(0, 6);
-  return (
-    <figure className="neon-echeances">
-      <svg viewBox="0 0 360 180" role="img" aria-label="Repères des échéances ; aucune durée d’action n’est déduite">
-        <defs>
-          <Degrade id={id} ligne />
-        </defs>
-        {[0, 1, 2, 3, 4].map((i) => (
-          <line key={i} x1={20 + i * 80} x2={20 + i * 80} y1="8" y2="145" className="neon-grille" />
-        ))}
-        {dates.map((d, i) => (
-          <g key={`${d.libelle}-${d.date}`}>
-            <title>
-              {d.libelle} : {d.date.slice(0, 10)}
-            </title>
-            <line
-              x1="20"
-              x2={20 + d.position * 3.2}
-              y1={18 + i * 22}
-              y2={18 + i * 22}
-              stroke={`url(#${id})`}
-              className={`neon-echeance neon-serie-${i % 6}`}
-            />
-            <circle cx={20 + d.position * 3.2} cy={18 + i * 22} r="4" className={`neon-point neon-serie-${i % 6}`} />
-          </g>
-        ))}
-        {dates.length > 0 && (
-          <>
-            <text x="20" y="170" className="neon-axe">
-              {dates[0]!.date.slice(0, 10)}
-            </text>
-            <text x="340" y="170" textAnchor="end" className="neon-axe">
-              {dates.at(-1)!.date.slice(0, 10)}
-            </text>
-          </>
-        )}
-      </svg>
-      <Alternative>
-        {dates.map((d) => `${d.libelle} : ${d.date.slice(0, 10)}`).join(' ; ') || 'Aucune échéance renseignée'}
       </Alternative>
     </figure>
   );
@@ -450,55 +358,5 @@ export function NeonCourbes({
           .join(' ; ') || 'Aucun événement'}
       </Alternative>
     </figure>
-  );
-}
-export function NeonMotif({ type }: { type: 'risques' | 'orbite' | 'vagues' }) {
-  return (
-    <svg className={`neon-motif neon-motif-${type}`} viewBox="0 0 260 180" aria-hidden="true">
-      {type === 'vagues' ? (
-        Array.from({ length: 5 }, (_, i) => (
-          <path
-            key={i}
-            className={`neon-vague neon-serie-${i}`}
-            d={`M-10 ${45 + i * 23} C25 ${-30 + i * 25} 55 ${150 + i * 6} 95 ${55 + i * 22} S155 ${140 + i * 10} 190 ${45 + i * 15} S245 ${-15 + i * 14} 280 ${80 + i * 23}`}
-          />
-        ))
-      ) : (
-        <>
-          <g className="neon-grille">
-            {[35, 55, 76].map((r) => (
-              <circle key={r} cx="130" cy="90" r={r} fill="none" />
-            ))}
-          </g>
-          <g className="neon-tourne">
-            {type === 'risques'
-              ? Array.from({ length: 96 }, (_, i) => {
-                  const a = i * 2.399963,
-                    r = 22 + ((i * 19) % 63);
-                  return (
-                    <circle
-                      key={i}
-                      cx={130 + Math.cos(a) * r}
-                      cy={90 + Math.sin(a) * r}
-                      r={i % 7 === 0 ? 1.8 : 1}
-                      className={`neon-point neon-serie-${i % 6}`}
-                    />
-                  );
-                })
-              : Array.from({ length: 16 }, (_, j) => (
-                  <polyline
-                    key={j}
-                    className={`neon-orbite neon-serie-${j % 6}`}
-                    points={Array.from({ length: 121 }, (_, k) => {
-                      const a = (k * 2 * Math.PI) / 120,
-                        r = 43 + 13 * Math.sin(3 * a + j * 0.3) + 5 * Math.cos(5 * a - j * 0.18);
-                      return `${130 + Math.cos(a + j * 0.12) * r},${90 + Math.sin(a + j * 0.12) * r * 0.82}`;
-                    }).join(' ')}
-                  />
-                ))}
-          </g>
-        </>
-      )}
-    </svg>
   );
 }

@@ -55,41 +55,7 @@ const avecMethode = {
   total: 1,
 } as unknown as Projection;
 
-function carte(projection: Projection | null) {
-  const qc = new QueryClient({
-    defaultOptions: { queries: { staleTime: Infinity, retry: false, retryOnMount: false } },
-  });
-  qc.setQueryData(ME_KEY, {
-    stage: 'ok',
-    permissions: ['pilotage:lire'],
-    preferences: null,
-    appearance: { theme: 'sombre', densite: 'normale', style: 'sage', fenetres: 'sobres' },
-  } as unknown as MeOut);
-  qc.setQueryData(['grc', SMSI, 'methods'], []);
-  if (projection) qc.setQueryData(['grc', SMSI, 'risk-map', FILTRES], projection);
-  return decode(
-    renderToStaticMarkup(
-      createElement(
-        QueryClientProvider,
-        { client: qc },
-        createElement(
-          MantineProvider,
-          null,
-          createElement(
-            MemoryRouter,
-            null,
-            createElement(SessionProvider, {
-              fallback: 'Session absente',
-              children: createElement(RiskMap, { smsi: SMSI, onOpen: () => undefined }),
-            }),
-          ),
-        ),
-      ),
-    ),
-  );
-}
-
-describe('carte des risques (tous styles) : matrices sans risque apprécié', () => {
+describe('carte des risques : matrices sans risque apprécié (composant)', () => {
   it('aucun risque lu, sans filtre : la vue des matrices le dit, en statut', () => {
     const h = html(createElement(AnnonceMatricesVides, { projection: vide, filtresActifs: false }));
     expect(h).toMatch(/role="status"[^>]*>Aucun risque apprécié selon une méthode à matrice\.</);
@@ -116,14 +82,6 @@ describe('carte des risques (tous styles) : matrices sans risque apprécié', ()
         /Aucun risque/,
       );
     }
-  });
-
-  it('cartographie des liens (vue par défaut) : la phrase des matrices n’y apparaît pas', () => {
-    const h = carte(vide);
-    expect(h).toContain('Cartographie des liens');
-    expect(h).not.toContain(VIDE);
-    expect(h).not.toContain(FILTRE);
-    expect(carte(null)).not.toContain(VIDE);
   });
 });
 

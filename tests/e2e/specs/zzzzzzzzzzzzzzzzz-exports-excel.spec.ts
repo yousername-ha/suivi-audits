@@ -16,7 +16,13 @@ test('Exports Excel : un groupe en classique et en pro, export complet', async (
       .or(page.getByRole('heading', { name: 'Écarts et actions' })),
   ).toBeVisible();
 
+  // Style « Verre », seul style depuis l'ADR 0121 : le format (classique ou pro) se choisit une fois dans le bandeau, puis
+  // chaque carte n'a qu'un bouton « Exporter », nommé « Excel classique : … » ou « Excel pro : … » selon ce choix.
   const telecharger = async (nom: string) => {
+    await page
+      .getByRole('group', { name: 'Format des classeurs', exact: true })
+      .getByRole('button', { name: nom.startsWith('Excel pro') ? /^Pro/ : /^Classique/ })
+      .click();
     const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: nom }).click()]);
     const chemin = await dl.path();
     const buf = fs.readFileSync(chemin);

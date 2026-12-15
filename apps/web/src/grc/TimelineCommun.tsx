@@ -6,7 +6,7 @@
 import { Button, Group, Stack, Text, Tooltip } from '@mantine/core';
 import type { BusinessPolicy, GrcObject } from '@suivi/shared';
 import { useEffect, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { classeResultat, libelleStatut, symboleStatut, tonStatut, tonTache, validationDe } from './etat-action';
+import { classeResultat, libelleStatut, symboleStatut, tonStatut, validationDe } from './etat-action';
 import { initiales } from './Timeline';
 
 /** Ouvre la petite fenêtre de résultat d'un repère ; le déclencheur reçoit le focus à sa fermeture. */
@@ -98,27 +98,6 @@ export function ResultatTache({ objet }: { objet: GrcObject }) {
   return (
     <span className="tache-resultat" data-resultat={classeResultat(objet)}>
       Validée : {v.toLowerCase()}
-    </span>
-  );
-}
-
-/** Pastille d'état des frises : point de la teinte de l'état et libellé du statut. Une occurrence validée dit son
-    résultat (« Validée OK »), comme la ligne de la Timeline précédente ; son statut reste en infobulle. */
-export function PastilleEtat({ objet, policy }: { objet: GrcObject; policy: BusinessPolicy }) {
-  const v = validationDe(objet);
-  if (v)
-    return (
-      <span
-        className="frise-etat"
-        data-ton={tonTache(objet, policy)}
-        title={`${libelleStatut(policy, objet)}, validée (${v.toLowerCase()})`}
-      >
-        Validée : {v.toLowerCase()}
-      </span>
-    );
-  return (
-    <span className="frise-etat" data-ton={tonStatut(policy, objet.data.status)}>
-      {libelleStatut(policy, objet)}
     </span>
   );
 }
@@ -237,20 +216,17 @@ export function ElementLegende({
   forme,
   ton,
   icone,
-  verre = false,
   children,
 }: {
   forme?: string;
   ton?: string;
   icone?: EtatCarre;
-  /** Icône du style « Verre » (dessin TachesTimeline du 27/11/2026). */
-  verre?: boolean;
   children: ReactNode;
 }) {
   return (
     <span className="frise-legende__item">
       {icone ? (
-        <IconeLegende etat={icone} verre={verre} />
+        <IconeLegende etat={icone} />
       ) : (
         <span className={`frise-pastille frise-pastille--${forme}`} data-ton={ton} aria-hidden="true" />
       )}
@@ -321,44 +297,34 @@ export interface ColonneTemps {
   libelle: string;
   court: string;
 }
-/** Taille (rem) des libellés de la règle et des repères, et des étiquettes : celle des classes de neon-taches.css. */
-export const TAILLE_LIBELLE = 0.72;
-export const TAILLE_ETIQUETTE = 0.625;
-/** Style « Verre » : taille minimale lisible (13 pixels à la taille de police par défaut), celle de --verre-texte-min. */
+/** Taille (rem) des libellés de la règle et des nombres du pied : taille minimale lisible (13 pixels à la taille de
+    police par défaut), celle de --verre-texte-min. */
 export const TAILLE_LISIBLE = 0.8125;
 
-/** Règle des colonnes : libellé de chaque période en haut à gauche de sa colonne, traits verticaux, ligne et étiquette
-    « Aujourd'hui » en bas de la règle (le libellé de la période reste lisible). Décorative : la période est écrite dans la
-    barre d'outils. */
+/** Règle des colonnes : libellés centrés, période courante en gélule, traits verticaux, trait d'aujourd'hui sur toute la
+    hauteur, sans étiquette (la barre d'outils dit « trait vertical : aujourd'hui »). Décorative : la période est écrite
+    dans la barre d'outils. */
 export function RegleTemps({
   colonnes,
   x,
   largeur,
   hauteur,
   aujourdhui,
-  verre = false,
 }: {
   colonnes: readonly ColonneTemps[];
   x: (n: number) => number;
   largeur: number;
   hauteur: number;
   aujourdhui: number;
-  /** Style « Verre » : libellés centrés, période courante en gélule, trait d'aujourd'hui sur toute la hauteur, sans
-      étiquette (la barre d'outils dit « trait vertical : aujourd'hui »). */
-  verre?: boolean;
 }) {
   const xa = x(aujourdhui);
   const visible = Number.isFinite(xa) && xa >= 0 && xa <= largeur;
-  const etiquette = 'Aujourd’hui',
-    le = largeurTexte(etiquette, TAILLE_ETIQUETTE, 700) + 12,
-    he = 16;
-  const ex = Math.max(1, Math.min(largeur - le - 1, xa - le / 2));
   // Même forme de libellé pour toutes les colonnes : complète si elle tient partout, sinon courte, sinon aucune.
-  // Style « Verre » : libellés de 13 pixels au moins, en graisse 700 (règle de lisibilité du RSSI).
-  const taille = verre ? TAILLE_LISIBLE : TAILLE_LIBELLE,
-    graisse = verre ? 700 : 500;
+  // Libellés de 13 pixels au moins, en graisse 700 (règle de lisibilité du RSSI).
+  const taille = TAILLE_LISIBLE,
+    graisse = 700;
   const tient = (cle: 'libelle' | 'court') =>
-    colonnes.every((c) => largeurTexte(c[cle], taille, graisse) <= x(c.fin) - x(c.debut) - (verre ? 16 : 12));
+    colonnes.every((c) => largeurTexte(c[cle], taille, graisse) <= x(c.fin) - x(c.debut) - 16);
   const forme = tient('libelle') ? 'libelle' : tient('court') ? 'court' : null;
   return (
     <svg className="frise-regle" width={largeur} height={hauteur} aria-hidden="true">
@@ -368,60 +334,33 @@ export function RegleTemps({
         const debutAnnee =
           i === 0 || new Date(c.debut).getUTCFullYear() !== new Date(colonnes[i - 1]!.debut).getUTCFullYear();
         const complet =
-          forme === 'court' &&
-          debutAnnee &&
-          largeurTexte(c.libelle, taille, graisse) <= x(c.fin) - gauche - (verre ? 16 : 12);
+          forme === 'court' && debutAnnee && largeurTexte(c.libelle, taille, graisse) <= x(c.fin) - gauche - 16;
         const texte = complet ? c.libelle : forme ? c[forme] : '';
-        if (verre) {
-          const milieu = (gauche + x(c.fin)) / 2,
-            courant = aujourdhui >= c.debut && aujourdhui < c.fin,
-            lp = largeurTexte(texte, taille, graisse) + 16;
-          return (
-            <g key={c.debut} className={courant ? 'frise-regle__colonne--courante' : undefined}>
-              <line className="frise-trait" x1={gauche} x2={gauche} y1="0" y2={hauteur} />
-              {texte && courant && (
-                <rect
-                  className="frise-regle__gelule"
-                  x={milieu - lp / 2}
-                  y={hauteur / 2 - 12}
-                  width={lp}
-                  height="24"
-                  rx="12"
-                />
-              )}
-              {texte && (
-                <text className="frise-regle__libelle" x={milieu} y={hauteur / 2 + 4.5} textAnchor="middle">
-                  {texte}
-                </text>
-              )}
-            </g>
-          );
-        }
+        const milieu = (gauche + x(c.fin)) / 2,
+          courant = aujourdhui >= c.debut && aujourdhui < c.fin,
+          lp = largeurTexte(texte, taille, graisse) + 16;
         return (
-          <g key={c.debut}>
+          <g key={c.debut} className={courant ? 'frise-regle__colonne--courante' : undefined}>
             <line className="frise-trait" x1={gauche} x2={gauche} y1="0" y2={hauteur} />
+            {texte && courant && (
+              <rect
+                className="frise-regle__gelule"
+                x={milieu - lp / 2}
+                y={hauteur / 2 - 12}
+                width={lp}
+                height="24"
+                rx="12"
+              />
+            )}
             {texte && (
-              <text className="frise-regle__libelle" x={gauche + 8} y="18">
+              <text className="frise-regle__libelle" x={milieu} y={hauteur / 2 + 4.5} textAnchor="middle">
                 {texte}
               </text>
             )}
           </g>
         );
       })}
-      {visible && verre && (
-        <line className="grc-timeline__aujourdhui" x1={xa} x2={xa} y1={hauteur / 2 + 12} y2={hauteur} />
-      )}
-      {visible && !verre && (
-        <>
-          <line className="grc-timeline__aujourdhui" x1={xa} x2={xa} y1={hauteur - he - 6} y2={hauteur} />
-          <g className="frise-aujourdhui">
-            <rect x={ex} y={hauteur - he - 5} width={le} height={he} rx="5" />
-            <text x={ex + le / 2} y={hauteur - 9} textAnchor="middle">
-              {etiquette}
-            </text>
-          </g>
-        </>
-      )}
+      {visible && <line className="grc-timeline__aujourdhui" x1={xa} x2={xa} y1={hauteur / 2 + 12} y2={hauteur} />}
     </svg>
   );
 }
@@ -435,7 +374,6 @@ export function PiedTemps({
   largeur,
   hauteur,
   courante = -1,
-  verre = false,
 }: {
   titre: string;
   colonnes: readonly ColonneTemps[];
@@ -443,13 +381,12 @@ export function PiedTemps({
   x: (n: number) => number;
   largeur: number;
   hauteur: number;
-  /** Colonne de la période courante, mise en évidence (style « Verre ») ; -1 : aucune. */
+  /** Colonne de la période courante, mise en évidence ; -1 : aucune. */
   courante?: number;
-  /** Style « Verre » : pastilles plus grandes, nombres de 13 pixels au moins. */
-  verre?: boolean;
 }) {
-  const taille = verre ? TAILLE_LISIBLE : TAILLE_ETIQUETTE,
-    hp = verre ? 26 : 16;
+  // Pastilles de 26 pixels, nombres de 13 pixels au moins.
+  const taille = TAILLE_LISIBLE,
+    hp = 26;
   return (
     <svg
       className="frise-pied-temps"
@@ -463,7 +400,7 @@ export function PiedTemps({
         const n = comptes[i] ?? 0,
           cx = (x(c.debut) + x(c.fin)) / 2,
           texte = String(n),
-          l = Math.max(verre ? 30 : 22, largeurTexte(texte, taille, 700) + (verre ? 16 : 12)),
+          l = Math.max(30, largeurTexte(texte, taille, 700) + 16),
           // Colonne plus étroite que la pastille (téléphone) : le nombre seul, sans fond.
           pastille = n > 0 && x(c.fin) - x(c.debut) >= l + 2;
         return (
@@ -479,7 +416,7 @@ export function PiedTemps({
           >
             <line className="frise-trait" x1={x(c.debut)} x2={x(c.debut)} y1="0" y2={hauteur} />
             {pastille && <rect x={cx - l / 2} y={hauteur / 2 - hp / 2} width={l} height={hp} rx={hp / 2} />}
-            <text x={cx} y={hauteur / 2 + (verre ? 4.5 : 3.5)} textAnchor="middle">
+            <text x={cx} y={hauteur / 2 + 4.5} textAnchor="middle">
               {texte}
             </text>
           </g>
@@ -502,119 +439,7 @@ export function etatCarre(o: GrcObject, maintenant: number, retard: boolean): Et
   return Number.isFinite(t) && t < maintenant ? 'attendu' : 'avenir';
 }
 
-const VERRES = ['ok', 'ko', 'na', 'attendu', 'retard'] as const;
-/** Dégradés « verre » des icônes (de la teinte éclaircie vers la teinte), une fois par frise : couleurs des arrêts par
-    les classes de neon-taches.css (CSP stricte, aucun style en ligne). La définition reste rendue (taille nulle). */
-export function DefsVerre() {
-  return (
-    <svg className="frise-defs" width="0" height="0" aria-hidden="true" focusable="false">
-      <defs>
-        {VERRES.map((k) => (
-          <linearGradient
-            key={k}
-            id={`frise-verre-${k}`}
-            className={`frise-verre frise-verre--${k}`}
-            x1="0"
-            y1="0"
-            x2="0"
-            y2="1"
-          >
-            <stop offset="0" className="frise-verre__haut" />
-            <stop offset="1" className="frise-verre__bas" />
-          </linearGradient>
-        ))}
-      </defs>
-    </svg>
-  );
-}
-
-/** Dessin d'une icône dans un carré de 20 unités (origine en haut à gauche), sur le modèle validé : carré arrondi OK
-    (coche), losange KO (croix aux bouts ronds), carré NA (barre oblique), carré orange « résultat attendu » (horloge),
-    triangle « en retard » (point d'exclamation, seul repère animé : une lueur qui pulse) et carré pointillé « à venir ». */
-export function DessinOccurrence({ etat }: { etat: EtatCarre }) {
-  const fond = (cle: string) => `url(#frise-verre-${cle})`;
-  const carre = (cle: string) => (
-    <>
-      <rect className="frise-icone__corps" x="1" y="1" width="18" height="18" rx="5" fill={fond(cle)} />
-      <rect className="frise-icone__liseret" x="1.6" y="1.6" width="16.8" height="16.8" rx="4.4" />
-    </>
-  );
-  if (etat === 'ok')
-    return (
-      <>
-        {carre('ok')}
-        <path className="frise-icone__glyphe" d="M5.8 10.4l2.8 2.8L14.2 7.4" strokeWidth="2.2" />
-      </>
-    );
-  if (etat === 'ko')
-    return (
-      <>
-        <rect
-          className="frise-icone__corps"
-          x="2.8"
-          y="2.8"
-          width="14.4"
-          height="14.4"
-          rx="3.2"
-          transform="rotate(45 10 10)"
-          fill={fond('ko')}
-        />
-        <rect
-          className="frise-icone__liseret"
-          x="3.4"
-          y="3.4"
-          width="13.2"
-          height="13.2"
-          rx="2.7"
-          transform="rotate(45 10 10)"
-        />
-        <path className="frise-icone__glyphe" d="M7.4 7.4l5.2 5.2M12.6 7.4l-5.2 5.2" strokeWidth="2.8" />
-      </>
-    );
-  if (etat === 'na')
-    return (
-      <>
-        {carre('na')}
-        <path className="frise-icone__glyphe" d="M6.5 13.5l7-7" strokeWidth="2.2" />
-      </>
-    );
-  if (etat === 'attendu')
-    return (
-      <>
-        {carre('attendu')}
-        <circle className="frise-icone__glyphe" cx="10" cy="10" r="4.6" strokeWidth="1.7" />
-        <path className="frise-icone__glyphe" d="M10 7.6V10l1.6 1.2" strokeWidth="1.6" />
-      </>
-    );
-  if (etat === 'retard')
-    return (
-      <g className="frise-lueur">
-        <path
-          className="frise-icone__corps frise-icone__bord-retard"
-          d="M10 1.6L18.6 17.2Q19 18 18 18H2Q1 18 1.4 17.2z"
-          fill={fond('retard')}
-          strokeWidth="0.6"
-        />
-        <path className="frise-icone__liseret" d="M10 3.4L17 16.4H3z" strokeWidth="0.9" />
-        <path className="frise-icone__glyphe" d="M10 7.6v4.4" strokeWidth="2.1" />
-        <circle className="frise-icone__point" cx="10" cy="14.6" r="1.15" />
-      </g>
-    );
-  return (
-    <rect
-      className="frise-icone__corps frise-icone__avenir"
-      x="1.5"
-      y="1.5"
-      width="17"
-      height="17"
-      rx="4.6"
-      strokeWidth="1.5"
-      strokeDasharray="3 2.5"
-    />
-  );
-}
-
-/** Icônes du style « Verre » (dessin TachesTimeline validé par le RSSI le 27/11/2026) : carrés arrondis de même forme,
+/** Icônes des occurrences (dessin TachesTimeline validé par le RSSI le 27/11/2026) : carrés arrondis de même forme,
     OK vert à coche, KO rose à croix, NA gris à tiret, résultat attendu en anneau orange, retard rose lumineux « ! » (la
     lueur animée des repères en retard), à venir en pointillés. Couleurs par les classes de verre.css. */
 export function DessinOccurrenceVerre({ etat }: { etat: EtatCarre }) {
@@ -664,41 +489,28 @@ export function DessinOccurrenceVerre({ etat }: { etat: EtatCarre }) {
   return <g className={`frise-v frise-v--${etat}`}>{dessin}</g>;
 }
 
-/** Le corps des carrés mesure 18 unités : à cette échelle, 15 pixels, la taille des carrés précédents. Le triangle du
-    retard est un peu plus grand, comme dans le modèle. */
-const ECHELLE_ICONE = 15 / 18;
 /** Icône d'une occurrence centrée sur son échéance (position par l'attribut `transform`, jamais par un style). */
-export function CarreOccurrence({
-  cx,
-  cy,
-  etat,
-  verre = false,
-}: {
-  cx: number;
-  cy: number;
-  etat: EtatCarre;
-  verre?: boolean;
-}) {
-  // Style « Verre » : carrés de 22 pixels, comme le dessin.
-  const e = verre ? 22 / 20 : etat === 'retard' ? ECHELLE_ICONE * 1.08 : ECHELLE_ICONE;
+export function CarreOccurrence({ cx, cy, etat }: { cx: number; cy: number; etat: EtatCarre }) {
+  // Carrés de 22 pixels, comme le dessin.
+  const e = 22 / 20;
   return (
     <g className="grc-timeline__occurrence" transform={`translate(${cx} ${cy}) scale(${e}) translate(-10 -10)`}>
-      {verre ? <DessinOccurrenceVerre etat={etat} /> : <DessinOccurrence etat={etat} />}
+      <DessinOccurrenceVerre etat={etat} />
     </g>
   );
 }
 /** Icône d'occurrence pour la légende (même dessin, décoratif). */
-export function IconeLegende({ etat, verre = false }: { etat: EtatCarre; verre?: boolean }) {
+export function IconeLegende({ etat }: { etat: EtatCarre }) {
   return (
     <svg
       className="frise-icone-legende"
-      width={verre ? 20 : 15}
-      height={verre ? 20 : 15}
+      width={20}
+      height={20}
       viewBox="0 0 20 20"
       aria-hidden="true"
       focusable="false"
     >
-      {verre ? <DessinOccurrenceVerre etat={etat} /> : <DessinOccurrence etat={etat} />}
+      <DessinOccurrenceVerre etat={etat} />
     </svg>
   );
 }

@@ -113,8 +113,8 @@ export interface CanevasProps {
   /** Éléments flottants dessinés dans la surcouche (coordonnées de la zone). */
   surcouche?: (taille: { w: number; h: number }) => ReactNode;
   apiRef?: MutableRefObject<CanevasApi | null>;
-  /** Style « Verre » (décision du RSSI du 03/12/2026) : libellés de moins de 13 px à l'écran masqués, nom de l'objet
-      affiché au survol ou au focus clavier (Etiquette.tsx). Absent : rendu inchangé. */
+  /** Décision du RSSI du 03/12/2026 (cartographie) : libellés de moins de 13 px à l'écran masqués, nom de l'objet
+      affiché au survol ou au focus clavier (Etiquette.tsx). Absent (carte des risques) : libellés toujours affichés. */
   lisibilite?: boolean;
 }
 
@@ -128,15 +128,15 @@ export function Canevas(p: CanevasProps) {
   const pinch = useRef<{ d: number; vp: Viewport } | null>(null);
   const [size, setSize] = useState({ w: 800, h: 500 });
   const [panning, setPanning] = useState(false);
-  // Style « Verre » (critique du 08/12/2026, F10) : l'aperçu recouvrait des objets ; il est replié par défaut et s'ouvre
-  // par un bouton de la colonne de zoom. Autres styles : toujours affiché, comme avant.
+  // Critique du 08/12/2026, F10 : avec la lisibilité, l'aperçu recouvrait des objets ; il est replié par défaut et
+  // s'ouvre par un bouton de la colonne de zoom. Sans elle, il reste affiché.
   const [apercu, setApercu] = useState(!p.lisibilite);
   const [lasso, setLasso] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
   const appui = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { vp, setVp } = p;
   const latest = useRef(p);
   latest.current = p;
-  // Lisibilité (style « Verre ») : police réelle de la carte, lue après le rendu, pour mesurer les noms agrandis.
+  // Lisibilité : police réelle de la carte, lue après le rendu, pour mesurer les noms agrandis.
   const [police, setPolice] = useState('');
   useLayoutEffect(() => {
     if (!p.lisibilite || !svg.current) return;

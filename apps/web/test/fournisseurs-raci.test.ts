@@ -151,12 +151,12 @@ describe('rendu de la section', () => {
     ])
       expect(html).toContain(t);
   });
-  it('la fiche du fournisseur range la matrice dans l’onglet « Machines et responsabilités »', () => {
+  it('la fiche du fournisseur range la matrice dans l’onglet « Machines et RACI »', () => {
     const src = readFileSync(
-      path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src/pilotage/Fournisseurs.tsx'),
+      path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src/pilotage/FicheFournisseurVerre.tsx'),
       'utf8',
     );
-    expect(src).toContain('<Tabs.Tab value="responsabilites">Machines et responsabilités</Tabs.Tab>');
+    expect(src).toContain("['responsabilites', 'Machines et RACI']");
     expect(src).toMatch(/<Tabs\.Panel value="responsabilites"[\s\S]*<MatriceRaciFournisseur/);
     const section = readFileSync(
       path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src/pilotage/MatriceRaci.tsx'),

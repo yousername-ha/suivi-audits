@@ -17,7 +17,7 @@ const SMSI = '00000000-0000-4000-8000-0000000000aa';
 const CLE_FICHES = ['grc', SMSI, 'tasks-all', '', null, null];
 const decode = (h: string) => h.replace(/&#x27;/g, '’').replace(/&amp;/g, '&');
 
-function rendu(style: 'verre' | 'sage', etat: 'chargement' | 'erreur' | 'vide') {
+function rendu(etat: 'chargement' | 'erreur' | 'vide') {
   // retryOnMount coupé : une requête déjà en erreur dans le cache reste en erreur au rendu (sinon elle repart en chargement).
   const qc = new QueryClient({
     defaultOptions: { queries: { staleTime: Infinity, retry: false, retryOnMount: false } },
@@ -26,7 +26,7 @@ function rendu(style: 'verre' | 'sage', etat: 'chargement' | 'erreur' | 'vide') 
     stage: 'ok',
     permissions: ['pilotage:lire', 'pilotage:modifier'],
     preferences: null,
-    appearance: { theme: 'sombre', densite: 'normale', style, fenetres: 'sobres' },
+    appearance: { theme: 'sombre', densite: 'normale', style: 'verre', fenetres: 'sobres' },
   } as unknown as MeOut);
   if (etat === 'vide')
     qc.setQueryData(CLE_FICHES, { pages: [{ items: [], total: 0, nextOffset: null }], pageParams: [0] });
@@ -60,7 +60,7 @@ const valeurs = (h: string) => [...h.matchAll(/<span class="taches-tuile__valeur
 
 describe('plan d’actions (Verre) : ni zéro ni « aucune action » avant la lecture des fiches', () => {
   it('chargement : tuiles « — », frise remplacée par « Chargement des actions… », pas d’alerte « aucune action »', () => {
-    const h = rendu('verre', 'chargement');
+    const h = rendu('chargement');
     expect(valeurs(h).length).toBeGreaterThan(0);
     for (const v of valeurs(h)) expect(v).toBe('—');
     expect(h).toContain('Chargement des actions…');
@@ -69,7 +69,7 @@ describe('plan d’actions (Verre) : ni zéro ni « aucune action » avant la le
   });
 
   it('erreur : tuiles « — », l’alerte d’erreur dit le problème, ni frise vide ni « aucune action »', () => {
-    const h = rendu('verre', 'erreur');
+    const h = rendu('erreur');
     for (const v of valeurs(h)) expect(v).toBe('—');
     expect(h).toContain('Erreur interne du serveur.');
     expect(h).not.toContain('Chargement des actions…');
@@ -78,14 +78,14 @@ describe('plan d’actions (Verre) : ni zéro ni « aucune action » avant la le
   });
 
   it('fiches lues et aucune action : les tuiles comptent zéro et la liste vide le dit', () => {
-    const h = rendu('verre', 'vide');
+    const h = rendu('vide');
     expect(valeurs(h)).toContain('0');
     expect(h).not.toContain('—</span>');
     expect(h).toContain('Aucune action dans cette période et ces filtres.');
   });
 
-  it('autre style, fiches pas encore lues : pas d’alerte « aucune action » non plus', () => {
-    expect(rendu('sage', 'chargement')).not.toContain('Aucune action dans cette période et ces filtres.');
-    expect(rendu('sage', 'vide')).toContain('Aucune action dans cette période et ces filtres.');
+  it('fiches pas encore lues : pas d’alerte « aucune action », qui n’apparaît qu’une fois la liste lue vide', () => {
+    expect(rendu('chargement')).not.toContain('Aucune action dans cette période et ces filtres.');
+    expect(rendu('vide')).toContain('Aucune action dans cette période et ces filtres.');
   });
 });

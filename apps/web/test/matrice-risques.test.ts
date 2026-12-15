@@ -5,6 +5,7 @@ import { createElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import type { MeOut, RiskMethod } from '@suivi/shared';
+import { couleurRampe, ENCRE_RAMPE } from '@suivi/ui';
 import { MatriceRisques } from '../src/grc/MatriceRisques';
 import { ME_KEY, SessionProvider } from '../src/session';
 
@@ -72,8 +73,10 @@ describe('matrice des risques', () => {
     risque('2', 'RISK-000002', 'g2', 'p2'),
     risque('3', 'RISK-000003', 'g1', 'p1'),
   ]);
-  it('colore chaque case de la couleur exacte de son niveau, sans voile', () => {
-    for (const n of niveaux) expect(html).toContain(`fill="${n.color}"`);
+  // Rampe graduée des niveaux (constats F2 et F3) : teinte de la méthode, clarté imposée par le rang (mode clair du rendu).
+  const fond = (n: (typeof niveaux)[number]) => couleurRampe(n.color, niveaux.indexOf(n), niveaux.length, 'clair').fond;
+  it('colore chaque case de la couleur graduée de son niveau, sans voile', () => {
+    for (const n of niveaux) expect(html).toContain(`fill="${fond(n)}"`);
     expect(html).not.toMatch(/opacity/);
   });
   it('place la gravité décroissante de haut en bas et la probabilité croissante de gauche à droite', () => {
@@ -82,8 +85,8 @@ describe('matrice des risques', () => {
   });
   it('indique niveau, nombre de risques et références, et nomme chaque case pour les lecteurs d’écran', () => {
     // critique Verre, constat F36 (11/12/2026) : pluriel accordé ; avant : « 2 risque(s) », « 0 risque(s) ».
-    expect(html).toContain('Gravité Majeure, probabilité Fréquent, niveau Critique, 2 risques');
-    expect(html).toContain('Gravité Majeure, probabilité Rare, niveau Élevé, 0 risque');
+    expect(html).toContain('Gravité Majeure, vraisemblance Fréquent, niveau Critique, 2 risques');
+    expect(html).toContain('Gravité Majeure, vraisemblance Rare, niveau Élevé, 0 risque');
     expect(html).toContain('RISK-000001');
     expect(html).toContain('RISK-000003');
     expect(html).toContain('Risques de la matrice · 3');
@@ -108,7 +111,7 @@ describe('matrice des risques', () => {
     );
     expect(jugement).not.toContain('matrice-risques');
   });
-  it('choisit un texte lisible (AA) sur chacune des couleurs de niveau', () => {
+  it('choisit un texte lisible (AA) sur chacune des couleurs graduées de niveau', () => {
     const lum = (hex: string) => {
       const c = [1, 3, 5]
         .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
@@ -117,26 +120,26 @@ describe('matrice des risques', () => {
     };
     const ratio = (a: string, b: string) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
     for (const n of niveaux) {
-      const clair = html.match(
-        new RegExp(`matrice-cellule (matrice-texte-(?:clair|fonce))">\\s*<svg[^>]*><rect[^>]*fill="${n.color}"`),
+      // Case graduée marquée data-rampe : en mode clair, verre-lisibilite.css y pose l'encre de la rampe.
+      const cellule = html.match(
+        new RegExp(`data-rampe="(clair|fonce)" class="matrice-cellule[^"]*">\\s*<svg[^>]*><rect[^>]*fill="${fond(n)}"`),
       );
-      expect(clair, n.label).toBeTruthy();
-      const texte = clair![1] === 'matrice-texte-clair' ? '#ffffff' : '#173f34';
-      expect(ratio(texte, n.color), `${n.label} ${texte}`).toBeGreaterThanOrEqual(4.5);
+      expect(cellule, n.label).toBeTruthy();
+      expect(ratio(ENCRE_RAMPE, fond(n)), n.label).toBeGreaterThanOrEqual(4.5);
     }
   });
 });
 
-/* Finition du 06/12/2026 : en-tête d'angle des matrices. En « Verre », un axe par ligne (plus de « · » suspendu en fin de
-   ligne), le séparateur restant pour les lecteurs d'écran ; les autres styles gardent leur en-tête d'une seule pièce. */
+/* Finition du 06/12/2026 : en-tête d'angle des matrices. Un axe par ligne (plus de « · » suspendu en fin de ligne), le
+   séparateur restant pour les lecteurs d'écran. */
 describe('matrice des risques : en-tête d’angle', () => {
-  const enSession = (style: 'verre' | 'sage', enfant: ReactNode) => {
+  const enSession = (enfant: ReactNode) => {
     const qc = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, retry: false } } });
     qc.setQueryData(ME_KEY, {
       stage: 'ok',
       permissions: ['pilotage:lire'],
       preferences: null,
-      appearance: { theme: 'sombre', densite: 'normale', style, fenetres: 'sobres' },
+      appearance: { theme: 'sombre', densite: 'normale', style: 'verre', fenetres: 'sobres' },
     } as unknown as MeOut);
     return renderToStaticMarkup(
       createElement(
@@ -159,19 +162,14 @@ describe('matrice des risques : en-tête d’angle', () => {
   });
 
   // Flèche ↑ en Verre (décision du RSSI du 06/12/2026) : même sens que la grille du tableau de bord.
-  it('Verre : « Gravité ↑ » et « Vraisemblance → » sur deux lignes, séparateur réservé aux lecteurs d’écran', () => {
-    const h = enSession('verre', matrice);
-    expect(h).toContain(
-      '<span class="matrice-axe">Gravité ↑</span><span class="sr-only"> · </span><span class="matrice-axe">Vraisemblance →</span>',
-    );
-    expect(h).not.toContain('Gravité ↑ · ');
-  });
-
-  it('autres styles : en-tête inchangé, d’une seule pièce, avec « Probabilité »', () => {
-    for (const h of [enSession('sage', matrice), rendu([])]) {
-      // Deux nœuds de texte voisins (libellé de l'échelle, puis la suite) : React les sépare par un commentaire.
-      expect(h).toMatch(/<th[^>]*scope="col"[^>]*>Gravité(<!-- -->)? ↓ · Probabilité →<\/th>/);
-      expect(h).not.toContain('matrice-axe');
+  it('« Gravité ↑ » et « Vraisemblance → » sur deux lignes, séparateur réservé aux lecteurs d’écran', () => {
+    // En session (mode sombre) comme hors session : même en-tête, plus d'en-tête d'une seule pièce ni de « Probabilité ».
+    for (const h of [enSession(matrice), rendu([])]) {
+      expect(h).toContain(
+        '<span class="matrice-axe">Gravité ↑</span><span class="sr-only"> · </span><span class="matrice-axe">Vraisemblance →</span>',
+      );
+      expect(h).not.toContain('Gravité ↑ · ');
+      expect(h).not.toMatch(/Gravité(<!-- -->)? ↓ · Probabilité/);
     }
   });
 });

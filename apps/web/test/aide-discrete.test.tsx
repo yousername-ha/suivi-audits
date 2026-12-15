@@ -1,6 +1,6 @@
-/* « Moins de texte, moins de vide » (décision du RSSI du 02/12/2026, « couper franchement », style « Verre ») : les
-   explications d'écran deviennent une aide « ? » (APropos, data-aide) et l'état d'un connecteur tient sur une ligne, détail
-   au clic. Hors du style « Verre », le rendu ne change pas. Rien n'est retiré : le texte et le lien restent dans la page. */
+/* « Moins de texte, moins de vide » (décision du RSSI du 02/12/2026, « couper franchement ») : les explications d'écran
+   deviennent une aide « ? » (APropos, data-aide) et l'état d'un connecteur tient sur une ligne, détail au clic. Rien n'est
+   retiré : le texte et le lien restent dans la page. Style « Verre » unique (ADR 0121). */
 import { readFileSync } from 'node:fs';
 import { MantineProvider } from '@mantine/core';
 import type { MeOut } from '@suivi/shared';
@@ -14,21 +14,21 @@ import { AideDePage, Explication, TitreAide, TitreExplique } from '../src/compon
 import { EtatIntegration } from '../src/integrations/EtatIntegration';
 import { ME_KEY, SessionProvider } from '../src/session';
 
-function client(style: 'verre' | 'sage') {
+function client() {
   const qc = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, retry: false } } });
   qc.setQueryData(ME_KEY, {
     stage: 'ok',
     permissions: [],
     preferences: null,
-    appearance: { theme: 'sombre', densite: 'normale', style, fenetres: 'sobres' },
+    appearance: { theme: 'sombre', densite: 'normale', style: 'verre', fenetres: 'sobres' },
   } as unknown as MeOut);
   return qc;
 }
-const rendu = (e: ReactElement, style: 'verre' | 'sage') =>
+const rendu = (e: ReactElement) =>
   renderToStaticMarkup(
     createElement(
       QueryClientProvider,
-      { client: client(style) },
+      { client: client() },
       createElement(
         MantineProvider,
         null,
@@ -63,7 +63,7 @@ const etat = () =>
     qualifier: () => ({ libelle: 'Actif', etat: 'succes' as const }),
   });
 
-describe('aide discrète du style « Verre »', () => {
+describe('aide discrète', () => {
   it('APropos : aide par défaut (data-aide), contenu replié de fiche avec `section`', () => {
     expect(renderToStaticMarkup(createElement(APropos, null, 'Texte fictif'))).toContain(
       '<details class="a-propos" data-aide="">',
@@ -73,16 +73,13 @@ describe('aide discrète du style « Verre »', () => {
     );
   });
 
-  it('Explication et TitreExplique : paragraphe hors du style « Verre », aide « ? » nommée sous ce style', () => {
+  it('Explication et TitreExplique : aide « ? » nommée, plus de paragraphe', () => {
     const para = createElement(Explication, {
       libelle: 'À propos fictif',
-      size: 'sm',
       children: 'Explication fictive.',
     });
-    const sage = rendu(para, 'sage');
-    expect(sage).toMatch(/<p[^>]*class="[^"]*mantine-Text-root[^"]*"[^>]*>Explication fictive\.<\/p>/);
-    expect(sage).not.toContain('a-propos');
-    const verre = rendu(para, 'verre');
+    const verre = rendu(para);
+    expect(verre).not.toMatch(/<p[^>]*>Explication fictive\.<\/p>/);
     expect(verre).toContain('<details class="a-propos" data-aide=""><summary>À propos fictif</summary>');
     expect(verre).toContain('Explication fictive.');
 
@@ -91,77 +88,64 @@ describe('aide discrète du style « Verre »', () => {
       libelle: 'À propos du bloc',
       children: 'Détail du bloc.',
     });
-    expect(rendu(titre, 'sage')).toMatch(/<h2>Bloc fictif<\/h2><p[^>]*>Détail du bloc\.<\/p>$/);
-    expect(rendu(titre, 'verre')).toMatch(
-      /class="[^"]*titre-explique[^"]*"><h2>Bloc fictif<\/h2><details class="a-propos"/,
-    );
+    expect(rendu(titre)).not.toMatch(/<p[^>]*>Détail du bloc\.<\/p>/);
+    expect(rendu(titre)).toMatch(/class="[^"]*titre-explique[^"]*"><h2>Bloc fictif<\/h2><details class="a-propos"/);
   });
 
-  it('TitreAide : l’aide « ? » à droite du titre sous le style « Verre », rendu inchangé sinon', () => {
+  it('TitreAide : l’aide « ? » à droite du titre', () => {
     const titre = createElement(TitreAide, {
       titre: createElement('h2', null, 'Section fictive'),
       children: 'Aide fictive.',
     });
-    // Autres styles : le titre, puis l'aide repliée (APropos), exactement comme avant.
-    expect(net(rendu(titre, 'sage'))).toBe(
-      '<h2>Section fictive</h2><details class="a-propos" data-aide=""><summary>À propos de cette page</summary><div class="a-propos__texte">Aide fictive.</div></details>',
-    );
-    expect(net(rendu(titre, 'verre'))).toMatch(
+    expect(net(rendu(titre))).toMatch(
       /class="[^"]*titre-explique[^"]*"><h2>Section fictive<\/h2><details class="a-propos" data-aide=""><summary>À propos de cette page<\/summary>/,
     );
   });
 
-  it('AideDePage : l’aide rejoint l’en-tête de la page sous le style « Verre » ; rendu inchangé sinon', () => {
+  it('AideDePage : l’aide rejoint l’en-tête de la page', () => {
     const aide = createElement(AideDePage, { libelle: 'À propos fictif', children: 'Texte fictif.' });
-    const sage = net(rendu(aide, 'sage'));
-    expect(sage).toBe(
-      '<details class="a-propos" data-aide=""><summary>À propos fictif</summary><div class="a-propos__texte">Texte fictif.</div></details>',
-    );
     // Avant la mise en place (rendu serveur, page sans en-tête) : l'aide reste à sa place, précédée d'un repère masqué
     // qui sert à trouver l'en-tête de la page ; rien n'est perdu.
-    const verre = net(rendu(aide, 'verre'));
-    expect(verre).toBe(`<span hidden=""></span>${sage}`);
-    // Explication avec enTete : paragraphe hors « Verre », aide de page sous ce style.
+    const verre = net(rendu(aide));
+    expect(verre).toBe(
+      '<span hidden=""></span><details class="a-propos" data-aide=""><summary>À propos fictif</summary><div class="a-propos__texte">Texte fictif.</div></details>',
+    );
+    // Explication avec enTete : aide de page.
     const para = createElement(Explication, { libelle: 'À propos fictif', enTete: true, children: 'Texte fictif.' });
-    expect(net(rendu(para, 'sage'))).toMatch(/^<p[^>]*>Texte fictif\.<\/p>$/);
-    expect(net(rendu(para, 'verre'))).toBe(verre);
+    expect(net(rendu(para))).toBe(verre);
   });
 
   it('inventaire : plus aucune aide de page seule sur sa ligne dans les écrans repris', () => {
     const source = (f: string) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8');
-    // Aides de page sans titre propre : dans l'en-tête de la page sous le style « Verre ».
+    // Aides de page sans titre propre : dans l'en-tête de la page.
     for (const f of [
       'pilotage/Perimetres.tsx',
       'pilotage/FournisseursPerimetre.tsx',
       'pilotage/FournisseursStudio.tsx',
       'grc/Publication.tsx',
-      'grc/Imports.tsx',
       'parcours-iso/ParcoursIso.tsx',
       'veille-reglementaire/VeilleReglementaire.tsx',
       'pages/Exports.tsx',
+      'dda/Dda.tsx',
     ]) {
       expect(source(f), f).toContain('<AideDePage');
       expect(source(f), f).not.toMatch(/<APropos\b/);
     }
     // Aides de section : à droite de leur titre.
-    for (const f of ['dda/Dda.tsx', 'incidents/Incidents.tsx']) {
+    for (const f of ['incidents/Incidents.tsx']) {
       expect(source(f), f).toContain('<TitreAide');
       expect(source(f), f).not.toMatch(/<APropos\b/);
     }
     expect(source('pilotage/Plans.tsx')).toMatch(/<TitreAide[\s\S]*<AideDePage/);
     expect(source('pilotage/ObjectifsProcessus.tsx')).toMatch(/<Explication [^>]*enTete>/);
-    // Fiche d'une faille : la mention sur la priorité devient l'aide de la pastille (style « Verre »).
+    // Fiche d'une faille : la mention sur la priorité devient l'aide de la pastille.
     expect(source('vulnerabilites/FicheFaille.tsx')).toMatch(
       /<TitreAide titre=\{titre\} libelle="À propos de la priorité">/,
     );
   });
 
-  it('état d’un connecteur : une ligne au style « Verre », détail et lien au clic ; rendu inchangé sinon', () => {
-    const sage = rendu(etat(), 'sage');
-    expect(sage).not.toContain('etat-connecteur');
-    expect(sage).toContain('Dernière synchronisation');
-    expect(sage).toContain('Configurer l’intégration');
-    const verre = rendu(etat(), 'verre');
+  it('état d’un connecteur : une ligne, détail et lien au clic', () => {
+    const verre = rendu(etat());
     expect(verre).toMatch(/<details class="etat-connecteur"><summary>/);
     expect(verre).toContain('synchronisé le <span class="horodatage">');
     // Le détail et l'action restent dans la page, sous le résumé.

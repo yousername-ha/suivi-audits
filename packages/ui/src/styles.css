@@ -763,7 +763,7 @@ h3,
 }
 /* Graisses des textes posées par classe (02/12/2026) : elles remplacent la prop « fw » de Mantine, qui écrivait un style en
    ligne. Le sélecteur :not(#_) leur donne le poids d'un identifiant, donc la priorité qu'avait ce style en ligne sur les
-   règles de classe, sans !important : rendu identique dans les styles « Sauge » et « Clair bleuté ». Le style « Verre » les
+   règles de classe, sans !important. Le style « Verre » (seul style depuis l'ADR 0121) les
    ramène à son échelle (verre-sobre.css). texte-moyen : 500 ; texte-fort : mot ou valeur en relief ; texte-titre : titre de
    bloc, nom d'un élément ; texte-appuye : titre ou chiffre appuyé (700). */
 .texte-moyen:not(#_) {
@@ -777,7 +777,7 @@ h3,
   font-weight: 700;
 }
 /* Texte écrit en casse de phrase dans le code et affiché en capitales (titres des branches du parcours ISO, texte SVG) :
-   rendu identique à des capitales écrites en dur dans les styles « Sauge » et « Clair bleuté » ; le style « Verre » le
+   rendu identique à des capitales écrites en dur ; le style « Verre » (seul style depuis l'ADR 0121) le
    laisse en casse de phrase (verre-lisibilite.css). */
 .texte-capitales {
   text-transform: uppercase;
@@ -1487,7 +1487,7 @@ h3,
   letter-spacing: -0.05em;
 }
 
-/* En-tête de la connexion propre au style « Verre » (verre.css) : masqué dans les autres styles. */
+/* En-tête de la connexion propre au style « Verre » : masqué ici, affiché par verre.css. */
 .auth-verre-tete {
   display: none;
 }
@@ -2113,16 +2113,6 @@ h3,
 .graph-arc.graph-rouge,
 .graph-arc.graph-gris {
   fill: none;
-}
-
-/* ---------------------------------------------------------------- Style global « clair bleuté »
-   Choix de l'instance (Paramètres > Apparence), posé sur <html data-style>. Ne remplace que les fonds et bordures du
-   mode clair : navigation vert profond, couleurs métier, graphiques et cartographie restent inchangés. Le mode sombre
-   garde ses variables. */
-html[data-style='clair'][data-mantine-color-scheme='light'] {
-  --suivi-fond-page: #faf9fc;
-  --suivi-trait: #dce5e9;
-  --suivi-surface-douce: #f5f2fa;
 }
 
 /* ---------------------------------------------------------------- Identité Référence 08 (signature, filets, repère actif)

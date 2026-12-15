@@ -13,7 +13,7 @@ import { type FenetreAlertesDto, pluriel } from '@suivi/shared';
 import { useQuery } from '@tanstack/react-query';
 import { get } from '../api';
 import type { SyntheseApi } from '../components/Synthese';
-import { canReadBusiness, useCan, useMe, useStyleVerre } from '../session';
+import { canReadBusiness, useCan, useMe } from '../session';
 import { CLE_FENETRE, urlFenetre } from '../vulnerabilites/alertes';
 
 export interface Alerte {
@@ -29,7 +29,7 @@ export type AlertesMenu = Record<string, Alerte | undefined>;
 export function alertesDepuisSynthese(
   s: SyntheseApi | undefined,
   options: {
-    /** Style « Verre » : retards des actions et des constats comptés chacun à sa destination (constat F23). */
+    /** Retards des actions et des constats comptés chacun à sa destination (constat F23) ; c'est le cas du menu. */
     separerRetards?: boolean;
   } = {},
 ): AlertesMenu {
@@ -113,7 +113,6 @@ export function alerteDeFamille(alertes: AlertesMenu, destinations: { id: string
 export function useAlertesMenu(): AlertesMenu {
   const me = useMe();
   const can = useCan();
-  const verre = useStyleVerre();
   const q = useQuery({
     queryKey: ['synthese'],
     queryFn: () => get<SyntheseApi>('/api/mur/synthese'),
@@ -131,7 +130,7 @@ export function useAlertesMenu(): AlertesMenu {
     retry: false,
   });
   return alertesDuMenu(q.data, {
-    separerRetards: verre,
+    separerRetards: true,
     alertesCritiques: vulnerabilites ? fenetre.data?.total : undefined,
   });
 }

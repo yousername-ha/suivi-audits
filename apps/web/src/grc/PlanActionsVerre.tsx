@@ -1,4 +1,4 @@
-/* Plan d'actions en Timeline, style « Verre » (dessin PlanTimeline validé par le RSSI le 27/11/2026 : « pas de carré,
+/* Plan d'actions en Timeline (dessin PlanTimeline validé par le RSSI le 27/11/2026 : « pas de carré,
    logique, épuré, propre ») : une ligne par action, triée par échéance ; à gauche le point d'état (couleur de la politique
    métier), l'intitulé, l'origine et le responsable ; à droite une barre fine du début à l'échéance (partie écoulée pleine,
    reste en filet, anneau au début, rond à l'échéance, ↑ pour une priorité haute ou urgente). Retard : rond plein rose et
@@ -8,7 +8,8 @@
    les relations de sa fiche la disent, servies une fiche à la fois. La ligne montre donc le registre de l'action (ou
    « Outil historique »), jamais une origine devinée.
    Une ligne ouvre la fiche de l'action. Dessin par attributs SVG, couleurs d'état par l'attribut `color` (CSP stricte),
-   textes de 13 px au moins (verre.css). Les autres styles gardent la frise du 20/11/2026 (FriseActions). */
+   textes de 13 px au moins (verre.css). La frise du 20/11/2026 (FriseActions) est retirée avec les anciens styles
+   (ADR 0121, lot B). */
 import { ActionIcon, Button, Group, Text } from '@mantine/core';
 import { useElementSize } from '@mantine/hooks';
 import type { BusinessPolicy, GrcObject } from '@suivi/shared';
@@ -345,7 +346,7 @@ export function PlanActionsVerre({
         <div className="pa-axe">
           <div className="pa-coin">Action · origine · responsable</div>
           <div ref={regle.ref} className="pa-regle">
-            <RegleTemps colonnes={f.colonnes} x={x} largeur={largeur} hauteur={ENTETE} aujourdhui={maintenant} verre />
+            <RegleTemps colonnes={f.colonnes} x={x} largeur={largeur} hauteur={ENTETE} aujourdhui={maintenant} />
           </div>
         </div>
         {ouvertes.map(ligne)}

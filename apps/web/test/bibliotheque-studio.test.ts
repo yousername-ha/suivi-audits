@@ -1,5 +1,6 @@
 /* Bibliothèque Studio (refonte Neon, lot 4, ADR 0093) : recherche tolérante, provenance déclarée, barre des états sans
    segment vide, et dalle d'un référentiel rendue avec les libellés et noms accessibles des parcours existants. */
+import { MantineProvider } from '@mantine/core';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
@@ -70,21 +71,25 @@ describe('barre des états', () => {
 describe('dalle d’un référentiel', () => {
   const rendu = (p: Partial<Parameters<typeof BibliothequeStudio>[0]> = {}) =>
     renderToStaticMarkup(
-      createElement(BibliothequeStudio, {
-        catalogue: [ref()],
-        chargement: false,
-        smsi: 'perimetre-1',
-        couverture: [couv()],
-        couvertureChargement: false,
-        couvertureErreur: false,
-        modifier: true,
-        onImporter: () => undefined,
-        onExigences: () => undefined,
-        onEdition: () => undefined,
-        onCouverture: () => undefined,
-        outils: null,
-        ...p,
-      }),
+      createElement(
+        MantineProvider,
+        null,
+        createElement(BibliothequeStudio, {
+          catalogue: [ref()],
+          chargement: false,
+          smsi: 'perimetre-1',
+          couverture: [couv()],
+          couvertureChargement: false,
+          couvertureErreur: false,
+          modifier: true,
+          onImporter: () => undefined,
+          onExigences: () => undefined,
+          onEdition: () => undefined,
+          onCouverture: () => undefined,
+          outils: null,
+          ...p,
+        }),
+      ),
     );
   it('garde le nom accessible de la dalle, « Figé », l’identifiant et les commandes existantes', () => {
     const html = rendu();
@@ -100,7 +105,8 @@ describe('dalle d’un référentiel', () => {
     // La bibliothèque est figée : ni copie ni ajout d'exigence.
     expect(html).not.toContain('copie personnalisable');
     expect(html).not.toContain('Ajouter une exigence');
-    expect(html).not.toContain('style=');
+    // Aucun style en ligne écrit par la page (les variables de mise en page de Mantine mises à part).
+    expect(html.replace(/<style[\s\S]*?<\/style>/g, '').replace(/ style="--group-[^"]*"/g, '')).not.toContain('style=');
   });
   it('affiche les clauses obligatoires et les applicabilités à déterminer, sans score', () => {
     const html = rendu();

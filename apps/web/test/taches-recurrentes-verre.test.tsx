@@ -16,7 +16,7 @@ import {
   syntheseOccurrences,
   syntheseSeries,
   tuilesRecurrences,
-  vueParDefaut,
+  VUE_PAR_DEFAUT,
 } from '../src/grc/taches-recurrentes';
 import { CarreOccurrence, IconeLegende, PiedTemps, RegleTemps } from '../src/grc/TimelineCommun';
 import { LigneResultats } from '../src/grc/TimelineOccurrences';
@@ -41,13 +41,9 @@ const occ = (seriesId: string, dueAt: string, result?: 'ok' | 'ko' | 'na', statu
   }) as unknown as GrcObject;
 
 describe('vue d’ouverture', () => {
-  it('en style « Verre », les tâches récurrentes et le plan d’actions s’ouvrent sur la Timeline', () => {
-    expect(vueParDefaut('verre', 'list')).toBe('timeline');
-  });
-  it('style « Verre » unique (ADR 0121) : la Timeline, quelle que soit la vue par défaut de la politique', () => {
+  it('style « Verre » unique (ADR 0121) : les tâches récurrentes et le plan d’actions s’ouvrent sur la Timeline', () => {
     // Les styles « Sauge » et « Clair bleuté », qui gardaient la vue de la politique, sont retirés le 15/12/2026.
-    expect(vueParDefaut('verre', 'list')).toBe('timeline');
-    expect(vueParDefaut('verre', 'kanban')).toBe('timeline');
+    expect(VUE_PAR_DEFAUT).toBe('timeline');
   });
 });
 
@@ -221,7 +217,7 @@ describe('total et résultats de la Timeline', () => {
     expect(h).not.toMatch(/style=/);
   });
 
-  it('pied : période courante mise en évidence, pastilles plus grandes en Verre', () => {
+  it('pied : période courante mise en évidence, pastilles agrandies', () => {
     const x = (t: number) => ((t - colonnes[0]!.debut) / (colonnes[2]!.fin - colonnes[0]!.debut)) * 600;
     const h = html(
       <PiedTemps
@@ -232,25 +228,12 @@ describe('total et résultats de la Timeline', () => {
         largeur={600}
         hauteur={50}
         courante={1}
-        verre
       />,
     );
     expect(h).toContain('aria-label="Occurrences par période : oct. 26, 3 · nov. 26, 4 · déc. 26, 0"');
     expect(h).toContain('class="frise-nb frise-nb--courant"');
     expect(h).toContain('height="26"');
-    // Hors du style « Verre » : rendu inchangé.
-    const sobre = html(
-      <PiedTemps
-        titre="Occurrences du mois"
-        colonnes={colonnes}
-        comptes={[3, 4, 0]}
-        x={x}
-        largeur={600}
-        hauteur={38}
-      />,
-    );
-    expect(sobre).not.toContain('frise-nb--courant');
-    expect(sobre).toContain('height="16"');
+    expect(h).not.toContain('height="16"');
   });
 });
 
@@ -259,15 +242,15 @@ describe('repères et règle du dessin', () => {
     for (const etat of ['ok', 'ko', 'na', 'attendu', 'retard', 'avenir'] as const) {
       const h = html(
         <svg>
-          <CarreOccurrence cx={10} cy={10} etat={etat} verre />
+          <CarreOccurrence cx={10} cy={10} etat={etat} />
         </svg>,
       );
       expect(h).toContain(`frise-v frise-v--${etat}`);
       expect(h.includes('frise-lueur')).toBe(etat === 'retard');
     }
-    expect(html(<IconeLegende etat="attendu" verre />)).toContain('frise-v__point');
-    // Les autres styles gardent les icônes du 20/11/2026.
-    expect(html(<IconeLegende etat="ok" />)).toContain('frise-icone__corps');
+    expect(html(<IconeLegende etat="attendu" />)).toContain('frise-v__point');
+    // Plus d'icônes du 20/11/2026 (anciens styles).
+    expect(html(<IconeLegende etat="ok" />)).not.toContain('frise-icone__corps');
   });
 
   it('règle : période courante en gélule, trait d’aujourd’hui sans étiquette', () => {
@@ -276,17 +259,10 @@ describe('repères et règle du dessin', () => {
       { debut: Date.UTC(2026, 10, 1), fin: Date.UTC(2026, 11, 1), libelle: 'nov. 26', court: 'nov.' },
     ];
     const x = (t: number) => ((t - colonnes[0]!.debut) / (colonnes[1]!.fin - colonnes[0]!.debut)) * 800;
-    const h = decode(
-      html(<RegleTemps colonnes={colonnes} x={x} largeur={800} hauteur={46} aujourdhui={MAINTENANT} verre />),
-    );
+    const h = decode(html(<RegleTemps colonnes={colonnes} x={x} largeur={800} hauteur={46} aujourdhui={MAINTENANT} />));
     expect(h).toMatch(/frise-regle__colonne--courante"><line[^>]*><\/line><rect class="frise-regle__gelule"/);
     expect(h.match(/frise-regle__gelule/g)).toHaveLength(1);
     expect(h).toContain('grc-timeline__aujourdhui');
     expect(h).not.toContain('Aujourd’hui');
-    const sobre = decode(
-      html(<RegleTemps colonnes={colonnes} x={x} largeur={800} hauteur={46} aujourdhui={MAINTENANT} />),
-    );
-    expect(sobre).toContain('Aujourd’hui');
-    expect(sobre).not.toContain('frise-regle__gelule');
   });
 });

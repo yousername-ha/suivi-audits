@@ -338,11 +338,9 @@ describe('saisie de la fiche (F8, F10, F11, F12, F27)', () => {
     const src = lire('Fournisseurs.tsx');
     expect(src).toContain('Les contrôles types sont déjà tous dans la fiche : rien à ajouter.');
   });
-  it('bandeau MFA (Verre) : service SaaS seulement, ni « Oui » ni « N/A » ; autres styles inchangés', () => {
+  it('bandeau MFA : service SaaS seulement, ni « Oui » ni « N/A »', () => {
     const src = lire('Fournisseurs.tsx');
-    expect(src).toContain(
-      "const mfaAlerte = verre ? saas && mfa !== 'Oui' && mfa !== 'N/A' : fournisseur.mfa !== 'Oui';",
-    );
+    expect(src).toContain("const mfaAlerte = saas && mfa !== 'Oui' && mfa !== 'N/A';");
   });
   it('contact : rappel du contact principal et lien vers l’onglet ; champ du registre gardé et envoyé tel quel', () => {
     const f = fournisseur();
@@ -389,7 +387,7 @@ describe('accessibilité de la fenêtre (A1 à A6) et autres défauts', () => {
   });
   it('« Détacher » un critère demande confirmation (F15) ; « Évaluer le fournisseur » rouvre la fiche (F14)', () => {
     const src = lire('Fournisseurs.tsx');
-    expect(src).toContain('onClick={() => (verre ? setADetacher(k) : changer(k.id, false))}');
+    expect(src).toContain('onClick={() => setADetacher(k)}');
     expect(src).toContain('title="Détacher le critère ?"');
     expect(src).toContain(
       "ouvrirFiche(qc.getQueryData<Fournisseur[]>(['suppliers'])?.find((x) => x.id === f.id) ?? f, 'evaluations');",

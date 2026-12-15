@@ -1,5 +1,7 @@
-/* Timeline des actions (dossier 017) : intitulés fixes pendant le défilement horizontal, zone verticale bornée pour cent
-   actions, état et retard dits en toutes lettres, légende, sans défilement horizontal de la page sur téléphone. */
+/* Timeline des actions (dossier 017) : zone verticale bornée pour cent actions, état et retard dits en toutes lettres,
+   légende, sans défilement horizontal de la page sur téléphone. Frise du plan d'actions du style « Verre », seul style
+   depuis l'ADR 0121 (lot B : l'ancienne frise à intitulés fixes et défilement horizontal, propre aux anciens styles, est
+   retirée ; sa vérification de colonne fixe et de guides pointillés n'a plus d'objet). */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { csrfOf, sessionAdmin, watchPage } from '../helpers';
@@ -34,7 +36,7 @@ for (const [nom, largeur, hauteur] of [
   ['ordinateur', 1366, 768],
   ['téléphone', 390, 844],
 ] as const) {
-  test(`Timeline lisible (${nom}) : cent actions, intitulés fixes, retard en toutes lettres`, async ({ browser }) => {
+  test(`Timeline lisible (${nom}) : cent actions, zone bornée, retard en toutes lettres`, async ({ browser }) => {
     const ctx = await browser.newContext({
       storageState: (await sessionAdmin(browser)).state,
       ignoreHTTPSErrors: true,
@@ -93,26 +95,21 @@ for (const [nom, largeur, hauteur] of [
       expect(mesures.visible).toBeLessThanOrEqual(700);
       expect(mesures.total).toBeGreaterThan(mesures.visible);
 
-      // Intitulés fixes : après un défilement horizontal, la colonne reste au bord gauche de la région.
-      const decalage = async () =>
-        frise.evaluate((el) => {
-          const colonne = el.querySelector('.grc-timeline__etiquettes')!.getBoundingClientRect().left;
-          return Math.round(colonne - el.getBoundingClientRect().left);
-        });
-      const avant = await decalage();
-      await frise.evaluate((el) => el.scrollTo({ left: 400 }));
-      expect(await frise.evaluate((el) => el.scrollLeft)).toBeGreaterThan(100);
-      expect(await decalage()).toBe(avant);
+      // Une ligne par action ouverte, chacune nommée par l'intitulé de l'action.
+      expect(await frise.locator('.pa-rang').count()).toBeGreaterThanOrEqual(100);
+      await expect(frise.getByRole('button', { name: `Action 000 ${suffixe}`, exact: true })).toBeVisible();
 
-      // L'état et le retard sont dits en toutes lettres, pas seulement par la couleur.
-      await expect(frise.getByText('! En retard').first()).toBeVisible();
-      const enRetard = frise.getByRole('button', { name: /en retard/ }).first();
+      // L'état et le retard sont dits en toutes lettres, pas seulement par la couleur : sous l'intitulé (« en retard de
+      // N j ») et dans la description lue par les lecteurs d'écran (état, puis « en retard de N jours »).
+      await expect(frise.getByText(/^en retard de \d+ j$/).first()).toBeVisible();
+      const enRetard = frise.locator('.pa-rang[data-retard]').first();
       await expect(enRetard).toBeVisible();
-      await expect(page.getByRole('group', { name: /Légende/ })).toContainText('En retard');
-      expect(await enRetard.getAttribute('aria-label')).toMatch(/à faire|en cours/i);
-      // Un guide pointillé relie chaque ligne à sa barre ; la légende dit le sens des carrés d'occurrence.
-      expect(await frise.locator('.grc-timeline__guide').count()).toBeGreaterThanOrEqual(100);
-      await expect(page.getByRole('group', { name: /Légende/ })).toContainText('Occurrence : carré orange');
+      expect(await enRetard.getAttribute('aria-description')).toMatch(
+        /^(à faire|en cours)\b.*en retard de \d+ jours?/i,
+      );
+      const legende = page.getByRole('group', { name: /Légende/ });
+      await expect(legende).toContainText('dépassement');
+      await expect(legende).toContainText('échéance');
 
       // Aucun défilement horizontal de la page.
       const debordement = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

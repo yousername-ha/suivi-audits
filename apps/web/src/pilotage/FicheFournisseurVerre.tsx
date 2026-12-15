@@ -554,9 +554,9 @@ export function FicheFournisseurVerre({
                 {/* Sur téléphone, l'auteur de la dernière modification de la matrice se lit ici (le pied garde sa hauteur). */}
                 {raci.ligne && <p className="fsv-texte fsv-texte--discret fsv-fiche-modif--onglet">{raci.ligne}</p>}
                 <section className="fsv-raci" aria-label="Qui décide quoi">
-                  <MatriceRaciFournisseur fournisseurId={fournisseur.id} nomFournisseur={fournisseur.name} verre />
+                  <MatriceRaciFournisseur fournisseurId={fournisseur.id} nomFournisseur={fournisseur.name} />
                 </section>
-                <GroupesDuFournisseurSection fournisseurId={fournisseur.id} cartes />
+                <GroupesDuFournisseurSection fournisseurId={fournisseur.id} />
               </div>
             </Tabs.Panel>
           </Tabs>

@@ -1,6 +1,6 @@
 # ADR 0121 — Verre, style unique de l'application
 
-- Statut : acceptée (décision du RSSI du 15/12/2026) ; lot A livré, lot B à faire.
+- Statut : acceptée (décision du RSSI du 15/12/2026) ; lots A et B livrés.
 - Date : 2026-12-15
 - Numéro : 0121 ; sans migration.
 - **Remplace** le choix du style global de l'[ADR 0034](0034-apparence-reference-08.md) (décision 1 : `sage` ou `clair`,
@@ -41,7 +41,7 @@ code compris. « Verre » garde ses deux thèmes, sombre (par défaut) et clair 
 
 - **Lot A (15/12/2026, livré)** : décisions 1 à 6 ; tests unitaires, API et de bout en bout adaptés ; captures de référence
   des tests de bout en bout à régénérer (elles sont prises en « Verre » désormais).
-- **Lot B (à faire)** : retrait du code des anciens styles. Le socle (`styles.css`, feuilles `neon-*.css`, `app.css`) n'est
+- **Lot B (15/12/2026, livré)** : retrait du code des anciens styles. Le socle (`styles.css`, feuilles `neon-*.css`, `app.css`) n'est
   **pas** propre à « Sauge » : « Verre » s'y superpose par `html[data-style='verre']` et en dépend ; il reste. Sont à retirer
   le bloc « clair bleuté » de `styles.css` et ses jetons (`tokens.ts`), les branches `verre ? … : …` et `!verre` de
   l'interface (le rendu « Verre » devient le seul), les composants seulement rendus hors « Verre » et les tests qui vérifient
@@ -54,3 +54,28 @@ code compris. « Verre » garde ses deux thèmes, sombre (par défaut) et clair 
   relues dans la PR (aucune approbation automatique).
 - Une instance déjà installée passe en « Verre » au premier démarrage de la nouvelle version, sans action. Le thème
   enregistré de l'instance est gardé ; seule une installation neuve démarre en sombre.
+
+## Lot B : ce qui a été retiré, ce qui reste
+
+Livré le 15/12/2026 (session « Version de test GitHub Codex/Verre-bleu »), sans migration, sans changement de l'API ni des
+droits, sans changement visible : chaque écran garde exactement son rendu « Verre » (captures comparées avant et après).
+
+- **Interface** : plus aucune branche `verre ? … : …`, `!verre` ni `verre && …` (environ 260 avant le lot), plus de
+  propriété `verre` sur les composants (41) ; le crochet `useStyleVerre` est supprimé. Les composants rendus seulement hors
+  « Verre » sont retirés : ancienne frise des actions (`TimelineStudio.tsx`), ancienne présentation d'un processus
+  (`ProcessusPresentation.tsx`), anciennes listes (documents, liens, veille réglementaire, fournisseurs, plans, parties
+  intéressées, objectifs en tableau), anciennes cartes du tableau de bord et de la vue d'ensemble des vulnérabilités
+  (balayage du radar, index « 01 » à « 06 » des tuiles), graphiques `NeonColonnes`, `NeonEcheances` et `NeonMotif` devenus
+  sans usage. L'attribut `data-style` reste posé sur `<html>` (préfixe des feuilles `verre*.css`).
+- **Charte** : bloc « clair bleuté » de `styles.css` et jetons `STYLE_CLAIR` de `tokens.ts` (avec leurs couples de
+  contraste) retirés ; commentaires des feuilles mis à jour. Les feuilles `neon-*.css`, `styles.css` et `app.css` restent :
+  elles sont le socle de « Verre ».
+- **Tests** : les tests qui vérifiaient un rendu « Sauge » ou « Clair bleuté » sont convertis en « Verre » quand leur
+  assertion valait aussi en « Verre », supprimés sinon (17 tests de l'interface) ; trois parcours de bout en bout qui
+  supposaient l'ancien rendu (plans, exports, objectifs du pilotage), la frise des actions et la disposition du tableau de
+  bord suivent le rendu « Verre ».
+- **Reste, à décider à part** (recensé dans
+  [CODE-MORT-A-TRAITER.md](../refonte-verre/CODE-MORT-A-TRAITER.md), section 11) : environ 250 classes CSS devenues sans
+  usage dans les feuilles communes (retrait à faire feuille par feuille, contrôlé par les captures) ; quelques fonctions
+  gardées parce que des tests s'en servent ; décor de l'écran de connexion masqué par « Verre » (fond animé, onde, sceau),
+  toujours présent dans la page.

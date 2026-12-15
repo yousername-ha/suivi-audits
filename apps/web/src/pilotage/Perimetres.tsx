@@ -37,7 +37,7 @@ import { ErrorAlert } from '../components/common';
 import { CartesPerimetres, type FournisseurRattache } from './CartesPerimetres';
 import { ficheCliquable } from '../fiche-cliquable';
 import { Icone } from './swot-icones';
-import { useCan, useMe } from '../session';
+import { useCan } from '../session';
 import { ReferentielsDuPerimetre } from './Bibliotheque';
 import { Members } from './Members';
 import { BoutonRaison } from '../components/PiedFenetre';
@@ -73,7 +73,6 @@ const VIDE: Formulaire = {
 
 export function Perimetres({ affiche, onChoisir }: { affiche: string; onChoisir: (id: string) => void }) {
   const can = useCan(),
-    verre = useMe().appearance.style === 'verre',
     qc = useQueryClient(),
     admin = can('pilotage', 'administrer'),
     [formulaire, setFormulaire] = useState<{ edition: Perimetre | null; valeurs: Formulaire } | null>(null),
@@ -223,20 +222,14 @@ export function Perimetres({ affiche, onChoisir }: { affiche: string; onChoisir:
         },
       };
     });
-  const action = (icone: string, titre: string, libelle: string, onClick: () => void) =>
-    verre ? (
-      <ActionIcon size="lg" variant="subtle" title={titre} aria-label={libelle} onClick={onClick}>
-        <Icone nom={icone} />
-      </ActionIcon>
-    ) : (
-      <Button size="xs" variant="default" aria-label={libelle} onClick={onClick}>
-        {titre}
-      </Button>
-    );
+  const action = (icone: string, titre: string, libelle: string, onClick: () => void) => (
+    <ActionIcon size="lg" variant="subtle" title={titre} aria-label={libelle} onClick={onClick}>
+      <Icone nom={icone} />
+    </ActionIcon>
+  );
   const fuseau = formulaire && (
     <TextInput
       label="Fuseau horaire"
-      description={verre ? undefined : 'Par exemple Europe/Paris.'}
       required
       value={formulaire.valeurs.timezone}
       onChange={(e) => champ('timezone')(e.currentTarget.value)}
@@ -244,14 +237,14 @@ export function Perimetres({ affiche, onChoisir }: { affiche: string; onChoisir:
   );
   const avecDescription = lignes.some(({ item }) => item.scope?.trim());
   return (
-    <Stack gap={verre && vue === 'graphe' ? 'xs' : 'md'}>
+    <Stack gap={vue === 'graphe' ? 'xs' : 'md'}>
       <AideDePage>
         Un périmètre est une organisation ou un fournisseur. Une organisation peut avoir pour enfants des organisations
         et des fournisseurs ; un fournisseur, seulement des fournisseurs (ses sous-traitants). Méthode de risque,
         politique métier et référentiels se gèrent dans les rubriques du Pilotage, pour le périmètre affiché.
       </AideDePage>
       <ErrorAlert error={liste.error} />
-      <Group justify={verre ? 'center' : 'space-between'}>
+      <Group justify="center">
         <Text>
           {liste.data
             ? pluriel(liste.data.length, 'périmètre accessible', 'périmètres accessibles')
@@ -269,7 +262,7 @@ export function Perimetres({ affiche, onChoisir }: { affiche: string; onChoisir:
             ]}
           />
           {admin && (
-            <Button leftSection={verre && <Icone nom="plus" />} onClick={() => ouvrir(null)}>
+            <Button leftSection={<Icone nom="plus" />} onClick={() => ouvrir(null)}>
               Créer un périmètre
             </Button>
           )}
@@ -343,19 +336,8 @@ export function Perimetres({ affiche, onChoisir }: { affiche: string; onChoisir:
                   <Table.Td>{p.visibility === 'instance' ? 'Toute l’organisation' : 'Membres seulement'}</Table.Td>
                   <Table.Td>{p.timezone}</Table.Td>
                   <Table.Td>
-                    <Group gap={verre ? 2 : 'xs'} wrap={verre ? 'nowrap' : 'wrap'}>
-                      {!verre && p.id !== affiche && (
-                        <Button
-                          size="xs"
-                          variant="default"
-                          aria-label={`Afficher le périmètre ${p.name} dans le Pilotage`}
-                          onClick={() => onChoisir(p.id)}
-                        >
-                          Afficher
-                        </Button>
-                      )}
-                      {verre &&
-                        admin &&
+                    <Group gap="calc(var(--mantine-spacing-2xs) / 2)" wrap="nowrap">
+                      {admin &&
                         action('plus', 'Ajouter un périmètre enfant', `Ajouter un périmètre enfant à ${p.name}`, () =>
                           ouvrir(null, p.id),
                         )}
@@ -377,13 +359,13 @@ export function Perimetres({ affiche, onChoisir }: { affiche: string; onChoisir:
       )}
       <Modal
         centered
-        size={verre ? '28rem' : 'lg'}
+        size="28rem"
         opened={!!formulaire}
         onClose={() => setFormulaire(null)}
         title={formulaire?.edition ? 'Modifier le périmètre' : 'Créer un périmètre'}
       >
         {formulaire && (
-          <Stack className="perimetres-saisie" gap={verre ? 'sm' : 'md'}>
+          <Stack className="perimetres-saisie" gap="sm">
             <ErrorAlert error={erreur} />
             {erreur instanceof ApiError && erreur.status === 412 && formulaire.edition && (
               <Button variant="light" onClick={recharger}>
@@ -402,19 +384,17 @@ export function Perimetres({ affiche, onChoisir }: { affiche: string; onChoisir:
               description={
                 aOrganisationsEnfants
                   ? 'Ce périmètre a des organisations enfants : il reste une organisation.'
-                  : verre
-                    ? undefined
-                    : 'Une organisation, ou un fournisseur (qui n’a pour enfants que des fournisseurs).'
+                  : undefined
               }
               value={formulaire.valeurs.entityKind}
               onChange={(v) => changerType(v as TypePerimetre)}
             >
-              <Group gap="lg" mt={verre ? 4 : 'xs'}>
+              <Group gap="lg" mt="2xs">
                 {TYPES_PERIMETRE.map((t) => (
                   <Radio
                     key={t}
                     value={t}
-                    color={verre ? 'teal' : undefined}
+                    color="teal"
                     label={LIBELLES_TYPE_PERIMETRE[t]}
                     disabled={t === 'fournisseur' && aOrganisationsEnfants}
                   />
@@ -427,9 +407,7 @@ export function Perimetres({ affiche, onChoisir }: { affiche: string; onChoisir:
                 description={
                   fiche(formulaire.valeurs.supplierId)?.critical === 'Oui'
                     ? 'Fournisseur critique (case cochée dans sa fiche).'
-                    : verre
-                      ? undefined
-                      : 'Facultatif. La criticité se coche dans la fiche du fournisseur.'
+                    : undefined
                 }
                 clearable
                 searchable
@@ -443,7 +421,6 @@ export function Perimetres({ affiche, onChoisir }: { affiche: string; onChoisir:
             )}
             <Select
               label="Rattaché à"
-              description={verre ? undefined : 'Parent dans la hiérarchie ; laisser vide pour une racine.'}
               clearable
               searchable
               placeholder="Aucun parent"
@@ -459,28 +436,19 @@ export function Perimetres({ affiche, onChoisir }: { affiche: string; onChoisir:
                 if (!v) champ('inheritFrameworks')(false);
               }}
             />
-            {(!verre || formulaire.valeurs.parentId) && (
+            {formulaire.valeurs.parentId && (
               <Checkbox
-                color={verre ? 'teal' : undefined}
+                color="teal"
                 label="Hériter des référentiels du parent"
-                description={
-                  verre
-                    ? undefined
-                    : 'Les référentiels rattachés au parent s’appliquent aussi ici, sauf s’ils sont désactivés localement.'
-                }
                 disabled={!formulaire.valeurs.parentId}
                 checked={formulaire.valeurs.inheritFrameworks}
                 onChange={(e) => champ('inheritFrameworks')(e.currentTarget.checked)}
               />
             )}
-            {verre ? (
-              <details>
-                <summary>Fuseau horaire · {formulaire.valeurs.timezone || 'À renseigner'}</summary>
-                {fuseau}
-              </details>
-            ) : (
-              fuseau
-            )}
+            <details>
+              <summary>Fuseau horaire · {formulaire.valeurs.timezone || 'À renseigner'}</summary>
+              {fuseau}
+            </details>
             <Group justify="flex-end">
               <Button variant="default" onClick={() => setFormulaire(null)}>
                 Annuler

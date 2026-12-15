@@ -18,7 +18,7 @@ import { PolitiqueClesPanel } from '../components/PolitiqueCles';
 import { RemiseAVidePanel } from '../components/RemiseAVide';
 import { InstanceDeTestPanel } from '../components/InstanceDeTest';
 import { UpdatesPanel } from '../components/Updates';
-import { useCan, useStyleVerre } from '../session';
+import { useCan } from '../session';
 import { DetailsTechniques, Audit, InstantanesEtat, Sessions } from './Admin';
 import { GroupsPanel, RolesPanel, UsersPanel } from './AdminAccess';
 import { BackupsPanel } from './AdminBackups';
@@ -82,9 +82,6 @@ interface Carte {
   titre: string;
   resume: string;
   icone: Icone;
-  /** Icône propre au style « Verre », quand `icone` est déjà prise par une autre carte de la page (critique Verre, constat
-      F73 : une icône par carte). */
-  iconeVerre?: Icone;
   teinte: Teinte;
   /** Détail affiché dans la fenêtre centrée. Absent : la carte ouvre une page entière (`lien`). Un cadre du détail dont le
       titre répète celui de la fenêtre ne l'affiche pas (`titreVisible={false}`, décision du RSSI du 18/11/2026). */
@@ -128,8 +125,7 @@ const DEFINITIONS: Omit<Carte, 'peut'>[] = [
     cote: 'plateforme',
     titre: 'Identité de l’établissement',
     resume: 'Raison sociale, FINESS, ARS et contact de signalement, repris dans les déclarations des incidents.',
-    icone: 'bouclier',
-    iconeVerre: 'batiment',
+    icone: 'batiment',
     teinte: 'orange',
     detail: (m) => <SectionLoader section="etablissement" onDirty={m} titreVisible={false} />,
   },
@@ -147,8 +143,7 @@ const DEFINITIONS: Omit<Carte, 'peut'>[] = [
     cote: 'plateforme',
     titre: 'Configuration du pilotage',
     resume: 'Méthodes d’appréciation des risques publiées, politique métier et accès aux périmètres existants.',
-    icone: 'reglages',
-    iconeVerre: 'boussole',
+    icone: 'boussole',
     teinte: 'violet',
     lien: '/pilotage/configuration',
   },
@@ -202,8 +197,7 @@ const DEFINITIONS: Omit<Carte, 'peut'>[] = [
     cote: 'plateforme',
     titre: 'Calendriers',
     resume: 'Jours fériés français et calendriers iCalendar réutilisés par les séries de tâches.',
-    icone: 'calendrier',
-    iconeVerre: 'agenda',
+    icone: 'agenda',
     teinte: 'bleu',
     detail: () => <CalendriersPanel />,
   },
@@ -212,8 +206,7 @@ const DEFINITIONS: Omit<Carte, 'peut'>[] = [
     cote: 'plateforme',
     titre: 'Types de processus',
     resume: 'Pilotage, réalisation, support ou vos propres types : classement des processus et de la cartographie.',
-    icone: 'fonction',
-    iconeVerre: 'processus',
+    icone: 'processus',
     teinte: 'violet',
     detail: () => <TypesProcessusPanel />,
   },
@@ -240,8 +233,7 @@ const DEFINITIONS: Omit<Carte, 'peut'>[] = [
     cote: 'plateforme',
     titre: 'Destinataires des notifications',
     resume: 'Qui reçoit quoi, dans l’application et par courriel : réglage par groupe, rôle et compte.',
-    icone: 'cloche',
-    iconeVerre: 'destinataires',
+    icone: 'destinataires',
     teinte: 'orange',
     detail: () => <NotificationsPanel />,
   },
@@ -259,8 +251,7 @@ const DEFINITIONS: Omit<Carte, 'peut'>[] = [
     cote: 'plateforme',
     titre: 'Assistant RSSI',
     resume: 'Fournisseur du modèle, clé, profils et périmètres que l’assistant peut lire.',
-    icone: 'bouclier',
-    iconeVerre: 'etincelle',
+    icone: 'etincelle',
     teinte: 'violet',
     detail: (m) => <ReglagesAssistantPanel onDirty={m} titreVisible={false} />,
   },
@@ -283,8 +274,7 @@ const DEFINITIONS: Omit<Carte, 'peut'>[] = [
     cote: 'plateforme',
     titre: 'Veille des vulnérabilités',
     resume: 'Activation de la veille, sources et fréquences, dictionnaire des produits (CPE), sources facultatives.',
-    icone: 'bouclier',
-    iconeVerre: 'radar',
+    icone: 'radar',
     teinte: 'rouge',
     detail: () => <ConfigurationVeillePanel />,
     consultation: true,
@@ -513,7 +503,7 @@ const TRACES: Record<Icone, ReactNode> = {
   radar: <path d="M12 3a9 9 0 1 0 9 9M12 7a5 5 0 1 0 5 5M12 12l6-6M12 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />,
 };
 
-/** Sections de la page Plateforme sous le style « Verre » (critique Verre, constat F73, 11/12/2026) : les cartes, lues
+/** Sections de la page Plateforme (critique Verre, constat F73, 11/12/2026) : les cartes, lues
     jusque-là en une grille de 21 tuiles, se rangent sous quatre titres. Une carte absente de cette table reste visible,
     dans une dernière section « Autres réglages ». */
 export const SECTIONS_PLATEFORME: readonly { titre: string; ids: readonly string[] }[] = [
@@ -596,19 +586,7 @@ function useSyntheses(actif: boolean): Record<string, ReactNode> {
   };
 }
 
-function CarteAdmin({
-  c,
-  route,
-  synthese,
-  niveau,
-  verre,
-}: {
-  c: Carte;
-  route: string;
-  synthese?: ReactNode;
-  niveau: 2 | 3;
-  verre: boolean;
-}) {
+function CarteAdmin({ c, route, synthese, niveau }: { c: Carte; route: string; synthese?: ReactNode; niveau: 2 | 3 }) {
   return (
     <Card
       withBorder
@@ -617,7 +595,7 @@ function CarteAdmin({
       to={c.lien ?? `${route}/${c.id}`}
       aria-label={`${c.titre} : ${c.resume}`}
     >
-      <Pictogramme icone={(verre && c.iconeVerre) || c.icone} teinte={c.teinte} />
+      <Pictogramme icone={c.icone} teinte={c.teinte} />
       <Title order={niveau} size="h4">
         {c.titre}
       </Title>
@@ -630,12 +608,11 @@ function CarteAdmin({
 }
 
 /* Fenêtre au-dessus de la fenêtre d'une carte : fonction commune (components/common), aussi employée par la fiche d'un
-   fournisseur en style « Verre ». */
+   fournisseur. */
 export { fenetreAuDessus };
 
 export function PageCartes({ cote }: { cote: Cote }) {
   const can = useCan();
-  const verre = useStyleVerre();
   const nav = useNavigate();
   const { carte } = useParams();
   const info = COTES[cote];
@@ -656,7 +633,7 @@ export function PageCartes({ cote }: { cote: Cote }) {
       <PageHeader title={info.titre} description={info.description} />
       {/* Instance de test (ADR 0065, addendum du 15/12/2026) : recette locale seulement, au-dessus des cartes du système. */}
       {cote === 'systeme' && <InstanceDeTestPanel />}
-      {verre && cote === 'plateforme' ? (
+      {cote === 'plateforme' ? (
         sectionsPlateforme(cartes).map((s, i) => (
           <section key={s.titre} className="cartes-admin-section" aria-labelledby={`cartes-admin-section-${i}`}>
             <Title order={2} size="h3" id={`cartes-admin-section-${i}`} className="cartes-admin-section__titre">
@@ -664,7 +641,7 @@ export function PageCartes({ cote }: { cote: Cote }) {
             </Title>
             <div className="grille-cartes cartes-admin">
               {s.cartes.map((c) => (
-                <CarteAdmin key={c.id} c={c} route={info.route} synthese={syntheses[c.id]} niveau={3} verre />
+                <CarteAdmin key={c.id} c={c} route={info.route} synthese={syntheses[c.id]} niveau={3} />
               ))}
             </div>
           </section>
@@ -672,7 +649,7 @@ export function PageCartes({ cote }: { cote: Cote }) {
       ) : (
         <div className="grille-cartes cartes-admin">
           {cartes.map((c) => (
-            <CarteAdmin key={c.id} c={c} route={info.route} synthese={syntheses[c.id]} niveau={2} verre={verre} />
+            <CarteAdmin key={c.id} c={c} route={info.route} synthese={syntheses[c.id]} niveau={2} />
           ))}
         </div>
       )}

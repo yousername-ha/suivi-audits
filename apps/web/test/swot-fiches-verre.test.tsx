@@ -3,7 +3,7 @@
    lignes saisies de l'analyse affichée, marquées « saisi » ; la matrice s'affiche sans analyse dès qu'une fiche y figure.
    Enjeux externes orientés (décisions du RSSI du 29/11/2026) : opportunités et menaces, lien vers le registre des enjeux.
    PESTEL : enjeux seulement ; registre des enjeux avec « Sens » à côté de « Classement » ; sous chaque enjeu, « N risques
-   liés ». Autres styles inchangés. Données fictives, rendu statique sans réseau (requêtes préremplies). */
+   liés ». Données fictives, rendu statique sans réseau (requêtes préremplies). */
 import { MantineProvider } from '@mantine/core';
 import {
   PESTEL_PAR_DEFAUT,
@@ -178,7 +178,7 @@ const FICHES_PR1: SwotFiches = {
   ],
 };
 
-function client(style: 'verre' | 'sage', synthese?: SwotSynthese) {
+function client(style: 'verre', synthese?: SwotSynthese) {
   const qc = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, retry: false } } });
   qc.setQueryData(ME_KEY, {
     stage: 'ok',
@@ -198,7 +198,7 @@ function client(style: 'verre' | 'sage', synthese?: SwotSynthese) {
 }
 const rendu = (
   e: ReactElement,
-  style: 'verre' | 'sage' = 'verre',
+  style: 'verre' = 'verre',
   adresse = '/pilotage/swot?processus=PR2',
   synthese?: SwotSynthese,
 ) =>
@@ -224,7 +224,6 @@ const matrice = () =>
     owners: [],
     writable: true,
     onOpen: () => undefined,
-    onCreate: () => undefined,
     onHistory: () => undefined,
     total: 1,
     children: createElement('p', null, 'Registre fictif'),
@@ -310,14 +309,6 @@ describe('SWOT construit depuis les fiches : rendu Verre', () => {
     expect(texte(h)).toContain('Aucune analyse SWOT rattachée à PR3');
   });
 
-  it('autres styles : ni fiches, ni mention « saisi » (rendu inchangé)', () => {
-    const h = rendu(matrice(), 'sage');
-    expect(h).not.toContain('swotc-fiche');
-    expect(h).not.toContain('swotc-saisi');
-    expect(texte(quadrant(h, 'S'))).toContain('Forces 1 élément');
-    expect(texte(h)).not.toContain('Taux fictif atteint');
-  });
-
   it('l’écran des objectifs et indicateurs ouvre la fiche demandée par « ?fiche= »', () => {
     const source = lire('../src/pilotage/ObjectifsProcessus.tsx');
     expect(source).toContain("params.get('fiche')");
@@ -374,7 +365,7 @@ describe('PESTEL : enjeux seulement, sens et risques liés (registre des enjeux)
     ],
     PESTEL_PAR_DEFAUT.map((f) => ({ ...f })),
   );
-  const studio = (modifiable: boolean, style: 'verre' | 'sage' = 'verre') =>
+  const studio = (modifiable: boolean, style: 'verre' = 'verre') =>
     renderToStaticMarkup(
       createElement(
         QueryClientProvider,
@@ -454,13 +445,6 @@ describe('PESTEL : enjeux seulement, sens et risques liés (registre des enjeux)
     expect(texte(registre)).toContain('Sens : Sens non renseigné');
     expect(texte(registre)).not.toContain('Relier des risques');
     expect(texte(registre)).toContain('1 risque et 1 piste de progrès liés : Loi fictive');
-  });
-
-  it('autres styles : registre inchangé, ni sens ni risques liés (comme le SWOT construit depuis les fiches)', () => {
-    const h = studio(true, 'sage');
-    expect(decode(h)).toContain('aria-label="Facteur de l’enjeu Loi fictive dans le registre"');
-    expect(decode(h)).not.toContain('Sens de l’enjeu');
-    expect(h).not.toContain('pestel-fiches-liees');
   });
 
   it('l’adresse « ?enjeu= » ouvre le registre sur la ligne de l’enjeu, puis le paramètre est retiré', () => {

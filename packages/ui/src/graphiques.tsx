@@ -166,8 +166,8 @@ export function Histogramme({
           );
         })}
       </svg>
-      {/* Noms des barres en texte de la page, sous le dessin : affichés par le style « Verre » seulement (13 px quelle que
-          soit l'échelle du dessin, retour à la ligne possible ; verre-typo.css), masqués ailleurs (styles.css). */}
+      {/* Noms des barres en texte de la page, sous le dessin : affichés par le style « Verre » (13 px quelle que
+          soit l'échelle du dessin, retour à la ligne possible ; verre-typo.css), masqués par défaut (styles.css). */}
       <ul className="graph-categories" aria-hidden="true">
         {categories.map((c) => (
           <li key={c.libelle}>{c.libelle}</li>

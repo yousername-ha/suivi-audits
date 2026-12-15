@@ -778,7 +778,7 @@
   }
 }
 
-/* Pilotage natif SMSI : mêmes jetons Sauge, SVG sans styles inline. */
+/* Pilotage natif SMSI : mêmes jetons de la charte, SVG sans styles inline. */
 .grc-grow {
   flex: 1;
   min-width: 0;
@@ -950,7 +950,7 @@
   padding: 0;
 }
 
-/* Navigation : sept familles dépliables, palette et densité Sauge conservées. */
+/* Navigation : sept familles dépliables, palette et densité de la charte conservées. */
 .nav-destination .mantine-NavLink-label {
   white-space: normal;
 }

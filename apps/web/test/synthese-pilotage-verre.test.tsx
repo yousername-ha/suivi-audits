@@ -9,7 +9,7 @@ const rendu = (s: Partial<Synthese>, autorise = true) =>
   renderToStaticMarkup(
     <MantineProvider>
       <MemoryRouter>
-        <CartesPilotage s={s as Synthese} verre liens={{ pilotage: autorise, ecarts: false }} />
+        <CartesPilotage s={s as Synthese} liens={{ pilotage: autorise, ecarts: false }} />
       </MemoryRouter>
     </MantineProvider>,
   );

@@ -1,4 +1,4 @@
-/* Plan d'actions, tous styles : états de chargement et d'erreur (finition du 06/12/2026, décision du RSSI). Tant que la
+/* Plan d'actions : états de chargement et d'erreur (finition du 06/12/2026, décision du RSSI). Tant que la
    source de la vue affichée n'est pas lue, ou si sa lecture échoue, la synthèse montre « — » (jamais un zéro qui ne vient
    pas des fiches) et l'alerte « Aucune action dans cette période et ces filtres » n'apparaît pas ; une fois les fiches lues,
    la liste vide le dit et la synthèse compte zéro. Rendu statique, données fictives, sans réseau (cache prérempli). */
@@ -23,7 +23,7 @@ const decode = (h: string) => h.replace(/&#x27;/g, '’').replace(/&amp;/g, '&')
 
 type Etat = 'chargement' | 'erreur' | 'vide';
 
-function rendu(vue: 'list' | 'timeline' | 'calendar', etat: Etat, style: 'sage' | 'clair' = 'sage') {
+function rendu(vue: 'list' | 'timeline' | 'calendar', etat: Etat) {
   // retryOnMount coupé : une requête déjà en erreur dans le cache reste en erreur au rendu (sinon elle repart en chargement).
   const qc = new QueryClient({
     defaultOptions: { queries: { staleTime: Infinity, retry: false, retryOnMount: false } },
@@ -32,18 +32,24 @@ function rendu(vue: 'list' | 'timeline' | 'calendar', etat: Etat, style: 'sage' 
     stage: 'ok',
     permissions: ['pilotage:lire', 'pilotage:modifier'],
     preferences: null,
-    appearance: { theme: 'sombre', densite: 'normale', style, fenetres: 'sobres' },
+    appearance: { theme: 'sombre', densite: 'normale', style: 'verre', fenetres: 'sobres' },
   } as unknown as MeOut);
-  const cle = vue === 'calendar' ? CLE_MOIS : CLE_FICHES;
-  if (etat === 'vide')
-    qc.setQueryData(
-      cle,
-      vue === 'calendar' ? { items: [] } : { pages: [{ items: [], total: 0, nextOffset: null }], pageParams: [0] },
-    );
-  if (etat === 'erreur')
-    qc.getQueryCache()
-      .build(qc, { queryKey: cle })
-      .setState({ status: 'error', error: new ApiError(500, 'Erreur interne du serveur.', null), fetchStatus: 'idle' });
+  // Les tuiles d'en-tête se calculent toujours sur les fiches chargées ; le calendrier lit en plus la fenêtre du mois.
+  for (const cle of vue === 'calendar' ? [CLE_MOIS, CLE_FICHES] : [CLE_FICHES]) {
+    if (etat === 'vide')
+      qc.setQueryData(
+        cle,
+        cle === CLE_MOIS ? { items: [] } : { pages: [{ items: [], total: 0, nextOffset: null }], pageParams: [0] },
+      );
+    if (etat === 'erreur')
+      qc.getQueryCache()
+        .build(qc, { queryKey: cle })
+        .setState({
+          status: 'error',
+          error: new ApiError(500, 'Erreur interne du serveur.', null),
+          fetchStatus: 'idle',
+        });
+  }
   return decode(
     renderToStaticMarkup(
       createElement(
@@ -66,11 +72,11 @@ function rendu(vue: 'list' | 'timeline' | 'calendar', etat: Etat, style: 'sage' 
   );
 }
 
-const valeurs = (h: string) =>
-  [...h.matchAll(/<span class="taches-metrique__valeur">([^<]*)<\/span>/g)].map((m) => m[1]);
-const synthese = (h: string) => /<div[^>]*class="taches-metriques"[^>]*>/.exec(h)?.[0] ?? '';
+// Tuiles d'en-tête du plan d'actions (TuilesRecurrences) : chiffre repéré par sa classe.
+const valeurs = (h: string) => [...h.matchAll(/<span class="taches-tuile__valeur">([^<]*)<\/span>/g)].map((m) => m[1]);
+const synthese = (h: string) => /<ul[^>]*class="taches-tuiles"[^>]*>/.exec(h)?.[0] ?? '';
 
-describe('plan d’actions (tous styles) : ni zéro ni « aucune action » avant la lecture des fiches', () => {
+describe('plan d’actions : ni zéro ni « aucune action » avant la lecture des fiches', () => {
   it('chargement : synthèse « — » et occupée, pas d’alerte « aucune action »', () => {
     for (const vue of ['list', 'timeline', 'calendar'] as const) {
       const h = rendu(vue, 'chargement');
@@ -103,10 +109,5 @@ describe('plan d’actions (tous styles) : ni zéro ni « aucune action » avant
       expect(synthese(h), vue).not.toContain('aria-busy');
       expect(h, vue).toContain(AUCUNE);
     }
-  });
-
-  it('même règle pour les deux styles de l’application', () => {
-    expect(rendu('list', 'chargement', 'clair')).not.toContain(AUCUNE);
-    expect(rendu('list', 'vide', 'clair')).toContain(AUCUNE);
   });
 });

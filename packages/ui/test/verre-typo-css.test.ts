@@ -321,8 +321,8 @@ describe('verre-typo.css : plancher de 13 px, graisses, espacement', () => {
         if (!espacement || /^(0|normal|0em|-[\d.]+em|0\.0[12]em|0\.02em)$/.test(espacement)) continue;
         if (/^[\d.]+em$/.test(espacement) && Number.parseFloat(espacement) <= 0.02) continue;
         for (const s of selecteurs(r.prelude)) {
-          // Hors style « Verre » (Sauge, Clair bleuté) ou teinte Nuit retirée : hors du lot.
-          if (/data-style='(?!verre)|data-teinte='nuit'|data-style="(?!verre)/.test(s)) continue;
+          // Teinte Nuit retirée : hors du lot (les styles « Sauge » et « Clair bleuté » sont retirés, ADR 0121).
+          if (/data-teinte='nuit'/.test(s)) continue;
           examinees++;
           const important = /!important/.test(espacement);
           if (important || comparer(spec(s), zero) >= 0) fautives.push(`${m[2] ?? 'app.css'} ${s} : ${espacement}`);
@@ -425,7 +425,7 @@ describe('plaque du pied de fenêtre (G2) : réservée aux vrais pieds', () => {
 });
 
 describe('graphiques : noms des barres hors du dessin', () => {
-  it('noms des catégories en texte de la page (13 px en Verre), masqués hors du style « Verre »', () => {
+  it('noms des catégories en texte de la page (13 px en Verre), masqués par la règle de base', () => {
     const composant = brut('graphiques.tsx');
     expect(composant).toContain('className="graph-axe graph-axe--categorie"');
     expect(composant).toMatch(/<ul className="graph-categories" aria-hidden="true">/);

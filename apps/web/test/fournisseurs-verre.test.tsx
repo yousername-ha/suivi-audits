@@ -328,7 +328,7 @@ describe('liste compacte qui se déplie', () => {
   });
 });
 
-describe('registre en style « Verre »', () => {
+describe('registre', () => {
   const f = fournisseur();
   const props = (p: Partial<FournisseursStudioProps> = {}): FournisseursStudioProps => ({
     tous: [f],
@@ -354,7 +354,7 @@ describe('registre en style « Verre »', () => {
     ...p,
   });
   it('tuiles en « oui / services SaaS » et liste qui se déplie à la place du tableau', () => {
-    const h = html(<FournisseursStudio {...props({ verre: true })} />);
+    const h = html(<FournisseursStudio {...props()} />);
     const t = texte(h);
     expect(t).toContain('11 / 14');
     expect(t).toContain('3 sans MFA confirmée');
@@ -365,19 +365,14 @@ describe('registre en style « Verre »', () => {
     expect(h).not.toContain('fs-table');
     expect(h).not.toContain('Vue détaillée');
   });
-  it('hors du style « Verre », le registre compact reste inchangé', () => {
-    const h = html(<FournisseursStudio {...props()} />);
-    expect(h).toContain('fs-table');
-    expect(h).not.toContain('vb-fournisseurs');
-    expect(texte(h)).toContain('79 %');
-  });
 });
 
-describe('branchement sur le style d’instance', () => {
+describe('branchement des pages', () => {
   const lire = (f: string) => readFileSync(new URL(`../src/pilotage/${f}`, import.meta.url), 'utf8');
-  it('la liste, la fiche du fournisseur et la fenêtre de l’indicateur suivent le style « Verre »', () => {
-    expect(lire('Fournisseurs.tsx')).toContain("verre = useMe().appearance.style === 'verre'");
-    expect(lire('FichesObjectifs.tsx')).toContain("const verre = useMe().appearance.style === 'verre';");
+  it('la liste, la fiche du fournisseur et la fenêtre de l’indicateur n’ont plus que le rendu « Verre »', () => {
+    expect(lire('Fournisseurs.tsx')).not.toContain('appearance.style');
+    expect(lire('FichesObjectifs.tsx')).not.toContain('appearance.style');
+    expect(lire('FichesObjectifs.tsx')).toContain('<FicheIndicateurVerre');
     // Les fenêtres à onglets gardent leur défilement : pas de découpage en parties par-dessus les onglets.
     // Lot 2 : la fenêtre « Verre » de la fiche est composée à part (FenetreFicheVerre), même classe de cadre.
     expect(lire('FicheFournisseurVerre.tsx')).toContain(
@@ -390,11 +385,11 @@ describe('branchement sur le style d’instance', () => {
 
 describe('fiche du fournisseur « Verre » : revue de goût visuel (demande du RSSI du 13/12/2026)', () => {
   const lire = (f: string) => readFileSync(new URL(`../src/pilotage/${f}`, import.meta.url), 'utf8');
-  it('fenêtre ancrée en haut en Verre seulement, panneaux qui défilent atteignables au clavier', () => {
-    // Lot 2 : la fenêtre « Verre » (Modal.Root, centrage par défaut désactivé) est ancrée en haut ; les autres styles
-    // gardent la fenêtre centrée.
+  it('fenêtre ancrée en haut, panneaux qui défilent atteignables au clavier', () => {
+    // Lot 2 : la fenêtre « Verre » (Modal.Root, centrage par défaut désactivé) est ancrée en haut ; plus de fenêtre
+    // centrée des anciens styles.
     const src = lire('Fournisseurs.tsx');
-    expect(src).toMatch(/<Modal\s+opened=\{!!ficheOuverte\}\s+onClose=\{fermerFiche\}\s+size="xl"\s+centered/);
+    expect(src).not.toMatch(/<Modal\s+opened=\{!!ficheOuverte\}/);
     const fiche = lire('FicheFournisseurVerre.tsx');
     expect(fiche.slice(fiche.indexOf('<Modal.Root'), fiche.indexOf('<Modal.Overlay'))).not.toContain('centered');
     expect(fiche.match(/<Tabs\.Panel value="[a-z]+" tabIndex=\{0\}>/g)).toHaveLength(5);
@@ -405,11 +400,9 @@ describe('fiche du fournisseur « Verre » : revue de goût visuel (demande du R
     expect(fiche).toMatch(/className="fsv-action" onClick=\{onEvaluer\}>\s*Évaluer le fournisseur/);
     expect(fiche).not.toContain('Nouvelle évaluation');
   });
-  it('une seule échelle de titres de section : h3.fsv-etiquette dans la fiche Verre, texte-titre ailleurs', () => {
+  it('une seule échelle de titres de section : h3.fsv-etiquette dans la fiche', () => {
     const src = lire('Fournisseurs.tsx');
-    expect(src).toContain(
-      'verre ? <h3 className="fsv-etiquette">{titre}</h3> : <Text className="texte-titre">{titre}</Text>',
-    );
+    expect(src).toContain('const titreSection = (titre: string) => <h3 className="fsv-etiquette">{titre}</h3>;');
     for (const t of ["titreSection('Certificats')", "titreSection('Contrôles à effectuer')"]) expect(src).toContain(t);
     expect(src).toContain('<h3 className="fsv-etiquette">Critères d’évaluation rattachés</h3>');
     expect(lire('FicheFournisseurVerre.tsx')).toContain(
@@ -420,17 +413,17 @@ describe('fiche du fournisseur « Verre » : revue de goût visuel (demande du R
     );
     expect(lire('MatriceRaci.tsx')).toContain('<h3 className="fsv-etiquette" data-fiche-section="Matrice RACI">');
   });
-  it('aides raccourcies en Verre, libellés d’origine gardés dans les autres styles', () => {
+  it('aides raccourcies', () => {
     const groupes = lire('GroupesDuFournisseur.tsx');
     expect(groupes).toContain('Rattachez un groupe depuis Vulnérabilités › Machines.');
-    expect(groupes).toMatch(/se fait depuis la fenêtre du groupe \(Vulnérabilités ›\s+Machines\)\./);
+    expect(groupes).not.toContain('se fait depuis la fenêtre du groupe');
     const raci = lire('MatriceRaci.tsx');
     expect(raci).toContain('Créer la matrice RACI part d’un modèle de sept activités, modifiable ensuite.');
-    expect(raci).toContain('(sept activités ; le fournisseur, RSSI, DSI et Référent métier), modifiable ensuite.');
+    expect(raci).not.toContain('(sept activités ; le fournisseur, RSSI, DSI et Référent métier), modifiable ensuite.');
   });
   it('onglet « Fiche » : grille à deux colonnes, nom et rattachement face au contact, notes en pleine largeur ; lot 2 : contact principal rappelé, HDS, MFA et SSO réglables, cases sur leur ligne', () => {
     const src = lire('Fournisseurs.tsx');
-    const grille = src.slice(src.indexOf('const identiteVerre'), src.indexOf('const titreSection'));
+    const grille = src.slice(src.indexOf('const identite = ('), src.indexOf('const titreSection'));
     const ordre = [
       '<div className="fsv-identite__noms">',
       '{champNom}',
@@ -448,12 +441,9 @@ describe('fiche du fournisseur « Verre » : revue de goût visuel (demande du R
     ].map((x) => grille.indexOf(x));
     expect(ordre.every((x) => x >= 0)).toBe(true);
     expect([...ordre].sort((a, b) => a - b)).toEqual(ordre);
-    expect(src).toContain('identite={identiteVerre}');
-    // Le champ texte « Contact » n'est plus saisi dans la fiche « Verre » ; il reste celui des autres styles.
-    expect(grille).not.toContain('{champContact}');
-    expect(src.slice(src.indexOf('const identite = ('), src.indexOf('const identiteVerre'))).toContain(
-      '{champContact}',
-    );
+    expect(src).toContain('identite={identite}');
+    // Le champ texte « Contact » n'est plus saisi dans la fiche : le contact principal y est rappelé.
+    expect(src).not.toContain('{champContact}');
   });
 });
 
@@ -518,7 +508,6 @@ describe('indicateurs, ajout et pages voisines (demandes du RSSI du 12/12/2026)'
     onHistorique: () => undefined,
     onPerimetres: () => undefined,
     cellule: (x, champ) => x[champ],
-    verre: true,
     ...p,
   });
   it('rangée d’indicateurs à la place des liens et de la légende ; filtres en boutons, état pressé', () => {

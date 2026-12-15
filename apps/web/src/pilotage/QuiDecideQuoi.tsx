@@ -5,14 +5,14 @@
    une liste R / A / C / I / — par case, colonne « Contrôle », résumé des décisions à revoir (role=status), sans bloquer
    l'enregistrement. Lecture seule sans le droit de modifier le pilotage. Textes de 14 px au moins, graisse 500 à 700
    (classe qui-decide-quoi, app.css). */
-import { Button, Group, Modal, Stack, Text, Title } from '@mantine/core';
+import { Button, Group, Modal, Stack, Text } from '@mantine/core';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useId, useState } from 'react';
 import { libelleControleRaci, RACI_DECISIONS_LETTRES_LIBELLES, type MatriceDecisionsReponse } from '@suivi/shared';
 import { ErrorAlert } from '@suivi/ui';
 import { api, ApiError, get } from '../api';
-import { useCan, useMe } from '../session';
-import { GrilleRaci, LegendeRaci, ResumeControleRaci, type MotsRaci } from './MatriceRaci';
+import { useCan } from '../session';
+import { GrilleRaci, ResumeControleRaci, type MotsRaci } from './MatriceRaci';
 import { LegendeRaciVisuelle, MatriceRaciVisuelle } from './MatriceRaciVisuelle';
 import {
   ajouterDecision,
@@ -98,10 +98,8 @@ export function QuiDecideQuoi({ smsi }: { smsi: string }) {
     qc = useQueryClient(),
     titre = useId(),
     modifiable = can('pilotage', 'modifier'),
-    // Style « Verre » : panneau de verre et lettres en puces colorées (verre-roles.css) ; mêmes opérations et règles.
-    verre = useMe().appearance.style === 'verre',
     [brouillon, setBrouillon] = useState<{ version: number; contenu: ContenuRaci } | null>(null),
-    // Style « Verre » : matrice visuelle par défaut ; la grille de saisie sert à nommer, ordonner et retirer les lignes.
+    // Matrice visuelle par défaut ; la grille de saisie sert à nommer, ordonner et retirer les lignes.
     [saisieLignes, setSaisieLignes] = useState(false),
     [erreur, setErreur] = useState<unknown>(null),
     [envoi, setEnvoi] = useState(false);
@@ -143,11 +141,7 @@ export function QuiDecideQuoi({ smsi }: { smsi: string }) {
   const conflit = erreur instanceof ApiError && erreur.status === 412;
   const tableau = (
     <Stack gap="sm">
-      {verre ? (
-        <LegendeRaciVisuelle libelles={RACI_DECISIONS_LETTRES_LIBELLES} />
-      ) : (
-        <LegendeRaci libelles={RACI_DECISIONS_LETTRES_LIBELLES} className="qui-decide-quoi__legende" />
-      )}
+      <LegendeRaciVisuelle libelles={RACI_DECISIONS_LETTRES_LIBELLES} />
       <ErrorAlert error={erreur ?? lue.error} />
       {conflit && (
         <Group>
@@ -174,7 +168,7 @@ export function QuiDecideQuoi({ smsi }: { smsi: string }) {
             </Text>
           ) : (
             <>
-              {verre && !saisieLignes ? (
+              {!saisieLignes ? (
                 <MatriceRaciVisuelle
                   label="Qui décide quoi : décisions et rôles"
                   contenu={contenu}
@@ -196,7 +190,7 @@ export function QuiDecideQuoi({ smsi }: { smsi: string }) {
                   onChange={modifier}
                   mots={MOTS_DECISIONS}
                   taille="sm"
-                  lettresEnPuces={verre}
+                  lettresEnPuces
                 />
               )}
               <ResumeControleRaci contenu={contenu} controles={controleSaisieDecisions(contenu)} mots={MOTS_DECISIONS}>
@@ -216,7 +210,7 @@ export function QuiDecideQuoi({ smsi }: { smsi: string }) {
               >
                 Ajouter une décision
               </Button>
-              {verre && contenu.activites.length > 0 && (
+              {contenu.activites.length > 0 && (
                 <Button variant="default" aria-pressed={saisieLignes} onClick={() => setSaisieLignes(!saisieLignes)}>
                   {saisieLignes ? 'Revenir à la matrice' : 'Modifier les décisions'}
                 </Button>
@@ -242,15 +236,6 @@ export function QuiDecideQuoi({ smsi }: { smsi: string }) {
       )}
     </Stack>
   );
-  if (!verre)
-    return (
-      <section className="qui-decide-quoi" id={ANCRE_QUI_DECIDE_QUOI} tabIndex={-1} aria-labelledby={titre}>
-        <Title order={2} size="h3" id={titre}>
-          Qui décide quoi
-        </Title>
-        {tableau}
-      </section>
-    );
   return (
     <aside className="rolev-volet" aria-labelledby={titre}>
       <div className="rolev-entete">

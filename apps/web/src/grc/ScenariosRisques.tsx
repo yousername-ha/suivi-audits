@@ -1,4 +1,4 @@
-/* Vue « Scénarios » de la carte des risques, style « Verre » seulement (ADR 0118, lot 3 ; dessin validé par le RSSI) :
+/* Vue « Scénarios » de la carte des risques (ADR 0118, lot 3 ; dessin validé par le RSSI) :
    une ligne par scénario opérationnel, lue dans l'ordre EBIOS RM (source et objectif, partie prenante, bien support,
    événement redouté), puis la cotation du scénario, le niveau brut et résiduel du risque lié et les mesures en place.
    Triée par niveau résiduel décroissant ; une seule ligne ouverte à la fois, qui rejoue le chemin d'attaque (Connaître,
@@ -440,7 +440,7 @@ function Ligne({
   // Bande gauche : niveau résiduel sur la rampe graduée des niveaux (constat F3), comme sa pastille.
   const residuel = niveau.residuel;
   const bande =
-    residuel?.couleur && rampe && residuel.rang !== null && residuel.niveaux > 0
+    residuel?.couleur && residuel.rang !== null && residuel.niveaux > 0
       ? couleurRampe(residuel.couleur, residuel.rang, residuel.niveaux, rampe).fond
       : residuel?.couleur;
   const comptage = compterMesures(mesuresDeLigne(ligne, mesures));

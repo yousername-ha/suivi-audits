@@ -138,7 +138,7 @@ Restriction : Recette du serveur utilisateur non reçue.
 Fonctions liées : voir la [matrice](../02_FONCTIONNALITES/MATRICE_TRACABILITE.md)
 et le cas TEST-004.
 
-## FCT-005 — Paramètres et charte Sauge
+## FCT-005 — Paramètres et charte Verre
 
 Objectif : Jetons, clair/sombre, paramètres par section, captures et contraste des combinaisons testées.
 

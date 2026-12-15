@@ -32,7 +32,6 @@ vi.mock('../src/session', async (original) => ({
   ...(await original<Record<string, unknown>>()),
   useMe: () => ME,
   useCan: () => () => true,
-  useStyleVerre: () => true,
   usePreferences: () => ({ prefs: DEFAULT_PREFERENCES, save: async () => undefined }),
 }));
 
@@ -281,11 +280,9 @@ describe('F70 : aide « ? » sur les pages du Pilotage qui n’en avaient pas', 
     for (const chemin of ['/pilotage/actions', '/pilotage/risques', '/pilotage/controles'])
       expect(articleDuGuide(chemin, tous), chemin).toBeDefined();
   });
-  it('Pilotage : sous le style « Verre », toute rubrique sans aide propre reçoit l’aide du guide', () => {
+  it('Pilotage : toute rubrique sans aide propre reçoit l’aide du guide', () => {
     const pilotage = source('pages/Pilotage.tsx');
-    expect(pilotage).toContain(
-      "{verre && !RUBRIQUES_AVEC_AIDE.has(section) && <AideGuide chemin={'/pilotage/' + section} />}",
-    );
+    expect(pilotage).toContain("{!RUBRIQUES_AVEC_AIDE.has(section) && <AideGuide chemin={'/pilotage/' + section} />}");
     for (const s of ['actions', 'risques', 'controles', 'recurrences', 'preuves'])
       expect(pilotage).not.toMatch(new RegExp(`RUBRIQUES_AVEC_AIDE = new Set\\(\\[[^\\]]*'${s}'`));
   });

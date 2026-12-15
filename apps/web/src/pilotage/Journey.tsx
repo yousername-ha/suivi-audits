@@ -1,11 +1,11 @@
 import { Accordion, Anchor, Button, Card, Group, Select, Stack, Text } from '@mantine/core';
 import { useQuery } from '@tanstack/react-query';
-import { Fragment, useState } from 'react';
+import { useState } from 'react';
 import { pluriel, type JOURNEY_STEPS, type GrcObject } from '@suivi/shared';
 import { Link } from 'react-router';
 import { get } from '../api';
 import { ErrorAlert } from '../components/common';
-import { useCan, useStyleVerre } from '../session';
+import { useCan } from '../session';
 export function Journey({
   smsi,
   onCreate,
@@ -17,8 +17,6 @@ export function Journey({
   onOpen: (o: GrcObject) => void;
   onValidate: (o: GrcObject, step: string) => void;
 }) {
-  const verre = useStyleVerre();
-  const Grille = verre ? 'div' : Fragment;
   const can = useCan(),
     [id, setId] = useState<string | null>(null);
   const journeys = useQuery({
@@ -49,7 +47,7 @@ export function Journey({
   });
   const completed = data.data?.steps.filter((s) => s.state === 'completed').length ?? 0;
   return (
-    <Stack className={verre ? 'pg-demarche' : undefined}>
+    <Stack className="pg-demarche">
       <Text>
         Avancez étape par étape en réutilisant vos référentiels, documents, risques et actions. Vous pouvez quitter et
         reprendre à tout moment.
@@ -85,7 +83,7 @@ export function Journey({
             max={data.data.steps.length}
             className="pilotage-progress"
           />
-          <Grille {...(verre ? { className: 'pg-travaux' } : {})}>
+          <div className="pg-travaux">
             {data.data.steps.map((step, index) => (
               <Card key={step.id} withBorder data-etat={step.state}>
                 <Stack gap="xs">
@@ -126,7 +124,7 @@ export function Journey({
                 </Stack>
               </Card>
             ))}
-          </Grille>
+          </div>
           <Text size="sm">
             Une modification de l’organisation, du périmètre ou des objectifs demande une nouvelle revue des travaux.
             Les validations précédentes sont conservées.

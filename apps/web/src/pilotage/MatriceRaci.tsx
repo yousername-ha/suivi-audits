@@ -358,12 +358,9 @@ export function GrilleRaci({
 export function MatriceRaciFournisseur({
   fournisseurId,
   nomFournisseur,
-  verre = false,
 }: {
   fournisseurId: string;
   nomFournisseur: string;
-  /** Fiche « Verre » : étiquette de section de la fiche, aide raccourcie, bouton de création au style secondaire. */
-  verre?: boolean;
 }) {
   const can = useCan(),
     qc = useQueryClient(),
@@ -372,7 +369,7 @@ export function MatriceRaciFournisseur({
     [brouillon, setBrouillon] = useState<{ version: number; contenu: ContenuRaci } | null>(null),
     [erreur, setErreur] = useState<unknown>(null),
     [envoi, setEnvoi] = useState(false),
-    // Style « Verre » : lecture « qui décide quoi » par défaut, grille de saisie à la demande.
+    // Lecture « qui décide quoi » par défaut, grille de saisie à la demande.
     [saisie, setSaisie] = useState(false);
   const url = urlMatriceRaci(fournisseurId);
   const lue = useQuery({ queryKey: cle(fournisseurId), queryFn: () => get<MatriceRaciReponse>(url) });
@@ -422,8 +419,8 @@ export function MatriceRaciFournisseur({
   const modifier = (c: ContenuRaci) =>
     setBrouillon({ version: brouillon?.version ?? matrice?.version ?? 0, contenu: c });
   const conflit = erreur instanceof ApiError && erreur.status === 412;
-  // Fiche « Verre » : le brouillon compte comme modification de la fiche et s'enregistre par le bouton du pied.
-  useSignalerModification('raci', verre && modifiable && !!brouillon, {
+  // Le brouillon compte comme modification de la fiche et s'enregistre par le bouton du pied.
+  useSignalerModification('raci', modifiable && !!brouillon, {
     valide: !contenu || !libellesVides(contenu),
     enregistrer: () => (brouillon ? enregistrer(brouillon.contenu, brouillon.version) : Promise.resolve(true)),
   });
@@ -432,38 +429,32 @@ export function MatriceRaciFournisseur({
   const parActivite = lectureListe ?? colonnes.length > 6;
   return (
     <Stack gap="sm">
-      {verre ? (
-        /* Bascule lecture / saisie à côté du titre : visible sans faire défiler l'onglet. */
-        <div className="fsv-section__entete">
-          {/* Aide courte du terme (critique de la fiche, lot 2, constat F24). */}
-          <TitreAide
-            titre={
-              <h3 className="fsv-etiquette" data-fiche-section="Matrice RACI">
-                Matrice RACI
-              </h3>
-            }
-            libelle="Qu’est-ce que la matrice RACI ?"
-          >
-            {AIDES_FICHE_FOURNISSEUR.raci}
-          </TitreAide>
-          <Group gap="xs">
-            {contenu && !saisie && (
-              <Button variant="default" className="fsv-action" onClick={() => setLectureListe(!parActivite)}>
-                {parActivite ? 'Vue matricielle' : 'Vue par activité'}
-              </Button>
-            )}
-            {modifiable && contenu && (
-              <Button variant="default" className="fsv-action" onClick={() => setSaisie((x) => !x)}>
-                {saisie ? 'Revenir à la lecture' : 'Modifier la matrice'}
-              </Button>
-            )}
-          </Group>
-        </div>
-      ) : (
-        <Text className="texte-titre" data-fiche-section="Matrice RACI">
-          Matrice RACI
-        </Text>
-      )}
+      {/* Bascule lecture / saisie à côté du titre : visible sans faire défiler l'onglet. */}
+      <div className="fsv-section__entete">
+        {/* Aide courte du terme (critique de la fiche, lot 2, constat F24). */}
+        <TitreAide
+          titre={
+            <h3 className="fsv-etiquette" data-fiche-section="Matrice RACI">
+              Matrice RACI
+            </h3>
+          }
+          libelle="Qu’est-ce que la matrice RACI ?"
+        >
+          {AIDES_FICHE_FOURNISSEUR.raci}
+        </TitreAide>
+        <Group gap="xs">
+          {contenu && !saisie && (
+            <Button variant="default" className="fsv-action" onClick={() => setLectureListe(!parActivite)}>
+              {parActivite ? 'Vue matricielle' : 'Vue par activité'}
+            </Button>
+          )}
+          {modifiable && contenu && (
+            <Button variant="default" className="fsv-action" onClick={() => setSaisie((x) => !x)}>
+              {saisie ? 'Revenir à la lecture' : 'Modifier la matrice'}
+            </Button>
+          )}
+        </Group>
+      </div>
       <ErrorAlert error={erreur ?? lue.error} />
       {conflit && (
         <Group>
@@ -478,20 +469,17 @@ export function MatriceRaciFournisseur({
         <Stack gap="xs">
           <Text size="sm">
             Aucune matrice RACI pour ce fournisseur.
-            {modifiable &&
-              (verre
-                ? ' Créer la matrice RACI part d’un modèle de sept activités, modifiable ensuite.'
-                : ' « Créer la matrice RACI » part du modèle (sept activités ; le fournisseur, RSSI, DSI et Référent métier), modifiable ensuite.')}
+            {modifiable && ' Créer la matrice RACI part d’un modèle de sept activités, modifiable ensuite.'}
           </Text>
           {modifiable && (
             <Group>
               <Button
                 loading={envoi}
-                variant={verre ? 'default' : undefined}
-                className={verre ? 'fsv-action' : undefined}
+                variant="default"
+                className="fsv-action"
                 onClick={async () => {
-                  // Création immédiate, annoncée en style « Verre » (lot 1).
-                  if ((await enregistrer(matriceRaciModele(), 0)) && verre)
+                  // Création immédiate, annoncée (lot 1).
+                  if (await enregistrer(matriceRaciModele(), 0))
                     notifications.show({ color: 'teal', message: 'Matrice RACI créée.' });
                 }}
               >
@@ -500,7 +488,7 @@ export function MatriceRaciFournisseur({
             </Group>
           )}
         </Stack>
-      ) : verre ? (
+      ) : (
         <>
           <LegendeRaciVisuelle libelles={RACI_LETTRES_LIBELLES} />
           {modifiable && saisie ? (
@@ -582,60 +570,6 @@ export function MatriceRaciFournisseur({
               Les modifications de la matrice s’enregistrent avec la fiche (« Enregistrer la fiche », en bas de la
               fenêtre) ; sa suppression est immédiate.
             </p>
-          )}
-          {modifiable && libellesVides(contenu) && (
-            <Text size="sm" c="red">
-              Chaque activité et chaque acteur doit avoir un nom.
-            </Text>
-          )}
-        </>
-      ) : (
-        <>
-          <LegendeRaci />
-          <TableauRaci contenu={contenu} nomFournisseur={nomFournisseur} modifiable={modifiable} onChange={modifier} />
-          <ResumeControleRaci contenu={contenu} />
-          {modifiable && (
-            <Group justify="space-between">
-              <Group>
-                <Button
-                  variant="default"
-                  disabled={!peutAjouterActeur(contenu)}
-                  onClick={() => modifier(ajouterActeur(contenu))}
-                >
-                  Ajouter un acteur
-                </Button>
-                <Button
-                  variant="default"
-                  disabled={!peutAjouterActivite(contenu)}
-                  onClick={() => modifier(ajouterActivite(contenu))}
-                >
-                  Ajouter une activité
-                </Button>
-              </Group>
-              <Group>
-                {supprimable && matrice && (
-                  <ConfirmButton
-                    variant="subtle"
-                    message={`Supprimer la matrice RACI de ${nomFournisseur} ? Ses activités, ses acteurs et ses lettres seront effacés.`}
-                    onConfirm={supprimer}
-                  >
-                    Supprimer la matrice
-                  </ConfirmButton>
-                )}
-                {brouillon && (
-                  <Button variant="default" onClick={() => setBrouillon(null)}>
-                    Annuler les modifications
-                  </Button>
-                )}
-                <Button
-                  loading={envoi}
-                  disabled={!brouillon || libellesVides(contenu)}
-                  onClick={() => brouillon && enregistrer(brouillon.contenu, brouillon.version)}
-                >
-                  Enregistrer la matrice RACI
-                </Button>
-              </Group>
-            </Group>
           )}
           {modifiable && libellesVides(contenu) && (
             <Text size="sm" c="red">

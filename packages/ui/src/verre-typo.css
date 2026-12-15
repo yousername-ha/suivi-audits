@@ -9,8 +9,8 @@
    - chiffres clés 20, 28 ou 40 px, 700, chiffres tabulaires ; textes des graphiques à 13 px au moins à l'affichage ;
    - graisses 400, 500, 600 et 700 seulement ; casse de phrase, aucune capitale forcée, aucun espacement des lettres (0 ; titres
      resserrés de 0,01 ou 0,02 em).
-   Chaque sélecteur commence par html[data-style='verre'][data-mantine-color-scheme] : les styles « Sauge » et « Clair
-   bleuté » ne changent pas (test packages/ui/test/verre-typo-css.test.ts). Chargée après toutes les autres feuilles
+   Chaque sélecteur commence par html[data-style='verre'][data-mantine-color-scheme] (test
+   packages/ui/test/verre-typo-css.test.ts). Chargée après toutes les autres feuilles
    (apps/web/src/main.tsx). Les règles d'échelle portent :not(#_) (poids d'un identifiant, comme les classes texte-* de
    styles.css) : elles l'emportent sur les tailles, graisses et espacements particuliers des feuilles du verre et des
    feuilles communes, sans !important ; un style posé par le DOM (prop Mantine) garde la main.
@@ -230,7 +230,7 @@ html[data-style='verre'][data-mantine-color-scheme]
   .app-main:is([data-famille='espace'], [data-famille='compte'])::before {
   color: var(--verre-secondaire-2);
 }
-/* Accueil : le surtitre de famille remplace le sourcil « Vue d'ensemble » (gardé dans les autres styles). Le tableau de
+/* Accueil : le surtitre de famille remplace le sourcil « Vue d'ensemble » (masqué ici). Le tableau de
    bord de l'accueil et la cartographie gardent leur rythme serré (petit espacement), le surtitre restant collé au titre ;
    la préparation de revue (.tdb aussi, famille Pilotage) garde la colonne espacée des pages. */
 html[data-style='verre'][data-mantine-color-scheme]

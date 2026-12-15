@@ -5,7 +5,7 @@
    aria-describedby, fermée par Échap) et mène à sa fiche ou à la page filtrée qui le montre. Quand plusieurs fiches
    partagent un élément (case de la grille des risques, mois d'incidents) et qu'aucun filtre d'adresse ne permet de les
    montrer ensemble, le clic ouvre la liste de leurs liens. Les couleurs viennent de la feuille verre.css (classes), les
-   géométries des attributs SVG : aucun style en ligne (ADR 0006). Les autres styles gardent les cartes de tdb-neon.tsx. */
+   géométries des attributs SVG : aucun style en ligne (ADR 0006). tdb-neon.tsx assemble ces dalles (seul style depuis l'ADR 0121). */
 import { Popover } from '@mantine/core';
 import {
   incidentOuvert,

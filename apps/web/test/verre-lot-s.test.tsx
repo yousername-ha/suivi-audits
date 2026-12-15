@@ -16,7 +16,7 @@ const rendu = (n: ReactNode) => renderToStaticMarkup(<MantineProvider theme={the
 const fiche = (kind: string, data: Record<string, unknown>) => ({ kind, data }) as Pick<GrcObject, 'kind' | 'data'>;
 
 describe('F41 : la puce d’état porte son sens', () => {
-  it('StatusChip pose data-etat (teinte du style « Verre ») sans changer sa couleur dans les autres styles', () => {
+  it('StatusChip pose data-etat (teinte du style « Verre ») et garde la couleur Mantine de base', () => {
     const html = rendu(<StatusChip etat="succes">Réalisé</StatusChip>);
     expect(html).toContain('data-etat="succes"');
     expect(html).toContain('--mantine-color-suivi-light');
@@ -40,11 +40,10 @@ describe('F40 : colonnes « État » en puces d’état', () => {
     expect(etatFiche(fiche('evidence', {}))).toBe('neutre');
   });
 
-  it('liste du Pilotage : puce en style « Verre », texte ailleurs (capture de référence des contrôles)', () => {
+  it('liste du Pilotage : état en puce, sauf « non renseigné » laissé en texte (capture de référence des contrôles)', () => {
     const s = source('pilotage/Registry.tsx');
-    expect(s).toContain('const verre = useStyleVerre();');
     expect(s).toContain(
-      'return verre && libelle !== NON_RENSEIGNE ? <StatusChip etat={etatFiche(o)}>{libelle}</StatusChip> : libelle;',
+      'return libelle !== NON_RENSEIGNE ? <StatusChip etat={etatFiche(o)}>{libelle}</StatusChip> : libelle;',
     );
     expect(s).toContain('{celluleEtat(o)}');
   });

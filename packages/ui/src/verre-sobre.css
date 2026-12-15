@@ -3,8 +3,7 @@
    « Le plus important c'est la clarté : pas de côté agressif à coup de texte gras inutile » ; « de la qualité plutôt que de
    la quantité ». Graisses, espacement des lettres, capitales et tailles du style « Verre », pour ses deux modes ; les
    couleurs et surfaces propres au mode clair restent dans verre-clair.css. Chaque règle est limitée à
-   html[data-style='verre'][data-mantine-color-scheme] (test packages/ui/test/verre-sobre-css.test.ts) : les styles
-   « Sauge » et « Clair bleuté » ne changent pas. Même spécificité que les règles du mode clair qu'elle reprend ; chargée
+   html[data-style='verre'][data-mantine-color-scheme] (test packages/ui/test/verre-sobre-css.test.ts). Même spécificité que les règles du mode clair qu'elle reprend ; chargée
    après toutes les feuilles du verre (apps/web/src/main.tsx), elle l'emporte à spécificité égale.
    Échelle des graisses (13 px au moins, graisse de 500 à 700) :
    - 500 : texte courant, libellés de champs, commandes, onglets, puces, compteurs, lignes secondaires ;
@@ -28,8 +27,8 @@ html[data-style='verre'][data-mantine-color-scheme] :is(strong, b) {
 }
 
 /* ---------------------------------------------------------------- Graisses hors échelle des feuilles communes
-   Les feuilles communes aux trois styles (styles.css, neon-*.css, app.css) emploient des graisses intermédiaires (400, 450,
-   520 à 680, 750, 800) qui ne changent pas pour « Sauge » et « Clair bleuté ». Sous le style « Verre », chacune est ramenée
+   Les feuilles communes (styles.css, neon-*.css, app.css) emploient des graisses intermédiaires (400, 450,
+   520 à 680, 750, 800). Sous le style « Verre », chacune est ramenée
    à l'échelle : sous 600, 500 ; de 601 à 699, 600 ; au-delà de 700, 700 pour un grand chiffre et 600 sinon. Liste tenue
    complète par le test verre-sobre-css.test.ts ; les règles qui suivent, plus précises, l'emportent à spécificité égale. */
 /* app.css */

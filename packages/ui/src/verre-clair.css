@@ -5,7 +5,7 @@
    bord en verre blanc, sans reflet ni lueur. La typographie (graisses, tailles, capitales), commune aux deux modes, est dans
    verre-sobre.css. Complète les jetons clairs de verre.css. Chaque règle est limitée à
    html[data-style='verre'][data-mantine-color-scheme='light'] (test packages/ui/test/verre-clair-css.test.ts) : le mode
-   sombre et les styles « Sauge » et « Clair bleuté » ne changent pas. Chargée après toutes les feuilles du verre
+   sombre ne change pas. Chargée après toutes les feuilles du verre
    (apps/web/src/main.tsx) : à spécificité égale, elle l'emporte.
    ======================================================================== */
 

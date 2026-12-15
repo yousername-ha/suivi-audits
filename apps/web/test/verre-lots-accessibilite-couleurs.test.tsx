@@ -1,5 +1,5 @@
 /* Style « Verre », lots 1 et 2 du 06/12/2026 (critique Impeccable, décisions du RSSI) : titres des branches du parcours
-   ISO écrits en casse de phrase et affichés en capitales hors « Verre » par la classe .texte-capitales, décomptes nuls
+   ISO écrits en casse de phrase et affichés en capitales par la règle de base de la classe .texte-capitales, décomptes nuls
    des dalles marqués pour être écrits en couleur neutre, légende de la frise juste dans toutes les teintes (« trait
    vertical », le trait d'aujourd'hui étant violet en Verre et sarcelle en Nuit). Données fictives, rendu statique. */
 import { MantineProvider } from '@mantine/core';
@@ -19,11 +19,11 @@ const html = (n: ReactNode) =>
     .replace(/&amp;/g, '&');
 const source = (f: string) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8');
 
-describe('parcours ISO : titres des branches en casse de phrase, capitales hors « Verre » par la feuille commune', () => {
+describe('parcours ISO : titres des branches en casse de phrase, capitales par la règle de base de la feuille commune', () => {
   it('casse de phrase dans le code, mêmes capitales qu’avant une fois transformées', () => {
     const noms = Object.values(TITRES_BRANCHES).map((t) => t.nom);
     expect(noms).toEqual(['Cadrer', 'Maîtriser', 'Évaluer & améliorer', 'Compléments HDS']);
-    // text-transform: uppercase (styles « Sauge » et « Clair bleuté ») redonne exactement les textes d'avant.
+    // text-transform: uppercase (classe commune .texte-capitales, hors du verre) redonne exactement les textes d'avant.
     expect(noms.map((n) => n.toLocaleUpperCase('fr'))).toEqual([
       'CADRER',
       'MAÎTRISER',
@@ -93,7 +93,7 @@ describe('frises « Verre » : légende du trait d’aujourd’hui juste dans to
 
   it('tâches récurrentes : même libellé', () => {
     const occurrences = source('grc/TimelineOccurrences.tsx');
-    expect(occurrences).toContain("verre ? ' · trait vertical : aujourd’hui' : ''");
+    expect(occurrences).toContain('suite=" · trait vertical : aujourd’hui"');
     expect(occurrences).not.toContain('trait violet');
   });
 });
