@@ -77,7 +77,7 @@ import '@suivi/ui/verre-gouvernance.css';
 // html[data-style='verre'][data-mantine-color-scheme]. Chargé en dernier.
 import '@suivi/ui/verre-lisibilite.css';
 // Typographie et menus du style « Verre » (lot du 06/12/2026) : une seule échelle en jetons (titres de page 24 px, sections
-// 20 px, cartes 16 px, corps 14 px, 13 px au moins), Inter partout, chasse fixe réservée au code, menu à 13 px ;
+// 20 px, cartes 16 px, corps 14 px, 13 px au moins), Open Sans partout, chasse fixe réservée au code, menu à 13 px ;
 // chaque règle est limitée à html[data-style='verre'][data-mantine-color-scheme]. Chargé après toutes les autres feuilles.
 import '@suivi/ui/verre-bureau.css';
 import '@suivi/ui/verre-typo.css';

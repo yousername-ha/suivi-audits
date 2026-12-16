@@ -275,7 +275,7 @@ describe('verre-typo.css : plancher de 13 px, graisses, espacement', () => {
         if (p === 'font-weight')
           expect(/^(400|500|600|700|var\(--verre-[\w-]*graisse[\w-]*\))$/.test(v), `${r.prelude} : ${v}`).toBe(true);
     for (const r of liste.filter((x) => x.prelude === '@font-face'))
-      expect(valeur(r.corps, 'font-weight')).toBe(valeur(r.corps, 'font-family') === "'Inter'" ? '100 900' : '500');
+      expect(valeur(r.corps, 'font-weight')).toBe(valeur(r.corps, 'font-family') === "'Open Sans'" ? '300 800' : '500');
   });
 
   it('remise à zéro des capitales et de l’espacement, de poids d’identifiant, pseudo-éléments compris', () => {
@@ -335,16 +335,17 @@ describe('verre-typo.css : plancher de 13 px, graisses, espacement', () => {
 });
 
 describe('verre-typo.css : polices', () => {
-  it('Inter partout ; chasse fixe déclarée, servie avec l’application, réservée au code', () => {
-    expect(jeton('--verre-police')).toMatch(/^'Inter',/);
+  it('Open Sans partout ; chasse fixe déclarée, servie avec l’application, réservée au code', () => {
+    expect(jeton('--verre-police')).toMatch(/^'Open Sans',/);
     expect(jeton('--verre-police-code')).toMatch(/^'JetBrains Mono', /);
     expect(css).not.toContain('ui-monospace');
     expect(jeton('--mantine-font-family-monospace')).toBe('var(--verre-police)');
-    expect(existsSync(new URL('../src/fonts/LICENSE-inter', import.meta.url))).toBe(true);
-    for (const subset of ['latin', 'latin-ext']) expect(css).toContain('fonts/inter-' + subset + '-wght-normal.woff2');
+    expect(existsSync(new URL('../src/fonts/LICENSE-open-sans', import.meta.url))).toBe(true);
+    for (const subset of ['latin', 'latin-ext'])
+      expect(css).toContain('fonts/open-sans-' + subset + '-wght-normal.woff2');
     for (const face of liste.filter((r) => r.prelude === '@font-face')) {
       expect(valeur(face.corps, 'font-family')).toBe(
-        face.corps.includes('fonts/inter-') ? "'Inter'" : "'JetBrains Mono'",
+        face.corps.includes('fonts/open-sans-') ? "'Open Sans'" : "'JetBrains Mono'",
       );
       const url = /url\('\.\/(fonts\/[\w-]+\.woff2)'\)/.exec(face.corps)?.[1];
       expect(url, face.corps).toBeTruthy();
