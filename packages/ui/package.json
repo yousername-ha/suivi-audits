@@ -61,7 +61,8 @@
     "./verre-typo.css": "./src/verre-typo.css",
     "./verre-gouvernance.css": "./src/verre-gouvernance.css",
     "./verre-vulnerabilites.css": "./src/verre-vulnerabilites.css",
-    "./verre-recurrences.css": "./src/verre-recurrences.css"
+    "./verre-recurrences.css": "./src/verre-recurrences.css",
+    "./verre-registre.css": "./src/verre-registre.css"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json --noEmit",

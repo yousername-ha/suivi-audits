@@ -1,5 +1,5 @@
 import { BarreFiltres } from '../components/BarreFiltres';
-import { ActionIcon, Button, Menu, Select, Stack, Table, Text, TextInput } from '@mantine/core';
+import { Button, Menu, Select, Stack, Table, Text, TextInput } from '@mantine/core';
 import { DataTable } from '@suivi/ui';
 import {
   GRC_KINDS,
@@ -11,20 +11,12 @@ import {
   pluriel,
 } from '@suivi/shared';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { get } from '../api';
 import { ErrorAlert } from '../components/common';
 import { useCan } from '../session';
 import { ficheCliquable } from '../fiche-cliquable';
 import { ActionDeTraitement } from '../grc/ActionDeTraitement';
-
-/** Colonne ajoutée par une page entre l'intitulé et la version (registre des séries des tâches récurrentes). */
-export interface ColonneRegistre {
-  cle: string;
-  titre: string;
-  rendu: (o: GrcObject) => ReactNode;
-}
-
 export function Registry({
   smsi,
   fixedKind,
@@ -33,8 +25,6 @@ export function Registry({
   onRelation,
   onCreate,
   choices,
-  colonnes = [],
-  actionsCompactes = false,
 }: {
   smsi: string;
   choices?: GrcKind[];
@@ -43,10 +33,6 @@ export function Registry({
   onEvaluation: (o: GrcObject) => void;
   onRelation: (ref: string) => void;
   onCreate?: (kind: GrcKind) => void;
-  /** Colonnes propres à la page, entre l'intitulé et la version (sans effet ailleurs). */
-  colonnes?: readonly ColonneRegistre[];
-  /** « Autres actions » en bouton discret « ⋯ » (même nom accessible, même menu) ; par défaut, bouton écrit. */
-  actionsCompactes?: boolean;
 }) {
   const can = useCan(),
     [kind, setKind] = useState<GrcKind>(choices?.[0] ?? 'measure'),
@@ -101,9 +87,6 @@ export function Registry({
             <Table.Thead>
               <Table.Tr>
                 <Table.Th>Intitulé</Table.Th>
-                {colonnes.map((c) => (
-                  <Table.Th key={c.cle}>{c.titre}</Table.Th>
-                ))}
                 <Table.Th>Version</Table.Th>
                 <Table.Th>Actions</Table.Th>
               </Table.Tr>
@@ -121,9 +104,6 @@ export function Registry({
                         </Text>
                       )}
                     </Table.Td>
-                    {colonnes.map((c) => (
-                      <Table.Td key={c.cle}>{c.rendu(o)}</Table.Td>
-                    ))}
                     <Table.Td>
                       <Text size="sm">
                         Version {o.version} · {o.updatedBy}
@@ -132,20 +112,9 @@ export function Registry({
                     <Table.Td>
                       <Menu position="bottom-end">
                         <Menu.Target>
-                          {actionsCompactes ? (
-                            <ActionIcon
-                              variant="subtle"
-                              className="registre-autres-actions"
-                              aria-label={'Autres actions pour ' + o.name}
-                              title="Autres actions"
-                            >
-                              <span aria-hidden="true">⋯</span>
-                            </ActionIcon>
-                          ) : (
-                            <Button variant="subtle" size="xs" aria-label={'Autres actions pour ' + o.name}>
-                              Autres actions
-                            </Button>
-                          )}
+                          <Button variant="subtle" size="xs" aria-label={'Autres actions pour ' + o.name}>
+                            Autres actions
+                          </Button>
                         </Menu.Target>
                         <Menu.Dropdown>
                           <Menu.Item onClick={() => onOpen(o)}>Ouvrir la fiche</Menu.Item>

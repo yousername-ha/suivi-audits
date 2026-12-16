@@ -58,6 +58,8 @@ describe('style « Verre »', () => {
       // Refonte visuelle de la page Tâches récurrentes (15/12/2026) : feuille propre à la page, juste après le module
       // Vulnérabilités dont elle reprend le vocabulaire.
       '@suivi/ui/verre-recurrences.css',
+      // Registre en fenêtre des pages Plan d'actions et Tâches récurrentes (16/12/2026) : feuille propre à la fenêtre.
+      '@suivi/ui/verre-registre.css',
       '@suivi/ui/verre-clair.css',
       // Critique Verre, lot S (11/12/2026) : cohérence du système visuel, avant la gouvernance.
       '@suivi/ui/verre-systeme.css',

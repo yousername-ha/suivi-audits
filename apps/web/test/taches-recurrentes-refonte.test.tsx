@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { createElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { CelluleEcheance, CelluleTenue, PastilleEcheance } from '../src/grc/RegistreSeries';
+import { CelluleEcheance, CelluleTenue, PastilleEcheance } from '../src/grc/RegistreFenetre';
 import {
   syntheseOccurrences,
   syntheseSerie,
@@ -103,7 +103,8 @@ describe('registre des séries : synthèse d’une série sur les occurrences ch
   it('cellules : date et pastille d’état écrites ; tenue en pourcentage, mini-barre et nombres lus', () => {
     const e = decode(html(<CelluleEcheance prochaine={{ echeance: Date.UTC(2026, 11, 9, 8), etat: 'retard' }} />));
     expect(e).toContain('09/12');
-    expect(e).toContain('class="rec-pastille" data-etat="retard">En retard<');
+    // Cellules du registre en fenêtre (16/12/2026) : classes de la feuille propre à la fenêtre (verre-registre.css).
+    expect(e).toContain('class="reg-pastille" data-etat="retard">En retard<');
     expect(html(<CelluleEcheance prochaine={null} />)).toContain('—');
     const t = decode(html(<CelluleTenue ok={3} ko={1} />));
     expect(t).toContain('75 %');
@@ -167,12 +168,20 @@ describe('portée de la refonte : la page seule', () => {
     expect(pilotage).not.toContain('<RegistreDesSeries');
   });
 
-  it('registre commun : colonnes et bouton « ⋯ » facultatifs, « Autres actions » écrit par défaut', () => {
+  it('registre commun inchangé : « Autres actions » écrit ; le registre en fenêtre a son propre tableau', () => {
+    // Le registre en fenêtre (16/12/2026) ne passe plus par le registre commun : celui-ci perd les options ajoutées pour
+    // la page (colonnes, bouton « ⋯ ») et garde son rendu ailleurs.
     const grc = lire('../src/pages/Grc.tsx');
-    expect(grc).toContain('colonnes = [],');
-    expect(grc).toContain('actionsCompactes = false,');
+    expect(grc).not.toContain('colonnes');
+    expect(grc).not.toContain('actionsCompactes');
     expect(grc).toContain("aria-label={'Autres actions pour ' + o.name}");
-    expect(lire('../src/grc/RegistreSeries.tsx')).toMatch(/colonnes=\{colonnes\}\s*actionsCompactes/);
+    expect(grc).toMatch(
+      /<Button variant="subtle" size="xs" aria-label=\{'Autres actions pour ' \+ o\.name\}>\s*Autres actions/,
+    );
+    const fenetre = lire('../src/grc/RegistreFenetre.tsx');
+    expect(fenetre).not.toContain('page-recurrences');
+    expect(fenetre).not.toContain('<Registry');
+    expect(fenetre).toContain("aria-label={'Autres actions pour ' + objet.name}");
   });
 
   it('vues écrites en onglets et jour courant du calendrier pour les seules tâches récurrentes', () => {

@@ -10,7 +10,7 @@
    - Indicateurs en un bandeau à filets verticaux : grand chiffre, libellé, précision en gris, barre de progression fine.
    - Vues et échelles en onglets soulignés de cyan ; planning à rangées alternées, liseré rose des séries en retard,
      colonne d'aujourd'hui en cyan fin, repères en anneaux fins (la forme dit le sens, la couleur la double).
-   - Tableaux (vue Liste, registre) à rangées alternées, pastilles contournées ; calendrier à cases plates, jour courant
+   - Tableaux (vue Liste) à rangées alternées, pastilles contournées ; calendrier à cases plates, jour courant
      en cyan ; fenêtres à en-tête sobre, journal des résultats à liseré.
    Couleurs : jetons --rec-* ci-dessous (sombre, puis clair), mêmes valeurs que --vx-*, contrastes vérifiés par
    packages/ui/test/verre-recurrences-css.test.ts (texte 4,5:1, traits 3:1). Ni px ni rem ; aucun style en ligne
@@ -321,8 +321,7 @@ html[data-style='verre'][data-mantine-color-scheme]
     .outil-rond,
     .frise-complements,
     .frise-navigation .mantine-ActionIcon-root,
-    .frise-navigation .mantine-Button-root,
-    .registre-autres-actions
+    .frise-navigation .mantine-Button-root
   ) {
   border: var(--rec-trait) solid var(--rec-filet);
   border-radius: var(--rec-rayon);
@@ -367,6 +366,13 @@ html[data-style='verre'][data-mantine-color-scheme]
   background: var(--rec-panneau);
   box-shadow: none;
   color: var(--rec-texte);
+}
+
+html[data-style='verre'][data-mantine-color-scheme]
+  .page-recurrences.page-recurrences:not(#_)
+  :is(.liste-plus, .outil-rond, .frise-complements, .frise-navigation button):focus-visible {
+  outline: var(--suivi-trait-focus) solid var(--rec-cyan);
+  outline-offset: var(--rec-trait);
 }
 
 /* ---------------------------------------------------------------- Planning des séries, posé sur la page */
@@ -1219,118 +1225,6 @@ html[data-style='verre'][data-mantine-color-scheme]
   background: none;
   color: var(--rec-texte);
   font-weight: 600;
-}
-
-/* ---------------------------------------------------------------- Registre des séries */
-html[data-style='verre'][data-mantine-color-scheme] .page-recurrences.page-recurrences:not(#_) .rec-gris {
-  color: var(--rec-gris);
-  font-size: var(--mantine-font-size-sm);
-  white-space: nowrap;
-}
-html[data-style='verre'][data-mantine-color-scheme] .page-recurrences.page-recurrences:not(#_) .rec-sans {
-  color: var(--rec-gris);
-}
-html[data-style='verre'][data-mantine-color-scheme] .page-recurrences.page-recurrences:not(#_) .rec-echeance {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--mantine-spacing-xs);
-}
-html[data-style='verre'][data-mantine-color-scheme] .page-recurrences.page-recurrences:not(#_) .rec-echeance__date {
-  min-inline-size: 3.2em;
-  color: var(--rec-texte);
-  font-size: var(--mantine-font-size-sm);
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-}
-html[data-style='verre'][data-mantine-color-scheme] .page-recurrences.page-recurrences:not(#_) .rec-pastille {
-  display: inline-flex;
-  align-items: center;
-  padding: 0 0.6em;
-  border: var(--rec-trait) solid var(--rec-c, var(--rec-gris-trait));
-  border-radius: 999em;
-  color: var(--rec-texte);
-  font-size: var(--mantine-font-size-xs);
-  font-weight: 600;
-  line-height: 1.6;
-  white-space: nowrap;
-}
-html[data-style='verre'][data-mantine-color-scheme]
-  .page-recurrences.page-recurrences:not(#_)
-  .rec-pastille[data-etat='retard'] {
-  --rec-c: var(--rec-rose);
-}
-html[data-style='verre'][data-mantine-color-scheme]
-  .page-recurrences.page-recurrences:not(#_)
-  .rec-pastille[data-etat='attendu'] {
-  --rec-c: var(--rec-jaune);
-}
-html[data-style='verre'][data-mantine-color-scheme] .page-recurrences.page-recurrences:not(#_) .rec-tenue .vx-nombre {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--mantine-spacing-xs);
-  white-space: nowrap;
-}
-html[data-style='verre'][data-mantine-color-scheme]
-  .page-recurrences.page-recurrences:not(#_)
-  .rec-tenue
-  .vx-nombre__valeur {
-  min-inline-size: 3em;
-  color: var(--rec-texte);
-  font-size: var(--mantine-font-size-sm);
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-}
-html[data-style='verre'][data-mantine-color-scheme] .page-recurrences.page-recurrences:not(#_) .rec-tenue .vx-barre {
-  display: block;
-  flex: none;
-  inline-size: 5em;
-  block-size: 0.375em;
-  overflow: visible;
-}
-html[data-style='verre'][data-mantine-color-scheme]
-  .page-recurrences.page-recurrences:not(#_)
-  .rec-tenue
-  .vx-barre__plein {
-  fill: none;
-  stroke: var(--rec-c, var(--rec-cyan));
-  stroke-linecap: round;
-  stroke-width: 3;
-  vector-effect: non-scaling-stroke;
-}
-html[data-style='verre'][data-mantine-color-scheme]
-  .page-recurrences.page-recurrences:not(#_)
-  .rec-tenue
-  .vx-teinte--cyan {
-  --rec-c: var(--rec-cyan);
-}
-html[data-style='verre'][data-mantine-color-scheme]
-  .page-recurrences.page-recurrences:not(#_)
-  .rec-tenue
-  .vx-teinte--rose {
-  --rec-c: var(--rec-rose);
-}
-html[data-style='verre'][data-mantine-color-scheme]
-  .page-recurrences.page-recurrences:not(#_)
-  .registre-autres-actions.mantine-ActionIcon-root {
-  border-color: transparent;
-  background: transparent;
-  color: var(--rec-gris);
-  font-size: var(--mantine-font-size-lg);
-  line-height: 1;
-}
-html[data-style='verre'][data-mantine-color-scheme]
-  .page-recurrences.page-recurrences:not(#_)
-  .registre-autres-actions.mantine-ActionIcon-root:hover {
-  border-color: var(--rec-filet);
-  background: var(--rec-survol);
-  color: var(--rec-texte);
-}
-html[data-style='verre'][data-mantine-color-scheme]
-  .page-recurrences.page-recurrences:not(#_)
-  :is(.registre-autres-actions, .liste-plus, .outil-rond, .frise-complements, .frise-navigation button):focus-visible {
-  outline: var(--suivi-trait-focus) solid var(--rec-cyan);
-  outline-offset: var(--rec-trait);
 }
 
 /* ---------------------------------------------------------------- Fenêtres et volet ouverts depuis la page */

@@ -508,8 +508,8 @@ function ContenuPilotage() {
                         smsi={smsi}
                         policy={policy.data.definition}
                         onOpen={open}
-                        onEvaluation={setEvaluation}
                         onRelation={setRelation}
+                        onCreate={() => create(section === 'recurrences' ? 'task_series' : 'action')}
                       />
                       {/* Un seul bouton rond « + », qui propose les deux ajouts, celui de la vue en tête (critique Verre,
                           constat F71, 11/12/2026). */}

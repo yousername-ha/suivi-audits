@@ -58,6 +58,9 @@ import '@suivi/ui/verre-vulnerabilites.css';
 // feuille propre à la page (enveloppe .page-recurrences, fenêtres et volet ouverts depuis elle), chaque règle limitée à
 // html[data-style='verre'][data-mantine-color-scheme] … .page-recurrences:not(#_). Même place que la feuille du module.
 import '@suivi/ui/verre-recurrences.css';
+// Registre en fenêtre des pages Plan d'actions et Tâches récurrentes (16/12/2026) : feuille propre à la fenêtre (classe
+// « registre-verre » posée sur la fenêtre elle-même), même rendu sur les deux pages, juste après celle des récurrences.
+import '@suivi/ui/verre-registre.css';
 // Mode clair sobre du style « Verre » (02/12/2026) : couleurs et surfaces propres au mode clair, chaque règle limitée à
 // html[data-style='verre'][data-mantine-color-scheme='light']. Chargé en dernier.
 import '@suivi/ui/verre-clair.css';
