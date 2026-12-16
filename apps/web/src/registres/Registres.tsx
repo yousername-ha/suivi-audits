@@ -22,7 +22,6 @@ import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import {
-  REGISTRE_KINDS,
   REGISTRE_LABELS,
   ROLE_LABELS,
   STATUT_PLAN_REGISTRE_LABELS,
@@ -46,8 +45,8 @@ import { libelleDesignation, SelecteurResponsableTypé, useProposables } from '.
 import { AccesSujets } from './AccesSujets';
 import { Droits } from './Droits';
 import { ElementsFiltres } from './ElementsFiltres';
+import { KIND_OPTIONS, NouveauRegistre, usePerimetres } from './NouveauRegistre';
 import { statutElement } from './statut-element';
-import { BoutonRaison } from '../components/PiedFenetre';
 
 interface Perimetre {
   id: string;
@@ -62,14 +61,11 @@ interface Impact {
   liens: number;
   droits: number;
 }
-const KIND_OPTIONS = REGISTRE_KINDS.map((k) => ({ value: k, label: REGISTRE_LABELS[k] }));
 const ELEMENT_LABELS: Record<string, string> = {
   action: 'Action',
   nonconformity: 'Écart',
   task_series: 'Série de tâches',
 };
-
-const usePerimetres = () => useQuery({ queryKey: ['grc', 'smsis'], queryFn: () => get<Perimetre[]>('/api/grc/smsis') });
 
 function Puces({ r }: { r: RegistreDto }) {
   return (
@@ -257,95 +253,6 @@ function ResumePlan({ r }: { r: RegistreDto }) {
     </Group>
   );
 }
-function NouveauRegistre({
-  ouvert,
-  onClose,
-  onCree,
-}: {
-  ouvert: boolean;
-  onClose: () => void;
-  onCree: (r: RegistreDto) => void | Promise<void>;
-}) {
-  const perimetres = usePerimetres();
-  const [kind, setKind] = useState<string | null>('plan_actions');
-  const [name, setName] = useState('');
-  const [description, setDescription] = useState('');
-  const [referenceId, setReferenceId] = useState<string | null>(null);
-  const [autres, setAutres] = useState<string[]>([]);
-  const [restreint, setRestreint] = useState(false);
-  const [erreur, setErreur] = useState<unknown>(null);
-  const [envoi, setEnvoi] = useState(false);
-  const options = (perimetres.data ?? []).map((p) => ({ value: p.id, label: p.name }));
-  const valide = !!kind && !!name.trim() && !!referenceId;
-  const creer = async () => {
-    setEnvoi(true);
-    setErreur(null);
-    try {
-      const r = await api<RegistreDto>('POST', '/api/registres', {
-        body: { kind, name, description, referenceId, perimetres: autres, restreint },
-      });
-      await onCree(r);
-    } catch (e) {
-      setErreur(e);
-    } finally {
-      setEnvoi(false);
-    }
-  };
-  return (
-    <Modal opened={ouvert} onClose={onClose} title="Nouveau registre">
-      <Stack>
-        <ErrorAlert error={erreur} />
-        <Select label="Famille" required allowDeselect={false} data={KIND_OPTIONS} value={kind} onChange={setKind} />
-        <TextInput label="Nom" required value={name} onChange={(e) => setName(e.currentTarget.value)} />
-        <Textarea
-          label="Description"
-          autosize
-          minRows={2}
-          value={description}
-          onChange={(e) => setDescription(e.currentTarget.value)}
-        />
-        <Select
-          allowDeselect={false}
-          label="Périmètre de référence"
-          description="Politique métier et fuseau des éléments : il ne peut plus être retiré du registre."
-          descriptionProps={{ 'data-aide-permanente': true }}
-          required
-          searchable
-          data={options}
-          value={referenceId}
-          onChange={setReferenceId}
-        />
-        <MultiSelect
-          label="Autres périmètres"
-          description="Les éléments du registre y sont visibles sans être copiés."
-          searchable
-          data={options.filter((o) => o.value !== referenceId)}
-          value={autres}
-          onChange={setAutres}
-        />
-        <Checkbox
-          label="Registre restreint"
-          description="Seuls les droits attribués au registre (et les administrateurs) donnent accès."
-          checked={restreint}
-          onChange={(e) => setRestreint(e.currentTarget.checked)}
-        />
-        <Group justify="flex-end">
-          <Button variant="default" onClick={onClose}>
-            Annuler
-          </Button>
-          <BoutonRaison
-            loading={envoi}
-            raison={!valide && 'Renseignez la famille, le nom et le périmètre de référence pour créer le registre.'}
-            onClick={() => void creer()}
-          >
-            Créer
-          </BoutonRaison>
-        </Group>
-      </Stack>
-    </Modal>
-  );
-}
-
 /* ------------------------------------------------------------------------------------------------------- fiche */
 function FicheRegistre({ id }: { id: string }) {
   const registre = useQuery({ queryKey: ['registres', id], queryFn: () => get<RegistreDto>(`/api/registres/${id}`) });

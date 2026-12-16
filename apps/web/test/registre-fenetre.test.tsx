@@ -1,16 +1,22 @@
-/* Registre en fenêtre des pages Plan d'actions et Tâches récurrentes (demande du RSSI du 16/12/2026 : « un vrai registre,
-   soigné ») : onglets comptés, recherche sans accents, bascule des occurrences récurrentes, tri par défaut et par colonne,
-   attributs d'accessibilité, portée de la fenêtre. Données fictives, calcul pur et lecture des sources. */
-import { businessDefaults, type GrcObject } from '@suivi/shared';
+/* Registres en fenêtre des pages Plan d'actions et Tâches récurrentes (demandes du RSSI du 16/12/2026 : « un vrai registre,
+   soigné », puis « un registre contient des actions ») : niveau 1, les registres de la famille (éléments, retards,
+   avancement ou tenue, recherche, tri) ; niveau 2, le contenu d'un registre (onglets comptés, recherche sans accents, tri
+   par défaut et par colonne), ajout dans ce registre, déplacement, attributs d'accessibilité, portée de la fenêtre.
+   Données fictives, calcul pur et lecture des sources. */
+import { businessDefaults, type GrcObject, type RegistreDto } from '@suivi/shared';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   ariaSort,
   correspond,
+  elementsDuRegistre,
   ligneAction,
+  ligneRegistre,
   ligneSerie,
+  parRegistre,
   triSuivant,
   vueActions,
+  vueRegistres,
   vueSeries,
   type LigneAction,
 } from '../src/grc/registre-fiches';
@@ -140,6 +146,114 @@ describe('registre des tâches récurrentes : onglets, inactivité, tenue', () =
   });
 });
 
+describe('niveau 1 : liste des registres de la famille', () => {
+  const registre = (id: string, extra: Partial<RegistreDto>): RegistreDto =>
+    ({
+      id,
+      kind: 'plan_actions',
+      name: id,
+      description: '',
+      referenceId: 'p1',
+      restreint: false,
+      archived: false,
+      parDefaut: false,
+      version: 1,
+      dateDebut: null,
+      dateFin: null,
+      statut: 'prevu',
+      responsable: null,
+      avancement: { total: 0, terminees: 0 },
+      perimetres: [{ id: 'p1', name: 'Périmètre fictif' }],
+      autresPerimetres: 0,
+      role: null,
+      peut: { lire: true, contribuer: true, gerer: true },
+      peutAttribuer: false,
+      peutArchiver: false,
+      peutCreer: true,
+      elements: 0,
+      ...extra,
+    }) as RegistreDto;
+
+  it('éléments : les actions d’un plan ; les séries d’un registre de tâches (occurrences retirées du compte)', () => {
+    expect(elementsDuRegistre(registre('r1', { elements: 5, avancement: { total: 5, terminees: 2 } }))).toBe(5);
+    expect(
+      elementsDuRegistre(
+        registre('r2', { kind: 'recurrences', elements: 14, avancement: { total: 11, terminees: 4 } }),
+      ),
+    ).toBe(3);
+    expect(elementsDuRegistre(registre('r3', { kind: 'recurrences', elements: 0 }))).toBe(0);
+  });
+
+  it('fiches rangées par registre, sans registre ignorées', () => {
+    const avec = (id: string, registreId: string | null) => ({ objet: { id, registreId } as unknown as GrcObject });
+    const m = parRegistre([avec('a', 'r1'), avec('b', 'r2'), avec('c', 'r1'), avec('legacy:x', null)]);
+    expect([...m.keys()]).toEqual(['r1', 'r2']);
+    expect(m.get('r1')!.map((l) => l.objet.id)).toEqual(['a', 'c']);
+  });
+
+  it('ligne : retards inconnus tant que les fiches ne sont pas lues, avancement du serveur, tenue des séries', () => {
+    const plan = registre('r1', {
+      name: 'Audit interne fictif',
+      description: 'Actions de l’audit fictif',
+      avancement: { total: 4, terminees: 1 },
+      autresPerimetres: 2,
+    });
+    expect(ligneRegistre(plan, null, '—').retard).toBeNull();
+    const l = ligneRegistre(plan, [{ retard: true }, { retard: false }, { retard: true }], 'Équipe fictive');
+    expect([l.elements, l.retard, l.avancement]).toEqual([4, 2, { fait: 1, total: 4 }]);
+    expect(l.perimetres).toBe('Périmètre fictif, + 2 non accessibles');
+    expect(ligneRegistre(registre('r0', {}), [], '—').avancement).toBeNull();
+    const taches = registre('r2', { kind: 'recurrences', elements: 6, avancement: { total: 4, terminees: 0 } });
+    const t = ligneRegistre(
+      taches,
+      [
+        { retard: false, ok: 3, ko: 1 },
+        { retard: true, ok: 0, ko: 0 },
+      ],
+      '—',
+    );
+    expect([t.elements, t.retard, t.avancement]).toEqual([2, 1, { fait: 3, total: 4 }]);
+    expect(ligneRegistre(taches, [{ retard: false, ok: 0, ko: 0 }], '—').avancement).toBeNull();
+  });
+
+  it('recherche (nom, description, responsable, périmètres) ; registre par défaut d’abord, puis tri par colonne', () => {
+    const lignes = [
+      ligneRegistre(
+        registre('r1', { name: 'Revue de direction fictive', avancement: { total: 2, terminees: 2 } }),
+        [{ retard: false }, { retard: false }],
+        '—',
+      ),
+      ligneRegistre(
+        registre('r2', {
+          name: 'Plan d’actions — Périmètre fictif',
+          parDefaut: true,
+          avancement: { total: 5, terminees: 1 },
+        }),
+        [{ retard: true }],
+        '—',
+      ),
+      ligneRegistre(
+        registre('r3', {
+          name: 'Audit interne fictif',
+          description: 'Écarts de l’audit',
+          avancement: { total: 3, terminees: 0 },
+        }),
+        [],
+        'Équipe fictive',
+      ),
+    ];
+    expect(vueRegistres(lignes, { recherche: '', tri: null }).map((l) => l.registre.id)).toEqual(['r2', 'r3', 'r1']);
+    expect(vueRegistres(lignes, { recherche: 'ecarts AUDIT', tri: null }).map((l) => l.registre.id)).toEqual(['r3']);
+    expect(vueRegistres(lignes, { recherche: 'equipe', tri: null }).map((l) => l.registre.id)).toEqual(['r3']);
+    const ids = (cle: 'nom' | 'elements' | 'retard' | 'avancement', sens: 'asc' | 'desc') =>
+      vueRegistres(lignes, { recherche: '', tri: { cle, sens } }).map((l) => l.registre.id);
+    expect(ids('nom', 'asc')).toEqual(['r3', 'r2', 'r1']);
+    expect(ids('elements', 'desc')).toEqual(['r2', 'r3', 'r1']);
+    expect(ids('retard', 'desc')).toEqual(['r2', 'r3', 'r1']);
+    expect(ids('avancement', 'desc')).toEqual(['r1', 'r2', 'r3']);
+  });
+});
+
 describe('fenêtre : portée, accessibilité et données', () => {
   const source = lire('../src/grc/RegistreFenetre.tsx');
 
@@ -149,12 +263,62 @@ describe('fenêtre : portée, accessibilité et données', () => {
     expect(source).not.toMatch(/style=\{/);
     expect(source).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(/i);
     expect(source).toContain("closeButtonProps={{ 'aria-label': 'Fermer le registre' }}");
+    // Échap ferme d'abord la fenêtre ouverte par-dessus (création d'un registre, déplacement), pas les deux à la fois.
+    expect(source).toContain('closeOnEscape={!dessus}');
+    expect(source).toContain('setDessus(creation > 0 || !!deplace);');
   });
 
-  it('mêmes lectures et mêmes clés de cache que la page, toutes les pages lues', () => {
-    expect(source.match(/queryKey: \['grc', smsi, 'tasks-all', '', null, null\]/g)).toHaveLength(2);
+  it('mêmes lectures et mêmes clés de cache que la page, toutes les pages lues, une seule fois pour les deux niveaux', () => {
+    // Une seule lecture des fiches, partagée par la liste des registres et le contenu d'un registre.
+    expect(source.match(/queryKey: \['grc', smsi, 'tasks-all', '', null, null\]/g)).toHaveLength(1);
     expect(source).toContain("queryKey: ['grc', smsi, 'objects', 'task_series', '']");
     expect(source).toMatch(/if \(hasNextPage && !isFetchingNextPage && !isError\) void fetchNextPage\(\);/);
+    // Contenu d'un registre : les fiches lues, filtrées sur le registre ouvert.
+    expect(source.match(/\.filter\(\(l\) => l\.objet\.registreId === r\.id\)/g)).toHaveLength(2);
+  });
+
+  it('niveau 1 : registres de la famille qui portent le périmètre affiché, archivés sur demande', () => {
+    expect(source).toContain("queryKey: ['registres', 'fenetre', famille, smsi, archives]");
+    expect(source).toContain(
+      '`/api/registres?${new URLSearchParams({ kind: famille, perimetre: smsi, archives: String(archives) })}`',
+    );
+    expect(source).toContain("plan_actions: 'Registres d’actions'");
+    expect(source).toContain("recurrences: 'Registres de tâches récurrentes'");
+    expect(source).toContain("{series ? 'Registres de tâches' : 'Registres d’actions'}");
+    expect(source).toMatch(/\{\.\.\.ficheCliquable\(\(\) => onEntrer\(r\), `Ouvrir le registre \$\{r\.name\}`\)\}/);
+    expect(source).toContain("titre: 'Aucun registre',");
+    expect(source).toContain("titre: 'Ce registre est vide',");
+  });
+
+  it('création d’un registre : formulaire commun, avec le droit de modifier, famille fixée et périmètre proposé', () => {
+    expect(source).toContain("import { NouveauRegistre } from '../registres/NouveauRegistre';");
+    expect(source).toContain("onCreer={can('ecarts', 'modifier') ? () => setCreation((n) => n + 1) : null}");
+    expect(source).toMatch(/<NouveauRegistre[\s\S]*famille=\{famille\}[\s\S]*perimetre=\{smsi\}/);
+    // Le registre créé s'ouvre aussitôt (niveau 2).
+    expect(source).toMatch(/onCree=\{async \(cree\) => \{[\s\S]*setCourant\(cree\);/);
+    // L'écran « Registres et droits » réutilise le même formulaire, sans copie.
+    const registres = lire('../src/registres/Registres.tsx');
+    expect(registres).not.toContain('function NouveauRegistre');
+    expect(registres).toContain("import { KIND_OPTIONS, NouveauRegistre, usePerimetres } from './NouveauRegistre';");
+    const formulaire = lire('../src/registres/NouveauRegistre.tsx');
+    expect(formulaire).toContain("useState<string | null>(famille ?? 'plan_actions')");
+    expect(formulaire).toContain('useState<string | null>(perimetre ?? null)');
+    expect(formulaire).toContain('disabled={!!famille}');
+  });
+
+  it('niveau 2 : retour aux registres, gestion par la fiche existante, déplacement par la commande existante', () => {
+    expect(source).toContain('<nav aria-label="Fil d’Ariane" className="registre-verre__fil">');
+    expect(source).toContain('onRetour={() => setCourant(null)}');
+    expect(source).toContain('to={`/registres/${r.id}`}');
+    expect(source).toContain("import { DeplacerElement, peutEtreDeplace } from '../registres/Deplacement';");
+    expect(source).toContain('const onDeplacer = r.peut.gerer && !r.archived ? setDeplace : null;');
+    expect(source.match(/onDeplacer=\{onDeplacer && peutEtreDeplace\(o\) \? onDeplacer : undefined\}/g)).toHaveLength(
+      2,
+    );
+    expect(source).toContain('smsi={objet.smsiId}');
+    // La bascule « Occurrences récurrentes » disparaît : les occurrences vivent dans les registres de tâches récurrentes.
+    expect(source).not.toContain('Occurrences récurrentes (');
+    expect(source).toContain('vueActions(toutes, { recherche, onglet, occurrences: true, tri })');
   });
 
   it('recherche focalisée à l’ouverture, en-têtes triables avec aria-sort, ligne entière ouvrant la fiche', () => {
@@ -165,9 +329,20 @@ describe('fenêtre : portée, accessibilité et données', () => {
     expect(source).toContain('Effacer la recherche et les filtres');
   });
 
-  it('bouton d’ajout seulement avec le droit de modifier, qui ferme la fenêtre', () => {
-    expect(source).toMatch(/ajout: can\('ecarts', 'modifier'\) &&/);
-    expect(source).toContain('onClick={puisFermer<unknown>(() => onCreate())}');
+  it('ajout dans le registre ouvert, s’il accepte des créations du périmètre affiché ; la fenêtre se ferme', () => {
+    expect(source).toContain('const ajout = r.peutCreer && r.referenceId === smsi && (');
+    expect(source).toContain('onClick={() => puisFermer(onCreate)(r.id)}');
     expect(lire('../src/main.tsx')).toContain("import '@suivi/ui/verre-registre.css';");
+    // La page crée la fiche avec ce registre d'accueil préréglé ; l'éditeur le reprend, le sélecteur le propose.
+    const pilotage = lire('../src/pages/Pilotage.tsx');
+    expect(pilotage).toMatch(
+      /onCreate=\{\(registreId\) =>\s*createDans\(section === 'recurrences' \? 'task_series' : 'action', registreId\)/,
+    );
+    expect(pilotage).toContain('setPreset({ registreId });');
+    const editeur = lire('../src/grc/ObjectEditor.tsx');
+    expect(editeur).toContain('if (!object) setRegistreId(preset?.registreId ?? null);');
+    expect(lire('../src/registres/SelecteurRegistre.tsx')).toContain(
+      '(r.peut.gerer || (r.id === value && r.peutCreer))',
+    );
   });
 });

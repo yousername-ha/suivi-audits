@@ -212,7 +212,8 @@ describe('planning d’audit et boutons d’ajout (F103, F107)', () => {
     for (const f of [
       '../src/grc/TachesAction.tsx',
       '../src/pilotage/Perimetres.tsx',
-      '../src/registres/Registres.tsx',
+      // Formulaire « Nouveau registre », extrait de Registres.tsx pour la fenêtre des registres (16/12/2026).
+      '../src/registres/NouveauRegistre.tsx',
       '../src/pages/AdminCalendriers.tsx',
       '../src/pages/AdminTypesProcessus.tsx',
       '../src/processus/FicheCarteProcessus.tsx',

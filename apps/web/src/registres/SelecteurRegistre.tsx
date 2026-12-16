@@ -61,7 +61,11 @@ export function SelecteurRegistre({
       </Text>
     );
   }
-  const choix = registres.filter((r) => r.referenceId === smsi && !r.archived && r.peut.gerer);
+  // Le registre préréglé par la fenêtre des registres (création « dans ce registre ») reste proposé même si la personne
+  // n'y crée qu'à titre de responsable désignée (peutCreer) ; l'API reste seule juge.
+  const choix = registres.filter(
+    (r) => r.referenceId === smsi && !r.archived && (r.peut.gerer || (r.id === value && r.peutCreer)),
+  );
   return (
     <Select
       label={`${REGISTRE_LABELS[famille]} d’accueil`}

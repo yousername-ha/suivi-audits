@@ -1,7 +1,7 @@
 /* Registre en fenêtre des pages Actions > Tâches récurrentes et Actions > Plan d'actions (refonte du 16/12/2026, demande
    du RSSI : « un vrai registre, soigné ») : lignes, onglets comptés, recherche et tri, calculés sur les fiches chargées.
    Calcul pur, sans requête : rien n'est créé ni deviné ; une donnée absente reste absente (« — » à l'écran). */
-import type { BusinessPolicy, GrcObject } from '@suivi/shared';
+import type { BusinessPolicy, GrcObject, RegistreDto } from '@suivi/shared';
 import { enRetard, estOccurrence } from './etat-action';
 import type { EtatEcheance, SyntheseSerie } from './taches-recurrentes';
 
@@ -228,4 +228,97 @@ export function vueSeries(
     return comparerNombres(a.echeance, b.echeance, tri.sens) || comparerNoms(a.nom, b.nom);
   });
   return { lignes, comptes, base: base.length };
+}
+
+/* ---------- Registres (niveau 1 de la fenêtre) ---------- */
+/* Correction du RSSI (16/12/2026) : « un registre contient des actions ». La fenêtre liste d'abord les registres de la
+   famille (plan d'actions ou tâches récurrentes), puis le contenu de celui qu'on ouvre. Les nombres d'éléments et
+   l'avancement viennent du serveur (RegistreDto) ; les retards et la tenue, des fiches déjà lues par la page. */
+
+/** Nombre d'éléments affichés d'un registre : ses actions (plan d'actions) ou ses tâches récurrentes (séries). Dans un
+    registre de tâches récurrentes, le serveur compte séries et occurrences (`elements`) et, à part, les actions
+    (`avancement.total`), qui n'y sont que des occurrences (registreKindOf) : la différence donne les séries. */
+export function elementsDuRegistre(r: RegistreDto): number {
+  return r.kind === 'recurrences' ? Math.max(0, r.elements - r.avancement.total) : r.avancement.total;
+}
+
+/** Range des lignes par registre (identifiant), dans l'ordre reçu ; une fiche sans registre n'est rangée nulle part. */
+export function parRegistre<L extends { objet: GrcObject }>(lignes: readonly L[]): Map<string, L[]> {
+  const out = new Map<string, L[]>();
+  for (const l of lignes) {
+    const id = l.objet.registreId;
+    if (!id) continue;
+    const liste = out.get(id);
+    if (liste) liste.push(l);
+    else out.set(id, [l]);
+  }
+  return out;
+}
+
+export type CleTriRegistre = 'nom' | 'elements' | 'retard' | 'avancement';
+
+export interface LigneRegistre {
+  registre: RegistreDto;
+  nom: string;
+  description: string | null;
+  elements: number;
+  /** Éléments en retard parmi les fiches lues ; null tant qu'elles ne sont pas toutes lues. */
+  retard: number | null;
+  /** Plan d'actions : actions terminées sur actions suivies (serveur). Tâches récurrentes : résultats réalisés sur
+      résultats enregistrés (fiches lues). Null sans donnée. */
+  avancement: { fait: number; total: number } | null;
+  /** Noms des périmètres lisibles, puis le nombre des autres. */
+  perimetres: string;
+  /** Texte du responsable (plan d'actions), pour la recherche ; « — » sans responsable. */
+  responsable: string;
+}
+
+export function ligneRegistre(
+  r: RegistreDto,
+  contenu: { retard: boolean; ok?: number; ko?: number }[] | null,
+  responsable: string,
+): LigneRegistre {
+  const description = r.description.trim() ? r.description : null;
+  let avancement: LigneRegistre['avancement'] = null;
+  if (r.kind === 'plan_actions')
+    avancement = r.avancement.total ? { fait: r.avancement.terminees, total: r.avancement.total } : null;
+  else if (contenu) {
+    const ok = contenu.reduce((n, l) => n + (l.ok ?? 0), 0),
+      ko = contenu.reduce((n, l) => n + (l.ko ?? 0), 0);
+    avancement = ok + ko ? { fait: ok, total: ok + ko } : null;
+  }
+  return {
+    registre: r,
+    nom: r.name,
+    description,
+    elements: elementsDuRegistre(r),
+    retard: contenu ? contenu.filter((l) => l.retard).length : null,
+    avancement,
+    perimetres: [
+      ...r.perimetres.map((p) => p.name),
+      ...(r.autresPerimetres ? [`+ ${r.autresPerimetres} non accessible${r.autresPerimetres > 1 ? 's' : ''}`] : []),
+    ].join(', '),
+    responsable,
+  };
+}
+
+/** Recherche (nom, description, responsable, périmètres) et tri ; par défaut, le registre par défaut d'abord, puis le nom. */
+export function vueRegistres(
+  toutes: readonly LigneRegistre[],
+  { recherche, tri }: { recherche: string; tri: Tri<CleTriRegistre> | null },
+): LigneRegistre[] {
+  const lignes = toutes.filter((l) => correspond(recherche, [l.nom, l.description, l.responsable, l.perimetres]));
+  const part = (l: LigneRegistre) => (l.avancement ? l.avancement.fait / l.avancement.total : null);
+  lignes.sort((a, b) => {
+    if (!tri) {
+      if (a.registre.parDefaut !== b.registre.parDefaut) return a.registre.parDefaut ? -1 : 1;
+      return comparerNoms(a.nom, b.nom);
+    }
+    const s = tri.sens === 'asc' ? 1 : -1;
+    if (tri.cle === 'nom') return s * comparerNoms(a.nom, b.nom);
+    if (tri.cle === 'elements') return s * (a.elements - b.elements) || comparerNoms(a.nom, b.nom);
+    if (tri.cle === 'retard') return comparerNombres(a.retard, b.retard, tri.sens) || comparerNoms(a.nom, b.nom);
+    return comparerNombres(part(a), part(b), tri.sens) || comparerNoms(a.nom, b.nom);
+  });
+  return lignes;
 }

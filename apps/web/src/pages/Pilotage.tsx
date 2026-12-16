@@ -254,7 +254,9 @@ function ContenuPilotage() {
     } | null>(null),
     [schedule, setSchedule] = useState<GrcObject | null>(null),
     [initial, setInitial] = useState<Record<string, unknown> | undefined>(undefined),
-    [preset, setPreset] = useState<{ name?: string; data?: Record<string, unknown> } | undefined>(undefined);
+    [preset, setPreset] = useState<{ name?: string; data?: Record<string, unknown>; registreId?: string } | undefined>(
+      undefined,
+    );
   useEffect(() => {
     if (perimetreUrl) setSelected(perimetreUrl);
   }, [perimetreUrl]);
@@ -330,6 +332,15 @@ function ContenuPilotage() {
     setVue(undefined);
     setInitial(undefined);
     setPreset({ name, data });
+    setOpened(true);
+  };
+  /** Fiche créée dans un registre choisi depuis la fenêtre des registres (registre d'accueil préréglé, modifiable). */
+  const createDans = (k: GrcKind, registreId: string) => {
+    setEditing(null);
+    setKind(k);
+    setVue(undefined);
+    setInitial(undefined);
+    setPreset({ registreId });
     setOpened(true);
   };
   /** Risque du registre issu d'une étude EBIOS RM : intitulé, étude et scénario préremplis. */
@@ -501,15 +512,17 @@ function ContenuPilotage() {
                 <Tasks
                   outils={
                     <>
-                      {/* Le registre des fiches s'ouvre en fenêtre ; il n'est plus affiché sous le planning (demande du
-                          RSSI du 16/12/2026). */}
+                      {/* Les registres s'ouvrent en fenêtre : la liste des registres de la famille, puis le contenu de
+                          celui qu'on ouvre ; plus rien sous le planning (demandes du RSSI du 16/12/2026). */}
                       <RegistreEnFenetre
                         series={section === 'recurrences'}
                         smsi={smsi}
                         policy={policy.data.definition}
                         onOpen={open}
                         onRelation={setRelation}
-                        onCreate={() => create(section === 'recurrences' ? 'task_series' : 'action')}
+                        onCreate={(registreId) =>
+                          createDans(section === 'recurrences' ? 'task_series' : 'action', registreId)
+                        }
                       />
                       {/* Un seul bouton rond « + », qui propose les deux ajouts, celui de la vue en tête (critique Verre,
                           constat F71, 11/12/2026). */}

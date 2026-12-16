@@ -3,7 +3,7 @@
 import { Alert, Button, Checkbox, Select, Stack, Text, Textarea } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { registreKindOf, type GrcObject, type ImpactDeplacement, type RegistreDto, pluriel } from '@suivi/shared';
 import { api, get } from '../api';
 import { ErrorAlert } from '../components/common';
@@ -13,7 +13,18 @@ const DEPLACABLES = ['action', 'nonconformity', 'task_series'];
 export const peutEtreDeplace = (o: GrcObject) =>
   DEPLACABLES.includes(o.kind) && !(o.kind === 'action' && typeof o.data.seriesId === 'string' && o.data.seriesId);
 
-export function DeplacerElement({ smsi, object, onDone }: { smsi: string; object: GrcObject; onDone?: () => void }) {
+export function DeplacerElement({
+  smsi,
+  object,
+  onDone,
+  siAucun = null,
+}: {
+  smsi: string;
+  object: GrcObject;
+  onDone?: () => void;
+  /** Rendu quand aucun registre cible n'est proposé, une fois la liste lue (fenêtre des registres) ; rien par défaut. */
+  siAucun?: ReactNode;
+}) {
   const qc = useQueryClient();
   const famille = registreKindOf(object.kind, object.data);
   const registres = useQuery({
@@ -61,7 +72,7 @@ export function DeplacerElement({ smsi, object, onDone }: { smsi: string; object
       setEnvoi(false);
     }
   };
-  if (!famille || !options.length) return null;
+  if (!famille || !options.length) return registres.isSuccess || !famille ? siAucun : null;
   const nomsPerimetres = (l: { perimetres: { name: string }[]; autresPerimetres: number }) =>
     l.perimetres.map((p) => p.name).join(', ') +
     (l.autresPerimetres

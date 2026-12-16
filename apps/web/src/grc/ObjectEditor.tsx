@@ -153,8 +153,9 @@ export function ObjectEditor({
   object: GrcObject | null;
   opened: boolean;
   onClose: () => void;
-  /** Création préremplie (risque issu d'une étude EBIOS RM : intitulé, étude, scénario). */
-  preset?: { name?: string; data?: Record<string, unknown> };
+  /** Création préremplie (risque issu d'une étude EBIOS RM : intitulé, étude, scénario ; action créée dans un registre
+      choisi depuis la fenêtre des registres). */
+  preset?: { name?: string; data?: Record<string, unknown>; registreId?: string };
   /** Ouvre une autre fiche (occurrence suivante d'une série après une validation). */
   onOpenObject?: (o: GrcObject) => void;
 }) {
@@ -203,6 +204,8 @@ export function ObjectEditor({
     if (opened) {
       setName(object?.name ?? preset?.name ?? '');
       setData(object?.data ?? { ...initial(kind, policy), ...(preset?.data ?? {}) });
+      // Registre d'accueil : celui de la fenêtre des registres s'il est préréglé, sinon le registre par défaut.
+      if (!object) setRegistreId(preset?.registreId ?? null);
       setError(null);
       setArchiveConfirm(false);
     }

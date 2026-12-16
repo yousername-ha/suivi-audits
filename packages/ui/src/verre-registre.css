@@ -1,6 +1,6 @@
 /* ========================================================================
-   REGISTRE EN FENÊTRE — pages Actions > Tâches récurrentes et Actions > Plan d'actions (demande du RSSI du 16/12/2026 :
-   « un vrai registre, soigné »), dans le vocabulaire des pages Tâches récurrentes et Vulnérabilités : fond indigo, surfaces
+   REGISTRES EN FENÊTRE — pages Actions > Tâches récurrentes et Actions > Plan d'actions (demandes du RSSI du 16/12/2026 :
+   « un vrai registre, soigné », puis une fenêtre à deux niveaux : les registres, puis le contenu de l'un d'eux), dans le vocabulaire des pages Tâches récurrentes et Vulnérabilités : fond indigo, surfaces
    à plat, angles nets, filets fins, onglets soulignés de cyan, pastilles contournées, mini-barres.
    Portée : la fenêtre seule. Chaque règle part de html[data-style='verre'][data-mantine-color-scheme] puis de la classe
    « registre-verre » posée sur la racine de la fenêtre (classNames.root, apps/web/src/grc/RegistreFenetre.tsx) ; aucune
@@ -314,6 +314,74 @@ html[data-style='verre'][data-mantine-color-scheme] .registre-verre:not(#_):not(
   font-variant-numeric: tabular-nums;
 }
 
+/* ---------------------------------------------------------------- Niveau 2 : fil d'Ariane et en-tête du registre ouvert */
+html[data-style='verre'][data-mantine-color-scheme] .registre-verre:not(#_):not(#_) .registre-verre__tete {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-2xs);
+}
+html[data-style='verre'][data-mantine-color-scheme] .registre-verre:not(#_):not(#_) .registre-verre__retour {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--mantine-spacing-2xs);
+  min-block-size: var(--verre-cible-min);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--reg-cyan);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+}
+html[data-style='verre'][data-mantine-color-scheme] .registre-verre:not(#_):not(#_) .registre-verre__retour:hover {
+  text-decoration: underline;
+}
+html[data-style='verre'][data-mantine-color-scheme] .registre-verre:not(#_):not(#_) .registre-verre__tete-ligne {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mantine-spacing-xs) var(--mantine-spacing-lg);
+}
+html[data-style='verre'][data-mantine-color-scheme] .registre-verre:not(#_):not(#_) .registre-verre__tete-texte {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
+  min-inline-size: 0;
+}
+html[data-style='verre'][data-mantine-color-scheme] .registre-verre:not(#_):not(#_) .registre-verre__nom-registre {
+  margin: 0;
+  color: var(--reg-texte);
+  font-size: var(--mantine-font-size-lg);
+  font-weight: 700;
+  line-height: 1.3;
+}
+html[data-style='verre'][data-mantine-color-scheme] .registre-verre:not(#_):not(#_) .registre-verre__gerer {
+  color: var(--reg-cyan);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+  text-decoration: none;
+}
+html[data-style='verre'][data-mantine-color-scheme] .registre-verre:not(#_):not(#_) .registre-verre__gerer:hover {
+  text-decoration: underline;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .registre-verre:not(#_):not(#_)
+  :is(.registre-verre__retour, .registre-verre__gerer, .registre-verre__nom-registre):focus-visible {
+  border-radius: var(--reg-rayon);
+  outline: var(--suivi-trait-focus) solid var(--reg-cyan);
+  outline-offset: var(--reg-trait-fort);
+}
+html[data-style='verre'][data-mantine-color-scheme] .registre-verre:not(#_):not(#_) .registre-verre__description {
+  max-inline-size: 60em;
+  margin: 0;
+  color: var(--reg-gris);
+  font-size: var(--mantine-font-size-sm);
+}
+
 /* ---------------------------------------------------------------- Tableau : défile dans la fenêtre, en-tête collant */
 html[data-style='verre'][data-mantine-color-scheme] .registre-verre:not(#_):not(#_) .registre-verre__defilement {
   flex: 1 1 auto;
@@ -469,6 +537,35 @@ html[data-style='verre'][data-mantine-color-scheme]
   color: var(--reg-jaune);
   font-weight: 600;
 }
+html[data-style='verre'][data-mantine-color-scheme] .registre-verre:not(#_):not(#_) .registre-verre__nombre {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  white-space: nowrap;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .registre-verre:not(#_):not(#_)
+  .registre-verre__table
+  tbody
+  td.registre-verre__nombre {
+  padding-inline-end: var(--mantine-spacing-lg);
+  font-weight: 600;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .registre-verre:not(#_):not(#_)
+  .registre-verre__table
+  thead
+  th.registre-verre__nombre {
+  padding-inline-end: var(--mantine-spacing-lg);
+  text-align: end;
+}
+html[data-style='verre'][data-mantine-color-scheme]
+  .registre-verre:not(#_):not(#_)
+  .registre-verre__table
+  tbody
+  td.registre-verre__perimetres {
+  max-inline-size: 18em;
+  white-space: normal;
+}
 html[data-style='verre'][data-mantine-color-scheme] .registre-verre:not(#_):not(#_) .registre-verre__col-commandes {
   inline-size: 1%;
   text-align: end;
@@ -553,12 +650,12 @@ html[data-style='verre'][data-mantine-color-scheme]
 }
 html[data-style='verre'][data-mantine-color-scheme]
   .registre-verre:not(#_):not(#_)
-  :is(.reg-pastille[data-etat='attendu'], .tache-etat[data-ton='amber']) {
+  :is(.reg-pastille[data-etat='attendu'], .reg-pastille[data-teinte='jaune'], .tache-etat[data-ton='amber']) {
   --reg-c: var(--reg-jaune);
 }
 html[data-style='verre'][data-mantine-color-scheme]
   .registre-verre:not(#_):not(#_)
-  :is(.tache-etat[data-ton='teal'], .tache-resultat[data-resultat='ok']) {
+  :is(.reg-pastille[data-teinte='cyan'], .tache-etat[data-ton='teal'], .tache-resultat[data-resultat='ok']) {
   --reg-c: var(--reg-cyan);
 }
 html[data-style='verre'][data-mantine-color-scheme]
