@@ -109,7 +109,15 @@ test('Récurrences : fenêtre de réalisation, enchaînement et calendrier iCale
 
     // Calendrier iCalendar : fichier incorrect refusé en aperçu, puis fichier valide importé.
     // Critique Verre, constat F65 (11/12/2026) : les séries sont des lignes de tableau ; la ligne ouvre la fiche.
-    await page.getByRole('row').filter({ hasText: titreCalendrier }).getByRole('cell').first().click();
+    // Le registre des séries s'ouvre en fenêtre depuis la barre d'outils (demande du RSSI du 16/12/2026).
+    await page.getByRole('button', { name: 'Registre des tâches' }).click();
+    await page
+      .getByRole('dialog', { name: 'Registre des tâches' })
+      .getByRole('row')
+      .filter({ hasText: titreCalendrier })
+      .getByRole('cell')
+      .first()
+      .click();
     fiche = page.getByRole('dialog');
     const planning = fiche.getByRole('group', { name: 'Planning de la série' });
     const zone = planning.getByRole('textbox', { name: 'Ou collez le contenu du calendrier' });

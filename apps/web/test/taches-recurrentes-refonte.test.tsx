@@ -162,7 +162,9 @@ describe('portée de la refonte : la page seule', () => {
     const pilotage = lire('../src/pages/Pilotage.tsx');
     expect(pilotage).toContain("<EnveloppeRecurrences actif={section === 'recurrences'}>");
     expect(pilotage).toMatch(/actif \? <Stack className="page-recurrences">\{children\}<\/Stack> : <>\{children\}<\/>/);
-    expect(pilotage).toContain('<RegistreDesSeries');
+    // Le registre s'ouvre en fenêtre depuis la barre d'outils, il n'est plus sous le planning (16/12/2026).
+    expect(pilotage).toContain('<RegistreEnFenetre');
+    expect(pilotage).not.toContain('<RegistreDesSeries');
   });
 
   it('registre commun : colonnes et bouton « ⋯ » facultatifs, « Autres actions » écrit par défaut', () => {

@@ -50,7 +50,7 @@ import { RiskEvaluation } from '../grc/Risks';
 import { RiskMap } from '../grc/RiskMap';
 import { Imports } from '../grc/Imports';
 import { BusinessPolicyPanel } from '../grc/BusinessPolicy';
-import { RegistreDesSeries } from '../grc/RegistreSeries';
+import { RegistreEnFenetre } from '../grc/RegistreFenetre';
 import { BusinessRegistry } from '../pilotage/Registry';
 import { cheminRetourSur } from '../retour';
 import { RecordEditor, type VueFiche } from '../pilotage/RecordEditor';
@@ -500,27 +500,39 @@ function ContenuPilotage() {
               <EnveloppeRecurrences actif={section === 'recurrences'}>
                 <Tasks
                   outils={
-                    can('ecarts', 'modifier') && (
-                      // Un seul bouton rond « + », qui propose les deux ajouts, celui de la vue en tête (critique Verre,
-                      // constat F71, 11/12/2026).
-                      <Menu position="bottom-end" withinPortal={false}>
-                        <Menu.Target>
-                          <Tooltip label="Ajouter" withArrow>
-                            <ActionIcon variant="default" size="lg" className="outil-rond" aria-label="Ajouter">
-                              <span aria-hidden="true">+</span>
-                            </ActionIcon>
-                          </Tooltip>
-                        </Menu.Target>
-                        <Menu.Dropdown>
-                          <Menu.Item onClick={() => create(section === 'recurrences' ? 'task_series' : 'action')}>
-                            {section === 'recurrences' ? 'Ajouter une tâche récurrente' : 'Ajouter une action'}
-                          </Menu.Item>
-                          <Menu.Item onClick={() => create(section === 'recurrences' ? 'action' : 'task_series')}>
-                            {section === 'recurrences' ? 'Ajouter une action' : 'Ajouter une tâche récurrente'}
-                          </Menu.Item>
-                        </Menu.Dropdown>
-                      </Menu>
-                    )
+                    <>
+                      {/* Le registre des fiches s'ouvre en fenêtre ; il n'est plus affiché sous le planning (demande du
+                          RSSI du 16/12/2026). */}
+                      <RegistreEnFenetre
+                        series={section === 'recurrences'}
+                        smsi={smsi}
+                        policy={policy.data.definition}
+                        onOpen={open}
+                        onEvaluation={setEvaluation}
+                        onRelation={setRelation}
+                      />
+                      {/* Un seul bouton rond « + », qui propose les deux ajouts, celui de la vue en tête (critique Verre,
+                          constat F71, 11/12/2026). */}
+                      {can('ecarts', 'modifier') && (
+                        <Menu position="bottom-end" withinPortal={false}>
+                          <Menu.Target>
+                            <Tooltip label="Ajouter" withArrow>
+                              <ActionIcon variant="default" size="lg" className="outil-rond" aria-label="Ajouter">
+                                <span aria-hidden="true">+</span>
+                              </ActionIcon>
+                            </Tooltip>
+                          </Menu.Target>
+                          <Menu.Dropdown>
+                            <Menu.Item onClick={() => create(section === 'recurrences' ? 'task_series' : 'action')}>
+                              {section === 'recurrences' ? 'Ajouter une tâche récurrente' : 'Ajouter une action'}
+                            </Menu.Item>
+                            <Menu.Item onClick={() => create(section === 'recurrences' ? 'action' : 'task_series')}>
+                              {section === 'recurrences' ? 'Ajouter une action' : 'Ajouter une tâche récurrente'}
+                            </Menu.Item>
+                          </Menu.Dropdown>
+                        </Menu>
+                      )}
+                    </>
                   }
                   key={smsi + section}
                   smsi={smsi}
@@ -530,15 +542,6 @@ function ContenuPilotage() {
                 />
                 {section === 'recurrences' && can('ecarts', 'modifier') && (
                   <SeriesProposees onPreparer={(name, data) => createPreset('task_series', name, data)} />
-                )}
-                {section === 'recurrences' && (
-                  <RegistreDesSeries
-                    smsi={smsi}
-                    policy={policy.data.definition}
-                    onOpen={open}
-                    onEvaluation={setEvaluation}
-                    onRelation={setRelation}
-                  />
                 )}
               </EnveloppeRecurrences>
             )}
