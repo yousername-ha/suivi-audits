@@ -2283,3 +2283,49 @@ html[data-style='verre'] .vb-fiche-objectif {
     clip-path: inset(50%);
   }
 }
+
+html[data-style='verre'] {
+  .ris-registre {
+    width: min(100%, 108rem);
+    margin-inline: auto;
+  }
+  .ris-registre .ris-tuile[aria-pressed='true'] {
+    outline: 1px solid var(--verre-focus);
+  }
+  .ris-registre :is(.ris-tuile, .ris-registre__liste) {
+    padding-block: 6px;
+    border-radius: 5px;
+    background: var(--vb-fond);
+    border: 1px solid var(--vb-bord);
+  }
+  .mantine-Modal-content.fiche-compacte.risque-verre:not([data-full-screen]) {
+    width: min(49rem, 100%);
+    flex-basis: min(49rem, 100%);
+  }
+  .risque-verre .risque-grille {
+    gap: 12px 16px;
+  }
+  .risque-faits {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr));
+    gap: 16px;
+  }
+  .risque-verre .risque-grille > .mantine-Stack-root {
+    gap: 4px;
+  }
+  .risque-etape {
+    border-top: 1px solid var(--vb-bord);
+  }
+  .risque-etape summary {
+    cursor: pointer;
+    font-size: 0.925rem;
+    padding-block: 8px;
+  }
+  .risque-etape summary::marker {
+    color: var(--verre-focus);
+  }
+  .risque-etape small {
+    float: right;
+    color: var(--verre-secondaire);
+  }
+}

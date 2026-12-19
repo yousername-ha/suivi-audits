@@ -17,7 +17,7 @@ import { compterPuces } from '../components/recherche-liste';
 import { ErrorAlert } from '../components/common';
 import { useResponsables } from '../components/selecteurs';
 import { ficheCliquable } from '../fiche-cliquable';
-import { useCan } from '../session';
+import { useCan, useStyleVerre } from '../session';
 import { CommandesRisque } from './CommandesRisque';
 import { BarreRepartition, LegendeEchelle, NiveauRisque, useMethodePerimetre } from './EchelleRisques';
 import { joursEcoules, niveauParLibelle, syntheseRegistre, type LigneRegistre } from './gestion-risques';
@@ -67,6 +67,7 @@ export function RegistreRisques({
   ajout?: ReactNode;
 }) {
   const can = useCan();
+  const verre = useStyleVerre();
   const { methode: publiee } = useMethodePerimetre(smsi);
   const rampe = useRampeVerre();
   const methode = publiee && rampe ? { ...publiee, levels: niveauxAffiches(publiee.levels, rampe) } : publiee;
@@ -211,6 +212,7 @@ export function RegistreRisques({
           />
           <TuileChiffre
             titre="Revues échues"
+            bouton={verre ? { presse: retard, onClick: () => setRetard((v) => !v) } : undefined}
             valeur={synthese.revuesEchues.nombre}
             ton={synthese.revuesEchues.nombre ? 'danger' : undefined}
             detail={synthese.revuesEchues.nombre ? synthese.revuesEchues.noms.join(' · ') : 'Aucune revue en retard'}

@@ -1,5 +1,7 @@
 # Reprendre Suivi des audits
 
+> **19/12/2026, Paris — Registre et fiche risque, Codex Verre bleu**. Sur `refonte-verre` depuis `2cdb1f08`, liste des actifs et des faits, périmètres disponibles et étapes de la méthode repliables. Vitest ciblé (231 web, 327 UI), tsc --noEmit, ESLint, Prettier et Vite réussis (code 0). Démo Chromium Linux à 1 366 et 1 920 pixels sur données fictives. Windows et écritures sur API réelle non testés.
+
 > **14/12/2026, Paris — Associations de la fiche objectif, Codex Verre bleu**. Sur `refonte-verre` depuis `a31c369e`, les liens et les processus gardent leurs identifiants. Enjeux et planification utilisent les formats existants. Vérifications avec Vitest, TypeScript, ESLint, Vite et Chromium Linux à 1 366 × 768 sur données fictives. Windows et écritures sur API réelle non testés.
 
 > **14/12/2026, Paris — Listes de réunion, Codex Verre bleu**. Sur `refonte-verre` depuis `c6c264da`, saisie ligne par ligne et suggestions du périmètre. Les libellés restent du texte dans les rapports. Vitest ciblé (92 web, 327 UI), ESLint, Vite et Chromium Linux sur données fictives réussis (code 0). Windows et API réelle non testés.

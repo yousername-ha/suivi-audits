@@ -1,3 +1,4 @@
+import { AssociationsVerre } from './AssociationsVerre';
 import { ListeRevue } from './ListeRevue';
 import { Checkbox, Fieldset, MultiSelect, NumberInput, Select, Stack, Textarea, TextInput, Text } from '@mantine/core';
 import { jourDuChamp, PILOTAGE_FIELDS, type GrcKind, type PilotageField } from '@suivi/shared';
@@ -26,12 +27,14 @@ export interface Source {
 export function ChampLien({
   smsi,
   f,
+  ajout,
   value,
   onChange,
   readonly,
 }: {
   smsi: string;
   f: PilotageField;
+  ajout?: string;
   value: unknown;
   onChange: (v: unknown) => void;
   readonly: boolean;
@@ -55,6 +58,18 @@ export function ChampLien({
         ? (value as string[])
         : [];
   const options = (q.data?.items ?? []).map((s) => ({ value: s.ref, label: s.name }));
+  if (ajout && f.type === 'refs')
+    return (
+      <AssociationsVerre
+        label={f.label}
+        ajouter={ajout}
+        options={options}
+        value={choisis}
+        onChange={onChange}
+        onSearch={(v) => setSearch(v.slice(0, 200))}
+        readonly={readonly}
+      />
+    );
   for (const r of choisis)
     if (!options.some((o) => o.value === r)) options.push({ value: r, label: 'Référence déjà liée' });
   if (f.type === 'ref')
