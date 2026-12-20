@@ -89,3 +89,24 @@ it('regroupe les étapes communes sans relier des parents distincts ni fusionner
   expect(liens).toHaveLength(9);
   expect(afficher('a4', objets)).toContain('Vue d’ensemble');
 });
+
+it('distingue les illustrations de chemins homonymes et ne confond pas deux fournisseurs', () => {
+  const objets = ['usb', 'usb', 'mail'].map((enterIcon, i): ObjetEtude => ({
+    id: String(i),
+    kind: 'operational_scenario',
+    name: 'Scénario ' + i,
+    version: 1,
+    calcul: {},
+    data: {
+      enterIcon,
+      enterStep: 'Accès',
+      strategicScenarioRef: 'object:x',
+      enterSupplierRef: 'legacy:suppliers:' + (i === 0 ? 'a' : 'b'),
+    },
+  }));
+  expect(grapheOperations(objets).colonnes[1]).toHaveLength(3);
+  const html = afficher('a4', objets);
+  expect(html).toContain('Clé USB');
+  expect(html).toContain('Courriel');
+  expect(html).not.toContain('legacy:suppliers:');
+});

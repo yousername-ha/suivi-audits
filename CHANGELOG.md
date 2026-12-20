@@ -4,6 +4,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+- Dans Verre, chaque phase d’un scénario opérationnel EBIOS RM peut afficher un pictogramme et le logo d’un fournisseur du registre. Les parties prenantes liées affichent aussi leur logo dans l’atelier 3. (session « Codex Verre bleu »)
+
 - Dans Verre, la carte interactive de l’atelier 4 EBIOS RM relie les quatre phases des scénarios opérationnels, permet de suivre un chemin et donne accès aux fiches. (session « Codex Verre bleu »)
 
 - Dans Verre, les études EBIOS RM se reprennent au premier atelier non validé. Les cinq ateliers relient le cadrage, les sources et les scénarios au registre des risques et aux traitements. Les fiches regroupent les associations et signalent les modifications non enregistrées. (session « Codex Verre bleu »)

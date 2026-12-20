@@ -2940,3 +2940,71 @@ html[data-style='verre'][data-mantine-color-scheme] .em .co dialog {
     text-align: left;
   }
 }
+
+html[data-style='verre'][data-mantine-color-scheme] {
+  .co-logo,
+  .co-icone {
+    vertical-align: middle;
+    flex: none;
+  }
+  .co-logo {
+    width: 2rem;
+    height: 2rem;
+    object-fit: contain;
+    border-radius: 0.35rem;
+    margin-right: 0.45rem;
+  }
+  .co-icone {
+    color: var(--verre-focus);
+  }
+  .em .co .co-colonne button[data-noeud] > span {
+    align-items: center;
+    gap: 0.45rem;
+    .co-icone {
+      color: color-mix(in srgb, var(--route) 85%, currentColor);
+    }
+    .co-logo {
+      margin: 0;
+    }
+  }
+  .co-edition summary {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    &::before {
+      content: '+';
+      font-size: 1.1rem;
+    }
+  }
+  .co-edition[open] summary::before {
+    content: '−';
+  }
+  .co-palette {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.3rem), 1fr));
+    gap: 0.4rem;
+    margin-bottom: 0.75rem;
+    button[type='button'] {
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      align-content: center;
+      gap: 0.35rem;
+      font: inherit;
+      font-size: 0.8rem;
+      color: inherit;
+      background: var(--vb-fond);
+      border: 1px solid var(--vb-bord);
+      border-radius: 0.5rem;
+      padding: 0.5rem;
+      min-height: 4.7rem;
+      &:hover,
+      &[aria-pressed='true'],
+      &:focus-visible {
+        border-color: var(--verre-focus);
+        background: var(--verre-survol);
+      }
+    }
+  }
+}

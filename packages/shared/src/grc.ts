@@ -570,6 +570,10 @@ export const CHAMPS_REF_RISQUES = [
   'auditRef',
   'recidiveRef',
   // Mode opératoire structuré d'un scénario opérationnel (ADR 0118).
+  'knowSupplierRef',
+  'enterSupplierRef',
+  'findSupplierRef',
+  'exploitSupplierRef',
   'knowMeasureRefs',
   'enterMeasureRefs',
   'findMeasureRefs',

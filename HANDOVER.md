@@ -1,5 +1,7 @@
 # Reprendre Suivi des audits
 
+> **20/12/2026, Paris — Illustrations EBIOS RM, Codex Verre bleu**. Sur `refonte-verre` depuis `37de9b49`, 16 pictogrammes et références facultatives aux fournisseurs par phase. Les images restent dans le registre. Vitest ciblé (299 web, 327 UI et 72 shared), TypeScript, ESLint, Prettier et Vite réussis. Enregistrement simulé et rendu testés sous Chromium Linux. Windows et API réelle non testés.
+
 > **20/12/2026, Paris — Carte des scénarios opérationnels, Codex Verre bleu**. Sur `refonte-verre` depuis `dc3eda41`, regroupement visuel par scénario stratégique, phase et libellé renseigné. Les identifiants S suivent la matrice. Vitest ciblé (184 web, 327 UI), tsc --noEmit, ESLint, Prettier et Vite réussis. Vue générale et chemin isolé contrôlés dans Chromium Linux sur données fictives. Aucun changement de stockage. Windows et API réelle non testés.
 
 > **20/12/2026, Paris — Ateliers EBIOS RM, Codex Verre bleu**. Sur `refonte-verre` depuis `c86e5b61`, parcours Verre et fiches sur les API existantes. La couleur de la matrice indique la gravité. Les scénarios sans double cotation restent dans la liste. Vitest ciblé (224 web, 327 UI), tsc --noEmit, ESLint, Prettier et Vite réussis. Chromium Linux à 1 366 et 390 pixels, données fictives. Windows et écritures sur API réelle non testés.

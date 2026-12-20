@@ -1,7 +1,8 @@
+import { IllustrationPhase } from './IllustrationPhase';
 import { AssociationsVerre } from './AssociationsVerre';
 import { ListeRevue } from './ListeRevue';
 import { Checkbox, Fieldset, MultiSelect, NumberInput, Select, Stack, Textarea, TextInput, Text } from '@mantine/core';
-import { jourDuChamp, PILOTAGE_FIELDS, type GrcKind, type PilotageField } from '@suivi/shared';
+import { PHASES_MODE_OPERATOIRE, jourDuChamp, PILOTAGE_FIELDS, type GrcKind, type PilotageField } from '@suivi/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { get } from '../api';
@@ -249,8 +250,9 @@ export function Fields({
           disabled={readonly}
         />
       );
-    if (f.type === 'ligne')
-      return (
+    if (f.type === 'ligne') {
+      const phase = ebios && kind === 'operational_scenario' && PHASES_MODE_OPERATOIRE.find((p) => p.etape === f.key);
+      const champ = (
         <TextInput
           key={f.key}
           label={f.label}
@@ -260,6 +262,15 @@ export function Fields({
           disabled={readonly}
         />
       );
+      return phase ? (
+        <div key={f.key}>
+          {champ}
+          <IllustrationPhase phase={phase.id} label={phase.label} data={data} onChange={onChange} readonly={readonly} />
+        </div>
+      ) : (
+        champ
+      );
+    }
     if ((f.type === 'ref' || f.type === 'refs') && f.cibles && smsi)
       return (
         <ChampLien

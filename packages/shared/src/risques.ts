@@ -302,6 +302,31 @@ export function etapesModeOperatoire(data: Record<string, unknown>) {
   };
 }
 
+// Illustrations facultatives des phases. Les images restent dans le registre fournisseurs.
+export const IconePhase = z.enum([
+  'usb',
+  'acteur',
+  'rancon',
+  'sauvegarde',
+  'mail',
+  'nuage',
+  'serveur',
+  'poste',
+  'donnees',
+  'reseau',
+  'mobile',
+  'cle',
+  'bouclier',
+  'incident',
+  'recherche',
+  'fournisseur',
+]);
+const iconePhase = IconePhase.nullish();
+const logoPhase = GrcRef.refine(
+  (r) => r.startsWith('legacy:suppliers:'),
+  'Choisissez un fournisseur du registre.',
+).nullish();
+
 export const OperationalScenarioData = common
   .extend({
     strategicScenarioRef: ref,
@@ -311,6 +336,14 @@ export const OperationalScenarioData = common
     /** Vraisemblance retenue sur l'échelle publiée que l'étude a épinglée (remplace `likelihood` quand l'étude en épingle une). */
     likelihoodLevel: GrcKey.nullable().default(null),
     // Mode opératoire structuré (ADR 0118) : libellé de chaque étape et mesures qui coupent le chemin à cette étape.
+    knowIcon: iconePhase,
+    knowSupplierRef: logoPhase,
+    enterIcon: iconePhase,
+    enterSupplierRef: logoPhase,
+    findIcon: iconePhase,
+    findSupplierRef: logoPhase,
+    exploitIcon: iconePhase,
+    exploitSupplierRef: logoPhase,
     knowStep: etape,
     enterStep: etape,
     findStep: etape,
@@ -393,6 +426,10 @@ export const RISK_REF_KINDS: Partial<Record<GrcKind, Record<string, CibleRef[]>>
     strategicScenarioRef: ['object:strategic_scenario'],
     supportAssetRefs: ['object:support_asset'],
     // Mode opératoire structuré (ADR 0118) : mesures de sécurité seulement (ni DdA, ni exigence, ni fiche historique).
+    knowSupplierRef: ['legacy:suppliers'],
+    enterSupplierRef: ['legacy:suppliers'],
+    findSupplierRef: ['legacy:suppliers'],
+    exploitSupplierRef: ['legacy:suppliers'],
     knowMeasureRefs: MESURE,
     enterMeasureRefs: MESURE,
     findMeasureRefs: MESURE,

@@ -1,3 +1,4 @@
+import { Icone, LogoPhase } from './IconesPhase';
 import { useEffect, useRef, useState } from 'react';
 import { PHASES_MODE_OPERATOIRE, etapesModeOperatoire } from '@suivi/shared';
 import type { ObjetEtude } from '../Ebios';
@@ -27,7 +28,12 @@ export function grapheOperations(objets: ObjetEtude[]) {
         const valeur = o.data[phase.etape];
         const nom = typeof valeur === 'string' ? valeur.trim() : '';
         const parent = o.data.strategicScenarioRef;
-        const cle = JSON.stringify([nom && parent ? parent : o.id, nom]);
+        const cle = JSON.stringify([
+          nom && parent ? parent : o.id,
+          nom,
+          o.data[phase.id + 'Icon'],
+          o.data[phase.id + 'SupplierRef'],
+        ]);
         const groupe = colonnes[col]!;
         let n = groupe.get(cle);
         if (!n) {
@@ -116,10 +122,12 @@ function Traces({ liens, actifs }: { liens: Lien[]; actifs: number[] }) {
 
 export function CarteOperations({
   objets,
+  logos,
   scenarios,
   ouvrir,
 }: {
   objets: ObjetEtude[];
+  logos?: Map<string, string>;
   scenarios: Ligne[];
   ouvrir: (id: string) => void;
 }) {
@@ -243,6 +251,8 @@ export function CarteOperations({
                         }}
                       >
                         <span>
+                          <Icone valeur={routes[id]?.data[phase.id + 'Icon']} />
+                          <LogoPhase valeur={routes[id]?.data[phase.id + 'SupplierRef']} logos={logos} />
                           {visibles.map((i) => (
                             <b key={i} data-ton={couleur(i)}>
                               S{i + 1}

@@ -1,3 +1,4 @@
+import { LogoPhase } from './IconesPhase';
 import { CarteOperations } from './CarteOperations';
 import { useState, type ReactNode } from 'react';
 import { Button, Alert } from '@mantine/core';
@@ -137,6 +138,7 @@ type Commandes = {
 };
 export function Ateliers({
   vue,
+  logos,
   pertinence,
   etat,
   actif,
@@ -145,6 +147,7 @@ export function Ateliers({
   graphiques,
 }: {
   vue: VueEtude;
+  logos?: Map<string, string>;
   pertinence?: ReturnType<typeof usePertinence>;
   etat: EtatEtude;
   actif: string;
@@ -182,7 +185,10 @@ export function Ateliers({
       {de(k).map((o) => (
         <div key={o.id} className="em-element">
           <button type="button" onClick={() => c.ouvrir(o.id)}>
-            <strong>{o.name}</strong>
+            <strong>
+              <LogoPhase valeur={o.data.supplierRef} logos={logos} />
+              {o.name}
+            </strong>
             {contenu(o)}
           </button>
         </div>
@@ -354,7 +360,17 @@ export function Ateliers({
                     <span className="em-trace">
                       {[
                         ch.source ? nom(ch.source) : 'Source à préciser',
-                        ...(ch.parties.length ? [ch.parties.map(nom).join(' · ')] : []),
+                        ...(ch.parties.length
+                          ? [
+                              ch.parties.map((r, i) => (
+                                <span key={r}>
+                                  {i ? ' · ' : ''}
+                                  <LogoPhase valeur={parRef.get(r)?.data.supplierRef} logos={logos} />
+                                  {nom(r)}
+                                </span>
+                              )),
+                            ]
+                          : []),
                         ch.evenements.map(nom).join(' · ') || 'Événement à préciser',
                       ].map((n, i) => (
                         <span key={i}>{n}</span>
@@ -368,7 +384,12 @@ export function Ateliers({
             </div>
           )}
           {actif === 'a4' && (
-            <CarteOperations objets={de('operational_scenario')} scenarios={scenarios} ouvrir={c.ouvrir} />
+            <CarteOperations
+              logos={logos}
+              objets={de('operational_scenario')}
+              scenarios={scenarios}
+              ouvrir={c.ouvrir}
+            />
           )}
           {actif === 'a5' && (
             <>

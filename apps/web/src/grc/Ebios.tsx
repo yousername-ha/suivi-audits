@@ -1,3 +1,4 @@
+import { useLogosFournisseurs } from '../pilotage/LogoFournisseur';
 /* Études EBIOS RM (lot U3, ADR 0027) : liste des études, puis une étude par atelier. Chaque élément est un objet
    typé rattaché à l'étude ; la validation d'un atelier est une décision tracée ; un scénario opérationnel donne un
    risque du registre avec sa filiation. Démarche inspirée du guide de l'ANSSI, sans conformité revendiquée. */
@@ -318,6 +319,9 @@ export function EtudesEbios({
     queryFn: () => get<VueEtude>(`/api/grc/${smsi}/risk-studies/${choisie}`),
     enabled: !!choisie,
   });
+  const logos = useLogosFournisseurs(
+    verre && !!choisie && ['a3', 'a4'].includes(onglet) && can('fournisseurs', 'lire'),
+  );
   const pertinence = usePertinence(
     verre && choisie && onglet === 'a2' ? smsi : undefined,
     choisie ? 'object:' + choisie : null,
@@ -480,6 +484,7 @@ export function EtudesEbios({
         ) : (
           <Ateliers
             key={choisie}
+            logos={logos}
             pertinence={pertinence}
             vue={v}
             etat={etatEtude(v)}

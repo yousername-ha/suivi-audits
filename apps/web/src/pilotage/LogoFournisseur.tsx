@@ -18,12 +18,17 @@ export const CLE_LOGOS_FOURNISSEURS = ['suppliers', 'logos'] as const;
 const urlDepot = (id: string) => `/api/suppliers/${encodeURIComponent(id)}/logo`;
 
 /** Adresse de l'image de chaque fournisseur qui a un logo (identifiant → adresse versionnée). */
-export function useLogosFournisseurs(): Map<string, string> {
+export function useLogosFournisseurs(enabled = true): Map<string, string> {
   const q = useQuery({
+    enabled,
     queryKey: CLE_LOGOS_FOURNISSEURS,
     queryFn: () => get<LogosFournisseursReponse>('/api/suppliers/logos'),
   });
-  return useMemo(() => new Map((q.data ?? []).map((l) => [l.fournisseurId, urlLogoFournisseur(l)])), [q.data]);
+  return useMemo(
+    () =>
+      new Map((enabled && Array.isArray(q.data) ? q.data : []).map((l) => [l.fournisseurId, urlLogoFournisseur(l)])),
+    [enabled, q.data],
+  );
 }
 
 /** Pastille près du nom : le logo s'il existe, sinon les initiales. Décorative dans les deux cas. */
