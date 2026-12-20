@@ -395,7 +395,7 @@ function ContenuPilotage() {
       <PageHeader
         title={titreRubrique(section)}
         description={
-          verre && ['objectifs', 'indicateurs', 'processus', 'boites', 'revues', 'risques'].includes(section)
+          verre && ['objectifs', 'indicateurs', 'processus', 'boites', 'revues', 'risques', 'etudes'].includes(section)
             ? undefined
             : (config?.description ?? DESCRIPTIONS_RISQUES[section])
         }

@@ -1,3 +1,4 @@
+import { RISK_SCHEMAS } from '@suivi/shared';
 import { AssociationsVerre } from './AssociationsVerre';
 import { FicheRevue } from './RevueVerre';
 import { APropos, ConfirmDialog } from '@suivi/ui';
@@ -71,6 +72,7 @@ export function RecordEditor({
     qc = useQueryClient(),
     // Style « Verre » : la fiche d'un rôle prend la fenêtre du dessin FicheRole (28/11/2026), mêmes champs et écritures.
     verre = useMe().appearance.style === 'verre',
+    ebiosVerre = verre && kind in RISK_SCHEMAS,
     revueVerre = verre && kind === 'management_review',
     roleVerre = verre && kind === 'governance',
     contexteVerre = verre && kind === 'context';
@@ -154,7 +156,7 @@ export function RecordEditor({
               ? policy.catalogues.proofCategories
               : policy.catalogues.measureCategories
         )[0]!.id;
-      if (kind === 'management_review') {
+      if (kind === 'management_review' || kind in RISK_SCHEMAS) {
         setBaseRevue(JSON.stringify([nomInitial, d]));
         setSortieRevue(false);
       }
@@ -303,6 +305,7 @@ export function RecordEditor({
   );
   const champsFiltres = (filtreRevue?: (cle: string) => boolean) => (
     <Fields
+      ebios={ebiosVerre}
       filtreRevue={filtreRevue}
       kind={kind}
       data={data}
@@ -610,7 +613,8 @@ export function RecordEditor({
       </Modal>
     );
   const fermerFiche = () => {
-    if (revueVerre && !readonly && baseRevue && baseRevue !== JSON.stringify([name, data])) setSortieRevue(true);
+    if ((revueVerre || ebiosVerre) && !readonly && baseRevue && baseRevue !== JSON.stringify([name, data]))
+      setSortieRevue(true);
     else onClose();
   };
   return (
@@ -618,23 +622,25 @@ export function RecordEditor({
       opened={opened}
       onClose={fermerFiche}
       title={object ? `${lectureDistincte ? 'Modifier' : 'Fiche'} — ${GRC_LABELS[kind]}` : GRC_LIBELLES_AJOUT[kind]}
-      size={revueVerre ? 'xl' : contexteVerre ? 'md' : 'lg'}
-      centered={contexteVerre || revueVerre}
+      size={revueVerre || ebiosVerre ? 'xl' : contexteVerre ? 'md' : 'lg'}
+      centered={contexteVerre || revueVerre || ebiosVerre}
       closeButtonProps={{ 'aria-label': 'Fermer la fiche' }}
       classNames={
-        revueVerre
-          ? { content: 'rd-fenetre fiche-defilement' }
-          : contexteVerre
-            ? { content: 'fiche-compacte fiche-defilement' }
-            : { content: 'fenetre-fiche', body: 'fenetre-fiche-corps' }
+        ebiosVerre
+          ? { content: 'em-fiche rd-fenetre fiche-defilement' }
+          : revueVerre
+            ? { content: 'rd-fenetre fiche-defilement' }
+            : contexteVerre
+              ? { content: 'fiche-compacte fiche-defilement' }
+              : { content: 'fenetre-fiche', body: 'fenetre-fiche-corps' }
       }
     >
       <Stack className={contexteVerre ? 'fiche-saisie' : undefined}>
-        {revueVerre && sortieRevue && (
+        {(revueVerre || ebiosVerre) && sortieRevue && (
           <ConfirmDialog
             opened
             title="Quitter sans enregistrer ?"
-            message="Les modifications de cette revue seront perdues."
+            message="Les modifications de cette fiche seront perdues."
             confirmLabel="Quitter sans enregistrer"
             cancelLabel="Rester"
             color="orange"
@@ -648,7 +654,30 @@ export function RecordEditor({
         {erreurFiche}
         {alerteVerification}
         {noteLectureSeule}
-        {revueVerre ? (
+        {ebiosVerre ? (
+          <div className="em-form">
+            <div className="em-identite">
+              {champIntitule}
+              {champResponsable}
+              {champRegistre}
+            </div>
+            {champsMetier}
+            <details>
+              <summary>Description et justificatifs</summary>
+              {champDescription}
+              {ongletLiens}
+            </details>
+            {object && (
+              <details>
+                <summary>Historique</summary>
+                {ongletHistorique}
+              </details>
+            )}{' '}
+            {kind === 'risk_study' && object && !object.id.startsWith('legacy:') && (
+              <MigrationEtude smsi={smsi} study={object} readonly={readonly} onDone={onClose} />
+            )}
+          </div>
+        ) : revueVerre ? (
           <FicheRevue
             key={object?.id ?? 'creation'}
             identite={

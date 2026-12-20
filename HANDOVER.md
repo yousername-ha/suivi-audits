@@ -1,5 +1,7 @@
 # Reprendre Suivi des audits
 
+> **20/12/2026, Paris — Ateliers EBIOS RM, Codex Verre bleu**. Sur `refonte-verre` depuis `c86e5b61`, parcours Verre et fiches sur les API existantes. La couleur de la matrice indique la gravité. Les scénarios sans double cotation restent dans la liste. Vitest ciblé (224 web, 327 UI), tsc --noEmit, ESLint, Prettier et Vite réussis. Chromium Linux à 1 366 et 390 pixels, données fictives. Windows et écritures sur API réelle non testés.
+
 > **19/12/2026, Paris — Registre et fiche risque, Codex Verre bleu**. Sur `refonte-verre` depuis `2cdb1f08`, liste des actifs et des faits, périmètres disponibles et étapes de la méthode repliables. Vitest ciblé (231 web, 327 UI), tsc --noEmit, ESLint, Prettier et Vite réussis (code 0). Démo Chromium Linux à 1 366 et 1 920 pixels sur données fictives. Windows et écritures sur API réelle non testés.
 
 > **14/12/2026, Paris — Associations de la fiche objectif, Codex Verre bleu**. Sur `refonte-verre` depuis `a31c369e`, les liens et les processus gardent leurs identifiants. Enjeux et planification utilisent les formats existants. Vérifications avec Vitest, TypeScript, ESLint, Vite et Chromium Linux à 1 366 × 768 sur données fictives. Windows et écritures sur API réelle non testés.

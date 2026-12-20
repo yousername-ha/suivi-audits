@@ -4,6 +4,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+- Dans Verre, les études EBIOS RM se reprennent au premier atelier non validé. Les cinq ateliers relient le cadrage, les sources et les scénarios au registre des risques et aux traitements. Les fiches regroupent les associations et signalent les modifications non enregistrées. (session « Codex Verre bleu »)
+
 - Dans Verre, la tuile Revues échues filtre le registre des risques. La fiche propose les périmètres existants et un ajout par ligne pour les actifs, les processus, les menaces, les vulnérabilités et les conséquences. Chaque étape de la méthode affiche son statut. (session « Codex Verre bleu »)
 
 - Dans Verre, le bouton + permet d’associer un processus, un enjeu ou un élément lié. La fiche objectif regroupe les actions, les moyens et les critères de réussite dans un volet repliable. (session « Codex Verre bleu »)

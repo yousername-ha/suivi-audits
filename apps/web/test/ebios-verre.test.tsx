@@ -1,0 +1,73 @@
+import { MantineProvider } from '@mantine/core';
+import { EBIOS_ATELIERS, type GrcObject } from '@suivi/shared';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { expect, it, vi } from 'vitest';
+import { Ateliers } from '../src/grc/ebios-visuel/Ateliers';
+import type { VueEtude, ObjetEtude } from '../src/grc/Ebios';
+import { etatEtude } from '../src/grc/gestion-risques';
+
+function afficher(actif: string, objets: ObjetEtude[] = []) {
+  const vue: VueEtude = {
+    etude: { name: 'Étude de démonstration', data: {} } as GrcObject,
+    ateliers: EBIOS_ATELIERS.map((a) => ({
+      ...a,
+      kinds: [...a.kinds],
+      objets: objets.filter((o) => a.kinds.some((k) => k === o.kind)),
+      valide: false,
+      modifieDepuisValidation: a.id === 'a2',
+      validations: [],
+    })),
+  };
+  const commande = vi.fn();
+  return renderToStaticMarkup(
+    <MantineProvider>
+      <Ateliers
+        actif={actif}
+        vue={vue}
+        etat={etatEtude(vue)}
+        commandes={{
+          ouvrir: commande,
+          retour: commande,
+          choisir: commande,
+          fiche: commande,
+          bibliotheque: commande,
+          relire: commande,
+        }}
+        socle={null}
+        graphiques={null}
+      />
+    </MantineProvider>,
+  );
+}
+it('montre le parcours et la relecture sans proposer d’écriture en lecture seule', () => {
+  for (const a of EBIOS_ATELIERS) {
+    const html = afficher(a.id);
+    expect(html).toContain('aria-current="step"');
+    expect(html).toContain('À revoir');
+    expect(html).not.toContain('em-plus');
+    expect(html).not.toContain('Valider l’atelier');
+  }
+});
+it('place uniquement les scénarios cotés et conserve les autres dans la liste', () => {
+  const strat: ObjetEtude = {
+    id: 'a',
+    kind: 'strategic_scenario',
+    name: 'Service',
+    data: { gravity: 3 },
+    calcul: {},
+    version: 1,
+  };
+  const op: ObjetEtude = {
+    ...strat,
+    id: 'b',
+    kind: 'operational_scenario',
+    name: 'Cas coté',
+    data: { strategicScenarioRef: 'object:a', likelihood: 2 },
+  };
+  const html = afficher('a5', [strat, op, { ...op, id: 'c', name: 'Cas incomplet', data: {} }]);
+  expect(html).toContain('aria-label="Cas coté"');
+  expect(html).not.toContain('aria-label="Cas incomplet"');
+  expect(html).toContain('Cas incomplet');
+  expect(html).toContain('G3');
+  expect(html).toContain('V2');
+});

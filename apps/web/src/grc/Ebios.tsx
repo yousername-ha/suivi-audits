@@ -38,14 +38,16 @@ import { BoiteOutils } from '../components/BarreOutils';
 import { ErrorAlert } from '../components/common';
 import { correspond } from '../components/recherche-liste';
 import { ficheCliquable } from '../fiche-cliquable';
-import { useCan } from '../session';
+import { usePertinence } from '../config-grc/Pertinence';
+import { Ateliers, TuileEtude } from './ebios-visuel/Ateliers';
+import { useCan, useStyleVerre } from '../session';
 import { Chemins } from './ebios-visuel/Chemins';
 import { familleSource } from './ebios-visuel/modele';
 import { libelleFamille, PictoSource } from './ebios-visuel/Pictos';
 import { Synthese } from './ebios-visuel/Synthese';
 import { etatEtude, etudesAffichees, libelleAvancement, syntheseEtudes, type EtatEtude } from './gestion-risques';
 
-interface ObjetEtude {
+export interface ObjetEtude {
   id: string;
   kind: GrcKind;
   name: string;
@@ -74,7 +76,7 @@ interface SourceBibliotheque {
   usages: number;
   etudes: number;
 }
-interface VueEtude {
+export interface VueEtude {
   etude: GrcObject;
   ateliers: {
     id: string;
@@ -299,6 +301,7 @@ export function EtudesEbios({
   onDecision: (o: GrcObject, operation: PilotageRecord['operation'], step?: string) => void;
 }) {
   const can = useCan();
+  const verre = useStyleVerre();
   const [choisie, setChoisie] = useState<string | null>(null);
   const [onglet, setOnglet] = useState<string>('a1');
   const [cheminChoisi, setCheminChoisi] = useState<string | null>(null);
@@ -315,7 +318,19 @@ export function EtudesEbios({
     queryFn: () => get<VueEtude>(`/api/grc/${smsi}/risk-studies/${choisie}`),
     enabled: !!choisie,
   });
-  const ouvrir = async (id: string) => onOpen(await get<GrcObject>(`/api/grc/${smsi}/objects/${id}`));
+  const pertinence = usePertinence(
+    verre && choisie && onglet === 'a2' ? smsi : undefined,
+    choisie ? 'object:' + choisie : null,
+  );
+  const [erreurAction, signaler] = useState<unknown>(null);
+  const ouvrir = async (id: string) => {
+    signaler(null);
+    try {
+      onOpen(await get<GrcObject>(`/api/grc/${smsi}/objects/${id}`));
+    } catch (e) {
+      signaler(e);
+    }
+  };
   const bibliotheque = useQuery({
     queryKey: ['grc', smsi, 'risk-library'],
     queryFn: () => get<{ items: SourceBibliotheque[] }>(`/api/grc/${smsi}/risk-library`),
@@ -323,6 +338,7 @@ export function EtudesEbios({
   });
   /** Le couple a été relu après l'évolution de la source de la bibliothèque : la version retenue passe à la version actuelle. */
   const marquerRelue = async (o: ObjetEtude) => {
+    signaler(null);
     const fiche = await get<GrcObject>(`/api/grc/${smsi}/objects/${o.id}`);
     await api('PUT', `/api/grc/${smsi}/objects/${o.id}`, {
       ifMatch: fiche.version,
@@ -342,6 +358,10 @@ export function EtudesEbios({
         onOpen={onOpen}
         onOuvrir={(id, atelier) => {
           setOnglet(atelier);
+          signaler(null);
+          setScenarioChoisi(null);
+          setCheminChoisi(null);
+          setSourceChoisie(null);
           setChoisie(id);
         }}
       />
@@ -351,60 +371,153 @@ export function EtudesEbios({
   const etudeRef = 'object:' + choisie;
   const tousObjets = (v?.ateliers ?? []).flatMap((a) => a.objets);
   const sourceDeBibliotheque = bibliotheque.data?.items.find((x) => x.id === sourceChoisie);
+  const synthese = (
+    <Synthese
+      objets={tousObjets}
+      choisi={scenarioChoisi}
+      onChoisir={setScenarioChoisi}
+      onOuvrir={(id) => void ouvrir(id)}
+      onVoirChemin={(r) => {
+        setCheminChoisi(r);
+        setOnglet('chemins');
+      }}
+      actions={
+        modifier
+          ? (l) => (
+              <Button
+                size="xs"
+                variant="light"
+                onClick={() => {
+                  const o = tousObjets.find((x) => x.id === l.id);
+                  if (o)
+                    onCreateRisk('Risque : ' + o.name, {
+                      studyRef: etudeRef,
+                      scenarioRef: 'object:' + o.id,
+                      description: String(o.data.attackSequence ?? ''),
+                    });
+                }}
+              >
+                Créer le risque
+              </Button>
+            )
+          : undefined
+      }
+    />
+  );
+  const chemins = (
+    <Chemins
+      objets={tousObjets}
+      choisi={cheminChoisi}
+      onChoisir={setCheminChoisi}
+      onOuvrir={(id) => void ouvrir(id)}
+      onVoirSynthese={(r) => {
+        setScenarioChoisi(r);
+        setOnglet('synthese');
+      }}
+    />
+  );
+  const modale = (
+    <Modal
+      opened={choixBibliotheque}
+      onClose={() => setChoixBibliotheque(false)}
+      title="Choisir une source dans la bibliothèque"
+      closeButtonProps={{ 'aria-label': 'Fermer le choix de la source' }}
+    >
+      <Stack>
+        <Text size="sm">
+          Le couple source / objectif visé de l’étude référence la source de la bibliothèque (rien n’est copié) ; ses
+          cotations restent propres à cette étude.
+        </Text>
+        <ErrorAlert error={bibliotheque.error} />
+        {bibliotheque.data && !bibliotheque.data.items.length && (
+          <Text size="sm">La bibliothèque est vide : ajoutez-y une source depuis la liste des études.</Text>
+        )}
+        <Select
+          allowDeselect={false}
+          label="Source de risque"
+          searchable
+          data={(bibliotheque.data?.items ?? []).map((x) => ({
+            value: x.id,
+            label: x.category ? `${x.name} (${x.category})` : x.name,
+          }))}
+          value={sourceChoisie}
+          onChange={setSourceChoisie}
+        />
+        {sourceDeBibliotheque?.targetObjective && (
+          <Text size="sm">Objectif visé proposé : {sourceDeBibliotheque.targetObjective}</Text>
+        )}
+        <Group justify="flex-end">
+          <Button variant="default" onClick={() => setChoixBibliotheque(false)}>
+            Annuler
+          </Button>
+          <Button
+            disabled={!sourceDeBibliotheque}
+            onClick={() => {
+              if (!sourceDeBibliotheque) return;
+              setChoixBibliotheque(false);
+              setSourceChoisie(null);
+              onCreate('sr_ov', {
+                studyRef: etudeRef,
+                sourceRef: 'object:' + sourceDeBibliotheque.id,
+                sourceVersion: sourceDeBibliotheque.version,
+                objective: sourceDeBibliotheque.targetObjective,
+              });
+            }}
+          >
+            Créer le couple
+          </Button>
+        </Group>
+      </Stack>
+    </Modal>
+  );
+  if (verre)
+    return (
+      <>
+        {modale}
+        <ErrorAlert error={vue.error ?? erreurAction} />
+        {!v ? (
+          <Button onClick={() => setChoisie(null)}>Toutes les études</Button>
+        ) : (
+          <Ateliers
+            key={choisie}
+            pertinence={pertinence}
+            vue={v}
+            etat={etatEtude(v)}
+            actif={onglet}
+            socle={<SocleSecurite socle={v.etude.data.baseline} />}
+            commandes={{
+              ouvrir: (id) => void ouvrir(id),
+              ajouter: modifier
+                ? (k, initial) =>
+                    k === 'risk'
+                      ? onCreateRisk('', { studyRef: etudeRef })
+                      : onCreate(k, { studyRef: etudeRef, ...initial })
+                : undefined,
+              risque: modifier
+                ? (o) =>
+                    onCreateRisk('Risque : ' + o.name, {
+                      studyRef: etudeRef,
+                      scenarioRef: 'object:' + o.id,
+                      description: String(o.data.attackSequence ?? ''),
+                    })
+                : undefined,
+              valider: can('pilotage', 'administrer')
+                ? () => onDecision(v.etude, 'step_validation', onglet)
+                : undefined,
+              relire: (o) => void marquerRelue(o).catch(signaler),
+              bibliotheque: () => setChoixBibliotheque(true),
+              fiche: () => onOpen(v.etude),
+              retour: () => setChoisie(null),
+              choisir: setOnglet,
+            }}
+            graphiques={onglet === 'chemins' ? chemins : synthese}
+          />
+        )}
+      </>
+    );
   return (
     <Stack>
-      <Modal
-        opened={choixBibliotheque}
-        onClose={() => setChoixBibliotheque(false)}
-        title="Choisir une source dans la bibliothèque"
-        closeButtonProps={{ 'aria-label': 'Fermer le choix de la source' }}
-      >
-        <Stack>
-          <Text size="sm">
-            Le couple source / objectif visé de l’étude référence la source de la bibliothèque (rien n’est copié) ; ses
-            cotations restent propres à cette étude.
-          </Text>
-          <ErrorAlert error={bibliotheque.error} />
-          {bibliotheque.data && !bibliotheque.data.items.length && (
-            <Text size="sm">La bibliothèque est vide : ajoutez-y une source depuis la liste des études.</Text>
-          )}
-          <Select
-            allowDeselect={false}
-            label="Source de risque"
-            searchable
-            data={(bibliotheque.data?.items ?? []).map((x) => ({
-              value: x.id,
-              label: x.category ? `${x.name} (${x.category})` : x.name,
-            }))}
-            value={sourceChoisie}
-            onChange={setSourceChoisie}
-          />
-          {sourceDeBibliotheque?.targetObjective && (
-            <Text size="sm">Objectif visé proposé : {sourceDeBibliotheque.targetObjective}</Text>
-          )}
-          <Group justify="flex-end">
-            <Button variant="default" onClick={() => setChoixBibliotheque(false)}>
-              Annuler
-            </Button>
-            <Button
-              disabled={!sourceDeBibliotheque}
-              onClick={() => {
-                if (!sourceDeBibliotheque) return;
-                setChoixBibliotheque(false);
-                setSourceChoisie(null);
-                onCreate('sr_ov', {
-                  studyRef: etudeRef,
-                  sourceRef: 'object:' + sourceDeBibliotheque.id,
-                  sourceVersion: sourceDeBibliotheque.version,
-                  objective: sourceDeBibliotheque.targetObjective,
-                });
-              }}
-            >
-              Créer le couple
-            </Button>
-          </Group>
-        </Stack>
-      </Modal>
+      {modale}
       <Group>
         <Button variant="default" onClick={() => setChoisie(null)}>
           Toutes les études
@@ -415,7 +528,7 @@ export function EtudesEbios({
           </Button>
         )}
       </Group>
-      <ErrorAlert error={vue.error} />
+      <ErrorAlert error={vue.error ?? erreurAction} />
       {v && (
         <>
           <Text className="texte-titre">{v.etude.name}</Text>
@@ -506,7 +619,11 @@ export function EtudesEbios({
                                       Source modifiée depuis le choix (version {o.calcul.sourceModifiee})
                                     </Badge>
                                     {modifier && (
-                                      <Button size="compact-xs" variant="subtle" onClick={() => void marquerRelue(o)}>
+                                      <Button
+                                        size="compact-xs"
+                                        variant="subtle"
+                                        onClick={() => void marquerRelue(o).catch(signaler)}
+                                      >
                                         Marquer comme relue
                                       </Button>
                                     )}
@@ -569,49 +686,10 @@ export function EtudesEbios({
               </Tabs.Panel>
             ))}
             <Tabs.Panel value="synthese" pt="md">
-              <Synthese
-                objets={tousObjets}
-                choisi={scenarioChoisi}
-                onChoisir={setScenarioChoisi}
-                onOuvrir={(id) => void ouvrir(id)}
-                onVoirChemin={(r) => {
-                  setCheminChoisi(r);
-                  setOnglet('chemins');
-                }}
-                actions={
-                  modifier
-                    ? (l) => (
-                        <Button
-                          size="xs"
-                          variant="light"
-                          onClick={() => {
-                            const o = tousObjets.find((x) => x.id === l.id);
-                            if (o)
-                              onCreateRisk('Risque : ' + o.name, {
-                                studyRef: etudeRef,
-                                scenarioRef: 'object:' + o.id,
-                                description: String(o.data.attackSequence ?? ''),
-                              });
-                          }}
-                        >
-                          Créer le risque
-                        </Button>
-                      )
-                    : undefined
-                }
-              />
+              {synthese}
             </Tabs.Panel>
             <Tabs.Panel value="chemins" pt="md">
-              <Chemins
-                objets={tousObjets}
-                choisi={cheminChoisi}
-                onChoisir={setCheminChoisi}
-                onOuvrir={(id) => void ouvrir(id)}
-                onVoirSynthese={(r) => {
-                  setScenarioChoisi(r);
-                  setOnglet('synthese');
-                }}
-              />
+              {chemins}
             </Tabs.Panel>
           </Tabs>
         </>
@@ -644,6 +722,7 @@ function ListeEtudes({
   /** Ouvre l'étude sur l'onglet donné (« a1 » à « a5 »). */
   onOuvrir: (id: string, atelier: string) => void;
 }) {
+  const verre = useStyleVerre();
   const [terminees, setTerminees] = useState(false);
   const [recherche, setRecherche] = useState('');
   const liste = etudes ?? [];
@@ -660,6 +739,54 @@ function ListeEtudes({
       return [e.id, d ? etatEtude(d) : undefined] as const;
     }),
   );
+  if (verre) {
+    const { visibles, masquees } = etudesAffichees(liste, etats, terminees);
+    const trouvees = visibles.filter((e) => correspond([e.name, e.data.objective, e.data.scope], recherche));
+    return (
+      <div className="em">
+        <ErrorAlert error={erreur} />
+        <header className="em-entete">
+          <input
+            type="search"
+            aria-label="Rechercher dans les études"
+            placeholder="Rechercher une étude…"
+            value={recherche}
+            onChange={(e) => setRecherche(e.currentTarget.value)}
+          />
+          <div className="em-actions">
+            <Checkbox
+              checked={terminees}
+              onChange={(e) => setTerminees(e.currentTarget.checked)}
+              label={'Afficher les études terminées' + (masquees ? ' (' + masquees + ')' : '')}
+            />
+            {modifier && <Button onClick={() => onCreate('risk_study')}>+ Nouvelle étude</Button>}
+          </div>
+        </header>
+        {trouvees.map((e) => (
+          <TuileEtude
+            key={e.id}
+            etude={e}
+            etat={etats.get(e.id)}
+            ouvrir={(a) => onOuvrir(e.id, a)}
+            fiche={() => onOpen(e)}
+          />
+        ))}
+        {etudes && !trouvees.length && (
+          <p>
+            {recherche
+              ? 'Aucune étude trouvée.'
+              : masquees
+                ? 'Toutes les études sont terminées.'
+                : 'Aucune étude pour ce périmètre.'}
+          </p>
+        )}
+        <details>
+          <summary>Bibliothèque des sources</summary>
+          <BibliothequeSources smsi={smsi} onOpen={onOpen} onCreate={onCreate} />
+        </details>
+      </div>
+    );
+  }
   return (
     <Stack className="ris-etudes">
       <ErrorAlert error={erreur} />

@@ -9,7 +9,7 @@ import { ancienChamp, BlocEchelleScenario, estScenario, useEchelleScenario } fro
 import { BlocGravite, useGravite } from '../config-grc/Gravite';
 import { BlocPertinence, ConfigurationEtude, usePertinence } from '../config-grc/Pertinence';
 import { SocleEditeur } from '../grc/SocleEditeur';
-import { SelecteurResponsableTypé } from '../components/selecteurs';
+import { SelecteurResponsableTypé, usePerimetres } from '../components/selecteurs';
 /** Contexte (refonte Neon, lot 3) : les deux champs restent des textes libres ; seule une catégorie écrite explicitement
     classe ses lignes dans la présentation (categories-contexte.ts). */
 const AIDE_CATEGORIES_CONTEXTE: Record<string, string> = {
@@ -166,6 +166,7 @@ export function Fields({
   smsi,
   champActif,
   ordre,
+  ebios = false,
   filtreRevue,
 }: {
   kind: GrcKind;
@@ -178,8 +179,10 @@ export function Fields({
   champActif?: string;
   /** Ordre d'affichage des champs (fenêtre d'un rôle en style « Verre ») ; par défaut, celui de PILOTAGE_FIELDS. */
   ordre?: readonly string[];
+  ebios?: boolean;
   filtreRevue?: (cle: string) => boolean;
 }) {
+  const perimetres = usePerimetres(ebios && kind === 'risk_study');
   const pertinence = usePertinence(kind === 'sr_ov' ? smsi : undefined, data.studyRef);
   // Avec une matrice épinglée par l'étude, motivation et ressources se choisissent sur ses échelles : les anciens champs
   // à quatre niveaux ne sont plus proposés (leurs valeurs déjà saisies restent conservées).
@@ -197,7 +200,28 @@ export function Fields({
   );
   const input = (f: PilotageField) => {
     const value = data[f.key];
-    if (filtreRevue && kind === 'management_review' && smsi && (f.key === 'participants' || f.key === 'inputs'))
+    if (ebios && kind === 'risk_study' && f.key === 'scope') {
+      const actuel = String(value ?? '');
+      const noms = new Set((perimetres.data ?? []).map((p) => p.name));
+      if (actuel) noms.add(actuel);
+      return (
+        <Select
+          key={f.key}
+          label={f.label}
+          searchable
+          clearable
+          disabled={readonly}
+          data={[...noms]}
+          value={actuel || null}
+          onChange={(v) => onChange(f.key, v ?? '')}
+        />
+      );
+    }
+    if (
+      smsi &&
+      ((ebios && f.key === 'participants') ||
+        (filtreRevue && kind === 'management_review' && (f.key === 'participants' || f.key === 'inputs')))
+    )
       return (
         <ListeRevue
           key={f.key}
@@ -239,6 +263,7 @@ export function Fields({
     if ((f.type === 'ref' || f.type === 'refs') && f.cibles && smsi)
       return (
         <ChampLien
+          ajout={ebios && f.type === 'refs' ? 'Associer · ' + f.label : undefined}
           key={f.key}
           smsi={smsi}
           f={f}
@@ -337,7 +362,9 @@ export function Fields({
         key={f.key}
         label={f.label}
         description={(kind === 'context' && AIDE_CATEGORIES_CONTEXTE[f.key]) || f.hint}
-        rows={3}
+        autosize={ebios}
+        minRows={ebios ? 1 : undefined}
+        rows={ebios ? undefined : 3}
         value={String(value ?? '')}
         onChange={(e) => onChange(f.key, e.currentTarget.value)}
         disabled={readonly}
@@ -353,10 +380,25 @@ export function Fields({
     if (f.groupe && dernier?.groupe === f.groupe) dernier.champs.push(f);
     else blocs.push({ groupe: f.groupe, champs: [f] });
   }
+  const configuration = (
+    <>
+      <SocleEditeur value={data.baseline} onChange={(v) => onChange('baseline', v)} readonly={readonly} />
+      <ConfigurationEtude
+        value={data.configuration}
+        onChange={(v) => onChange('configuration', v)}
+        readonly={readonly}
+      />
+    </>
+  );
   return (
     <Stack className="fenetre-champs">
       {blocs.map((b, i) =>
-        b.groupe ? (
+        ebios && b.groupe ? (
+          <details key={b.groupe}>
+            <summary>{b.groupe}</summary>
+            <Stack>{b.champs.map(input)}</Stack>
+          </details>
+        ) : b.groupe ? (
           <Fieldset key={'groupe-' + i} legend={b.groupe} className="champs-groupe">
             <Stack className="fenetre-champs">{b.champs.map(input)}</Stack>
           </Fieldset>
@@ -364,16 +406,15 @@ export function Fields({
           b.champs.map(input)
         ),
       )}
-      {kind === 'risk_study' && (
-        <SocleEditeur value={data.baseline} onChange={(v) => onChange('baseline', v)} readonly={readonly} />
-      )}
-      {kind === 'risk_study' && (
-        <ConfigurationEtude
-          value={data.configuration}
-          onChange={(v) => onChange('configuration', v)}
-          readonly={readonly}
-        />
-      )}
+      {kind === 'risk_study' &&
+        (ebios ? (
+          <details>
+            <summary>Socle de sécurité et échelles</summary>
+            {configuration}
+          </details>
+        ) : (
+          configuration
+        ))}
       {echelle && <BlocEchelleScenario echelle={echelle} data={data} onChange={onChange} readonly={readonly} />}
       {gravite && <BlocGravite gravite={gravite} data={data} onChange={onChange} readonly={readonly} />}
       {pertinence && <BlocPertinence pertinence={pertinence} data={data} onChange={onChange} readonly={readonly} />}
