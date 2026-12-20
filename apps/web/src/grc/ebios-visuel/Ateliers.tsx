@@ -1,5 +1,6 @@
 import { LogoPhase } from './IconesPhase';
-import { CarteOperations } from './CarteOperations';
+
+import { CarteEtude } from './CarteEtude';
 import { useState, type ReactNode } from 'react';
 import { Button, Alert } from '@mantine/core';
 import {
@@ -384,7 +385,10 @@ export function Ateliers({
             </div>
           )}
           {actif === 'a4' && (
-            <CarteOperations
+            <CarteEtude
+              smsi={vue.etude.smsiId}
+              etude={vue.etude.id}
+              risques={de('risk')}
               logos={logos}
               objets={de('operational_scenario')}
               scenarios={scenarios}

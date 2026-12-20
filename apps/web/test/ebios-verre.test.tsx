@@ -1,3 +1,5 @@
+import { QueryClientProvider, QueryClient } from '@tanstack/react-query';
+import { relierCotations, niveauCommun, Contours } from '../src/grc/ebios-visuel/Contours';
 import { grapheOperations } from '../src/grc/ebios-visuel/CarteOperations';
 import { MantineProvider } from '@mantine/core';
 import { EBIOS_ATELIERS, type GrcObject } from '@suivi/shared';
@@ -22,21 +24,23 @@ function afficher(actif: string, objets: ObjetEtude[] = []) {
   const commande = vi.fn();
   return renderToStaticMarkup(
     <MantineProvider>
-      <Ateliers
-        actif={actif}
-        vue={vue}
-        etat={etatEtude(vue)}
-        commandes={{
-          ouvrir: commande,
-          retour: commande,
-          choisir: commande,
-          fiche: commande,
-          bibliotheque: commande,
-          relire: commande,
-        }}
-        socle={null}
-        graphiques={null}
-      />
+      <QueryClientProvider client={new QueryClient()}>
+        <Ateliers
+          actif={actif}
+          vue={vue}
+          etat={etatEtude(vue)}
+          commandes={{
+            ouvrir: commande,
+            retour: commande,
+            choisir: commande,
+            fiche: commande,
+            bibliotheque: commande,
+            relire: commande,
+          }}
+          socle={null}
+          graphiques={null}
+        />
+      </QueryClientProvider>
     </MantineProvider>,
   );
 }
@@ -109,4 +113,42 @@ it('distingue les illustrations de chemins homonymes et ne confond pas deux four
   expect(html).toContain('Clé USB');
   expect(html).toContain('Courriel');
   expect(html).not.toContain('legacy:suppliers:');
+});
+it('conserve les niveaux du registre et distingue un chemin partagé, un brouillon et une absence de cotation', () => {
+  const risques = ['a', 'b'].map((id): ObjetEtude => ({
+    id,
+    kind: 'risk',
+    calcul: {},
+    version: 1,
+    name: id,
+    data: { scenarioRef: 'object:' + id },
+  }));
+  const liens = relierCotations(
+    risques,
+    risques.map(({ id, name }) => ({
+      id,
+      name,
+      brut: 'Fort',
+      residuel: id === 'a' ? 'Bas' : null,
+      appreciationValidee: id === 'b',
+      ecartMatrice: null,
+    })),
+  );
+  const a = liens.get('a'),
+    b = liens.get('b');
+  expect(niveauCommun([a, b], 'brut')).toBe('Fort');
+  expect(niveauCommun([a, b], 'residuel')).toBe('Variable');
+  expect(niveauCommun([b], 'residuel')).toBe('Non évalué');
+  expect(a?.[0]?.note).toBe('Brouillon');
+  const rendu = renderToStaticMarkup(
+    <Contours
+      mode="comparaison"
+      groupes={[a]}
+      echelle={[
+        { label: 'Fort', color: '#ff7777' },
+        { label: 'Bas', color: '#44ffaa' },
+      ]}
+    />,
+  );
+  expect(rendu).toMatch(/#ff7777.*#44ffaa/);
 });

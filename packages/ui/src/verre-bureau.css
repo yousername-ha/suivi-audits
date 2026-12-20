@@ -2788,57 +2788,129 @@ html[data-style='verre'][data-mantine-color-scheme] .em .co {
     color: color-mix(in srgb, var(--route) 80%, currentColor);
     font-size: 0.8rem;
   }
-  .co-choix,
-  .co-info {
+  &:fullscreen {
+    background: var(--mantine-color-body, #091e38);
+    overflow: auto;
+    padding: 2rem;
+  }
+  &:fullscreen .co-graphe {
+    min-height: 75vh;
+  }
+  .co-outils,
+  .co-info,
+  .co-legende,
+  .co-outils > div,
+  .co-legende small {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.65rem;
     flex-wrap: wrap;
+  }
+  .co-outils,
+  .co-info {
+    justify-content: space-between;
     margin-bottom: 1rem;
+  }
+  .co-outils > div {
+    gap: 0.15rem;
+    background: var(--vb-fond);
+    padding: 0.2rem;
+    border-radius: 0.5rem;
+  }
+  .co-outils button {
+    font-size: 0.85rem;
+  }
+  .co-plan {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    gap: 1rem;
+    border-block: 1px solid var(--vb-bord);
+  }
+  .co-plan[data-reduit='true'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .co-choix:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    border-right: 1px solid var(--vb-bord);
+    padding: 1rem 0.75rem 1rem 0;
   }
   .co-choix button {
     display: flex;
     align-items: center;
-    gap: 0.65rem;
+    gap: 0.5rem;
     text-align: left;
-    border-color: var(--vb-bord);
-    padding: 0.55rem 0.8rem;
+    padding: 0.8rem 0.55rem;
+    font-size: 0.86rem;
+  }
+  .co-choix small {
+    font-size: 0.76rem;
+    margin-top: 0.18rem;
+  }
+  .co-choix button > small {
+    flex-shrink: 0;
+    max-width: 5rem;
+    margin-left: auto;
   }
   .co-choix button[aria-pressed='true'] {
     border-color: var(--verre-focus);
   }
   .co-info {
-    justify-content: space-between;
-    border-top: 1px solid var(--vb-bord);
-    padding-top: 0.8rem;
+    margin: 0;
+    padding: 0.8rem 0;
+    border-bottom: 1px solid var(--vb-bord);
+  }
+  .co-evaluation {
+    white-space: pre-line;
+  }
+  .co-legende {
+    margin-top: 0.9rem;
+    gap: 1rem;
+  }
+  .co-legende small {
+    gap: 0.35rem;
   }
   .co-defile {
     overflow: auto;
+    background: radial-gradient(var(--vb-bord) 0.65px, transparent 1px) 0 0/19px 19px;
   }
   .co-graphe {
     position: relative;
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    min-width: 50rem;
-    gap: clamp(2rem, 4vw, 5rem);
+    min-width: 51rem;
+    gap: 3.5rem;
+    padding: 0.75rem;
   }
   .co-colonne {
-    background: color-mix(in srgb, var(--vb-fond) 70%, transparent);
-    border-radius: 0.5rem;
     display: flex;
     flex-direction: column;
+    position: relative;
+  }
+  .co-colonne + .co-colonne:before {
+    content: '';
+    position: absolute;
+    left: -1.75rem;
+    width: 1px;
+    inset-block: 0;
+    background: linear-gradient(transparent, var(--vb-bord) 6%, var(--vb-bord) 93%, transparent);
   }
   .co-colonne h3 {
+    font-variant-numeric: tabular-nums;
     display: flex;
     align-items: center;
-    gap: 0.8rem;
-    padding: 0.8rem;
+    gap: 0.65rem;
+    font-weight: 550;
+    letter-spacing: 0.07em;
+    padding: 0.6rem 0 1rem;
     border-bottom: 1px solid var(--vb-bord);
+    font-size: 0.85rem;
+    text-transform: uppercase;
     span {
-      font-size: 0.75rem;
+      font-size: 0.8rem;
       color: var(--verre-focus);
-      font-weight: 500;
-      letter-spacing: 0.1em;
+      font-weight: 550;
     }
   }
   .co-colonne > div {
@@ -2846,35 +2918,83 @@ html[data-style='verre'][data-mantine-color-scheme] .em .co {
     flex-direction: column;
     justify-content: space-around;
     flex: 1;
-    gap: 1.35rem;
-    padding: 1.3rem 0.85rem;
+    gap: 1.55rem;
+    padding: 1.4rem 0;
   }
   .co-colonne button[data-noeud] {
+    position: relative;
     display: grid;
     gap: 0.3rem;
-    min-height: 5.1rem;
+    min-height: 6rem;
     align-content: center;
     text-align: left;
-    padding: 0.8rem 1rem;
+    padding: 0.9rem;
     border-radius: 0.5rem;
-    background: color-mix(in srgb, var(--route) 7%, var(--vb-fond));
-    border: 1px solid color-mix(in srgb, var(--route) 42%, transparent);
+    background: var(--vb-fond);
+    border: 0;
     span {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.65rem;
+      gap: 0.55rem;
     }
-    &[data-vide='true'] {
-      border-style: dashed;
+    strong {
+      font-size: 0.87rem;
+      font-weight: 550;
     }
     &:hover,
     &[data-actif='true'] {
       color: inherit;
-      border-color: var(--route);
-      background: color-mix(in srgb, var(--route) 15%, var(--vb-fond));
+      border: 0;
+      background: color-mix(in srgb, var(--route) 11%, var(--vb-fond));
+    }
+  }
+  .co-contour {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0.94;
+    border-radius: 0.45rem;
+    filter: drop-shadow(0 0 3px #abdfff20);
+  }
+  .co-contour + .co-contour {
+    inset: 4px;
+    width: calc(100% - 8px);
+    height: calc(100% - 8px);
+  }
+  @media (max-width: 72em) {
+    .co-plan {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+    .co-choix:not([hidden]) {
+      flex-direction: row;
+      flex-wrap: wrap;
+      border-right: 0;
+      border-bottom: 1px solid var(--vb-bord);
+      padding: 0.6rem 0;
+    }
+    .co-choix button {
+      padding: 0.45rem;
+    }
+  }
+  @media (max-width: 50em) {
+    .co-outils > div {
+      gap: 0;
+    }
+    .co-outils button {
+      padding: 0.4rem;
+      font-size: 0.8rem;
+    }
+    .co-graphe[data-isole='true'] .co-colonne + .co-colonne:before {
+      inset: auto auto 100% 50%;
+      background: none;
+      width: auto;
     }
   }
   .co-traces {
+    z-index: 1;
     position: absolute;
     inset: 0;
     width: 100%;
