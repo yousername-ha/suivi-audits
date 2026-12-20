@@ -1,10 +1,9 @@
+import { CarteOperations } from './CarteOperations';
 import { useState, type ReactNode } from 'react';
 import { Button, Alert } from '@mantine/core';
 import {
-  etapesModeOperatoire,
   EBIOS_ATELIERS,
   GRC_LIBELLES_AJOUT,
-  PHASES_MODE_OPERATOIRE,
   jourFr,
   libelleOptionTraitement,
   type GrcKind,
@@ -369,53 +368,7 @@ export function Ateliers({
             </div>
           )}
           {actif === 'a4' && (
-            <section className="em-bloc">
-              <div className="em-phases">
-                {PHASES_MODE_OPERATOIRE.map((p) => (
-                  <strong key={p.id}>{p.label}</strong>
-                ))}
-              </div>
-              {de('operational_scenario').map((o, i) => {
-                const l = scenarios.find((s) => s.id === o.id);
-                const { protection } = etapesModeOperatoire(o.data);
-                return (
-                  <button key={o.id} className="em-mode" onClick={() => c.ouvrir(o.id)}>
-                    <span className="em-mode-titre">
-                      <strong>
-                        {i + 1} · {o.name}
-                      </strong>
-                      <small>{nom(o.data.strategicScenarioRef)}</small>
-                      <b>{l?.vraisemblanceTexte}</b>
-                    </span>
-                    <span className="em-trace">
-                      {PHASES_MODE_OPERATOIRE.map((p) => {
-                        const mesures = o.data[p.mesures];
-                        return (
-                          <span key={p.id}>
-                            <small className="em-phase">{p.label}</small>
-                            {txt(o.data[p.etape]) || 'À préciser'}
-                            {Array.isArray(mesures) && mesures.length > 0 && (
-                              <small>
-                                {mesures.length} {mesures.length === 1 ? 'mesure' : 'mesures'}
-                              </small>
-                            )}
-                          </span>
-                        );
-                      })}
-                    </span>
-                    {protection > 0 && (
-                      <small>
-                        {protection} {protection === 1 ? 'mesure de protection' : 'mesures de protection'}
-                      </small>
-                    )}
-                    {!!o.data.attackSequence && <small>{txt(o.data.attackSequence)}</small>}
-                  </button>
-                );
-              })}
-              {!scenarios.length && (
-                <p>Ajoutez un mode opératoire pour décrire les étapes et estimer la vraisemblance.</p>
-              )}
-            </section>
+            <CarteOperations objets={de('operational_scenario')} scenarios={scenarios} ouvrir={c.ouvrir} />
           )}
           {actif === 'a5' && (
             <>

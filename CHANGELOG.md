@@ -4,6 +4,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+- Dans Verre, la carte interactive de l’atelier 4 EBIOS RM relie les quatre phases des scénarios opérationnels, permet de suivre un chemin et donne accès aux fiches. (session « Codex Verre bleu »)
+
 - Dans Verre, les études EBIOS RM se reprennent au premier atelier non validé. Les cinq ateliers relient le cadrage, les sources et les scénarios au registre des risques et aux traitements. Les fiches regroupent les associations et signalent les modifications non enregistrées. (session « Codex Verre bleu »)
 
 - Dans Verre, la tuile Revues échues filtre le registre des risques. La fiche propose les périmètres existants et un ajout par ligne pour les actifs, les processus, les menaces, les vulnérabilités et les conséquences. Chaque étape de la méthode affiche son statut. (session « Codex Verre bleu »)

@@ -1,3 +1,4 @@
+import { grapheOperations } from '../src/grc/ebios-visuel/CarteOperations';
 import { MantineProvider } from '@mantine/core';
 import { EBIOS_ATELIERS, type GrcObject } from '@suivi/shared';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -70,4 +71,21 @@ it('place uniquement les scénarios cotés et conserve les autres dans la liste'
   expect(html).toContain('Cas incomplet');
   expect(html).toContain('G3');
   expect(html).toContain('V2');
+});
+
+it('regroupe les étapes communes sans relier des parents distincts ni fusionner les phases vides', () => {
+  const scenario = (id: string, parent: string): ObjetEtude => ({
+    id,
+    kind: 'operational_scenario',
+    name: id,
+    version: 1,
+    calcul: {},
+    data: { strategicScenarioRef: parent, knowStep: 'Portail', exploitStep: 'Interruption', enterStep: id },
+  });
+  const objets = [scenario('a', 'object:x'), scenario('b', 'object:y'), scenario('c', 'object:x')];
+  const { colonnes, liens } = grapheOperations(objets);
+  expect(colonnes.map((c) => c.length)).toEqual([2, 3, 3, 2]);
+  expect(colonnes[0]?.[0]?.routes).toEqual([0, 2]);
+  expect(liens).toHaveLength(9);
+  expect(afficher('a4', objets)).toContain('Vue d’ensemble');
 });
