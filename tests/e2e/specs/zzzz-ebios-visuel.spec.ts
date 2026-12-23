@@ -1,6 +1,7 @@
 /* Couche visuelle EBIOS RM (décision 5) : chemins stratégiques avec flux animé sur le chemin choisi seulement, réglage
    « Animées / Automatiques / Arrêtées » sans bouton de pause (ADR 0099) et mouvement réduit, pictogrammes indicatifs,
-   suivi / matrice / cercle à sélection commune. Périmètre privé de recette, données fictives créées par l'API. */
+   suivi / matrice / cercle à sélection commune. Parcours dans les ateliers « Verre » de l'étude (ADR 0121) : sources de
+   l'atelier 2, puis « Synthèse » de l'en-tête. Périmètre privé de recette, données fictives créées par l'API. */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { csrfOf, sessionAdmin, watchPage } from '../helpers';
@@ -67,7 +68,14 @@ async function ouvrirEtude(page: Page, nom: string) {
   await page.goto('/pilotage/etudes');
   await page.getByRole('combobox', { name: 'Périmètre affiché', exact: true }).click();
   await page.getByRole('option', { name: nom, exact: true }).click();
-  await page.getByRole('button', { name: 'Ouvrir l’étude' }).click();
+  // Tuile de l'étude (ateliers « Verre », ADR 0121) : « Ouvrir », puis « Reprendre l’atelier N » une fois l'avancement lu.
+  await page.getByRole('button', { name: /^(Ouvrir|Reprendre l’atelier \d|Consulter)$/ }).click();
+}
+
+/** Vues de synthèse de l'étude : « Synthèse » dans l'en-tête, puis « Matrice et suivi » ou « Chemins stratégiques ». */
+async function vueSynthese(page: Page, vue: 'Matrice et suivi' | 'Chemins stratégiques') {
+  await page.getByRole('button', { name: 'Synthèse', exact: true }).click();
+  await page.getByRole('button', { name: vue, exact: true }).click();
 }
 
 test('EBIOS visuel : chemins, flux sur le chemin choisi seulement, réglage du mouvement et pictogrammes indicatifs', async ({
@@ -79,12 +87,16 @@ test('EBIOS visuel : chemins, flux sur le chemin choisi seulement, réglage du m
   try {
     const s = await jeu(page);
     await ouvrirEtude(page, s.name);
-    // Atelier 2 : pictogramme indicatif écrit à côté de chaque source, sans reclasser.
-    await page.getByRole('tab', { name: /2\. / }).click();
-    await expect(page.getByText('pictogramme indicatif : Criminel, voleur')).toBeVisible();
-    await expect(page.getByText('pictogramme indicatif : Accident, incendie, panne')).toBeVisible();
+    // Atelier 2 : chaque source est listée avec sa catégorie saisie, sans reclassement.
+    await page
+      .getByRole('navigation', { name: 'Ateliers de l’étude' })
+      .getByRole('button', { name: /Sources de risque/ })
+      .click();
+    const sources = page.locator('.em-element');
+    await expect(sources.filter({ hasText: 'Groupe criminel fictif' })).toContainText('Criminel organisé');
+    await expect(sources.filter({ hasText: 'Incendie fictif' })).toContainText('Incendie / accident');
 
-    await page.getByRole('tab', { name: 'Chemins', exact: true }).click();
+    await vueSynthese(page, 'Chemins stratégiques');
     const zone = page.locator('.ebios-chemins');
     await expect(page.locator('.ebios-flux')).toHaveCount(0);
     await expect(page.locator('.ebios-lien--choisi')).toHaveCount(0);
@@ -93,6 +105,10 @@ test('EBIOS visuel : chemins, flux sur le chemin choisi seulement, réglage du m
     await page.getByRole('button', { name: 'Rançongiciel fictif', exact: true }).click();
     await expect(page.getByTestId('chemin-detail')).toContainText('Partie prenante : Prestataire fictif');
     await expect(page.getByTestId('chemin-detail')).toContainText('Gravité du scénario : G4 — Critique');
+    // Pictogramme indicatif de la source, déduit de sa catégorie, écrit dans le détail du chemin.
+    await expect(page.getByTestId('chemin-detail')).toContainText(
+      'Source : Groupe criminel fictif (pictogramme indicatif : Criminel, voleur)',
+    );
     await expect(page.locator('.ebios-flux').first()).toBeAttached();
     await expect(zone).toHaveAttribute('data-anime', 'oui');
     // Les autres chemins restent tracés (liens non choisis encore présents).
@@ -129,7 +145,7 @@ test('EBIOS visuel : mouvement réduit du système, aucun flux animé', async ({
   try {
     const s = await jeu(page);
     await ouvrirEtude(page, s.name);
-    await page.getByRole('tab', { name: 'Chemins', exact: true }).click();
+    await vueSynthese(page, 'Chemins stratégiques');
     await page.getByRole('button', { name: 'Rançongiciel fictif', exact: true }).click();
     await expect(page.locator('.ebios-lien--choisi').first()).toBeAttached();
     await expect(page.locator('.ebios-chemins')).toHaveAttribute('data-anime', 'non');
@@ -150,7 +166,7 @@ test('EBIOS visuel : suivi, matrice et cercle partagent la sélection et les fil
   try {
     const s = await jeu(page);
     await ouvrirEtude(page, s.name);
-    await page.getByRole('tab', { name: 'Suivi, matrice et cercle' }).click();
+    await vueSynthese(page, 'Matrice et suivi');
     const synthese = page.getByTestId('synthese-ebios');
     await expect(synthese).toContainText('G4 — Critique');
     await expect(page.getByTestId('non-places')).toContainText('Sans rang fictif');

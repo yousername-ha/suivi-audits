@@ -9,6 +9,8 @@ import { Compteur, StatusChip, theme } from '@suivi/ui';
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import { Parcours } from '../src/grc/ebios-visuel/Ateliers';
+import { etatEtude } from '../src/grc/gestion-risques';
 import { etatFiche } from '../src/registres/statut-element';
 
 const source = (f: string) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8');
@@ -23,10 +25,29 @@ describe('F41 : la puce d’état porte son sens', () => {
     expect(rendu(<StatusChip etat="info">Planifié</StatusChip>)).toContain('data-etat="info"');
   });
 
-  it('EBIOS RM : l’atelier validé dit son état (vert en style « Verre », pas le violet des commandes)', () => {
-    expect(source('grc/Ebios.tsx')).toContain(
-      "data-etat={a.valide ? 'succes' : a.modifieDepuisValidation ? 'attention' : 'neutre'}",
-    );
+  it('EBIOS RM : l’atelier validé dit son état (parcours des ateliers « Verre »)', () => {
+    // Depuis la fusion des ateliers « Verre » (ADR 0121), l'état se lit dans le parcours de l'étude (Parcours,
+    // ebios-visuel/Ateliers.tsx) : validé, à revoir après une modification, en cours, à venir.
+    const atelier = (id: string, valide: boolean, modifie = false) => ({
+      id,
+      valide,
+      modifieDepuisValidation: modifie,
+      objets: [],
+      validations: [],
+    });
+    const etat = etatEtude({
+      ateliers: [atelier('a1', true), atelier('a2', true, true), atelier('a3', false), atelier('a4', false)],
+    });
+    const html = rendu(<Parcours etat={etat} actif="a3" choisir={() => {}} />);
+    const boutons = [...html.matchAll(/<button[^>]*>([\s\S]*?)<\/button>/g)].map((m) => m[0]);
+    expect(boutons).toHaveLength(5);
+    expect(boutons[0]).toContain('data-fini="true"');
+    expect(boutons[0]).toContain('✓ Validé');
+    expect(boutons[1]).toContain('data-fini="false"');
+    expect(boutons[1]).toContain('À revoir');
+    expect(boutons[2]).toContain('aria-current="step"');
+    expect(boutons[2]).toContain('En cours');
+    expect(boutons[3]).toContain('À venir');
   });
 });
 

@@ -1,3 +1,5 @@
+import { ListeTexte } from '../pilotage/ListeRevue';
+import { AssociationsVerre } from '../pilotage/AssociationsVerre';
 import { Relations } from './Relations';
 import { PanneauElement, useAccesElement } from '../registres/Contribution';
 import { SelecteurRegistre } from '../registres/SelecteurRegistre';
@@ -179,7 +181,9 @@ export function ObjectEditor({
   const scopes = useQuery({
     queryKey: ['grc', 'smsis'],
     queryFn: () =>
-      get<{ id: string; riskMethodId: string | null; riskMethodVersion: number | null }[]>('/api/grc/smsis'),
+      get<{ id: string; name: string; riskMethodId: string | null; riskMethodVersion: number | null }[]>(
+        '/api/grc/smsis',
+      ),
     enabled: kind === 'risk',
   });
   const versions = useQuery({
@@ -291,6 +295,7 @@ export function ObjectEditor({
   };
 
   const risqueCompact = kind === 'risk' && !object?.id.startsWith('legacy:');
+  const perimetre = scopes.data?.find((s) => s.id === smsi)?.name;
   const nom = (
     <TextInput
       className={risqueCompact ? 'risque-nom' : undefined}
@@ -305,7 +310,9 @@ export function ObjectEditor({
       label="Description"
       value={String(data.description ?? '')}
       onChange={(e) => set('description', e.currentTarget.value)}
-      minRows={3}
+      autosize={risqueCompact}
+      minRows={risqueCompact ? 1 : 3}
+      maxRows={risqueCompact ? 4 : undefined}
       disabled={readonly}
     />
   );
@@ -351,7 +358,19 @@ export function ObjectEditor({
           exemple: 'Ex. Applications RH du site de Lyon',
         },
       ].map(({ key, label, exemple }) =>
-        key === 'domain' ? (
+        key === 'scope' && risqueCompact ? (
+          <Select
+            key={key}
+            label={label}
+            searchable
+            clearable
+            disabled={readonly}
+            placeholder={perimetre}
+            value={data.scope ? String(data.scope) : null}
+            data={[...new Set([...(scopes.data ?? []).map((s) => s.name), String(data.scope ?? '')].filter(Boolean))]}
+            onChange={(v) => set('scope', v ?? '')}
+          />
+        ) : key === 'domain' ? (
           <Autocomplete
             key={key}
             className={risqueCompact ? 'risque-domain' : undefined}
@@ -466,6 +485,7 @@ export function ObjectEditor({
       )}
       <ChampLien
         smsi={smsi}
+        ajout={risqueCompact ? 'Associer un actif ou un processus' : undefined}
         f={{
           key: 'assetRefs',
           label: 'Actifs ou processus concernés',
@@ -476,21 +496,56 @@ export function ObjectEditor({
         onChange={(v) => set('assetRefs', v)}
         readonly={readonly}
       />
-      {(
-        [
-          ['threat', 'Menace'],
-          ['vulnerability', 'Vulnérabilité exploitée'],
-          ['consequences', 'Conséquences'],
-        ] as const
-      ).map(([k, l]) => (
-        <Textarea
-          key={k}
-          label={l}
-          value={String(data[k] ?? '')}
-          onChange={(e) => set(k, e.currentTarget.value)}
-          disabled={readonly}
-        />
-      ))}
+      {risqueCompact ? (
+        <div className="risque-faits">
+          <ListeTexte
+            label="Menaces"
+            champ="Menace"
+            ajouter="Ajouter une menace"
+            exemple="Ex. Panne de stockage"
+            value={String(data.threat ?? '')}
+            onChange={(v) => set('threat', v)}
+            readonly={readonly}
+            vide="Que peut-il arriver ?"
+          />
+          <ListeTexte
+            label="Vulnérabilités"
+            champ="Vulnérabilité exploitée"
+            ajouter="Ajouter une vulnérabilité"
+            exemple="Ex. Serveur unique"
+            value={String(data.vulnerability ?? '')}
+            onChange={(v) => set('vulnerability', v)}
+            readonly={readonly}
+            vide="Quelle faiblesse ?"
+          />
+          <ListeTexte
+            label="Conséquences"
+            champ="Conséquence"
+            ajouter="Ajouter une conséquence"
+            exemple="Ex. Service indisponible"
+            value={String(data.consequences ?? '')}
+            onChange={(v) => set('consequences', v)}
+            readonly={readonly}
+            vide="Quel impact ?"
+          />
+        </div>
+      ) : (
+        (
+          [
+            ['threat', 'Menace'],
+            ['vulnerability', 'Vulnérabilité exploitée'],
+            ['consequences', 'Conséquences'],
+          ] as const
+        ).map(([k, l]) => (
+          <Textarea
+            key={k}
+            label={l}
+            value={String(data[k] ?? '')}
+            onChange={(e) => set(k, e.currentTarget.value)}
+            disabled={readonly}
+          />
+        ))
+      )}
       {risqueCompact ? (
         <details className="fiche-options">
           <summary>Liens EBIOS RM{data.studyRef || data.scenarioRef ? ' · renseignés' : ''}</summary>
@@ -506,6 +561,7 @@ export function ObjectEditor({
       )}
       {method && (
         <Stages
+          compact={risqueCompact}
           method={method}
           stages={data.stages as RiskData['stages']}
           onChange={(v) => set('stages', v)}
@@ -543,7 +599,7 @@ export function ObjectEditor({
   return (
     <Modal
       opened={opened}
-      classNames={risqueCompact ? { content: 'fiche-compacte fiche-defilement' } : undefined}
+      classNames={risqueCompact ? { content: 'fiche-compacte fiche-defilement risque-verre' } : undefined}
       onClose={onClose}
       title={object ? `Fiche — ${GRC_LABELS[kind]}` : GRC_LIBELLES_AJOUT[kind]}
       closeButtonProps={{ 'aria-label': 'Fermer la fiche de l’élément' }}
@@ -811,12 +867,14 @@ export function ObjectEditor({
   );
 }
 function Stages({
+  compact,
   method,
   stages,
   onChange,
   refs,
   readonly,
 }: {
+  compact: boolean;
   method: RiskMethod;
   stages: RiskData['stages'];
   onChange: (s: RiskData['stages']) => void;
@@ -829,9 +887,9 @@ function Stages({
         const current = stages[step.id] ?? { status: 'draft' as const, values: {}, comment: '' };
         const update = (key: string, value: unknown) =>
           onChange({ ...stages, [step.id]: { ...current, values: { ...current.values, [key]: value as string } } });
-        return (
+        const contenu = (
           <Stack key={step.id}>
-            <Text className="texte-titre">{step.label}</Text>
+            {!compact && <Text className="texte-titre">{step.label}</Text>}
             <Text size="sm">{step.description}</Text>
             {method.fields
               .filter((f) => f.stage === step.id)
@@ -863,6 +921,16 @@ function Stages({
                     checked={v === true}
                     onChange={(e) => update(f.id, e.currentTarget.checked)}
                     disabled={readonly}
+                  />
+                ) : f.type === 'references' && compact ? (
+                  <AssociationsVerre
+                    key={f.id}
+                    label={f.label}
+                    ajouter={'Associer une référence pour ' + f.label}
+                    value={Array.isArray(v) ? v : []}
+                    options={refs.map((r) => ({ value: r.ref, label: r.name }))}
+                    onChange={(values) => update(f.id, values)}
+                    readonly={readonly}
                   />
                 ) : f.type === 'references' ? (
                   <MultiSelect
@@ -913,6 +981,16 @@ function Stages({
               disabled={readonly}
             />
           </Stack>
+        );
+        if (!compact) return contenu;
+        return (
+          <details key={step.id} className="risque-etape">
+            <summary>
+              {step.label}
+              <small>{{ draft: 'Brouillon', reviewed: 'Revue', validated: 'Validée' }[current.status]}</small>
+            </summary>
+            {contenu}
+          </details>
         );
       })}
     </Stack>

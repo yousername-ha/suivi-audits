@@ -409,7 +409,7 @@ function ContenuPilotage() {
       <PageHeader
         title={titreRubrique(section)}
         description={
-          ['objectifs', 'indicateurs', 'processus', 'boites', 'revues'].includes(section)
+          ['objectifs', 'indicateurs', 'processus', 'boites', 'revues', 'risques', 'etudes'].includes(section)
             ? undefined
             : (config?.description ?? DESCRIPTIONS_RISQUES[section])
         }
@@ -560,14 +560,14 @@ function ContenuPilotage() {
             )}
             {section === 'risques' && can('pilotage', 'lire') && (
               <>
-                <Group>
-                  <Anchor component={Link} to="/pilotage/configuration">
-                    Choisir ou adapter la méthode d’appréciation
-                  </Anchor>
-                </Group>
                 <RegistreRisques
                   ajout={
-                    can('pilotage', 'modifier') && <Button onClick={() => create('risk')}>Ajouter un risque</Button>
+                    <Group gap="sm">
+                      <Anchor component={Link} to="/pilotage/configuration" size="sm">
+                        Méthode d’appréciation
+                      </Anchor>
+                      {can('pilotage', 'modifier') && <Button onClick={() => create('risk')}>Ajouter un risque</Button>}
+                    </Group>
                   }
                   key={smsi}
                   smsi={smsi}

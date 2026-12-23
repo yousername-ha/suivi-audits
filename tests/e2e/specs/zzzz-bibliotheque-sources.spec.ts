@@ -1,6 +1,6 @@
 /* Bibliothèque partagée des sources de risque (décision 10) : une source sans étude se choisit dans une étude, par
-   référence ; sa modification ultérieure est signalée sur le couple, qui se marque comme relu. Périmètre privé de recette,
-   données fictives créées par l'API. */
+   référence ; sa modification ultérieure est signalée sur le couple, qui se marque comme relu. Parcours dans les ateliers
+   « Verre » de l'étude (ADR 0121). Périmètre privé de recette, données fictives créées par l'API. */
 import { expect, test, type Page } from '@playwright/test';
 import { csrfOf, sessionAdmin, watchPage } from '../helpers';
 
@@ -22,6 +22,21 @@ async function choisirPerimetre(page: Page, nom: string) {
     await page.getByRole('option', { name: nom, exact: true }).click({ timeout: 3000 });
     await expect(selecteur).toHaveValue(nom, { timeout: 2000 });
   }).toPass({ timeout: 20_000 });
+}
+
+/** Bibliothèque de la liste des études (ateliers « Verre », ADR 0121) : repliée sous « Bibliothèque des sources ». */
+async function deplierBibliotheque(page: Page) {
+  await page.getByText('Bibliothèque des sources', { exact: true }).click();
+  return page.getByRole('region', { name: 'Bibliothèque de sources de risque' });
+}
+
+/** Ouvre l'étude (« Ouvrir », puis « Reprendre l’atelier N » une fois l'avancement lu) sur l'atelier 2. */
+async function ouvrirAtelier2(page: Page) {
+  await page.getByRole('button', { name: /^(Ouvrir|Reprendre l’atelier \d|Consulter)$/ }).click();
+  await page
+    .getByRole('navigation', { name: 'Ateliers de l’étude' })
+    .getByRole('button', { name: /Sources de risque/ })
+    .click();
 }
 
 test('Bibliothèque de sources : choix par référence, dérive signalée, couple relu', async ({ browser }) => {
@@ -51,13 +66,12 @@ test('Bibliothèque de sources : choix par référence, dérive signalée, coupl
 
     await page.goto('/pilotage/etudes');
     await choisirPerimetre(page, s.name);
-    const bibliotheque = page.getByRole('region', { name: 'Bibliothèque de sources de risque' });
+    const bibliotheque = await deplierBibliotheque(page);
     await expect(bibliotheque).toContainText('Source partagée fictive');
     await expect(bibliotheque).toContainText('Pas encore utilisée');
 
-    await page.getByRole('button', { name: 'Ouvrir l’étude' }).click();
-    await page.getByRole('tab', { name: /2\. / }).click();
-    await page.getByRole('button', { name: 'Choisir une source dans la bibliothèque' }).click();
+    await ouvrirAtelier2(page);
+    await page.getByRole('button', { name: 'Choisir dans la bibliothèque' }).click();
     const choix = page.getByRole('dialog', { name: 'Choisir une source dans la bibliothèque' });
     await choix.getByRole('combobox', { name: 'Source de risque' }).click();
     await page.getByRole('option', { name: 'Source partagée fictive (Criminel organisé)', exact: true }).click();
@@ -68,7 +82,7 @@ test('Bibliothèque de sources : choix par référence, dérive signalée, coupl
     await fiche.getByRole('button', { name: 'Enregistrer', exact: true }).click();
     await expect(fiche).toHaveCount(0);
     // La source est lue par référence : elle apparaît dans l'atelier, marquée « Bibliothèque ».
-    const ligne = page.getByRole('row').filter({ hasText: 'Bibliothèque' });
+    const ligne = page.locator('.em-element').filter({ hasText: 'Bibliothèque' });
     await expect(ligne).toHaveCount(1);
     await expect(ligne).toContainText('Source partagée fictive');
     const couple = (await (await page.request.get(`/api/grc/${s.id}/objects?kind=sr_ov`)).json()).items[0];
@@ -86,15 +100,14 @@ test('Bibliothèque de sources : choix par référence, dérive signalée, coupl
     );
     await page.reload();
     await choisirPerimetre(page, s.name);
-    await expect(page.getByRole('region', { name: 'Bibliothèque de sources de risque' })).toContainText(
+    await expect(await deplierBibliotheque(page)).toContainText(
       // critique Verre, constat F36 (11/12/2026) : avant « 1 couple(s) dans 1 étude(s) ».
       '1 couple dans 1 étude',
     );
-    await page.getByRole('button', { name: 'Ouvrir l’étude' }).click();
-    await page.getByRole('tab', { name: /2\. / }).click();
-    await expect(page.getByText('Source modifiée depuis le choix (version 2)')).toBeVisible();
+    await ouvrirAtelier2(page);
+    await expect(page.getByText('Source modifiée · v2')).toBeVisible();
     await page.getByRole('button', { name: 'Marquer comme relue' }).click();
-    await expect(page.getByText('Source modifiée depuis le choix')).toHaveCount(0);
+    await expect(page.getByText('Source modifiée')).toHaveCount(0);
     expect(problems).toEqual([]);
   } finally {
     await ctx.close();

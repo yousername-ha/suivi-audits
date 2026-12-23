@@ -20,6 +20,18 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 - Recette locale (poste de test sur `localhost`, double authentification désactivée) : le compte administrateur est toujours `recette`, mot de passe `recette`, sans changement imposé. Relancer `sudo docker compose exec app suivi recette-locale` (ou le script `scripts/dev/recette-locale.sh`) remet ce mot de passe et déverrouille le compte ; la commande reste refusée hors de `localhost` ou si la double authentification est exigée, et l'action est inscrite au journal d'audit. Ne jamais l'utiliser sur un serveur réel. (session « Version de test GitHub Codex/Verre-bleu »)
 
+- Documentation Verre du 23 décembre 2026. Le dossier d’implémentation regroupe les règles d’interface, les composants et la recette EBIOS RM.
+
+- Dans Verre, le plan technique de l’atelier 4 affiche les niveaux de risque initial et résiduel du registre. Les contours des étapes communes restent neutres quand les niveaux divergent. Le volet des scénarios peut être masqué. (session « Codex Verre bleu »)
+
+- Dans Verre, chaque phase d’un scénario opérationnel EBIOS RM peut afficher un pictogramme et le logo d’un fournisseur du registre. Les parties prenantes liées affichent aussi leur logo dans l’atelier 3. (session « Codex Verre bleu »)
+
+- Dans Verre, la carte interactive de l’atelier 4 EBIOS RM relie les quatre phases des scénarios opérationnels, permet de suivre un chemin et donne accès aux fiches. (session « Codex Verre bleu »)
+
+- Dans Verre, les études EBIOS RM se reprennent au premier atelier non validé. Les cinq ateliers relient le cadrage, les sources et les scénarios au registre des risques et aux traitements. Les fiches regroupent les associations et signalent les modifications non enregistrées. (session « Codex Verre bleu »)
+
+- Dans Verre, la tuile Revues échues filtre le registre des risques. La fiche propose les périmètres existants et un ajout par ligne pour les actifs, les processus, les menaces, les vulnérabilités et les conséquences. Chaque étape de la méthode affiche son statut. (session « Codex Verre bleu »)
+
 - Dans Verre, le bouton + permet d’associer un processus, un enjeu ou un élément lié. La fiche objectif regroupe les actions, les moyens et les critères de réussite dans un volet repliable. (session « Codex Verre bleu »)
 
 - Dans Verre, la fiche de réunion propose deux listes compactes pour les participants et les éléments examinés. Le bouton + permet de rechercher une suggestion ou de saisir une ligne. (session « Codex Verre bleu »)

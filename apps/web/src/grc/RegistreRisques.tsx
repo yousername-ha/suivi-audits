@@ -211,6 +211,7 @@ export function RegistreRisques({
           />
           <TuileChiffre
             titre="Revues échues"
+            bouton={{ presse: retard, onClick: () => setRetard((v) => !v) }}
             valeur={synthese.revuesEchues.nombre}
             ton={synthese.revuesEchues.nombre ? 'danger' : undefined}
             detail={synthese.revuesEchues.nombre ? synthese.revuesEchues.noms.join(' · ') : 'Aucune revue en retard'}
