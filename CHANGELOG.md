@@ -4,6 +4,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+- Documentation Verre du 23 décembre 2026. Le dossier d’implémentation regroupe les règles d’interface, les composants et la recette EBIOS RM.
+
 - Dans Verre, le plan technique de l’atelier 4 affiche les niveaux de risque initial et résiduel du registre. Les contours des étapes communes restent neutres quand les niveaux divergent. Le volet des scénarios peut être masqué. (session « Codex Verre bleu »)
 
 - Dans Verre, chaque phase d’un scénario opérationnel EBIOS RM peut afficher un pictogramme et le logo d’un fournisseur du registre. Les parties prenantes liées affichent aussi leur logo dans l’atelier 3. (session « Codex Verre bleu »)

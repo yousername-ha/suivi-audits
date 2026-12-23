@@ -1,5 +1,7 @@
 # Reprendre Suivi des audits
 
+> **23/12/2026, Paris — Codex Verre bleu**. [Dossier d’implémentation Verre](docs/refonte-verre/implementation-interface-2026-12-23/README.md) sur la base de `de6d2865`. Persistance testée sous Docker Linux. Après renommage, les numéros de scénarios peuvent changer. Recette Windows ouverte.
+
 > **20/12/2026, Paris — Plan technique EBIOS RM, Codex Verre bleu**. Sur `refonte-verre` depuis `d2dc9fd7`, l’atelier 4 lit le registre filtré par étude et la méthode du périmètre. Les contours concernent le scénario, sans recalcul. Vitest ciblé (186 web, 327 UI), TypeScript, ESLint, Prettier et Vite réussis. Chromium Linux sur données fictives, vue mobile et plein écran vérifiés. Windows et API réelle non testés.
 
 > **20/12/2026, Paris — Illustrations EBIOS RM, Codex Verre bleu**. Sur `refonte-verre` depuis `37de9b49`, 16 pictogrammes et références facultatives aux fournisseurs par phase. Les images restent dans le registre. Vitest ciblé (299 web, 327 UI et 72 shared), TypeScript, ESLint, Prettier et Vite réussis. Enregistrement simulé et rendu testés sous Chromium Linux. Windows et API réelle non testés.
