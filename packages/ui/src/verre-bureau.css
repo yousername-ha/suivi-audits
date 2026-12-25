@@ -2986,6 +2986,12 @@ html[data-style='verre'][data-mantine-color-scheme] .em .co {
     padding: 0.8rem 0.55rem;
     font-size: 0.86rem;
   }
+  /* Le repère « S12 » reste d'un seul tenant (ADR 0122). */
+  .co-choix button > b {
+    flex-shrink: 0;
+    overflow-wrap: normal;
+    white-space: nowrap;
+  }
   .co-choix small {
     font-size: 0.76rem;
     margin-top: 0.18rem;

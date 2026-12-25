@@ -32,6 +32,8 @@ export interface ObjetEtude {
   name: string;
   version: number;
   data: Record<string, unknown>;
+  /** Repère enregistré d'un scénario dans l'étude (ADR 0122), lu de la vue d'étude ; null pour les autres objets. */
+  repere?: number | null;
   calcul: {
     menace?: number | null;
     graviteProposee?: number | null;

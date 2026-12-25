@@ -24,4 +24,6 @@ La référence fonctionnelle est le commit `de6d2865` du 20 décembre. Cette rem
 
 **À traiter en premier** — après renommage, S1 peut désigner un autre scénario. La fiche reste enregistrée. Utiliser son identifiant métier pour la retrouver. Les essais Windows natifs restent ouverts.
 
+**Mise à jour du 25 décembre 2026** — l’anomalie des repères n’est plus à traiter en premier : chaque scénario reçoit désormais un numéro enregistré par le serveur dans son étude, qui ne change plus au renommage, au tri, à la suppression ni au rechargement ([ADR 0122](../../adr/0122-reperes-enregistres-des-scenarios-ebios.md), migration `111`). Voir la [recette du 25 décembre](INTEGRATION-ET-RECETTE.md#vérifications-consignées). Les essais Windows natifs restent ouverts.
+
 Pour l’historique complet, consulter [HANDOVER](../../../HANDOVER.md), le [journal](../../../CHANGELOG.md) et les [repères visuels](../REPERES-VISUELS.md). L’ancienne [remise Neon](../../refonte-neon/implementation-interface-2026-11-21/README.md) reste une référence historique.

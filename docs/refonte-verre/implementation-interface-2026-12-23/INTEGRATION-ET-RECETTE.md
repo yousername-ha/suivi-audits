@@ -24,10 +24,11 @@ Le ZIP de test Windows remis séparément inclut les lanceurs. L’archive GitHu
 | 21 décembre | Docker Linux et Chromium | Démo et version complète, comparaison, deux contours, isolement et ouverture de fiche vérifiés. Certificats de confiance du Cloud montés localement pour les téléchargements. |
 | 22 décembre | Docker Linux, PostgreSQL et Chromium | Renommage, arrêt, recréation avec volumes conservés, relecture dans la carte et la fiche puis restauration du titre. Changement de numéro observé. |
 | 23 décembre | Relecture GitHub | Documentation sur la branche. Aucun nouvel essai Windows ni déploiement. |
+| 25 décembre | Docker Linux, PostgreSQL et Chromium | Migration `111` passée sur la base existante : repères S1 à S7 repris dans l’ordre affiché, versions et dates des fiches inchangées. Renommage avec préfixe « ZZ-ESSAI » (rang alphabétique changé) : tous les repères et couleurs inchangés dans la carte, l’atelier 5 et la synthèse, puis après réouverture dans un nouveau navigateur. Plein écran, sélection au clavier et sortie vérifiés. Scénario fictif ajouté (S8) puis supprimé : le suivant reçoit S9. Titre rétabli. Aucun essai Windows. |
 
 ## Recette encore ouverte
 
 - Exécuter les trois lanceurs sur Windows 10 ou 11, y compris depuis un chemin avec espaces. Contrôler le premier démarrage, l’arrêt et la reprise.
 - Vérifier les rôles en lecture seule et les changements de périmètre. Aucun compteur ni logo ne doit exposer un objet inaccessible.
 - Contrôler un scénario partagé, un niveau absent, une étape vide et un intitulé très long. Comparer les références entre la carte, le registre et la synthèse.
-- Après stabilisation, vérifier que les repères résistent aux tris, au renommage et à la réouverture depuis un autre navigateur.
+- Après stabilisation, vérifier que les repères résistent aux tris, au renommage et à la réouverture depuis un autre navigateur. *(Vérifié sous Docker Linux le 25 décembre ; reste à rejouer sous Windows.)*

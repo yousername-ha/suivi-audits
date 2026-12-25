@@ -123,6 +123,8 @@ export const TABLES_TRAVAIL = [
   'grc_notifications',
   'grc_object_versions',
   'grc_objects',
+  // Compteurs des repères des scénarios EBIOS RM (ADR 0122) : rattachés aux études, effacés avec elles.
+  'grc_reperes_etudes',
   'grc_occurrences',
   'grc_requirement_assessments',
   'grc_risk_evaluations',

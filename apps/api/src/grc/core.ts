@@ -34,6 +34,7 @@ import {
   type CfgRef,
   type Module,
   type RiskMethod,
+  estTypeRepere,
 } from '@suivi/shared';
 import { isObject, type JsonObject } from '@suivi/shared/legacy';
 import type { SessionUser } from '../auth.js';
@@ -121,6 +122,7 @@ export const COLONNES_OBJET = [
   'legacy_key as legacyKey',
   'legacy_id as legacyId',
   'registre_id as registreId',
+  'repere',
   'created_by as createdBy',
   'updated_by as updatedBy',
   'created_at as createdAt',
@@ -1209,6 +1211,42 @@ export class Grc {
     else await this.modules.assert(GRC_MODULES[kind]);
     return reg.id;
   }
+  /** Repère enregistré d'un scénario EBIOS RM (ADR 0122), à écrire avec la fiche, ou null s'il ne change pas. Attribué à
+      la création dans une étude, au premier rattachement à une étude ou au rattachement à une autre étude ; détaché, le
+      scénario garde son repère et le retrouve s'il revient dans la même étude. Le numéro sort du compteur de l'étude et du
+      type, verrouillé par ligne jusqu'à la fin de la transaction : deux créations simultanées reçoivent deux numéros
+      successifs, et un numéro n'est jamais rendu (archivage compris). Le client n'écrit jamais le repère. */
+  async repereAAttribuer(
+    c: Client,
+    smsi: string,
+    kind: GrcKind,
+    data: unknown,
+    actuel: { repereEtudeId: string | null } | null,
+  ): Promise<{ repere: number; repere_etude_id: string } | null> {
+    if (!estTypeRepere(kind) || !isObject(data)) return null;
+    const ref = data.studyRef;
+    if (typeof ref !== 'string' || !/^object:[0-9a-f-]{36}$/.test(ref)) return null;
+    const etude = ref.slice(7);
+    if (actuel?.repereEtudeId === etude) return null;
+    const k = surConnexion(c);
+    const existe = await k
+      .selectFrom('grc_objects')
+      .select('id')
+      .where('id', '=', etude)
+      .where('smsi_id', '=', smsi)
+      .where('kind', '=', 'risk_study')
+      .executeTakeFirst();
+    if (!existe) return null;
+    const { dernier } = await k
+      .insertInto('grc_reperes_etudes')
+      .values({ etude_id: etude, kind, dernier: 1 })
+      .onConflict((oc) =>
+        oc.columns(['etude_id', 'kind']).doUpdateSet((eb) => ({ dernier: eb('grc_reperes_etudes.dernier', '+', 1) })),
+      )
+      .returning('dernier')
+      .executeTakeFirstOrThrow();
+    return { repere: dernier, repere_etude_id: etude };
+  }
   async insert(
     c: Client,
     smsi: string,
@@ -1222,6 +1260,7 @@ export class Grc {
     // Tout élément d'une famille de registre en a un : à défaut de choix, le registre par défaut du périmètre.
     const famille = registreKindOf(kind, isObject(data) ? data : {});
     const registre = famille ? (registreId ?? (await this.registres.defautPour(c, smsi, famille))) : null;
+    const repere = await this.repereAAttribuer(c, smsi, kind, data, null);
     const o = versObjet(
       await surConnexion(c)
         .insertInto('grc_objects')
@@ -1234,6 +1273,7 @@ export class Grc {
           created_by: user.username,
           updated_by: user.username,
           registre_id: registre,
+          ...repere,
         })
         .returning(COLONNES_OBJET)
         .executeTakeFirstOrThrow(),
@@ -1269,6 +1309,21 @@ export class Grc {
     reason: string,
   ) {
     const k = surConnexion(c);
+    // Repère (ADR 0122) : posé par la même écriture, sans version supplémentaire ; jamais sur une fiche archivée.
+    const repere =
+      estTypeRepere(current.kind) && !current.archived
+        ? await this.repereAAttribuer(
+            c,
+            current.smsiId,
+            current.kind,
+            data,
+            await k
+              .selectFrom('grc_objects')
+              .select('repere_etude_id as repereEtudeId')
+              .where('id', '=', current.id)
+              .executeTakeFirstOrThrow(),
+          )
+        : null;
     const next = versObjet(
       await k
         .updateTable('grc_objects')
@@ -1278,6 +1333,7 @@ export class Grc {
           version: eb('version', '+', 1),
           updated_by: user.username,
           updated_at: sql<Date>`now()`,
+          ...repere,
         }))
         .where('id', '=', current.id)
         .returning(COLONNES_OBJET)

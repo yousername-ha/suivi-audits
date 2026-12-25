@@ -3,7 +3,7 @@ import { Icone, LogoPhase } from './IconesPhase';
 import { useEffect, useRef, useState } from 'react';
 import { PHASES_MODE_OPERATOIRE, etapesModeOperatoire } from '@suivi/shared';
 import type { ObjetEtude } from '../Ebios';
-import type { Ligne } from './modele';
+import { numeroScenario, teinteScenario, type Ligne } from './modele';
 
 type Noeud = { index: number; nom: string; routes: number[] };
 type Lien = { de: number; vers: number; route: number };
@@ -49,8 +49,8 @@ export function grapheOperations(objets: ObjetEtude[]) {
   return { colonnes: colonnes.map((c) => [...c.values()]), liens };
 }
 
-const couleur = (i: number) => i % 6;
-function Traces({ liens, actifs }: { liens: Lien[]; actifs: number[] }) {
+/** `ton` : teinte d'un chemin d'après le repère enregistré de son scénario (ADR 0122), pas d'après sa position. */
+function Traces({ liens, actifs, ton }: { liens: Lien[]; actifs: number[]; ton: (route: number) => number }) {
   const svg = useRef<SVGSVGElement>(null);
   const [positions, placer] = useState<Map<number, { x: number; y: number; fin: number; height: number }>>(new Map());
   useEffect(() => {
@@ -103,7 +103,7 @@ function Traces({ liens, actifs }: { liens: Lien[]; actifs: number[] }) {
         return (
           <g
             key={l.route + '-' + l.de}
-            data-ton={couleur(l.route)}
+            data-ton={ton(l.route)}
             data-efface={!!actifs.length && !actifs.includes(l.route)}
           >
             <path d={`M${x} ${y} H${milieu} V${v} H${u - 5}`} fill="none" stroke="currentColor" strokeWidth="2" />
@@ -158,6 +158,10 @@ export function CarteOperations({
   const ligne = scenarios[selection];
   const seuls = isole && !!courant;
   const { colonnes, liens } = grapheOperations(routes);
+  // `i` (route) est la position de tri du scénario dans la liste ; le numéro et la teinte montrés viennent de son repère
+  // enregistré (ADR 0122), identiques dans les ateliers et la synthèse et inchangés au renommage.
+  const numero = (i: number) => numeroScenario(routes[i]?.repere);
+  const couleur = (i: number) => teinteScenario(routes[i]?.repere);
   const details = (i: number) => cotations.get(routes[i]!.id);
   const resume = (i: number) => details(i)?.map(libelle).join('\n') || 'Aucun risque lié';
   const actifs = survol.length && !seuls ? survol : courant ? [selection] : [];
@@ -182,7 +186,7 @@ export function CarteOperations({
                   boite.current?.close();
                 }}
               >
-                <b data-ton={couleur(i)}>S{i + 1}</b> {routes[i]!.name}
+                <b data-ton={couleur(i)}>{numero(i)}</b> {routes[i]!.name}
               </button>
             ),
         )}
@@ -229,7 +233,7 @@ export function CarteOperations({
               onMouseLeave={() => surligner([])}
               onClick={() => selectionner(o.id)}
             >
-              <b data-ton={couleur(i)}>S{i + 1}</b>
+              <b data-ton={couleur(i)}>{numero(i)}</b>
               <span>
                 {o.name}
                 <small>
@@ -270,7 +274,11 @@ export function CarteOperations({
           )}
           <div className="co-defile" role="region" aria-label="Chemins par phase" tabIndex={0}>
             <div className="co-graphe" data-isole={seuls}>
-              <Traces liens={seuls ? liens.filter((l) => l.route === selection) : liens} actifs={actifs} />
+              <Traces
+                liens={seuls ? liens.filter((l) => l.route === selection) : liens}
+                actifs={actifs}
+                ton={couleur}
+              />
               {colonnes.map((nodes, j) => {
                 const phase = PHASES_MODE_OPERATOIRE[j]!;
                 return (
@@ -296,8 +304,7 @@ export function CarteOperations({
                           .map((i) => {
                             const refs = routes[i]?.data[phase.mesures];
                             return (
-                              'S' +
-                              (i + 1) +
+                              numero(i) +
                               ' · ' +
                               resume(i) +
                               '\nMesures liées à cette étape · ' +
@@ -336,7 +343,7 @@ export function CarteOperations({
                               <LogoPhase valeur={routes[id]?.data[phase.id + 'SupplierRef']} logos={logos} />
                               {visibles.map((i) => (
                                 <b key={i} data-ton={couleur(i)}>
-                                  S{i + 1}
+                                  {numero(i)}
                                 </b>
                               ))}
                             </span>

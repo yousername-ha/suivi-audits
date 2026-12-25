@@ -565,6 +565,8 @@ export interface GrcObjects {
   updated_at: ColumnType<Date, Date | string | undefined, Date | string>;
   registre_id: string | null;
   rang: number | null;
+  repere: number | null;
+  repere_etude_id: string | null;
 }
 
 export interface GrcOccurrences {
@@ -572,6 +574,12 @@ export interface GrcOccurrences {
   slot: string;
   action_id: string;
   created_at: ColumnType<Date, Date | string | undefined, Date | string>;
+}
+
+export interface GrcReperesEtudes {
+  etude_id: string;
+  kind: "strategic_scenario" | "operational_scenario";
+  dernier: number;
 }
 
 export interface GrcRequirementAssessments {
@@ -2743,6 +2751,7 @@ export interface DB {
   grc_object_versions: GrcObjectVersions;
   grc_objects: GrcObjects;
   grc_occurrences: GrcOccurrences;
+  grc_reperes_etudes: GrcReperesEtudes;
   grc_requirement_assessments: GrcRequirementAssessments;
   grc_risk_evaluations: GrcRiskEvaluations;
   grc_scope_frameworks: GrcScopeFrameworks;

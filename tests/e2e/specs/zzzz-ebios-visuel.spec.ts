@@ -173,8 +173,8 @@ test('EBIOS visuel : suivi, matrice et cercle partagent la sélection et les fil
 
     // Sélection depuis la liste : la matrice et le cercle la reflètent.
     await synthese.getByRole('button', { name: 'Chiffrement fictif', exact: true }).first().click();
-    await expect(synthese.getByRole('button', { name: /Scénario \d : Chiffrement fictif/ })).toHaveCount(2);
-    for (const b of await synthese.getByRole('button', { name: /Scénario \d : Chiffrement fictif/ }).all())
+    await expect(synthese.getByRole('button', { name: /Scénario S\d+ : Chiffrement fictif/ })).toHaveCount(2);
+    for (const b of await synthese.getByRole('button', { name: /Scénario S\d+ : Chiffrement fictif/ }).all())
       await expect(b).toHaveAttribute('aria-pressed', 'true');
     await expect(synthese.locator('.ebios-ligne--choisie')).toHaveCount(1);
     await sansViolation(page, '[data-testid="synthese-ebios"]');

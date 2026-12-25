@@ -67,11 +67,13 @@ it('place uniquement les scénarios cotés et conserve les autres dans la liste'
     id: 'b',
     kind: 'operational_scenario',
     name: 'Cas coté',
+    repere: 4,
     data: { strategicScenarioRef: 'object:a', likelihood: 2 },
   };
-  const html = afficher('a5', [strat, op, { ...op, id: 'c', name: 'Cas incomplet', data: {} }]);
-  expect(html).toContain('aria-label="Cas coté"');
-  expect(html).not.toContain('aria-label="Cas incomplet"');
+  const html = afficher('a5', [strat, op, { ...op, id: 'c', name: 'Cas incomplet', repere: 5, data: {} }]);
+  // Nom accessible du bouton de la matrice : numéro visible (repère enregistré, ADR 0122) puis intitulé.
+  expect(html).toContain('aria-label="S4 : Cas coté"');
+  expect(html).not.toContain('aria-label="S5 : Cas incomplet"');
   expect(html).toContain('Cas incomplet');
   expect(html).toContain('G3');
   expect(html).toContain('V2');

@@ -13,7 +13,7 @@ import {
 } from '@suivi/shared';
 import type { usePertinence } from '../../config-grc/Pertinence';
 import type { VueEtude, ObjetEtude } from '../Ebios';
-import { construireChemins, lignes } from './modele';
+import { construireChemins, lignes, numeroScenario } from './modele';
 import type { EtatEtude } from '../gestion-risques';
 
 const questions = [
@@ -408,16 +408,16 @@ export function Ateliers({
                         <small>G{g}</small>
                         {[1, 2, 3, 4].map((v) => (
                           <span key={v}>
-                            {scenarios.map((l, i) =>
+                            {scenarios.map((l) =>
                               l.gravite === g && l.vraisemblance === v ? (
                                 <button
                                   key={l.id}
                                   title={l.nom}
-                                  aria-label={l.nom}
+                                  aria-label={numeroScenario(l.repere) + ' : ' + l.nom}
                                   aria-pressed={l === courant}
                                   onClick={() => selection(l.id)}
                                 >
-                                  S{i + 1}
+                                  {numeroScenario(l.repere)}
                                 </button>
                               ) : null,
                             )}
@@ -442,14 +442,14 @@ export function Ateliers({
                     <h3>Scénarios opérationnels</h3>
                     <div className="em-actions">{actionRisque}</div>
                   </header>
-                  {scenarios.map((l, i) => (
+                  {scenarios.map((l) => (
                     <button
                       className="em-scenario"
                       key={l.id}
                       aria-pressed={l === courant}
                       onClick={() => selection(l.id)}
                     >
-                      <b>S{i + 1}</b>
+                      <b>{numeroScenario(l.repere)}</b>
                       <strong>{l.nom}</strong>
                       <small>
                         {l.graviteTexte} · {l.vraisemblanceTexte}

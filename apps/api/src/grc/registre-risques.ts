@@ -160,10 +160,12 @@ export async function etudeEbios(g: Grc, smsi: string, id: string, user: Session
     version: number;
     data: Record<string, unknown>;
     updatedAt: string;
+    /** Repère enregistré d'un scénario dans l'étude (ADR 0122) ; null pour les autres objets. */
+    repere: number | null;
   };
   const objets = (await g.db.k
     .selectFrom('grc_objects')
-    .select(['id', 'kind', 'name', 'version', 'data', 'updated_at as updatedAt'])
+    .select(['id', 'kind', 'name', 'version', 'data', 'updated_at as updatedAt', 'repere'])
     .where('smsi_id', '=', smsi)
     .where('archived', '=', false)
     .where('kind', 'in', kinds)
@@ -186,7 +188,7 @@ export async function etudeEbios(g: Grc, smsi: string, id: string, user: Session
   const bibliotheque = idsBibliotheque.length
     ? ((await g.db.k
         .selectFrom('grc_objects')
-        .select(['id', 'kind', 'name', 'version', 'data', 'updated_at as updatedAt', 'archived'])
+        .select(['id', 'kind', 'name', 'version', 'data', 'updated_at as updatedAt', 'repere', 'archived'])
         .where('smsi_id', '=', smsi)
         .where('kind', '=', 'risk_source')
         .where('id', 'in', idsBibliotheque)
