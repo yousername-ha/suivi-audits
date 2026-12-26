@@ -22,8 +22,12 @@ La référence fonctionnelle est le commit `de6d2865` du 20 décembre. Cette rem
 - **Pilotage** — synthèse, objectifs et indicateurs, associations et revues de direction.
 - **Risques** — registre, fiche, cartographie et cinq ateliers EBIOS RM. Le plan technique de l’atelier 4 est la présentation retenue.
 
-**À traiter en premier** — après renommage, S1 peut désigner un autre scénario. La fiche reste enregistrée. Utiliser son identifiant métier pour la retrouver. Les essais Windows natifs restent ouverts.
+## État au 26 décembre 2026
 
-**Mise à jour du 25 décembre 2026** — l’anomalie des repères n’est plus à traiter en premier : chaque scénario reçoit désormais un numéro enregistré par le serveur dans son étude, qui ne change plus au renommage, au tri, à la suppression ni au rechargement ([ADR 0122](../../adr/0122-reperes-enregistres-des-scenarios-ebios.md), migration `111`). Voir la [recette du 25 décembre](INTEGRATION-ET-RECETTE.md#vérifications-consignées). Les essais Windows natifs restent ouverts.
+[Code vérifié sur la branche](https://github.com/yousername-ha/suivi-audits/tree/93c091b1c43515faf7fd32c4914e6b023a74d8b0) · [Décision sur les repères](../../adr/0122-reperes-enregistres-des-scenarios-ebios.md)
+
+La migration `111` attribue des repères durables. Un renommage peut déplacer la ligne dans la liste alphabétique. Son numéro et la couleur du chemin restent les mêmes dans cette étude. Un numéro supprimé reste vacant.
+
+Les essais Windows natifs restent ouverts. Voir la [recette](INTEGRATION-ET-RECETTE.md#vérifications-consignées).
 
 Pour l’historique complet, consulter [HANDOVER](../../../HANDOVER.md), le [journal](../../../CHANGELOG.md) et les [repères visuels](../REPERES-VISUELS.md). L’ancienne [remise Neon](../../refonte-neon/implementation-interface-2026-11-21/README.md) reste une référence historique.

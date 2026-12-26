@@ -31,6 +31,6 @@
 4. **Scénarios opérationnels** — étapes, mesures associées et vraisemblance. Le graphe regroupe les étapes renseignées de même phase et même libellé sous le même parent stratégique. Les 16 pictogrammes et références facultatives aux fournisseurs évitent de recopier les images.
 5. **Traitement** — synthèse des risques, mesures et risque résiduel. Distinguer gravité et niveau de risque. Les contours lisent les évaluations du registre pour l’étude et la méthode du périmètre, sans nouveau calcul local.
 
-**Anomalie reproduite** — un renommage peut modifier l’ordre et donc les numéros affichés. L’intitulé enregistré a bien été retrouvé après redémarrage. La recette ne démontre pas la stabilité des repères.
+**Avant la migration 111** — un renommage pouvait modifier l’ordre et donc les numéros affichés. L’intitulé enregistré a bien été retrouvé après redémarrage. La recette ne démontre pas la stabilité des repères.
 
 **Corrigé le 25 décembre 2026** — le numéro affiché « S » suivi du repère vient de la colonne `repere` attribuée par le serveur dans la transaction de la fiche, par étude et par type, jamais réutilisée ([ADR 0122](../../adr/0122-reperes-enregistres-des-scenarios-ebios.md), migration `111`). [modele.ts](../../../apps/web/src/grc/ebios-visuel/modele.ts) fournit `numeroScenario` et `teinteScenario`, seule source du numéro et de la couleur pour la carte, les ateliers et la synthèse ; l’ordre d’affichage reste alphabétique.

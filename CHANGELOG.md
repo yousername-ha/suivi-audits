@@ -4,6 +4,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+- Dossier Verre actualisé après vérification des repères EBIOS sur une installation Docker neuve. La consigne de reprise couvre désormais leur contrôle après renommage.
+
 - Études EBIOS RM : les repères « S1, S2… » des scénarios sont enregistrés par le serveur ([ADR 0122](docs/adr/0122-reperes-enregistres-des-scenarios-ebios.md), décision du RSSI du 23/12/2026, « Numéro enregistré »). Chaque scénario stratégique et opérationnel reçoit à sa création un numéro propre à son étude, jamais réutilisé ni modifiable par le client : renommer, trier, ajouter, supprimer, recharger ou changer de navigateur ne change plus le numéro affiché ni celui des autres scénarios. La carte de l'atelier 4, la matrice et la liste de l'atelier 5 et la synthèse affichent le même « S » suivi du repère (la synthèse affichait un numéro nu), y compris dans les noms accessibles ; la couleur d'un chemin de la carte suit le repère. Après une suppression, la suite garde un trou (S1, S3). L'ordre d'affichage, alphabétique, est inchangé. Un scénario rattaché à une autre étude y reçoit le numéro suivant. Migration `111`. (session « Version de test GitHub Codex/Verre-bleu »)
 
 - Style Verre : la police de l'interface devient Open Sans (décision du RSSI, police des images de référence), à la place d'Inter ; elle est servie avec l'application (SIL OFL, licence à côté des fichiers), rien n'est chargé de l'extérieur. L'échelle des tailles et des graisses ne change pas ; la chasse fixe reste JetBrains Mono. (session « Version de test GitHub Codex/Verre-bleu »)
