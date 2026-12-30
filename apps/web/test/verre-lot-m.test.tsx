@@ -228,7 +228,7 @@ describe('F23 : libellés courts sous les boutons ronds de la rangée', () => {
   it('verre.css : grille de trois entrées, libellé lisible (13 px au moins, graisse 600)', () => {
     const verre = feuille('verre.css');
     expect(verre).toMatch(
-      /\.nav-administration:has\(\.nav-rangee__entree\) \{\s*display: grid;\s*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/,
+      /\.nav-administration:has\(\.nav-rangee__entree\) \{\s*display: grid;\s*(?:\/\*[^*]*\*\/\s*)?grid-template-columns: repeat\(3, minmax\(min-content, 1fr\)\);/,
     );
     expect(verre).toMatch(/\.nav-rangee__libelle \{[^}]*font-size: var\(--verre-texte-min\);\s*font-weight: 600;/);
   });
