@@ -750,11 +750,14 @@ html[data-style='verre'] .nav-tiroir.mantine-Drawer-content {
   border: 1px solid var(--verre-bord);
   background: var(--verre-surface);
   box-shadow: var(--verre-reflet), var(--verre-ombre);
-  -webkit-backdrop-filter: var(--verre-flou);
-  backdrop-filter: var(--verre-flou);
 }
+/* Le flou reste au tiroir, posé sur la page. Le menu fixe n'a derrière lui que le fond uni de la page : le flou n'y changeait
+   rien à l'œil, mais ses icônes animées le faisaient recalculer à chaque image (page au repos, sans carte graphique : 67 à
+   111 % d'un cœur, contre 19 % sans lui ; mesure du 30/12/2026). */
 html[data-style='verre'] .nav-tiroir.mantine-Drawer-content {
   background: var(--verre-surface-flottante);
+  -webkit-backdrop-filter: var(--verre-flou);
+  backdrop-filter: var(--verre-flou);
 }
 html[data-style='verre'] .nav-tiroir :is(.mantine-Drawer-header, .mantine-Drawer-close) {
   color: var(--menu-texte);
