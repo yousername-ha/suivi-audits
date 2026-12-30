@@ -106,7 +106,11 @@ describe('dalle d’un référentiel', () => {
     expect(html).not.toContain('copie personnalisable');
     expect(html).not.toContain('Ajouter une exigence');
     // Aucun style en ligne écrit par la page (les variables de mise en page de Mantine mises à part).
-    expect(html.replace(/<style[\s\S]*?<\/style>/g, '').replace(/ style="--group-[^"]*"/g, '')).not.toContain('style=');
+    const sansFeuilles = html
+      .split('<style')
+      .map((m, i) => (i === 0 ? m : m.slice(m.indexOf('</style>') + '</style>'.length)))
+      .join('');
+    expect(sansFeuilles.replace(/ style="--group-[^"]*"/g, '')).not.toContain('style=');
   });
   it('affiche les clauses obligatoires et les applicabilités à déterminer, sans score', () => {
     const html = rendu();

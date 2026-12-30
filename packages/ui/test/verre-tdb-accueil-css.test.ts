@@ -27,7 +27,7 @@ function bloc(prelude: string, depuis = 0): string {
   return texte.slice(ouvre + 1, j);
 }
 const valeur = (corps: string, prop: string) =>
-  new RegExp(`(?:^|[;{\\s])${prop.replace(/[-]/g, '\\-')}:\\s*([^;{}]+);`).exec(corps)?.[1]?.trim() ?? '';
+  new RegExp(`(?:^|[;{\\s])${prop}:\\s*([^;{}]+);`).exec(corps)?.[1]?.trim() ?? '';
 const rem = (v: string) => [...v.matchAll(/([\d.]+)rem/g)].map((m) => Number(m[1]));
 
 describe('bandeau des flux : moins haut, objets réduits, flux reliés à la liste', () => {
