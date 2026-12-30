@@ -3,7 +3,7 @@
 # Caddy s'exécute sans privilège (utilisateur caddy, ports internes 8080 et 8443).
 ARG NODE_IMAGE=node:26-alpine@sha256:40cd011b55415bc894e45b02fdd5a5dfde056921b7d23a64c74f80497af48797
 ARG CADDY_IMAGE=caddy:2.11.7-alpine@sha256:eb4d35b7452d1ab6171fbdbe8d9275b2301dad6dad92115d91e19fb9b24d510f
-ARG GO_IMAGE=golang:1.26.11-alpine@sha256:ecb67f987aa1a57794c91d19ade7ae0209f2f0f5496aaef9e6ae85ddf92d02ab
+ARG GO_IMAGE=golang:1.26.12-alpine@sha256:4d2cf55d41880773be5cf6ad35fbdd53d3555d44e476a7892594482eac973bbe
 
 # Même Caddy et modules standards, compilés avec la bibliothèque Go corrigée.
 # Les modules sont vérifiés par Go (sum.golang.org) ; aucune toolchain secondaire téléchargée.
