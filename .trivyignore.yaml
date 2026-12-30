@@ -11,4 +11,6 @@ vulnerabilities:
       Décision du RSSI du 28/10/2026 : accepter jusqu'au 27/11/2026 ou jusqu'à la sortie d'un Caddy sans go-jose v3.
       Prolongée par décision du RSSI du 27/11/2026 : jusqu'au 27/12/2026, aux mêmes conditions (Caddy 2.11.9, dernière
       version publiée, embarque toujours go-jose v3 ; seule la branche de développement de Caddy l'a retiré).
-    expired_at: 2026-12-27
+      Prolongée par décision du RSSI du 31/12/2026 : jusqu'au 27/01/2027, aux mêmes conditions (Caddy 2.11.9 reste la
+      dernière version publiée).
+    expired_at: 2027-01-27

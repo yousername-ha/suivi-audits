@@ -142,3 +142,8 @@ Troisième exception **retirée le 05/12/2026** au soir : le fichier de verrouil
 le 29/11/2026, n'est pas encore admise par `minimumReleaseAge`). `pnpm audit` ne signale plus GHSA-ghv9-86vm-4v8m,
 GHSA-m6qr-m48x-3xhh ni GHSA-w3gc-668g-rf8f ; la liste `ignoreGhsas` est vide.
 
+## Addendum du 31/12/2026 — seconde prolongation de l'exception go-jose v3
+
+L'exception go-jose v3 (CVE-2026-116587) a expiré le 27/12/2026. Réexamen du 30/12/2026 : Caddy 2.11.9 reste la dernière
+version publiée et embarque toujours go-jose v3.0.5 ; l'exposition est inchangée. Décision du RSSI : exception prolongée
+jusqu'au 27/01/2027, ou jusqu'à la sortie d'un Caddy sans go-jose v3 si elle est plus proche.
