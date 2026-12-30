@@ -1062,7 +1062,8 @@ html[data-style='verre'] .nav-neon .nav-administration {
   }
   html[data-style='verre'] .nav-neon .nav-administration:has(.nav-rangee__entree) {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    /* Une colonne ne descend pas sous la largeur de son mot : « Plateforme » se coupait en « Plateform / e ». */
+    grid-template-columns: repeat(3, minmax(min-content, 1fr));
     column-gap: var(--mantine-spacing-2xs);
     row-gap: var(--mantine-spacing-xs);
   }
@@ -1086,7 +1087,7 @@ html[data-style='verre'] .nav-neon .nav-administration {
     line-height: 1.2;
     text-align: center;
     text-decoration: none;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
   html[data-style='verre'] .nav-neon .nav-rangee__entree:has([data-active]) > .nav-rangee__libelle,
   html[data-style='verre'] .nav-neon .nav-rangee__libelle:hover {
