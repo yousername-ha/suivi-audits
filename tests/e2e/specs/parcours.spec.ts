@@ -2,7 +2,14 @@
    temps réel entre deux navigateurs. Les tests s'enchaînent (état partagé : la pile n'est installée qu'une fois). */
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { expect, test, type Browser, type BrowserContextOptions, type Page } from '@playwright/test';
+import {
+  expect,
+  test,
+  type Browser,
+  type BrowserContext,
+  type BrowserContextOptions,
+  type Page,
+} from '@playwright/test';
 import {
   apiLogin,
   csrfOf,
@@ -25,8 +32,18 @@ const ADMIN = 'rssi';
 let adminSecret = '';
 const fixture = path.resolve(import.meta.dirname, '../../fixtures/legacy-fixture.json');
 
+/** Sessions ouvertes par le test en cours, refermées à la fin : une page oubliée reste affichée et animée, et ralentit
+    les fichiers suivants (mesure du glisser de la cartographie, 30/12/2026). Gardées en cas d'échec pour la capture. */
+const ouvertes: BrowserContext[] = [];
+test.afterEach(async () => {
+  const info = test.info();
+  const fermer = ouvertes.splice(0);
+  if (info.status === info.expectedStatus) for (const ctx of fermer) await ctx.close();
+});
+
 async function newPage(browser: Browser) {
   const ctx = await browser.newContext({ ignoreHTTPSErrors: true, locale: 'fr-FR' });
+  ouvertes.push(ctx);
   const page = await ctx.newPage();
   return { ctx, page, problems: watchPage(page) };
 }
@@ -36,6 +53,7 @@ async function newPage(browser: Browser) {
 async function ouvrirAdmin(browser: Browser, options: BrowserContextOptions = {}) {
   const { state } = await sessionAdmin(browser);
   const ctx = await browser.newContext({ storageState: state, ignoreHTTPSErrors: true, locale: 'fr-FR', ...options });
+  ouvertes.push(ctx);
   const page = await ctx.newPage();
   const problems = watchPage(page);
   await page.goto('/');
