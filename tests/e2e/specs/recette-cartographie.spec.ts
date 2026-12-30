@@ -972,8 +972,19 @@ test('27. note et cadre : grouper deux objets dans un cadre qui les emporte ; co
   // Le cadre emporte son contenu : chaque objet se déplace exactement comme le cadre (mesure relative, indépendante
   // du zoom et des bandeaux au-dessus de la carte).
   const position = async () => Promise.all([cadre!, pi!, sup!].map((r) => centreNoeud(p, r)));
+  // Le menu qui se referme peut encore couvrir la carte : on saisit le cadre une fois qu'il est sous le pointeur.
+  await expect(p.getByRole('menu')).toHaveCount(0);
+  let fb = { x: 0, y: 0 };
+  await expect
+    .poll(async () => {
+      fb = (await noeud(p, cadre!).locator('rect').first().boundingBox())!;
+      return p.evaluate(
+        ([x, y]) => document.elementFromPoint(x!, y!)?.closest('g.noeud')?.getAttribute('data-n'),
+        [fb.x + 30, fb.y + 12],
+      );
+    })
+    .toBe(cadre);
   const avant = await position();
-  const fb = (await noeud(p, cadre!).locator('rect').first().boundingBox())!;
   await p.mouse.move(fb.x + 30, fb.y + 12);
   await p.mouse.down();
   await p.mouse.move(fb.x + 60, fb.y + 52, { steps: 5 });
