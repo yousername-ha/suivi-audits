@@ -107,8 +107,15 @@ test('Risques : étude EBIOS RM, atelier validé, risque issu du scénario et ac
       .click();
     await page.getByRole('button', { name: 'Créer le risque' }).click();
     d = page.getByRole('dialog', { name: 'Ajouter un risque' });
-    await expect(d.getByRole('textbox', { name: 'Nom de la fiche' })).toHaveValue('Risque : Hameçonnage fictif');
-    await d.getByRole('textbox', { name: 'Menace', exact: true }).fill('Rançongiciel');
+    // Fenêtre « Verre » du risque : l'intitulé s'appelle « Risque » ; l'analyse et le traitement sont des onglets, les
+    // menaces une liste.
+    await expect(d.getByRole('textbox', { name: 'Risque', exact: true })).toHaveValue('Risque : Hameçonnage fictif');
+    await d.getByRole('tab', { name: 'Analyse', exact: true }).click();
+    await d.getByRole('button', { name: 'Ajouter une menace', exact: true }).click();
+    await d.getByRole('combobox', { name: 'Menace', exact: true }).fill('Rançongiciel');
+    await d.getByRole('combobox', { name: 'Menace', exact: true }).press('Enter');
+    await expect(d.getByRole('button', { name: 'Modifier Rançongiciel', exact: true })).toBeVisible();
+    await d.getByRole('tab', { name: 'Traitement', exact: true }).click();
     await choisir(page, 'Stratégie', 'Accepter');
     await d.getByRole('textbox', { name: 'Justification d’acceptation' }).fill('Réduction disproportionnée en recette');
     await d.getByRole('button', { name: 'Enregistrer', exact: true }).click();
@@ -117,6 +124,7 @@ test('Risques : étude EBIOS RM, atelier validé, risque issu du scénario et ac
     // Un risque jamais apprécié ne s'accepte pas (6.1.3 f et 8.3, BUG-039) : appréciation préparée par l'API, niveaux imposés
     // par la matrice de la méthode.
     const risque = (await (await page.request.get(root + '/objects?kind=risk')).json()).items[0];
+    expect(risque.data.threat).toBe('Rançongiciel');
     const cote = { dimensions: { severity: 'impact_2' }, likelihood: 'likelihood_2', level: null, inputs: {} };
     const appreciation = {
       ratings: { gross: cote, residual: cote },

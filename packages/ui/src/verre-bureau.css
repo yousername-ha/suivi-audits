@@ -49,9 +49,17 @@ html[data-style='verre'][data-mantine-color-scheme] {
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  /* Écran étroit : le « Bonjour » n'a pas la place d'être affiché, mais il reste le titre de niveau 1 de l'accueil pour
+     les lecteurs d'écran (une page sans titre n'est pas annoncée). */
   @media (max-width: 62em) {
-    .shell-header .entete-bonjour {
-      display: none;
+    .shell-header .entete-bonjour:not(:empty) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
     }
   }
   .entete-module:has(.onglets-rubriques) {
@@ -1301,6 +1309,28 @@ html[data-style='verre'][data-mantine-color-scheme] .tdb .tdb-grille .flux-pilot
   @media (prefers-reduced-motion: no-preference) {
     .flux-impulsion {
       animation: flux-pilotage 3s linear infinite;
+    }
+  }
+  /* Écran étroit : la colonne du dessin ne laisse plus que quelques pixels à la légende (un nom de référentiel s'y écrivait
+     une lettre par ligne et débordait du bandeau). Elle passe sur sa propre rangée, sous le dessin et les chiffres. */
+  @media (max-width: 62em) {
+    position: relative;
+    grid-template-rows: 1fr auto;
+    .flux-schema {
+      display: contents;
+    }
+    .flux-circuit {
+      grid-area: 1 / 1 / 2 / 2;
+    }
+    .flux-comptes {
+      grid-area: 1 / 2;
+    }
+    .flux-refs {
+      position: static;
+      grid-area: 2 / 1 / auto / -1;
+      width: auto;
+      padding: 0.5rem 0 0 1rem;
+      text-align: start;
     }
   }
 }

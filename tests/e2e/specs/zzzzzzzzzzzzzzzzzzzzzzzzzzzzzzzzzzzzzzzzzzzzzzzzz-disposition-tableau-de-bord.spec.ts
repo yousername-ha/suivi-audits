@@ -11,9 +11,12 @@ import { creerEcartCommun, csrfOf, markTotpUsed, PASSWORD, sessionAdmin, totp, w
 /** Identifiants des dalles affichées, dans l'ordre de la grille (mode modification). */
 const ordreEdition = (page: Page) =>
   page.locator('.tdb-grille > [data-dalle]').evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.dalle));
+/** Dalles affichées en lecture. Le bandeau « État du pilotage » (style « Verre »), posé en tête de la grille, n'est pas une
+    dalle de la disposition : il ne se déplace pas et ne se masque pas. */
+const DALLES_LECTURE = '.tdb-grille > section:not(.flux-pilotage)';
 /** Titres des dalles affichées, dans l'ordre de la grille (mode lecture). */
 const ordreLecture = (page: Page) =>
-  page.locator('.tdb-grille > section').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')));
+  page.locator(DALLES_LECTURE).evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')));
 
 /** Barre des favoris de l'accueil (onglets des tableaux de bord). */
 const favoris = (page: Page) => page.getByRole('tablist', { name: 'Mes favoris' });
@@ -65,7 +68,7 @@ test('disposition du tableau de bord : créer, clavier, glisser, largeur, masque
     await expect(page.getByRole('heading', { level: 1, name: /^Bonjour/ })).toBeVisible();
     // Premier favori d'un compte : Global, la disposition de la vue analytique (ADR 0109).
     await expect(favoris(page).getByRole('tab', { name: /^Global/ })).toHaveAttribute('aria-selected', 'true');
-    await expect(page.locator('.tdb-grille > section').first()).toBeVisible();
+    await expect(page.locator(DALLES_LECTURE).first()).toBeVisible();
     const standard = await ordreLecture(page);
     expect(standard.length).toBeGreaterThanOrEqual(3);
 
@@ -165,9 +168,11 @@ test('disposition du tableau de bord : créer, clavier, glisser, largeur, masque
     // identique après rechargement.
     const verifier = async () => {
       // Les dalles arrivent avec la synthèse, après le titre de la page : on attend leur affichage avant de les compter.
-      await expect(page.locator('.tdb-grille > section')).toHaveCount(voulu.length);
+      await expect(page.locator(DALLES_LECTURE)).toHaveCount(voulu.length);
+      await expect(page.getByRole('region', { name: 'État du pilotage' })).toHaveCount(1);
       expect((await ordreLecture(page)).length).toBe(voulu.length);
-      await expect(page.locator('.tdb-grille > section[aria-label="Audits & constats"]')).toHaveCount(0);
+      // En lecture, la dalle « Audits & constats » du catalogue est nommée « Audits et constats » (style « Verre »).
+      await expect(page.locator('.tdb-grille > section[aria-label="Audits et constats"]')).toHaveCount(0);
       await expect(page.locator('.tdb-grille > section[aria-label="Plan d’action"]')).toHaveClass(/tdb-l12/);
       await expect(page.locator('.tdb-grille > section[aria-label="Plan d’action"]')).toHaveClass(/tdb-h6/);
       await expect(page.locator('.tdb-grille > section[aria-label="À traiter"]')).toHaveCount(2);
@@ -187,7 +192,7 @@ test('disposition du tableau de bord : créer, clavier, glisser, largeur, masque
     await page.getByRole('button', { name: 'Supprimer ce tableau' }).click();
     await page.getByRole('dialog').getByRole('button', { name: 'Confirmer' }).click();
     await expect(favoris(page).getByRole('tab', { name: /^Recette disposition/ })).toHaveCount(0);
-    await expect(page.locator('.tdb-grille > section[aria-label="Audits & constats"]')).toHaveCount(1);
+    await expect(page.locator('.tdb-grille > section[aria-label="Audits et constats"]')).toHaveCount(1);
     expect(await ordreLecture(page)).toEqual(standard);
     expect(problems).toEqual([]);
   } finally {

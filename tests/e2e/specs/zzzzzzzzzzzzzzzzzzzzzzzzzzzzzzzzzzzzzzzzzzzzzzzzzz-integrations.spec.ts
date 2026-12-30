@@ -19,6 +19,15 @@ const OUTILS = [
 ] as const;
 const LIEN = 'Configurer l’intégration';
 
+/** Rendu Verre : une ligne par connecteur ; le détail et le lien de configuration s'ouvrent au clic. Déplie la première ligne
+    de l'outil, s'il a une instance (sans instance, le lien est affiché directement ; la vue d'ensemble n'a pas de repli). */
+async function deplierEtat(page: Page) {
+  const lien = page.getByRole('link', { name: LIEN, exact: true });
+  const ligne = page.locator('details.etat-connecteur').first();
+  await expect(lien.or(ligne).first()).toBeVisible();
+  if (await ligne.isVisible()) await ligne.locator('summary').click();
+}
+
 /** Aucun réglage de connecteur dans l'écran : ni test, ni synchronisation, ni clé. */
 async function sansReglage(page: Page) {
   await expect(
@@ -119,7 +128,12 @@ test('Intégrations : connecteur Tenable créé, clés enregistrées sans être 
       const desactiver = page
         .getByRole('region', { name: nom })
         .getByRole('button', { name: 'Désactiver', exact: true });
-      if (await desactiver.isVisible({ timeout: 3000 }).catch(() => false)) await desactiver.click();
+      // waitFor et non isVisible : la seconde répond aussitôt, avant l'affichage de la carte (connecteur laissé actif).
+      await desactiver.waitFor({ timeout: 3000 });
+      await desactiver.click();
+      await expect(
+        page.getByRole('region', { name: nom }).getByRole('button', { name: 'Activer', exact: true }),
+      ).toBeVisible();
     } catch {
       // Le ménage ne masque pas l'échec d'origine.
     }
@@ -142,6 +156,7 @@ test('Intégrations, lot I1 : les outils du module Vulnérabilités montrent l�
     for (const o of OUTILS) {
       await page.goto(o.url);
       await expect(page.getByRole('heading', { name: o.titre, level: 1 })).toBeVisible();
+      await deplierEtat(page);
       const lien = page.getByRole('link', { name: LIEN, exact: true });
       await expect(lien).toBeVisible();
       await expect(lien).toHaveAttribute('href', '/plateforme/integrations');
@@ -149,6 +164,7 @@ test('Intégrations, lot I1 : les outils du module Vulnérabilités montrent l�
     }
     // Le lien ouvre la carte de la page Plateforme.
     await page.goto('/vulnerabilites/failles');
+    await deplierEtat(page);
     await page.getByRole('link', { name: LIEN, exact: true }).click();
     await expect(page).toHaveURL(/\/plateforme\/integrations$/);
     await expect(page.getByRole('dialog', { name: 'Intégrations', exact: true })).toBeVisible();

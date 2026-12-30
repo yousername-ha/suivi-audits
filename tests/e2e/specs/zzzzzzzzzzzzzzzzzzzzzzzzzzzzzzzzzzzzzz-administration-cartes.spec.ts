@@ -28,6 +28,14 @@ test('Administration : deux pages à cartes, détail en fenêtre centrée, ancie
     await menu.getByRole('link', { name: 'Plateforme', exact: true }).click();
     await expect(page).toHaveURL(/\/plateforme$/);
     await expect(page.getByRole('heading', { name: 'Plateforme', level: 1 })).toBeVisible();
+    // Cartes rangées sous quatre sections (critique Verre, constat F73, 11/12/2026) : section en niveau 2, carte en niveau 3.
+    for (const section of [
+      'Organisation et référentiels',
+      'Comptes et droits',
+      'Affichage et notifications',
+      'Outils et connecteurs',
+    ])
+      await expect(page.getByRole('heading', { name: section, level: 2 })).toBeVisible();
     for (const titre of [
       'Général',
       'Utilisateurs',
@@ -38,7 +46,7 @@ test('Administration : deux pages à cartes, détail en fenêtre centrée, ancie
       'Apparence',
       'Import et export',
     ])
-      await expect(page.getByRole('heading', { name: titre, level: 2 })).toBeVisible();
+      await expect(page.getByRole('heading', { name: titre, level: 3 })).toBeVisible();
     expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()).violations).toEqual([]);
 
     // Le détail s'ouvre dans une fenêtre centrée ; Échap ramène à la page de cartes.

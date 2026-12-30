@@ -190,6 +190,34 @@ describe('rendu de la Timeline', () => {
     expect(h.slice(h.indexOf('class="pa-grille"'))).not.toMatch(/style=/);
   });
 
+  it('jours de fond (ADR 0047) : deux bascules éteintes par défaut, bandes dans la période, liste écrite', () => {
+    const sans = rendu();
+    expect(sans).toContain('Jours fériés');
+    expect(sans).toContain('Autres calendriers');
+    expect(sans).not.toContain('data-fond');
+    expect(sans).not.toContain('timeline-fond');
+    const h = html(
+      <PlanActionsVerre
+        items={actions}
+        policy={policy}
+        onOpen={() => undefined}
+        ownerOf={() => 'Sans responsable'}
+        closes={false}
+        origineDe={() => null}
+        fond={[
+          { date: '2026-12-25', famille: 'feries', calendrier: 'Fériés fictifs', label: 'Noël' },
+          { date: '2020-12-25', famille: 'feries', calendrier: 'Fériés fictifs', label: 'Hors période' },
+        ]}
+        fondActif={{ feries: true, autres: false }}
+      />,
+    );
+    // Une bande par ligne ouverte, seulement pour les jours de la fenêtre.
+    expect(h.match(/data-fond="feries"/g)).toHaveLength(4);
+    expect(h).toContain('Jours de fond dans la période (1)');
+    expect(h).toContain('25/12/2026 Noël (férié)');
+    expect(h).not.toContain('Hors période');
+  });
+
   it('une ligne par action ouverte, nom et description accessibles ; origine non devinée', () => {
     const h = rendu();
     expect(h.match(/class="pa-rang"/g)).toHaveLength(4);

@@ -94,7 +94,13 @@ test('Écart → audit d’origine → retour à la liste ; Timeline avec pério
       .getByRole('group', { name: 'Vues', exact: true })
       .getByRole('button', { name: 'Frise', exact: true })
       .click();
-    await expect(page.getByText(/Période affichée : du /)).toBeVisible();
+    // Échelle par défaut (mois) : la période est écrite en mois ; à la semaine, en dates.
+    await expect(page.getByText(/Période affichée : \p{L}+( \d{4})? à \p{L}+ \d{4}/u)).toBeVisible();
+    await page
+      .getByRole('group', { name: 'Échelle de la frise' })
+      .getByRole('button', { name: 'Semaines', exact: true })
+      .click();
+    await expect(page.getByText(/Période affichée : du \d{2}\/\d{2}\/\d{4} au \d{2}\/\d{2}\/\d{4}/)).toBeVisible();
     expect(problems).toEqual([]);
   } finally {
     await ctx.close();

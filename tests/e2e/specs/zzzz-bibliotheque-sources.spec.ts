@@ -32,7 +32,12 @@ async function deplierBibliotheque(page: Page) {
 
 /** Ouvre l'étude (« Ouvrir », puis « Reprendre l’atelier N » une fois l'avancement lu) sur l'atelier 2. */
 async function ouvrirAtelier2(page: Page) {
-  await page.getByRole('button', { name: /^(Ouvrir|Reprendre l’atelier \d|Consulter)$/ }).click();
+  // Bouton de la tuile de l'étude : la bibliothèque dépliée a aussi un bouton « Ouvrir » par source.
+  await page
+    .getByRole('article')
+    .filter({ hasText: 'Étude de la bibliothèque' })
+    .getByRole('button', { name: /^(Ouvrir|Reprendre l’atelier \d|Consulter)$/ })
+    .click();
   await page
     .getByRole('navigation', { name: 'Ateliers de l’étude' })
     .getByRole('button', { name: /Sources de risque/ })

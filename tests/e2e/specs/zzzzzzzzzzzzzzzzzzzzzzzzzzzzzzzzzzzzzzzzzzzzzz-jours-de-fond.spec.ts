@@ -29,7 +29,9 @@ test('Jours fériés en fond : bascule séparée, Timeline et Calendrier, action
       name: 'Fériés de recette ' + suffixe,
       kind: 'feries',
     });
-    await post(page, `/api/calendriers-plateforme/${calendrier.id}/feries`, { year: annee, apercu: false });
+    // Trois années : la fenêtre de la frise (six trimestres autour d'aujourd'hui) contient des fériés à toute date de passage.
+    for (const year of [annee - 1, annee, annee + 1])
+      await post(page, `/api/calendriers-plateforme/${calendrier.id}/feries`, { year, apercu: false });
     const p = await post(page, '/api/grc/smsis', {
       name: 'Périmètre fond ' + suffixe,
       nature: 'SMSI',
@@ -69,6 +71,11 @@ test('Jours fériés en fond : bascule séparée, Timeline et Calendrier, action
       .click();
     const frise = page.getByRole('region', { name: /Frise des actions/ });
     await expect(frise).toBeVisible();
+    // Frise du plan d'actions (style « Verre ») : six mois par défaut, six trimestres à l'échelle « Trimestres ».
+    await page
+      .getByRole('group', { name: 'Échelle de la frise' })
+      .getByRole('button', { name: 'Trimestres', exact: true })
+      .click();
     const bandes = frise.locator('[data-fond="feries"]');
     await expect(bandes).toHaveCount(0);
 

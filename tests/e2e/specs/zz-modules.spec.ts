@@ -16,8 +16,12 @@ async function open(browser: Browser, width = 1366) {
 async function destinationDocuments(page: Page) {
   const nav = page.getByRole('navigation', { name: 'Navigation principale' });
   const lien = nav.getByRole('link', { name: 'Documents et liens', exact: true });
-  // Critique Verre, constat F81 (11/12/2026) : une famille du menu complet est un bouton qui déplie, plus un lien.
-  if (!(await lien.isVisible())) await nav.getByRole('button', { name: 'Documents', exact: true }).click();
+  // Critique Verre, constat F81 (11/12/2026) : une famille du menu complet est un bouton qui déplie, plus un lien. L'état
+  // de la famille est lu sur le bouton : après une réactivation, la famille est déjà dépliée alors que le lien n'est pas
+  // encore revenu, et un clic la replierait.
+  const famille = nav.getByRole('button', { name: 'Documents', exact: true });
+  if ((await famille.getAttribute('aria-expanded')) !== 'true') await famille.click();
+  await expect(famille).toHaveAttribute('aria-expanded', 'true');
   return lien;
 }
 

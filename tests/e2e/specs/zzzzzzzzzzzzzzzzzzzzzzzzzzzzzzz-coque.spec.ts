@@ -61,7 +61,12 @@ for (const [nom, largeur, hauteur] of AFFICHAGES) {
             hauteur: el.getBoundingClientRect().height,
             fenetre: window.innerHeight,
             overflowY: getComputedStyle(el).overflowY,
-            largeurBarre: el.offsetWidth - el.clientWidth,
+            // Bordures du menu (filet de verre) déduites : il reste la largeur d'une éventuelle barre de défilement.
+            largeurBarre:
+              el.offsetWidth -
+              el.clientWidth -
+              parseFloat(getComputedStyle(el).borderLeftWidth) -
+              parseFloat(getComputedStyle(el).borderRightWidth),
           };
         });
         expect(borne.overflowY).toBe('auto');

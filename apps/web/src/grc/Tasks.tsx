@@ -576,6 +576,9 @@ export function Tasks({
           ownerOf={ownerOf}
           closes={showClosed}
           origineDe={(o) => (registres.data?.items ?? []).find((r) => r.id === o.registreId)?.name ?? null}
+          fond={fond.jours}
+          fondActif={fondActif}
+          onFond={basculerFond}
         />
       )}
       {view === 'timeline' && occurrences && (

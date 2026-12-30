@@ -93,10 +93,15 @@ test('Surface externe : connecteur AlgoLightHouse créé et activé, onglets de 
     await expect(page.getByRole('heading', { name: 'Surface externe', level: 1 })).toBeVisible();
     await expect(page.getByText(nom, { exact: true })).toBeVisible();
     // Lot I1 : l'écran ne montre que l'état et le lien vers la carte ; aucun bouton de test ni de synchronisation.
-    await expect(page.getByRole('link', { name: 'Configurer l’intégration', exact: true })).toHaveAttribute(
-      'href',
-      '/plateforme/integrations',
-    );
+    // Rendu Verre : une ligne par instance ; le détail et le lien s'ouvrent au clic sur la ligne.
+    const etat = page.locator('details.etat-connecteur').filter({ hasText: nom });
+    await etat.locator('summary').click();
+    const configurer = etat.getByRole('link', { name: 'Configurer l’intégration', exact: true });
+    await expect(configurer).toBeVisible();
+    await expect(configurer).toHaveAttribute('href', '/plateforme/integrations');
+    // Le détail ouvert recouvre les onglets de l'écran : on le referme, comme le ferait la personne.
+    await etat.locator('summary').click();
+    await expect(configurer).toBeHidden();
     await expect(page.getByRole('button', { name: /Synchroniser|Tester la connexion/ })).toHaveCount(0);
     // La planification de l'API (toutes les minutes) peut inscrire la synchronisation du jour entre l'activation et cette
     // lecture : l'état est alors « Synchronisation en cours », ou en échec si un exécutant l'a déjà prise.
@@ -188,12 +193,12 @@ test('Surface externe : connecteur AlgoLightHouse créé et activé, onglets de 
       const desactiver = page
         .getByRole('region', { name: nom })
         .getByRole('button', { name: 'Désactiver', exact: true });
-      if (await desactiver.isVisible({ timeout: 3000 }).catch(() => false)) {
-        await desactiver.click();
-        await expect(
-          page.getByRole('region', { name: nom }).getByRole('button', { name: 'Activer', exact: true }),
-        ).toBeVisible();
-      }
+      // waitFor et non isVisible : la seconde répond aussitôt, avant l'affichage de la carte (connecteur laissé actif).
+      await desactiver.waitFor({ timeout: 3000 });
+      await desactiver.click();
+      await expect(
+        page.getByRole('region', { name: nom }).getByRole('button', { name: 'Activer', exact: true }),
+      ).toBeVisible();
     } catch {
       // Le ménage ne masque pas l'échec d'origine.
     }

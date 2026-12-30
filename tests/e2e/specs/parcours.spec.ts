@@ -270,14 +270,17 @@ test('documents : dépôt, fiche, modification, version', async ({ browser }) =>
     mimeType: 'text/plain',
     buffer: Buffer.from('Politique de sécurité — test de bout en bout\n'),
   });
-  await page.getByRole('button', { name: 'politique-securite' }).click();
+  await page.getByRole('button', { name: 'Afficher politique-securite' }).click();
   await expect(page.getByRole('heading', { name: 'politique-securite' })).toBeVisible();
-  await page.getByRole('button', { name: 'Modifier' }).click();
-  await page.getByLabel('Titre').fill('Politique de sécurité');
-  await page.getByRole('button', { name: 'Enregistrer' }).click();
-  await expect(page.getByRole('heading', { name: 'Politique de sécurité' })).toBeVisible();
+  // Rendu Verre : la ligne choisie s'affiche dans le volet de lecture ; la fiche s'ouvre et se modifie dans une fenêtre.
+  await page.getByRole('button', { name: 'Modifier la fiche' }).click();
+  const fiche = page.getByRole('dialog', { name: 'Fiche du document' });
+  await fiche.getByRole('button', { name: 'Modifier', exact: true }).click();
+  await fiche.getByLabel('Titre').fill('Politique de sécurité');
+  await fiche.getByRole('button', { name: 'Enregistrer' }).click();
+  await expect(fiche.getByRole('heading', { name: 'Politique de sécurité' })).toBeVisible();
   const dl = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Télécharger' }).click();
+  await fiche.getByRole('button', { name: 'Télécharger', exact: true }).click();
   expect(readFileSync(await (await dl).path(), 'utf8')).toContain('test de bout en bout');
   expect(problems).toEqual([]);
 });
@@ -326,10 +329,11 @@ test('temps réel : deux navigateurs, présence et mise à jour sans rechargemen
   // A ajoute un lien : il apparaît chez B sans rechargement.
   await a.page.getByRole('tab', { name: 'Liens' }).click();
   await a.page.getByRole('button', { name: 'Ajouter un lien' }).click();
-  await a.page.getByLabel('Adresse').fill('https://intranet.example.invalid/politiques');
-  await a.page.getByLabel('Titre').fill('Politiques internes');
-  await a.page.getByRole('button', { name: 'Enregistrer' }).click();
-  await expect(b.page.getByRole('link', { name: 'Politiques internes' })).toBeVisible();
+  const ajout = a.page.getByRole('dialog', { name: 'Ajouter un lien' });
+  await ajout.getByLabel('Adresse').fill('https://intranet.example.invalid/politiques');
+  await ajout.getByLabel('Titre').fill('Politiques internes');
+  await ajout.getByRole('button', { name: 'Enregistrer' }).click();
+  await expect(b.page.getByRole('button', { name: 'Afficher Politiques internes' })).toBeVisible();
 
   expect(a.problems).toEqual([]);
   expect(b.problems).toEqual([]);

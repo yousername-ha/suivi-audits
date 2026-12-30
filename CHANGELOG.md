@@ -4,6 +4,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+- Validation de la refonte Verre (30/12/2026, demande du RSSI) : première passe complète des parcours de bout en bout sur `refonte-verre`. Défauts corrigés : sur téléphone et tablette, l'accueil garde son titre « Bonjour » pour les lecteurs d'écran (il disparaissait entièrement) et la légende des référentiels du bandeau des flux passe sous le dessin au lieu de s'écrire une lettre par ligne ; la frise du plan d'actions retrouve les bascules « Jours fériés » et « Autres calendriers » en fond (ADR 0047), éteintes par défaut ; dans la fenêtre d'un fournisseur, le bas des lettres des boutons n'est plus coupé. Les parcours de bout en bout sont adaptés au rendu Verre (menu en familles, fiches en fenêtre et en onglets, cartes de la Plateforme rangées par section), sans retirer de vérification. Dépendances : vite 8.3.8 et semver 6.3.2 et 7.8.6 (avis de sécurité), bibliothèque réseau Go 0.64.0 pour Caddy et l'exécutant. Les captures de référence sont régénérées.
+
 - Verre dispose d’un générateur du ZIP Windows de recette EBIOS et d’un diagnostic local des services. Les lanceurs conservent les volumes à l’arrêt.
 
 - Dossier Verre actualisé après vérification des repères EBIOS sur une installation Docker neuve. La consigne de reprise couvre désormais leur contrôle après renommage.

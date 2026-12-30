@@ -503,11 +503,20 @@ test('Pilotage : fournisseur évalué une fois, rattaché à deux périmètres a
     await page.getByRole('button', { name: 'Ajouter un fournisseur', exact: true }).click();
     const dialog = page.getByRole('dialog');
     await dialog.getByLabel('Nom', { exact: false }).fill(fournisseur);
+    // Le mode d'évaluation se choisit à l'ajout ; « mes critères » ouvre la fiche du fournisseur sur ses évaluations.
+    await choose(page, 'Clausier d’évaluation', 'Clausier personnalisé · mes critères');
     await dialog.getByRole('button', { name: 'Ajouter', exact: true }).click();
+    const fiche = page.getByRole('dialog', { name: fournisseur });
+    await expect(fiche.getByRole('tab', { name: /^Évaluations/ })).toHaveAttribute('aria-selected', 'true');
+    await fiche.getByRole('button', { name: 'Fermer', exact: true }).click();
     await expect(dialog).toHaveCount(0);
-    const ligne = page.getByRole('row').filter({ hasText: fournisseur });
-    await expect(ligne).toContainText('Non évalué');
-    await expect(ligne).toContainText('Aucun critère rattaché');
+    // Rendu Verre : une dalle par fournisseur, son détail sous la rangée (« Détails »).
+    const dalle = page.getByRole('article').filter({ hasText: fournisseur });
+    const detail = page.getByRole('region', { name: `Détail de ${fournisseur}`, exact: true });
+    const deplier = () => dalle.getByRole('button', { name: `Déplier ${fournisseur}`, exact: true }).click();
+    await expect(dalle).toContainText('Non évalué');
+    await deplier();
+    await expect(detail).toContainText('Aucun critère rattaché');
 
     // 1 bis. Le critère concerne ce fournisseur : sélection en masse depuis la page des critères (ADR 0098).
     await page.goto('/pilotage/criteres-fournisseurs');
@@ -520,17 +529,20 @@ test('Pilotage : fournisseur évalué une fois, rattaché à deux périmètres a
     await expect(dialog).toHaveCount(0);
     await expect(page.getByRole('row').filter({ hasText: critere })).toContainText('1 fournisseur');
     await page.goto('/pilotage/fournisseurs');
-    await expect(ligne).toContainText('0/1 critère rempli · 1 non évalué');
+    await deplier();
+    await expect(detail).toContainText('0/1 critère rempli · 1 non évalué');
 
     // 2. Une évaluation, indépendante des périmètres : le critère rattaché est proposé d'office.
-    await page.getByRole('button', { name: `Évaluer le fournisseur ${fournisseur}`, exact: true }).click();
+    await dalle.getByRole('button', { name: `Non évalué : évaluer ${fournisseur}`, exact: true }).click();
+    await page.getByRole('menuitem', { name: 'Critères personnalisés', exact: true }).click();
     await expect(dialog.getByRole('checkbox', { name: new RegExp(critere) })).toBeChecked();
     await choose(page, `Répond au critère « ${critere} » ?`, 'Répond');
     await dialog.getByLabel(`Résultat pour « ${critere} »`).fill('Contrat examiné');
     await dialog.getByRole('button', { name: 'Enregistrer l’évaluation', exact: true }).click();
     await expect(dialog).toHaveCount(0);
-    await expect(ligne).toContainText('1 répond');
-    await expect(ligne).toContainText('1/1 critère rempli');
+    await expect(dalle).toContainText('Critères satisfaits');
+    await expect(detail).toContainText('1 / 1critère satisfait');
+    await expect(detail).toContainText('1/1 critère rempli');
 
     // 3. Rattachement à deux périmètres, sans copie de l'évaluation.
     await page.getByRole('button', { name: `Périmètres de rattachement de ${fournisseur}`, exact: true }).click();
@@ -541,8 +553,8 @@ test('Pilotage : fournisseur évalué une fois, rattaché à deux périmètres a
       ).toBeVisible();
     }
     await page.keyboard.press('Escape');
-    // critique Verre, constat F36 (11/12/2026) : pluriel accordé ; avant : « 2 rattaché(s) ».
-    await expect(ligne).toContainText('2 rattachés');
+    // Pluriel accordé (critique Verre, constat F36, 11/12/2026), dans le détail de la dalle.
+    await expect(detail).toContainText('2 périmètres');
 
     // 4. La même évaluation dans chaque périmètre.
     for (const p of [a, b]) {
@@ -554,6 +566,7 @@ test('Pilotage : fournisseur évalué une fois, rattaché à deux périmètres a
 
     // 5. Suite donnée à l'évaluation, dans un périmètre choisi : une série sans fréquence par défaut.
     await page.goto('/pilotage/fournisseurs');
+    await deplier();
     await page.getByRole('button', { name: `Historique des évaluations de ${fournisseur}`, exact: true }).click();
     await dialog.getByRole('button', { name: /^Donner suite à l’évaluation du/ }).click();
     await choose(page, 'Type de suite', 'Série de réévaluation');

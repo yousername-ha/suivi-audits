@@ -7652,6 +7652,14 @@ html[data-style='verre'][data-mantine-color-scheme]
     border-color var(--suivi-motion),
     transform var(--suivi-motion);
 }
+/* Hauteur du bouton suivant son contenu : le libellé prend une ligne entière ; à l'interligne 1 de Mantine, son
+   débordement masqué coupait les jambages (g, j, p). */
+html[data-style='verre'][data-mantine-color-scheme]
+  .fsv-fiche-fenetre
+  :is(.mantine-Button-root.fsv-action, .fsv-fiche__pied .mantine-Button-root)
+  .mantine-Button-label:not(#_) {
+  line-height: var(--verre-texte-libelle-interligne);
+}
 html[data-style='verre'][data-mantine-color-scheme]
   .fsv-fiche-fenetre
   :is(.mantine-Button-root.fsv-action, .fsv-fiche__pied .mantine-Button-root[data-variant='default']):not(#_) {

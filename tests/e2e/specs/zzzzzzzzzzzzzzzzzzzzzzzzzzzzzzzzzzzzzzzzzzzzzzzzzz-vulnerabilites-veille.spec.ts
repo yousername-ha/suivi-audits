@@ -102,7 +102,12 @@ test('Vulnérabilités : écran « Veille » (lignes d’état), carte de la Pla
     await page.keyboard.press('Escape');
     await expect(carte).toBeHidden();
     await expect(page).toHaveURL(/\/plateforme$/);
-    await expect(page.getByRole('heading', { name: 'Veille des vulnérabilités', level: 2 })).toBeVisible();
+    // Cartes de la Plateforme rangées sous des titres de section (niveau 2) : le titre d'une carte est de niveau 3.
+    await expect(
+      page
+        .getByRole('region', { name: 'Outils et connecteurs', exact: true })
+        .getByRole('heading', { name: 'Veille des vulnérabilités', level: 3 }),
+    ).toBeVisible();
 
     // Recherche : aucune donnée collectée sur la pile de test.
     await page.goto('/vulnerabilites/veille');
