@@ -139,10 +139,12 @@ export class PilotageObjectifs {
       const cible = liste(state.data, cle, smsi).find((r) => r.id === id);
       if (!cible) throw new HttpError(404, `${LIBELLE[cle]} introuvable.`);
       let indicateursSupprimes = 0;
+      const oublies = cle === 'indicators' ? [id] : [];
       state.data[cle] = lignes.filter((r) => r !== cible);
       if (cle === 'objectives') {
         const indicateurs = liste(state.data, 'indicators');
-        indicateursSupprimes = indicateurs.filter((i) => i.obj === id).length;
+        oublies.push(...indicateurs.filter((i) => i.obj === id).map((i) => String(i.id)));
+        indicateursSupprimes = oublies.length;
         state.data.indicators = indicateurs.filter((i) => i.obj !== id);
       }
       if (cle === 'processes') {
@@ -158,6 +160,7 @@ export class PilotageObjectifs {
         );
       }
       await this.enregistrer(c, state, user, ip, `pilotage.${cle}.deleted`, `legacy:${cle}:${id}`, smsi);
+      await this.g.metriques.oublier(c, smsi, oublies, user, ip);
       return { id, indicateursSupprimes };
     }, user.username);
   }

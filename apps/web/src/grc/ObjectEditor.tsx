@@ -3,9 +3,10 @@ import { AssociationsVerre } from '../pilotage/AssociationsVerre';
 import { Relations } from './Relations';
 import { PanneauElement, useAccesElement } from '../registres/Contribution';
 import { SelecteurRegistre } from '../registres/SelecteurRegistre';
-import { SelecteurPeriodicite } from './SelecteurPeriodicite';
+import { PlanificationSerie } from './PlanificationSerie';
 import { PlanningSerie } from './PlanningSerie';
 import { TachesAction } from './TachesAction';
+import { MetriquesSerie } from './MetriquesSerie';
 import {
   Alert,
   Autocomplete,
@@ -137,8 +138,6 @@ const initial = (kind: GrcKind, policy: BusinessPolicy, method?: MethodVersion):
                                     ? { applicable: true, examinee: false, reason: '', implemented: false }
                                     : {}),
           };
-/** Champs de la récurrence que le composant « Planning de la série » édite : l'éditeur générique ne les montre pas. */
-const CHAMPS_PLANNING = ['window', 'excludedDays', 'excludedWeekdays'];
 export function ObjectEditor({
   smsi,
   policy,
@@ -295,6 +294,9 @@ export function ObjectEditor({
   };
 
   const risqueCompact = kind === 'risk' && !object?.id.startsWith('legacy:');
+  // Tâche récurrente : mêmes onglets et même largeur que la fiche risque (demande du RSSI, 31/12/2026).
+  const serie = kind === 'task_series' && !!data.recurrence;
+  const compacte = risqueCompact || serie;
   const perimetre = scopes.data?.find((s) => s.id === smsi)?.name;
   const nom = (
     <TextInput
@@ -344,6 +346,31 @@ export function ObjectEditor({
           disabled={readonly}
         />
       )}
+    </>
+  );
+  const categorieEtPriorite = (
+    <>
+      <Select
+        allowDeselect={false}
+        label="Catégorie d’action"
+        data={policy.catalogues.actionCategories.map((c) => ({ value: c.id, label: c.label }))}
+        value={String(data.category ?? '')}
+        onChange={(v) => set('category', v)}
+        disabled={readonly}
+      />
+      <Select
+        allowDeselect={false}
+        label="Priorité"
+        data={[
+          { value: 'low', label: 'Faible' },
+          { value: 'normal', label: 'Normale' },
+          { value: 'high', label: 'Haute' },
+          { value: 'urgent', label: 'Urgente' },
+        ]}
+        value={String(data.priority ?? 'normal')}
+        onChange={(v) => set('priority', v)}
+        disabled={readonly}
+      />
     </>
   );
   const classement = kind === 'risk' && (
@@ -599,20 +626,26 @@ export function ObjectEditor({
   return (
     <Modal
       opened={opened}
-      classNames={risqueCompact ? { content: 'fiche-compacte fiche-defilement risque-verre' } : undefined}
+      classNames={
+        risqueCompact
+          ? { content: 'fiche-compacte fiche-defilement risque-verre' }
+          : serie
+            ? { content: 'fiche-compacte fiche-defilement serie-verre' }
+            : undefined
+      }
       onClose={onClose}
       title={object ? `Fiche — ${GRC_LABELS[kind]}` : GRC_LIBELLES_AJOUT[kind]}
       closeButtonProps={{ 'aria-label': 'Fermer la fiche de l’élément' }}
-      // En Verre, les onglets du risque remplacent le découpage automatique.
+      // En Verre, les onglets du risque et de la tâche récurrente remplacent le découpage automatique.
       // Une occurrence de tâche récurrente s'ouvre dans une fenêtre centrale compacte (validation OK, KO, NA) ; les autres
       // fiches, plus longues, gardent la grande fenêtre.
-      {...(risqueCompact
+      {...(compacte
         ? ({ size: 'md', centered: true } as const)
         : object && typeof object.data.seriesId === 'string' && object.data.seriesId
           ? ({ size: 'lg', centered: true } as const)
           : ({ size: 'xl' } as const))}
     >
-      <Stack className={risqueCompact ? 'fiche-saisie' : 'fenetre-formulaire grille-reguliere'}>
+      <Stack className={compacte ? 'fiche-saisie' : 'fenetre-formulaire grille-reguliere'}>
         <ErrorAlert error={error ?? owners.error ?? history.error} />
         {risqueCompact ? (
           <Tabs key={object?.id ?? 'creation'} defaultValue="fiche" keepMounted>
@@ -653,6 +686,65 @@ export function ObjectEditor({
             </Tabs.Panel>
             {object && <Tabs.Panel value="liens">{complements}</Tabs.Panel>}
           </Tabs>
+        ) : serie ? (
+          <Tabs key={object?.id ?? 'creation'} defaultValue="tache" keepMounted>
+            <Tabs.List aria-label="Rubriques de la tâche récurrente">
+              <Tabs.Tab value="tache">Tâche</Tabs.Tab>
+              <Tabs.Tab value="planification">Planification</Tabs.Tab>
+              <Tabs.Tab value="jours">Jours exclus</Tabs.Tab>
+              <Tabs.Tab value="liens">{object ? 'Liens et historique' : 'Liens'}</Tabs.Tab>
+            </Tabs.List>
+            <Tabs.Panel value="tache">
+              <div className="risque-grille">
+                <div>{nom}</div>
+                {description}
+                {attribution}
+                {categorieEtPriorite}
+                <div>
+                  <MetriquesSerie
+                    smsi={smsi}
+                    value={Array.isArray(data.indicateurs) ? (data.indicateurs as string[]) : []}
+                    onChange={(v) => set('indicateurs', v)}
+                    readonly={readonly}
+                  />
+                </div>
+              </div>
+            </Tabs.Panel>
+            <Tabs.Panel value="planification">
+              <PlanificationSerie
+                value={data.recurrence as Recurrence}
+                onChange={(r) => set('recurrence', r)}
+                readonly={readonly}
+              />
+            </Tabs.Panel>
+            <Tabs.Panel value="jours">
+              <PlanningSerie
+                smsi={smsi}
+                serieId={object?.id ?? null}
+                version={object?.version ?? null}
+                recurrence={data.recurrence as Recurrence}
+                onChange={(r) => set('recurrence', r)}
+                onImporte={() => {
+                  void qc.invalidateQueries({ queryKey: ['grc', smsi] });
+                  onClose();
+                }}
+                readonly={readonly}
+              />
+            </Tabs.Panel>
+            <Tabs.Panel value="liens">
+              <Stack>
+                <MultiSelect
+                  label="Objets SMSI liés à chaque occurrence"
+                  searchable
+                  value={Array.isArray(data.refs) ? (data.refs as string[]) : []}
+                  data={refs.map((r) => ({ value: r.ref, label: r.name + ' · ' + r.kind }))}
+                  onChange={(v) => set('refs', v)}
+                  disabled={readonly}
+                />
+                {complements}
+              </Stack>
+            </Tabs.Panel>
+          </Tabs>
         ) : object?.id.startsWith('legacy:') ? (
           <>
             <Alert>
@@ -679,31 +771,7 @@ export function ObjectEditor({
             {nom}
             {description}
             {attribution}
-            {(kind === 'action' || kind === 'task_series') && (
-              <>
-                <Select
-                  allowDeselect={false}
-                  label="Catégorie d’action"
-                  data={policy.catalogues.actionCategories.map((c) => ({ value: c.id, label: c.label }))}
-                  value={String(data.category ?? '')}
-                  onChange={(v) => set('category', v)}
-                  disabled={readonly}
-                />
-                <Select
-                  allowDeselect={false}
-                  label="Priorité"
-                  data={[
-                    { value: 'low', label: 'Faible' },
-                    { value: 'normal', label: 'Normale' },
-                    { value: 'high', label: 'Haute' },
-                    { value: 'urgent', label: 'Urgente' },
-                  ]}
-                  value={String(data.priority ?? 'normal')}
-                  onChange={(v) => set('priority', v)}
-                  disabled={readonly}
-                />
-              </>
-            )}
+            {kind === 'action' && categorieEtPriorite}
             {kind === 'action' && (
               <>
                 <Select
@@ -777,49 +845,6 @@ export function ObjectEditor({
                 )}
               </>
             )}
-            {kind === 'task_series' && data.recurrence && (
-              <>
-                <Text className="texte-titre">Récurrence et automatisation</Text>
-                <SelecteurPeriodicite
-                  value={data.recurrence as Recurrence}
-                  onChange={(r) => set('recurrence', r)}
-                  disabled={readonly}
-                />
-                <ConfigurationEditor
-                  value={Object.fromEntries(
-                    Object.entries(data.recurrence).filter(([k]) => !CHAMPS_PLANNING.includes(k)),
-                  )}
-                  onChange={(v) =>
-                    set('recurrence', {
-                      ...(v as Record<string, unknown>),
-                      ...Object.fromEntries(
-                        Object.entries(data.recurrence!).filter(([k]) => CHAMPS_PLANNING.includes(k)),
-                      ),
-                    })
-                  }
-                  path="recurrence"
-                />
-                <PlanningSerie
-                  smsi={smsi}
-                  serieId={object?.id ?? null}
-                  version={object?.version ?? null}
-                  recurrence={data.recurrence as Recurrence}
-                  onChange={(r) => set('recurrence', r)}
-                  onImporte={() => {
-                    void qc.invalidateQueries({ queryKey: ['grc', smsi] });
-                    onClose();
-                  }}
-                  readonly={readonly}
-                />
-                <MultiSelect
-                  label="Objets SMSI liés à chaque occurrence"
-                  searchable
-                  value={data.refs as string[]}
-                  data={refs.map((r) => ({ value: r.ref, label: r.name + ' · ' + r.kind }))}
-                  onChange={(v) => set('refs', v)}
-                />
-              </>
-            )}
             {methode}
             {classement}
             {traitement}
@@ -843,7 +868,7 @@ export function ObjectEditor({
             )}
           </>
         )}
-        {!risqueCompact && complements}
+        {!compacte && complements}
         <PiedFenetre
           onAnnuler={onClose}
           annuler={readonly ? 'Fermer' : 'Annuler'}

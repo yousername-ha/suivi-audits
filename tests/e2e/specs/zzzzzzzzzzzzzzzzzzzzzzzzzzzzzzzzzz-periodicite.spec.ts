@@ -41,6 +41,8 @@ test('Série récurrente : périodicité prédéfinie, aperçu des échéances, 
 
     const fiche = page.getByRole('dialog');
     await fiche.getByLabel('Nom de la fiche').fill(titre);
+    // Fiche en onglets (demande du RSSI, 31/12/2026).
+    await fiche.getByRole('tab', { name: 'Planification' }).click();
     const periodicite = fiche.getByRole('combobox', { name: 'Périodicité' });
     await expect(periodicite).toHaveValue('Mensuel');
     const apercu = fiche.getByTestId('apercu-echeances');

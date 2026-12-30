@@ -484,6 +484,8 @@ export function avancementTaches(taches: readonly { faite: boolean }[] | undefin
   return { faites, total: taches.length, pourcentage: Math.round((faites / taches.length) * 100) };
 }
 export type TaskData = z.infer<typeof TaskData>;
+/** Nombre maximal de métriques associées à une tâche récurrente (ADR 0123). */
+export const METRIQUES_SERIE_MAX = 20;
 export const SeriesData = z
   .object({
     description: z.string().max(10000),
@@ -493,6 +495,12 @@ export const SeriesData = z
     priority: z.enum(['low', 'normal', 'high', 'urgent']),
     recurrence: Recurrence,
     refs: z.array(GrcRef).max(100),
+    /** Métriques (indicateurs du périmètre) à renseigner quand une occurrence est déclarée réalisée (ADR 0123). */
+    indicateurs: z
+      .array(z.string().trim().min(1).max(60))
+      .max(METRIQUES_SERIE_MAX, `Une tâche récurrente compte au plus ${METRIQUES_SERIE_MAX} métriques.`)
+      .refine((v) => new Set(v).size === v.length, 'Métriques dupliquées.')
+      .optional(),
   })
   .strict();
 export type SeriesData = z.infer<typeof SeriesData>;

@@ -1,5 +1,7 @@
 # Reprendre Suivi des audits
 
+> **31/12/2026, Paris — Métriques des tâches récurrentes, session « Associer des métriques aux tâches récurrentes »**. Depuis `refonte-verre` (`f0156cce`), [ADR 0123](docs/adr/0123-metriques-des-taches-recurrentes.md), migration additive `112` : une série désigne des indicateurs, dont la valeur est exigée à la validation « Réalisée ». Fiche de la série refaite en onglets (BUG-029). Droit de saisie des contributeurs à confirmer par le RSSI avant la fusion. Tests partagés, UI, web et API joués sous Linux avec PostgreSQL 16, parcours vérifié dans Chromium sur données fictives. E2E Playwright adaptés, non exécutés (CI).
+
 > **26/12/2026, Paris — Codex Verre bleu**. Le [générateur Windows](scripts/evaluation-verre/README.md) assemble le ZIP de recette depuis HEAD avec des lanceurs et un diagnostic local. Les volumes restent liés à la révision applicative. Exécution native Windows à vérifier.
 
 > **26/12/2026, Paris — Codex Verre bleu**. Sur `refonte-verre`, application `93c091b1`, repère S3 et teinte conservés après renommage et réouverture sous Chromium Linux. 27 tests web et 9 API ciblés réussis. [Recette](docs/refonte-verre/implementation-interface-2026-12-23/INTEGRATION-ET-RECETTE.md). Windows natif reste à tester.

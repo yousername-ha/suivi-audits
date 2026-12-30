@@ -895,6 +895,7 @@ export interface OccurrenceValidations {
   proof_ref: Generated<string>;
   created_by: string;
   created_at: ColumnType<Date, Date | string | undefined, Date | string>;
+  mesures: ColumnType<JsonValue, string | undefined, string>;
 }
 
 export interface OperationJobs {

@@ -89,6 +89,11 @@ const LISTE_BLANCHE: Record<string, Entree> = {
     categorie: 'ecriture',
     raison: 'Réglages (cycle, référentiels) : écriture des clés de l’état sous verrou.',
   },
+  'pilotage/metriques-taches.ts': {
+    categorie: 'ecriture',
+    raison:
+      'métriques des tâches récurrentes (ADR 0123) : indicateurs du seul périmètre de l’occurrence, après contrôle du droit d’y contribuer ; séries du même périmètre pour le retrait d’un indicateur supprimé',
+  },
   'pilotage/objectifs.ts': {
     categorie: 'ecriture',
     raison: 'Objectifs et indicateurs : lecture et écriture de l’état historique sous verrou et droit de module.',

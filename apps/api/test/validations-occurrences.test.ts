@@ -86,7 +86,7 @@ describe('validation des occurrences', () => {
 
   it('une occurrence jamais validée est ouverte ; un OK s’enregistre avec auteur et heure du serveur', async () => {
     const avant = (await admin.get(`/api/grc/${A}/objects/${occurrences[0]}/validations`)).json();
-    expect(avant).toEqual({ etat: 'ouverte', items: [] });
+    expect(avant).toEqual({ etat: 'ouverte', metriques: [], items: [] });
     const requestId = rid();
     const r = await valider(contributeur, occurrences[0]!, {
       requestId,

@@ -169,6 +169,19 @@ export function analyserValeurIndicateur(ind: Obj, saisie: string): string | num
   return n;
 }
 
+/** Valeur d'une métrique saisie à la validation d'une tâche récurrente (ADR 0123). Plus stricte que la saisie historique :
+    « 1 250 » vaut 1250 (séparateur de milliers), et un nombre suivi de texte est refusé au lieu d'être tronqué. */
+export function lireMetrique(ind: Obj, saisie: string): { valeur: string | number } | { erreur: string } {
+  const compact = saisie.trim().replace(/(?<=\d)[\s\u00a0\u202f](?=\d{3}(?!\d))/g, '');
+  if (!compact) return { erreur: 'Saisissez une valeur.' };
+  const numerique = /^[-+]?\d+(?:[.,]\d+)?\s*%?$/.test(compact);
+  if (!numerique && (ind.dir === '≤' || ind.dir === '≥'))
+    return { erreur: 'Un nombre est attendu (par exemple 1250 ou 12,5).' };
+  if (!numerique && ind.dir !== '=' && /^[-+]?\d/.test(compact))
+    return { erreur: 'Saisissez un nombre seul, sans unité.' };
+  return { valeur: analyserValeurIndicateur(ind, compact)! };
+}
+
 export interface SyntheseIndicateurs {
   total: number;
   atteints: number;
