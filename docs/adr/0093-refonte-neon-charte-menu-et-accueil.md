@@ -11,7 +11,8 @@
 - **Addendum du 19/11/2026** (fenêtres : style B et taille automatique, en fin de document) : remplace, pour le cadre et la
   hauteur des fenêtres, le « Biseau commun » et la « hauteur naturelle » de la décision 6.
 - **Addendum du 23/11/2026** (police à l'essai, en fin de document) : Lexend reste la police par défaut ; trois autres
-  polices au choix de la plateforme, le temps de choisir.
+  polices au choix de la plateforme, le temps de choisir. **Clos le 31/12/2026** : essai retiré
+  ([ADR 0121](0121-verre-style-unique.md), suite du lot B).
 - Rédaction : session « Refonte Neon suivi-audits » (`session_01EnWdzg9gxV5Kzkp9Y5WBcd`)
 - Remplace, pour la direction graphique, l'[ADR 0015](0015-refonte-visuelle-sauge.md) (palette Sauge). Les autres
   principes de l'ADR 0015 restent : Inter locale, styles partagés dans `packages/ui`, rayons de 6 à 12 px, mouvement réduit.

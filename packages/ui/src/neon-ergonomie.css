@@ -374,8 +374,7 @@ body:has(.as-launcher) .shell-main {
 
 /* Écran de connexion aux couleurs du menu (demande du RSSI du 19/11/2026) : le violet laisse la place au bleu du menu.
    Panneau blanc, repères en bleu ardoise lisible sur le blanc. Les cartes Identifiant et Mot de passe et le bouton
-   prennent le bleu nuit du menu (libellés en bleu du menu éclairci). Le fond animé lit ses teintes sur sa toile : ligne, ronds, lueur et ondes en bleu du menu, libellés
-   des référentiels en bleu ardoise du menu. Le reste de l'application garde ses couleurs. */
+   prennent le bleu nuit du menu (libellés en bleu du menu éclairci). Le reste de l'application garde ses couleurs. */
 .auth-connexion > .auth-panneau {
   --suivi-nav-repere: color-mix(in srgb, var(--menu-teinte-pilotage) 50%, var(--menu-fond-haut));
   --suivi-nav-survol: color-mix(in srgb, var(--menu-fond-haut) 6%, var(--suivi-nav-fond));

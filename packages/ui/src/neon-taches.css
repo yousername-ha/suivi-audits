@@ -440,7 +440,7 @@
   font-size: 0.72rem;
   font-weight: 500;
 }
-/* Rangée survolée ou focalisée, en-têtes de groupe compris : même teinte que son intitulé dans la colonne de gauche. */
+/* Trait vertical d'aujourd'hui. */
 .grc-timeline__aujourdhui {
   stroke: var(--menu-teinte-pilotage);
   stroke-width: 2;
@@ -614,8 +614,7 @@ div.frise-infobulle {
   color: var(--mantine-color-dimmed);
 }
 
-/* ---------- Tâches d'une action (ADR 0111) : avancement dans le tube, repères sous le tube ---------- */
-/* Le tube garde son style ; la part faite est une partie plus foncée, de la même teinte, à l'intérieur du tube. */
+/* ---------- Tâches d'une action (ADR 0111) : pastilles de la légende ---------- */
 .frise-pastille--tache-afaire,
 .frise-pastille--tache-faite,
 .frise-pastille--tache-retard {

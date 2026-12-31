@@ -807,7 +807,7 @@
 .grc-calendar .mantine-Card-root {
   min-height: var(--grc-jour-hauteur);
 }
-/* Intitulés fixes : la colonne reste visible pendant le défilement horizontal de la période. */
+/* Jours de fond de la frise (fériés, fermetures) : repères derrière les barres, sans interaction. */
 .grc-timeline__fond {
   opacity: 0.35;
   pointer-events: none;
@@ -873,7 +873,6 @@
 .pilotage-progress {
   width: 100%;
   height: var(--mantine-spacing-xs);
-  accent-color: var(--mantine-color-sauge-6);
 }
 @media (min-width: 36em) and (max-width: 63.99em) {
   .shell-nav .nav-destination {
@@ -932,7 +931,7 @@
   color: var(--mantine-color-text);
 }
 .onglets-rubriques a[aria-current='page'] {
-  border-bottom-color: var(--mantine-color-sauge-6);
+  border-bottom-color: currentcolor;
   color: var(--mantine-color-text);
   font-weight: 600;
 }

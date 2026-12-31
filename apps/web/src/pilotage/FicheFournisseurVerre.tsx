@@ -300,16 +300,23 @@ export function RappelContactVerre({
 function EvaluationsClausierFiche({
   liste,
   chargee,
+  erreur,
   onOuvrir,
 }: {
   liste: EvaluationClausierResume[];
   chargee: boolean;
+  /** Échec de la lecture : annoncé à la place d'un chargement sans fin. */
+  erreur: unknown;
   onOuvrir: (id: string) => void;
 }) {
   return (
     <section className="fsv-section">
       <h3 className="fsv-etiquette">Évaluations de sécurité par le clausier</h3>
-      {!chargee ? (
+      {erreur && !chargee ? (
+        <p className="fsv-texte" role="alert">
+          Évaluations par le clausier indisponibles.
+        </p>
+      ) : !chargee ? (
         <p className="fsv-texte fsv-texte--discret">Chargement…</p>
       ) : !liste.length ? (
         <p className="fsv-texte fsv-texte--discret">Aucune évaluation par le clausier pour ce fournisseur.</p>
@@ -543,6 +550,7 @@ export function FicheFournisseurVerre({
                 <EvaluationsClausierFiche
                   liste={evaluations.liste}
                   chargee={!!evaluations.clausier.data}
+                  erreur={evaluations.clausier.error}
                   onOuvrir={(id) => onOuvrirClausier?.(id)}
                 />
               </div>

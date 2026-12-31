@@ -33,7 +33,7 @@ code compris. « Verre » garde ses deux thèmes, sombre (par défaut) et clair 
    chargement du code ; `MantineProvider` a `defaultColorScheme="dark"`. Connexion, installation et pages d'erreur sont donc en
    « Verre » sans éclair d'un autre style. Attributs seulement : aucune règle de la CSP n'est touchée.
 5. **Plus de sélecteur de style** : le choix « Style de l'application (global) » est retiré de Paramètres > Apparence, avec
-   son aperçu et l'aide qui le décrivait. Thème, densité, fenêtres (essai) et police (essai) restent réglables. Mon compte et
+   son aperçu et l'aide qui le décrivait. Thème, densité, fenêtres (essai) et police (essai, retirée le 31/12/2026) restent réglables. Mon compte et
    l'assistant d'installation n'avaient pas de sélecteur de style.
 6. **Droits** : inchangés (`parametres:modifier` pour la section `apparence`).
 
@@ -79,3 +79,17 @@ droits, sans changement visible : chaque écran garde exactement son rendu « Ve
   usage dans les feuilles communes (retrait à faire feuille par feuille, contrôlé par les captures) ; quelques fonctions
   gardées parce que des tests s'en servent ; décor de l'écran de connexion masqué par « Verre » (fond animé, onde, sceau),
   toujours présent dans la page.
+
+## Suite du lot B (31/12/2026) : styles et décor retirés
+
+Demande du RSSI du 31/12/2026 (« épurer le code » des anciens affichages), session « Épurer et relire la refonte Verre ». Sans migration, sans changement
+visible : 85 pages comparées élément par élément (styles calculés) avant et après, en sombre et en clair à 1 440 pixels et en
+sombre à 390 pixels.
+
+- Classes CSS sans usage, animations et variables associées retirées des feuilles communes ; restent celles d’un sélecteur
+  partagé avec une classe vivante. Décor de la connexion (fond animé, onde, sceau, accroche) retiré avec ses tests.
+- Police à l’essai retirée (réglage, feuille, trois polices et leurs licences) : l’addendum du 23/11/2026 de
+  l’[ADR 0093](0093-refonte-neon-charte-menu-et-accueil.md) est clos. Le rendu ne change pas.
+- Préférences sans effet `accueil`, `onglets` et `boiteOutils` retirées ; une valeur déjà enregistrée est ignorée.
+- Restent : le préfixe `html[data-style='verre']` et le contrat `apparence.style` (décisions 1 et 2), ainsi que les essais de
+  fenêtres et de menu, dont le choix revient au RSSI.

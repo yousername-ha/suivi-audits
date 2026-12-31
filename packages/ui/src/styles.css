@@ -58,7 +58,7 @@
   --contexte-liste-min: 40rem; /* Périmètre et contexte : largeur sous laquelle l’encadré passe sous la liste */
   --contexte-bref-l: 18rem; /* encadré « Le contexte en bref » : 288 px */
   --suivi-largeur-connexion: 36rem; /* panneau de connexion : 576 px */
-  --suivi-ecart-onde: 3rem; /* connexion : espace entre le titre et la première carte */
+  --suivi-ecart-connexion: 3rem; /* connexion : espace entre le titre et la première carte */
   --suivi-largeur-lecture: 75ch; /* textes : environ 75 caractères par ligne */
   --suivi-champ-xs: 8rem;
   --suivi-champ-s: 12.5rem;
@@ -1329,7 +1329,7 @@ h3,
   gap: var(--mantine-spacing-md);
 }
 
-/* Connexion : panneau unique centré (fond de la navigation) sur un fond animé décoratif, sans ressource distante.
+/* Connexion : panneau unique centré (fond de la navigation), sans ressource distante.
    Le formulaire prend la place des trois cartes empilées ; les autres étapes s'affichent dans le même panneau. */
 .auth-wrap.auth-connexion {
   position: relative;
@@ -1368,16 +1368,13 @@ h3,
   display: none;
 }
 
-/* Sceau : en haut à droite, derrière le texte. */
-
-/* Connexion unique (ADR 0114) : un bouton par fournisseur d'identité, au-dessus des cartes du compte local ; l'onde du
-   panneau se place alors au-dessus de ces boutons. */
+/* Connexion unique (ADR 0114) : un bouton par fournisseur d'identité, au-dessus des cartes du compte local. */
 .auth-sso {
   display: flex;
   flex-direction: column;
   gap: var(--mantine-spacing-xs);
   width: min(24rem, calc(100% - 3rem));
-  margin-block: var(--suivi-ecart-onde) 0;
+  margin-block: var(--suivi-ecart-connexion) 0;
 }
 .auth-sso + .auth-pile {
   margin-top: var(--mantine-spacing-md);
@@ -1393,8 +1390,8 @@ h3,
 .auth-pile {
   display: flex;
   flex-direction: column;
-  /* 3rem entre le titre et la première carte : place de l'onde du panneau. */
-  margin-block: var(--suivi-ecart-onde) 1rem;
+  /* 3rem entre le titre et la première carte. */
+  margin-block: var(--suivi-ecart-connexion) 1rem;
 }
 .auth-carte {
   position: relative;
@@ -1558,7 +1555,7 @@ h3,
 
 /* Autres étapes (code, enrôlement, mot de passe imposé) : une carte du panneau, champs et boutons Mantine adaptés. */
 .auth-etape {
-  margin-top: var(--suivi-ecart-onde);
+  margin-top: var(--suivi-ecart-connexion);
   padding: 1rem;
   border: var(--suivi-trait-l) solid var(--suivi-nav-active);
   border-radius: 0.75rem;
