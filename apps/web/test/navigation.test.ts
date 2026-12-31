@@ -43,6 +43,7 @@ const INVENTAIRE = [
   'pilotage|objectifs|processus|/pilotage/processus|pilotage|lire',
   'pilotage|objectifs|objectifs|/pilotage/objectifs|pilotage|lire',
   'pilotage|objectifs|boites|/pilotage/boites|pilotage|lire',
+  'pilotage|objectifs|metriques|/pilotage/metriques|pilotage|lire',
   'pilotage|revues|revues|/pilotage/revues|pilotage|lire',
   'risques|risques|risques|/pilotage/risques|pilotage|lire',
   'risques|risques|etudes|/pilotage/etudes|pilotage|lire',

@@ -147,9 +147,15 @@ describe('métriques des tâches récurrentes', () => {
   it('présente les métriques à qui peut valider, et à lui seul', async () => {
     const r = (await contributeur.get(url(occ[0]!))).json();
     expect(r.metriques).toEqual([
-      { id: total, nom: 'Vulnérabilités de l’organisation', unite: '', precedents: [] },
-      { id: exploitables, nom: 'Vulnérabilités exploitables', unite: '', precedents: [] },
-      { id: critiques, nom: 'Vulnérabilités critiques', unite: '', precedents: [] },
+      { id: total, nom: 'Vulnérabilités de l’organisation', unite: '', precedents: [], cible: null },
+      { id: exploitables, nom: 'Vulnérabilités exploitables', unite: '', precedents: [], cible: null },
+      {
+        id: critiques,
+        nom: 'Vulnérabilités critiques',
+        unite: '',
+        precedents: [],
+        cible: { dir: '≤', target: 1, ciblesPassees: [] },
+      },
     ]);
     expect((await lecteur.get(url(occ[0]!))).json().metriques).toEqual([]);
   });
@@ -203,6 +209,32 @@ describe('métriques des tâches récurrentes', () => {
     expect((await contributeur.get(url(occ[1]!))).json().metriques[0].precedents).toEqual([
       { valeur: 1250, date: '2026-10-01' },
     ]);
+    // La cible d'une métrique vient de l'indicateur dont la formule est cette seule métrique.
+    const attendues = (await contributeur.get(url(occ[1]!))).json().metriques as { id: string; cible: unknown }[];
+    expect(attendues.map((m) => m.cible)).toEqual([null, null, { dir: '≤', target: 1, ciblesPassees: [] }]);
+    const releves = `/api/grc/${A}/pilotage/metriques/${total}/releves`;
+    expect((await admin.get(releves)).json()).toEqual({ points: [{ date: '2026-10-01', valeur: 1250 }] });
+    expect((await contributeur.get(releves)).statusCode).toBe(403);
+    expect((await admin.get(`/api/grc/${A}/pilotage/metriques/${ailleurs}/releves`)).statusCode).toBe(404);
+  });
+
+  it('changer la cible garde l’ancienne pour les mesures passées', async () => {
+    const id = (await objectifs('indicators', { name: 'Postes à jour', obj: objectif, dir: '≥', target: 90 })).json()
+      .id;
+    const mesurer = async (date: string, value: string) =>
+      expect(
+        (await admin.post(`/api/grc/${A}/pilotage/objectifs/indicators/${id}/values`, { date, value })).statusCode,
+      ).toBeLessThan(300);
+    await mesurer('2026-08-01', '91');
+    await mesurer('2026-09-01', '92');
+    expect((await patch(id, { target: 95 })).statusCode).toBeLessThan(300);
+    expect((await ind(id)).ciblesPassees).toEqual([{ avant: '2026-09-01', dir: '≥', target: 90 }]);
+    // Ce champ se déduit du changement : il ne s'envoie pas.
+    expect((await patch(id, { ciblesPassees: [] })).statusCode).toBeGreaterThanOrEqual(400);
+    expect((await patch(id, { name: 'Postes à jour en %' })).statusCode).toBeLessThan(300);
+    expect((await ind(id)).ciblesPassees).toHaveLength(1);
+    await mesurer('2026-10-01', '96');
+    expect((await patch(id, { unite: 'postes' })).statusCode).toBeLessThan(300);
   });
 
   it('une valeur calculée ne se saisit ni ne se supprime à la main', async () => {
@@ -281,6 +313,7 @@ describe('métriques des tâches récurrentes', () => {
       dernier: { valeur: 500, date: '2026-10-01' },
       taches: [{ id: serie.id, nom: serie.name }],
       indicateurs: [{ id: part, nom: 'Part exploitable' }],
+      cible: null,
     });
     expect(liste.find((m) => m.nom === 'Délai de correction')).toMatchObject({ taches: [], indicateurs: [] });
     expect((await patch(part, { dir: '≤' })).statusCode).toBeLessThan(300);

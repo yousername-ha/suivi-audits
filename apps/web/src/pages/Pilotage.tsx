@@ -67,6 +67,7 @@ import { Relations } from '../grc/Relations';
 import { pilotageReport } from '../pilotage/report';
 import { EtudesEbios } from '../grc/Ebios';
 import { RegistreRisques } from '../grc/RegistreRisques';
+import { Metriques } from '../pilotage/Metriques';
 import { ObjectifsProcessus } from '../pilotage/ObjectifsProcessus';
 import { CartesProcessus } from '../processus/CartesProcessus';
 import { Pestel } from '../pilotage/Pestel';
@@ -105,6 +106,7 @@ const RUBRIQUES_AVEC_AIDE = new Set([
   'objectifs',
   'indicateurs',
   'boites',
+  'metriques',
   'plans-calendrier',
   'plans-planning',
   'plans-formation',
@@ -409,7 +411,9 @@ function ContenuPilotage() {
       <PageHeader
         title={titreRubrique(section)}
         description={
-          ['objectifs', 'indicateurs', 'processus', 'boites', 'revues', 'risques', 'etudes'].includes(section)
+          ['objectifs', 'indicateurs', 'processus', 'boites', 'metriques', 'revues', 'risques', 'etudes'].includes(
+            section,
+          )
             ? undefined
             : (config?.description ?? DESCRIPTIONS_RISQUES[section])
         }
@@ -480,6 +484,7 @@ function ContenuPilotage() {
                   can('import_export', 'exporter') && <ExportRegister smsi={smsi} kind={config.kind} />}
               </>
             )}
+            {section === 'metriques' && <Metriques key={smsi} smsi={smsi} />}
             {section === 'processus-cartes' && <CartesProcessus key={smsi} smsi={smsi} />}
             {section === 'parcours-iso' && <ParcoursIso key={smsi} smsi={smsi} />}
             {section === 'synthese' && (

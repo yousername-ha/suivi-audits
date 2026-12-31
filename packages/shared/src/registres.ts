@@ -4,6 +4,7 @@
    groupe sur un registre entier ou sur un élément ; ils s'ajoutent aux droits de module et à l'appartenance aux périmètres. */
 import { z } from 'zod';
 import { METRIQUES_SERIE_MAX, type GrcKind, type GrcObject } from './grc.js';
+import type { CibleSuivie } from './metriques.js';
 import { ResponsableRef } from './responsables.js';
 
 /** Familles de registre : le plan d'actions (actions autonomes), le registre d'écarts, le registre de tâches récurrentes. */
@@ -240,6 +241,8 @@ export interface MetriqueAttendue {
   unite: string;
   /** Relevés des échéances précédentes, du plus ancien au plus récent (6 au plus). */
   precedents: { valeur: number; date: string }[];
+  /** Cible de l'indicateur qui suit cette seule métrique. */
+  cible: CibleSuivie | null;
 }
 /** Métrique enregistrée avec une validation : nom et valeur mis en forme au moment de la saisie. */
 export interface MesureValidation {

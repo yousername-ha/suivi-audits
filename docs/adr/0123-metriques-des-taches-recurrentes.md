@@ -46,6 +46,16 @@ de valider la tâche et qu'ils alimentent les KPI, les tableaux de bord et les o
 7. **Suppression.** Une métrique utilisée par un indicateur ne se supprime pas : il perdrait ses valeurs. Sinon, elle part
    avec ses relevés et quitte les tâches ; le journal des validations garde les siennes. Module Pilotage désactivé : aucune
    métrique n'est demandée.
+8. **Affichage**, repris du prototype validé par le RSSI (31/12/2026). La validation montre une tuile par métrique (valeur,
+   écart, cible, courbe) et l'effet sur les indicateurs avant d'enregistrer. La page « Métriques » du Pilotage les liste,
+   avec leurs actions. Un clic sur une métrique ouvre son évolution. Les courbes partent de zéro, sauf des pourcentages
+   resserrés ; le rouge commence exactement au seuil. Un pic isolé (plus de 4 fois le niveau habituel et la cible) sort de
+   l'échelle et porte sa valeur. La cible montrée pour une métrique est celle de l'indicateur dont la formule est cette
+   seule métrique ; sans lui, aucun seuil. Elle est lue par la personne qui valide, avec les relevés précédents.
+9. **Cible modifiée (choix provisoire, à confirmer par le RSSI).** Les mesures passées restent jugées avec la cible en
+   vigueur à leur date ; la dernière mesure et l'état de l'indicateur suivent la nouvelle. L'indicateur garde les cibles
+   remplacées (`ciblesPassees`), sauf si sa formule ou son unité change. Cela ne sert qu'aux courbes. Pour juger tout le
+   passé avec la cible actuelle, une seule fonction est à changer : `cibleALaDate` (`packages/shared/src/metriques.ts`).
 
 ## Limites
 

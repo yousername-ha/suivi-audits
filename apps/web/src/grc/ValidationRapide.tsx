@@ -60,6 +60,8 @@ export function ValidationRapide({
       opened={opened}
       onClose={onClose}
       centered
+      // Un clic à côté ne ferme pas une saisie en cours.
+      closeOnClickOutside={!occurrence}
       size="md"
       title={occurrence ? 'Résultat de réalisation' : 'Suivi de réalisation'}
       closeButtonProps={{ 'aria-label': 'Fermer la petite fenêtre de résultat' }}
@@ -77,10 +79,10 @@ export function ValidationRapide({
               ! En retard
             </Badge>
           )}
+          <Text size="sm" c="dimmed">
+            Échéance : {echeance} · Responsable : {responsable}
+          </Text>
         </Group>
-        <Text size="sm" c="dimmed">
-          Échéance : {echeance} · Responsable : {responsable}
-        </Text>
         <ErrorAlert error={acces.error} />
         {!object.registreId ? (
           <Text size="sm">

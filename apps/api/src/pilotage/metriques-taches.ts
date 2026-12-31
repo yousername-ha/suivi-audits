@@ -5,6 +5,7 @@
    Droits : gérer ou associer une métrique demande le module Pilotage et le périmètre en écriture (le pilote). La personne qui
    valide l'occurrence n'a besoin que de son droit de contribuer : elle n'écrit que les métriques associées. */
 import {
+  cibleSuivie,
   dateReleve,
   formatNombreUnite,
   GRC_MODULES,
@@ -13,6 +14,8 @@ import {
   MetriqueBody,
   metriquesDe,
   serieFormule,
+  type CibleSuivie,
+  type EvolutionMetrique,
   type MesureValidation,
   type Metrique,
   type MetriqueAttendue,
@@ -40,6 +43,16 @@ const formuleDe = (i: JsonObject) => (typeof i.formule === 'string' ? i.formule 
 const utilisees = (i: JsonObject): string[] => {
   const lu = formuleDe(i) ? lireFormule(formuleDe(i)) : null;
   return lu && 'expression' in lu ? metriquesDe(lu.expression) : [];
+};
+/** Cible d'une métrique : celle du premier indicateur dont la formule est cette seule métrique et la cible, un nombre. */
+const cibleDe = (indicateurs: readonly JsonObject[], id: string): CibleSuivie | null => {
+  for (const i of indicateurs) {
+    const lu = formuleDe(i) ? lireFormule(formuleDe(i)) : null;
+    if (!lu || !('expression' in lu) || lu.expression.type !== 'metrique' || lu.expression.id !== id) continue;
+    const cible = cibleSuivie(i);
+    if (cible) return cible;
+  }
+  return null;
 };
 export const metriquesSerie = (serie: { data: Record<string, unknown> } | null): string[] =>
   Array.isArray(serie?.data.metriques) ? serie.data.metriques.filter((i): i is string => typeof i === 'string') : [];
@@ -85,7 +98,8 @@ export class MetriquesTaches {
       )
     ).rows;
     const etat = await this.g.legacy.recompose();
-    const indicateurs = lignes(etat?.data ?? {}, smsi).map((i) => ({
+    const bruts = lignes(etat?.data ?? {}, smsi);
+    const indicateurs = bruts.map((i) => ({
       id: String(i.id),
       nom: nomDe(i),
       metriques: utilisees(i),
@@ -100,8 +114,23 @@ export class MetriquesTaches {
         dernier: r ? { valeur: r.valeur, date: r.date } : null,
         taches: quiCite(series, m.id),
         indicateurs: quiCite(indicateurs, m.id),
+        cible: cibleDe(bruts, m.id),
       };
     });
+  }
+
+  /** Tous les relevés d'une métrique. À date égale (deux tâches la relèvent), le dernier inscrit l'emporte, comme dans
+      une formule. */
+  async evolution(smsi: string, id: string, user: SessionUser): Promise<EvolutionMetrique> {
+    await this.g.permission(user, GRC_MODULES.indicator, 'lire');
+    await this.g.access(smsi, user);
+    if (!(await this.duPerimetre(smsi)).some((m) => m.id === id)) throw new HttpError(404, 'Métrique introuvable.');
+    const { rows } = await this.g.db.q<{ date: string; valeur: number }>(
+      `SELECT DISTINCT ON (metriques_releves.date) to_char(date,'YYYY-MM-DD') AS date, valeur FROM metriques_releves
+       WHERE metrique_id=$1 ORDER BY metriques_releves.date, created_at DESC, occurrence_id DESC`,
+      [id],
+    );
+    return { points: rows };
   }
 
   private async exigerPilote(smsi: string, user: SessionUser, c: Client, droit: 'modifier' | 'supprimer' = 'modifier') {
@@ -229,8 +258,10 @@ export class MetriquesTaches {
        ) r WHERE rang <= $3 ORDER BY date, rang DESC`,
       [metriques.map((m) => m.id), dateReleve(occurrence.data.dueAt), PRECEDENTS],
     );
+    const indicateurs = lignes((await this.g.legacy.recompose())?.data ?? {}, smsi);
     return metriques.map((m) => ({
       ...m,
+      cible: cibleDe(indicateurs, m.id),
       precedents: rows.filter((r) => r.id === m.id).map(({ valeur, date }) => ({ valeur, date })),
     }));
   }

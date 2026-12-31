@@ -213,6 +213,15 @@ export const pilotageRoutes = [
   }),
   route({
     tags: ['Pilotage'],
+    access: 'pilotage:lire' as const,
+    method: 'GET',
+    url: '/api/grc/:smsi/pilotage/metriques/:id/releves',
+    params: scope.extend({ id: z.uuid() }),
+    summary: 'Évolution d’une métrique : tous ses relevés, du plus ancien au plus récent',
+    handler: async ({ svc, s, params }) => svc.grc.metriques.evolution(params.smsi, params.id, (s as Session).user),
+  }),
+  route({
+    tags: ['Pilotage'],
     access: 'pilotage:modifier' as const,
     method: 'POST',
     url: '/api/grc/:smsi/pilotage/metriques',

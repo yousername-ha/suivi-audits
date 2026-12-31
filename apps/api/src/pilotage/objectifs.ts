@@ -10,6 +10,7 @@ import {
   ProcessusBody,
   ValeurIndicateurBody,
   analyserValeurIndicateur,
+  ciblesApres,
 } from '@suivi/shared';
 import { isObject, type JsonObject } from '@suivi/shared/legacy';
 import type { SessionUser } from '../auth.js';
@@ -126,7 +127,12 @@ export class PilotageObjectifs {
       this.verifier(state.data, cle, body, smsi);
       if (cle === 'processes') await verifierTypeProcessus(c, body.family, avant.family);
       let apres = this.ecrire(avant, body, user.username);
-      if (cle === 'indicators') apres = await this.g.metriques.calculer(c, smsi, apres);
+      if (cle === 'indicators') {
+        apres = await this.g.metriques.calculer(c, smsi, apres);
+        const { ciblesPassees: _anciennes, ...reste } = apres;
+        const passees = ciblesApres(avant, reste);
+        apres = passees.length ? { ...reste, ciblesPassees: passees as never } : reste;
+      }
       state.data[cle] = lignes.map((r) => (r === avant ? apres : r));
       await this.enregistrer(c, state, user, ip, `pilotage.${cle}.updated`, `legacy:${cle}:${id}`, smsi);
       return { id, ref: `legacy:${cle}:${id}` };

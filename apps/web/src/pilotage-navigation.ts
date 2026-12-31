@@ -32,6 +32,7 @@ export const PILOTAGE_NAV = [
       { id: 'objectifs', label: 'Objectifs', module: 'pilotage' },
       { id: 'indicateurs', label: 'Indicateurs', module: 'pilotage' },
       { id: 'boites', label: 'Boîtes de pilotage', module: 'pilotage' },
+      { id: 'metriques', label: 'Métriques', module: 'pilotage' },
     ],
   },
   {

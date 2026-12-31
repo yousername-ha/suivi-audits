@@ -4419,14 +4419,6 @@ h3,
   }
 }
 
-/* Métriques demandées à la validation d'une tâche récurrente (ADR 0123) : côte à côte tant que la largeur le permet. */
-.metriques-validation {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-  gap: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
-  align-items: end;
-}
-
 /* Fiche d'une tâche récurrente : échéances à venir sur une ligne, comme un aperçu et non comme une liste à lire. */
 .serie-echeances {
   display: flex;

@@ -1,16 +1,15 @@
 /* Validation d'une occurrence de tâche récurrente : OK, KO ou NA avec compte rendu et référence de preuve, journal
    immuable, réouverture motivée (migration 030). Chaque commande porte un identifiant de requête : un double clic ou un
    rejeu réseau n'enregistre rien de plus. */
-import { Badge, Button, Checkbox, Group, Select, Stack, Table, Text, Textarea, TextInput } from '@mantine/core';
+import { Badge, Button, Checkbox, Group, Select, Stack, Table, Text, Textarea } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import {
+  dateReleve,
   fenetreOccurrence,
   RESULTAT_LABELS,
   RESULTATS_VALIDATION,
-  formatNombreUnite,
-  lireReleve,
   type EtatValidation,
   type GrcObject,
   type MetriqueAttendue,
@@ -21,8 +20,10 @@ import { DataTable } from '@suivi/ui';
 import { api, get } from '../api';
 import { ErrorAlert, fmtDate } from '../components/common';
 import type { AccesElement } from './Contribution';
-import { nomEtUnite } from '../pilotage/metriques';
+import { IndicateursAlimentes } from './IndicateursAlimentes';
+import { erreurMetrique, saisiesLisibles, TuilesMetriques } from './TuilesMetriques';
 import { actualiserObjectifsEtProcessus } from '../processus/actualisation';
+import { useCan } from '../session';
 import { listeCourante } from './liste-courante';
 
 const ETAT_LABELS: Record<EtatValidation, string> = {
@@ -98,56 +99,6 @@ export function SelecteurPreuve({
   );
 }
 
-/** Métriques de la tâche récurrente (ADR 0123) : une valeur par métrique, exigée pour la déclarer réalisée. */
-export function MetriquesValidation({
-  metriques,
-  valeurs,
-  onChange,
-}: {
-  metriques: MetriqueAttendue[];
-  valeurs: Record<string, string>;
-  onChange: (id: string, valeur: string) => void;
-}) {
-  if (!metriques.length) return null;
-  return (
-    <Stack gap="xs" role="group" aria-label="Métriques à renseigner">
-      <Text className="texte-titre">Métriques à renseigner</Text>
-      <Text size="sm" c="dimmed">
-        Ces valeurs sont enregistrées à la date de l’échéance et alimentent les indicateurs.
-      </Text>
-      <div className="metriques-validation">
-        {metriques.map((m) => {
-          const saisie = valeurs[m.id] ?? '';
-          const dernier = m.precedents.at(-1);
-          return (
-            <TextInput
-              key={m.id}
-              label={nomEtUnite(m)}
-              description={
-                dernier
-                  ? `Dernière valeur : ${formatNombreUnite(dernier.valeur, m.unite)} le ${dateFr(dernier.date)}`
-                  : 'Premier relevé'
-              }
-              descriptionProps={{ 'data-aide-permanente': true }}
-              required
-              maxLength={120}
-              inputMode="decimal"
-              value={saisie}
-              error={saisie.trim() ? erreurMetrique(m, saisie) : undefined}
-              onChange={(e) => onChange(m.id, e.currentTarget.value)}
-            />
-          );
-        })}
-      </div>
-    </Stack>
-  );
-}
-/** Même lecture que le serveur, qui reste seul juge. */
-export function erreurMetrique(m: { unite: string }, saisie: string): string | undefined {
-  const lu = lireReleve(saisie, m.unite);
-  return 'erreur' in lu ? lu.erreur : undefined;
-}
-
 export function ValidationOccurrence({
   smsi,
   object,
@@ -164,6 +115,7 @@ export function ValidationOccurrence({
   onEnregistre?: () => void;
 }) {
   const qc = useQueryClient();
+  const can = useCan();
   const cle = ['validations', object.id];
   const journal = useQuery({
     queryKey: cle,
@@ -239,8 +191,8 @@ export function ValidationOccurrence({
     }
   };
   return (
-    <Stack gap="xs" role="group" aria-label="Validation de l’occurrence">
-      <Group gap="xs">
+    <Stack gap="xs" role="group" aria-label="Validation de l’occurrence" className="validation-occurrence">
+      <Group gap="xs" className="validation-occurrence__titre">
         <Text className="texte-titre">Validation de l’occurrence</Text>
         <Badge variant="light" color={etat === 'validee' ? 'teal' : 'gray'}>
           {ETAT_LABELS[etat]}
@@ -268,7 +220,7 @@ export function ValidationOccurrence({
         />
       )}
       {etat !== 'validee' && acces.peut.contribuer && (
-        <Stack gap="xs">
+        <Stack gap="xs" className="validation-formulaire">
           <Select
             label="Résultat"
             allowDeselect={false}
@@ -276,12 +228,23 @@ export function ValidationOccurrence({
             value={resultat}
             onChange={setResultat}
           />
-          <MetriquesValidation
+          <TuilesMetriques
+            smsi={smsi}
             metriques={metriques}
+            dueAt={object.data.dueAt}
             valeurs={valeurs}
             onChange={(id, v) => setValeurs((old) => ({ ...old, [id]: v }))}
           />
+          {metriques.length > 0 && can('pilotage', 'lire') && (
+            <IndicateursAlimentes
+              smsi={smsi}
+              metriques={metriques}
+              saisies={saisiesLisibles(metriques, valeurs)}
+              date={dateReleve(object.data.dueAt)}
+            />
+          )}
           <Textarea
+            className="validation-compte-rendu"
             label="Compte rendu"
             description={
               resultat === 'ok'
@@ -293,7 +256,9 @@ export function ValidationOccurrence({
             value={commentaire}
             onChange={(e) => setCommentaire(e.currentTarget.value)}
           />
-          <SelecteurPreuve smsi={smsi} value={preuve} onChange={setPreuve} />
+          <div className="validation-preuve">
+            <SelecteurPreuve smsi={smsi} value={preuve} onChange={setPreuve} />
+          </div>
           {fenetre && fenetre.etat !== 'ouverte' && (
             <Text size="sm" role="status">
               {fenetre.etat === 'a_venir'
@@ -302,6 +267,7 @@ export function ValidationOccurrence({
             </Text>
           )}
           <Button
+            className="validation-enregistrer"
             loading={envoi}
             disabled={!journal.data || !resultat || !justifie || !mesurees || (!!fenetre && fenetre.etat !== 'ouverte')}
             onClick={() =>

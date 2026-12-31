@@ -39,6 +39,68 @@ export interface MetriqueDto extends Metrique {
   /** Tâches récurrentes qui la relèvent ; vide : elle ne sera jamais remplie. */
   taches: { id: string; nom: string }[];
   indicateurs: { id: string; nom: string }[];
+  cible: CibleSuivie | null;
+}
+/** Réponse de « Voir l'évolution » : tous les relevés d'une métrique, du plus ancien au plus récent. */
+export interface EvolutionMetrique {
+  points: { date: string; valeur: number }[];
+}
+
+/* ---------------------------------------------------------------- Cible à une date */
+
+/** Cible chiffrée d'un indicateur : « au plus » ou « au moins ». */
+export interface CibleChiffree {
+  dir: '≤' | '≥';
+  target: number;
+}
+/** Cible remplacée : elle juge encore les mesures antérieures à `avant` (AAAA-MM-JJ). */
+export interface CiblePassee extends CibleChiffree {
+  avant: string;
+}
+/** Cible d'une métrique : celle de l'indicateur dont la formule est cette seule métrique ; null sans un tel indicateur. */
+export interface CibleSuivie extends CibleChiffree {
+  ciblesPassees: CiblePassee[];
+}
+type AvecCible = Record<string, unknown>;
+const chiffree = (x: AvecCible): CibleChiffree | null =>
+  (x.dir === '≤' || x.dir === '≥') && typeof x.target === 'number' ? { dir: x.dir, target: x.target } : null;
+const ciblesPassees = (x: AvecCible): CiblePassee[] =>
+  (Array.isArray(x.ciblesPassees) ? (x.ciblesPassees as unknown[]) : []).flatMap((p) => {
+    const o = (p ?? {}) as AvecCible;
+    const c = chiffree(o);
+    return c && typeof o.avant === 'string' ? [{ avant: o.avant, ...c }] : [];
+  });
+/** Cible chiffrée de l'indicateur, avec les cibles qu'elle a remplacées. */
+export function cibleSuivie(ind: AvecCible): CibleSuivie | null {
+  const c = chiffree(ind);
+  return c && { ...c, ciblesPassees: ciblesPassees(ind) };
+}
+/** Cible qui juge une mesure à sa date. Choix provisoire (ADR 0123, 31/12/2026) : les mois passés gardent la cible en
+    vigueur à leur date. Pour juger tout le passé avec la cible actuelle, rendre `chiffree(ind)` : c'est le seul endroit. */
+export function cibleALaDate(ind: AvecCible, date: string): CibleChiffree | null {
+  const passee = ciblesPassees(ind).find((p) => date < p.avant);
+  return passee ? { dir: passee.dir, target: passee.target } : chiffree(ind);
+}
+export const horsCible = (c: CibleChiffree | null, v: number): boolean =>
+  !!c && (c.dir === '≤' ? v > c.target : v < c.target);
+
+/** Cibles passées d'un indicateur après sa modification. L'ancienne cible est gardée pour les mesures qui précèdent la
+    dernière ; la dernière mesure, qui donne l'état de l'indicateur, suit la nouvelle. Changer la formule ou l'unité change ce
+    qui est mesuré : l'historique repart de zéro. */
+export function ciblesApres(avant: AvecCible, apres: AvecCible): CiblePassee[] {
+  if ((avant.formule ?? '') !== (apres.formule ?? '') || (avant.unite ?? '') !== (apres.unite ?? '')) return [];
+  const passees = ciblesPassees(avant);
+  const [a, b] = [chiffree(avant), chiffree(apres)];
+  if (!a || (b && a.dir === b.dir && a.target === b.target)) return passees;
+  const dates = (Array.isArray(avant.values) ? (avant.values as AvecCible[]) : [])
+    .filter((v) => v && typeof v === 'object' && !v.hist && typeof v.v === 'number' && typeof v.date === 'string')
+    .map((v) => (v.date as string).slice(0, 10))
+    .sort();
+  const derniere = dates.at(-1);
+  const debut = passees.at(-1)?.avant ?? '';
+  // Aucune mesure antérieure jugée par cette cible : rien à garder.
+  if (!derniere || !dates.some((d) => d < derniere && d >= debut)) return passees;
+  return [...passees, { avant: derniere, ...a }];
 }
 
 /* ---------------------------------------------------------------- Valeurs */

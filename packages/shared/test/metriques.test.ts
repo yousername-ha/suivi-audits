@@ -1,6 +1,10 @@
 /* Métriques et formules (ADR 0123) : lecture des valeurs, formules, unités, séries. Données fictives. */
 import { describe, expect, it } from 'vitest';
 import {
+  cibleALaDate,
+  ciblesApres,
+  cibleSuivie,
+  horsCible,
   coderFormule,
   evaluerFormule,
   formatValeurIndicateur,
@@ -121,4 +125,33 @@ it('la valeur d’un indicateur à formule porte son unité ; une cible de 1 y v
   expect(formatValeurIndicateur(ind, 7.1149)).toBe('7,11\u00a0%');
   expect(formatValeurIndicateur(ind, 1)).toBe('1\u00a0%');
   expect(etatIndicateur(ind, {})).toBe('ko');
+});
+
+describe('cible à une date', () => {
+  const values = ['2026-07-01', '2026-08-01', '2026-09-01'].map((date, k) => ({ date, v: 10 - k }));
+  const ind = { dir: '≤', target: 12, values };
+  it('les mesures passées gardent leur cible, la dernière suit la nouvelle', () => {
+    const passees = ciblesApres(ind, { ...ind, target: 5 });
+    expect(passees).toEqual([{ avant: '2026-09-01', dir: '≤', target: 12 }]);
+    const apres = { ...ind, target: 5, ciblesPassees: passees };
+    expect(values.map((v) => cibleALaDate(apres, v.date)?.target)).toEqual([12, 12, 5]);
+    expect(values.map((v) => horsCible(cibleALaDate(apres, v.date), v.v))).toEqual([false, false, true]);
+    // Corrigée deux fois sans nouvelle mesure : la cible intermédiaire n'a rien jugé.
+    expect(ciblesApres(apres, { ...apres, target: 6 })).toEqual(passees);
+    // Une mesure de plus, puis une nouvelle cible : chaque période garde la sienne.
+    const plus = { ...apres, values: [...values, { date: '2026-10-01', v: 4 }] };
+    const deux = { ...plus, target: 3, ciblesPassees: ciblesApres(plus, { ...plus, target: 3 }) };
+    expect(plus.values.map((v) => cibleALaDate(deux, v.date)?.target)).toEqual([12, 12, 5, 3]);
+    expect(cibleSuivie(deux)?.ciblesPassees).toHaveLength(2);
+  });
+  it('rien à garder sans mesure antérieure, sans cible chiffrée ou si la cible ne change pas', () => {
+    expect(ciblesApres({ ...ind, values: values.slice(0, 1) }, { ...ind, target: 5 })).toEqual([]);
+    expect(ciblesApres({ ...ind, target: '' }, { ...ind, target: 5 })).toEqual([]);
+    expect(ciblesApres(ind, { ...ind, name: 'Autre' })).toEqual([]);
+  });
+  it('changer la formule ou l’unité remet l’historique à zéro', () => {
+    const avec = { ...ind, ciblesPassees: [{ avant: '2026-08-01', dir: '≤', target: 20 }] };
+    expect(ciblesApres(avec, { ...avec, unite: '%' })).toEqual([]);
+    expect(ciblesApres(avec, avec)).toHaveLength(1);
+  });
 });

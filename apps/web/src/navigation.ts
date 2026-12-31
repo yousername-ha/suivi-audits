@@ -54,6 +54,7 @@ const ONGLETS_PILOTAGE: Record<string, string> = {
   processus: 'Par processus',
   objectifs: 'Par objectif',
   boites: 'Boîtes de pilotage',
+  metriques: 'Métriques',
 };
 /** Rubrique du Pilotage décrite dans pilotage-navigation.ts. */
 const p = (id: string): Rubrique => {
@@ -112,7 +113,13 @@ export const FAMILLES: Famille[] = [
     destinations: [
       dest('synthese', 'Synthèse', [p('synthese')]),
       dest('parcours', 'Parcours guidé', [p('parcours-iso'), p('parcours')]),
-      dest('objectifs', 'Objectifs et indicateurs', [p('indicateurs'), p('processus'), p('objectifs'), p('boites')]),
+      dest('objectifs', 'Objectifs et indicateurs', [
+        p('indicateurs'),
+        p('processus'),
+        p('objectifs'),
+        p('boites'),
+        p('metriques'),
+      ]),
       dest('revues', 'Revues de direction', [p('revues')]),
       // 7.6.1 (demande du RSSI du 23/11/2026) : « Mes rappels » n'est plus au menu ; la cloche de l'en-tête
       // (ClocheRappels.tsx) y mène, à la même adresse et avec le même droit.
