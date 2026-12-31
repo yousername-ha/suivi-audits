@@ -1,9 +1,7 @@
 /* Refonte Neon (ADR 0093, addendum du 19/11/2026) : habillage commun des fenêtres et panneaux, sans modification des
    formulaires, des champs ni des droits.
-   - Cadre : coins arrondis, trait gris discret, ombre haute et accent dégradé violet → cyan. Deux styles à l'essai,
-     choisis pour toute la plateforme dans Plateforme > Apparence (attribut data-fenetres de <html>) : « barre » (B, par
-     défaut), fine barre d'accent en haut seulement ; « lisere » (A), liseré dégradé sur tout le contour. Le « Biseau »
-     (coins coupés) est retiré.
+   - Cadre : coins arrondis, trait gris discret, ombre haute et accent dégradé violet → cyan : fine barre en haut
+     seulement. Le liseré à l'essai et le « Biseau » (coins coupés) sont retirés.
    - Taille automatique : la taille demandée (sm, md, lg, xl) est la largeur de base ; une fenêtre qui contient un tableau
      s'élargit jusqu'à la largeur de son contenu. Jamais plus de 92 % de la largeur ni 90 % de la hauteur de l'écran, marge
      constante autour ; pleine largeur sous la largeur d'une tablette.
@@ -20,7 +18,6 @@
 :root {
   --fenetre-rayon: var(--mantine-radius-lg);
   --fenetre-accent: calc(var(--suivi-trait-l) * 3);
-  --fenetre-lisere: calc(var(--suivi-trait-l) * 1.5);
 }
 :is(.mantine-Modal-content:not(.retex-modal), .mantine-Drawer-content:not(.nav-tiroir)) {
   position: relative;
@@ -269,7 +266,7 @@
   }
 }
 
-/* Accent du cadre, style B « barre » (par défaut) : fine barre dégradée violet → cyan en haut seulement, suivant l'arrondi
+/* Accent du cadre, barre : fine barre dégradée violet → cyan en haut seulement, suivant l'arrondi
    des coins (le cadre coupe ce qui dépasse). */
 :is(.mantine-Modal-content:not(.retex-modal, [data-full-screen]), .mantine-Drawer-content:not(.nav-tiroir))::before {
   content: '';
@@ -280,27 +277,8 @@
   pointer-events: none;
   background: linear-gradient(90deg, var(--neon-violet), var(--neon-cyan));
 }
-/* Style A « liseré » (à l'essai) : liseré dégradé sur tout le contour, à la place du trait gris ; le fond de la fenêtre
-   (thème clair ou sombre, fonds propres à un écran) n'est pas touché. */
-html[data-fenetres='lisere']
-  :is(.mantine-Modal-content:not(.retex-modal, [data-full-screen]), .mantine-Drawer-content:not(.nav-tiroir)) {
-  border-width: 0;
-}
-html[data-fenetres='lisere']
-  :is(.mantine-Modal-content:not(.retex-modal, [data-full-screen]), .mantine-Drawer-content:not(.nav-tiroir))::before {
-  inset: 0;
-  height: auto;
-  padding: var(--fenetre-lisere);
-  border-radius: inherit;
-  background: linear-gradient(120deg, var(--neon-violet), var(--neon-cyan));
-  mask:
-    linear-gradient(var(--mantine-color-black) 0 0) content-box exclude,
-    linear-gradient(var(--mantine-color-black) 0 0);
-}
 @media (forced-colors: active) {
-  html :is(.mantine-Modal-content:not(.retex-modal, [data-full-screen]), .mantine-Drawer-content:not(.nav-tiroir)),
-  html[data-fenetres='lisere']
-    :is(.mantine-Modal-content:not(.retex-modal, [data-full-screen]), .mantine-Drawer-content:not(.nav-tiroir)) {
+  html :is(.mantine-Modal-content:not(.retex-modal, [data-full-screen]), .mantine-Drawer-content:not(.nav-tiroir)) {
     border: var(--suivi-trait-l) solid CanvasText;
   }
   html
@@ -315,7 +293,7 @@ html[data-fenetres='lisere']
 /* ---------------------------------------------------------------- Lecture distincte (lot 3, ADR 0093)
    Présentation « Périmètre et contexte » : dossier de lecture à cinq sections et quatre catégories (Interfaces,
    Dépendances, Enjeux internes, Enjeux externes, plus « À préciser »). Accents et pictogrammes décoratifs, sans portée
-   d'état ni de criticité. Le cadre est celui de toutes les fenêtres (style à l'essai, addendum du 19/11/2026) ; les
+   d'état ni de criticité. Le cadre est celui de toutes les fenêtres (addendum du 19/11/2026) ; les
    sélecteurs reprennent la spécificité des règles communes ci-dessus pour en ajuster l'en-tête dans cette seule fenêtre. Listes de références et historique en lecture : communes aux présentations du Contexte et des
    Parties intéressées. */
 .contexte-fenetre {

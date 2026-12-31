@@ -20,7 +20,7 @@ function client() {
     stage: 'ok',
     permissions: [],
     preferences: null,
-    appearance: { theme: 'sombre', densite: 'normale', style: 'verre', fenetres: 'sobres' },
+    appearance: { theme: 'sombre', densite: 'normale', style: 'verre' },
   } as unknown as MeOut);
   return qc;
 }

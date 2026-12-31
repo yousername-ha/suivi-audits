@@ -33,7 +33,8 @@ code compris. « Verre » garde ses deux thèmes, sombre (par défaut) et clair 
    chargement du code ; `MantineProvider` a `defaultColorScheme="dark"`. Connexion, installation et pages d'erreur sont donc en
    « Verre » sans éclair d'un autre style. Attributs seulement : aucune règle de la CSP n'est touchée.
 5. **Plus de sélecteur de style** : le choix « Style de l'application (global) » est retiré de Paramètres > Apparence, avec
-   son aperçu et l'aide qui le décrivait. Thème, densité, fenêtres (essai) et police (essai, retirée le 31/12/2026) restent réglables. Mon compte et
+   son aperçu et l'aide qui le décrivait. Thème et densité restent réglables ; fenêtres (essai) et police (essai) l'étaient jusqu'au
+   31/12/2026 (suite du lot B). Mon compte et
    l'assistant d'installation n'avaient pas de sélecteur de style.
 6. **Droits** : inchangés (`parametres:modifier` pour la section `apparence`).
 
@@ -83,7 +84,7 @@ droits, sans changement visible : chaque écran garde exactement son rendu « Ve
 ## Suite du lot B (31/12/2026) : styles et décor retirés
 
 Demande du RSSI du 31/12/2026 (« épurer le code » des anciens affichages), session « Épurer et relire la refonte Verre ». Sans migration, sans changement
-visible : 85 pages comparées élément par élément (styles calculés) avant et après, en sombre et en clair à 1 440 pixels et en
+visible hors des deux boutons et du réglage d'essai décrits plus bas : 85 pages comparées élément par élément (styles calculés) avant et après, en sombre et en clair à 1 440 pixels et en
 sombre à 390 pixels.
 
 - Classes CSS sans usage, animations et variables associées retirées des feuilles communes ; restent celles d’un sélecteur
@@ -91,5 +92,9 @@ sombre à 390 pixels.
 - Police à l’essai retirée (réglage, feuille, trois polices et leurs licences) : l’addendum du 23/11/2026 de
   l’[ADR 0093](0093-refonte-neon-charte-menu-et-accueil.md) est clos. Le rendu ne change pas.
 - Préférences sans effet `accueil`, `onglets` et `boiteOutils` retirées ; une valeur déjà enregistrée est ignorée.
-- Restent : le préfixe `html[data-style='verre']` et le contrat `apparence.style` (décisions 1 et 2), ainsi que les essais de
-  fenêtres et de menu, dont le choix revient au RSSI.
+- Essais des fenêtres et du menu retirés (décision du RSSI du 31/12/2026 : « Garder le rendu par défaut ») : bouton « Fenêtres
+  et icônes en verre » et bouton « Menu épuré » de l'en-tête, barre de sous-pages, « Liseré dégradé » et réglage
+  « Fenêtres (essai) » de Plateforme > Apparence, avec leurs feuilles et leurs tests. Le champ `fenetres` quitte le contrat
+  d'apparence ; une valeur déjà enregistrée est ignorée à la lecture, sans migration. Seul changement visible : ces deux
+  boutons et ce réglage disparaissent.
+- Restent : le préfixe `html[data-style='verre']` et le contrat `apparence.style` (décisions 1 et 2).

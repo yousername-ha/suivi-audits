@@ -39,7 +39,7 @@ function rendu(cle: unknown[], element: ReturnType<typeof createElement>, permis
     stage: 'ok',
     permissions,
     preferences: null,
-    appearance: { theme: 'sombre', densite: 'normale', style: 'verre', fenetres: 'sobres' },
+    appearance: { theme: 'sombre', densite: 'normale', style: 'verre' },
   } as unknown as MeOut);
   qc.getQueryCache()
     .build(qc, { queryKey: cle })

@@ -32,8 +32,7 @@ describe('teinte « Nuit technique » retirée (refonte Verre)', () => {
     expect(layout).not.toContain('teinte-bascule');
     expect(layout).not.toContain('Nuit technique');
     expect(layout).not.toMatch(/aria-pressed=\{teinte/);
-    // Les essais non décidés gardent leur bouton : fenêtres (sombre) et menu épuré (sombre et clair).
-    expect(layout).toContain('className="theme-bascule fenetres-bascule"');
-    expect(layout).toContain('className="theme-bascule menu-bascule"');
+    // Essais des fenêtres en verre et du menu épuré retirés (décision du RSSI du 31/12/2026, ADR 0121).
+    expect(layout).not.toMatch(/fenetres-bascule|menu-bascule|\(essai\)/);
   });
 });

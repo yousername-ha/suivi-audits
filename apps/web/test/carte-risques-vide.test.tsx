@@ -94,7 +94,7 @@ function rendu(projection: Projection | null) {
     stage: 'ok',
     permissions: ['pilotage:lire'],
     preferences: null,
-    appearance: { theme: 'sombre', densite: 'normale', style: 'verre', fenetres: 'sobres' },
+    appearance: { theme: 'sombre', densite: 'normale', style: 'verre' },
   } as unknown as MeOut);
   qc.setQueryData(['grc', SMSI, 'methods'], []);
   if (projection) qc.setQueryData(['grc', SMSI, 'risk-map', FILTRES], projection);

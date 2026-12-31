@@ -91,16 +91,10 @@ export const StyleInstanceSchema = z.preprocess(
   (v) => (v === undefined || v === 'sage' || v === 'clair' ? STYLE_DEFAUT : v),
   z.enum(STYLES),
 );
-/** Style des fenêtres et panneaux, à l'essai pour toute l'instance (addendum du 19/11/2026 à l'ADR 0093, à réduire à un
-    seul style une fois le choix fait) : « barre » = barre d'accent dégradée en haut (B, défaut), « lisere » = liseré
-    dégradé sur tout le contour (A). Appliqué par l'attribut data-fenetres de <html>. */
-export const FENETRES = ['barre', 'lisere'] as const;
-export type StyleFenetres = (typeof FENETRES)[number];
 export const ApparenceSettings = z.object({
   theme: z.enum(THEMES),
   densite: z.enum(DENSITES),
   style: StyleInstanceSchema,
-  fenetres: z.enum(FENETRES).default('barre'),
 });
 export const NotificationsSettings = z.object({
   echeancesJours: z.number().int().min(0).max(365),

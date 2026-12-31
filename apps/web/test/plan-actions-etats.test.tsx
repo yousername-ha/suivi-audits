@@ -32,7 +32,7 @@ function rendu(vue: 'list' | 'timeline' | 'calendar', etat: Etat) {
     stage: 'ok',
     permissions: ['pilotage:lire', 'pilotage:modifier'],
     preferences: null,
-    appearance: { theme: 'sombre', densite: 'normale', style: 'verre', fenetres: 'sobres' },
+    appearance: { theme: 'sombre', densite: 'normale', style: 'verre' },
   } as unknown as MeOut);
   // Les tuiles d'en-tête se calculent toujours sur les fiches chargées ; le calendrier lit en plus la fenêtre du mois.
   for (const cle of vue === 'calendar' ? [CLE_MOIS, CLE_FICHES] : [CLE_FICHES]) {

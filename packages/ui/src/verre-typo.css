@@ -740,7 +740,7 @@ html[data-style='verre'][data-mantine-color-scheme] .ps__pastille .ps__sigle {
    gagne 1,5 rem (16,5 rem au lieu de 15 rem) et le retrait des destinations, leur marge et la pastille d'alerte sont
    resserrés : avec la seule pastille d'alerte (F8), chaque libellé tient sur une ligne, même en 600 et suivi de sa
    pastille (« Objectifs et indicateurs ») ; un libellé plus long que prévu finit par des points de suspension au lieu de
-   passer à la ligne. Le rail du menu épuré garde sa largeur (sa colonne ne lit pas --suivi-nav-l). */
+   passer à la ligne. */
 html[data-style='verre'][data-mantine-color-scheme] {
   --suivi-nav-l: 16.5rem;
 }
@@ -810,13 +810,12 @@ html[data-style='verre'][data-mantine-color-scheme] .nav-neon :is(.nav-recherche
 /* ---------------------------------------------------------------- F8 : seule la pastille d'alerte dans le menu
    Le nombre de destinations d'une famille (gris, à côté de la pastille) n'est plus affiché : la famille dépliée les
    montre. F21 (décision du RSSI du 10/12/2026, « Rouge = critique seul ») : la pastille rouge (5,9:1 avec le texte
-   blanc) et le point rouge sur l'icône du rail sont réservés aux alertes critiques du module Vulnérabilités ; toute autre
-   pastille est grise (jetons --nav-pastille-neutre-* de styles.css, clair et sombre), son point aussi. Menu et barre des
-   sous-pages. */
+   blanc) est réservée aux alertes critiques du module Vulnérabilités ; toute autre
+   pastille est grise (jetons --nav-pastille-neutre-* de styles.css, clair et sombre). */
 html[data-style='verre'][data-mantine-color-scheme] .nav-neon .nav-compte:not(#_) {
   display: none;
 }
-html[data-style='verre'][data-mantine-color-scheme] :is(.shell-nav, .sous-pages) .nav-pastille:not(#_) {
+html[data-style='verre'][data-mantine-color-scheme] .shell-nav .nav-pastille:not(#_) {
   --badge-bd: 0;
   border-color: transparent;
   --badge-bg: var(--nav-pastille-neutre-fond);
@@ -824,71 +823,11 @@ html[data-style='verre'][data-mantine-color-scheme] :is(.shell-nav, .sous-pages)
   background: var(--nav-pastille-neutre-fond);
   color: var(--nav-pastille-neutre-texte);
 }
-html[data-style='verre'][data-mantine-color-scheme]
-  :is(.shell-nav, .sous-pages)
-  .nav-pastille[data-alerte='rouge']:not(#_) {
+html[data-style='verre'][data-mantine-color-scheme] .shell-nav .nav-pastille[data-alerte='rouge']:not(#_) {
   --badge-bg: #c92a2a;
   --badge-color: #fff;
   background: #c92a2a;
   color: #fff;
-}
-@media (min-width: 64em) {
-  html[data-style='verre'][data-mantine-color-scheme][data-menu-verre='epure']
-    .shell-nav-inner.nav-neon
-    .mantine-NavLink-root:not(.nav-destination):has(.nav-pastille)
-    > .mantine-NavLink-section:not(#_)::after {
-    background: var(--nav-pastille-neutre-point);
-    box-shadow: 0 0 0 0.125rem var(--menu-epure-point-anneau);
-  }
-  html[data-style='verre'][data-mantine-color-scheme][data-menu-verre='epure']
-    .shell-nav-inner.nav-neon
-    .mantine-NavLink-root:not(.nav-destination):has(.nav-pastille[data-alerte='rouge'])
-    > .mantine-NavLink-section:not(#_)::after {
-    background: #ef4444;
-    box-shadow:
-      0 0 0 0.125rem var(--menu-epure-point-anneau),
-      0 0 0.5rem rgba(239, 68, 68, 0.8);
-  }
-}
-
-/* ---------------------------------------------------------------- F13 : un seul style d'onglets avec le rail
-   Avec le menu épuré, la barre des sous-pages est soulignée : les rubriques voisines de la page le sont aussi (même
-   soulignement de 2 px pour la rubrique active, sans fond ni gélule), un cran plus petites (13 px) et sans filet, pour
-   que les deux niveaux restent distincts. */
-@media (min-width: 64em) {
-  html[data-style='verre'][data-mantine-color-scheme][data-menu-verre='epure'] .app-main .onglets-rubriques:not(#_) {
-    gap: 0.25rem 1.25rem;
-    padding: 0;
-    border-radius: 0;
-    background: none;
-    box-shadow: none;
-  }
-  html[data-style='verre'][data-mantine-color-scheme][data-menu-verre='epure'] .app-main .onglets-rubriques a:not(#_) {
-    padding-inline: 0;
-    border: 0;
-    border-block-end: 2px solid transparent;
-    border-radius: 0;
-    background: none;
-    box-shadow: none;
-    color: var(--verre-secondaire);
-    font-size: var(--verre-texte-libelle);
-    font-weight: var(--verre-texte-libelle-graisse);
-  }
-  html[data-style='verre'][data-mantine-color-scheme][data-menu-verre='epure']
-    .app-main
-    .onglets-rubriques
-    a:hover:not(#_) {
-    border-block-end-color: var(--verre-bord-fort);
-    color: var(--verre-texte-fort);
-  }
-  html[data-style='verre'][data-mantine-color-scheme][data-menu-verre='epure']
-    .app-main
-    .onglets-rubriques
-    a[aria-current='page']:not(#_) {
-    border-block-end-color: var(--verre-focus);
-    color: var(--verre-texte-fort);
-    font-weight: var(--verre-pastille-graisse);
-  }
 }
 
 /* ---------------------------------------------------------------- F6 : onglets du module Vulnérabilités

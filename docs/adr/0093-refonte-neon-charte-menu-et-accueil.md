@@ -137,7 +137,8 @@ filtres et fonctions propres à la cible restent ; aucun module retiré n'est r�
    Apparence, « Fenêtres (essai) », « Barre d'accent » (B) ou « Liseré dégradé » (A). Réglage `fenetres` de la section
    d'apparence existante (`barre` par défaut, `lisere`, toute autre valeur refusée), dans le JSON des réglages : aucune
    migration ; même droit que l'apparence (`parametres:modifier`), journal d'audit et If-Match ; appliqué par l'attribut
-   `data-fenetres` de `<html>`.
+   `data-fenetres` de `<html>`. **Clos le 31/12/2026** : style B gardé, style A et réglage retirés
+   ([ADR 0121](0121-verre-style-unique.md), suite du lot B).
 3. **Taille automatique, commune** : la taille demandée (`size`) est la largeur de base ; une fenêtre qui contient un tableau
    prend la largeur de son contenu (`fit-content`, au moins la largeur de base). Jamais plus de 92 % de la largeur ni 90 % de
    la hauteur de la fenêtre du navigateur, marge constante (`--modal-x-offset: 4vw`, `--modal-y-offset: 5dvh`) ; pleine

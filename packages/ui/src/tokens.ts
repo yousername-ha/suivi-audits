@@ -461,7 +461,7 @@ export type EtatCouleur = keyof typeof ETATS;
 /** Style « Verre », cohérence du système visuel (critique Verre du 11/12/2026, lot S, verre-systeme.css) : couleurs posées
     par la feuille et fonds contre lesquels COUPLES_CONTRASTE les vérifie.
     surface : surface opaque du verre (--verre-surface-opaque de verre.css), mêlée à la teinte des pastilles légères ;
-    surfaceFenetre : celle des fenêtres teintées de bleu (essai « verre 2 », sombre) ; texteIndicatif : textes indicatifs des
+    surfaceFenetre : celle des fiches de saisie compactes (.fiche-saisie, sombre) ; texteIndicatif : textes indicatifs des
     champs en clair (--verre-discret) ; rouge et orange : accents de la carte d'un cran plus foncés en clair (ETATS) ou plus
     clair en sombre ; pastillesSombre : nuance 2 pour indigo et encre sur le bleu, sinon 3 de chaque teinte, texte des variantes légères en sombre (Mantine pour les
     teintes par défaut, la charte pour violet, suivi et encre). */
@@ -472,7 +472,7 @@ export const VERRE_SYSTEME = {
     rouge: ETATS.red.texte,
     orange: ETATS.orange.texte,
   },
-  sombre: { surface: '#102966', surfaceFenetre: '#0E1631', rouge: '#FFB3AD' },
+  sombre: { surface: '#102966', surfaceFenetre: '#0E3056', rouge: '#FFB3AD' },
   pastillesSombre: {
     red: '#FFA8A8',
     pink: '#FAA2C1',

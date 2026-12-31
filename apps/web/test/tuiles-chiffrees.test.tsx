@@ -42,7 +42,7 @@ function rendre(n: ReactNode, prepare?: (qc: QueryClient) => void) {
     stage: 'ok',
     permissions: ['pilotage:lire'],
     preferences: null,
-    appearance: { theme: 'sombre', densite: 'normale', style: 'verre', fenetres: 'sobres' },
+    appearance: { theme: 'sombre', densite: 'normale', style: 'verre' },
   } as unknown as MeOut);
   prepare?.(qc);
   return decode(

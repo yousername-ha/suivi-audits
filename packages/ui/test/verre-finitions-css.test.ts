@@ -1,6 +1,6 @@
 /* Finitions du style « Verre » (décision du RSSI du 02/12/2026 : « une plateforme claire, épurée et professionnelle, de la
    qualité plutôt que de la quantité ») : mini-menu des fiches, tableau des comptes, barre de filtres sur une ligne, aide
-   « ? » dans l'en-tête, connexion en mode clair, pied des fenêtres, espacement sous la barre de sous-pages. La teinte
+   « ? » dans l'en-tête, connexion en mode clair, pied des fenêtres. La teinte
    « Nuit technique » (pied et onglets à deux niveaux qui lui étaient propres) est retirée le 06/12/2026 : les tests qui
    la vérifiaient vérifient désormais son absence. Chaque règle est limitée au style « Verre » (html[data-style='verre']). */
 import { existsSync, readFileSync } from 'node:fs';
@@ -132,9 +132,9 @@ describe('fenêtres : rien sous le pied collant', () => {
   });
 });
 
-describe('menu épuré : deux niveaux d’onglets et rythme régulier', () => {
+describe('rangée des rubriques : une seule teinte', () => {
   const portee =
-    "html[data-style='verre'][data-teinte='nuit'][data-menu-verre='epure'][data-mantine-color-scheme='light'] .app-main .onglets-rubriques";
+    "html[data-style='verre'][data-teinte='nuit'][data-mantine-color-scheme='light'] .app-main .onglets-rubriques";
 
   it('Nuit technique claire retirée : la rangée des rubriques garde le rendu de Verre violet, sans segment propre', () => {
     expect(existsSync(new URL('../src/verre-nuit.css', import.meta.url))).toBe(false);
@@ -151,19 +151,6 @@ describe('menu épuré : deux niveaux d’onglets et rythme régulier', () => {
     // La rangée des rubriques reste habillée par la règle commune de Verre violet (soulignement de l'onglet actif).
     expect(verre).toContain(
       "html[data-style='verre'] :is(.app-main .onglets-rubriques, .mantine-Tabs-list:not([data-orientation='vertical']), .retex-onglets, .as-tabs) {",
-    );
-  });
-
-  it('barre de sous-pages : plus de double espacement (16 + 24 px) dans les pages en colonne espacée', () => {
-    expect(
-      corps(
-        verre,
-        "html[data-style='verre'][data-menu-verre='epure'] .app-main:is( [data-famille='organisation'], [data-famille='pilotage'], [data-famille='risques'], [data-famille='documents'] ):has(> .page > .page-header) > .sous-pages",
-      ),
-    ).toMatch(/margin-block-end: 0;/);
-    // Ailleurs, la marge de la barre reste celle de l'essai (16 px).
-    expect(verre).toMatch(
-      /\.app-main > \.sous-pages \{ display: flex; flex-wrap: wrap; column-gap: 1\.75rem; margin-block-end: var\(--mantine-spacing-md\);/,
     );
   });
 });

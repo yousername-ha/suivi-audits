@@ -15,7 +15,7 @@ describe('style « Verre »', () => {
       expect(lire('../src', f), f).not.toMatch(/dataset\.style|appearance\??\.style/);
   });
 
-  it('plus de sélecteur de style dans Paramètres > Apparence ; thème, densité et fenêtres restent réglables ; police fixée (Open Sans)', () => {
+  it('plus de sélecteur de style dans Paramètres > Apparence ; thème et densité restent réglables ; police fixée (Open Sans)', () => {
     const settings = lire('../src/pages/Settings.tsx');
     expect(settings).not.toMatch(/<Radio\s+value="(?:verre|sage|clair)"/);
     expect(settings).not.toContain('StyleGlobal');
@@ -23,7 +23,7 @@ describe('style « Verre »', () => {
     expect(settings).not.toMatch(/Clair bleuté|Référence 08|Sauge/);
     expect(settings).toContain('aria-label="Thème par défaut"');
     expect(settings).toContain('aria-label="Densité par défaut"');
-    expect(settings).toContain('<FenetresEssai p={p} />');
+    expect(settings).not.toMatch(/FenetresEssai|Fenêtres \(essai\)/);
     expect(settings).not.toMatch(/PoliceEssai|Police \(essai\)/);
     expect(lire('../src/help.ts')).not.toMatch(/Clair bleuté|Référence 08/);
   });

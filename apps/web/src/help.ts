@@ -592,7 +592,6 @@ export const HELP_ARTICLES: HelpArticle[] = [
     link: '/plateforme',
     steps: [
       'Style : l’application a un seul style, « Verre » (surfaces translucides, menu en gélules), en thème sombre par défaut ou en thème clair. Le bouton du thème, dans l’en-tête, et Mon compte permettent à chacun de choisir clair, sombre ou automatique.',
-      'Fenêtres (essai) : dans la même carte Apparence, choisissez « Barre d’accent » (défaut : trait gris et fine barre dégradée en haut) ou « Liseré dégradé » (liseré sur tout le contour) pour toutes les fenêtres et tous les panneaux, pour tous les comptes ; l’aperçu s’affiche avant l’enregistrement. Un seul style sera gardé à la fin de l’essai.',
       'Thème et densité par défaut s’appliquent à toute personne qui n’a pas choisi ses propres préférences (Mon compte). Seule la permission d’écriture sur les paramètres permet de les modifier.',
     ],
   },

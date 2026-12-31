@@ -200,7 +200,7 @@ describe('Audits et exercices : deux blocs, deux libellés distincts', () => {
       stage: 'ok',
       permissions: ['pilotage:lire', 'pilotage:modifier'],
       preferences: null,
-      appearance: { theme: 'sombre', densite: 'normale', style: 'verre', fenetres: 'sobres' },
+      appearance: { theme: 'sombre', densite: 'normale', style: 'verre' },
     } as unknown as MeOut);
     qc.setQueryData(['plans', P], {
       version: 1,

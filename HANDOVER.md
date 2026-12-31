@@ -1,6 +1,6 @@
 # Reprendre Suivi des audits
 
-> **31/12/2026, Paris — Épuration et relecture de Verre, session « Épurer et relire la refonte Verre »**. Code et styles des anciens affichages retirés, sans changement visible ([ADR 0121](docs/adr/0121-verre-style-unique.md), suite du lot B ; [recensement](docs/refonte-verre/CODE-MORT-A-TRAITER.md) à jour). Essais de fenêtres et de menu gardés dans l’attente du choix du RSSI.
+> **31/12/2026, Paris — Épuration et relecture de Verre, session « Épurer et relire la refonte Verre »**. Code et styles des anciens affichages retirés, sans changement visible ([ADR 0121](docs/adr/0121-verre-style-unique.md), suite du lot B ; [recensement](docs/refonte-verre/CODE-MORT-A-TRAITER.md) à jour). Essais de fenêtres et de menu retirés, rendu par défaut gardé (décision du RSSI du 31/12/2026).
 
 > **26/12/2026, Paris — Codex Verre bleu**. Le [générateur Windows](scripts/evaluation-verre/README.md) assemble le ZIP de recette depuis HEAD avec des lanceurs et un diagnostic local. Les volumes restent liés à la révision applicative. Exécution native Windows à vérifier.
 
