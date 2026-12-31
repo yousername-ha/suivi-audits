@@ -473,6 +473,14 @@ jobs:
         with:
           name: guide-script
           path: guide.sh
+      - name: Écoute sur 127.0.0.1 seulement (port 443 parfois occupé sur 127.0.0.2 par la machine GitHub)
+        # Même cause que pour la pile de test (actions/runner-images, issue 15496). Le guide copie ce dépôt : le modèle est
+        # validé localement, car la mise à jour refuse un dépôt dont un fichier suivi a été modifié. Les machines virtuelles
+        # rejouent le guide avec la valeur par défaut, 0.0.0.0.
+        run: |
+          sed -i 's/^BIND_ADDR=.*/BIND_ADDR=127.0.0.1/' .env.example
+          grep -q '^BIND_ADDR=127.0.0.1$' .env.example
+          git -c user.name=ci -c user.email=ci@localhost commit -q -m 'CI : écoute sur 127.0.0.1' .env.example
       - name: Rejeu du guide
         run: bash "$RUNNER_TEMP/guide.sh"
       - name: Lot A — pilotage réel, restauration et retours arrière, TLS
