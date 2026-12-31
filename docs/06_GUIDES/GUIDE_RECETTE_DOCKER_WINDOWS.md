@@ -17,7 +17,7 @@ wsl -d Ubuntu -- bash -lc "sudo apt-get update && sudo apt-get install -y git &&
 wsl -d Ubuntu -- bash -lc "cd ~/suivi-audits && sudo ./scripts/dev/recette-locale.sh"
 ```
 
-La seconde commande prend 10 à 20 minutes, puis affiche l'**identifiant** et le **mot de passe** du compte administrateur.
+La seconde commande prend 10 à 20 minutes, puis affiche le compte administrateur : identifiant **recette**, mot de passe **recette** (fixe, poste de test seulement).
 Ouvrir `https://localhost`, accepter l'avertissement de certificat, se connecter. Il n'y a ni assistant d'installation, ni
 jeton, ni double authentification. Il reste à activer l'assistant et à saisir la clé du modèle dans Plateforme > Assistant
 RSSI ([guide Mistral](GUIDE_ASSISTANT_MISTRAL.md), étape 4) : la validation ouvre son flux, et l'exécutant d'exploitation
@@ -29,13 +29,22 @@ Reprendre une version plus récente de la branche :
 wsl -d Ubuntu -- bash -lc "cd ~/suivi-audits && git pull && sudo ./scripts/dev/recette-locale.sh"
 ```
 
-Mot de passe perdu :
+Mot de passe changé ou compte verrouillé : la commande suivante remet `recette` / `recette` et déverrouille le compte.
 
 ```text
-wsl -d Ubuntu -- bash -lc "cd ~/suivi-audits && sudo docker compose exec app suivi reset-password recette"
+wsl -d Ubuntu -- bash -lc "cd ~/suivi-audits && sudo docker compose exec app suivi recette-locale"
 ```
 
-Tout arrêter et tout effacer (efface **toutes** les données de la recette) :
+Données de test et remise à neuf, depuis l'écran : Administration > Configuration système, panneau « Instance de test »
+(visible seulement sur ce poste de test : adresse `localhost` et double authentification désactivée, compte administrateur).
+
+- « Charger les données de test » remplit toutes les rubriques d'un établissement de santé fictif (pilotage, risques,
+  fournisseurs et contacts, vulnérabilités : machines, groupes, produits, surface externe, Active Directory, tendances ;
+  documents…), en une minute environ. Il est refusé si l'instance contient déjà des données : faire « Tout effacer » d'abord.
+- « Tout effacer… » demande de recopier `TOUT EFFACER`, puis remet l'instance comme une installation neuve (données, comptes
+  et réglages ; le journal d'audit est gardé) et recrée le compte **recette** / **recette** : l'écran revient à la connexion.
+
+Tout arrêter et tout effacer, conteneurs compris (efface **toutes** les données de la recette) :
 
 ```text
 wsl -d Ubuntu -- bash -lc "cd ~/suivi-audits && sudo docker compose --profile assistant --profile antivirus down && sudo rm -rf /srv/suivi-audits/donnees && rm .env"

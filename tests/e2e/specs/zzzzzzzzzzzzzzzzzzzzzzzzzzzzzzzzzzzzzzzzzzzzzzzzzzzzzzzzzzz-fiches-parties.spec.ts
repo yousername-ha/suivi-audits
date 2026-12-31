@@ -1,11 +1,12 @@
 /* Fiches longues en parties (refonte Neon compacte et fiches sobres, 22/11/2026) : une fiche trop haute pour l'écran
    s'élargit d'abord (écran de bureau), puis se lit en parties nommées, sans défilement vertical ; le formulaire, ses
    valeurs et ses boutons restent ceux de l'écran métier.
-   Cas vérifiés sur la pile réelle : fiche de risque (élargie, sections déclarées), intitulés ni génériques ni répétés,
+   Cas vérifiés sur la pile réelle : fiche de risque (rendu Verre : rubriques en onglets, sans découpage), fiche de
+   contrôle (élargie, découpée, section déclarée), intitulés ni génériques ni répétés,
    aucun champ tronqué ou recouvert, bouton d'enregistrement visible dans chaque partie, champ d'une autre partie
    atteint directement, valeurs conservées, clavier, redimensionnement (une seule vue sur un grand écran), fenêtre
    « Sécurité » sans champ tronqué, aide contextuelle d'un champ (repliée, associée au champ, ouverte, refermée par
-   Échap sans fermer la fenêtre) et liste dynamique de la fiche d'un fournisseur. Aucune donnée créée : rien n'est
+   Échap sans fermer la fenêtre) et liste dynamique de la fiche d'un fournisseur (en onglets elle aussi). Aucune donnée créée : rien n'est
    enregistré. */
 import { expect, test, type Page } from '@playwright/test';
 import { sessionAdmin, watchPage } from '../helpers';
@@ -29,7 +30,15 @@ async function etatFenetre(page: Page) {
       '.mantine-InputWrapper-root, .mantine-Button-root, .mantine-Checkbox-root, .mantine-Switch-root, summary',
     )) {
       if (pied?.contains(e)) continue;
-      const r = e.getBoundingClientRect();
+      // Contenu d'un repli fermé (details) : mesurable, mais pas affiché.
+      if (!e.checkVisibility()) continue;
+      let r = e.getBoundingClientRect();
+      // Fiche en onglets : la rubrique peut défiler dans son panneau ; seule la part affichée compte.
+      const panneau = decoupee ? null : e.closest('[role="tabpanel"]')?.getBoundingClientRect();
+      if (panneau) {
+        const y = Math.max(r.top, panneau.top);
+        r = new DOMRect(r.left, y, r.width, Math.max(0, Math.min(r.bottom, panneau.bottom) - y));
+      }
       if (!r.width || !r.height || r.right <= rb.left || r.left >= rb.right) continue;
       const nom = (e.textContent ?? '').trim().slice(0, 40);
       if (decoupee && (r.top < haut || r.bottom > bas)) defauts.push(`tronqué : ${nom}`);
@@ -73,7 +82,7 @@ async function etatFenetre(page: Page) {
   });
 }
 
-test('Fiches en parties : risque élargi, découpé, nommé, navigable ; aide d’un champ ; liste dynamique', async ({
+test('Fiches en parties : risque en onglets ; contrôle élargi, découpé, nommé, navigable ; aide d’un champ ; liste dynamique', async ({
   browser,
 }) => {
   const ctx = await browser.newContext({
@@ -85,13 +94,56 @@ test('Fiches en parties : risque élargi, découpé, nommé, navigable ; aide d�
   const page = await ctx.newPage(),
     problems = watchPage(page);
   try {
+    // Fiche de risque, rendu Verre : ses rubriques sont des onglets, qui remplacent le découpage en parties.
     await page.goto('/pilotage/risques');
     await page.getByRole('button', { name: 'Ajouter un risque', exact: true }).click();
     const fiche = page.getByRole('dialog');
+    const enregistrer = fiche.getByRole('button', { name: 'Enregistrer', exact: true });
+    const rubriques = fiche.getByRole('tablist', { name: 'Rubriques du risque' }).getByRole('tab');
+    await expect(rubriques).toHaveText(['Informations', 'Analyse', 'Traitement']);
+    const champRisque = fiche.getByRole('textbox', { name: 'Risque', exact: true });
+    await champRisque.fill('Risque fictif de recette');
+    for (const nom of ['Informations', 'Analyse', 'Traitement']) {
+      const rubrique = fiche.getByRole('tab', { name: nom, exact: true });
+      await rubrique.click();
+      await expect(rubrique).toHaveAttribute('aria-selected', 'true');
+      await expect(fiche.getByRole('tabpanel', { name: nom, exact: true })).toBeVisible();
+      const etat = await etatFenetre(page);
+      expect(etat.decoupee, `rubrique « ${nom} » sans découpage`).toBe(false);
+      expect(etat.dansEcran, `rubrique « ${nom} » dans l’écran`).toBe(true);
+      expect(etat.defileVerticalement, `rubrique « ${nom} » sans défilement vertical`).toBe(false);
+      expect(etat.defauts, `rubrique « ${nom} »`).toEqual([]);
+      await expect(enregistrer).toBeInViewport({ ratio: 1 });
+    }
+    // Saisie dans « Analyse », clavier entre les rubriques, valeurs conservées d'une rubrique à l'autre.
+    await fiche.getByRole('tab', { name: 'Analyse', exact: true }).click();
+    await fiche.getByRole('button', { name: 'Ajouter une menace', exact: true }).click();
+    await fiche.getByRole('combobox', { name: 'Menace', exact: true }).fill('Menace fictive de recette');
+    await fiche.getByRole('combobox', { name: 'Menace', exact: true }).press('Enter');
+    await fiche.getByRole('tab', { name: 'Analyse', exact: true }).focus();
+    await page.keyboard.press('ArrowLeft');
+    await expect(fiche.getByRole('tab', { name: 'Informations', exact: true })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    await expect(champRisque).toHaveValue('Risque fictif de recette');
+    await page.keyboard.press('ArrowRight');
+    await expect(fiche.getByRole('button', { name: 'Modifier Menace fictive de recette', exact: true })).toBeVisible();
+    // Fermeture puis réouverture : première rubrique, rien d'enregistré.
+    await fiche.getByRole('button', { name: 'Fermer la fiche de l’élément', exact: true }).click();
+    await expect(fiche).toBeHidden();
+    await page.getByRole('button', { name: 'Ajouter un risque', exact: true }).click();
+    await expect(champRisque).toHaveValue('');
+    await fiche.getByRole('button', { name: 'Fermer la fiche de l’élément', exact: true }).click();
+    await expect(fiche).toBeHidden();
+
+    // Fiche de contrôle : formulaire long, élargi puis découpé en parties.
+    await page.goto('/pilotage/controles');
+    await page.getByRole('button', { name: 'Ajouter un contrôle', exact: true }).click();
     const menu = fiche.getByRole('navigation', { name: 'Parties de la fiche' });
     await expect(menu.getByRole('button').first()).toBeVisible();
 
-    // Intitulés : la première partie, la section déclarée « Analyse », rien de générique ni de répété.
+    // Intitulés : la première partie, la section déclarée « Liens et justificatifs », rien de générique ni de répété.
     const depart = await etatFenetre(page);
     expect(depart.decoupee).toBe(true);
     // Écran de bureau : la fenêtre du formulaire s'est élargie avant d'être découpée.
@@ -99,13 +151,12 @@ test('Fiches en parties : risque élargi, découpé, nommé, navigable ; aide d�
     expect(depart.largeur).toBeGreaterThan(1000);
     expect(depart.parties.length).toBeGreaterThanOrEqual(2);
     expect(depart.parties[0]).toBe('Informations');
-    expect(depart.parties).toContain('Analyse');
+    expect(depart.parties).toContain('Liens et justificatifs');
     expect(new Set(depart.parties).size).toBe(depart.parties.length);
     expect(depart.parties.filter((p) => /^Suite\b/i.test(p))).toEqual([]);
 
     // Chaque partie : fenêtre dans l'écran, aucun défilement vertical, aucun champ tronqué ni recouvert, bouton
     // d'enregistrement visible et dans la fenêtre.
-    const enregistrer = fiche.getByRole('button', { name: 'Enregistrer la fiche', exact: true });
     for (const [i, nom] of depart.parties.entries()) {
       await menu.getByRole('button').nth(i).click();
       await expect(menu.getByRole('button').nth(i)).toHaveAttribute('aria-current', 'page');
@@ -122,23 +173,22 @@ test('Fiches en parties : risque élargi, découpé, nommé, navigable ; aide d�
 
     // Un champ d'une autre partie est atteint directement par son libellé : la fenêtre s'aligne sur sa partie.
     await menu.getByRole('button').first().click();
-    await fiche.getByLabel('Menace', { exact: true }).fill('Menace fictive de recette');
-    await expect(menu.getByRole('button', { name: /Analyse/ }).first()).toHaveAttribute('aria-current', 'page');
+    const perimetreControle = fiche.getByRole('textbox', { name: 'Périmètre contrôlé', exact: true });
+    const intitule = fiche.getByRole('textbox', { name: 'Intitulé', exact: true });
+    await perimetreControle.fill('Périmètre fictif de recette');
+    await expect(menu.getByRole('button', { name: /Périmètre contrôlé/ })).toHaveAttribute('aria-current', 'page');
     expect((await etatFenetre(page)).alignee).toBe(true);
-    await fiche.getByLabel('Nom de la fiche', { exact: true }).fill('Risque fictif de recette');
+    await intitule.fill('Contrôle fictif de recette');
     await expect(menu.getByRole('button').first()).toHaveAttribute('aria-current', 'page');
     // Une liste déroulante d'une autre partie s'ouvre à sa place après l'alignement.
-    await menu
-      .getByRole('button', { name: /Analyse/ })
-      .first()
-      .click();
+    await menu.getByRole('button', { name: /Périmètre contrôlé/ }).click();
     await fiche.getByRole('combobox', { name: 'Responsable', exact: true }).click();
     await expect(menu.getByRole('button').first()).toHaveAttribute('aria-current', 'page');
     await expect(page.getByRole('listbox').last()).toBeVisible();
     await page.keyboard.press('Escape');
     // Les valeurs saisies sont conservées d'une partie à l'autre (aucun champ démonté).
-    await expect(fiche.getByLabel('Menace', { exact: true })).toHaveValue('Menace fictive de recette');
-    await expect(fiche.getByLabel('Nom de la fiche', { exact: true })).toHaveValue('Risque fictif de recette');
+    await expect(perimetreControle).toHaveValue('Périmètre fictif de recette');
+    await expect(intitule).toHaveValue('Contrôle fictif de recette');
 
     // Clavier : flèches, Début et Fin dans le menu des parties.
     await menu.getByRole('button').first().focus();
@@ -160,17 +210,17 @@ test('Fiches en parties : risque élargi, découpé, nommé, navigable ; aide d�
     expect(grand.defileVerticalement).toBe(false);
     expect(grand.defauts).toEqual([]);
     expect(new Set(grand.parties).size).toBe(grand.parties.length);
-    await expect(fiche.getByLabel('Menace', { exact: true })).toHaveValue('Menace fictive de recette');
+    await expect(perimetreControle).toHaveValue('Périmètre fictif de recette');
     await page.setViewportSize({ width: 1280, height: 720 });
     await expect.poll(async () => (await etatFenetre(page)).parties.length).toBe(depart.parties.length);
 
     // Fermeture puis réouverture : la fiche se rouvre sur sa première partie, sans rien d'enregistré.
-    await fiche.getByRole('button', { name: 'Fermer la fiche de l’élément', exact: true }).click();
+    await fiche.getByRole('button', { name: 'Fermer la fiche', exact: true }).click();
     await expect(fiche).toBeHidden();
-    await page.getByRole('button', { name: 'Ajouter un risque', exact: true }).click();
+    await page.getByRole('button', { name: 'Ajouter un contrôle', exact: true }).click();
     await expect(menu.getByRole('button').first()).toHaveAttribute('aria-current', 'page');
-    await expect(fiche.getByLabel('Nom de la fiche', { exact: true })).toHaveValue('');
-    await fiche.getByRole('button', { name: 'Fermer la fiche de l’élément', exact: true }).click();
+    await expect(intitule).toHaveValue('');
+    await fiche.getByRole('button', { name: 'Fermer la fiche', exact: true }).click();
 
     // Fenêtre « Sécurité » : de grandes cartes, qui se poursuivent d'une partie à l'autre. Aucun champ n'y est tronqué
     // ou recouvert, la fenêtre ne retombe pas sur le défilement et la case du poivre répond au clic.
@@ -214,27 +264,39 @@ test('Fiches en parties : risque élargi, découpé, nommé, navigable ; aide d�
     await fin.fill('');
 
     // Liste dynamique : dans la fiche d'un fournisseur (créé par le parcours Pilotage), un certificat et trois
-    // contrôles ajoutés s'affichent dans leur partie, sans champ tronqué ni recouvert ; rien n'est enregistré.
+    // contrôles ajoutés s'affichent dans leur rubrique (rendu Verre : onglet « Contrôles et certificats », qui défile
+    // au besoin sous des onglets et un pied fixes), sans champ recouvert ni inatteignable ; rien n'est enregistré.
     await page.goto('/pilotage/fournisseurs');
-    const ouvrir = page.getByRole('button', { name: /^Fiche du fournisseur / }).first();
+    const ouvrir = page.getByRole('button', { name: /^Ouvrir la fiche de / }).first();
     await expect(ouvrir, 'un fournisseur créé par le parcours Pilotage').toBeVisible();
     await ouvrir.click();
     const fournisseur = page.getByRole('dialog');
-    await expect(fournisseur.getByText('Certificats', { exact: true })).toBeAttached();
-    const avant = await fournisseur.locator('.mantine-InputWrapper-root').count();
-    await fournisseur.getByRole('button', { name: 'Ajouter un certificat' }).click();
-    for (let i = 0; i < 3; i++) await fournisseur.getByRole('button', { name: /Ajouter un contrôle/ }).click();
-    await expect.poll(() => fournisseur.locator('.mantine-InputWrapper-root').count()).toBeGreaterThan(avant);
-    const etatFournisseur = await etatFenetre(page);
-    expect(etatFournisseur.repli).toBeNull();
-    expect(etatFournisseur.dansEcran).toBe(true);
-    for (let i = 0; i < Math.max(1, etatFournisseur.parties.length); i++) {
-      if (etatFournisseur.parties.length) await fournisseur.locator('.fiche-mini-menu button').nth(i).click();
-      const partie = await etatFenetre(page);
-      expect(partie.defileVerticalement, `fournisseur, partie ${i + 1}`).toBe(false);
-      expect(partie.defauts, `fournisseur, partie ${i + 1}`).toEqual([]);
+    await fournisseur.getByRole('tab', { name: /^Contrôles et certificats/ }).click();
+    const rubrique = fournisseur.getByRole('tabpanel', { name: /^Contrôles et certificats/ });
+    await expect(rubrique.getByRole('heading', { name: 'Certificats', exact: true })).toBeVisible();
+    const avant = await rubrique.locator('.mantine-InputWrapper-root').count();
+    const controles = rubrique.locator('.fsv-fiche-controle');
+    const controlesAvant = await controles.count();
+    await rubrique.getByRole('button', { name: 'Ajouter un certificat' }).click();
+    for (let i = 0; i < 3; i++)
+      await rubrique.getByRole('button', { name: 'Ajouter un contrôle', exact: true }).click();
+    await expect(controles).toHaveCount(controlesAvant + 3);
+    const champs = rubrique.locator('.mantine-InputWrapper-root').filter({ visible: true });
+    await expect.poll(() => champs.count()).toBeGreaterThan(avant);
+    for (let i = 0; i < (await champs.count()); i++) {
+      await champs.nth(i).scrollIntoViewIfNeeded();
+      // 0,99 : l'arrondi du défilement laisse une fraction de pixel hors du panneau.
+      await expect(champs.nth(i), `fournisseur, champ ${i + 1}`).toBeInViewport({ ratio: 0.99 });
+      const etat = await etatFenetre(page);
+      expect(etat.dansEcran, `fournisseur, champ ${i + 1}`).toBe(true);
+      expect(etat.defileVerticalement, `fournisseur, champ ${i + 1}`).toBe(false);
+      expect(etat.defauts, `fournisseur, champ ${i + 1}`).toEqual([]);
     }
+    await expect(fournisseur.getByRole('button', { name: 'Enregistrer la fiche' })).toBeInViewport({ ratio: 0.99 });
+    // Sortie avec des ajouts non enregistrés : confirmée, puis abandonnés.
     await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: 'Quitter sans enregistrer', exact: true }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
 
     expect(problems).toEqual([]);
   } finally {

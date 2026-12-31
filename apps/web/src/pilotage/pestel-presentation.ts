@@ -1,7 +1,16 @@
 /* PESTEL Studio (refonte Neon, lot 5) : adaptation de lecture de la vue renvoyée par l'API PESTEL existante. Les facteurs
    sont ceux de la nomenclature du périmètre (politique métier), dans leur ordre : aucune liste n'est imposée à la donnée.
    Les six teintes ne servent qu'à la présentation ; un facteur propre à l'organisme reçoit une teinte par rang. */
-import type { EnjeuPestel, FacteurPestel, VuePestel } from '@suivi/shared';
+import {
+  LIBELLES_SENS_ENJEU,
+  REF_ENJEU_ORIENTABLE,
+  SENS_ENJEU,
+  sensDeLigneSwot,
+  type EnjeuPestel,
+  type FacteurPestel,
+  type SensEnjeu,
+  type VuePestel,
+} from '@suivi/shared';
 
 export const TEINTES_PESTEL = [
   'politique',
@@ -111,4 +120,29 @@ export function processusEnjeu(enjeu: EnjeuPestel, noms: ReadonlyMap<string, str
     const nom = noms.get(code);
     return { code, nom: nom ?? code, resolu: nom !== undefined && nom !== code };
   });
+}
+
+/** Valeur du filtre « Classement » du registre (style « Verre ») pour les enjeux externes sans facteur. */
+export const NON_CLASSE = '__non_classe__';
+
+/** Puces du filtre « Classement » du registre (style « Verre », 29/11/2026) : « Non classé », puis les facteurs de la
+    nomenclature dans leur ordre, chacun avec son nombre d'enjeux externes. */
+export function optionsClassement(vue: VuePestel) {
+  return [
+    { value: NON_CLASSE, label: 'Non classé', compte: vue.nonClasses.length },
+    ...vue.facteurs.map((f) => ({
+      value: f.id,
+      label: f.label,
+      compte: vue.parFacteur.find((g) => g.facteur.id === f.id)?.enjeux.length ?? 0,
+    })),
+  ];
+}
+
+/** Choix de la liste « Sens » du registre des enjeux (décision du RSSI du 29/11/2026) ; vide : « Non renseigné ». */
+export const OPTIONS_SENS = SENS_ENJEU.map((value) => ({ value, label: LIBELLES_SENS_ENJEU[value] }));
+/** Un enjeu du contexte reçoit un sens dans le registre ; une ligne saisie d'un SWOT porte celui de son quadrant. */
+export const sensReglable = (e: EnjeuPestel) => REF_ENJEU_ORIENTABLE.test(e.ref);
+/** Sens affiché d'un enjeu : réglé dans le registre, ou celui du quadrant d'une ligne saisie d'un SWOT ; nul sinon. */
+export function sensAffiche(e: EnjeuPestel): SensEnjeu | null {
+  return sensReglable(e) ? (e.sens ?? null) : sensDeLigneSwot(e.ref);
 }

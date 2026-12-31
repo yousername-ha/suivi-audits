@@ -28,11 +28,13 @@ import {
   type Permission,
   type GrcKind,
   type GrcObject,
+  type ResponsableRef,
   type SmsiUpdate,
   type Action,
   type CfgRef,
   type Module,
   type RiskMethod,
+  estTypeRepere,
 } from '@suivi/shared';
 import { isObject, type JsonObject } from '@suivi/shared/legacy';
 import type { SessionUser } from '../auth.js';
@@ -54,6 +56,9 @@ import { GrcCouverture } from './couverture.js';
 import type { NotificationsMetier } from '../notifications-metier.js';
 import { GrcSuppliers } from './suppliers.js';
 import { GrcRaciFournisseurs } from './raci-fournisseurs.js';
+import { GrcLogosFournisseurs } from './logos-fournisseurs.js';
+import { GrcContactsFournisseurs } from './contacts-fournisseurs.js';
+import { GrcRaciDecisions } from './raci-decisions.js';
 import { GrcRisks } from './risks.js';
 import { GrcStudyConfig } from './study-config.js';
 import { LegacyTasks } from './legacy-tasks.js';
@@ -61,6 +66,7 @@ import { GrcRegistres } from './registres.js';
 import { GrcContributions } from './contributions.js';
 import { GrcParcours } from './parcours.js';
 import { GrcValidations } from './validations.js';
+import { metriquesSerie, MetriquesTaches } from '../pilotage/metriques-taches.js';
 import { GrcAnnuaires } from './annuaires.js';
 import { GrcTasks } from './tasks.js';
 export const DEFAULT_SMSI = '00000000-0000-4000-8000-000000000001';
@@ -117,6 +123,7 @@ export const COLONNES_OBJET = [
   'legacy_key as legacyKey',
   'legacy_id as legacyId',
   'registre_id as registreId',
+  'repere',
   'created_by as createdBy',
   'updated_by as updatedBy',
   'created_at as createdAt',
@@ -238,11 +245,18 @@ export class Grc {
   readonly suppliers: GrcSuppliers;
   /** Matrice RACI des fournisseurs (ADR 0113). */
   readonly raciFournisseurs: GrcRaciFournisseurs;
+  /** Logo des fournisseurs (ADR 0119). */
+  readonly logosFournisseurs: GrcLogosFournisseurs;
+  /** Contacts des fournisseurs (ADR 0120). */
+  readonly contactsFournisseurs: GrcContactsFournisseurs;
+  /** Matrice « Qui décide quoi » des rôles et responsabilités, une par périmètre (ADR 0115). */
+  readonly raciDecisions: GrcRaciDecisions;
   readonly risks: GrcRisks;
   readonly studyConfig: GrcStudyConfig;
   readonly tasks: GrcTasks;
   readonly registres: GrcRegistres;
   readonly validations: GrcValidations;
+  readonly metriques: MetriquesTaches;
   readonly contributions: GrcContributions;
   readonly parcours: GrcParcours;
   readonly annuaires: GrcAnnuaires;
@@ -262,11 +276,15 @@ export class Grc {
     this.evaluations = new GrcEvaluationsExigences(this);
     this.suppliers = new GrcSuppliers(this);
     this.raciFournisseurs = new GrcRaciFournisseurs(this);
+    this.logosFournisseurs = new GrcLogosFournisseurs(this);
+    this.contactsFournisseurs = new GrcContactsFournisseurs(this);
+    this.raciDecisions = new GrcRaciDecisions(this);
     this.risks = new GrcRisks(this);
     this.studyConfig = new GrcStudyConfig(this);
     this.tasks = new GrcTasks(this);
     this.registres = new GrcRegistres(this);
     this.validations = new GrcValidations(this);
+    this.metriques = new MetriquesTaches(this);
     this.contributions = new GrcContributions(this);
     this.parcours = new GrcParcours(this);
     this.annuaires = new GrcAnnuaires(this);
@@ -952,14 +970,17 @@ export class Grc {
       // Tâches (ADR 0111) : le responsable d'une tâche est un simple affichage, il n'ouvre l'action à personne (l'accès ne
       // lit que `ownerId` et `responsable` de l'action). Seule une désignation nouvelle ou changée est contrôlée (compte
       // actif, groupe ou fonction existants) : une désignation déjà enregistrée ne bloque pas la mise à jour de l'action.
+      // Comparaison par type et identifiant : jsonb ne conserve pas l'ordre des clés, une sérialisation différerait toujours.
+      const cle = (r: unknown) =>
+        r && typeof r === 'object' ? `${(r as ResponsableRef).type}:${(r as ResponsableRef).id}` : null;
       const avant = new Map(
         ((previous?.data.taches as { id: string; responsable?: unknown }[] | undefined) ?? []).map((t) => [
           t.id,
-          JSON.stringify(t.responsable ?? null),
+          cle(t.responsable),
         ]),
       );
       for (const t of d.taches ?? [])
-        if (t.responsable && avant.get(t.id) !== JSON.stringify(t.responsable))
+        if (t.responsable && avant.get(t.id) !== cle(t.responsable))
           await this.annuaires.resoudre(smsi, t.responsable, c);
       if (new Set(d.dependencies).size !== d.dependencies.length) throw new HttpError(422, 'Dépendances dupliquées.');
       if (previous && d.dependencies.length) {
@@ -989,6 +1010,7 @@ export class Grc {
       await this.annuaires.normaliser(smsi, d, c);
       await this.checkOwner(smsi, d.ownerId, c, true);
       for (const ref of d.refs) await this.resolve(smsi, ref, user, c);
+      await this.metriques.verifierAssociation(smsi, d.metriques ?? [], metriquesSerie(previous ?? null), user, c);
       return d;
     }
     if (kind === 'risk') {
@@ -1023,6 +1045,21 @@ export class Grc {
       throw new HttpError(409, 'Les exigences se publient avec leur référentiel pour conserver la version exacte.');
     if (kind in PILOTAGE_SCHEMAS) {
       data = PILOTAGE_SCHEMAS[kind as keyof typeof PILOTAGE_SCHEMAS].parse(data);
+      // Porteur d'une mesure (ADR 0118) : une seule désignation (une personne reste portée par `ownerId`), contrôlée comme
+      // celle d'une action. Simple affichage : une mesure n'appartient à aucun registre, son accès suit le périmètre et
+      // le module Audit, jamais la désignation. Seule une désignation nouvelle ou changée est résolue (comme les tâches
+      // d'une action, ADR 0111) : une désignation déjà enregistrée ne bloque pas la mise à jour de la mesure. Comparaison
+      // par type et identifiant (jsonb ne conserve pas l'ordre des clés).
+      if (kind === 'measure') {
+        const d = data as { ownerId: string | null; responsable?: ResponsableRef | null };
+        const avant = previous?.data.responsable as ResponsableRef | null | undefined;
+        await this.annuaires.normaliser(
+          smsi,
+          d,
+          c,
+          !d.responsable || d.responsable.type !== avant?.type || d.responsable.id !== avant?.id,
+        );
+      }
       await this.checkTypedRefs(smsi, kind, data, user, c);
       if (kind === 'risk_study') await this.checkStudyConfiguration(smsi, data, previous, c);
       if (
@@ -1178,6 +1215,42 @@ export class Grc {
     else await this.modules.assert(GRC_MODULES[kind]);
     return reg.id;
   }
+  /** Repère enregistré d'un scénario EBIOS RM (ADR 0122), à écrire avec la fiche, ou null s'il ne change pas. Attribué à
+      la création dans une étude, au premier rattachement à une étude ou au rattachement à une autre étude ; détaché, le
+      scénario garde son repère et le retrouve s'il revient dans la même étude. Le numéro sort du compteur de l'étude et du
+      type, verrouillé par ligne jusqu'à la fin de la transaction : deux créations simultanées reçoivent deux numéros
+      successifs, et un numéro n'est jamais rendu (archivage compris). Le client n'écrit jamais le repère. */
+  async repereAAttribuer(
+    c: Client,
+    smsi: string,
+    kind: GrcKind,
+    data: unknown,
+    actuel: { repereEtudeId: string | null } | null,
+  ): Promise<{ repere: number; repere_etude_id: string } | null> {
+    if (!estTypeRepere(kind) || !isObject(data)) return null;
+    const ref = data.studyRef;
+    if (typeof ref !== 'string' || !/^object:[0-9a-f-]{36}$/.test(ref)) return null;
+    const etude = ref.slice(7);
+    if (actuel?.repereEtudeId === etude) return null;
+    const k = surConnexion(c);
+    const existe = await k
+      .selectFrom('grc_objects')
+      .select('id')
+      .where('id', '=', etude)
+      .where('smsi_id', '=', smsi)
+      .where('kind', '=', 'risk_study')
+      .executeTakeFirst();
+    if (!existe) return null;
+    const { dernier } = await k
+      .insertInto('grc_reperes_etudes')
+      .values({ etude_id: etude, kind, dernier: 1 })
+      .onConflict((oc) =>
+        oc.columns(['etude_id', 'kind']).doUpdateSet((eb) => ({ dernier: eb('grc_reperes_etudes.dernier', '+', 1) })),
+      )
+      .returning('dernier')
+      .executeTakeFirstOrThrow();
+    return { repere: dernier, repere_etude_id: etude };
+  }
   async insert(
     c: Client,
     smsi: string,
@@ -1191,6 +1264,7 @@ export class Grc {
     // Tout élément d'une famille de registre en a un : à défaut de choix, le registre par défaut du périmètre.
     const famille = registreKindOf(kind, isObject(data) ? data : {});
     const registre = famille ? (registreId ?? (await this.registres.defautPour(c, smsi, famille))) : null;
+    const repere = await this.repereAAttribuer(c, smsi, kind, data, null);
     const o = versObjet(
       await surConnexion(c)
         .insertInto('grc_objects')
@@ -1203,6 +1277,7 @@ export class Grc {
           created_by: user.username,
           updated_by: user.username,
           registre_id: registre,
+          ...repere,
         })
         .returning(COLONNES_OBJET)
         .executeTakeFirstOrThrow(),
@@ -1224,6 +1299,7 @@ export class Grc {
         throw new HttpError(422, 'Le registre d’un élément ne se change pas par une modification.');
       const data = await this.normalize(smsi, body.kind, body.data, user, c, current);
       const o = await this.write(c, current, body.name, data, user, ip, 'Modification');
+      if (o.kind === 'task_series') await this.tasks.suivreResponsable(c, current, o, user, ip);
       await this.recordStudyUsage(c, o, user);
       return o;
     }, user.username);
@@ -1238,6 +1314,21 @@ export class Grc {
     reason: string,
   ) {
     const k = surConnexion(c);
+    // Repère (ADR 0122) : posé par la même écriture, sans version supplémentaire ; jamais sur une fiche archivée.
+    const repere =
+      estTypeRepere(current.kind) && !current.archived
+        ? await this.repereAAttribuer(
+            c,
+            current.smsiId,
+            current.kind,
+            data,
+            await k
+              .selectFrom('grc_objects')
+              .select('repere_etude_id as repereEtudeId')
+              .where('id', '=', current.id)
+              .executeTakeFirstOrThrow(),
+          )
+        : null;
     const next = versObjet(
       await k
         .updateTable('grc_objects')
@@ -1247,6 +1338,7 @@ export class Grc {
           version: eb('version', '+', 1),
           updated_by: user.username,
           updated_at: sql<Date>`now()`,
+          ...repere,
         }))
         .where('id', '=', current.id)
         .returning(COLONNES_OBJET)

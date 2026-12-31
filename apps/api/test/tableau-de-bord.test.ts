@@ -94,6 +94,8 @@ describe('tableau de bord natif', () => {
       'Non classé': 1,
     });
     expect(s.ecarts.parSource).toMatchObject({ 'Audit de certification': 1, 'Audit interne': 1 });
+    expect(s.nonConformitesOuvertes).toBe(3);
+    expect(s.occurrencesNonRealisees).toBe(0);
     const codes = Object.fromEntries(s.ecartsOuverts.parType.map((x: { type: string; n: number }) => [x.type, x.n]));
     expect(codes).toMatchObject({ 'NC maj': 1, 'NC min': 1, Remarque: 2 });
   });

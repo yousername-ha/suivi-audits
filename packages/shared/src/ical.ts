@@ -3,6 +3,7 @@
    distante. Seules les dates comptent ; l'heure et le fuseau d'un événement sont ignorés (jour calendaire tel qu'écrit).
    Un fichier qui contient une erreur n'est jamais appliqué, même en partie. */
 import { z } from 'zod';
+import { jourFr } from './francais.js';
 import { jourParis } from './heure-paris.js';
 import { validDate } from './grc.js';
 import { developper, lireRegle } from './ical-repetition.js';
@@ -170,7 +171,7 @@ export function lireIcs(texte: string, aujourdhui: string = jourParis()): IcalLe
       if (dev.tronque)
         ignores.push({
           ligne: e.debut,
-          message: `Règle de répétition sans fin développée jusqu'au ${jusqu} (${ICAL_HORIZON_ANS} ans après aujourd'hui).`,
+          message: `Règle de répétition sans fin développée jusqu’au ${jourFr(jusqu)} (${ICAL_HORIZON_ANS} ans après aujourd’hui).`,
         });
       continue;
     }

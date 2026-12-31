@@ -108,6 +108,10 @@ export function CourbeTendance({
           etiquettes={points.map((p) => p.etiquetteLongue)}
           marques
           entieres={entieres}
+          // Critique Verre, constat F84 (11/12/2026) : début, fin et échelle écrits sous le dessin, à 13 px, au lieu de
+          // graduations dessinées dans le SVG (20 px environ à la largeur commune des graphiques).
+          aire
+          axesHors
         />
       </div>
       <DataTable label={`${titre} : tableau`}>
@@ -145,7 +149,7 @@ export function IndicateurTendance({ tendance }: { tendance: TendancesDto['tenda
   return (
     <section className="vt-indicateur" aria-label="Tendance de la période">
       <Group gap="xs">
-        <Text fw={600}>Tendance de la période :</Text>
+        <Text className="texte-fort">Tendance de la période :</Text>
         <StatusChip etat={TENDANCE_PUCE[tendance.sens]}>
           <span aria-hidden="true">{TENDANCE_FLECHE[tendance.sens]} </span>
           {TENDANCE_LIBELLES[tendance.sens]}
@@ -160,9 +164,46 @@ export function IndicateurTendance({ tendance }: { tendance: TendancesDto['tenda
   );
 }
 
+/** Nombre d'instantanés lus sur la période (points qui portent au moins une mesure ou un niveau). */
+export function instantanesLus(points: readonly PointTendance[]): number {
+  return points.filter((p) => p.mesures !== null || p.niveau !== null).length;
+}
+
 export function TendancesVue({ v }: { v: TendancesDto }) {
   const points = pointsAffiches(v);
   const parPerimetre = v.perimetre.id !== null || v.perimetre.aucun;
+  // Critique Verre, constat F32 (11/12/2026) : sans deux instantanés sur la période, aucune courbe ne se trace (quatre
+  // graphiques et quatre tableaux de tirets) : un seul état vide le dit, avec la date du premier instantané.
+  const lus = instantanesLus(points);
+  const idVide = useId();
+  if (lus < 2)
+    return (
+      <Stack>
+        <section className="vt-vide" aria-labelledby={idVide}>
+          <Title order={2} size="h4" id={idVide}>
+            Pas encore de tendance à tracer
+          </Title>
+          <Text size="sm">
+            {v.depuis ? (
+              <>
+                Historique depuis le <span className="horodatage">{fmtJour(v.depuis)}</span> :{' '}
+                {lus === 1
+                  ? `${v.granularite === 'jour' ? 'un seul jour' : 'une seule semaine'} de la période a un instantané`
+                  : 'aucun instantané sur la période choisie'}
+                . Les courbes et leurs tableaux apparaissent dès que deux{' '}
+                {v.granularite === 'jour' ? 'jours' : 'semaines'} en ont un ; aucun passé n’est reconstruit.
+              </>
+            ) : (
+              <>
+                Aucun instantané encore : l’historique commence à l’installation de cette fonction, et le premier
+                instantané est pris dans la minute qui suit. Les courbes apparaissent dès que deux jours en ont un ;
+                aucun passé n’est reconstruit.
+              </>
+            )}
+          </Text>
+        </section>
+      </Stack>
+    );
   return (
     <Stack>
       <Text size="sm">
@@ -170,7 +211,7 @@ export function TendancesVue({ v }: { v: TendancesDto }) {
           <>
             Historique depuis le <span className="horodatage">{fmtJour(v.depuis)}</span> : la plateforme prend un
             instantané de la situation chaque jour, à partir de l’installation de cette fonction ; aucun passé n’est
-            reconstruit. Instantanés gardés {v.retentionAns} ans (à confirmer par le RSSI).
+            reconstruit. Instantanés gardés {v.retentionAns} ans.
           </>
         ) : (
           <>

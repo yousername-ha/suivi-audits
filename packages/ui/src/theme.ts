@@ -8,6 +8,7 @@ import {
   createTheme,
   defaultCssVariablesResolver,
   Drawer,
+  FileButton,
   InputWrapper,
   Modal,
   NativeSelect,
@@ -39,11 +40,16 @@ import {
   CARTE,
   ETATS,
   NEON,
-  SCEAU,
   variablesCarte,
   variablesMenu,
   type EtatCouleur,
 } from './tokens.ts';
+
+/** Vide le champ de fichier juste avant l'ouverture du sélecteur : le navigateur n'annonce pas un choix identique au
+    précédent, et reprendre le même fichier après un refus, un échec ou un retrait resterait sans effet. */
+export const viderChoixFichier = (e: { currentTarget: HTMLInputElement }) => {
+  e.currentTarget.value = '';
+};
 
 export const theme = createTheme({
   primaryColor: 'suivi',
@@ -102,6 +108,7 @@ export const theme = createTheme({
         attributes: { body: { tabIndex: 0 } },
       },
     }),
+    FileButton: FileButton.extend({ defaultProps: { inputProps: { onClick: viderChoixFichier } } }),
     Card: Card.extend({ defaultProps: { radius: 'lg', withBorder: true } }),
     Button: Button.extend({
       defaultProps: { radius: 'md', variant: 'outline' },
@@ -178,9 +185,6 @@ export const cssVariablesResolver: CSSVariablesResolver = (t) => {
       '--suivi-encre': BRAND.encre,
       '--suivi-vert': BRAND.vert,
       '--suivi-violet': BRAND.violet,
-      '--suivi-sceau-bleu': SCEAU.bleu,
-      '--suivi-sceau-blanc': SCEAU.blanc,
-      '--suivi-sceau-rouge': SCEAU.rouge,
       ...variablesMenu(),
       ...variablesBarresMenu(),
     },

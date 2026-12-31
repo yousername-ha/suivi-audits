@@ -11,12 +11,17 @@
      de tldrcve. Aucun effet sur la priorité ; textes simples bornés, tels que le flux les publie.
    CSP stricte (ADR 0006) : classes de packages/ui/src/neon-veille.css, aucun style en ligne ; pagination nommée. */
 import { Badge, Group, Pagination, Text, Title } from '@mantine/core';
-import { type AnnonceDto, type EtatSourceAnnonceDto, type PageAnnoncesDto, type SourceAnnonce } from '@suivi/shared';
+import {
+  type AnnonceDto,
+  type EtatSourceAnnonceDto,
+  type PageAnnoncesDto,
+  type SourceAnnonce,
+  jourFr,
+} from '@suivi/shared';
 import { ErrorAlert, StatusChip } from '@suivi/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { get } from '../api';
-import { fmtDate } from '../components/common';
 import { PucesCve } from './AvisVeille';
 import {
   faitsConcerne,
@@ -72,7 +77,7 @@ export function ListePreavis({
             )}
             {a.publieLe && (
               <span className="va-date">
-                Annoncée le <span className="horodatage">{fmtDate(a.publieLe)}</span>
+                Annoncée le <span className="horodatage">{jourFr(a.publieLe)}</span>
               </span>
             )}
           </div>
@@ -111,7 +116,7 @@ export function CarteTldrcve({ a, onOuvrirCve }: { a: AnnonceDto; onOuvrirCve?: 
         <span className="va-id">{a.nature === 'mise_a_jour' ? 'Mise à jour' : 'Nouvelle CVE'}</span>
         {a.publieLe && (
           <span className="va-date">
-            Publiée le <span className="horodatage">{fmtDate(a.publieLe)}</span>
+            Publiée le <span className="horodatage">{jourFr(a.publieLe)}</span>
           </span>
         )}
       </div>

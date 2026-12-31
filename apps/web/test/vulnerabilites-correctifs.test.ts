@@ -146,7 +146,8 @@ describe('vue « Correctifs »', () => {
     expect(html).toContain('112 CVE distinctes');
     expect(html).toContain('14 machines lues, et d’autres que vous ne lisez pas');
     expect(html).toContain('3 à exploitation avérée, dont 1 sans correctif connu');
-    expect(html).toContain('5 exploitable(s)');
+    // critique Verre, constat F36 (11/12/2026) : pluriel accordé ; avant : « 5 exploitable(s) ».
+    expect(html).toContain('5 exploitables');
     expect(html).toContain('Fin de support');
     expect(html).toContain('En dépassement');
     expect(html).toContain('4 en dépassement');
@@ -320,7 +321,7 @@ describe('vue d’ensemble et fiche illustrée', () => {
     expect(html).toContain('dont 1 sans correctif connu, 2 correctif non renseigné');
     expect(html).toContain('machines : 3 lues (et d’autres)');
     expect(html).toContain('services exposés : 1 lu');
-    expect(html).toContain('<b>04</b>');
+    expect(html).toContain('<b>4</b>');
     sansStyle(html);
   });
   it('fiche illustrée : état du correctif, sa source, la précision et la fin de support', () => {

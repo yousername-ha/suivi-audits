@@ -3,7 +3,8 @@ import { notifications } from '@mantine/notifications';
    main courante horodatée, temps écoulé et échéances, check-list du scénario, contacts de crise et scénarios.
    Données lues et écrites dans l'état historique (clé `crisis`), sous verrou. L'export Excel de la main courante et
    l'import des scénarios depuis Excel ne sont pas repris. Les comptes de la plateforme désignés contacts de crise
-   (ADR 0107) sont montrés en lecture seule, ils se modifient dans Plateforme > Utilisateurs et dans Mon compte. */
+   (ADR 0107) sont montrés en lecture seule, ils se modifient dans Plateforme > Utilisateurs et dans Mon compte. Les contacts
+   saisis se lisent d'abord et se modifient dans une fenêtre (critique du 06/12/2026, F11). */
 import {
   Anchor,
   Button,
@@ -32,16 +33,24 @@ import {
   formaterDureeCrise,
   resteEcheance,
   type CelluleCrise,
+  type ContactCrise,
   type ContactCriseCompte,
   type EtatCrise,
   type ScenarioCrise,
 } from '@suivi/shared';
 import { ConfirmButton, DataTable, StatusChip } from '@suivi/ui';
+import { BoiteOutils } from '../components/BarreOutils';
 import { ErrorAlert } from '../components/common';
 import { ficheCliquable } from '../fiche-cliquable';
 import { ChampChoix, ChampTexte, ChampZone, useModule } from '../historique/champs';
 import { Chiffres } from '../historique/graphiques';
 import { useCan } from '../session';
+import {
+  AlerteContactsCles,
+  FenetreContactCrise,
+  TableauContactsCrise,
+  contactsClesSansTelephone,
+} from './ContactsCriseLecture';
 
 interface Donnees {
   version: number;
@@ -143,11 +152,11 @@ function OuvertureCellule({
   return (
     <>
       <div>
-        <Text fw={600}>Cellule de crise</Text>
+        <Text className="texte-titre">Cellule de crise</Text>
         <Text size="sm" c="dimmed">
           Ouvrez une cellule pour tenir la main courante horodatée, suivre le temps écoulé et les échéances, cocher la
-          check-list du scénario et joindre les contacts. Le mode « Exercice » permet de s’entraîner sans confusion avec
-          une crise réelle.
+          liste de contrôle du scénario et joindre les contacts. Le mode « Exercice » permet de s’entraîner sans
+          confusion avec une crise réelle.
         </Text>
       </div>
       {modifiable && (
@@ -213,7 +222,7 @@ function OuvertureCellule({
       )}
       {historique.length > 0 && (
         <>
-          <Text fw={600}>Cellules précédentes</Text>
+          <Text className="texte-titre">Cellules précédentes</Text>
           <DataTable label="Cellules précédentes">
             <Table>
               <Table.Thead>
@@ -229,7 +238,7 @@ function OuvertureCellule({
                 {historique.map((h) => (
                   <Table.Tr key={h.id} {...ficheCliquable(() => onSelect(h.id), `Afficher la cellule ${h.title}`)}>
                     <Table.Td>
-                      <Anchor component="button" type="button" fw={600} onClick={() => onSelect(h.id)}>
+                      <Anchor className="texte-fort" component="button" type="button" onClick={() => onSelect(h.id)}>
                         {h.title}
                       </Anchor>
                     </Table.Td>
@@ -288,7 +297,7 @@ function DetailCellule({
       <Group justify="space-between" align="flex-start">
         <div>
           <Group>
-            <Text fw={700} size="lg">
+            <Text className="texte-appuye" size="lg">
               {c.title}
             </Text>
             <Mode mode={c.mode} />
@@ -358,12 +367,12 @@ function DetailCellule({
             libelle: 'depuis la dernière entrée',
           },
           { valeur: c.log.length, libelle: 'entrées de main courante' },
-          { valeur: avancement.total ? `${avancement.faits}/${avancement.total}` : '–', libelle: 'check-list' },
+          { valeur: avancement.total ? `${avancement.faits}/${avancement.total}` : '–', libelle: 'liste de contrôle' },
         ]}
       />
       <Group align="flex-start" grow>
         <Stack>
-          <Text fw={600}>Main courante</Text>
+          <Text className="texte-titre">Main courante</Text>
           {edition && (
             <Stack gap="xs">
               <Group align="flex-end">
@@ -417,7 +426,7 @@ function DetailCellule({
           </ol>
         </Stack>
         <Stack>
-          <Text fw={600}>Échéances</Text>
+          <Text className="texte-titre">Échéances</Text>
           <ul>
             {c.deadlines.map((e, k) => {
               const reste = resteEcheance(e, maintenant);
@@ -496,13 +505,13 @@ function DetailCellule({
               </Group>
             </Stack>
           )}
-          <Text fw={600}>Check-list{sc ? ` — ${sc.title}` : ''}</Text>
+          <Text className="texte-titre">Liste de contrôle{sc ? ` — ${sc.title}` : ''}</Text>
           {sc?.items.length ? (
             PHASES_CRISE.map((ph) => {
               const l = sc.items.map((x, k) => [x, k] as const).filter(([x]) => (x.phase || 'Gestion') === ph);
               return l.length ? (
                 <Stack key={ph} gap="xs">
-                  <Text fw={600} size="sm">
+                  <Text className="texte-titre" size="sm">
                     {ph}
                   </Text>
                   {l.map(([x, k]) => (
@@ -521,10 +530,10 @@ function DetailCellule({
             })
           ) : (
             <Text size="sm" c="dimmed">
-              Aucune check-list : associez un scénario (page Scénarios et check-lists).
+              Aucune liste de contrôle : associez un scénario (page Scénarios et listes de contrôle).
             </Text>
           )}
-          <Text fw={600}>Contacts</Text>
+          <Text className="texte-titre">Contacts</Text>
           <ul>
             {contacts.map((x, k) => (
               <li key={k}>
@@ -552,107 +561,50 @@ function DetailCellule({
 }
 
 /* ------------------------------------------------------------------------------------------------- contacts */
-/** Champ, intitulé, largeur minimale de la colonne et zone de texte sur plusieurs lignes (décisions du RSSI du 18/11/2026 :
-    le texte saisi reste lisible et le tableau tient dans un écran de 1920 px ; les textes longs passent à la ligne au lieu
-    de faire défiler le tableau, téléphones et courriel restent sur une ligne). */
-const CHAMPS_CONTACT = [
-  ['name', 'Nom', 'contact-champ-zone', true],
-  ['org', 'Organisation', 'contact-champ-zone', true],
-  ['role', 'Rôle', 'contact-champ-zone', true],
-  ['phone', 'Téléphone', 'contact-champ-telephone', false],
-  ['phone2', 'Téléphone 2', 'contact-champ-telephone', false],
-  ['email', 'Courriel', 'contact-champ-courriel', false],
-  ['avail', 'Disponibilité', 'contact-champ-zone', true],
-  ['notes', 'Notes', 'contact-champ-zone', true],
-] as const;
-
+/** Contacts de crise en lecture d'abord (critique du 06/12/2026, F11) : tableau en lecture, saisie dans une fenêtre
+    (ContactsCriseLecture.tsx), alerte des contacts clés sans téléphone en tête. */
 export function ContactsCrise({ smsi }: { smsi?: string }) {
   const can = useCan(),
     modifiable = can('incidents', 'modifier'),
     { d, agir, erreur } = useCrise(smsi),
-    corps = smsi ? { smsi } : {};
+    corps = smsi ? { smsi } : {},
+    [cible, setCible] = useState<ContactCrise | 'nouveau' | null>(null);
   return (
     <Stack>
       <ErrorAlert error={erreur} />
+      {d && <AlerteContactsCles noms={contactsClesSansTelephone(d.etat.contacts, d.contactsComptes ?? [])} />}
       {d && <ComptesPlateformeCrise comptes={d.contactsComptes ?? []} lienAdmin={can('administration', 'lire')} />}
-      <Group justify="space-between" align="flex-end">
-        <div>
-          <Text fw={600}>Contacts de crise</Text>
-          <Text size="sm" c="dimmed">
-            Fournisseurs importants, astreintes, autorités et interlocuteurs internes. Les contacts cochés « clé »
-            apparaissent en premier dans la cellule de crise.
-          </Text>
-        </div>
-        {modifiable && (
-          <Group>
-            <Button variant="default" onClick={() => void agir('POST', '/api/crise/contacts/fournisseurs', corps)}>
-              Ajouter les fournisseurs critiques et hébergeurs
-            </Button>
-            <Button onClick={() => void agir('POST', '/api/crise/contacts', corps)}>Ajouter un contact</Button>
-          </Group>
-        )}
-      </Group>
-      {d && (
-        <DataTable label="Contacts de crise">
-          <Table>
-            <Table.Thead>
-              <Table.Tr>
-                <Table.Th>Clé</Table.Th>
-                {CHAMPS_CONTACT.map(([, l]) => (
-                  <Table.Th key={l}>{l}</Table.Th>
-                ))}
-                {modifiable && <Table.Th />}
-              </Table.Tr>
-            </Table.Thead>
-            <Table.Tbody>
-              {d.etat.contacts.map((x, k) => (
-                <Table.Tr key={`${x.createdAt}-${x.rang}`}>
-                  <Table.Td>
-                    <Checkbox
-                      aria-label={`Contact clé ${k + 1}`}
-                      checked={x.key}
-                      disabled={!modifiable}
-                      onChange={(e) =>
-                        void agir('PATCH', `/api/crise/contacts/${x.rang}`, { key: e.currentTarget.checked })
-                      }
-                    />
-                  </Table.Td>
-                  {CHAMPS_CONTACT.map(([f, l, largeur, zone]) => {
-                    const Champ = zone ? ChampZone : ChampTexte;
-                    return (
-                      <Table.Td key={f}>
-                        <Champ
-                          ariaLabel={`${l} du contact ${k + 1}`}
-                          className={largeur}
-                          value={x[f]}
-                          disabled={!modifiable}
-                          {...(zone ? { lignes: 1 } : {})}
-                          onCommit={(v) => void agir('PATCH', `/api/crise/contacts/${x.rang}`, { [f]: v })}
-                        />
-                      </Table.Td>
-                    );
-                  })}
-                  {modifiable && can('incidents', 'supprimer') && (
-                    <Table.Td>
-                      <ConfirmButton
-                        message="Supprimer ce contact ?"
-                        variant="subtle"
-                        onConfirm={() => agir('DELETE', `/api/crise/contacts/${x.rang}`)}
-                      >
-                        Supprimer
-                      </ConfirmButton>
-                    </Table.Td>
-                  )}
-                </Table.Tr>
-              ))}
-              {!d.etat.contacts.length && (
-                <Table.Tr>
-                  <Table.Td colSpan={10}>Aucun contact.</Table.Td>
-                </Table.Tr>
-              )}
-            </Table.Tbody>
-          </Table>
-        </DataTable>
+      <div>
+        <Text className="texte-titre">Contacts de crise</Text>
+        <Text size="sm" c="dimmed">
+          Fournisseurs importants, astreintes, autorités et interlocuteurs internes. Les contacts marqués « clé »
+          apparaissent en premier dans la cellule de crise.
+        </Text>
+      </div>
+      {/* Ajouts au bout de la barre de la liste (décision du RSSI du 08/12/2026, « Au bout de la barre »). */}
+      {modifiable && (
+        <BoiteOutils
+          label="Outils des contacts de crise"
+          ajout={
+            <>
+              <Button variant="default" onClick={() => void agir('POST', '/api/crise/contacts/fournisseurs', corps)}>
+                Ajouter les fournisseurs critiques et hébergeurs
+              </Button>
+              <Button onClick={() => setCible('nouveau')}>Ajouter un contact</Button>
+            </>
+          }
+        />
+      )}
+      {d && <TableauContactsCrise contacts={d.etat.contacts} modifiable={modifiable} onModifier={setCible} />}
+      {modifiable && (
+        <FenetreContactCrise
+          cible={cible}
+          agir={agir}
+          erreur={erreur}
+          supprimable={can('incidents', 'supprimer')}
+          corpsCreation={corps}
+          onFermer={() => setCible(null)}
+        />
       )}
     </Stack>
   );
@@ -671,7 +623,7 @@ export function ComptesPlateformeCrise({
   return (
     <Stack gap="xs">
       <div>
-        <Text fw={600}>Comptes de la plateforme</Text>
+        <Text className="texte-titre">Comptes de la plateforme</Text>
         <Text size="sm" c="dimmed">
           Comptes de la plateforme désignés contacts de crise, en lecture seule.{' '}
           {lienAdmin ? (
@@ -733,24 +685,28 @@ export function ScenariosCrise({ smsi }: { smsi?: string }) {
   return (
     <Stack>
       <ErrorAlert error={erreur} />
-      <Group justify="space-between" align="flex-end">
-        <div>
-          <Text fw={600}>Scénarios et check-lists</Text>
-          <Text size="sm" c="dimmed">
-            Un scénario regroupe les actions à mener par phase (alerte, mobilisation, gestion, sortie de crise).
-          </Text>
-        </div>
-        {modifiable && (
-          <Button
-            onClick={async () => {
-              const r = await agir<{ id: string }>('POST', '/api/crise/scenarios', smsi ? { smsi } : {});
-              if (r) setSel(r.id);
-            }}
-          >
-            Ajouter un scénario
-          </Button>
-        )}
-      </Group>
+      <div>
+        <Text className="texte-titre">Scénarios et listes de contrôle</Text>
+        <Text size="sm" c="dimmed">
+          Un scénario regroupe les actions à mener par phase (alerte, mobilisation, gestion, sortie de crise).
+        </Text>
+      </div>
+      {/* Ajout au bout de la barre de la liste (décision du RSSI du 08/12/2026, « Au bout de la barre »). */}
+      {modifiable && (
+        <BoiteOutils
+          label="Outils des scénarios de crise"
+          ajout={
+            <Button
+              onClick={async () => {
+                const r = await agir<{ id: string }>('POST', '/api/crise/scenarios', smsi ? { smsi } : {});
+                if (r) setSel(r.id);
+              }}
+            >
+              Ajouter un scénario
+            </Button>
+          }
+        />
+      )}
       {d && !scenarios.length && <Text size="sm">Aucun scénario pour le moment : ajoutez-en un.</Text>}
       {sc && (
         <Group align="flex-start" grow>

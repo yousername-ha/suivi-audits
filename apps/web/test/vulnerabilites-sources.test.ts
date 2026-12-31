@@ -75,7 +75,8 @@ describe('présentation des sources', () => {
       { fait: 'Gravité', source: 'CERT Santé', valeur: 'Critique', retenue: true },
       { fait: 'Score CVSS', source: 'NVD', valeur: '7,5', retenue: false },
       { fait: 'Score CVSS', source: 'CERT Santé', valeur: '9,8', retenue: true },
-      { fait: 'Score EPSS', source: 'FIRST (veille)', valeur: '12,3 %', retenue: true },
+      // critique Verre, constat F67 (11/12/2026) : avant « 12,3 % » (espace simple).
+      { fait: 'Score EPSS', source: 'FIRST (veille)', valeur: '12,3\u202f%', retenue: true },
     ]);
   });
 

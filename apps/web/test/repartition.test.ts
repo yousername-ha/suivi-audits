@@ -9,8 +9,9 @@ describe('répartition de la base', () => {
       'Base : journaux (audit, historique)',
       'Base : autres données',
     ]);
-    expect(String(l[0]![1])).toContain('50 %');
-    expect(String(l[1]![1])).toContain('25 %');
+    // critique Verre, constat F67 (11/12/2026) : espace fine insécable avant « % » ; avant : « 50 % », « 25 % » (espace simple).
+    expect(String(l[0]![1])).toContain('50\u202f%');
+    expect(String(l[1]![1])).toContain('25\u202f%');
   });
   it('dit « Non disponible » quand le serveur ne fournit pas la répartition, sans inventer de valeur', () => {
     expect(repartitionLignes(undefined)).toEqual([['Répartition de la base', 'Non disponible']]);

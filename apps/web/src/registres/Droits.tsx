@@ -4,7 +4,7 @@ import { Button, Group, Modal, Select, Stack, Table, Text, Textarea } from '@man
 import { notifications } from '@mantine/notifications';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { ROLE_LABELS, ROLES_RESSOURCE, type ApercuDroit, type RoleRessource } from '@suivi/shared';
+import { ROLE_LABELS, ROLES_RESSOURCE, type ApercuDroit, type RoleRessource, pluriel } from '@suivi/shared';
 import { ConfirmButton, DataTable } from '@suivi/ui';
 import { api, get } from '../api';
 import { ErrorAlert, fmtDate } from '../components/common';
@@ -208,7 +208,8 @@ export function Droits({
             )}
             {apercu.dejaPlusEleves > 0 && (
               <Text size="sm">
-                {apercu.dejaPlusEleves} membre(s) du groupe ont déjà un rôle direct plus élevé : il ne change pas.
+                {pluriel(apercu.dejaPlusEleves, 'membre du groupe a', 'membres du groupe ont')} déjà un rôle direct plus
+                élevé : il ne change pas.
               </Text>
             )}
             <Textarea

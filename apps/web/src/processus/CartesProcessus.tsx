@@ -15,9 +15,9 @@ import { useCan } from '../session';
 import { FicheCarteProcessus, NouveauProcessus } from './FicheCarteProcessus';
 import { useTypesProcessus } from './types';
 import { ProcessusStudio } from './ProcessusStudio';
-import { ProcessusPresentation } from './ProcessusPresentation';
 
-export const CARTES_PROCESSUS_KEY = (smsi: string) => ['grc', smsi, 'processus-cartes'] as const;
+import { CARTES_PROCESSUS_KEY } from './actualisation';
+export { CARTES_PROCESSUS_KEY } from './actualisation';
 
 export function CartesProcessus({ smsi }: { smsi: string }) {
   const can = useCan();
@@ -60,28 +60,20 @@ export function CartesProcessus({ smsi }: { smsi: string }) {
           onCreate={() => setCreation(true)}
         />
       )}
-      {courante &&
-        donnees &&
-        (edition && modifier ? (
-          <FicheCarteProcessus
-            key={courante.id}
-            smsi={smsi}
-            carte={courante}
-            donnees={donnees}
-            modifiable={modifier}
-            onClose={fermer}
-            onCancel={() => setEdition(false)}
-            onSaved={() => setEdition(false)}
-          />
-        ) : (
-          <ProcessusPresentation
-            key={courante.id}
-            carte={courante}
-            donnees={donnees}
-            onClose={fermer}
-            onModify={modifier ? () => setEdition(true) : undefined}
-          />
-        ))}
+      {courante && donnees && (
+        <FicheCarteProcessus
+          key={courante.id}
+          consultation={!(edition && modifier)}
+          onModifier={() => setEdition(true)}
+          smsi={smsi}
+          carte={courante}
+          donnees={donnees}
+          modifiable={modifier}
+          onClose={fermer}
+          onCancel={() => setEdition(false)}
+          onSaved={() => setEdition(false)}
+        />
+      )}
       {creation && donnees && modifier && (
         <NouveauProcessus
           smsi={smsi}
@@ -92,10 +84,10 @@ export function CartesProcessus({ smsi }: { smsi: string }) {
             requestAnimationFrame(rendreFocusFiche);
           }}
           onCree={(id) => {
-            // Comme une création du registre, le processus créé s'ouvre directement dans son formulaire (rattachements).
+            // Les rattachements sont directement accessibles en consultation.
             setCreation(false);
             setSelection(id);
-            setEdition(true);
+            setEdition(false);
           }}
         />
       )}

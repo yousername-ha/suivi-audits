@@ -15,6 +15,7 @@ import { poivreRoutes } from './routes/poivre.js';
 import { cleSecoursRoutes } from './routes/cle-secours.js';
 import { adresseSiteRoutes } from './routes/adresse-site.js';
 import { remiseAVideRoutes } from './routes/remise-a-vide.js';
+import { instanceDeTestRoutes } from './routes/instance-de-test.js';
 import { updateRoutes } from './routes/updates.js';
 import { fluxExternesRoutes } from './routes/flux-externes.js';
 import { mandataireRoutes } from './routes/mandataire.js';
@@ -132,6 +133,7 @@ export function allRoutes(): RouteDef[] {
     ...fluxExternesRoutes,
     ...mandataireRoutes,
     ...remiseAVideRoutes,
+    ...instanceDeTestRoutes,
     ...poivreRoutes,
     ...cleSecoursRoutes,
     ...adresseSiteRoutes,

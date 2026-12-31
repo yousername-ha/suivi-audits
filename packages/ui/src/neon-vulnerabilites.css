@@ -20,7 +20,6 @@
   --vu-fond: color-mix(in srgb, var(--menu-fond-haut) 7%, var(--suivi-fond-page));
   --vu-accent: var(--menu-fond-haut);
   --vu-violet: var(--mantine-color-violet-7);
-  --vu-vert: var(--mantine-color-teal-8);
   --vu-ombre: color-mix(in srgb, var(--menu-fond-haut) 22%, transparent);
 }
 [data-mantine-color-scheme='dark'] .app-main:is([data-module='vulnerabilites'], [data-module='veille-reglementaire']) {
@@ -29,7 +28,6 @@
   --vu-fond: color-mix(in srgb, var(--menu-fond-haut) 55%, var(--suivi-fond-page));
   --vu-accent: color-mix(in srgb, var(--menu-teinte-pilotage) 80%, var(--suivi-fond-page));
   --vu-violet: var(--mantine-color-violet-4);
-  --vu-vert: var(--mantine-color-teal-3);
   --vu-ombre: color-mix(in srgb, var(--suivi-fond-page) 70%, var(--mantine-color-dark-9));
 }
 
@@ -149,7 +147,8 @@
   font-weight: 700;
   letter-spacing: 0.12em;
 }
-.app-main:is([data-module='vulnerabilites'], [data-module='veille-reglementaire']) .pc-etiquette small {
+.app-main:is([data-module='vulnerabilites'], [data-module='veille-reglementaire']) .pc-etiquette small,
+.app-main:is([data-module='vulnerabilites'], [data-module='veille-reglementaire']) .pc-tuile > .pc-tuile__detail {
   color: var(--vu-doux);
   font-weight: 550;
   letter-spacing: 0.02em;
@@ -346,10 +345,12 @@
 }
 .app-main:is([data-module='vulnerabilites'], [data-module='veille-reglementaire']) .pc-tuile {
   grid-template-columns: auto minmax(0, 1fr) auto;
+  /* Libellé, chiffre, précision (décision du RSSI du 08/12/2026) : l'ordre du balisage, sans réordonnancement visuel. */
   grid-template-areas:
     'icone . rang'
+    'libelle libelle libelle'
     'chiffre chiffre ondes'
-    'libelle libelle libelle';
+    'detail detail detail';
   align-items: center;
   align-content: start;
   gap: 0.35em 0.6em;
@@ -367,8 +368,10 @@
   font-size: calc(var(--mantine-font-size-xs) * 0.92);
   letter-spacing: 0.1em;
 }
-.app-main:is([data-module='vulnerabilites'], [data-module='veille-reglementaire']) .pc-tuile > .pc-etiquette small {
-  margin-block-start: 0.35em;
+.app-main:is([data-module='vulnerabilites'], [data-module='veille-reglementaire']) .pc-tuile > .pc-tuile__detail {
+  grid-area: detail;
+  margin-block-start: 0;
+  font-size: calc(var(--mantine-font-size-xs) * 0.92);
   line-height: 1.35;
   text-transform: none;
 }
@@ -558,31 +561,6 @@
 }
 
 /* ------------------------------------------------------------------------------------------------ Veille réglementaire */
-/* Surtitre de la page de maintenance : carré, libellé en capitales espacées, filet. */
-.vu-surtitre {
-  display: flex;
-  align-items: center;
-  gap: 0.6em;
-  margin: 0;
-  color: var(--vu-accent);
-  font-size: calc(var(--mantine-font-size-xs) * 0.92);
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-}
-.vu-surtitre::before {
-  content: '';
-  inline-size: 0.5em;
-  block-size: 0.5em;
-  border: var(--vu-trait) solid var(--vu-accent);
-}
-.vu-surtitre::after {
-  content: '';
-  inline-size: 4em;
-  block-size: var(--vu-trait);
-  background: linear-gradient(90deg, var(--vu-accent), transparent);
-  opacity: 0.5;
-}
 /* Statuts : impactant en rouge, à suivre en orange, à qualifier en bleu nuit, sans objet en gris. */
 .vr--impactant {
   --pc-c: var(--carte-rouge-accent);

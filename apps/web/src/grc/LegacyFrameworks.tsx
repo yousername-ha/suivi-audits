@@ -1,3 +1,4 @@
+import { pluriel } from '@suivi/shared';
 import { Alert, Anchor, Button, Card, Stack, Text } from '@mantine/core';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -39,12 +40,12 @@ export function LegacyFrameworks({ smsi }: { smsi: string }) {
       <ErrorAlert error={state.error} />
       {(state.data?.frameworks ?? []).map((f) => (
         <Card key={f.id} withBorder>
-          <Text fw={600}>
+          <Text className="texte-titre">
             {f.name} · {f.version}
           </Text>
           <Text>
             {f.id === state.data?.activeFw ? 'Actif dans le socle historique' : 'Conservé dans le socle historique'} ·{' '}
-            {f.requirements?.length ?? 0} exigences
+            {pluriel(f.requirements?.length ?? 0, 'exigence')}
           </Text>
           <Text size="sm">{f.source}</Text>
           <Anchor href="/legacy/">Consulter le référentiel historique</Anchor>
@@ -52,12 +53,12 @@ export function LegacyFrameworks({ smsi }: { smsi: string }) {
       ))}
       {can('audit', 'lire') && (
         <>
-          <Text fw={600}>Exigences ISO/HDS et mesures historiques</Text>
+          <Text className="texte-titre">Exigences ISO/HDS et mesures historiques</Text>
           {/* Boîte d'outils commune (7.3.0) : la recherche seule, libellé inchangé. */}
           <BoiteOutils
             label="Outils des exigences historiques"
             recherche={{
-              label: 'Rechercher une exigence historique',
+              label: 'Rechercher dans les exigences historiques',
               value: search,
               onChange: (v) => {
                 setSearch(v);

@@ -117,67 +117,75 @@ describe('paramètres', () => {
     expect(bad.statusCode).toBe(422);
   });
 
-  it('style global : « sage » par défaut, partagé par tous les comptes, réservé à la permission d’écriture', async () => {
+  it('style « Verre » unique (ADR 0121) : par défaut pour tous, thème sombre, anciennes valeurs relues comme « verre »', async () => {
     const reader = await login(t, await makeUser(t, 'style_reader', 'ro'));
-    expect((await reader.get('/api/auth/me')).json().appearance.style).toBe('sage');
+    const me = (await reader.get('/api/auth/me')).json();
+    expect(me.appearance.style).toBe('verre');
+    expect(me.appearance.theme).toBe('sombre');
     const s = await section(A, 'apparence');
-    expect(s.values.style).toBe('sage');
-    const clair = await A.put('/api/settings/apparence', { ...s.values, style: 'clair' }, { 'if-match': s.etag });
-    expect(clair.statusCode, clair.body).toBe(200);
-    expect((await reader.get('/api/auth/me')).json().appearance.style).toBe('clair');
+    expect(s.values.style).toBe('verre');
+    expect(s.values.theme).toBe('sombre');
+    // Un ancien style envoyé par un client périmé est relu comme « verre » ; le thème choisi reste enregistré.
+    const ancien = await A.put(
+      '/api/settings/apparence',
+      { ...s.values, style: 'clair', theme: 'clair' },
+      { 'if-match': s.etag },
+    );
+    expect(ancien.statusCode, ancien.body).toBe(200);
+    const apres = (await reader.get('/api/auth/me')).json().appearance;
+    expect(apres.style).toBe('verre');
+    expect(apres.theme).toBe('clair');
     const invalide = await A.put('/api/settings/apparence', { ...s.values, style: 'rose' }, { 'if-match': '"1"' });
     expect(invalide.statusCode).toBe(422);
-    const refus = await reader.put('/api/settings/apparence', { ...s.values, style: 'sage' }, { 'if-match': '"1"' });
+    const refus = await reader.put('/api/settings/apparence', { ...s.values, theme: 'sombre' }, { 'if-match': '"1"' });
     expect(refus.statusCode).toBe(403);
-    expect((await reader.get('/api/auth/me')).json().appearance.style).toBe('clair');
-    // Un ancien enregistrement sans style reste lisible : « sage ».
+    expect((await reader.get('/api/auth/me')).json().appearance.theme).toBe('clair');
+    // Un enregistrement antérieur au 15/12/2026 (« sage », « clair ») ou sans style reste lisible : « verre », sans perdre
+    // les autres réglages de la section.
+    for (const ancienStyle of ['sage', 'clair']) {
+      await t.svc.db.q(
+        "UPDATE settings SET value = jsonb_set(value, '{values,style}', to_jsonb($1::text)) WHERE key = 'section:apparence'",
+        [ancienStyle],
+      );
+      await t.svc.settings.load();
+      expect(t.svc.settings.get('apparence'), ancienStyle).toMatchObject({ style: 'verre', theme: 'clair' });
+      expect((await section(A, 'apparence')).values, ancienStyle).toMatchObject({ style: 'verre', theme: 'clair' });
+    }
     await t.svc.db.q(
       "UPDATE settings SET value = jsonb_set(value, '{values}', (value->'values') - 'style') WHERE key = 'section:apparence'",
     );
     await t.svc.settings.load();
-    expect(t.svc.settings.get('apparence').style).toBe('sage');
+    expect(t.svc.settings.get('apparence')).toMatchObject({ style: 'verre', theme: 'clair' });
   });
 
-  it('fenêtres à l’essai : barre d’accent par défaut, liseré pour tous les comptes, valeur inconnue refusée', async () => {
-    const reader = await login(t, await makeUser(t, 'fenetres_reader', 'ro'));
-    expect((await reader.get('/api/auth/me')).json().appearance.fenetres).toBe('barre');
+  it('style des fenêtres à l’essai retiré (ADR 0121) : une valeur déjà enregistrée est ignorée, les autres réglages gardés', async () => {
+    const reader = await login(t, await makeUser(t, 'apparence_reader', 'ro'));
+    await t.svc.db.q(
+      `UPDATE settings SET value = jsonb_set(value, '{values,fenetres}', '"lisere"') WHERE key = 'section:apparence'`,
+    );
+    await t.svc.settings.load();
+    expect(t.svc.settings.get('apparence')).toMatchObject({ style: 'verre', theme: 'clair' });
+    expect(t.svc.settings.get('apparence')).not.toHaveProperty('fenetres');
+    expect((await reader.get('/api/auth/me')).json().appearance).not.toHaveProperty('fenetres');
     const s = await section(A, 'apparence');
-    expect(s.values.fenetres).toBe('barre');
-    const lisere = await A.put('/api/settings/apparence', { ...s.values, fenetres: 'lisere' }, { 'if-match': s.etag });
-    expect(lisere.statusCode, lisere.body).toBe(200);
-    expect((await reader.get('/api/auth/me')).json().appearance.fenetres).toBe('lisere');
-    const log = await t.svc.db.one<{ details: { before: { fenetres: string }; after: { fenetres: string } } }>(
-      "SELECT details FROM audit_log WHERE action = 'settings.update' ORDER BY id DESC LIMIT 1",
-    );
-    expect(log!.details.before.fenetres).toBe('barre');
-    expect(log!.details.after.fenetres).toBe('lisere');
-    const apres = await section(A, 'apparence');
-    // Version précédente : If-Match obligatoire et à jour.
-    const perime = await A.put(
-      '/api/settings/apparence',
-      { ...apres.values, fenetres: 'barre' },
-      { 'if-match': s.etag },
-    );
+    expect(s.values).not.toHaveProperty('fenetres');
+    // Version précédente : If-Match obligatoire et à jour ; droit de modifier exigé.
+    const change = await A.put('/api/settings/apparence', { ...s.values, densite: 'compacte' }, { 'if-match': s.etag });
+    expect(change.statusCode, change.body).toBe(200);
+    const perime = await A.put('/api/settings/apparence', s.values, { 'if-match': s.etag });
     expect(perime.statusCode).toBe(412);
+    const apres = await section(A, 'apparence');
     const invalide = await A.put(
       '/api/settings/apparence',
-      { ...apres.values, fenetres: 'hexagone' },
+      { ...apres.values, densite: 'hexagone' },
       { 'if-match': apres.etag },
     );
     expect(invalide.statusCode).toBe(422);
-    const refus = await reader.put(
-      '/api/settings/apparence',
-      { ...apres.values, fenetres: 'barre' },
-      { 'if-match': apres.etag },
-    );
+    const refus = await reader.put('/api/settings/apparence', apres.values, { 'if-match': apres.etag });
     expect(refus.statusCode).toBe(403);
-    expect((await reader.get('/api/auth/me')).json().appearance.fenetres).toBe('lisere');
-    // Un enregistrement sans le champ reste lisible : barre d'accent.
-    await t.svc.db.q(
-      "UPDATE settings SET value = jsonb_set(value, '{values}', (value->'values') - 'fenetres') WHERE key = 'section:apparence'",
-    );
-    await t.svc.settings.load();
-    expect(t.svc.settings.get('apparence').fenetres).toBe('barre');
+    // Retour à l'état de départ pour la suite du fichier.
+    const retour = await A.put('/api/settings/apparence', s.values, { 'if-match': apres.etag });
+    expect(retour.statusCode, retour.body).toBe(200);
   });
 
   it('politique de sécurité : bornes non négociables, appliquée aux mots de passe', async () => {

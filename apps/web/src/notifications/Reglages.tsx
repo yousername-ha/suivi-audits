@@ -75,7 +75,7 @@ function Matrice({ reglages, effectifs, brouillon, onChange, lecture, sujet, eti
           {NOTIFICATION_TYPES.map((t) => (
             <Table.Tr key={t.id}>
               <Table.Td>
-                <Text fw={600}>{t.label}</Text>
+                <Text className="texte-titre">{t.label}</Text>
                 <Text size="xs" c="dimmed">
                   {t.description}
                 </Text>

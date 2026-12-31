@@ -7,6 +7,8 @@ export interface ObjetVisuel {
   kind: string;
   name: string;
   data: Record<string, unknown>;
+  /** Repère enregistré par le serveur dans l'étude (ADR 0122) : scénarios stratégiques et opérationnels seulement. */
+  repere?: number | null;
   calcul: {
     menace?: number | null;
     graviteScenarioCatalogue?: string | null;
@@ -16,6 +18,18 @@ export interface ObjetVisuel {
     vraisemblanceRang?: number | null;
   };
 }
+
+/* ------------------------------------------------------------------------- repères des scénarios (ADR 0122) */
+/* Trois notions distinctes : la position de tri (ordre d'affichage, alphabétique, jamais montrée comme un numéro),
+   l'identifiant enregistré (`id`, technique) et le numéro visible, tiré du seul repère que le serveur a attribué une fois
+   dans l'étude. Renommer, trier, ajouter, supprimer ou recharger ne change donc pas le numéro visible. */
+const repereValide = (repere: unknown): repere is number =>
+  typeof repere === 'number' && Number.isInteger(repere) && repere > 0;
+/** Numéro visible d'un scénario : « S » suivi de son repère enregistré ; « S? » si le serveur n'en a pas (jamais une
+    position). Source commune de la carte, des ateliers et de la synthèse. */
+export const numeroScenario = (repere: unknown) => (repereValide(repere) ? 'S' + repere : 'S?');
+/** Teinte (0 à 5) d'un scénario, tirée de son repère : elle ne change pas quand le scénario est renommé ou trié. */
+export const teinteScenario = (repere: unknown) => (repereValide(repere) ? (repere - 1) % 6 : 0);
 
 /* ------------------------------------------------------------------------------- pictogrammes (003-09) */
 export type FamilleSource = 'malveillant' | 'criminel' | 'etatique' | 'interne' | 'accident' | 'naturel' | 'autre';
@@ -56,6 +70,8 @@ export interface Chemin {
   /** Référence du scénario stratégique (object:<id>). */
   ref: string;
   nom: string;
+  /** Repère enregistré du scénario stratégique (ADR 0122). */
+  repere: number | null;
   source: string | null;
   parties: string[];
   evenements: string[];
@@ -121,7 +137,16 @@ export function construireChemins(objets: readonly ObjetVisuel[]): ModeleChemins
         o.calcul.menace == null ? 'Indice de menace : critères à compléter' : `Indice de menace : ${o.calcul.menace}`,
       );
     for (const e of evenements) ajouter(e, 2, () => 'Événement redouté');
-    chemins.push({ ref: r, nom: s.name, source, parties, evenements, gravite: texteGravite(s), manques });
+    chemins.push({
+      ref: r,
+      nom: s.name,
+      repere: s.repere ?? null,
+      source,
+      parties,
+      evenements,
+      gravite: texteGravite(s),
+      manques,
+    });
   }
   chemins.sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
   const aretes = new Map<string, Arete>();
@@ -188,6 +213,8 @@ export interface Ligne {
   id: string;
   ref: string;
   nom: string;
+  /** Repère enregistré (ADR 0122) ; le numéro visible est `numeroScenario(repere)`, jamais la position dans la liste. */
+  repere: number | null;
   gravite: number | null;
   vraisemblance: number | null;
   graviteTexte: string;
@@ -216,6 +243,7 @@ export function lignes(objets: readonly ObjetVisuel[]): Ligne[] {
         id: o.id,
         ref: 'object:' + o.id,
         nom: o.name,
+        repere: o.repere ?? null,
         gravite: g,
         vraisemblance: v,
         graviteTexte: s ? texteGravite(s) : 'scénario stratégique absent',
@@ -228,7 +256,7 @@ export function lignes(objets: readonly ObjetVisuel[]): Ligne[] {
         strategiqueRef: sRef,
       };
     })
-    .sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
+    .sort((a, b) => a.nom.localeCompare(b.nom, 'fr') || (a.repere ?? 0) - (b.repere ?? 0));
 }
 export interface Filtre {
   gravite: number | null;
@@ -244,7 +272,7 @@ export const filtrer = (l: readonly Ligne[], f: Filtre) =>
 export const nonPlaces = (l: readonly Ligne[]) => l.filter((x) => x.gravite === null || x.vraisemblance === null);
 
 /** Points régulièrement répartis sur un cercle (départ en haut, sens horaire). L'ordre est alphabétique : la position ne
-    traduit aucun score. */
+    traduit aucun score, et le numéro écrit dans chaque point reste le repère enregistré. */
 export function pointsCercle(n: number, rayon: number, cx: number, cy: number) {
   return Array.from({ length: n }, (_, i) => {
     const a = (2 * Math.PI * i) / Math.max(1, n) - Math.PI / 2;

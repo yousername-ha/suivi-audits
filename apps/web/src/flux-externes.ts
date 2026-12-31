@@ -18,12 +18,18 @@ export function etatApplique(e: Pick<FluxExterneEtat, 'ouvert' | 'applique'>): {
   if (e.applique === null)
     return e.ouvert
       ? { libelle: 'En attente de l’exécutant', ton: 'orange' }
-      : { libelle: 'Non rapporté', ton: 'gris' };
+      : // Critique Verre, constat F93 (11/12/2026) : « Non rapporté » devient une phrase.
+        { libelle: 'Aucun retour de l’exécutant', ton: 'gris' };
   const ouvert = e.applique === 'ouvert';
   if (ouvert !== e.ouvert)
     return { libelle: e.ouvert ? 'Ouverture en attente' : 'Fermeture en attente', ton: 'orange' };
   return ouvert ? { libelle: 'Ouvert', ton: 'vert' } : { libelle: 'Fermé', ton: 'gris' };
 }
+
+/** Décision enregistrée pour le flux, en clair (critique Verre, constat F93, 11/12/2026 : « Voulu : fermé » n'était pas
+    compris) : ouverture ou fermeture décidée, ou fermé faute de décision. */
+export const libelleDecision = (e: Pick<FluxExterneEtat, 'ouvert' | 'decideLe'>): string =>
+  e.ouvert ? 'Ouverture décidée' : e.decideLe ? 'Fermeture décidée' : 'Fermé par défaut';
 
 /** Ouvrir exige la case de validation cochée ; fermer se confirme sans case. Rien pendant un envoi. */
 export const peutConfirmer = (ouvrir: boolean, valide: boolean, envoi: boolean): boolean =>

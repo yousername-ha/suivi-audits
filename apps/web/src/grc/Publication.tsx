@@ -1,10 +1,10 @@
 import { Alert, Button, Card, Group, Select, Stack, Textarea, Text } from '@mantine/core';
-import { APropos } from '@suivi/ui';
+import { AideDePage } from '../components/Explication';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { methodTemplate, type FrameworkDefinition, type GrcObject } from '@suivi/shared';
 import { api, get, saveBlob } from '../api';
-import { ErrorAlert } from '../components/common';
+import { ErrorAlert, fmtDate } from '../components/common';
 import { PromotionBouton } from '../pilotage/Bibliotheque';
 import { LegacyFrameworks } from './LegacyFrameworks';
 import { ConfigurationEditor } from './ConfigurationEditor';
@@ -113,11 +113,11 @@ export function Publication({ smsi, type }: { smsi: string; type: 'methods' | 'f
   const write = can(type === 'methods' ? 'pilotage' : 'conformite', type === 'methods' ? 'administrer' : 'modifier');
   return (
     <Stack>
-      <APropos>
+      <AideDePage>
         {type === 'methods'
           ? 'Chaque périmètre conserve ses méthodes et versions. Les modèles sont des propositions organisationnelles à adapter ; aucun calcul unique n’est imposé.'
           : 'Activez les référentiels correspondant au périmètre. Les exigences sont issues de leurs publications ; aucun texte ISO sous licence n’est fourni.'}
-      </APropos>
+      </AideDePage>
       <Select
         label={type === 'methods' ? 'Méthode publiée' : 'Référentiel publié'}
         data={choices}
@@ -141,7 +141,7 @@ export function Publication({ smsi, type }: { smsi: string; type: 'methods' | 'f
           {historical && (
             <Card withBorder>
               <Text>
-                {historical.createdAt} · {historical.reason}
+                {fmtDate(historical.createdAt)} · {historical.reason}
               </Text>
               <Text component="pre">{JSON.stringify(historical.definition, null, 2)}</Text>
             </Card>
@@ -298,32 +298,35 @@ export function Publication({ smsi, type }: { smsi: string; type: 'methods' | 'f
         write &&
         (list.data as MethodVersion[] | undefined)?.map((m) => (
           <Card withBorder key={m.methodId}>
-            <Text fw={600}>
+            <Text className="texte-titre">
               {m.definition.name} · version {m.version}
             </Text>
-            <Button
-              variant="light"
-              onClick={async () => {
-                try {
-                  const scopes = await get<{ id: string; version: number }[]>('/api/grc/smsis');
-                  await api('PUT', `/api/grc/${smsi}/method`, {
-                    ifMatch: scopes.find((s) => s.id === smsi)?.version,
-                    body: { methodId: m.methodId, version: m.version, confirm: 'CHOISIR' },
-                  });
-                  await qc.invalidateQueries({ queryKey: ['grc'] });
-                } catch (e) {
-                  setError(e);
-                }
-              }}
-            >
-              Utiliser pour les nouveaux risques
-            </Button>
+            {/* Bouton à la largeur de son libellé (critique Verre, constat F68, 11/12/2026). */}
+            <Group>
+              <Button
+                variant="light"
+                onClick={async () => {
+                  try {
+                    const scopes = await get<{ id: string; version: number }[]>('/api/grc/smsis');
+                    await api('PUT', `/api/grc/${smsi}/method`, {
+                      ifMatch: scopes.find((s) => s.id === smsi)?.version,
+                      body: { methodId: m.methodId, version: m.version, confirm: 'CHOISIR' },
+                    });
+                    await qc.invalidateQueries({ queryKey: ['grc'] });
+                  } catch (e) {
+                    setError(e);
+                  }
+                }}
+              >
+                Utiliser pour les nouveaux risques
+              </Button>
+            </Group>
           </Card>
         ))}
       {type === 'frameworks' &&
         (list.data as GrcObject[] | undefined)?.map((o) => (
           <Card withBorder key={o.id}>
-            <Text fw={600}>{o.name}</Text>
+            <Text className="texte-titre">{o.name}</Text>
             <Text>
               Version de fiche {o.version} · {o.data.enabled ? 'Actif' : 'Inactif'}
             </Text>

@@ -16,7 +16,7 @@
   --suivi-verre-ombre: color-mix(in srgb, var(--mantine-color-black) 28%, transparent);
 }
 
-html:is([data-onglets='barre'], [data-onglets='pastilles'])
+html[data-onglets='barre']
   :is(.app-main .onglets-rubriques, .mantine-Tabs-list:not([data-orientation='vertical']), .retex-onglets, .as-tabs) {
   border: var(--suivi-trait-l) solid var(--suivi-verre-trait);
   background: linear-gradient(125deg, var(--suivi-verre-reflet), transparent 42%), var(--suivi-verre-fond);
@@ -26,7 +26,7 @@ html:is([data-onglets='barre'], [data-onglets='pastilles'])
   backdrop-filter: blur(14px) saturate(125%);
   -webkit-backdrop-filter: blur(14px) saturate(125%);
 }
-html:is([data-onglets='barre'], [data-onglets='pastilles'])
+html[data-onglets='barre']
   :is(
     .app-main .onglets-rubriques a,
     .mantine-Tabs-list:not([data-orientation='vertical']) > .mantine-Tabs-tab,
@@ -40,7 +40,7 @@ html:is([data-onglets='barre'], [data-onglets='pastilles'])
     border-color var(--suivi-motion),
     box-shadow var(--suivi-motion);
 }
-html:is([data-onglets='barre'], [data-onglets='pastilles'])
+html[data-onglets='barre']
   :is(
     .app-main .onglets-rubriques a,
     .mantine-Tabs-list:not([data-orientation='vertical']) > .mantine-Tabs-tab,
@@ -50,7 +50,7 @@ html:is([data-onglets='barre'], [data-onglets='pastilles'])
   color: var(--mantine-color-text);
   background: color-mix(in srgb, var(--suivi-verre-repere) 7%, transparent);
 }
-html:is([data-onglets='barre'], [data-onglets='pastilles'])
+html[data-onglets='barre']
   :is(
     .app-main .onglets-rubriques a[aria-current='page'],
     .mantine-Tabs-list:not([data-orientation='vertical']) > .mantine-Tabs-tab[data-active],
@@ -71,7 +71,7 @@ html:is([data-onglets='barre'], [data-onglets='pastilles'])
 
 /* Reprendre le sélecteur des commandes bleues garantit que le vieux fond plein et le liseré massif sont annulés. */
 .app-main
-  :is(.barre-outils__ajout, .fs-toolbar-end, .pr-toolbar-end, .barre-registre)
+  :is(.barre-outils__ajout, .barre-outils__annexes)
   :is(.mantine-Button-root:not([data-variant]), .mantine-Button-root[data-variant='filled'], .fs-ajouter):not(
     :disabled,
     [data-disabled]
@@ -87,7 +87,7 @@ html:is([data-onglets='barre'], [data-onglets='pastilles'])
   -webkit-backdrop-filter: blur(12px) saturate(125%);
 }
 .app-main
-  :is(.barre-outils__ajout, .fs-toolbar-end, .pr-toolbar-end, .barre-registre)
+  :is(.barre-outils__ajout, .barre-outils__annexes)
   :is(.mantine-Button-root:not([data-variant]), .mantine-Button-root[data-variant='filled'], .fs-ajouter):hover:not(
     :disabled,
     [data-disabled]
@@ -102,18 +102,9 @@ html:is([data-onglets='barre'], [data-onglets='pastilles'])
   inline-size: 1.125rem;
   block-size: 1.125rem;
 }
-.nav-commandes {
-  justify-content: center;
-}
-.nav-commandes > .theme-bascule {
-  flex: none;
-  border: var(--suivi-trait-l) solid var(--menu-trait);
-  background: color-mix(in srgb, var(--menu-fond-haut) 38%, transparent);
-  color: var(--menu-texte);
-}
 
 @media (prefers-reduced-transparency: reduce) {
-  html:is([data-onglets='barre'], [data-onglets='pastilles'])
+  html[data-onglets='barre']
     :is(.app-main .onglets-rubriques, .mantine-Tabs-list:not([data-orientation='vertical']), .retex-onglets, .as-tabs) {
     background: var(--suivi-surface);
     backdrop-filter: none;

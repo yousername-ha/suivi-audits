@@ -1,5 +1,12 @@
 import { z } from 'zod';
 import {
+  ContactFournisseur,
+  ContactFournisseurBody,
+  ContactFournisseurModification,
+  ContactsFournisseurReponse,
+  LOGO_OCTETS_MAX,
+  LogoFournisseur,
+  LogosFournisseursReponse,
   MatriceRaciBody,
   MatriceRaciReponse,
   SupplierBody,
@@ -11,8 +18,10 @@ import {
 } from '@suivi/shared';
 import type { Session } from '../../auth.js';
 import { route } from '../../http/route.js';
-import { requireIfMatch, setEtag } from '../../http/concurrency.js';
+import { empreinteIfMatch, requireIfMatch, setEtag } from '../../http/concurrency.js';
 import { base, scope, supplierParam, criterionParam } from './commun.js';
+
+const contactParam = supplierParam.extend({ contactId: z.uuid() });
 
 export const fournisseursRoutes = [
   route({
@@ -37,10 +46,15 @@ export const fournisseursRoutes = [
     access: 'fournisseurs:modifier' as const,
     method: 'PATCH',
     url: '/api/suppliers/:id',
-    summary: 'Modifier un fournisseur du registre (MFA, SSO, criticité, HDS, certificats, contrôles…)',
+    summary:
+      'Modifier un fournisseur du registre (MFA, SSO, criticité, HDS, certificats, contrôles…) ; If-Match facultatif = sourceSha de la fiche lue',
     params: z.object({ id: z.string().min(1).max(60) }),
     body: SupplierUpdateBody,
-    handler: async ({ svc, s, params, body, ip }) => svc.grc.suppliers.update(params.id, body, (s as Session).user, ip),
+    handler: async ({ svc, s, params, body, req, reply, ip }) => {
+      const r = await svc.grc.suppliers.update(params.id, body, (s as Session).user, ip, empreinteIfMatch(req));
+      setEtag(reply, r.sourceSha);
+      return r;
+    },
   }),
   route({
     ...base,
@@ -190,6 +204,114 @@ export const fournisseursRoutes = [
     params: supplierParam,
     handler: async ({ svc, s, params, req, ip }) =>
       svc.grc.raciFournisseurs.supprimer(params.id, requireIfMatch(req), (s as Session).user, ip),
+  }),
+  /* Logo du fournisseur (ADR 0119) : PNG ou JPEG, 256 Ko au plus, mêmes règles que le logo de l'organisation. */
+  route({
+    ...base,
+    access: 'fournisseurs:lire' as const,
+    method: 'GET',
+    url: '/api/suppliers/logos',
+    summary: 'Logos des fournisseurs du registre (identifiant, type, taille, version), sans leur contenu',
+    response: LogosFournisseursReponse,
+    handler: async ({ svc, s }) => svc.grc.logosFournisseurs.liste((s as Session).user),
+  }),
+  route({
+    ...base,
+    access: 'fournisseurs:lire' as const,
+    method: 'GET',
+    url: '/api/suppliers/:id/logo',
+    summary: 'Logo du fournisseur (image PNG ou JPEG) ; 404 sans logo',
+    params: supplierParam,
+    handler: async ({ svc, s, params, reply }) => {
+      const r = await svc.grc.logosFournisseurs.image(params.id, (s as Session).user);
+      reply
+        .header('Content-Type', r.type)
+        .header('Cache-Control', 'no-cache')
+        .header('Content-Security-Policy', "default-src 'none'; sandbox");
+      // X-Content-Type-Options: nosniff est posé sur toutes les réponses (http/security.ts).
+      return reply.send(r.contenu);
+    },
+  }),
+  route({
+    ...base,
+    access: 'fournisseurs:modifier' as const,
+    method: 'PUT',
+    url: '/api/suppliers/:id/logo',
+    summary: 'Déposer ou remplacer le logo du fournisseur (PNG ou JPEG, 256 Ko au plus)',
+    params: supplierParam,
+    raw: true,
+    bodyLimit: LOGO_OCTETS_MAX,
+    response: LogoFournisseur,
+    handler: async ({ svc, s, params, body, ip }) =>
+      svc.grc.logosFournisseurs.deposer(params.id, body, (s as Session).user, ip),
+  }),
+  route({
+    ...base,
+    access: 'fournisseurs:supprimer' as const,
+    method: 'DELETE',
+    url: '/api/suppliers/:id/logo',
+    summary: 'Retirer le logo du fournisseur (droit « supprimer », ADR 0068)',
+    params: supplierParam,
+    handler: async ({ svc, s, params, ip }) => svc.grc.logosFournisseurs.retirer(params.id, (s as Session).user, ip),
+  }),
+  /* Contacts du fournisseur (ADR 0120) : plusieurs contacts typés ; modification et retrait avec If-Match. */
+  route({
+    ...base,
+    access: 'fournisseurs:lire' as const,
+    method: 'GET',
+    url: '/api/suppliers/:id/contacts',
+    summary: 'Contacts du fournisseur (type, nom, prénom, rôle, e-mail, téléphone), dans leur ordre',
+    params: supplierParam,
+    response: ContactsFournisseurReponse,
+    handler: async ({ svc, s, params }) => svc.grc.contactsFournisseurs.liste(params.id, (s as Session).user),
+  }),
+  route({
+    ...base,
+    access: 'fournisseurs:modifier' as const,
+    method: 'POST',
+    url: '/api/suppliers/:id/contacts',
+    summary: 'Ajouter un contact au fournisseur (au moins un nom ou un e-mail ; 50 contacts au plus)',
+    params: supplierParam,
+    body: ContactFournisseurBody,
+    response: ContactFournisseur,
+    status: 201,
+    handler: async ({ svc, s, params, body, reply, ip }) => {
+      const r = await svc.grc.contactsFournisseurs.creer(params.id, body, (s as Session).user, ip);
+      setEtag(reply, r.version);
+      return r;
+    },
+  }),
+  route({
+    ...base,
+    access: 'fournisseurs:modifier' as const,
+    method: 'PATCH',
+    url: '/api/suppliers/:id/contacts/:contactId',
+    summary: 'Modifier un contact du fournisseur (If-Match = version du contact)',
+    params: contactParam,
+    body: ContactFournisseurModification,
+    response: ContactFournisseur,
+    handler: async ({ svc, s, params, body, req, reply, ip }) => {
+      const r = await svc.grc.contactsFournisseurs.modifier(
+        params.id,
+        params.contactId,
+        body,
+        requireIfMatch(req),
+        (s as Session).user,
+        ip,
+      );
+      setEtag(reply, r.version);
+      return r;
+    },
+  }),
+  route({
+    ...base,
+    access: 'fournisseurs:supprimer' as const,
+    method: 'DELETE',
+    url: '/api/suppliers/:id/contacts/:contactId',
+    summary: 'Retirer un contact du fournisseur (droit « supprimer », ADR 0068 ; If-Match = version du contact)',
+    params: contactParam,
+    handler: async ({ svc, s, params, req, ip }) =>
+      svc.grc.contactsFournisseurs.retirer(params.id, params.contactId, requireIfMatch(req), (s as Session).user, ip),
   }),
   route({
     ...base,

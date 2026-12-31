@@ -20,8 +20,8 @@ const normaliser = (texte: string) => texte.normalize('NFD').replace(/\p{M}/gu, 
 /** Présentation fidèle des deux champs historiques : seule une catégorie explicite autorise un classement.
  * Les préfixes « Interne : … », « [Externe] … » et les titres sur leur propre ligne sont reconnus.
  * Le contenu des catégories reste brut pour pouvoir aussi l'utiliser dans les zones de saisie. */
-export function repartirContexte(texte: string, famille: FamilleContexte): TextesContexte {
-  const groupes: Record<keyof TextesContexte, string[]> = { premier: [], second: [], aPreciser: [] };
+export function lignesClassees(texte: string, famille: FamilleContexte) {
+  const lignes: { index: number; groupe: keyof TextesContexte; contenu: string; prefixe: string }[] = [];
   const noms: Record<string, keyof TextesContexte> = {
     'a preciser': 'aPreciser',
     'non classe': 'aPreciser',
@@ -40,7 +40,7 @@ export function repartirContexte(texte: string, famille: FamilleContexte): Texte
       : { interface: 'premier', interfaces: 'premier', dependance: 'second', dependances: 'second' }),
   };
   let groupe: keyof TextesContexte = 'aPreciser';
-  for (const ligne of texte.split(/\r?\n/)) {
+  for (const [index, ligne] of texte.split(/\r?\n/).entries()) {
     const recherche = ligne.trim().replace(/^[-*•]\s+/, '');
     const prefixe = recherche.match(/^\[([^\]]+)\]\s*(.*)$/) ?? recherche.match(/^([^:]+):\s?(.*)$/);
     const nom = prefixe?.[1] ?? recherche;
@@ -48,11 +48,21 @@ export function repartirContexte(texte: string, famille: FamilleContexte): Texte
     const cible = Object.hasOwn(noms, cle) ? noms[cle] : undefined;
     if (cible) {
       if (prefixe?.[2]) {
-        groupes[cible].push(prefixe[2]);
+        lignes.push({
+          index,
+          groupe: cible,
+          contenu: prefixe[2],
+          prefixe: ligne.slice(0, ligne.lastIndexOf(prefixe[2])),
+        });
         groupe = 'aPreciser';
       } else groupe = cible;
-    } else groupes[groupe].push(ligne);
+    } else lignes.push({ index, groupe, contenu: ligne, prefixe: '' });
   }
+  return lignes;
+}
+export function repartirContexte(texte: string, famille: FamilleContexte): TextesContexte {
+  const groupes: Record<keyof TextesContexte, string[]> = { premier: [], second: [], aPreciser: [] };
+  for (const ligne of lignesClassees(texte, famille)) groupes[ligne.groupe].push(ligne.contenu);
   return {
     premier: groupes.premier.join('\n'),
     second: groupes.second.join('\n'),

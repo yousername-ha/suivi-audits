@@ -20,7 +20,7 @@ import {
 } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
 import { notifications } from '@mantine/notifications';
-import { MODULE_LABELS } from '@suivi/shared';
+import { MODULE_LABELS, pluriel } from '@suivi/shared';
 import {
   ADD_TYPES,
   CREATABLE,
@@ -243,8 +243,15 @@ function CartographieContenu() {
   const sec = pc.secondaires ?? false;
   const gen = pc.propositions ?? true;
   const panneau = pc.panneau ?? true;
-  const majPrefs = (patch: Partial<typeof pc>) => void save({ cartographie: { ...pc, ...patch } }).catch(() => {});
+  // Les réglages de la carte sont fusionnés avec les préférences les plus récentes, pas avec la copie de ce rendu : un
+  // enregistrement différé (cadrage) ne ramène pas un référentiel basculé entre-temps (CARTO-06).
+  const majPrefs = (patch: Partial<typeof pc>) =>
+    void save((p) => ({ cartographie: { ...(p.cartographie ?? {}), ...patch } })).catch(() => {});
   const [vps, setVps] = useState<Partial<Record<MapView, Viewport>>>(pc.viewport ?? {});
+  const vpsCourants = useRef(vps);
+  useEffect(() => {
+    vpsCourants.current = vps;
+  }, [vps]);
   const taille = useRef({ w: 800, h: 500 });
   const vpTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const editMode = edit && canEdit;
@@ -266,14 +273,14 @@ function CartographieContenu() {
       if (persist) {
         if (vpTimer.current) clearTimeout(vpTimer.current);
         vpTimer.current = setTimeout(() => {
-          setVps((x) => {
-            void save({ cartographie: { ...pc, viewport: { ...(pc.viewport ?? {}), ...x } } }).catch(() => {});
-            return x;
-          });
+          const x = vpsCourants.current;
+          void save((p) => ({
+            cartographie: { ...(p.cartographie ?? {}), viewport: { ...(p.cartographie?.viewport ?? {}), ...x } },
+          })).catch(() => {});
         }, 1500);
       }
     },
-    [view, pc, save],
+    [view, save],
   );
   // Taille réelle de la zone au moment du centrage ou de l'ajustement : la taille mémorisée n'est mise à jour par
   // l'observateur de redimensionnement qu'à l'image suivante ; juste après l'ouverture de la carte, elle vaut encore
@@ -377,7 +384,7 @@ function CartographieContenu() {
       muter((l) => generateLayout(l, ctx, view, refs, o, nouvelId));
       setSel(null);
       setVps((x) => ({ ...x, [view]: undefined }));
-      notifications.show({ message: `Carte générée : ${refs.length} objets. Pensez à l’enregistrer.` });
+      notifications.show({ message: `Carte générée : ${pluriel(refs.length, 'objet')}. Pensez à l’enregistrer.` });
     };
     if (refs.length > GENERATE_CONFIRM)
       setConfirmation({
@@ -615,7 +622,7 @@ function CartographieContenu() {
     const c = d.cible;
     const multi = sel?.k === 'm' && c.k === 'n' && sel.refs.includes(c.ref);
     if (multi) {
-      E.push({ titre: `${(sel as { refs: string[] }).refs.length} objets sélectionnés` });
+      E.push({ titre: pluriel((sel as { refs: string[] }).refs.length, 'objet sélectionné', 'objets sélectionnés') });
       if (canEdit) {
         const avecEdition = (f: () => void) => () => {
           setEdit(true);
@@ -895,11 +902,14 @@ function CartographieContenu() {
       </Center>
     );
   const erreurChargement = objetsQ.error ?? cartesQ.error;
-  const titre = MAP_VIEW_TITLES[view];
-  const sousTitre =
+  // Titre de la page : le libellé du menu ; la vue affichée (contexte ou processus) ouvre la description (critique
+  // Verre, constat F56, 11/12/2026). Les exports gardent le titre de la vue (MAP_VIEW_TITLES).
+  const titre = 'Cartographie du SMSI';
+  const sousTitre = `${MAP_VIEW_TITLES[view]} : ${
     view === 'context'
       ? 'Périmètre • Parties intéressées • Enjeux • Sites et systèmes • Fournisseurs'
-      : 'Pilotage • Réalisation • Support • Sous-processus et flux';
+      : 'Pilotage • Réalisation • Support • Sous-processus et flux'
+  }`;
 
   const barreVue = (
     <Group gap="xs" wrap="wrap">
@@ -1214,157 +1224,159 @@ function CartographieContenu() {
     );
 
   return (
-    <Page>
-      <div className={`carte-page${full ? ' carte-plein-ecran' : ''}`}>
-        <PageHeader title={titre} description={sousTitre} actions={barreVue} />
-        <ErrorAlert error={erreurChargement} />
-        <ErrorAlert error={erreur} />
-        {outils}
-        {bandeaux}
-        {!!objetsQ.data?.hiddenModules.length && (
-          <Text size="xs" c="dimmed">
-            Certains objets ne sont pas affichés : vos droits ne permettent pas de consulter leur module d’origine.
-          </Text>
-        )}
-        {vide}
-        {layout && scene && (
-          <div
-            className={`carte-grille${panneau || editMode ? '' : ' sans-panneau'}${large && inspecteur ? ' avec-inspecteur' : ''}`}
-          >
-            {(panneau || editMode) && (
-              <div className="carte-panneau carte-colonne">
-                {editMode && (
-                  <Palette
-                    view={view}
-                    types={typesCreables}
-                    nonPlaces={nonPlaces}
-                    arme={arme}
-                    onSaisie={saisiePalette}
-                    onClavier={(e) => {
-                      const c = canevasApi.current?.centre();
-                      if (c) demander(e, c.monde);
-                    }}
-                  />
-                )}
-                {panneau && (
-                  <Panneau
-                    view={view}
-                    layout={layout}
-                    lookup={lookup}
-                    std={std}
-                    preset={presets[view]}
-                    sec={sec}
-                    gen={gen}
-                    onStd={(s) => majPrefs({ referentiels: s })}
-                    onPreset={(k) => setPresets((x) => ({ ...x, [view]: k }))}
-                    onSec={(v) => majPrefs({ secondaires: v })}
-                    onGen={(v) => majPrefs({ propositions: v })}
-                    sante={sante}
-                    onSante={setSante}
-                    norme9001={norme9001}
-                  />
-                )}
+    // En-tête enfant direct de la page (surtitre de famille, onglets sous le titre) : la page elle-même est la boîte de la
+    // carte, plein écran compris (décision du RSSI du 08/12/2026, « Surtitre partout »).
+    <Page className={`carte-page${full ? ' carte-plein-ecran' : ''}`}>
+      <PageHeader title={titre} description={sousTitre} actions={barreVue} />
+      <ErrorAlert error={erreurChargement} />
+      <ErrorAlert error={erreur} />
+      {outils}
+      {bandeaux}
+      {!!objetsQ.data?.hiddenModules.length && (
+        <Text size="xs" c="dimmed">
+          Certains objets ne sont pas affichés : vos droits ne permettent pas de consulter leur module d’origine.
+        </Text>
+      )}
+      {vide}
+      {layout && scene && (
+        <div
+          className={`carte-grille${panneau || editMode ? '' : ' sans-panneau'}${large && inspecteur ? ' avec-inspecteur' : ''}`}
+        >
+          {(panneau || editMode) && (
+            <div className="carte-panneau carte-colonne">
+              {editMode && (
+                <Palette
+                  view={view}
+                  types={typesCreables}
+                  nonPlaces={nonPlaces}
+                  arme={arme}
+                  onSaisie={saisiePalette}
+                  onClavier={(e) => {
+                    const c = canevasApi.current?.centre();
+                    if (c) demander(e, c.monde);
+                  }}
+                />
+              )}
+              {panneau && (
+                <Panneau
+                  view={view}
+                  layout={layout}
+                  lookup={lookup}
+                  std={std}
+                  preset={presets[view]}
+                  sec={sec}
+                  gen={gen}
+                  onStd={(s) => majPrefs({ referentiels: s })}
+                  onPreset={(k) => setPresets((x) => ({ ...x, [view]: k }))}
+                  onSec={(v) => majPrefs({ secondaires: v })}
+                  onGen={(v) => majPrefs({ propositions: v })}
+                  sante={sante}
+                  onSante={setSante}
+                  norme9001={norme9001}
+                />
+              )}
+            </div>
+          )}
+          <div className="carte-canevas" ref={canevas}>
+            <Canevas
+              layout={layout}
+              view={view}
+              scene={scene}
+              lookup={lookup}
+              std={std}
+              hidden={hidden}
+              sel={sel}
+              edit={editMode}
+              linkSrc={link ? link.src : undefined}
+              vp={vp ?? { x: 0, y: 0, k: 1 }}
+              setVp={setVp}
+              onSize={(wd, h) => {
+                taille.current = { w: wd, h };
+                // Ajustement initial que l'effet n'a pas pu faire, la zone n'étant pas encore mise en page.
+                if (!vp && scene && scene.nodes.length) setVp(fitViewport(scene, wd, h));
+              }}
+              onLive={(l) => majTravail((cur) => ({ ...cur, layout: l }))}
+              onCommit={(before) =>
+                majTravail((cur) => ({
+                  ...cur,
+                  dirty: true,
+                  undo: [...cur.undo, before].slice(-UNDO_LEVELS),
+                  redo: [],
+                }))
+              }
+              onSelect={(s) => {
+                setSel(s);
+                setInfo(false);
+              }}
+              onOpen={(r) => {
+                // En édition, double-clic sur un objet renommable : renommer (CARTO-18) ; sinon, sa fiche.
+                if (editMode && canRename(r) && objs.has(r)) demanderRenommage(r);
+                else {
+                  setSel({ k: 'n', ref: r });
+                  setInfo(false);
+                }
+              }}
+              onMenu={(d) => {
+                // La sélection ne change pas : les actions du menu visent l'objet cliqué (la fiche ne masque pas le
+                // menu).
+                setArme(null);
+                setMenu(d);
+              }}
+              arme={!!arme}
+              onPlace={(m) => arme && demander(arme, m)}
+              apiRef={canevasApi}
+              // Libellés lisibles au survol, au focus et au zoom (décision du RSSI du 03/12/2026, prototype).
+              lisibilite
+              surcouche={(t) => (
+                <>
+                  {glisse?.ecran && <Fantome e={glisse.e} ecran={glisse.ecran} />}
+                  {menu && (
+                    <MenuContextuel
+                      entrees={entreesMenu(menu)}
+                      ecran={menu.ecran}
+                      taille={t}
+                      titre="Actions sur la carte"
+                      onClose={() => setMenu(null)}
+                    />
+                  )}
+                </>
+              )}
+              onLink={(r) => {
+                if (!link) return;
+                if (!link.src) setLink({ src: r });
+                else if (link.src !== r) setLiaison({ s: link.src, t: r });
+              }}
+            />
+            {(link || editMode || arme) && (
+              <div className="carte-astuce" role="status">
+                <Text size="sm">
+                  {arme
+                    ? `Cliquez sur la carte pour placer : ${libelleElement(arme)}`
+                    : link
+                      ? link.src
+                        ? 'Cliquez sur l’objet cible'
+                        : 'Cliquez sur l’objet source'
+                      : 'Mode édition : clic droit pour créer, glisser pour déplacer, Maj+clic pour sélectionner plusieurs objets, Suppr pour retirer de la carte'}
+                </Text>
+                <Button
+                  size="compact-xs"
+                  variant="subtle"
+                  className="carte-astuce-bouton"
+                  onClick={() => (arme ? setArme(null) : link ? setLink(undefined) : basculerEdition())}
+                >
+                  {arme || link ? 'Annuler' : 'Terminer'}
+                </Button>
               </div>
             )}
-            <div className="carte-canevas" ref={canevas}>
-              <Canevas
-                layout={layout}
-                view={view}
-                scene={scene}
-                lookup={lookup}
-                std={std}
-                hidden={hidden}
-                sel={sel}
-                edit={editMode}
-                linkSrc={link ? link.src : undefined}
-                vp={vp ?? { x: 0, y: 0, k: 1 }}
-                setVp={setVp}
-                onSize={(wd, h) => {
-                  taille.current = { w: wd, h };
-                  // Ajustement initial que l'effet n'a pas pu faire, la zone n'étant pas encore mise en page.
-                  if (!vp && scene && scene.nodes.length) setVp(fitViewport(scene, wd, h));
-                }}
-                onLive={(l) => majTravail((cur) => ({ ...cur, layout: l }))}
-                onCommit={(before) =>
-                  majTravail((cur) => ({
-                    ...cur,
-                    dirty: true,
-                    undo: [...cur.undo, before].slice(-UNDO_LEVELS),
-                    redo: [],
-                  }))
-                }
-                onSelect={(s) => {
-                  setSel(s);
-                  setInfo(false);
-                }}
-                onOpen={(r) => {
-                  // En édition, double-clic sur un objet renommable : renommer (CARTO-18) ; sinon, sa fiche.
-                  if (editMode && canRename(r) && objs.has(r)) demanderRenommage(r);
-                  else {
-                    setSel({ k: 'n', ref: r });
-                    setInfo(false);
-                  }
-                }}
-                onMenu={(d) => {
-                  // La sélection ne change pas : les actions du menu visent l'objet cliqué (la fiche ne masque pas le
-                  // menu).
-                  setArme(null);
-                  setMenu(d);
-                }}
-                arme={!!arme}
-                onPlace={(m) => arme && demander(arme, m)}
-                apiRef={canevasApi}
-                surcouche={(t) => (
-                  <>
-                    {glisse?.ecran && <Fantome e={glisse.e} ecran={glisse.ecran} />}
-                    {menu && (
-                      <MenuContextuel
-                        entrees={entreesMenu(menu)}
-                        ecran={menu.ecran}
-                        taille={t}
-                        titre="Actions sur la carte"
-                        onClose={() => setMenu(null)}
-                      />
-                    )}
-                  </>
-                )}
-                onLink={(r) => {
-                  if (!link) return;
-                  if (!link.src) setLink({ src: r });
-                  else if (link.src !== r) setLiaison({ s: link.src, t: r });
-                }}
-              />
-              {(link || editMode || arme) && (
-                <div className="carte-astuce" role="status">
-                  <Text size="sm">
-                    {arme
-                      ? `Cliquez sur la carte pour placer : ${libelleElement(arme)}`
-                      : link
-                        ? link.src
-                          ? 'Cliquez sur l’objet cible'
-                          : 'Cliquez sur l’objet source'
-                        : 'Mode édition : clic droit pour créer, glisser pour déplacer, Maj+clic pour sélectionner plusieurs objets, Suppr pour retirer de la carte'}
-                  </Text>
-                  <Button
-                    size="compact-xs"
-                    variant="subtle"
-                    className="carte-astuce-bouton"
-                    onClick={() => (arme ? setArme(null) : link ? setLink(undefined) : basculerEdition())}
-                  >
-                    {arme || link ? 'Annuler' : 'Terminer'}
-                  </Button>
-                </div>
-              )}
-              {!large && inspecteur && <aside className="carte-inspecteur">{inspecteur}</aside>}
-            </div>
-            {large && inspecteur && (
-              <aside className="carte-inspecteur-fixe" aria-label="Fiche de la sélection">
-                {inspecteur}
-              </aside>
-            )}
+            {!large && inspecteur && <aside className="carte-inspecteur">{inspecteur}</aside>}
           </div>
-        )}
-      </div>
+          {large && inspecteur && (
+            <aside className="carte-inspecteur-fixe" aria-label="Fiche de la sélection">
+              {inspecteur}
+            </aside>
+          )}
+        </div>
+      )}
 
       <Assistant
         opened={assistant}

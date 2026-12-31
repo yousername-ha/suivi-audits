@@ -10,8 +10,10 @@
    - Rapport de pilotage (mois ou période libre) : sections et tableaux composés ici, rendus tels quels à l'écran (page
      imprimable) et dans l'export CSV. */
 import { z } from 'zod';
+import { jourFr } from './francais.js';
 import type { MesuresDelaisDto, DelaisCorrection, ExceptionDto, StatutException } from './delais-vulnerabilites.js';
 import {
+  libelleDansLesDelais,
   libelleDelai,
   libelleDuree,
   libelleTaux,
@@ -201,7 +203,8 @@ export const JourCivil = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/, 'Date au format AAAA-MM-JJ.')
   .refine((j) => Number.isFinite(enMs(j)) && versJour(enMs(j)) === j, 'Date invalide.');
-export const fmtJour = (j: string | null) => (j ? j.split('-').reverse().join('/') : '');
+/** Jour au format jj/mm/aaaa (instant ISO : jour civil de Paris), vide sans valeur : voir `jourFr` (constat F38). */
+export const fmtJour = (j: string | null | undefined) => jourFr(j);
 
 /* ------------------------------------------------------------------ Tendances */
 /** Périodes proposées, en jours : 30 jours (jour par jour), puis 13, 26 et 52 semaines (semaine après semaine). */
@@ -702,7 +705,7 @@ export function tableauxRapport(r: RapportVulnerabilitesDto): TableauRapport[] {
           String(m.nombre),
           libelleDuree(m.moyenneHeures),
           libelleDuree(m.medianeHeures),
-          m.avecDelai ? `${m.dansLesDelais} sur ${m.avecDelai}` : 'Sans délai',
+          libelleDansLesDelais(m),
           libelleTaux(m.taux),
         ]),
         [
@@ -711,9 +714,7 @@ export function tableauxRapport(r: RapportVulnerabilitesDto): TableauRapport[] {
           String(r.delais.mesures.total.nombre),
           libelleDuree(r.delais.mesures.total.moyenneHeures),
           libelleDuree(r.delais.mesures.total.medianeHeures),
-          r.delais.mesures.total.avecDelai
-            ? `${r.delais.mesures.total.dansLesDelais} sur ${r.delais.mesures.total.avecDelai}`
-            : 'Sans délai',
+          libelleDansLesDelais(r.delais.mesures.total),
           libelleTaux(r.delais.mesures.total.taux),
         ],
       ],

@@ -2,7 +2,14 @@
    temps réel entre deux navigateurs. Les tests s'enchaînent (état partagé : la pile n'est installée qu'une fois). */
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { expect, test, type Browser, type BrowserContextOptions, type Page } from '@playwright/test';
+import {
+  expect,
+  test,
+  type Browser,
+  type BrowserContext,
+  type BrowserContextOptions,
+  type Page,
+} from '@playwright/test';
 import {
   apiLogin,
   csrfOf,
@@ -25,8 +32,18 @@ const ADMIN = 'rssi';
 let adminSecret = '';
 const fixture = path.resolve(import.meta.dirname, '../../fixtures/legacy-fixture.json');
 
+/** Sessions ouvertes par le test en cours, refermées à la fin : une page oubliée reste affichée et animée, et ralentit
+    les fichiers suivants (mesure du glisser de la cartographie, 30/12/2026). Gardées en cas d'échec pour la capture. */
+const ouvertes: BrowserContext[] = [];
+test.afterEach(async () => {
+  const info = test.info();
+  const fermer = ouvertes.splice(0);
+  if (info.status === info.expectedStatus) for (const ctx of fermer) await ctx.close();
+});
+
 async function newPage(browser: Browser) {
   const ctx = await browser.newContext({ ignoreHTTPSErrors: true, locale: 'fr-FR' });
+  ouvertes.push(ctx);
   const page = await ctx.newPage();
   return { ctx, page, problems: watchPage(page) };
 }
@@ -36,6 +53,7 @@ async function newPage(browser: Browser) {
 async function ouvrirAdmin(browser: Browser, options: BrowserContextOptions = {}) {
   const { state } = await sessionAdmin(browser);
   const ctx = await browser.newContext({ storageState: state, ignoreHTTPSErrors: true, locale: 'fr-FR', ...options });
+  ouvertes.push(ctx);
   const page = await ctx.newPage();
   const problems = watchPage(page);
   await page.goto('/');
@@ -151,6 +169,21 @@ test('installation : jeton, création de l’administrateur, activation de la do
     modules: { module: string; ouvert: boolean }[];
   };
   expect(flux.modules.filter((m) => m.ouvert)).toEqual([]);
+  // Style « Verre » unique et thème sombre par défaut (ADR 0121), même dans un navigateur réglé en clair. La suite règle
+  // ensuite le thème de l'instance sur « Automatique » : les captures claires et sombres suivent le thème émulé du
+  // navigateur, comme avant.
+  await expect(page.locator('html')).toHaveAttribute('data-style', 'verre');
+  await expect(page.locator('html')).toHaveAttribute('data-mantine-color-scheme', 'dark');
+  const apparence = (await (await page.request.get('/api/settings/apparence')).json()) as {
+    values: Record<string, unknown>;
+    version: number;
+  };
+  expect(apparence.values).toMatchObject({ style: 'verre', theme: 'sombre' });
+  const auto = await page.request.put('/api/settings/apparence', {
+    headers: { 'x-csrf-token': await csrfOf(page.request), 'if-match': String(apparence.version) },
+    data: { ...apparence.values, theme: 'auto' },
+  });
+  expect(auto.ok(), await auto.text()).toBe(true);
   // L'étape n'est plus reposée : son adresse renvoie à l'accueil.
   await page.goto('/installation/flux-externes');
   await expect(page.getByRole('heading', { name: /^Bonjour Responsable SSI/ })).toBeVisible();
@@ -243,7 +276,8 @@ test('connexion avec double authentification ; code erroné refusé', async ({ b
 
 test('documents : dépôt, fiche, modification, version', async ({ browser }) => {
   const { page, problems } = await ouvrirAdmin(browser);
-  await page.getByRole('link', { name: 'Documents', exact: true }).filter({ visible: true }).click();
+  // Critique Verre, constat F81 (11/12/2026) : une famille du menu complet est un bouton qui déplie, plus un lien.
+  await page.getByRole('button', { name: 'Documents', exact: true }).filter({ visible: true }).click();
   await page.getByRole('link', { name: 'Documents et liens', exact: true }).filter({ visible: true }).click();
   const chooser = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: 'Déposer des documents' }).click();
@@ -254,14 +288,17 @@ test('documents : dépôt, fiche, modification, version', async ({ browser }) =>
     mimeType: 'text/plain',
     buffer: Buffer.from('Politique de sécurité — test de bout en bout\n'),
   });
-  await page.getByRole('button', { name: 'politique-securite' }).click();
+  await page.getByRole('button', { name: 'Afficher politique-securite' }).click();
   await expect(page.getByRole('heading', { name: 'politique-securite' })).toBeVisible();
-  await page.getByRole('button', { name: 'Modifier' }).click();
-  await page.getByLabel('Titre').fill('Politique de sécurité');
-  await page.getByRole('button', { name: 'Enregistrer' }).click();
-  await expect(page.getByRole('heading', { name: 'Politique de sécurité' })).toBeVisible();
+  // Rendu Verre : la ligne choisie s'affiche dans le volet de lecture ; la fiche s'ouvre et se modifie dans une fenêtre.
+  await page.getByRole('button', { name: 'Modifier la fiche' }).click();
+  const fiche = page.getByRole('dialog', { name: 'Fiche du document' });
+  await fiche.getByRole('button', { name: 'Modifier', exact: true }).click();
+  await fiche.getByLabel('Titre').fill('Politique de sécurité');
+  await fiche.getByRole('button', { name: 'Enregistrer' }).click();
+  await expect(fiche.getByRole('heading', { name: 'Politique de sécurité' })).toBeVisible();
   const dl = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Télécharger' }).click();
+  await fiche.getByRole('button', { name: 'Télécharger', exact: true }).click();
   expect(readFileSync(await (await dl).path(), 'utf8')).toContain('test de bout en bout');
   expect(problems).toEqual([]);
 });
@@ -310,10 +347,11 @@ test('temps réel : deux navigateurs, présence et mise à jour sans rechargemen
   // A ajoute un lien : il apparaît chez B sans rechargement.
   await a.page.getByRole('tab', { name: 'Liens' }).click();
   await a.page.getByRole('button', { name: 'Ajouter un lien' }).click();
-  await a.page.getByLabel('Adresse').fill('https://intranet.example.invalid/politiques');
-  await a.page.getByLabel('Titre').fill('Politiques internes');
-  await a.page.getByRole('button', { name: 'Enregistrer' }).click();
-  await expect(b.page.getByRole('link', { name: 'Politiques internes' })).toBeVisible();
+  const ajout = a.page.getByRole('dialog', { name: 'Ajouter un lien' });
+  await ajout.getByLabel('Adresse').fill('https://intranet.example.invalid/politiques');
+  await ajout.getByLabel('Titre').fill('Politiques internes');
+  await ajout.getByRole('button', { name: 'Enregistrer' }).click();
+  await expect(b.page.getByRole('button', { name: 'Afficher Politiques internes' })).toBeVisible();
 
   expect(a.problems).toEqual([]);
   expect(b.problems).toEqual([]);
@@ -337,7 +375,7 @@ test('droits : groupe, rôle personnalisé, refus puis accord', async ({ browser
 
   // 1. Création d'un groupe portant le rôle Lecteur, avec la lectrice comme membre (interface).
   await a.page.goto('/admin/groups');
-  await a.page.getByRole('button', { name: 'Nouveau groupe' }).click();
+  await a.page.getByRole('button', { name: 'Créer un groupe' }).click();
   const dlg = a.page.getByRole('dialog');
   await dlg.getByRole('textbox', { name: 'Nom', exact: true }).fill('Équipe de lecture');
   await dlg.getByRole('combobox', { name: 'Rôles portés par le groupe' }).click();
@@ -346,7 +384,8 @@ test('droits : groupe, rôle personnalisé, refus puis accord', async ({ browser
   await dlg.getByRole('combobox', { name: 'Membres' }).click();
   await a.page.getByRole('option', { name: /Lectrice/ }).click();
   await dlg.getByRole('textbox', { name: 'Nom', exact: true }).click();
-  await dlg.getByRole('button', { name: 'Créer' }).click();
+  // Pied commun des fenêtres (critique Verre, constat F47, 11/12/2026) : « Créer » devient « Enregistrer ».
+  await dlg.getByRole('button', { name: 'Enregistrer', exact: true }).click();
   await expect(a.page.getByRole('cell', { name: /Équipe de lecture/ })).toBeVisible();
 
   // 2. La lectrice consulte les documents, mais ne peut pas ajouter de lien (refus du serveur, bouton absent).

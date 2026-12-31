@@ -4,6 +4,8 @@
    `plansOf` (l. 3641, 3644), et les écarts ouverts de `viewDash` (l. 4855). L'état reçu est déjà filtré selon les droits :
    un module masqué est vide. Aucun de ces chiffres n'est un taux de conformité certifié. */
 
+import { formatNombreUnite } from './metriques.js';
+
 type Obj = Record<string, unknown>;
 const arr = (v: unknown): Obj[] => (Array.isArray(v) ? (v.filter((x) => x && typeof x === 'object') as Obj[]) : []);
 const obj = (v: unknown): Obj => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Obj) : {});
@@ -106,14 +108,19 @@ export function valeurIndicateur(ind: Obj, state: Obj): { v: unknown; calcule: b
     .filter((x) => !x.hist);
   const derniere = valeurs[valeurs.length - 1];
   if (auto) return { v: auto.v, calcule: true, date: '' };
-  return { v: derniere ? derniere.v : null, calcule: false, date: derniere ? str(derniere.date) : '' };
+  return { v: derniere ? derniere.v : null, calcule: !!ind.formule, date: derniere ? str(derniere.date) : '' };
 }
+
+/** Taux de l'outil historique : une cible entre 0 et 1 se lit en pourcentage. Un indicateur à formule (ADR 0123) porte son
+    unité : une cible de 1 y vaut 1. */
+export const estTaux = (ind: Obj): boolean =>
+  !ind.formule && typeof ind.target === 'number' && ind.target > 0 && ind.target <= 1;
 
 /** `fmtVal(ind, v)` : taux (cible entre 0 et 1) en pourcentage, nombres à la française, « – » sans valeur. */
 export function formatValeurIndicateur(ind: Obj, v: unknown): string {
   if (v == null || v === '') return '–';
-  const taux = typeof ind.target === 'number' && ind.target > 0 && ind.target <= 1;
-  if (typeof v === 'number' && taux) return String(Math.round(v * 1000) / 10).replace('.', ',') + ' %';
+  if (ind.formule && typeof v === 'number') return formatNombreUnite(v, str(ind.unite));
+  if (typeof v === 'number' && estTaux(ind)) return String(Math.round(v * 1000) / 10).replace('.', ',') + ' %';
   if (typeof v === 'number') return String(v).replace('.', ',');
   return str(v);
 }
@@ -147,7 +154,7 @@ export function detailMesures(
     tendance = derniere.v > precedente.v ? '↗' : derniere.v < precedente.v ? '↘' : '→';
   const h = historiques[historiques.length - 1];
   const entier = (v: unknown) =>
-    typeof v === 'number' && Number.isInteger(v) ? String(v) : formatValeurIndicateur(ind, v);
+    typeof v === 'number' && Number.isInteger(v) && !ind.formule ? String(v) : formatValeurIndicateur(ind, v);
   return {
     tendance,
     source: auto ? auto.src : derniere ? str(derniere.date) : '',
@@ -164,8 +171,7 @@ export function analyserValeurIndicateur(ind: Obj, saisie: string): string | num
     return /^oui$/i.test(brut) ? 'Oui' : /^non$/i.test(brut) ? 'Non' : brut;
   let n = parseFloat(brut.replace(',', '.').replace(/%/g, ''));
   if (Number.isNaN(n)) return brut;
-  const taux = typeof ind.target === 'number' && ind.target > 0 && ind.target <= 1;
-  if (taux && (brut.includes('%') || n > 1)) n = n / 100;
+  if (estTaux(ind) && (brut.includes('%') || n > 1)) n = n / 100;
   return n;
 }
 
@@ -260,6 +266,40 @@ export function objectifsPilotage(state: Obj): ObjectifPilotage[] {
     };
   });
 }
+
+/** Un objectif ne compte qu’une fois, même si plusieurs de ses indicateurs sont en échec.
+ * Les identifiants historiques peuvent être les mêmes dans deux périmètres. */
+export function bilanObjectifs(state: Obj, socle: string) {
+  const parPerimetre = new Map<string, Map<unknown, { rouge: boolean; mesure: boolean; incomplet: boolean }>>();
+  const perimetre = (o: Obj) => str(o.smsi) || socle;
+  for (const o of arr(state.objectives)) {
+    const id = perimetre(o);
+    if (!parPerimetre.has(id)) parPerimetre.set(id, new Map());
+    parPerimetre.get(id)!.set(o.id, { rouge: false, mesure: false, incomplet: false });
+  }
+  for (const i of arr(state.indicators)) {
+    const objectif = parPerimetre.get(perimetre(i))?.get(i.obj);
+    if (!objectif) continue;
+    const etat = etatIndicateur(i, state);
+    objectif.rouge ||= etat === 'ko';
+    objectif.mesure ||= etat === 'ok';
+    objectif.incomplet ||= etat === 'na' || etat === 'undef';
+  }
+  let total = 0,
+    rouges = 0,
+    incomplets = 0;
+  for (const groupe of parPerimetre.values())
+    for (const o of groupe.values()) {
+      total++;
+      if (o.rouge) rouges++;
+      else if (!o.mesure || o.incomplet) incomplets++;
+    }
+  return { total, rouges, incomplets };
+}
+
+/** Objectif entièrement atteint : au moins un indicateur, et tous atteints (règle de la revue de direction, 9.3.2 c). */
+export const objectifAtteint = (o: Pick<ObjectifPilotage, 'indicateurs' | 'atteints'>): boolean =>
+  o.indicateurs.length > 0 && o.atteints === o.indicateurs.length;
 
 /** Vue « Par processus » de `viewPilotage` : familles, processus avec objectifs, processus sans objectif. */
 export function objectifsParProcessus(state: Obj): { familles: FamilleProcessus[]; sansProcessus: ObjectifPilotage[] } {

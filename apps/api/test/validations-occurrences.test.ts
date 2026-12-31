@@ -86,7 +86,7 @@ describe('validation des occurrences', () => {
 
   it('une occurrence jamais validée est ouverte ; un OK s’enregistre avec auteur et heure du serveur', async () => {
     const avant = (await admin.get(`/api/grc/${A}/objects/${occurrences[0]}/validations`)).json();
-    expect(avant).toEqual({ etat: 'ouverte', items: [] });
+    expect(avant).toEqual({ etat: 'ouverte', metriques: [], items: [] });
     const requestId = rid();
     const r = await valider(contributeur, occurrences[0]!, {
       requestId,
@@ -193,6 +193,7 @@ describe('validation des occurrences', () => {
     // Nouvelle validation après réouverture : le journal garde tout.
     const ko = await valider(contributeur, id, { requestId: rid(), result: 'ko', comment: 'Preuve toujours absente.' });
     expect(ko.statusCode).toBe(201);
+    expect((await admin.get('/api/mur/synthese')).json().occurrencesNonRealisees).toBe(1);
     const h = (await admin.get(`/api/grc/${A}/objects/${id}/validations`)).json();
     expect(h.etat).toBe('validee');
     expect(h.items.map((x: { seq: number; kind: string; result: string | null }) => [x.seq, x.kind, x.result])).toEqual(

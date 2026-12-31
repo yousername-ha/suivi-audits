@@ -1,5 +1,8 @@
-import { Checkbox, MultiSelect, NumberInput, Select, Stack, Textarea, TextInput, Text } from '@mantine/core';
-import { PILOTAGE_FIELDS, type GrcKind, type PilotageField } from '@suivi/shared';
+import { IllustrationPhase } from './IllustrationPhase';
+import { AssociationsVerre } from './AssociationsVerre';
+import { ListeRevue } from './ListeRevue';
+import { Checkbox, Fieldset, MultiSelect, NumberInput, Select, Stack, Textarea, TextInput, Text } from '@mantine/core';
+import { PHASES_MODE_OPERATOIRE, jourDuChamp, PILOTAGE_FIELDS, type GrcKind, type PilotageField } from '@suivi/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { get } from '../api';
@@ -7,6 +10,7 @@ import { ancienChamp, BlocEchelleScenario, estScenario, useEchelleScenario } fro
 import { BlocGravite, useGravite } from '../config-grc/Gravite';
 import { BlocPertinence, ConfigurationEtude, usePertinence } from '../config-grc/Pertinence';
 import { SocleEditeur } from '../grc/SocleEditeur';
+import { SelecteurResponsableTypé, usePerimetres } from '../components/selecteurs';
 /** Contexte (refonte Neon, lot 3) : les deux champs restent des textes libres ; seule une catégorie écrite explicitement
     classe ses lignes dans la présentation (categories-contexte.ts). */
 const AIDE_CATEGORIES_CONTEXTE: Record<string, string> = {
@@ -24,12 +28,14 @@ export interface Source {
 export function ChampLien({
   smsi,
   f,
+  ajout,
   value,
   onChange,
   readonly,
 }: {
   smsi: string;
   f: PilotageField;
+  ajout?: string;
   value: unknown;
   onChange: (v: unknown) => void;
   readonly: boolean;
@@ -53,6 +59,18 @@ export function ChampLien({
         ? (value as string[])
         : [];
   const options = (q.data?.items ?? []).map((s) => ({ value: s.ref, label: s.name }));
+  if (ajout && f.type === 'refs')
+    return (
+      <AssociationsVerre
+        label={f.label}
+        ajouter={ajout}
+        options={options}
+        value={choisis}
+        onChange={onChange}
+        onSearch={(v) => setSearch(v.slice(0, 200))}
+        readonly={readonly}
+      />
+    );
   for (const r of choisis)
     if (!options.some((o) => o.value === r)) options.push({ value: r, label: 'Référence déjà liée' });
   if (f.type === 'ref')
@@ -127,6 +145,19 @@ function ReferentielsAudites({
   );
 }
 
+/** Champs dans l'ordre demandé (`ordre`), puis les autres dans leur ordre d'origine ; sans ordre, la liste telle quelle. */
+export function ordonnerChamps<T extends { key: string }>(champs: readonly T[], ordre?: readonly string[]): T[] {
+  if (!ordre?.length) return [...champs];
+  const rang = (k: string) => {
+    const i = ordre.indexOf(k);
+    return i < 0 ? ordre.length : i;
+  };
+  return champs
+    .map((c, i) => ({ c, i }))
+    .sort((a, b) => rang(a.c.key) - rang(b.c.key) || a.i - b.i)
+    .map((x) => x.c);
+}
+
 export function Fields({
   kind,
   data,
@@ -134,6 +165,10 @@ export function Fields({
   sources,
   readonly = false,
   smsi,
+  champActif,
+  ordre,
+  ebios = false,
+  filtreRevue,
 }: {
   kind: GrcKind;
   data: Record<string, unknown>;
@@ -141,23 +176,105 @@ export function Fields({
   sources: Source[];
   readonly?: boolean;
   smsi?: string;
+  /** Champ texte qui reçoit le curseur à l'ouverture de la fenêtre (attribut data-autofocus lu par Mantine). */
+  champActif?: string;
+  /** Ordre d'affichage des champs (fenêtre d'un rôle en style « Verre ») ; par défaut, celui de PILOTAGE_FIELDS. */
+  ordre?: readonly string[];
+  ebios?: boolean;
+  filtreRevue?: (cle: string) => boolean;
 }) {
+  const perimetres = usePerimetres(ebios && kind === 'risk_study');
   const pertinence = usePertinence(kind === 'sr_ov' ? smsi : undefined, data.studyRef);
   // Avec une matrice épinglée par l'étude, motivation et ressources se choisissent sur ses échelles : les anciens champs
   // à quatre niveaux ne sont plus proposés (leurs valeurs déjà saisies restent conservées).
   const gravite = useGravite(kind === 'feared_event' ? smsi : undefined, data.studyRef);
   const echelle = useEchelleScenario(smsi, kind, data.studyRef);
-  const fields = (PILOTAGE_FIELDS[kind] ?? []).filter(
-    (f) =>
-      !(pertinence && kind === 'sr_ov' && ['motivation', 'resources'].includes(f.key)) &&
-      !(gravite && kind === 'feared_event' && f.key === 'gravity') &&
-      !(echelle && estScenario(kind) && f.key === ancienChamp(kind)),
+  const fields = ordonnerChamps(
+    (PILOTAGE_FIELDS[kind] ?? []).filter(
+      (f) =>
+        (!filtreRevue || filtreRevue(f.key)) &&
+        !(pertinence && kind === 'sr_ov' && ['motivation', 'resources'].includes(f.key)) &&
+        !(gravite && kind === 'feared_event' && f.key === 'gravity') &&
+        !(echelle && estScenario(kind) && f.key === ancienChamp(kind)),
+    ),
+    filtreRevue ? ['heldAt', 'status', 'participants', 'inputs'] : ordre,
   );
   const input = (f: PilotageField) => {
     const value = data[f.key];
+    if (ebios && kind === 'risk_study' && f.key === 'scope') {
+      const actuel = String(value ?? '');
+      const noms = new Set((perimetres.data ?? []).map((p) => p.name));
+      if (actuel) noms.add(actuel);
+      return (
+        <Select
+          key={f.key}
+          label={f.label}
+          searchable
+          clearable
+          disabled={readonly}
+          data={[...noms]}
+          value={actuel || null}
+          onChange={(v) => onChange(f.key, v ?? '')}
+        />
+      );
+    }
+    if (
+      smsi &&
+      ((ebios && f.key === 'participants') ||
+        (filtreRevue && kind === 'management_review' && (f.key === 'participants' || f.key === 'inputs')))
+    )
+      return (
+        <ListeRevue
+          key={f.key}
+          smsi={smsi}
+          participants={f.key === 'participants'}
+          label={f.label}
+          value={String(value ?? '')}
+          onChange={(v) => onChange(f.key, v)}
+          readonly={readonly}
+        />
+      );
+    // Porteur typé (ADR 0118) : une personne reste portée par `ownerId`, un groupe ou une fonction par `responsable`.
+    if (f.type === 'responsable' && smsi)
+      return (
+        <SelecteurResponsableTypé
+          key={f.key}
+          smsi={smsi}
+          data={data}
+          label={f.label}
+          description={f.hint}
+          onChange={(patch) => {
+            onChange('ownerId', patch.ownerId);
+            onChange('responsable', patch.responsable);
+          }}
+          disabled={readonly}
+        />
+      );
+    if (f.type === 'ligne') {
+      const phase = ebios && kind === 'operational_scenario' && PHASES_MODE_OPERATOIRE.find((p) => p.etape === f.key);
+      const champ = (
+        <TextInput
+          key={f.key}
+          label={f.label}
+          description={f.hint}
+          value={String(value ?? '')}
+          onChange={(e) => onChange(f.key, e.currentTarget.value)}
+          disabled={readonly}
+        />
+      );
+      return phase ? (
+        <div key={f.key}>
+          {champ}
+          <IllustrationPhase phase={phase.id} label={phase.label} data={data} onChange={onChange} readonly={readonly} />
+        </div>
+      ) : (
+        champ
+      );
+    }
     if ((f.type === 'ref' || f.type === 'refs') && f.cibles && smsi)
       return (
         <ChampLien
+          ajout={ebios && f.type === 'refs' ? 'Associer · ' + f.label : undefined}
           key={f.key}
           smsi={smsi}
           f={f}
@@ -246,7 +363,7 @@ export function Fields({
           key={f.key}
           type="date"
           label={f.label}
-          value={String(value ?? '').slice(0, 10)}
+          value={jourDuChamp(value)}
           onChange={(e) => onChange(f.key, e.currentTarget.value)}
           disabled={readonly || (kind === 'indicator' && data.auto === true && ['value', 'measuredAt'].includes(f.key))}
         />
@@ -256,26 +373,59 @@ export function Fields({
         key={f.key}
         label={f.label}
         description={(kind === 'context' && AIDE_CATEGORIES_CONTEXTE[f.key]) || f.hint}
-        rows={3}
+        autosize={ebios}
+        minRows={ebios ? 1 : undefined}
+        rows={ebios ? undefined : 3}
         value={String(value ?? '')}
         onChange={(e) => onChange(f.key, e.currentTarget.value)}
         disabled={readonly}
+        wrapperProps={{ 'data-champ': f.key }}
+        data-autofocus={(!readonly && champActif === f.key) || undefined}
       />
     );
   };
+  // Champs consécutifs d'un même groupe (mode opératoire structuré, ADR 0118) : présentés ensemble sous leur titre.
+  const blocs: { groupe?: string; champs: PilotageField[] }[] = [];
+  for (const f of fields) {
+    const dernier = blocs.at(-1);
+    if (f.groupe && dernier?.groupe === f.groupe) dernier.champs.push(f);
+    else blocs.push({ groupe: f.groupe, champs: [f] });
+  }
+  const configuration = (
+    <>
+      <SocleEditeur value={data.baseline} onChange={(v) => onChange('baseline', v)} readonly={readonly} />
+      <ConfigurationEtude
+        value={data.configuration}
+        onChange={(v) => onChange('configuration', v)}
+        readonly={readonly}
+      />
+    </>
+  );
   return (
     <Stack className="fenetre-champs">
-      {fields.map(input)}
-      {kind === 'risk_study' && (
-        <SocleEditeur value={data.baseline} onChange={(v) => onChange('baseline', v)} readonly={readonly} />
+      {blocs.map((b, i) =>
+        ebios && b.groupe ? (
+          <details key={b.groupe}>
+            <summary>{b.groupe}</summary>
+            <Stack>{b.champs.map(input)}</Stack>
+          </details>
+        ) : b.groupe ? (
+          <Fieldset key={'groupe-' + i} legend={b.groupe} className="champs-groupe">
+            <Stack className="fenetre-champs">{b.champs.map(input)}</Stack>
+          </Fieldset>
+        ) : (
+          b.champs.map(input)
+        ),
       )}
-      {kind === 'risk_study' && (
-        <ConfigurationEtude
-          value={data.configuration}
-          onChange={(v) => onChange('configuration', v)}
-          readonly={readonly}
-        />
-      )}
+      {kind === 'risk_study' &&
+        (ebios ? (
+          <details>
+            <summary>Socle de sécurité et échelles</summary>
+            {configuration}
+          </details>
+        ) : (
+          configuration
+        ))}
       {echelle && <BlocEchelleScenario echelle={echelle} data={data} onChange={onChange} readonly={readonly} />}
       {gravite && <BlocGravite gravite={gravite} data={data} onChange={onChange} readonly={readonly} />}
       {pertinence && <BlocPertinence pertinence={pertinence} data={data} onChange={onChange} readonly={readonly} />}

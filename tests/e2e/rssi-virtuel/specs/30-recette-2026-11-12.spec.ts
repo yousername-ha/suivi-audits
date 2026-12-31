@@ -55,18 +55,23 @@ test('RSSI-12 ouvert : les liens d’une déclaration d’applicabilité ne se c
   }
 });
 
-test('RSSI-15 ouvert : la fiche d’une tâche récurrente affiche des noms techniques en anglais', async ({ browser }) => {
+test('RSSI-15 corrigé : la fiche d’une tâche récurrente nomme ses réglages en français', async ({ browser }) => {
+  // Corrigé le 31/12/2026 (test de non-régression). Constat d'origine :
   // Réglages de la récurrence nommés « start », « time », « timezone », « interval », « until », « count »,
   // « reminderDays », « active » : un RSSI ne peut pas savoir où fixer la date de début de la série.
-  test.fail(true, 'RSSI-15 ouvert : libellés techniques de la récurrence');
   const { state } = await sessionAdmin(browser);
   const ctx = await browser.newContext({ storageState: state });
   const page = await ctx.newPage();
   try {
     await page.goto('/pilotage/recurrences');
-    await page.getByRole('button', { name: 'Ajouter une tâche récurrente' }).click();
-    const fiche = page.getByRole('dialog', { name: 'Créer — Tâche récurrente' });
+    // Critique Verre, constat F71 (11/12/2026) : un seul bouton « Ajouter » au bout de la barre, puis le choix.
+    await page.getByRole('button', { name: 'Ajouter', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'Ajouter une tâche récurrente' }).click();
+    const fiche = page.getByRole('dialog', { name: 'Ajouter une tâche récurrente' });
+    await fiche.getByRole('tab', { name: 'Planification' }).click();
     await expect(fiche.getByRole('combobox', { name: 'Périodicité' })).toBeVisible();
+    for (const nom of ['Première échéance', 'Heure', 'Rappel avant l’échéance (jours)', 'Série active'])
+      await expect(fiche.getByLabel(nom)).toBeVisible();
     for (const nom of ['start', 'time', 'timezone', 'interval', 'until', 'count', 'reminderDays', 'active'])
       await expect(fiche.getByRole('button', { name: nom, exact: true }), nom).toHaveCount(0);
   } finally {

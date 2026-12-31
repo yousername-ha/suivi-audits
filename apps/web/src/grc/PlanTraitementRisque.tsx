@@ -91,10 +91,10 @@ export function PlanTraitementRisque({
             action ne modifie pas le risque résiduel : il ne change que par une nouvelle appréciation.
           </Text>
           <ErrorAlert error={erreur ?? liens.error} />
-          <Text fw={600}>Traitements et mesures en place</Text>
+          <Text className="texte-titre">Traitements et mesures en place</Text>
           {liens.data && !mesures.length && <Text size="sm">Aucune mesure rattachée à ce risque.</Text>}
           {mesures.map((l) => ligne(l, true))}
-          <Text fw={600}>Actions rattachées</Text>
+          <Text className="texte-titre">Actions rattachées</Text>
           {liens.data && !actions.length && <Text size="sm">Aucune action rattachée à ce risque.</Text>}
           {actions.map((l) => ligne(l, false))}
           {risque && can('pilotage', 'modifier') && (

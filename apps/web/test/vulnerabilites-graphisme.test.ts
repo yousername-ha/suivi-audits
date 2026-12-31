@@ -125,14 +125,17 @@ describe('ligne allégée de « Failles détectées »', () => {
     expect(html).toContain('âge : ');
     expect(html).not.toContain('Délai P1');
   });
-  it('source : pastille et nom à l’écran, texte complet pour les lecteurs d’écran', () => {
+  // Critique Verre, constat F29 (11/12/2026) : la pastille seule à l'écran (la source était dite trois fois) ; nom et type
+  // de l'instance pour les lecteurs d'écran et dans l'info-bulle.
+  it('source : pastille à l’écran, nom et type pour les lecteurs d’écran et l’info-bulle', () => {
     const html = rendre(
       createElement(SourceCourte, {
         origine: { id: '00000000-0000-4000-8000-0000000000a1', nom: 'Nessus fictif', type: 'nessus-fichier' },
       }),
     );
     expect(html).toContain('data-source="tenable"');
-    expect(html).toMatch(/Source : <\/span>Nessus fictif<span[^>]*> \(Nessus, import de fichier\)<\/span>/);
+    expect(html).toMatch(/>Source : Nessus fictif \(Nessus, import de fichier\)<\/span>/);
+    expect(html).toContain('title="Nessus fictif (Nessus, import de fichier)"');
   });
 });
 

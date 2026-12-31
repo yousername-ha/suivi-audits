@@ -5,10 +5,11 @@
    If-Match), par qui peut la modifier ; sans ce droit, la section est en lecture seule. Le responsable d'une tâche est un
    simple affichage : il n'ouvre l'action à personne. Cocher toutes les tâches ne termine pas l'action. */
 import { ActionIcon, Button, Checkbox, Menu, Text, TextInput } from '@mantine/core';
-import { jourParis, avancementTaches, TACHES_ACTION_MAX, type TacheAction } from '@suivi/shared';
+import { jourParis, avancementTaches, TACHES_ACTION_MAX, type TacheAction, pourcentage } from '@suivi/shared';
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { libelleDesignation, SelecteurResponsableTypé, useProposables } from '../components/selecteurs';
 import { PastilleResponsable } from './TimelineCommun';
+import { BoutonRaison } from '../components/PiedFenetre';
 
 const dateCourte = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 
@@ -68,7 +69,7 @@ export function TachesAction({
           >
             <span className="taches-action__plein" />
           </div>
-          <span className="taches-action__pourcentage">{av.pourcentage} %</span>
+          <span className="taches-action__pourcentage">{pourcentage(av.pourcentage)}</span>
         </div>
       )}
       {taches.length > 0 && (
@@ -166,9 +167,16 @@ export function TachesAction({
               }
             }}
           />
-          <Button onClick={ajouter} disabled={!nouvelle.trim() || plein}>
+          <BoutonRaison
+            onClick={ajouter}
+            raison={
+              plein
+                ? 'Nombre maximal de tâches atteint.'
+                : !nouvelle.trim() && 'Saisissez l’intitulé de la tâche pour l’ajouter.'
+            }
+          >
             Ajouter
-          </Button>
+          </BoutonRaison>
         </div>
       )}
       {plein && !readonly && (

@@ -4,7 +4,7 @@
    compléments HDS, animations). Une étape parcourue, un document présent ou une action close n'établit ni revue, ni
    conformité, ni certification. */
 import { Anchor, Button, Group, Modal, SegmentedControl, Select, Stack, Switch, Text } from '@mantine/core';
-import { APropos } from '@suivi/ui';
+import { AideDePage } from '../components/Explication';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ETAPES_PARCOURS,
@@ -32,7 +32,9 @@ export function ParcoursIso({ smsi }: { smsi: string }) {
   const can = useCan();
   const { prefs, save } = usePreferences();
   const pc = prefs.parcoursIso ?? {};
-  const vue = pc.vue ?? 'arbre';
+  // Critique Verre, constat F66 (11/12/2026) : la liste est la vue par défaut (l'arbre reste à un clic, et le choix de
+  // chacun est mémorisé).
+  const vue = pc.vue ?? 'liste';
   const hds = pc.hds ?? true;
   const mouvement: Mouvement = pc.mouvement ?? 'automatique';
   const maj = (patch: Partial<typeof pc>) => void save({ parcoursIso: { ...pc, ...patch } }).catch(() => {});
@@ -117,14 +119,14 @@ export function ParcoursIso({ smsi }: { smsi: string }) {
   if (!can('pilotage', 'lire'))
     return <Text>Vous ne disposez pas du droit de consulter le pilotage, donc ce parcours.</Text>;
   return (
-    <Stack>
-      <APropos>
+    <Stack className="pg-iso">
+      <AideDePage>
         <strong>Une aide pour s’orienter, pas un verdict.</strong> Ce parcours regroupe les travaux d’un SMSI ISO/IEC
         27001:2022 et, si votre périmètre est concerné, les compléments HDS. Il renvoie vers vos modules et ne crée
         aucune donnée : l’ordre est une proposition, tout reste consultable. Une étape parcourue, une preuve attachée ou
         une action close n’établit ni revue, ni conformité, ni certification.
-      </APropos>
-      <Group align="flex-end" gap="md">
+      </AideDePage>
+      <Group align="center" gap="md" className="pg-outils">
         <SegmentedControl
           aria-label="Vue du parcours"
           value={vue}
@@ -136,18 +138,19 @@ export function ParcoursIso({ smsi }: { smsi: string }) {
         />
         <Switch
           label="Afficher les compléments HDS"
-          description="Affichage seulement : aucune décision d’applicabilité n’est modifiée."
           checked={hds}
           onChange={(e) => maj({ hds: e.currentTarget.checked })}
         />
-        <Select
-          label="Animations"
-          description="Décoratives : elles ne signalent aucun état métier."
-          allowDeselect={false}
-          data={MOUVEMENTS}
-          value={mouvement}
-          onChange={(v) => v && maj({ mouvement: v as Mouvement })}
-        />
+        {vue === 'arbre' && (
+          <Select
+            label="Animations"
+            description="Décoratives : elles ne signalent aucun état métier."
+            allowDeselect={false}
+            data={MOUVEMENTS}
+            value={mouvement}
+            onChange={(v) => v && maj({ mouvement: v as Mouvement })}
+          />
+        )}
         <Button variant="subtle" onClick={() => setSources(true)}>
           Sources et limites
         </Button>
@@ -185,7 +188,7 @@ export function ParcoursIso({ smsi }: { smsi: string }) {
           }
         />
       ) : (
-        <ListeEtapes smsi={smsi} hds={hds} travaux={travaux} onOuvrirEtape={(e, s) => ouvrirEtape(e, s)} />
+        <ListeEtapes smsi={smsi} hds={hds} travaux={travaux} />
       )}
       {etapeDetail && (
         <FicheEtape

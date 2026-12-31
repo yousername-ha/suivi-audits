@@ -38,7 +38,7 @@ export function ExtremiteChamps({
   });
   return (
     <Stack gap="xs">
-      <Text fw={600}>{titre}</Text>
+      <Text className="texte-titre">{titre}</Text>
       <Select
         allowDeselect={false}
         label={`Référentiel (${titre.toLowerCase()})`}

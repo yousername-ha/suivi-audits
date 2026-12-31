@@ -2,6 +2,7 @@
    de suivi, repères d'attention, et rendu du registre avec les en-têtes, textes et noms accessibles des parcours
    existants (colonnes, « 1 répond », « 2 rattaché(s) », boutons Fiche, Évaluer, Historique, Périmètres). */
 import { MantineProvider } from '@mantine/core';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
@@ -30,6 +31,7 @@ const fournisseur = (p: Partial<Fournisseur> = {}): Fournisseur => ({
   contact: '',
   notes: 'Note fictive',
   sso: 'Oui',
+  bastion: 'En cours',
   mfa: 'Non',
   critical: 'Oui',
   hds: 'Oui',
@@ -67,6 +69,18 @@ describe('teintes des valeurs de suivi', () => {
   });
 });
 
+const evaluation = (p: Partial<NonNullable<Fournisseur['current']>> = {}): Fournisseur['current'] => ({
+  id: 'e1',
+  evaluatedAt: '2026-10-03',
+  evaluator: 'Personne fictive',
+  nextReviewAt: null,
+  items: 3,
+  meets: 3,
+  notMeets: 0,
+  notAssessed: 0,
+  ...p,
+});
+
 describe('filtres du registre', () => {
   const liste = [
     fournisseur(),
@@ -85,12 +99,30 @@ describe('filtres du registre', () => {
     expect(ids(filtrerFournisseurs(liste, 'nomfa', 'all', ''))).toEqual(['SUP-001']);
     expect(ids(filtrerFournisseurs(liste, 'ctl', 'all', ''))).toEqual(['SUP-003']);
     expect(ids(filtrerFournisseurs(liste, 'crit', 'all', ''))).toEqual(['SUP-001']);
+    // Indicateurs du style « Verre » : jamais évalués, puis évalués et à réévaluer.
+    const evalues = [
+      fournisseur({ id: 'SUP-010' }),
+      fournisseur({ id: 'SUP-011', current: evaluation(), toReview: true }),
+      fournisseur({ id: 'SUP-012', current: evaluation(), toReview: false }),
+    ];
+    expect(ids(filtrerFournisseurs(evalues, 'noneval', 'all', ''))).toEqual(['SUP-010']);
+    expect(ids(filtrerFournisseurs(evalues, 'reeval', 'all', ''))).toEqual(['SUP-011']);
     expect(ids(filtrerFournisseurs(liste, 'all', 'autre', ''))).toEqual(['SUP-002']);
     expect(ids(filtrerFournisseurs(liste, 'all', 'saas', ''))).toEqual(['SUP-001', 'SUP-003']);
   });
   it('cherche par nom sans tenir compte des accents ni de la casse', () => {
     expect(ids(filtrerFournisseurs(liste, 'all', 'all', 'hébergeur'))).toEqual(['SUP-002']);
     expect(ids(filtrerFournisseurs(liste, 'all', 'all', ' EDITEUR '))).toEqual(['SUP-001']);
+  });
+  it('cherche aussi dans l’identifiant, le rattachement, le contact et les notes (refonte Verre, 27/11/2026)', () => {
+    const fiches = [
+      fournisseur({ notes: 'Contrat de maintenance fictif' }),
+      fournisseur({ id: 'SUP-002', name: 'Hebergeur fictif', rattachement: 'Direction fictive', contact: 'Équipe B' }),
+    ];
+    expect(ids(filtrerFournisseurs(fiches, 'all', 'all', 'MAINTENANCE'))).toEqual(['SUP-001']);
+    expect(ids(filtrerFournisseurs(fiches, 'all', 'all', 'direction'))).toEqual(['SUP-002']);
+    expect(ids(filtrerFournisseurs(fiches, 'all', 'all', 'equipe b'))).toEqual(['SUP-002']);
+    expect(ids(filtrerFournisseurs(fiches, 'all', 'all', 'sup-002'))).toEqual(['SUP-002']);
   });
   it('signale une ligne à examiner (contrôle, certificat, réévaluation)', () => {
     expect(attentionFournisseur(liste[0]!)).toBe(false);
@@ -99,7 +131,7 @@ describe('filtres du registre', () => {
   });
 });
 
-describe('registre compact', () => {
+describe('registre : lecture et non-évaluation', () => {
   const evalue = fournisseur({
     current: {
       id: 'e1',
@@ -137,49 +169,13 @@ describe('registre compact', () => {
     ...p,
   });
   const rendu = (p: Partial<FournisseursStudioProps> = {}) =>
-    renderToStaticMarkup(createElement(MantineProvider, null, createElement(FournisseursStudio, props(p))));
-  it('garde les colonnes de l’outil de suivi dans les en-têtes', () => {
-    const html = rendu();
-    const entetes = [...html.matchAll(/<th[^>]*>(.*?)<\/th>/g)].map((m) => m[1]!.replace(/<[^>]+>/g, ' '));
-    for (const colonne of [
-      'Fournisseur ou application',
-      'Type',
-      'SSO',
-      'MFA',
-      'Critique',
-      'Hébergeur HDS',
-      'Certificats',
-      'Contrôles',
-      'Prochain',
-    ])
-      expect(
-        entetes.some((t) => t.includes(colonne)),
-        colonne,
-      ).toBe(true);
-  });
-  it('donne le résultat de l’évaluation et les rattachements en texte, sans score global', () => {
-    const html = rendu();
-    expect(html).toContain('1 répond · 0 ne répond pas · 0 non évalué');
-    expect(html).toContain('2 rattaché(s)');
-    expect(html).toContain('SaaS avec MFA');
-    // Le nom du fournisseur n'est écrit qu'une fois dans la ligne (recherche par texte des parcours).
-    expect(html.split('Éditeur fictif<').length - 1).toBe(1);
-  });
-  it('garde les commandes de ligne et leurs noms accessibles, Évaluer réservé à la modification', () => {
-    const html = rendu();
-    for (const nom of [
-      'Fiche du fournisseur Éditeur fictif',
-      'Évaluer le fournisseur Éditeur fictif',
-      'Historique des évaluations de Éditeur fictif',
-      'Périmètres de rattachement de Éditeur fictif',
-    ])
-      expect(html).toContain(`aria-label="${nom}"`);
-    expect(html).toContain('data-fiche-ouvrable="true"');
-    expect(html).toContain('Ajouter un fournisseur');
-    const lecteur = rendu({ modifier: false });
-    expect(lecteur).not.toContain('Évaluer le fournisseur');
-    expect(lecteur).not.toContain('Ajouter un fournisseur');
-  });
+    renderToStaticMarkup(
+      createElement(
+        QueryClientProvider,
+        { client: new QueryClient() },
+        createElement(MantineProvider, null, createElement(FournisseursStudio, props(p))),
+      ),
+    );
   it('n’affiche pas de zéros quand les données ne sont pas disponibles', () => {
     const html = rendu({ tous: [], affiches: [], disponible: false, chargement: true });
     expect(html).toContain('—');
@@ -247,42 +243,5 @@ describe('critères rattachés (ADR 0098)', () => {
       detach: ['SUP-001'],
     });
     expect(ecartRattachements(new Set(['SUP-001']), new Set(['SUP-001']))).toEqual({ attach: [], detach: [] });
-  });
-  it('montre le résumé sur la ligne du registre, et « Aucun critère rattaché » sinon', () => {
-    const rendreAvec = (f: Fournisseur) =>
-      renderToStaticMarkup(
-        createElement(
-          MantineProvider,
-          null,
-          createElement(FournisseursStudio, {
-            tous: [f],
-            affiches: [f],
-            chargement: false,
-            disponible: true,
-            modifier: false,
-            recherche: '',
-            filtre: 'all',
-            type: 'all',
-            situations: [{ value: 'all', label: 'Tous' }],
-            mfa: { oui: 0, saas: 1, pct: 0 },
-            sso: { oui: 1, saas: 1, pct: 100 },
-            onRecherche: () => undefined,
-            onFiltre: () => undefined,
-            onType: () => undefined,
-            onCreer: () => undefined,
-            onFiche: () => undefined,
-            onEvaluer: () => undefined,
-            onHistorique: () => undefined,
-            onPerimetres: () => undefined,
-            cellule: (x, champ) => x[champ],
-          }),
-        ),
-      );
-    const html = rendreAvec(
-      fournisseur({ criteria: [critere('a', true), critere('b', false), critere('c', undefined)] }),
-    );
-    expect(html).toContain('1/3 critères remplis · 1 non · 1 non évalué');
-    expect(html).toContain('Critères rattachés');
-    expect(rendreAvec(fournisseur())).toContain('Aucun critère rattaché');
   });
 });

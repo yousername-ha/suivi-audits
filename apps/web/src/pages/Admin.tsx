@@ -2,15 +2,17 @@ import { BarreFiltres } from '../components/BarreFiltres';
 /* Administration : utilisateurs, groupes, rôles, sessions, journal d'audit, instantanés, import legacy, système.
    Chaque onglet n'apparaît qu'avec la permission correspondante (le serveur contrôle chaque appel). */
 import { Alert, Badge, Button, Card, Group, Stack, Table, Tabs, Text, TextInput, Title } from '@mantine/core';
-import type { SystemeOut } from '@suivi/shared';
-import { StatusChip, type Etat } from '@suivi/ui';
+import { type SystemeOut, pourcentage, pluriel } from '@suivi/shared';
+import { PageHeader, StatusChip, type Etat } from '@suivi/ui';
 import { notifications } from '@mantine/notifications';
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
+import { adresseActuelle } from '../anciennes-adresses';
 import { api, download, errorMessage, get } from '../api';
 import { ConfirmButton, ErrorAlert, fmtDate, fmtOctets, PresenceBar } from '../components/common';
 import { repartitionLignes } from '../components/repartition';
+import { adresseAudit, libelleActionAudit, libelleCibleAudit } from '../journal-audit';
 import { usePresence } from '../realtime';
 import { useCan } from '../session';
 import { GroupsPanel, RolesPanel, UsersPanel } from './AdminAccess';
@@ -33,10 +35,13 @@ const TABS = [
   ['audit', 'Journal', 'administration'],
   ['versions', 'Versions', 'administration'],
   ['murs', 'Écrans muraux', 'administration'],
-  ['import', 'Import des données legacy', 'import_export'],
+  ['import', 'Import des données historiques', 'import_export'],
   ['system', 'Système', 'administration'],
 ] as const;
 
+/** Ancien écran Administration en onglets. Depuis la critique Verre (constat F86, 12/12/2026), il n'est plus servi qu'à
+    /admin/system, dont la synthèse d'exploitation n'a pas de carte ; les autres onglets ouvrent la carte correspondante
+    (anciennes-adresses.tsx), directement depuis la barre d'onglets. */
 export function AdminPage() {
   const can = useCan();
   const tabs = TABS.filter(([, , m]) => can(m, 'lire'));
@@ -46,11 +51,8 @@ export function AdminPage() {
   usePresence(`admin/${tab}`);
   return (
     <Stack className="page">
-      <Group justify="space-between">
-        <Title order={1}>Administration</Title>
-        <PresenceBar resource="admin" />
-      </Group>
-      <Tabs value={tab} onChange={(v) => nav(`/admin/${v}`)} keepMounted={false}>
+      <PageHeader title="Administration" actions={<PresenceBar resource="admin" />} />
+      <Tabs value={tab} onChange={(v) => v && nav(adresseActuelle(`/admin/${v}`))} keepMounted={false}>
         <Tabs.List>
           {tabs.map(([k, l]) => (
             <Tabs.Tab key={k} value={k}>
@@ -131,12 +133,12 @@ export function Sessions() {
                   {s.username} {s.current && <Badge size="xs">vous</Badge>}{' '}
                   {!s.mfa_ok && (
                     <Badge size="xs" color="orange">
-                      TOTP non validé
+                      Second facteur non validé
                     </Badge>
                   )}
                 </Table.Td>
                 <Table.Td>{s.user_agent.slice(0, 60)}</Table.Td>
-                <Table.Td className="mono">{s.ip}</Table.Td>
+                <Table.Td className="mono">{adresseAudit(s.ip)}</Table.Td>
                 <Table.Td className="nowrap">{fmtDate(s.last_seen_at)}</Table.Td>
                 <Table.Td>
                   {!s.current && (
@@ -262,7 +264,8 @@ export function Audit() {
       </Text>
       <ErrorAlert error={r.error} />
       <Text size="sm">
-        {lignes.length} entrée(s) affichée(s){r.hasNextPage ? ' ; d’autres, plus anciennes, restent à charger' : ''}.
+        {pluriel(lignes.length, 'entrée affichée', 'entrées affichées')}
+        {r.hasNextPage ? ' ; d’autres, plus anciennes, restent à charger' : ''}.
       </Text>
       <Card withBorder p={0}>
         <div className="table-wrap" role="region" aria-label="Journal" tabIndex={0}>
@@ -281,9 +284,11 @@ export function Audit() {
                 <Table.Tr key={a.id}>
                   <Table.Td className="nowrap">{fmtDate(a.ts)}</Table.Td>
                   <Table.Td>{a.username}</Table.Td>
-                  <Table.Td className="mono">{a.action}</Table.Td>
-                  <Table.Td className="mono">{a.target}</Table.Td>
-                  <Table.Td className="mono">{a.ip}</Table.Td>
+                  {/* Critique Verre, constat F33 (11/12/2026) : phrase française ; le code et la cible techniques restent en
+                      info-bulle (et dans les exports), l'adresse perd son masque /32. */}
+                  <Table.Td title={a.action}>{libelleActionAudit(a.action)}</Table.Td>
+                  <Table.Td title={a.target || undefined}>{libelleCibleAudit(a.target, a.details)}</Table.Td>
+                  <Table.Td className="mono">{adresseAudit(a.ip)}</Table.Td>
                 </Table.Tr>
               ))}
             </Table.Tbody>
@@ -344,7 +349,7 @@ export function InstantanesEtat() {
                   <Table.Td className="nowrap">{fmtDate(v.updated_at)}</Table.Td>
                   <Table.Td>{v.updated_by}</Table.Td>
                   <Table.Td>{v.note}</Table.Td>
-                  <Table.Td className="nowrap">{v.items} mesures</Table.Td>
+                  <Table.Td className="nowrap">{pluriel(Number(v.items), 'mesure')}</Table.Td>
                   <Table.Td>
                     <Group gap="2xs" wrap="nowrap">
                       <Button
@@ -470,7 +475,7 @@ export function Exploitation() {
             <Stack gap="2xs" mt="xs">
               <Group gap="xs">
                 <StatusChip etat={libre < 0.1 ? 'erreur' : libre < 0.2 ? 'attention' : 'succes'}>
-                  {Math.round(libre * 100)} % libres
+                  {pourcentage(libre * 100)} libres
                 </StatusChip>
                 <Text size="sm">
                   {fmtOctets(disque.libreOctets)} sur {fmtOctets(disque.totalOctets)}

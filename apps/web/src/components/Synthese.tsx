@@ -1,9 +1,10 @@
 /* Synthèse : cartes du tableau de bord, communes à l'accueil et à l'écran mural (/mur).
    Grille « grille-cartes » : on ajoute des colonnes sur les grands écrans au lieu d'élargir les cartes. */
 import { Card, Stack, Table, Text, Title } from '@mantine/core';
-import type { Synthese } from '@suivi/shared';
-import { Anneau, Histogramme, IconeAdministration, Jauge, StatusChip, type TeinteGraphique } from '@suivi/ui';
+import { type Synthese, pourcentage, pluriel } from '@suivi/shared';
+import { Anneau, IconeAdministration, Jauge, StatusChip, type TeinteGraphique } from '@suivi/ui';
 import type { ReactNode } from 'react';
+import { Link } from 'react-router';
 
 export type SyntheseApi = Synthese & { ecran: string | null };
 export const VUES = ['synthese', 'ecarts', 'echeances', 'plan'] as const;
@@ -23,11 +24,13 @@ function Carte({
   children,
   large = false,
   className = '',
+  lien,
 }: {
   titre: string;
   children: ReactNode;
   large?: boolean;
   className?: string;
+  lien?: string;
 }) {
   return (
     <Card
@@ -37,22 +40,58 @@ function Carte({
       aria-label={titre}
     >
       <Title order={2} size="h4" mb="xs">
-        {titre}
+        {lien ? (
+          <Link className="sp-lien" to={lien}>
+            {titre}
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 16 16"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+            >
+              <path d="M3 13 13 3M4 3h9v9" />
+            </svg>
+          </Link>
+        ) : (
+          titre
+        )}
       </Title>
       {children}
     </Card>
   );
 }
 
-function Chiffre({ valeur, libelle, etat }: { valeur: number; libelle: string; etat?: 'erreur' | 'attention' }) {
+/** Chiffre d'une carte. Synthèse du Pilotage : libellé puis chiffre (décision du RSSI du 08/12/2026, `libelleEnTete`) ;
+    l'écran mural (/mur, autre lot) garde pour l'instant le chiffre puis le libellé. */
+function Chiffre({
+  valeur,
+  libelle,
+  etat,
+  libelleEnTete = false,
+}: {
+  valeur: number;
+  libelle: string;
+  etat?: 'erreur' | 'attention';
+  libelleEnTete?: boolean;
+}) {
+  const texte = (
+    <Text size="sm" c="dimmed" className="chiffre-cle__libelle">
+      {libelle}
+    </Text>
+  );
   return (
-    <div className={`chiffre-cle${etat ? ` chiffre-cle--${etat}` : ''}`}>
+    <div
+      className={`chiffre-cle${etat ? ` chiffre-cle--${etat}` : ''}`}
+      data-ordre={libelleEnTete ? 'libelle-chiffre' : undefined}
+    >
+      {libelleEnTete && texte}
       <Text className="chiffre-cle__valeur chiffres" c={etat === 'erreur' ? 'red' : etat ? 'orange' : undefined}>
         {valeur}
       </Text>
-      <Text size="sm" c="dimmed">
-        {libelle}
-      </Text>
+      {!libelleEnTete && texte}
     </div>
   );
 }
@@ -171,12 +210,12 @@ export const TEINTE_ECART: Record<string, TeinteGraphique> = {
 };
 
 /** Écarts ouverts par type (anneau) et actions réalisées (jauge), comme le tableau de bord historique. */
-function EcartsOuverts({ s }: { s: Synthese }) {
+function EcartsOuverts({ lien, s }: { lien?: string; s: Synthese }) {
   const e = s.ecartsOuverts;
   if (!e) return null;
   const retard = s.ecarts?.enRetard ?? 0;
   return (
-    <Carte titre="Écarts ouverts" className="graph-carte">
+    <Carte lien={lien} titre="Écarts ouverts" className="graph-carte">
       <Anneau
         titre="Écarts ouverts par type"
         parts={e.parType
@@ -190,17 +229,19 @@ function EcartsOuverts({ s }: { s: Synthese }) {
         valeur={e.actionsRealisees}
         max={e.actionsTotal}
         texte={`${e.actionsRealisees}/${e.actionsTotal}`}
-        detail={retard ? `${retard} écart(s) en retard` : 'Aucun écart en retard'}
+        detail={retard ? `${pluriel(retard, 'écart')} en retard` : 'Aucun écart en retard'}
       />
     </Carte>
   );
 }
 
-function Indicateurs({ s }: { s: Synthese }) {
+/** `objectifs` : liste des objectifs du périmètre, posée sous l'anneau dans la Synthèse du Pilotage (une seule carte
+    « Objectifs et indicateurs », critique Verre, constat F52, 11/12/2026). */
+function Indicateurs({ lien, s, objectifs }: { lien?: string; s: Synthese; objectifs?: ReactNode }) {
   const i = s.indicateurs;
   if (!i) return null;
   return (
-    <Carte titre="Objectifs et indicateurs" className="graph-carte">
+    <Carte lien={lien} titre="Objectifs et indicateurs" className="graph-carte">
       <Anneau
         titre="Indicateurs"
         parts={[
@@ -211,38 +252,101 @@ function Indicateurs({ s }: { s: Synthese }) {
         centre={`${i.atteints}/${i.total}`}
         sousCentre="atteints"
       />
+      {objectifs}
     </Carte>
   );
 }
 
 const pc = (n: number, d: number) => (d ? (n * 100) / d : 0);
 
-function Conformite({ s }: { s: Synthese }) {
+/** Chaque segment repose sur un effectif. Les pourcentages utilisent seulement les exigences applicables. */
+function BarresPilotage({
+  series,
+  lignes,
+  proportion = false,
+}: {
+  series: readonly [string, TeinteGraphique][];
+  lignes: { nom: string; valeurs: number[]; base: number }[];
+  proportion?: boolean;
+}) {
+  const max = Math.max(1, ...lignes.map((l) => l.base));
+  return (
+    <div className="sp-barres">
+      {lignes.map(({ nom, valeurs, base }) => {
+        const echelle = proportion ? base : max;
+        const detail = series
+          .map(
+            ([label], i) =>
+              label + ' ' + (proportion ? (base ? pourcentage(pc(valeurs[i]!, base), 1) : '–') : valeurs[i]!),
+          )
+          .join(' · ');
+        return (
+          <div className="sp-ligne" key={nom}>
+            <div>
+              <span>{nom}</span>
+              <b>
+                {proportion
+                  ? base
+                    ? pourcentage(pc(valeurs[0]!, base), 1)
+                    : 'Non applicable'
+                  : valeurs[0]! + ' / ' + base}
+              </b>
+            </div>
+            <svg role="img" aria-label={nom + ' · ' + detail} viewBox="0 0 100 8" preserveAspectRatio="none">
+              <title>{detail}</title>
+              <rect width="100" height="8" className="graph-piste-jauge" />
+              {series.map(
+                ([label, teinte], i) =>
+                  valeurs[i]! > 0 && (
+                    <rect
+                      key={label}
+                      x={pc(
+                        valeurs.slice(0, i).reduce((a, b) => a + b, 0),
+                        echelle,
+                      )}
+                      width={pc(valeurs[i]!, echelle)}
+                      height="8"
+                      className={'graph-barre graph-' + teinte}
+                    />
+                  ),
+              )}
+            </svg>
+          </div>
+        );
+      })}
+      <div className="sp-legende">
+        {series.map(([label, teinte], i) => (
+          <span key={label}>
+            <i className={'graph-pastille graph-' + teinte} />
+            {label}
+            {!proportion && <b>{lignes.reduce((n, l) => n + l.valeurs[i]!, 0)}</b>}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Conformite({ lien, s }: { lien?: string; s: Synthese }) {
   const c = s.conformite;
   if (!c || !c.some((r) => r.exigences)) return null;
   return (
-    <Carte titre="Conformité par référentiel" className="graph-carte">
-      <Histogramme
-        titre="Niveau de mise en œuvre des exigences applicables, en pourcentage (déclaration d’applicabilité)"
-        categories={c
+    <Carte lien={lien} titre="Conformité par référentiel" className="graph-carte">
+      <BarresPilotage
+        proportion
+        series={[
+          ['Mise en œuvre totale', 'vert'],
+          ['Partielle', 'orange'],
+          ['Insuffisante', 'rouge'],
+          ['Non renseignée', 'gris'],
+        ]}
+        lignes={c
           .filter((r) => r.exigences)
           .map((r) => ({
-            libelle: r.libelle,
-            valeurs: {
-              t: pc(r.total, r.applicables),
-              p: pc(r.partiel, r.applicables),
-              i: pc(r.insuffisant, r.applicables),
-              n: pc(r.nonRenseigne, r.applicables),
-            },
+            nom: r.libelle,
+            base: r.applicables,
+            valeurs: [r.total, r.partiel, r.insuffisant, r.nonRenseigne],
           }))}
-        series={[
-          { cle: 't', libelle: 'Total', teinte: 'vert' },
-          { cle: 'p', libelle: 'Partiel', teinte: 'orange' },
-          { cle: 'i', libelle: 'Insuffisant', teinte: 'rouge' },
-          { cle: 'n', libelle: 'Non renseigné', teinte: 'gris' },
-        ]}
-        max={100}
-        format={(v) => `${Math.round(v)} %`}
       />
       <Text size="xs" c="dimmed" mt="xs">
         Déclaration interne : ce n’est ni un taux de conformité certifié ni le résultat d’un audit.
@@ -251,41 +355,53 @@ function Conformite({ s }: { s: Synthese }) {
   );
 }
 
-function Plans({ s }: { s: Synthese }) {
+function Plans({ lien, s }: { lien?: string; s: Synthese }) {
   const p = s.plans;
   if (!p) return null;
   return (
-    <Carte titre={`Plans du SMSI ${p.annee}`} className="graph-carte">
-      <Histogramme
-        titre={`Actions des plans ${p.annee} par type et par état`}
-        categories={p.types.map((t) => ({
-          libelle: t.libelle,
-          valeurs: { r: t.realises, v: t.aVenir, l: t.enRetard },
-        }))}
-        series={[
-          { cle: 'r', libelle: 'Réalisé', teinte: 'vert' },
-          { cle: 'v', libelle: 'À venir', teinte: 'bleu' },
-          { cle: 'l', libelle: 'En retard', teinte: 'rouge' },
-        ]}
-        vide={`Aucune action planifiée en ${p.annee}.`}
-      />
+    <Carte lien={lien} titre={`Plans du SMSI ${p.annee}`} className="graph-carte">
+      {p.types.some((t) => t.realises + t.aVenir + t.enRetard > 0) ? (
+        <BarresPilotage
+          series={[
+            ['Réalisé', 'vert'],
+            ['À venir', 'bleu'],
+            ['En retard', 'rouge'],
+          ]}
+          lignes={p.types.map((t) => ({
+            nom: t.libelle,
+            base: t.realises + t.aVenir + t.enRetard,
+            valeurs: [t.realises, t.aVenir, t.enRetard],
+          }))}
+        />
+      ) : (
+        <p>Aucune action planifiée en {p.annee}.</p>
+      )}
     </Carte>
   );
 }
 
-/** Actions et tâches récurrentes des registres (tous les périmètres lisibles, chaque élément compté une fois). */
-function Actions({ s }: { s: Synthese }) {
+/** Actions et tâches récurrentes des registres (tous les périmètres lisibles, chaque élément compté une fois).
+    `libelleEnTete` : libellé puis chiffre (synthèse du Pilotage) ; l'écran mural garde son ordre (autre lot). */
+function Actions({ lien, s, libelleEnTete = false }: { lien?: string; s: Synthese; libelleEnTete?: boolean }) {
   const a = s.actions,
     r = s.recurrences;
   if (!a && !r) return null;
   return (
-    <Carte titre="Actions et tâches récurrentes" className="ecarts-carte">
+    <Carte lien={lien} titre="Actions et tâches récurrentes" className="ecarts-carte">
       <div className="chiffres-grille">
-        {a && <Chiffre valeur={a.ouvertes} libelle="actions ouvertes" />}
-        {a && <Chiffre valeur={a.enRetard} libelle="actions en retard" etat={a.enRetard ? 'erreur' : undefined} />}
-        {r && <Chiffre valeur={r.series} libelle="séries actives" />}
+        {a && <Chiffre libelleEnTete={libelleEnTete} valeur={a.ouvertes} libelle="actions ouvertes" />}
+        {a && (
+          <Chiffre
+            libelleEnTete={libelleEnTete}
+            valeur={a.enRetard}
+            libelle="actions en retard"
+            etat={a.enRetard ? 'erreur' : undefined}
+          />
+        )}
+        {r && <Chiffre libelleEnTete={libelleEnTete} valeur={r.series} libelle="séries actives" />}
         {r && (
           <Chiffre
+            libelleEnTete={libelleEnTete}
             valeur={r.occurrencesEnRetard}
             libelle="occurrences en retard"
             etat={r.occurrencesEnRetard ? 'erreur' : undefined}
@@ -298,7 +414,7 @@ function Actions({ s }: { s: Synthese }) {
           valeur={a.terminees}
           max={a.total}
           texte={`${a.terminees}/${a.total}`}
-          detail={`${r?.occurrencesOuvertes ?? 0} occurrence(s) ouverte(s)`}
+          detail={pluriel(r?.occurrencesOuvertes ?? 0, 'occurrence ouverte', 'occurrences ouvertes')}
         />
       )}
     </Carte>
@@ -306,26 +422,37 @@ function Actions({ s }: { s: Synthese }) {
 }
 
 /** Risques et continuité d'activité. */
-function Risques({ s }: { s: Synthese }) {
+function Risques({ lien, s, libelleEnTete = false }: { lien?: string; s: Synthese; libelleEnTete?: boolean }) {
   const r = s.risques,
     c = s.continuite,
     inc = s.incidents;
   if (!r && !c && !inc) return null;
+  // Cinq chiffres : grille régulière de cinq colonnes sur grand écran, au lieu de quatre puis un seul (constat F52).
+  const nombre = (r ? 3 : 0) + (c ? 1 : 0) + (inc ? 1 : 0);
   return (
-    <Carte titre="Risques et continuité" className="ecarts-carte">
-      <div className="chiffres-grille">
-        {r && <Chiffre valeur={r.total} libelle="risques" />}
+    <Carte lien={lien} titre="Risques et continuité" className="ecarts-carte">
+      <div className={`chiffres-grille${nombre === 5 ? ' chiffres-grille--cinq' : ''}`}>
+        {r && <Chiffre libelleEnTete={libelleEnTete} valeur={r.total} libelle="risques" />}
         {r && (
           <Chiffre
+            libelleEnTete={libelleEnTete}
             valeur={r.sansDecision}
             libelle="sans appréciation validée"
             etat={r.sansDecision ? 'attention' : undefined}
           />
         )}
-        {r && <Chiffre valeur={r.revueEchue} libelle="revues échues" etat={r.revueEchue ? 'attention' : undefined} />}
-        {c && <Chiffre valeur={c.plans} libelle="plans de continuité et de reprise" />}
+        {r && (
+          <Chiffre
+            libelleEnTete={libelleEnTete}
+            valeur={r.revueEchue}
+            libelle="revues échues"
+            etat={r.revueEchue ? 'attention' : undefined}
+          />
+        )}
+        {c && <Chiffre libelleEnTete={libelleEnTete} valeur={c.plans} libelle="plans de continuité et de reprise" />}
         {inc && (
           <Chiffre
+            libelleEnTete={libelleEnTete}
             valeur={inc.ouverts}
             libelle="incidents ouverts"
             etat={inc.securiteOuverts ? 'attention' : undefined}
@@ -337,15 +464,23 @@ function Risques({ s }: { s: Synthese }) {
 }
 
 /** Tableau de bord graphique du Pilotage (lot U2) : mêmes agrégats que la synthèse, centrés sur le SMSI. */
-export function CartesPilotage({ s }: { s: Synthese }) {
+export function CartesPilotage({
+  s,
+  objectifs,
+  liens,
+}: {
+  liens?: { pilotage: boolean; ecarts: boolean };
+  s: Synthese;
+  objectifs?: ReactNode;
+}) {
   return (
     <div className="grille-cartes synthese-grille">
-      <Indicateurs s={s} />
-      <EcartsOuverts s={s} />
-      <Conformite s={s} />
-      <Plans s={s} />
-      <Actions s={s} />
-      <Risques s={s} />
+      <Indicateurs lien={liens?.pilotage ? '/pilotage/indicateurs' : undefined} s={s} objectifs={objectifs} />
+      <EcartsOuverts lien={liens?.ecarts ? '/pilotage/amelioration' : undefined} s={s} />
+      <Conformite lien={liens?.pilotage ? '/pilotage/applicabilite' : undefined} s={s} />
+      <Plans lien={liens?.pilotage ? '/pilotage/plans-calendrier' : undefined} s={s} />
+      <Actions lien={liens?.ecarts ? '/pilotage/actions' : undefined} s={s} libelleEnTete />
+      <Risques lien={liens?.pilotage ? '/pilotage/risques' : undefined} s={s} libelleEnTete />
     </div>
   );
 }

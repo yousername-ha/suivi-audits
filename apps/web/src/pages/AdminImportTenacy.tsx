@@ -2,7 +2,7 @@
    périmètre choisi. Lecture du classeur dans le navigateur, simulation sans écriture, puis application exacte. */
 import { Alert, Badge, Button, Card, FileButton, Group, Select, Stack, Table, Text, Title } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
-import { TENACY_FEUILLE, TENACY_LIMITES } from '@suivi/shared';
+import { TENACY_FEUILLE, TENACY_LIMITES, pluriel, accord } from '@suivi/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { api, errorMessage, get } from '../api';
@@ -100,7 +100,7 @@ export function ImportTenacyPanel() {
       notifications.show({
         color: 'teal',
         title: 'Import Tenacy appliqué',
-        message: `${r.totaux.crees} écart(s) créé(s), ${r.totaux.miseAJour} mis à jour, ${r.totaux.actionsACreer} action(s) créée(s).`,
+        message: `${pluriel(r.totaux.crees, 'écart créé', 'écarts créés')}, ${r.totaux.miseAJour} mis à jour, ${pluriel(r.totaux.actionsACreer, 'action créée', 'actions créées')}.`,
       });
       setFichier(null);
       raz();
@@ -141,7 +141,7 @@ export function ImportTenacyPanel() {
             </FileButton>
             {fichier && (
               <Text size="sm">
-                {fichier.nom} ({fichier.lignes.length - 1} ligne(s))
+                {fichier.nom} ({pluriel(fichier.lignes.length - 1, 'ligne')})
               </Text>
             )}
           </Group>
@@ -160,12 +160,16 @@ export function ImportTenacyPanel() {
         <Card withBorder>
           <Stack>
             <Group gap="xs">
-              <Badge color="teal">{t.crees} créé(s)</Badge>
+              <Badge color="teal">{pluriel(t.crees, 'créé')}</Badge>
               <Badge color="blue">{t.miseAJour} mis à jour</Badge>
-              <Badge color="gray">{t.inchanges} inchangé(s)</Badge>
-              <Badge color="gray">{t.closConserves} clos conservé(s)</Badge>
-              {t.refuses > 0 && <Badge color="red">{t.refuses} ligne(s) refusée(s) (droits)</Badge>}
-              <Badge color="violet">{t.actionsACreer} action(s) à créer</Badge>
+              <Badge color="gray">{pluriel(t.inchanges, 'inchangé')}</Badge>
+              <Badge color="gray">
+                {t.closConserves} clos {accord(t.closConserves, 'conservé')}
+              </Badge>
+              {t.refuses > 0 && (
+                <Badge color="red">{pluriel(t.refuses, 'ligne refusée', 'lignes refusées')} (droits)</Badge>
+              )}
+              <Badge color="violet">{pluriel(t.actionsACreer, 'action')} à créer</Badge>
             </Group>
             {rapport.erreurs.length > 0 && (
               <Alert color="red" title="Lignes refusées" role="alert">

@@ -1,7 +1,7 @@
 /* Frise des actions : une barre par action, du début à l'échéance, sur une période qui défile (le Gantt mensuel ne
    montre qu'un mois). Calcul pur de la période, du placement, des colonnes de temps et des regroupements ; le rendu est
-   celui de la Timeline Studio (TimelineStudio.tsx, refonte des frises du 20/11/2026). Les actions sans aucune date sont
-   listées à part ; rien n'est inventé pour les placer. */
+   celui du plan d'actions (PlanActionsVerre.tsx) et de la frise des tâches récurrentes (TimelineOccurrences.tsx). Les
+   actions sans aucune date sont listées à part ; rien n'est inventé pour les placer. */
 import type { BusinessPolicy, GrcObject, TacheAction, TaskData } from '@suivi/shared';
 import { lundi, numeroSemaine } from './timeline-calendrier';
 
@@ -22,10 +22,6 @@ export interface Frise {
   horsPeriode: GrcObject[];
 }
 export type RaisonDate = 'debut-apres-echeance' | 'date-illisible';
-export const RAISON_DATE_LABELS: Record<RaisonDate, string> = {
-  'debut-apres-echeance': 'le début est postérieur à l’échéance',
-  'date-illisible': 'une date est illisible',
-};
 const jourDe = (iso: string) => Math.floor(new Date(iso).getTime() / JOUR) * JOUR;
 
 /** Calcul pur (testé) : bornes de la période affichée et position de chaque action. Marge d'une semaine de chaque côté,
@@ -81,7 +77,6 @@ export const UNITES_FRISE = {
   annee: { libelle: 'Année', pied: 'Échéances de l’année', jours: 365.25 },
 } as const;
 export type UniteFrise = keyof typeof UNITES_FRISE;
-export const estUniteFrise = (v: string): v is UniteFrise => v in UNITES_FRISE;
 
 /** Premier jour (minuit UTC) de l'unité qui contient `n`. */
 export function debutUnite(n: number, unite: UniteFrise): number {
@@ -202,7 +197,6 @@ export const CRITERES_GROUPE = {
   aucun: 'Aucun',
 } as const;
 export type CritereGroupe = keyof typeof CRITERES_GROUPE;
-export const estCritereGroupe = (v: string): v is CritereGroupe => v in CRITERES_GROUPE;
 
 const PRIORITES: { id: string; libelle: string }[] = [
   { id: 'urgent', libelle: 'Priorité urgente' },

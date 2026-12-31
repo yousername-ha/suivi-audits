@@ -1,5 +1,6 @@
 /* Ateliers 3 et 4 d'une étude EBIOS RM : échelle de vraisemblance épinglée par l'étude, niveau retenu choisi sur cette échelle
-   (jamais sur l'ancienne), libellé publié affiché dans la synthèse de l'atelier. Préparation par l'API, données fictives. */
+   (jamais sur l'ancienne), libellé publié affiché dans la liste des scénarios (atelier 5 des ateliers « Verre »).
+   Préparation par l'API, données fictives. */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { csrfOf, sessionAdmin, watchPage } from '../helpers';
@@ -61,13 +62,18 @@ test('Atelier 4 : vraisemblance du scénario choisie sur l’échelle épinglée
     await page.goto('/pilotage/etudes');
     await page.getByRole('combobox', { name: 'Périmètre affiché', exact: true }).click();
     await page.getByRole('option', { name: perimetre.name, exact: true }).click();
-    await page.getByRole('button', { name: 'Ouvrir l’étude' }).click();
-    await page.getByRole('tab', { name: /^4\./ }).click();
-    const ligne = page.getByRole('row', { name: /Scénario fictif/ });
-    await expect(ligne).toContainText('Vraisemblance « Niveau frequent » (échelle publiée)');
+    await page.getByRole('button', { name: /^(Ouvrir|Reprendre l’atelier \d|Consulter)$/ }).click();
+    // Ateliers « Verre » (ADR 0121) : l'atelier 5 liste les scénarios opérationnels avec leur cotation affichée.
+    await page
+      .getByRole('navigation', { name: 'Ateliers de l’étude' })
+      .getByRole('button', { name: /Traitement/ })
+      .click();
+    const ligne = page.locator('.em-scenario').filter({ hasText: 'Scénario fictif' });
+    await expect(ligne).toContainText('« Niveau frequent » (échelle publiée)');
 
     // La fiche propose l'échelle épinglée, pas l'ancien champ à quatre niveaux.
-    await ligne.getByRole('button', { name: 'Ouvrir' }).click();
+    await ligne.click();
+    await page.getByRole('button', { name: 'Détail du scénario' }).click();
     const d = page.getByRole('dialog');
     const champ = d.getByRole('combobox', {
       name: `Vraisemblance du scénario (échelle « Vraisemblance E2E ${suffixe} »)`,
@@ -78,7 +84,7 @@ test('Atelier 4 : vraisemblance du scénario choisie sur l’échelle épinglée
     await page.getByRole('option', { name: 'Niveau rare', exact: true }).click();
     await d.getByRole('button', { name: 'Enregistrer', exact: true }).click();
     await expect(d).toHaveCount(0);
-    await expect(ligne).toContainText('Vraisemblance « Niveau rare » (échelle publiée)');
+    await expect(ligne).toContainText('« Niveau rare » (échelle publiée)');
     expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()).violations).toEqual([]);
     expect(problems).toEqual([]);
   } finally {

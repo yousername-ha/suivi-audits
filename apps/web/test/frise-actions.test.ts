@@ -220,7 +220,8 @@ describe('infobulle des repères', () => {
     expect(infobulleRepere(occ({ result: 'ko' }), policy, AUJ, { carre: true })).toEqual([
       'Revue des accès',
       'échéance 19/11/2026',
-      'Résultat : KO',
+      // critique Verre, constat F34 (11/12/2026) : avant « Résultat : KO ».
+      'Résultat : Non réalisée',
     ]);
     expect(infobulleRepere(occ(null), policy, AUJ, { carre: true })).toEqual([
       'Revue des accès',
@@ -288,7 +289,8 @@ describe('tâches d’une action dans la frise (ADR 0111)', () => {
         t('e', null),
       ],
     });
-    expect(infobulleRepere(o, policy, AUJ).at(-1)).toBe('Tâches : 2/5 (40 %)');
+    // critique Verre, constat F67 (11/12/2026) : espace fine insécable avant « % » ; avant : « (40 %) » (espace simple).
+    expect(infobulleRepere(o, policy, AUJ).at(-1)).toBe('Tâches : 2/5 (40\u202f%)');
     // Carré d'occurrence : pas de ligne de tâches.
     expect(infobulleRepere(o, policy, AUJ, { carre: true }).some((l) => l.startsWith('Tâches'))).toBe(false);
     expect(infobulleTache(t('c', '2026-11-10'), 'Zoé Martin', AUJ)).toEqual([

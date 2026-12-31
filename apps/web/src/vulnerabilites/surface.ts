@@ -42,6 +42,8 @@ import {
   TYPE_CIBLE_ALH_LIBELLES,
   type TypeActifAlh,
   type TypeAlerteAlh,
+  pourcentage as pourcentageFr,
+  pluriel,
 } from '@suivi/shared';
 import type { Etat } from '@suivi/ui';
 
@@ -116,9 +118,7 @@ export function libellePerimetre(p: { perimetreNom: string | null; perimetreAlh:
 }
 
 /** Score EPSS en pourcentage, comme dans les autres écrans du module. */
-export const pourcentage = (v: number | null) => (v === null ? '—' : `${Math.round(v * 1000) / 10} %`);
-
-const pluriel = (n: number, un: string, plusieurs: string) => `${n} ${n > 1 ? plusieurs : un}`;
+export const pourcentage = (v: number | null) => (v === null ? '—' : pourcentageFr(v * 100, 1));
 
 /** Bilan lisible d'une synchronisation d'AlgoLightHouse (nombres seulement). */
 export function resumeBilanAlh(r: Record<string, unknown>): string {

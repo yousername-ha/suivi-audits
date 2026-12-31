@@ -107,31 +107,6 @@
   background: var(--perim-panel);
   box-shadow: var(--perim-shadow);
 }
-.perimetres-graphe-barre {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.8rem;
-  padding: 0.85rem 1rem;
-  border-bottom: 1px solid var(--perim-edge);
-}
-.perimetres-graphe-titre {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.7rem;
-  min-width: 0;
-}
-.perimetres-graphe-titre strong {
-  color: var(--neon-titre);
-  font-size: 0.8125rem;
-  font-weight: 600;
-}
-.perimetres-graphe-titre small {
-  color: var(--perim-muted);
-  font-size: 0.6875rem;
-}
 .perimetres-graphe-commandes .mantine-Button-root {
   border-color: var(--perim-edge);
   border-radius: var(--mantine-radius-sm);
@@ -181,6 +156,14 @@
   stroke-width: 1.2;
   stroke-dasharray: 4 5;
   opacity: 0.85;
+}
+/* Câblage par voies (style « Verre ») : points d'attache sur la carte, la voie et le fournisseur. */
+.perimetres-graphe-compact .graphe-noeud-fournisseur {
+  fill: var(--perim-green);
+}
+.perimetres-graphe-compact .graphe-cablage .graphe-lien-fournisseur {
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* Carte d'un périmètre : hauteur naturelle (mesurée), jamais de défilement interne ni de titre tronqué. */
@@ -811,9 +794,6 @@
 }
 
 @media (max-width: 70em) {
-  .perimetres-graphe-titre small {
-    display: none;
-  }
   .perimetres-graphe-compact .graphe-total > dl {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -825,9 +805,6 @@
   .perimetres-graphe-compact .graphe-total > dl {
     grid-template-columns: minmax(0, 1fr);
     flex-basis: 100%;
-  }
-  .perimetres-graphe-barre {
-    padding: 0.7rem;
   }
   .perimetres-graphe-commandes {
     justify-content: space-between;

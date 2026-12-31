@@ -37,6 +37,7 @@ export const DALLES_TABLEAU_DE_BORD = [
   'actions-etats',
   'journal',
   'vue-consolidee',
+  'vulnerabilites',
 ] as const;
 export type IdDalle = (typeof DALLES_TABLEAU_DE_BORD)[number];
 
@@ -81,12 +82,16 @@ export const LARGEUR_STANDARD: Record<IdDalle, LargeurDisposee> = {
   'actions-etats': 3,
   journal: 3,
   'vue-consolidee': 3,
+  vulnerabilites: 3,
 };
 
 /** Disposition standard (ADR 0108) : les cartes de la vue analytique Neon, dans son ordre. Les autres dalles du catalogue
-    y sont masquées : on les ajoute depuis le catalogue du mode modification. */
+    y sont masquées : on les ajoute depuis le catalogue du mode modification. La dalle « Vulnérabilités » (critique du
+    05/12/2026, constat F5) n'est proposée que dans le style « Verre » et avec le droit de lire le module : ailleurs, elle
+    est simplement absente de la grille (dalle non disponible). */
 export const DALLES_STANDARD: readonly IdDalle[] = [
   'bandeau',
+  'vulnerabilites',
   'conformite',
   'applicabilite',
   'niveau-risque',
@@ -145,6 +150,7 @@ export const HAUTEUR_STANDARD: Record<IdDalle, HauteurDisposee> = {
   'actions-etats': 4,
   journal: 4,
   'vue-consolidee': 4,
+  vulnerabilites: 4,
 };
 
 /** Nombre maximal de dalles d'une disposition, copies comprises. */

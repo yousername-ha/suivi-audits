@@ -49,11 +49,14 @@ test('Écarts : classification et récidive visibles dans la liste', async ({ br
     await expect(ligneRecidive.getByText('Non-conformité mineure', { exact: true })).toBeVisible();
     await expect(ligneRecidive.getByText('Récidive', { exact: true })).toBeVisible();
     // La fiche propose les trois nouveaux champs.
-    await ligneRecidive.getByRole('button', { name: 'Ouvrir', exact: true }).click();
+    // Critique Verre, constat F58 (11/12/2026) : la ligne du registre ouvre la fiche ; plus de bouton « Ouvrir ».
+    await ligneRecidive.getByRole('cell').first().click();
     const fiche = page.getByRole('dialog');
     await expect(fiche.getByRole('combobox', { name: 'Classification' })).toBeVisible();
-    await expect(fiche.getByText('Audit d’origine')).toBeVisible();
-    await expect(fiche.getByText('Constat précédent (récidive)')).toBeVisible();
+    // Critique Verre (11/12/2026) : la fiche a un sommaire par parties, dont un bouton « Audit d’origine… » ; on vise le
+    // libellé exact du champ. Avant : getByText('Audit d’origine') et getByText('Constat précédent (récidive)').
+    await expect(fiche.getByText('Audit d’origine', { exact: true })).toBeVisible();
+    await expect(fiche.getByText('Constat précédent (récidive)', { exact: true })).toBeVisible();
     expect(problems).toEqual([]);
   } finally {
     await ctx.close();

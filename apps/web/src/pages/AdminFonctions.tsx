@@ -52,7 +52,7 @@ export function FonctionsPanel() {
                     {...(admin ? ficheCliquable(() => setEdit({ fonction: f }), `Afficher ${f.name}`) : {})}
                   >
                     <Table.Td>
-                      <Text fw={600}>{f.name}</Text>
+                      <Text className="texte-titre">{f.name}</Text>
                       {f.description && (
                         <Text size="xs" c="dimmed">
                           {f.description}

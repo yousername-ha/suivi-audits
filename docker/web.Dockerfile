@@ -1,9 +1,9 @@
 # syntax=docker/dockerfile:1
 # Suivi des audits SMSI — frontal HTTPS (Caddy 2) avec l'interface web (React) compilée.
 # Caddy s'exécute sans privilège (utilisateur caddy, ports internes 8080 et 8443).
-ARG NODE_IMAGE=node:26-alpine@sha256:40cd011b55415bc894e45b02fdd5a5dfde056921b7d23a64c74f80497af48797
-ARG CADDY_IMAGE=caddy:2.11.7-alpine@sha256:eb4d35b7452d1ab6171fbdbe8d9275b2301dad6dad92115d91e19fb9b24d510f
-ARG GO_IMAGE=golang:1.26.11-alpine@sha256:ecb67f987aa1a57794c91d19ade7ae0209f2f0f5496aaef9e6ae85ddf92d02ab
+ARG NODE_IMAGE=node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33
+ARG CADDY_IMAGE=caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+ARG GO_IMAGE=golang:1.26.12-alpine@sha256:4d2cf55d41880773be5cf6ad35fbdd53d3555d44e476a7892594482eac973bbe
 
 # Même Caddy et modules standards, compilés avec la bibliothèque Go corrigée.
 # Les modules sont vérifiés par Go (sum.golang.org) ; aucune toolchain secondaire téléchargée.
@@ -13,11 +13,11 @@ RUN --mount=type=secret,id=build_ca --mount=type=cache,target=/go/pkg/mod --moun
     if [ -f /run/secrets/build_ca ]; then export SSL_CERT_FILE=/run/secrets/build_ca; fi; \
     export CGO_ENABLED=0 GOTOOLCHAIN=local; \
     essayer() { n=1; until "$@"; do [ "$n" -ge 4 ] && return 1; echo "essai $n échoué : $*" >&2; sleep $((n * 15)); n=$((n + 1)); done; }; \
-    essayer go mod download github.com/caddyserver/caddy/v2@v2.11.7 \
+    essayer go mod download github.com/caddyserver/caddy/v2@v2.11.9 \
     && mkdir /src-caddy \
-    && cp /go/pkg/mod/github.com/caddyserver/caddy/v2@v2.11.7/cmd/caddy/main.go /src-caddy/main.go \
+    && cp /go/pkg/mod/github.com/caddyserver/caddy/v2@v2.11.9/cmd/caddy/main.go /src-caddy/main.go \
     && cd /src-caddy && go mod init suivi-caddy \
-    && go mod edit -require=github.com/caddyserver/caddy/v2@v2.11.7 -require=golang.org/x/net@v0.62.0 -require=github.com/go-jose/go-jose/v4@v4.1.6 \
+    && go mod edit -require=github.com/caddyserver/caddy/v2@v2.11.9 -require=github.com/klauspost/compress@v1.20.2 -require=golang.org/x/net@v0.64.0 -require=github.com/go-jose/go-jose/v4@v4.1.6 \
     && essayer go build -mod=mod -o /go/bin/caddy .
 
 FROM ${NODE_IMAGE} AS build

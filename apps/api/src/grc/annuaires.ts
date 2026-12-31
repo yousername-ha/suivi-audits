@@ -132,8 +132,15 @@ export class GrcAnnuaires {
     return rows.map((r) => r.id);
   }
 
-  /** Contrôle et normalise le responsable d'une fiche : une seule désignation, `ownerId` cohérent avec une personne. */
-  async normaliser(smsi: string, d: { ownerId: string | null; responsable?: ResponsableRef | null }, c: Client) {
+  /** Contrôle et normalise le responsable d'une fiche : une seule désignation, `ownerId` cohérent avec une personne.
+      `resoudre` faux : la désignation est déjà enregistrée et inchangée ; seule la cohérence avec `ownerId` est contrôlée
+      (un groupe vidé ou une fonction archivée depuis ne bloque pas la mise à jour de la fiche). */
+  async normaliser(
+    smsi: string,
+    d: { ownerId: string | null; responsable?: ResponsableRef | null },
+    c: Client,
+    resoudre = true,
+  ) {
     if (!d.responsable) return;
     if (d.responsable.type === 'utilisateur') {
       if (d.ownerId && d.ownerId !== d.responsable.id)
@@ -141,7 +148,7 @@ export class GrcAnnuaires {
       d.ownerId = d.responsable.id;
     } else if (d.ownerId)
       throw new HttpError(422, 'Un seul responsable : retirez la personne pour désigner un groupe ou une fonction.');
-    await this.resoudre(smsi, d.responsable, c);
+    if (resoudre) await this.resoudre(smsi, d.responsable, c);
   }
 
   /** Libellé d'un responsable pour l'affichage (null si la cible a disparu). */

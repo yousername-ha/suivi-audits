@@ -16,8 +16,9 @@ import {
   Title,
 } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
-import { IMPORT_MODE_LABELS, IMPORT_MODES, type ImportMode } from '@suivi/shared';
+import { IMPORT_MODE_LABELS, IMPORT_MODES, type ImportMode, pluriel } from '@suivi/shared';
 import { LEGACY_MODULES, TECHNICAL_KEYS, type ImportReport } from '@suivi/shared/legacy';
+import { StatusChip } from '@suivi/ui';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { api, download, errorMessage, get, saveBlob } from '../api';
@@ -277,9 +278,9 @@ export function ImportPanel() {
                   <Table.Td>{b.modules.join(', ')}</Table.Td>
                   <Table.Td className="nowrap">
                     {b.status === 'undone' ? (
-                      <Badge color="gray">annulé le {fmtDate(b.undone_at)}</Badge>
+                      <StatusChip etat="neutre">annulé le {fmtDate(b.undone_at)}</StatusChip>
                     ) : (
-                      <Badge color="teal">appliqué</Badge>
+                      <StatusChip etat="succes">appliqué</StatusChip>
                     )}
                   </Table.Td>
                   <Table.Td>
@@ -365,9 +366,9 @@ function ReportView({ sim }: { sim: SimResult }) {
         </Group>
         <Text size="sm">
           Fichier au schéma {r.sourceSchema}
-          {sim.envelope ? ' (export pour la nouvelle version)' : ' (sauvegarde brute)'} — {r.totals.created}{' '}
-          création(s), {r.totals.updated} mise(s) à jour, {r.totals.deleted} suppression(s), {r.totals.unchanged}{' '}
-          inchangé(s).
+          {sim.envelope ? ' (export pour la nouvelle version)' : ' (sauvegarde brute)'} —{' '}
+          {pluriel(r.totals.created, 'création')}, {pluriel(r.totals.updated, 'mise à jour', 'mises à jour')},{' '}
+          {pluriel(r.totals.deleted, 'suppression')}, {pluriel(r.totals.unchanged, 'inchangé')}.
         </Text>
         <div className="table-wrap" role="region" aria-label="Résultat de la simulation" tabIndex={0}>
           <Table striped>

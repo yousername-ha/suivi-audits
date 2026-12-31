@@ -40,7 +40,6 @@
   --tache-trait: var(--suivi-trait);
   /* Frises : fond des en-têtes de colonnes et de groupes, trait des lignes, survol. */
   --frise-tete: color-mix(in srgb, var(--suivi-trait) 22%, var(--suivi-surface));
-  --frise-groupe-fond: color-mix(in srgb, var(--suivi-trait) 18%, var(--suivi-surface));
   --frise-pied-fond: color-mix(in srgb, var(--suivi-trait) 12%, var(--suivi-surface));
   --frise-ligne: color-mix(in srgb, var(--suivi-trait) 60%, transparent);
   /* Ligne survolée ou focalisée (demande du RSSI du 20/11/2026) : bleu nuit du menu, des colonnes de gauche au bout de la
@@ -54,125 +53,6 @@
     color-mix(in srgb, var(--menu-teinte-pilotage) 40%, var(--menu-fond-haut)) 36%,
     var(--suivi-surface)
   );
-}
-
-/* ---------- En-tête : synthèse, vues en icônes ---------- */
-.taches-entete {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--mantine-spacing-sm);
-}
-.taches-metriques {
-  flex: 1 1 36rem;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--mantine-spacing-xs);
-  min-width: 0;
-}
-.taches-metrique {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    'libelle valeur'
-    'note valeur';
-  align-items: center;
-  column-gap: var(--mantine-spacing-xs);
-  padding: 0.5rem 0.75rem;
-  /* Verre de la page de maintenance (choix du RSSI du 20/11/2026), forme inchangée : liseré épais de la teinte à gauche,
-     bords teintés de violet, dégradé en biais, trait lumineux en bas à droite. */
-  border: 1.5px solid var(--tache-trait);
-  border-block-start-color: color-mix(in srgb, var(--mantine-color-violet-3) 30%, var(--tache-trait));
-  border-block-end-color: color-mix(in srgb, var(--mantine-color-violet-3) 18%, var(--tache-trait));
-  border-inline-start: 3px solid var(--ton);
-  border-radius: 0.875rem 0.25rem 0.875rem 0.25rem;
-  background: linear-gradient(
-    110deg,
-    color-mix(in srgb, var(--ton) 11%, var(--suivi-surface)),
-    color-mix(in srgb, var(--suivi-surface) 82%, transparent)
-  );
-  box-shadow: 0 1.4em 3em -1.6em color-mix(in srgb, var(--menu-fond-haut) 38%, transparent);
-  backdrop-filter: blur(10px);
-  min-width: 0;
-}
-.taches-metrique::after {
-  content: '';
-  position: absolute;
-  inset-block-end: -1.5px;
-  inset-inline-end: 1.25rem;
-  inline-size: 4.5rem;
-  block-size: 2px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    color-mix(in srgb, var(--mantine-color-violet-4) 60%, transparent),
-    transparent
-  );
-  pointer-events: none;
-}
-[data-mantine-color-scheme='dark'] .taches-metrique {
-  background: linear-gradient(
-    110deg,
-    color-mix(in srgb, var(--ton) 14%, var(--suivi-surface)),
-    color-mix(in srgb, var(--suivi-surface) 70%, transparent)
-  );
-  box-shadow: 0 1.6em 3.4em -1.6em color-mix(in srgb, var(--mantine-color-black) 55%, transparent);
-}
-.taches-metrique::before {
-  content: '';
-  position: absolute;
-  inset-block-start: -1px;
-  inset-inline-start: 1rem;
-  inline-size: 1.5rem;
-  block-size: 3px;
-  border-radius: 2px;
-  background: var(--ton);
-}
-.taches-metrique__libelle {
-  grid-area: libelle;
-  font-size: 0.75rem;
-  font-weight: 650;
-  color: var(--mantine-color-text);
-  overflow-wrap: anywhere;
-}
-.taches-metrique__note {
-  grid-area: note;
-  font-size: 0.6875rem;
-  color: var(--mantine-color-dimmed);
-  overflow-wrap: anywhere;
-}
-.taches-metrique__valeur {
-  grid-area: valeur;
-  font-size: 1.5rem;
-  font-weight: 700;
-  line-height: 1;
-  color: var(--ton-texte);
-  font-variant-numeric: tabular-nums;
-}
-.taches-commandes {
-  flex: 0 1 auto;
-  min-width: 0;
-}
-.taches-vues {
-  display: inline-flex;
-  gap: 0.125rem;
-  padding: 0.1875rem;
-  border: 1px solid var(--tache-trait);
-  border-radius: 0.625rem;
-  background: var(--suivi-surface-douce);
-}
-.taches-filtres {
-  align-items: flex-end;
-  padding: 0.75rem;
-  border: 1px solid var(--tache-trait);
-  border-radius: 0.875rem 0.25rem 0.875rem 0.25rem;
-  background: var(--suivi-surface-douce);
-}
-.taches-filtres > * {
-  flex: 1 1 10.5rem;
-  min-width: 0;
 }
 
 /* ---------- Puces d'état et de résultat (liste, Kanban, petite fenêtre) ---------- */
@@ -264,34 +144,6 @@
   font-size: 0.78rem;
   font-variant-numeric: tabular-nums;
 }
-.frise-espace {
-  flex: 1 1 0;
-}
-.frise-choix {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.2rem 0.4rem 0.2rem 0.6rem;
-  border: 1px solid var(--tache-trait);
-  border-radius: 0.6rem;
-  color: var(--mantine-color-text);
-}
-.frise-choix__liste {
-  inline-size: 8.5rem;
-}
-.frise-choix__liste .mantine-Select-input {
-  min-block-size: 0;
-  block-size: auto;
-  padding-block: 0.05rem;
-  padding-inline-start: 0.15rem;
-  color: var(--mantine-color-text);
-  font-weight: 600;
-  cursor: pointer;
-}
-.frise-choix__liste .mantine-Select-input:focus-visible {
-  outline: 2px solid var(--neon-accent);
-  outline-offset: 1px;
-}
 .frise-serie {
   inline-size: 9.5rem;
   max-inline-size: 100%;
@@ -377,9 +229,6 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-}
-.frise-legende__note {
-  color: var(--mantine-color-dimmed);
 }
 .frise-pastille {
   display: inline-block;
@@ -472,40 +321,11 @@
   border: 1px dashed var(--tache-trait);
   border-radius: 0.625rem;
 }
-.frise-plus {
-  padding: 0.6rem 1rem;
-  border-block-start: 1px solid var(--tache-trait);
-  color: var(--mantine-color-dimmed);
-  font-size: 0.78rem;
-}
-.frise-plus__bouton {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--mantine-color-text);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-.frise-plus__bouton:focus-visible {
-  outline: 2px solid var(--neon-accent);
-  outline-offset: 2px;
-}
-.frise-plus__liste {
-  margin-block-start: 0.5rem;
-}
 
-/* ---------- Colonnes de gauche (communes) ---------- */
-.frise-cols {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 2rem 4.6rem 5.8rem;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0 0.8rem 0 1rem;
-}
 .frise-cols-series {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 5.2rem 2rem 4.6rem 3.8rem;
+  /* Colonne « Responsable » assez large pour son libellé écrit en entier (critique Verre, constat F65, 11/12/2026). */
+  grid-template-columns: minmax(0, 1fr) 5.2rem 6.25rem 4.6rem 3.8rem;
   align-items: center;
   gap: 0.6rem;
   padding: 0 0.8rem 0 1rem;
@@ -537,7 +357,6 @@
   color: var(--mantine-color-red-light-color);
   font-weight: 650;
 }
-.frise-etat,
 .frise-resultat {
   display: inline-flex;
   align-items: center;
@@ -549,14 +368,6 @@
   font-size: 0.72rem;
   font-weight: 600;
   white-space: nowrap;
-}
-.frise-etat::before {
-  content: '';
-  flex: none;
-  inline-size: 0.45rem;
-  block-size: 0.45rem;
-  border-radius: 50%;
-  background: var(--ton);
 }
 .frise-resultat {
   --ton: var(--mantine-color-teal-filled);
@@ -580,7 +391,7 @@
   --ton-texte: var(--mantine-color-gray-light-color);
 }
 /* Thème sombre : fond doux et texte de la teinte (les couleurs « light » du thème sombre y sont presque blanches). */
-[data-mantine-color-scheme='dark'] :is(.frise-etat, .frise-resultat) {
+[data-mantine-color-scheme='dark'] :is(.frise-resultat) {
   background: color-mix(in srgb, var(--ton) 20%, transparent);
   color: color-mix(in srgb, var(--ton) 40%, var(--mantine-color-text));
 }
@@ -604,141 +415,16 @@
 }
 
 /* ---------- Frise du plan d'actions (contrats de la Timeline précédente conservés) ---------- */
-.taches-studio .grc-timeline {
-  --frise-gauche: 33rem;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  background: var(--suivi-surface);
-}
-.taches-studio .grc-timeline:focus-visible,
 .timeline-occurrences:focus-visible {
   outline: 2px solid var(--neon-accent);
   outline-offset: -2px;
 }
-.taches-studio .grc-timeline__etiquettes {
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  inline-size: var(--frise-gauche);
-  background: var(--suivi-surface);
-  box-shadow: inset -1px 0 0 var(--tache-trait);
-}
-.taches-studio .grc-timeline__entete {
-  position: sticky;
-  inset-block-start: 0;
-  z-index: 1;
-  flex: none;
-  block-size: var(--grc-timeline-entete, 2.875rem);
-  background: var(--frise-tete);
-  box-shadow:
-    inset 0 -1px 0 var(--tache-trait),
-    inset -1px 0 0 var(--tache-trait);
-  color: var(--mantine-color-dimmed);
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-.taches-studio .grc-timeline__ligne {
-  position: relative;
-  flex: none;
-  block-size: var(--grc-timeline-rang, 2.5rem);
-  box-shadow:
-    inset 0 -1px 0 var(--frise-ligne),
-    inset -1px 0 0 var(--tache-trait);
-}
-.taches-studio :is(.grc-timeline__ligne, .frise-groupe).frise-survol {
-  background: var(--frise-survol);
-}
-.taches-studio .grc-timeline__ligne:focus-visible {
-  outline: 2px solid var(--neon-accent);
-  outline-offset: -2px;
-}
-.grc-timeline__nom,
 .timeline-occurrences__nom {
   overflow: hidden;
   color: var(--mantine-color-text);
   font-weight: 500;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.frise-groupe {
-  display: grid;
-  flex: none;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0.45rem;
-  inline-size: 100%;
-  block-size: var(--frise-groupe, 2.25rem);
-  padding: 0 0.8rem 0 1rem;
-  border: 0;
-  background: var(--frise-groupe-fond);
-  box-shadow:
-    inset 0 -1px 0 var(--frise-ligne),
-    inset -1px 0 0 var(--tache-trait);
-  color: var(--mantine-color-text);
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-}
-.frise-groupe:focus-visible {
-  outline: 2px solid var(--neon-accent);
-  outline-offset: -2px;
-}
-.frise-groupe__fleche {
-  color: var(--mantine-color-dimmed);
-  font-size: 0.8rem;
-}
-.frise-groupe__nom {
-  overflow: hidden;
-  font-weight: 650;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.frise-groupe__compte {
-  color: var(--mantine-color-dimmed);
-  font-size: 0.74rem;
-  white-space: nowrap;
-}
-.frise-vide {
-  display: flex;
-  flex: none;
-  align-items: center;
-  block-size: var(--grc-timeline-rang, 2.5rem);
-  padding: 0 1rem;
-  color: var(--mantine-color-dimmed);
-}
-.grc-timeline__etiquettes > .frise-pied {
-  position: sticky;
-  inset-block-end: 0;
-  z-index: 1;
-  flex: none;
-  margin-block-start: auto;
-  box-shadow:
-    inset 0 1px 0 var(--tache-trait),
-    inset -1px 0 0 var(--tache-trait);
-}
-.frise-temps {
-  display: flex;
-  flex: none;
-  flex-direction: column;
-}
-.frise-temps__regle,
-.frise-temps__pied {
-  position: sticky;
-  z-index: 1;
-  flex: none;
-}
-.frise-temps__regle {
-  inset-block-start: 0;
-  background: var(--frise-tete);
-  box-shadow: inset 0 -1px 0 var(--tache-trait);
-}
-.frise-temps__pied {
-  inset-block-end: 0;
-  margin-block-start: auto;
-  background: var(--frise-pied-fond);
-  box-shadow: inset 0 1px 0 var(--tache-trait);
 }
 
 /* ---------- Dessin des frises (SVG) ---------- */
@@ -754,37 +440,11 @@
   font-size: 0.72rem;
   font-weight: 500;
 }
-.frise-separateur {
-  stroke: var(--frise-ligne);
-}
-.grc-timeline__fond-ligne {
-  fill: transparent;
-  cursor: pointer;
-}
-.frise-fond-groupe {
-  fill: var(--frise-groupe-fond);
-  cursor: pointer;
-}
-/* Rangée survolée ou focalisée, en-têtes de groupe compris : même teinte que son intitulé dans la colonne de gauche. */
-:is(.grc-timeline__fond-ligne, .frise-fond-groupe).frise-survol {
-  fill: var(--frise-survol);
-}
-.frise-resume {
-  fill: color-mix(in srgb, var(--menu-teinte-pilotage) 45%, transparent);
-  pointer-events: none;
-}
+/* Trait vertical d'aujourd'hui. */
 .grc-timeline__aujourdhui {
   stroke: var(--menu-teinte-pilotage);
   stroke-width: 2;
   pointer-events: none;
-}
-.frise-aujourdhui rect {
-  fill: var(--menu-teinte-pilotage);
-}
-.taches-studio .frise-aujourdhui text {
-  fill: var(--menu-fond-haut);
-  font-size: 0.625rem;
-  font-weight: 700;
 }
 .frise-nb rect {
   fill: var(--menu-fond-haut);
@@ -812,9 +472,6 @@
   transition: opacity 0.15s;
   pointer-events: none;
 }
-.grc-timeline__rangee:is(.frise-survol, :focus-within) .grc-timeline__guide {
-  opacity: 0.7;
-}
 .taches-studio .frise-fil {
   stroke: color-mix(in srgb, var(--tache-trait) 90%, transparent);
   stroke-dasharray: none;
@@ -827,94 +484,13 @@
 .grc-timeline__repere:focus-visible {
   outline: none;
 }
-.grc-timeline__barre {
-  fill: color-mix(in srgb, var(--ton) 22%, var(--suivi-surface));
-  stroke: color-mix(in srgb, var(--ton) 55%, transparent);
-  stroke-width: 1;
-}
-.frise-liseret,
-.frise-losange {
-  fill: var(--ton);
-}
-.taches-studio .frise-repere__titre {
-  fill: var(--mantine-color-text);
-  font-size: 0.72rem;
-  font-weight: 600;
-  pointer-events: none;
-}
-.taches-studio .frise-dehors {
-  fill: var(--mantine-color-dimmed);
-  font-size: 0.72rem;
-  pointer-events: none;
-}
 .grc-timeline__occurrence {
   cursor: pointer;
-}
-/* Icônes des occurrences, en verre Néon (décision du RSSI du 20/11/2026, mélange C + D) : dégradé vertical de la teinte
-   éclaircie vers la teinte, liseré intérieur clair, pictogramme blanc. Les arrêts des dégradés prennent leur couleur ici. */
-.frise-defs {
-  position: absolute;
-  inline-size: 0;
-  block-size: 0;
-  overflow: hidden;
-}
-.frise-verre--ok {
-  --frise-teinte: var(--mantine-color-teal-filled);
-}
-.frise-verre--ko,
-.frise-verre--retard {
-  --frise-teinte: var(--mantine-color-red-filled);
-}
-.frise-verre--na {
-  --frise-teinte: var(--mantine-color-gray-6);
-}
-.frise-verre--attendu {
-  --frise-teinte: var(--mantine-color-orange-filled);
-}
-.frise-verre__haut {
-  stop-color: color-mix(in srgb, var(--frise-teinte) 68%, var(--mantine-color-white));
-}
-.frise-verre__bas {
-  stop-color: var(--frise-teinte);
-}
-.frise-icone__liseret {
-  fill: none;
-  stroke: color-mix(in srgb, var(--mantine-color-white) 55%, transparent);
-  stroke-linejoin: round;
-}
-.frise-icone__glyphe {
-  fill: none;
-  stroke: var(--mantine-color-white);
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.frise-icone__point {
-  fill: var(--mantine-color-white);
-}
-.frise-icone__bord-retard {
-  stroke: color-mix(in srgb, var(--mantine-color-red-filled) 80%, var(--mantine-color-black));
-  stroke-linejoin: round;
-}
-.frise-icone__avenir {
-  fill: color-mix(in srgb, var(--mantine-color-dimmed) 8%, transparent);
-  stroke: var(--mantine-color-dimmed);
 }
 /* En retard : seule icône animée, une lueur rouge qui pulse sur le groupe intérieur (jamais sur l'élément positionné). */
 .frise-lueur {
   --frise-lueur: var(--mantine-color-red-filled);
   filter: drop-shadow(0 0 0.0625rem var(--frise-lueur));
-}
-.grc-timeline__repere:is(:hover, :focus-visible) :is(.grc-timeline__barre, .frise-losange, .frise-icone__corps) {
-  stroke: var(--neon-accent);
-  stroke-width: 2.5;
-  stroke-dasharray: none;
-}
-/* Retard : contour rouge autour du repère, distinct de la teinte de l'état et du résultat. */
-.grc-timeline__contour-retard {
-  fill: none;
-  stroke: var(--tache-retard);
-  stroke-width: 2;
-  pointer-events: none;
 }
 
 /* ---------- Infobulle des repères (survol et focus) : bleu nuit du menu, identique dans les deux thèmes ---------- */
@@ -1038,48 +614,7 @@ div.frise-infobulle {
   color: var(--mantine-color-dimmed);
 }
 
-/* ---------- Tâches d'une action (ADR 0111) : avancement dans le tube, repères sous le tube ---------- */
-/* Le tube garde son style ; la part faite est une partie plus foncée, de la même teinte, à l'intérieur du tube. */
-.frise-avancement {
-  fill: color-mix(in srgb, var(--ton) 46%, var(--suivi-surface));
-  pointer-events: none;
-}
-.taches-studio .frise-repere__avancement {
-  fill: color-mix(in srgb, var(--ton) 62%, var(--mantine-color-text));
-  font-size: 0.72rem;
-  font-weight: 700;
-  pointer-events: none;
-}
-[data-mantine-color-scheme='dark'] .taches-studio .frise-repere__avancement {
-  fill: color-mix(in srgb, var(--ton) 35%, var(--mantine-color-text));
-}
-.taches-studio .grc-timeline__ligne--taches {
-  block-size: var(--frise-ligne-taches, 3.625rem);
-}
-.frise-taches__fil {
-  stroke: color-mix(in srgb, var(--ton) 40%, transparent);
-  stroke-width: 1;
-}
-.frise-tache__zone {
-  fill: transparent;
-}
-.frise-tache__losange {
-  fill: var(--suivi-surface);
-  stroke: color-mix(in srgb, var(--ton) 75%, var(--mantine-color-text));
-  stroke-width: 1.5;
-}
-.frise-tache--faite .frise-tache__losange {
-  fill: var(--mantine-color-teal-filled);
-  stroke: var(--mantine-color-teal-filled);
-}
-.frise-tache--retard .frise-tache__losange {
-  fill: var(--mantine-color-red-filled);
-  stroke: var(--mantine-color-red-filled);
-}
-.frise-tache:hover .frise-tache__losange {
-  stroke: var(--neon-accent);
-  stroke-width: 2;
-}
+/* ---------- Tâches d'une action (ADR 0111) : pastilles de la légende ---------- */
 .frise-pastille--tache-afaire,
 .frise-pastille--tache-faite,
 .frise-pastille--tache-retard {
@@ -1287,34 +822,22 @@ div.frise-infobulle {
 /* ---------- Petites largeurs : colonnes de gauche réduites, la frise défile dans sa région ---------- */
 @media (max-width: 75em) {
   .frise-cols-series {
-    grid-template-columns: minmax(0, 1fr) 2rem 4.6rem 3.8rem;
+    grid-template-columns: minmax(0, 1fr) 6.25rem 4.6rem 3.8rem;
   }
   .frise-cols-series .frise-col-rythme {
     display: none;
   }
 }
 @media (max-width: 62em) {
-  .taches-metriques {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .taches-studio .grc-timeline {
-    --frise-gauche: 26rem;
-  }
   .timeline-occurrences {
     --occ-gauche: min(26rem, 50%);
   }
 }
 @media (max-width: 48em) {
-  .taches-studio .grc-timeline {
-    --frise-gauche: 19rem;
-  }
-  .frise-cols {
-    grid-template-columns: minmax(0, 1fr) 3.4rem auto;
-  }
   .frise-cols-series {
     grid-template-columns: minmax(0, 1fr) 3.4rem 3rem;
   }
-  :is(.frise-cols, .frise-cols-series) .frise-col-resp {
+  :is(.frise-cols-series) .frise-col-resp {
     display: none;
   }
   .timeline-occurrences {
@@ -1322,25 +845,16 @@ div.frise-infobulle {
   }
 }
 @media (max-width: 36em) {
-  .taches-studio .grc-timeline {
-    --frise-gauche: 11.5rem;
-  }
   .timeline-occurrences {
     --occ-gauche: 10rem;
   }
-  .frise-cols,
   .frise-cols-series {
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 0.4rem;
     padding-inline: 0.6rem 0.5rem;
   }
-  .frise-cols .frise-col-echeance,
   .frise-cols-series .frise-col-dernier {
     display: none;
-  }
-  .frise-etat {
-    padding-inline: 0.35rem;
-    font-size: 0.66rem;
   }
   .frise-barre,
   .frise-legende {
@@ -1349,22 +863,16 @@ div.frise-infobulle {
   .frise-segment {
     padding-inline: 0.45rem;
   }
-  .taches-metrique__valeur {
-    font-size: 1.25rem;
-  }
 }
 
 /* ---------- Impression et couleurs forcées ---------- */
 @media print {
-  .tache-etat[data-pouls]::after,
-  .taches-vues {
+  .tache-etat[data-pouls]::after {
     display: none;
   }
-  .timeline-studio,
-  .taches-metrique {
+  .timeline-studio {
     box-shadow: none;
   }
-  .grc-timeline,
   .timeline-occurrences {
     max-block-size: none;
     overflow: visible;
@@ -1377,8 +885,6 @@ div.frise-infobulle {
 @media (forced-colors: active) {
   .tache-etat,
   .tache-resultat,
-  .taches-metrique,
-  .frise-etat,
   .frise-resultat,
   .frise-resp {
     border: 1px solid CanvasText;
@@ -1387,41 +893,11 @@ div.frise-infobulle {
   .tache-etat[data-pouls]::after {
     display: none;
   }
-  .grc-timeline__barre,
-  .frise-losange,
-  .frise-liseret,
-  .frise-icone__corps,
-  .frise-resume {
-    fill: CanvasText;
-    stroke: Canvas;
-  }
-  .frise-avancement,
-  .frise-tache--faite .frise-tache__losange {
-    fill: Highlight;
-  }
-  .frise-tache__losange {
-    stroke: CanvasText;
-  }
-  .frise-icone__avenir {
-    fill: Canvas;
-    stroke: CanvasText;
-  }
-  .frise-icone__glyphe,
-  .frise-icone__liseret {
-    stroke: Canvas;
-  }
-  .frise-icone__point {
-    fill: Canvas;
-  }
   .frise-lueur {
     animation: none;
     filter: none;
   }
-  .grc-timeline__contour-retard,
   .grc-timeline__aujourdhui {
-    stroke: Highlight;
-  }
-  .grc-timeline__repere:focus-visible :is(.grc-timeline__barre, .frise-losange, .frise-icone__corps) {
     stroke: Highlight;
   }
   .frise-segment[aria-pressed='true'] {

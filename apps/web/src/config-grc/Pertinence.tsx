@@ -51,7 +51,7 @@ export function ConfigurationEtude({
   };
   return (
     <Stack>
-      <Text fw={600}>Configuration de l’étude</Text>
+      <Text className="texte-titre">Configuration de l’étude</Text>
       <SelecteurElement
         label="Correspondance impact → gravité (atelier 1)"
         description="Échelle de départ : impacts ; échelle d’arrivée : gravité. Épinglée à une version précise."
@@ -114,7 +114,7 @@ export function BlocPertinence({
   const decrit = (levels: ScaleLevel[], id: string | null) => levels.find((l) => l.id === id)?.description || null;
   return (
     <Stack>
-      <Text fw={600}>Pertinence du couple</Text>
+      <Text className="texte-titre">Pertinence du couple</Text>
       <Select
         label={def.rows.label || 'Ressources'}
         description={decrit(rows, text('resourcesLevel')) ?? undefined}

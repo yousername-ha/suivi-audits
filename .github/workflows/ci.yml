@@ -26,8 +26,11 @@ jobs:
           fetch-depth: 0
       - name: gitleaks (publication officielle, empreinte vérifiée, ADR 0063)
         run: scripts/ci/installer-outils.sh gitleaks
-      - name: Recherche de secrets dans tout l'historique (valeurs masquées dans le journal)
-        run: gitleaks git . --config .gitleaks.toml --redact --verbose --no-banner --exit-code 1
+      # Tout l'historique de la branche testée (pour une PR : base + PR), et non toutes les branches récupérées : une branche
+      # tierce non fusionnée ne bloque plus les autres PR (décision du RSSI du 30/11/2026). Une branche est analysée quand
+      # elle fait l'objet d'une PR, et main à chaque push.
+      - name: Recherche de secrets dans tout l'historique de la branche (valeurs masquées dans le journal)
+        run: gitleaks git . --config .gitleaks.toml --redact --verbose --no-banner --exit-code 1 --log-opts="--full-history HEAD"
 
   qualite:
     name: Qualité (lint, format, typage, contrôles)
@@ -115,7 +118,8 @@ jobs:
   tests:
     name: Tests (Vitest, PostgreSQL 18)
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # 13 min d'ordinaire ; un exécuteur lent a dépassé 20 min sans aucun échec le 30/12/2026.
+    timeout-minutes: 35
     services:
       postgres:
         image: postgres:18-alpine
@@ -166,7 +170,7 @@ jobs:
     name: Images, sécurité et pile complète (Playwright)
     runs-on: ubuntu-latest
     needs: [qualite, tests]
-    timeout-minutes: 65
+    timeout-minutes: 90
     env:
       APP_VERSION: ci
     steps:
@@ -214,6 +218,10 @@ jobs:
           for img in api web updater; do
             trivy image --input "$RUNNER_TEMP/images/$img.tar" --scanners vuln --severity HIGH,CRITICAL --exit-code 1 --no-progress --ignorefile .trivyignore.yaml
           done
+
+      # PostgreSQL et ClamAV ne sont pas construites ici : relevé seulement, sans échec sur une faille (ADR 0063, 31/12/2026).
+      - name: Trivy — images tierces du compose (relevé non bloquant)
+        run: scripts/ci/analyser-images-tierces.sh
 
       - name: Trivy — dépendances du dépôt (échec sur HIGH et CRITICAL)
         run: trivy fs --scanners vuln --severity HIGH,CRITICAL --exit-code 1 --no-progress .
@@ -283,7 +291,8 @@ jobs:
       - name: Tests de bout en bout et captures de référence (conteneur Playwright officiel)
         id: e2e
         # Même navigateur et mêmes polices qu'en local : les captures de référence sont comparées à l'identique.
-        timeout-minutes: 40
+        # 32 à 41 min pour la suite complète selon l'exécuteur (30/12/2026).
+        timeout-minutes: 60
         env:
           E2E_BACKUP_AUTO: '1'
         run: ./tests/e2e/run-in-container.sh

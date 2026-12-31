@@ -3,13 +3,14 @@
    supplémentaire : les filtres, la recherche et les compteurs portent sur les fiches chargées, la pagination existante
    reste visible. Les liaisons et les deux points lumineux sont décoratifs (transform et opacity seulement) ; ils
    tournent en continu, sans bouton de pause (ADR 0099), et s'arrêtent onglet masqué ou en mouvement réduit.
-   Boîte d'outils commune (7.3.0) : vues, recherche, filtres avancés et bascule du registre détaillé ; l'ajout au bout
-   de la ligne. Les en-têtes de la liste compacte restent décoratifs (aria-hidden), sans filtre de colonne. */
-import { ActionIcon, Button, Select } from '@mantine/core';
+   Recherche et filtres des listes (refonte Verre, 27/11/2026) : vues et bascule du registre détaillé, champ de recherche
+   (dans le nom et le texte des fiches) et puces Nature, Exigences, Revue, Catégorie, Responsable à partir de 8 parties ;
+   l'ajout au bout de la ligne. Les en-têtes de la liste compacte restent décoratifs (aria-hidden), sans filtre. */
+import { ActionIcon, Button, Tooltip } from '@mantine/core';
 import { useReducedMotion } from '@mantine/hooks';
-import { type GrcObject, jourParis } from '@suivi/shared';
+import { type GrcObject, jourParis, pluriel } from '@suivi/shared';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { BoiteOutils, PastillesCriteres, type CritereActif } from '../components/BarreOutils';
+import { BoiteOutils, Surligne } from '../components/BarreOutils';
 import { ficheCliquable } from '../fiche-cliquable';
 import { liaisonsParties, parcoursParties, cheminPartie, type CartePartie, type RoutePartie } from './parties-liaisons';
 
@@ -199,11 +200,13 @@ function Panorama({
   scopeName,
   moving,
   onOpen,
+  recherche,
 }: {
   items: GrcObject[];
   scopeName: string;
   moving: boolean;
   onOpen: (o: GrcObject) => void;
+  recherche: string;
 }) {
   const canvas = useRef<HTMLDivElement>(null);
   const [model, setModel] = useState<{ width: number; height: number; routes: RoutePartie[] }>({
@@ -280,10 +283,15 @@ function Panorama({
         </span>
         <span className="pi-card-type">{naturePartie(o)}</span>
       </span>
-      <strong>{o.name}</strong>
+      <strong>
+        <Surligne texte={o.name} recherche={recherche} />
+      </strong>
       <span className="pi-card-category">{textePartie(o.data.category) || 'Catégorie non renseignée'}</span>
       <span className="pi-card-expectation">
-        {textePartie(o.data.expectations) || 'Besoins et attentes non renseignés'}
+        <Surligne
+          texte={textePartie(o.data.expectations) || 'Besoins et attentes non renseignés'}
+          recherche={recherche}
+        />
       </span>
       <span className="pi-card-bottom">
         <EtatPartie object={o} />
@@ -358,31 +366,10 @@ function Panorama({
   );
 }
 
-const sansAccents = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLocaleLowerCase('fr');
-
-const OPTIONS_NATURE = [
-  { value: 'all', label: 'Toutes' },
-  ...['Interne', 'Externe', 'À préciser'].map((v) => ({ value: v, label: v })),
-];
-const OPTIONS_EXIGENCES = [
-  { value: 'all', label: 'Toutes' },
-  { value: 'Oui', label: 'Traitées' },
-  { value: 'Partiel', label: 'Partiellement' },
-  { value: 'Non', label: 'Non traitées' },
-  { value: 'unknown', label: 'Non renseigné' },
-];
-const OPTIONS_REVUE = [
-  { value: 'all', label: 'Toutes' },
-  { value: 'check', label: 'À vérifier (date absente ou > 365 jours)' },
-  { value: 'missing', label: 'Non renseignée' },
-  { value: 'recent', label: 'Depuis moins de 365 jours' },
-];
-
 /** Présentation du registre déjà chargé : aucune requête ou écriture métier supplémentaire. */
 export function PartiesInteresseesStudio({
   objects,
   scopeName,
-  owner,
   writable,
   loading,
   total,
@@ -394,7 +381,6 @@ export function PartiesInteresseesStudio({
 }: {
   objects: GrcObject[];
   scopeName: string;
-  owner: (o: GrcObject) => string;
   writable: boolean;
   loading: boolean;
   total: number;
@@ -405,95 +391,27 @@ export function PartiesInteresseesStudio({
   registreOuvert: boolean;
   pagination: ReactNode;
 }) {
-  const [mode, setMode] = useState<'panorama' | 'list'>('panorama');
-  const [query, setQuery] = useState(''),
-    [nature, setNature] = useState('all'),
-    [addressed, setAddressed] = useState('all'),
-    [review, setReview] = useState('all'),
-    [category, setCategory] = useState('all'),
-    [responsable, setResponsable] = useState('all');
+  // Le panorama est la seule vue (décision du RSSI du 12/12/2026) ; la liste compacte n'est plus proposée, le registre
+  // détaillé reste accessible par le bouton rond à gauche du titre.
   // Animations en continu (ADR 0099) : seule la préférence système de mouvement réduit les arrête.
   const moving = !useReducedMotion();
-  const active = [nature, addressed, review, category, responsable].filter((v) => v !== 'all').length + Number(!!query);
-  const items = objects.filter(
-    (o) =>
-      (!query ||
-        sansAccents(
-          [o.name, ...Object.values(o.data).filter((v) => typeof v === 'string'), owner(o)].join(' '),
-        ).includes(sansAccents(query))) &&
-      (nature === 'all' || naturePartie(o) === nature) &&
-      (addressed === 'all' || (textePartie(o.data.addressed) || 'unknown') === addressed) &&
-      (category === 'all' || textePartie(o.data.category) === category) &&
-      (responsable === 'all' || owner(o) === responsable) &&
-      (review === 'all' ||
-        (review === 'check' ? revuePartie(o) : review === 'missing' ? !o.data.reviewedAt : !revuePartie(o))),
+  const items = objects;
+  const titre = `${total} partie${total > 1 ? 's' : ''} intéressée${total > 1 ? 's' : ''}`;
+  const basculeRegistre = (
+    <Tooltip label={registreOuvert ? 'Replier le registre détaillé' : 'Registre détaillé'} withArrow>
+      <ActionIcon
+        size="lg"
+        variant="default"
+        className="pi-registre-rond"
+        id="pi-bascule-registre"
+        aria-label={registreOuvert ? 'Replier le registre détaillé' : 'Ouvrir le registre détaillé'}
+        aria-expanded={registreOuvert}
+        onClick={onBrowse}
+      >
+        <IconePartie name="list" />
+      </ActionIcon>
+    </Tooltip>
   );
-  // Filtres avancés : tous les critères sauf la recherche, qui reste dans son champ.
-  const avances = [nature, addressed, review, category, responsable].filter((v) => v !== 'all').length;
-  const reinitialiserFiltres = () => {
-    setNature('all');
-    setAddressed('all');
-    setReview('all');
-    setCategory('all');
-    setResponsable('all');
-  };
-  const reset = () => {
-    setQuery('');
-    reinitialiserFiltres();
-  };
-  const select = (
-    label: string,
-    value: string,
-    onChange: (v: string) => void,
-    data: { value: string; label: string }[],
-  ) => (
-    <Select
-      label={label}
-      value={value}
-      onChange={(v) => onChange(v ?? 'all')}
-      allowDeselect={false}
-      data={data}
-      comboboxProps={{ withinPortal: false }}
-    />
-  );
-  const choices = (values: string[]) => [
-    { value: 'all', label: 'Tous' },
-    ...[...new Set(values.filter(Boolean))].sort().map((v) => ({ value: v, label: v })),
-  ];
-  const libelleDe = (options: { value: string; label: string }[], v: string) =>
-    options.find((o) => o.value === v)?.label ?? v;
-  const criteres = (
-    [
-      [!!query, { cle: 'piq', libelle: 'Recherche', valeur: query, retirer: () => setQuery('') }],
-      [
-        nature !== 'all',
-        { cle: 'pinat', libelle: 'Nature', valeur: libelleDe(OPTIONS_NATURE, nature), retirer: () => setNature('all') },
-      ],
-      [
-        addressed !== 'all',
-        {
-          cle: 'piexi',
-          libelle: 'Exigences traitées',
-          valeur: libelleDe(OPTIONS_EXIGENCES, addressed),
-          retirer: () => setAddressed('all'),
-        },
-      ],
-      [
-        review !== 'all',
-        {
-          cle: 'pirev',
-          libelle: 'Dernière revue',
-          valeur: libelleDe(OPTIONS_REVUE, review),
-          retirer: () => setReview('all'),
-        },
-      ],
-      [category !== 'all', { cle: 'picat', libelle: 'Catégorie', valeur: category, retirer: () => setCategory('all') }],
-      [
-        responsable !== 'all',
-        { cle: 'piresp', libelle: 'Responsable', valeur: responsable, retirer: () => setResponsable('all') },
-      ],
-    ] as [boolean, CritereActif][]
-  ).flatMap(([actif, c]) => (actif ? [c] : []));
   return (
     <section
       className="parties-studio"
@@ -507,7 +425,7 @@ export function PartiesInteresseesStudio({
           </span>
           <span>
             <i data-tone="teal" />
-            {objects.filter((o) => o.data.addressed === 'Oui').length} traitées
+            {pluriel(objects.filter((o) => o.data.addressed === 'Oui').length, 'traitée')}
           </span>
           <span>
             <i data-tone="amber" />
@@ -515,112 +433,39 @@ export function PartiesInteresseesStudio({
           </span>
           <span title="Date absente ou de plus de 365 jours">
             <i data-tone="red" />
-            {objects.filter((o) => revuePartie(o)).length} revues à vérifier
+            {pluriel(objects.filter((o) => revuePartie(o)).length, 'revue')} à vérifier
           </span>
         </div>
       </header>
       <div className="pi-surface">
-        {/* Boîte d'outils commune (7.3.0) : vues, recherche, bascule du registre détaillé et filtres avancés ; ajout
-            au bout de la ligne. */}
         <BoiteOutils
           label="Outils des parties intéressées"
-          vues={[
-            { value: 'panorama', label: 'Vue panorama', icone: <IconePartie name="network" /> },
-            { value: 'list', label: 'Vue liste compacte', icone: <IconePartie name="list" /> },
-          ]}
-          vue={mode}
-          onVue={(v) => setMode(v === 'list' ? 'list' : 'panorama')}
-          recherche={{
-            label: 'Rechercher une partie',
-            value: query,
-            onChange: setQuery,
-            placeholder: 'Nom, besoin, responsable…',
-          }}
-          filtres={{
-            actifs: avances,
-            onReinitialiser: reinitialiserFiltres,
-            contenu: (
-              <>
-                {select('Nature', nature, setNature, OPTIONS_NATURE)}
-                {select('Exigences traitées', addressed, setAddressed, OPTIONS_EXIGENCES)}
-                {select('Dernière revue', review, setReview, OPTIONS_REVUE)}
-                {select('Catégorie', category, setCategory, choices(objects.map((o) => textePartie(o.data.category))))}
-                {select('Responsable', responsable, setResponsable, choices(objects.map(owner)))}
-              </>
-            ),
-          }}
+          titre={
+            <span className="pi-titre-registre">
+              {basculeRegistre}
+              {titre}
+            </span>
+          }
+          total={Math.max(total, objects.length)}
+          affiches={items.length}
           ajout={
             writable && (
-              <Button onClick={onCreate}>
-                <span aria-hidden="true">+&nbsp;</span>Ajouter une partie intéressée
+              <Button className="fiche-enregistrer" aria-label="Ajouter une partie intéressée" onClick={onCreate}>
+                <span aria-hidden="true">+&nbsp;</span>
+                Ajouter
               </Button>
             )
           }
-        >
-          <ActionIcon
-            size="lg"
-            variant="subtle"
-            id="pi-bascule-registre"
-            aria-label={registreOuvert ? 'Replier le registre détaillé' : 'Ouvrir le registre détaillé'}
-            aria-expanded={registreOuvert}
-            title="Registre détaillé et historique des décisions"
-            onClick={onBrowse}
-          >
-            <IconePartie name="more" />
-          </ActionIcon>
-        </BoiteOutils>
-        <PastillesCriteres criteres={criteres} onToutEffacer={reset} />
+        />
         <div className="pi-content" tabIndex={0} role="region" aria-label="Acteurs affichés" aria-busy={loading}>
           {loading && <p role="status">Chargement des parties intéressées…</p>}
           {!items.length && !loading ? (
             <div className="pi-empty">
-              <h2>{active ? 'Aucune partie dans cette vue' : 'Aucune partie intéressée'}</h2>
-              <p>
-                {active
-                  ? 'Adaptez les filtres pour retrouver les acteurs.'
-                  : 'Les parties du périmètre apparaîtront ici.'}
-              </p>
-              {!!active && (
-                <Button variant="default" onClick={reset}>
-                  Réinitialiser
-                </Button>
-              )}
+              <h2>Aucune partie intéressée</h2>
+              <p>Les parties du périmètre apparaîtront ici.</p>
             </div>
-          ) : mode === 'panorama' ? (
-            <Panorama items={items} scopeName={scopeName} moving={moving} onOpen={onOpen} />
           ) : (
-            <div className="pi-list">
-              <div className="pi-list-header" aria-hidden="true">
-                <span>Partie intéressée</span>
-                <span>Besoins et attentes</span>
-                <span>Responsable</span>
-                <span>Exigences</span>
-                <span>Dernière revue</span>
-                <span />
-              </div>
-              {items.map((o) => (
-                <button
-                  type="button"
-                  className="pi-row"
-                  key={o.id}
-                  id={`pi-open-${o.id}`}
-                  {...ficheCliquable(() => onOpen(o), `Afficher ${o.name}`)}
-                  aria-label={`Afficher ${o.name}`}
-                >
-                  <span className="pi-row-title">
-                    <strong>{o.name}</strong>
-                    <small>
-                      {naturePartie(o)} · {textePartie(o.data.category) || 'Catégorie non renseignée'}
-                    </small>
-                  </span>
-                  <span className="pi-row-expectation">{textePartie(o.data.expectations) || 'Non renseignés'}</span>
-                  <span>{owner(o)}</span>
-                  <EtatPartie object={o} />
-                  <Revue object={o} />
-                  <span aria-hidden="true">↗</span>
-                </button>
-              ))}
-            </div>
+            <Panorama items={items} scopeName={scopeName} moving={moving} onOpen={onOpen} recherche="" />
           )}
         </div>
         <footer className="pi-footer">

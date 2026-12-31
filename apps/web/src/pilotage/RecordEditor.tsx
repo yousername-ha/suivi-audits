@@ -1,20 +1,11 @@
-import { APropos } from '@suivi/ui';
-import { BarreFiltres } from '../components/BarreFiltres';
-import {
-  Alert,
-  Button,
-  Group,
-  Modal,
-  MultiSelect,
-  Select,
-  Stack,
-  Text,
-  Textarea,
-  TextInput,
-  Tabs,
-} from '@mantine/core';
+import { RISK_SCHEMAS } from '@suivi/shared';
+import { AssociationsVerre } from './AssociationsVerre';
+import { FicheRevue } from './RevueVerre';
+import { ConfirmDialog } from '@suivi/ui';
+import { Alert, Button, Group, Modal, MultiSelect, Select, Stack, Text, Textarea, TextInput } from '@mantine/core';
 import {
   GRC_LABELS,
+  GRC_LIBELLES_AJOUT,
   GRC_MODULES,
   PILOTAGE_FIELDS,
   PILOTAGE_SCHEMAS,
@@ -25,19 +16,36 @@ import {
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { api, get } from '../api';
-import { ErrorAlert } from '../components/common';
+import { ErrorAlert, fmtDate } from '../components/common';
 import { useCan } from '../session';
 import { Fields, type Source } from './Fields';
 import { Relations } from '../grc/Relations';
 import { MigrationEtude } from '../config-grc/MigrationEtude';
 import { SelecteurResponsable, useResponsables } from '../components/selecteurs';
 import { SelecteurRegistre } from '../registres/SelecteurRegistre';
-import { ContextPresentation } from './ContextPresentation';
+import { SwotEdition } from './SwotEdition';
+import { ecrireFiche } from './ecrire-fiche';
+import { EditionContexte } from './ContexteLecture';
+import { modifierContexte, type ElementContexte } from './contexte-edition';
+import { ContextPresentation, LiensEnLecture } from './ContextPresentation';
+import { PartieVerre } from './PartieVerre';
 import { PartiePresentation } from './PartiePresentation';
+import { FicheRoleVerre } from './FicheRoleVerre';
+import { ORDRE_CHAMPS_ROLE } from './role-verre';
+import { BoutonRaison, ConfirmationArchivage, PiedFenetre } from '../components/PiedFenetre';
 
 /** Lecture distincte (refonte Neon, ADR 0093, décision du RSSI du 13/11/2026) : une fiche existante de ces types s'ouvre
     d'abord en présentation ; « Modifier » ouvre le formulaire ci-dessous. Les autres types gardent leur ouverture. */
 const LECTURE_DISTINCTE: readonly GrcKind[] = ['context', 'stakeholder'];
+/** Ouverture ciblée d'une fiche (Périmètre et contexte en dossier, 27/11/2026) : `onglet` ouvre la présentation sur cet
+    onglet ; `champ` ouvre directement le formulaire, curseur dans ce champ (droit de modification requis, sinon la
+    présentation s'ouvre comme d'habitude). Sans précision : ouverture habituelle. */
+export type VueFiche = {
+  swot?: 'identite' | 'liens' | 'historique' | 'archiver';
+  edition?: ElementContexte;
+  onglet?: 'presentation' | 'links' | 'history';
+  champ?: string;
+};
 export function RecordEditor({
   smsi,
   kind,
@@ -46,6 +54,7 @@ export function RecordEditor({
   onClose,
   policy,
   initial,
+  vue,
 }: {
   smsi: string;
   kind: GrcKind;
@@ -55,9 +64,18 @@ export function RecordEditor({
   policy: BusinessPolicy;
   /** Valeurs initiales d'une création (par exemple l'étude EBIOS RM de rattachement). */
   initial?: Record<string, unknown>;
+  /** Onglet ou champ visé à l'ouverture (fiches à lecture distincte). */
+  vue?: VueFiche;
 }) {
   const can = useCan(),
-    qc = useQueryClient();
+    qc = useQueryClient(),
+    // La fiche d'un rôle prend la fenêtre du dessin FicheRole (28/11/2026), mêmes champs et écritures.
+    ebiosVerre = kind in RISK_SCHEMAS,
+    revueVerre = kind === 'management_review',
+    roleVerre = kind === 'governance',
+    contexteVerre = kind === 'context';
+  const [baseRevue, setBaseRevue] = useState('');
+  const [sortieRevue, setSortieRevue] = useState(false);
   const [name, setName] = useState(''),
     [data, setData] = useState<Record<string, unknown>>({}),
     [search, setSearch] = useState(''),
@@ -65,14 +83,16 @@ export function RecordEditor({
     [error, setError] = useState<unknown>(null),
     [saving, setSaving] = useState(false),
     [archivage, setArchivage] = useState(false),
-    [modification, setModification] = useState(false);
-  // Chaque ouverture (ou changement de fiche) repart de la présentation : réglé pendant le rendu, sans afficher le
-  // formulaire une image. À la fermeture, la fenêtre affichée reste la même jusqu'à la fin de sa transition.
+    // Fenêtre montée déjà ouverte (nouvelle fiche) sur un champ visé : formulaire d'emblée.
+    [modification, setModification] = useState(() => opened && !!vue?.champ);
+  // Chaque ouverture (ou changement de fiche) repart de la présentation, ou du formulaire quand un champ est visé : réglé
+  // pendant le rendu, sans afficher l'autre fenêtre une image. À la fermeture, la fenêtre affichée reste la même jusqu'à
+  // la fin de sa transition.
   const ouverture = opened ? (object?.id ?? '') : null;
   const [ouvertureVue, setOuvertureVue] = useState(ouverture);
   if (ouverture !== ouvertureVue) {
     setOuvertureVue(ouverture);
-    if (ouverture !== null) setModification(false);
+    if (ouverture !== null) setModification(!!vue?.champ);
   }
   const sources = useQuery({
     queryKey: ['grc', smsi, 'sources', search],
@@ -89,9 +109,11 @@ export function RecordEditor({
     enabled: opened && !!object && !object.id.startsWith('legacy:'),
   });
   const readonly = !can(GRC_MODULES[kind], 'modifier') || object?.data.status === 'closed';
+  const porteurType = (PILOTAGE_FIELDS[kind] ?? []).some((f) => f.type === 'responsable');
   useEffect(() => {
     if (opened) {
-      setName(object?.name ?? (typeof initial?.name === 'string' ? initial.name : ''));
+      const nomInitial = object?.name ?? (typeof initial?.name === 'string' ? initial.name : '');
+      setName(nomInitial);
       const d: Record<string, unknown> = object
         ? { ...object.data }
         : kind in PILOTAGE_SCHEMAS
@@ -99,7 +121,7 @@ export function RecordEditor({
           : { description: '', ownerId: null, refs: [] };
       if (!object)
         for (const f of PILOTAGE_FIELDS[kind] ?? [])
-          if (d[f.key] === undefined)
+          if (d[f.key] === undefined && f.type !== 'responsable')
             d[f.key] =
               f.type === 'boolean'
                 ? false
@@ -132,6 +154,10 @@ export function RecordEditor({
               ? policy.catalogues.proofCategories
               : policy.catalogues.measureCategories
         )[0]!.id;
+      if (kind === 'management_review' || kind in RISK_SCHEMAS) {
+        setBaseRevue(JSON.stringify([nomInitial, d]));
+        setSortieRevue(false);
+      }
       setData(d);
       setError(null);
     }
@@ -140,33 +166,22 @@ export function RecordEditor({
   const set = (key: string, value: unknown) => setData((old) => ({ ...old, [key]: value }));
   // Archivage d'une fiche du Pilotage depuis l'écran (BUG-052) : la fiche reste consultable, ses décisions et preuves aussi.
   const archiver = async () => {
-    if (!object) return;
+    if (!object || saving || !archivable) return;
+    setSaving(true);
     try {
       await api('DELETE', `/api/grc/${smsi}/objects/${object.id}`, { ifMatch: object.version });
       await qc.invalidateQueries({ queryKey: ['grc', smsi] });
       onClose();
     } catch (e) {
       setError(e);
+    } finally {
+      setSaving(false);
     }
   };
-  const save = async () => {
+  const save = async (contenu = data, intitule = name) => {
     setSaving(true);
     try {
-      const clean = { ...data };
-      delete clean.sourceSha;
-      delete clean.legacy;
-      delete clean.ownerLabel;
-      if (object?.id.startsWith('legacy:')) {
-        const [, key, ...ids] = object.id.split(':');
-        await api('PUT', `/api/grc/${smsi}/pilotage/legacy/${key}/${encodeURIComponent(ids.join(':'))}`, {
-          ifMatch: object.version,
-          body: { name, data: clean, sourceSha: object.data.sourceSha },
-        });
-      } else
-        await api(object ? 'PUT' : 'POST', `/api/grc/${smsi}/objects${object ? '/' + object.id : ''}`, {
-          ifMatch: object?.version,
-          body: { kind, name, data: clean, ...(!object && registreId ? { registreId } : {}) },
-        });
+      await ecrireFiche(smsi, kind, object, contenu, intitule, registreId);
       await qc.invalidateQueries({ queryKey: ['grc', smsi] });
       onClose();
     } catch (e) {
@@ -180,113 +195,484 @@ export function RecordEditor({
   for (const ref of refs)
     if (!options.some((s) => s.ref === ref)) options.push({ ref, name: 'Référence déjà liée', kind: '' });
   const archivable = !!object && !object.id.startsWith('legacy:') && can(GRC_MODULES[kind], 'supprimer');
-  const commandeArchivage = archivable && (
-    <div>
-      {!archivage ? (
-        <Button variant="subtle" onClick={() => setArchivage(true)}>
-          Archiver la fiche
-        </Button>
-      ) : (
-        <Alert>
-          <Text>Confirmer l’archivage ? Les décisions, preuves et historiques sont conservés.</Text>
-          <Group gap="xs">
-            <Button onClick={() => void archiver()}>Confirmer l’archivage</Button>
-            <Button variant="subtle" onClick={() => setArchivage(false)}>
-              Annuler
-            </Button>
-          </Group>
-        </Alert>
-      )}
-    </div>
+  const boutonArchiver = (
+    <Button variant={roleVerre ? 'default' : 'subtle'} onClick={() => setArchivage(true)}>
+      Archiver la fiche
+    </Button>
   );
+  const confirmationArchivage = (
+    <Alert>
+      <Text>Confirmer l’archivage ? Les décisions, preuves et historiques sont conservés.</Text>
+      <Group gap="xs">
+        <Button onClick={() => void archiver()}>Confirmer l’archivage</Button>
+        <Button variant="subtle" onClick={() => setArchivage(false)}>
+          Annuler
+        </Button>
+      </Group>
+    </Alert>
+  );
+  const commandeArchivage = archivable && <div>{!archivage ? boutonArchiver : confirmationArchivage}</div>;
+  const cible = vue?.edition;
+  if (contexteVerre && cible && object && !readonly) {
+    return opened ? (
+      <EditionContexte
+        cible={cible}
+        fermer={onClose}
+        erreur={error}
+        saving={saving}
+        enregistrer={(texte, justification) =>
+          void save(modifierContexte(object.data, cible, texte, justification), object.name)
+        }
+      />
+    ) : null;
+  }
   const lectureDistincte = LECTURE_DISTINCTE.includes(kind) && !!object;
-  if (lectureDistincte && object && (!modification || readonly)) {
-    const Presentation = kind === 'context' ? ContextPresentation : PartiePresentation;
+  if (lectureDistincte && object && kind !== 'stakeholder' && (!modification || readonly)) {
     const responsable = owners.data?.find((o) => o.id === object.data.ownerId);
+    const presentation = {
+      smsi,
+      object,
+      opened,
+      onClose,
+      onModify: readonly
+        ? undefined
+        : () => {
+            // Le formulaire repart des valeurs enregistrées : un brouillon annulé n'est pas conservé.
+            setName(object.name);
+            setData({ ...object.data });
+            setError(null);
+            setArchivage(false);
+            setModification(true);
+          },
+      ownerLabel:
+        responsable?.displayName ||
+        responsable?.username ||
+        String(object.data.ownerLabel || (object.data.ownerId ? 'Responsable non disponible' : 'Non attribué')),
+      sources: options,
+      history: history.data,
+      historyLoading: history.isPending,
+      error: error ?? sources.error ?? owners.error ?? history.error,
+      archivage: commandeArchivage,
+    };
+    return kind === 'context' ? (
+      <ContextPresentation {...presentation} ongletInitial={vue?.onglet} />
+    ) : (
+      <PartiePresentation {...presentation} />
+    );
+  }
+  // Champs et onglets de la fiche, communs à la fenêtre habituelle et à celle d'un rôle (mêmes
+  // valeurs, mêmes écritures, mêmes droits) ; seule leur disposition change.
+  const erreurFiche = <ErrorAlert error={error ?? sources.error ?? owners.error} />;
+  const alerteVerification = object &&
+    ['validated', 'effectiveness'].includes(String(object.data.status)) &&
+    !readonly && (
+      <Alert>Une modification demande une nouvelle vérification. Les décisions précédentes restent conservées.</Alert>
+    );
+  const noteLectureSeule = readonly && <Text>Cette fiche est consultable en lecture seule.</Text>;
+  const champIntitule = (
+    <TextInput label="Intitulé" value={name} onChange={(e) => setName(e.currentTarget.value)} disabled={readonly} />
+  );
+  const champDescription = (
+    <Textarea
+      label="Description"
+      {...(revueVerre ? { autosize: true, minRows: 1, maxRows: 4 } : {})}
+      value={String(data.description ?? '')}
+      onChange={(e) => set('description', e.currentTarget.value)}
+      disabled={readonly}
+    />
+  );
+  const champRegistre = (
+    <SelecteurRegistre
+      smsi={smsi}
+      kind={kind}
+      data={data}
+      object={object}
+      value={registreId}
+      onChange={setRegistreId}
+      disabled={readonly}
+    />
+  );
+  // Un porteur typé déclaré dans les champs (mesure, ADR 0118) remplace le choix d'une seule personne.
+  const champResponsable = !porteurType && (
+    <SelecteurResponsable
+      smsi={smsi}
+      value={typeof data.ownerId === 'string' ? data.ownerId : null}
+      onChange={(v) => set('ownerId', v)}
+      disabled={readonly}
+    />
+  );
+  const champsFiltres = (filtreRevue?: (cle: string) => boolean) => (
+    <Fields
+      ebios={ebiosVerre}
+      filtreRevue={filtreRevue}
+      kind={kind}
+      data={data}
+      onChange={set}
+      sources={options}
+      readonly={readonly}
+      smsi={smsi}
+      champActif={vue?.champ}
+      ordre={roleVerre ? ORDRE_CHAMPS_ROLE : undefined}
+    />
+  );
+  const champsMetier = champsFiltres();
+  // Fiche « Périmètre et contexte » : un seul champ, qui cherche et relie un élément ou un document déjà
+  // présent dans l'application. Les relations déjà posées restent lisibles et retirables dessous.
+  const ongletLiens = contexteVerre ? (
+    <Stack>
+      <MultiSelect
+        label="Liens et documents de l’application"
+        placeholder="Rechercher un élément ou un document"
+        nothingFoundMessage="Aucun élément trouvé"
+        searchable
+        searchValue={search}
+        onSearchChange={setSearch}
+        data={options.map((s) => ({ value: s.ref, label: s.name }))}
+        value={refs}
+        onChange={(v) => set('refs', v)}
+        disabled={readonly}
+      />
+      {object && (
+        <Relations
+          smsi={smsi}
+          source={object.id.startsWith('legacy:') ? object.id : 'object:' + object.id}
+          sourceKind={object.id.startsWith('legacy:') ? undefined : kind}
+          lecture
+        />
+      )}
+    </Stack>
+  ) : (
+    <Stack>
+      <AssociationsVerre
+        label="Éléments liés"
+        ajouter="Associer un élément"
+        options={(sources.data?.items ?? []).map((s) => ({ value: s.ref, label: s.name }))}
+        value={refs}
+        onChange={(v) => set('refs', v)}
+        onSearch={(v) => setSearch(v.slice(0, 200))}
+        readonly={readonly}
+      />
+      {object && (
+        <Relations
+          smsi={smsi}
+          source={object.id.startsWith('legacy:') ? object.id : 'object:' + object.id}
+          sourceKind={object.id.startsWith('legacy:') ? undefined : kind}
+        />
+      )}
+    </Stack>
+  );
+  const ongletHistorique = (
+    <Stack>
+      <ErrorAlert error={history.error} />
+      {object?.id.startsWith('legacy:') && (
+        <Text>
+          La fiche reste dans la source historique. Les réalisations et validations sont consultables depuis le
+          registre.
+        </Text>
+      )}
+      {history.data?.map((h) => (
+        <Text key={h.version}>
+          Version {h.version} · {fmtDate(h.createdAt)} · {h.createdBy} · {h.reason}
+        </Text>
+      ))}
+    </Stack>
+  );
+  // Fenêtre d'un rôle : bouton principal plein (violet de verre.css) ; ailleurs, la variante du thème.
+  const boutonEnregistrer = !readonly && (
+    <BoutonRaison
+      className={contexteVerre || kind === 'stakeholder' || kind === 'swot' ? 'fiche-enregistrer' : undefined}
+      variant={roleVerre ? 'filled' : undefined}
+      loading={saving}
+      raison={!name.trim() && 'Saisissez l’intitulé de la fiche pour l’enregistrer.'}
+      onClick={() => void save()}
+    >
+      Enregistrer
+    </BoutonRaison>
+  );
+  if (kind === 'swot' && object && vue?.swot) {
+    const rubrique = vue.swot;
+    const archive = rubrique === 'archiver';
+    if (!opened || (archive && !archivable)) return null;
+    const titre = {
+      identite: 'Nom et responsable',
+      liens: 'Liens et justificatifs',
+      historique: 'Historique',
+      archiver: 'Archiver l’analyse',
+    }[rubrique];
+    const edition = !readonly && (rubrique === 'identite' || rubrique === 'liens');
     return (
-      <Presentation
+      <Modal
+        opened
+        centered
+        size={rubrique === 'liens' ? 'lg' : 'md'}
+        title={titre}
+        onClose={onClose}
+        closeButtonProps={{ 'aria-label': 'Fermer' }}
+        classNames={{ content: 'fiche-defilement ctx-dialogue' }}
+      >
+        <Stack>
+          <ErrorAlert error={error} />
+          {rubrique !== 'identite' && <Text className="texte-titre">{object.name}</Text>}
+          {rubrique === 'identite' && (
+            <>
+              <ErrorAlert error={owners.error} />
+              {champIntitule}
+              {champResponsable}
+              {champRegistre}
+              {champDescription}
+            </>
+          )}
+          {rubrique === 'liens' && (
+            <>
+              <ErrorAlert error={sources.error} />
+              {readonly ? (
+                <LiensEnLecture smsi={smsi} object={object} opened={opened} sources={options} />
+              ) : (
+                ongletLiens
+              )}
+            </>
+          )}
+          {rubrique === 'historique' && (
+            <>
+              <Text size="sm">Version {object.version}</Text>
+              {ongletHistorique}
+            </>
+          )}
+          {archive && <Text>Confirmer l’archivage ? Les décisions, preuves et historiques sont conservés.</Text>}
+          <Group justify="flex-end">
+            <Button variant="default" data-autofocus={archive || undefined} disabled={saving} onClick={onClose}>
+              {archive || edition ? 'Annuler' : 'Fermer'}
+            </Button>
+            {edition && boutonEnregistrer}
+            {archive && (
+              <Button color="red" loading={saving} onClick={() => void archiver()}>
+                Confirmer l’archivage
+              </Button>
+            )}
+          </Group>
+        </Stack>
+      </Modal>
+    );
+  }
+  if (kind === 'swot')
+    return opened ? (
+      <SwotEdition
+        key={object?.id ?? 'ajout'}
+        object={object}
+        data={data}
+        changer={setData}
+        readonly={readonly}
+        fermer={onClose}
+        erreur={error ?? sources.error ?? owners.error}
+        saving={saving}
+
+        identite={
+          <>
+            {champIntitule}
+            {champResponsable}
+            {champRegistre}
+            {object && champDescription}
+          </>
+        }
+        liens={
+          object && readonly ? (
+            <LiensEnLecture smsi={smsi} object={object} opened={opened} sources={options} />
+          ) : (
+            ongletLiens
+          )
+        }
+        historique={
+          <>
+            {ongletHistorique}
+            {commandeArchivage}
+          </>
+        }
+        enregistrer={boutonEnregistrer}
+      />
+    ) : null;
+  if (kind === 'stakeholder') {
+    const responsable = owners.data?.find((o) => o.id === object?.data.ownerId);
+    return opened ? (
+      <PartieVerre
+        key={object?.id ?? 'ajout'}
+        object={object}
+        readonly={readonly}
+        owner={
+          responsable?.displayName ||
+          responsable?.username ||
+          String(object?.data.ownerLabel || (object?.data.ownerId ? 'Responsable non disponible' : 'Non attribué'))
+        }
+        nom={champIntitule}
+        description={champDescription}
+        responsable={champResponsable}
+        registre={champRegistre}
+        historique={
+          <>
+            {ongletHistorique}
+            {commandeArchivage}
+          </>
+        }
+        liens={object && <LiensEnLecture smsi={smsi} object={object} opened={opened} sources={options} />}
+        editeurLiens={ongletLiens}
+        supprimer={(cle) => object && void save({ ...object.data, [cle]: '' }, object.name)}
+        erreur={erreurFiche}
+        fermer={onClose}
+        data={data}
+        set={set}
+        saving={saving}
+        annuler={() => {
+          setName(object?.name ?? '');
+          setData({ ...object?.data });
+          setError(null);
+          setArchivage(false);
+        }}
+        enregistrer={boutonEnregistrer}
+      />
+    ) : null;
+  }
+  if (roleVerre)
+    return (
+      <FicheRoleVerre
         smsi={smsi}
         object={object}
         opened={opened}
         onClose={onClose}
-        onModify={
-          readonly
-            ? undefined
-            : () => {
-                // Le formulaire repart des valeurs enregistrées : un brouillon annulé n'est pas conservé.
-                setName(object.name);
-                setData({ ...object.data });
-                setError(null);
-                setArchivage(false);
-                setModification(true);
-              }
+        titre={object ? object.name : GRC_LIBELLES_AJOUT[kind]}
+        avertissements={
+          <>
+            {erreurFiche}
+            {alerteVerification}
+            {noteLectureSeule}
+          </>
         }
-        ownerLabel={
-          responsable?.displayName ||
-          responsable?.username ||
-          String(object.data.ownerLabel || (object.data.ownerId ? 'Responsable non disponible' : 'Non attribué'))
+        intitule={champIntitule}
+        champs={champsMetier}
+        complements={
+          <>
+            {champDescription}
+            {champRegistre}
+            {champResponsable}
+          </>
         }
-        sources={options}
-        history={history.data}
-        historyLoading={history.isPending}
-        error={error ?? sources.error ?? owners.error ?? history.error}
-        archivage={commandeArchivage}
+        liens={ongletLiens}
+        historique={ongletHistorique}
+        archiver={archivable && !archivage && boutonArchiver}
+        confirmationArchivage={archivable && archivage && confirmationArchivage}
+        enregistrer={boutonEnregistrer}
       />
     );
-  }
+  if (contexteVerre && !object)
+    return (
+      <Modal
+        opened={opened}
+        onClose={onClose}
+        centered
+        title="Ajouter une fiche de contexte"
+        size="md"
+        closeButtonProps={{ 'aria-label': 'Fermer' }}
+      >
+        <Stack>
+          {erreurFiche}
+          {champIntitule}
+          {champResponsable}
+          {champRegistre}
+          <Group justify="flex-end">
+            <Button variant="default" onClick={onClose}>
+              Annuler
+            </Button>
+            {boutonEnregistrer}
+          </Group>
+        </Stack>
+      </Modal>
+    );
+  const fermerFiche = () => {
+    if ((revueVerre || ebiosVerre) && !readonly && baseRevue && baseRevue !== JSON.stringify([name, data]))
+      setSortieRevue(true);
+    else onClose();
+  };
   return (
     <Modal
       opened={opened}
-      onClose={onClose}
-      title={`${object ? (lectureDistincte ? 'Modifier' : 'Fiche') : 'Ajouter'} — ${GRC_LABELS[kind]}`}
-      size="lg"
+      onClose={fermerFiche}
+      title={object ? `${lectureDistincte ? 'Modifier' : 'Fiche'} — ${GRC_LABELS[kind]}` : GRC_LIBELLES_AJOUT[kind]}
+      size={revueVerre || ebiosVerre ? 'xl' : contexteVerre ? 'md' : 'lg'}
+      centered={contexteVerre || revueVerre || ebiosVerre}
       closeButtonProps={{ 'aria-label': 'Fermer la fiche' }}
-      classNames={{ content: 'fenetre-fiche', body: 'fenetre-fiche-corps' }}
+      classNames={
+        ebiosVerre
+          ? { content: 'em-fiche rd-fenetre fiche-defilement' }
+          : revueVerre
+            ? { content: 'rd-fenetre fiche-defilement' }
+            : contexteVerre
+              ? { content: 'fiche-compacte fiche-defilement' }
+              : { content: 'fenetre-fiche', body: 'fenetre-fiche-corps' }
+      }
     >
-      <Stack>
-        <ErrorAlert error={error ?? sources.error ?? owners.error} />
-        {object && ['validated', 'effectiveness'].includes(String(object.data.status)) && !readonly && (
-          <Alert>
-            Une modification demande une nouvelle vérification. Les décisions précédentes restent conservées.
-          </Alert>
+      <Stack className={contexteVerre ? 'fiche-saisie' : undefined}>
+        {(revueVerre || ebiosVerre) && sortieRevue && (
+          <ConfirmDialog
+            opened
+            title="Quitter sans enregistrer ?"
+            message="Les modifications de cette fiche seront perdues."
+            confirmLabel="Quitter sans enregistrer"
+            cancelLabel="Rester"
+            color="orange"
+            onClose={() => setSortieRevue(false)}
+            onConfirm={() => {
+              setSortieRevue(false);
+              onClose();
+            }}
+          />
         )}
-        {readonly && <Text>Cette fiche est consultable en lecture seule.</Text>}
-        <Tabs defaultValue="details" keepMounted>
-          <Tabs.List>
-            <Tabs.Tab value="details">Informations</Tabs.Tab>
-            <Tabs.Tab value="links">Liens et justificatifs</Tabs.Tab>
-            {object && <Tabs.Tab value="history">Historique</Tabs.Tab>}
-          </Tabs.List>
-          <Tabs.Panel value="details" pt="md">
-            <Stack className="fenetre-formulaire">
-              <TextInput
-                label="Intitulé"
-                value={name}
-                onChange={(e) => setName(e.currentTarget.value)}
-                disabled={readonly}
-              />
-              <Textarea
-                label="Description"
-                value={String(data.description ?? '')}
-                onChange={(e) => set('description', e.currentTarget.value)}
-                disabled={readonly}
-              />
-              <SelecteurRegistre
-                smsi={smsi}
-                kind={kind}
-                data={data}
-                object={object}
-                value={registreId}
-                onChange={setRegistreId}
-                disabled={readonly}
-              />
-              <SelecteurResponsable
-                smsi={smsi}
-                value={typeof data.ownerId === 'string' ? data.ownerId : null}
-                onChange={(v) => set('ownerId', v)}
-                disabled={readonly}
-              />
-              <Fields kind={kind} data={data} onChange={set} sources={options} readonly={readonly} smsi={smsi} />
+        {erreurFiche}
+        {alerteVerification}
+        {noteLectureSeule}
+        {ebiosVerre ? (
+          <div className="em-form">
+            <div className="em-identite">
+              {champIntitule}
+              {champResponsable}
+              {champRegistre}
+            </div>
+            {champsMetier}
+            <details>
+              <summary>Description et justificatifs</summary>
+              {champDescription}
+              {ongletLiens}
+            </details>
+            {object && (
+              <details>
+                <summary>Historique</summary>
+                {ongletHistorique}
+              </details>
+            )}{' '}
+            {kind === 'risk_study' && object && !object.id.startsWith('legacy:') && (
+              <MigrationEtude smsi={smsi} study={object} readonly={readonly} onDone={onClose} />
+            )}
+          </div>
+        ) : revueVerre ? (
+          <FicheRevue
+            key={object?.id ?? 'creation'}
+            identite={
+              <>
+                {champIntitule}
+                {champDescription}
+                {champRegistre}
+                {champResponsable}
+              </>
+            }
+            champs={champsFiltres}
+            liens={ongletLiens}
+            historique={object && ongletHistorique}
+          />
+        ) : (
+          <>
+            <Stack className="fenetre-formulaire grille-reguliere">
+              {champIntitule}
+              {champDescription}
+              {champRegistre}
+              {champResponsable}
+              {champsMetier}
               {kind === 'risk_study' && object && !object.id.startsWith('legacy:') && (
                 <MigrationEtude smsi={smsi} study={object} readonly={readonly} onDone={onClose} />
               )}
@@ -322,71 +708,37 @@ export function RecordEditor({
                 />
               )}
             </Stack>
-          </Tabs.Panel>
-          <Tabs.Panel value="links" pt="md">
-            <Stack>
-              <APropos label="Aide et précisions">
-                <Text>Reliez les référentiels, exigences, processus, actifs, risques ou documents déjà présents.</Text>
-              </APropos>
-              <BarreFiltres label="Rechercher une référence">
-                <TextInput
-                  label="Rechercher une référence"
-                  value={search}
-                  onChange={(e) => setSearch(e.currentTarget.value)}
-                />
-              </BarreFiltres>
-              <MultiSelect
-                label="Éléments liés"
-                searchable
-                data={options.map((s) => ({ value: s.ref, label: s.name }))}
-                value={refs}
-                onChange={(v) => set('refs', v)}
-                disabled={readonly}
-              />
-              {object && (
-                <Relations
-                  smsi={smsi}
-                  source={object.id.startsWith('legacy:') ? object.id : 'object:' + object.id}
-                  sourceKind={object.id.startsWith('legacy:') ? undefined : kind}
-                />
-              )}
-            </Stack>
-          </Tabs.Panel>
-          <Tabs.Panel value="history" pt="md">
-            <Stack>
-              <ErrorAlert error={history.error} />
-              {object?.id.startsWith('legacy:') && (
-                <Text>
-                  La fiche reste dans la source historique. Les réalisations et validations sont consultables depuis le
-                  registre.
+            <Text className="texte-titre" data-fiche-section="Liens et justificatifs">
+              Liens et justificatifs
+            </Text>
+            {ongletLiens}
+            {object && (
+              <>
+                <Text className="texte-titre" data-fiche-section="Historique">
+                  Historique
                 </Text>
-              )}
-              {history.data?.map((h) => (
-                <Text key={h.version}>
-                  Version {h.version} · {new Date(h.createdAt).toLocaleString('fr-FR')} · {h.createdBy} · {h.reason}
-                </Text>
-              ))}
-            </Stack>
-          </Tabs.Panel>
-        </Tabs>
-        {commandeArchivage}
-        <Group justify="flex-end" className="fenetre-actions">
-          {lectureDistincte ? (
-            // Retour à la présentation enregistrée, sans conserver le brouillon.
-            <Button variant="default" onClick={() => setModification(false)}>
-              Annuler
-            </Button>
-          ) : (
-            <Button variant="default" onClick={onClose}>
-              Fermer
-            </Button>
-          )}
-          {!readonly && (
-            <Button loading={saving} disabled={!name.trim()} onClick={() => void save()}>
-              Enregistrer
-            </Button>
-          )}
-        </Group>
+                {ongletHistorique}
+              </>
+            )}
+          </>
+        )}
+        <PiedFenetre
+          // Fiche à lecture distincte : retour à la présentation enregistrée, sans conserver le brouillon.
+          onAnnuler={lectureDistincte ? () => setModification(false) : fermerFiche}
+          annuler={readonly && !lectureDistincte ? 'Fermer' : 'Annuler'}
+          avecEnregistrer={!readonly}
+          onEnregistrer={() => void save()}
+          enCours={saving}
+          raisonDesactive={!name.trim() && 'Saisissez l’intitulé de la fiche pour l’enregistrer.'}
+          gauche={
+            archivable &&
+            (archivage ? (
+              <ConfirmationArchivage onConfirmer={() => void archiver()} onRenoncer={() => setArchivage(false)} />
+            ) : (
+              boutonArchiver
+            ))
+          }
+        />
       </Stack>
     </Modal>
   );

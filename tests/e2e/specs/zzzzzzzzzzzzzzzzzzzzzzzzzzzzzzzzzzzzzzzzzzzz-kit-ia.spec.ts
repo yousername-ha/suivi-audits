@@ -54,7 +54,8 @@ test('Kit IA : aperçu, import confirmé, rejeu sans effet, veille à revérifie
     const dialogue = page.getByRole('dialog', { name: 'Importer le kit d’intégration IA' });
     await dialogue.locator('input[type=file]').setInputFiles(fichiers);
     const apercu = dialogue.getByTestId('apercu-kit');
-    await expect(apercu).toContainText('2 contrôle(s) en 1 domaine(s)');
+    // critique Verre, constat F36 (11/12/2026) : pluriel accordé ; avant : « 2 contrôle(s) en 1 domaine(s) ».
+    await expect(apercu).toContainText('2 contrôles en 1 domaine');
     await expect(apercu).toContainText('1 pour l’IA externe');
     await expect(apercu).toContainText('Contrôles internes proposés');
     // Rien n'est écrit tant que le motif et la confirmation manquent.

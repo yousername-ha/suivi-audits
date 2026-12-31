@@ -31,6 +31,7 @@ export async function controleRelations(svc: Services): Promise<ControleRelation
   const etat = nouveau('État de l’outil de suivi : références entre objets');
   const processus = ids(state.processes),
     objectifs = ids(state.objectives);
+  const metriques = new Set((await k.selectFrom('metriques').select('id').execute()).map((m) => m.id));
   for (const [cle, nom] of [
     ['processes', 'processus'],
     ['objectives', 'objectif'],
@@ -57,6 +58,11 @@ export async function controleRelations(svc: Services): Promise<ControleRelation
     for (const p of Array.isArray(i.processes) ? i.processes : []) {
       etat.verifie();
       if (!processus.has(String(p))) etat.anomalie(`indicateur ${String(i.id)} : processus inconnu ${String(p)}`);
+    }
+    // Formule (ADR 0123) : chaque métrique existe encore, sinon l'indicateur ne se calcule plus.
+    for (const [, m] of String(i.formule ?? '').matchAll(/\{([^{}]*)\}/g)) {
+      etat.verifie();
+      if (!metriques.has(m!)) etat.anomalie(`indicateur ${String(i.id)} : métrique inconnue ${m}`);
     }
   }
   for (const s of lignes(state.swots)) {
@@ -121,6 +127,15 @@ export async function controleRelations(svc: Services): Promise<ControleRelation
       refs.verifie();
       if (typeof r === 'string' && !resolue(r)) refs.anomalie(`${o.kind} ${o.id} : référence introuvable ${r}`);
     }
+  // Matrices « Qui décide quoi » (ADR 0115) : une case désigne un rôle du registre ; un rôle archivé reste résolu (colonne
+  // « Rôle retiré », lettres conservées), une référence qui ne désigne plus rien est signalée, jamais corrigée.
+  for (const m of await k.selectFrom('responsabilites_raci').select(['smsi_id', 'cases']).execute()) {
+    const roles = new Set((Array.isArray(m.cases) ? m.cases : []).map((x) => String((x as { role?: unknown }).role)));
+    for (const r of roles) {
+      refs.verifie();
+      if (!resolue(r)) refs.anomalie(`matrice « Qui décide quoi » du périmètre ${m.smsi_id} : rôle introuvable ${r}`);
+    }
+  }
 
   // 3) Risques, méthodes, référentiels et fournisseurs.
   const risques = nouveau('Risques, référentiels et fournisseurs');
@@ -166,6 +181,23 @@ export async function controleRelations(svc: Services): Promise<ControleRelation
     risques.verifie();
     if (!fournisseurs.has(m.fournisseur_id))
       risques.anomalie(`matrice RACI : fournisseur absent du registre ${m.fournisseur_id}`);
+  }
+  // Logo (ADR 0119) : même traitement que la matrice RACI.
+  for (const m of await k.selectFrom('fournisseurs_logos').select('fournisseur_id').execute()) {
+    risques.verifie();
+    if (!fournisseurs.has(m.fournisseur_id))
+      risques.anomalie(`logo : fournisseur absent du registre ${m.fournisseur_id}`);
+  }
+  // Contacts (ADR 0120) : même traitement que le logo ; une anomalie par fournisseur absent, avec le nombre de contacts.
+  const contacts = await k
+    .selectFrom('fournisseurs_contacts')
+    .select(['fournisseur_id', (eb) => eb.fn.countAll<string>().as('n')])
+    .groupBy('fournisseur_id')
+    .execute();
+  for (const m of contacts) {
+    risques.verifie();
+    if (!fournisseurs.has(m.fournisseur_id))
+      risques.anomalie(`contacts : fournisseur absent du registre ${m.fournisseur_id} (${Number(m.n)} contact(s))`);
   }
   return { ok: controles.every((c) => c.anomalies.length === 0), controles };
 }

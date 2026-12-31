@@ -138,7 +138,7 @@ export function SetupPage() {
             <span className="brand-mark" aria-hidden="true">
               S
             </span>
-            <Text fw={700}>Installation initiale</Text>
+            <Text className="texte-appuye">Installation initiale</Text>
           </Group>
           <Title order={1} size="h2">
             {surPoivre

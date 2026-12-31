@@ -7,81 +7,58 @@ import { notifications } from '@mantine/notifications';
 import type { OptionsConnexionSsoOut, QuestionsFluxOut } from '@suivi/shared';
 import { useQuery } from '@tanstack/react-query';
 import qrcode from 'qrcode-generator';
-import {
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  type FormEvent,
-  type KeyboardEvent,
-  type ReactNode,
-  type RefObject,
-} from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router';
 import { ApiError, api, get, post, setCsrf } from '../api';
 import { CriteresMotDePasse } from '../components/CriteresMotDePasse';
 import { AjoutCle, EnrolementImpose } from '../components/ClesSecurite';
-import { OndeMenu } from '../components/OndeMenu';
-import { dispositionConnexion, type DispositionConnexion } from '../components/onde-menu';
-import { FondConnexion } from '../connexion/FondConnexion';
-import { IconeCadenas, IconeFleche, IconeOeil, IconeOeilBarre, IconePersonne } from '../connexion/icones';
-import { Sceau } from '../connexion/Sceau';
+import {
+  IconeBouclier,
+  IconeCadenas,
+  IconeFleche,
+  IconeOeil,
+  IconeOeilBarre,
+  IconePersonne,
+} from '../connexion/icones';
 import { fetchMe, useMe, useRefreshMe } from '../session';
 import { connexionParCle, MESSAGE_NAVIGATEUR, navigateurCompatible } from '../webauthn';
 import { destinationApresConnexion, retourSur } from '../installation-flux';
 import { lienConnexionSso, messageEchecSso } from '../connexion-unique';
 
-/* Panneau unique centré : bandeau, accroche, puis le formulaire de l'étape (connexion, code, enrôlement, mot de passe). */
-/** Horizon de l'onde : à mi-chemin entre le bas du titre et le haut de la première carte, mesuré sur la mise en page
-    (taille du panneau, chargement des polices). */
-function useDispositionOnde(panneau: RefObject<HTMLElement | null>, titre: RefObject<HTMLElement | null>) {
-  const [disposition, setDisposition] = useState<DispositionConnexion | null>(null);
-  useEffect(() => {
-    const p = panneau.current;
-    const h2 = titre.current;
-    if (!p || !h2) return;
-    const mesurer = () => {
-      const carte = p.querySelector('.auth-sso, .auth-carte--identifiant, .auth-etape');
-      if (!carte) return;
-      const d = dispositionConnexion(
-        p.getBoundingClientRect(),
-        h2.getBoundingClientRect().bottom,
-        carte.getBoundingClientRect().top,
-      );
-      setDisposition((avant) => (avant && avant.horizon === d.horizon && avant.ecart === d.ecart ? avant : d));
-    };
-    mesurer();
-    const taille = typeof ResizeObserver === 'function' ? new ResizeObserver(mesurer) : null;
-    taille?.observe(p);
-    const polices = 'fonts' in document ? document.fonts : null;
-    void polices?.ready.then(mesurer);
-    polices?.addEventListener('loadingdone', mesurer);
-    return () => {
-      taille?.disconnect();
-      polices?.removeEventListener('loadingdone', mesurer);
-    };
-  }, [panneau, titre]);
-  return disposition;
-}
-
+/* Panneau unique centré : en-tête, puis le formulaire de l'étape (connexion, code, enrôlement, mot de passe). */
 function AuthCard({ title, etape = true, children }: { title: string; etape?: boolean; children: ReactNode }) {
   const panneau = useRef<HTMLElement>(null);
-  const titre = useRef<HTMLHeadingElement>(null);
-  const disposition = useDispositionOnde(panneau, titre);
+  const me = useMe();
   // Panneau sans nom accessible : le h1 suffit, et un nom ferait doublon avec les libellés des champs.
   return (
-    <main className="auth-wrap auth-connexion">
-      <FondConnexion />
+    <main
+      className="auth-wrap auth-connexion"
+      data-mire={!etape ? 'verre' : undefined}
+      onPointerMove={
+        !etape
+          ? (e) => {
+              if (e.pointerType !== 'mouse') return;
+              const surface = panneau.current;
+              if (!surface) return;
+              const x = e.clientX / window.innerWidth - 0.5;
+              const y = e.clientY / window.innerHeight - 0.5;
+              surface.style.setProperty('--mire-x', `${x * 22}px`);
+              surface.style.setProperty('--mire-y', `${y * 14}px`);
+              surface.style.setProperty('--mire-reflet', `${50 + x * 120}%`);
+            }
+          : undefined
+      }
+    >
       <section className="auth-panneau" ref={panneau}>
-        {disposition && <OndeMenu connexion={disposition} />}
-        <Sceau />
         <VisuallyHidden component="h1">{title}</VisuallyHidden>
-        <span className="auth-kicker">Gouvernance · Risques · Conformité</span>
-        <h2 className="auth-accroche" ref={titre}>
-          Une vision claire.
-          <br />
-          Un pilotage serein.
-        </h2>
+        {/* En-tête du style « Verre » : décoratif, le h1 porte le nom de l'étape. */}
+        <div className="auth-verre-tete" aria-hidden="true">
+          <span className="auth-verre-pastille">
+            <IconeBouclier />
+          </span>
+          <span className="auth-verre-titre">{etape ? 'Bienvenue' : title}</span>
+          <span className="auth-verre-org">{[me.appName, me.orgName].filter(Boolean).join(' — ')}</span>
+        </div>
         {etape ? (
           <Stack className="auth-etape">
             <span className="auth-label" aria-hidden="true">
@@ -117,12 +94,16 @@ export function LoginPage() {
     retry: false,
   });
   const echecSso = messageEchecSso(params.get('sso'));
+  // Session déjà complète à l'ouverture de la page (signet, retour du navigateur, /login saisi à la main) : la page
+  // demandée, sinon l'accueil, sans repasser par la dernière étape de l'installation, réservée à la connexion qui vient
+  // d'aboutir ici (critique Verre, constat F78, 11/12/2026).
+  const [dejaConnecte] = useState(() => me.stage === 'ok');
 
   // Session complète : la page demandée, ou d'abord la dernière étape de l'installation (flux vers l'extérieur, ADR 0097)
   // tant que le compte créé par l'installation ne l'a ni terminée ni passée. Un échec de lecture ne bloque pas la connexion.
   const administrateur = me.permissions.includes('administration:administrer');
   useEffect(() => {
-    if (me.stage !== 'ok') return;
+    if (me.stage !== 'ok' || dejaConnecte) return;
     if (!administrateur) {
       nav(next, { replace: true });
       return;
@@ -137,7 +118,8 @@ export function LoginPage() {
     return () => {
       actif = false;
     };
-  }, [me.stage, next, nav, administrateur]);
+  }, [me.stage, next, nav, administrateur, dejaConnecte]);
+  if (dejaConnecte) return <Navigate to={next} replace />;
   if (me.stage === 'anon' && setup.data?.needed && !setup.data.adminExists) return <Navigate to="/setup" replace />;
   // Session complète : le temps de choisir la destination (lecture des questions de l'installation), un panneau d'attente
   // remplace le formulaire de connexion, qui réapparaissait vide une seconde après la validation du code.

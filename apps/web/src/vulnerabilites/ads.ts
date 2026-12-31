@@ -29,6 +29,7 @@ import {
   SID_ADS,
   texteExterneValide,
   type TypePointAds,
+  pluriel,
 } from '@suivi/shared';
 
 /** Clés supposées du rapport, par information (à corriger ici quand un rapport réel sera connu). */
@@ -341,8 +342,6 @@ export const corpsImportAds = (e: ExtraitAds): ImportAds => ({
   points: e.points,
   ecartes: e.ecartes,
 });
-
-const pluriel = (n: number, un: string, plusieurs: string) => `${n.toLocaleString('fr-FR')} ${n > 1 ? plusieurs : un}`;
 
 /** Aperçu avant l'envoi : nombres seulement (aucun nom n'est affiché ici). */
 export function resumeExtraitAds(e: ExtraitAds): string {

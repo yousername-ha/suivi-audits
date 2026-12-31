@@ -160,10 +160,12 @@ export async function etudeEbios(g: Grc, smsi: string, id: string, user: Session
     version: number;
     data: Record<string, unknown>;
     updatedAt: string;
+    /** Repère enregistré d'un scénario dans l'étude (ADR 0122) ; null pour les autres objets. */
+    repere: number | null;
   };
   const objets = (await g.db.k
     .selectFrom('grc_objects')
-    .select(['id', 'kind', 'name', 'version', 'data', 'updated_at as updatedAt'])
+    .select(['id', 'kind', 'name', 'version', 'data', 'updated_at as updatedAt', 'repere'])
     .where('smsi_id', '=', smsi)
     .where('archived', '=', false)
     .where('kind', 'in', kinds)
@@ -186,7 +188,7 @@ export async function etudeEbios(g: Grc, smsi: string, id: string, user: Session
   const bibliotheque = idsBibliotheque.length
     ? ((await g.db.k
         .selectFrom('grc_objects')
-        .select(['id', 'kind', 'name', 'version', 'data', 'updated_at as updatedAt', 'archived'])
+        .select(['id', 'kind', 'name', 'version', 'data', 'updated_at as updatedAt', 'repere', 'archived'])
         .where('smsi_id', '=', smsi)
         .where('kind', '=', 'risk_source')
         .where('id', 'in', idsBibliotheque)
@@ -275,7 +277,7 @@ export async function etudeEbios(g: Grc, smsi: string, id: string, user: Session
 }
 
 /** Libellés des niveaux des échelles de vraisemblance et de gravité des scénarios épinglées par l'étude (vides sans liaison). */
-async function libellesEchellesScenario(g: Grc, configuration: unknown) {
+export async function libellesEchellesScenario(g: Grc, configuration: unknown) {
   const conf = StudyConfiguration.safeParse(configuration);
   const lire = async (ref: { item: string; version: number } | null | undefined) => {
     const noms = new Map<string, string>();
@@ -304,7 +306,7 @@ async function libellesEchellesScenario(g: Grc, configuration: unknown) {
 }
 
 /** Libellés des niveaux de gravité de l'échelle d'arrivée de la correspondance épinglée par l'étude (vide sans liaison). */
-async function libellesGravite(g: Grc, configuration: unknown) {
+export async function libellesGravite(g: Grc, configuration: unknown) {
   const noms = new Map<string, string>();
   const conf = StudyConfiguration.safeParse(configuration);
   if (!conf.success || !conf.data.severityMapping) return noms;

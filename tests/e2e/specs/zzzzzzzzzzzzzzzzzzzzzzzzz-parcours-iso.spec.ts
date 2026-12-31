@@ -52,6 +52,13 @@ async function etatInitial(page: Page) {
   }
   if (!(await page.getByRole('radio', { name: 'Arbre' }).isChecked())) await vue(page, 'Arbre');
 }
+/** Vue Liste (simplifiée le 14/12/2026) : l'index des étapes à gauche, une seule fiche, celle de l'étape choisie, à côté. */
+const detailEtape = (page: Page) => page.getByRole('region', { name: 'Détail de l’étape' });
+async function choisirEtape(page: Page, id: string) {
+  await page.locator(`button[data-etape="${id}"]`).click();
+  await expect(page.locator(`button[data-etape="${id}"]`)).toHaveAttribute('aria-current', 'step');
+  await expect(detailEtape(page).locator(`[data-etape-fiche="${id}"]`)).toBeVisible();
+}
 const noeud = (page: Page, id: string) => page.locator(`g.parcours-noeud[data-raccourci="${id}"]`);
 
 test('Parcours ISO / HDS : arbre, carte, sous-actions, fiche, liste, HDS et animations', async ({ browser }) => {
@@ -166,13 +173,25 @@ test('Parcours ISO / HDS : arbre, carte, sous-actions, fiche, liste, HDS et anim
     await expect(page.getByRole('dialog', { name: 'Mesurer les résultats' })).toBeVisible();
     await page.keyboard.press('Escape');
 
-    // Liste : mêmes étapes (16) et sous-actions (26), recherche, dépliage au clavier.
+    // Liste : mêmes étapes (16) et sous-actions (26, réparties dans les fiches des étapes), recherche, dépliage au clavier.
     await vue(page, 'Liste');
     await expect(page.locator('[data-etape]')).toHaveCount(16);
-    await expect(page.locator('button[data-sousaction]')).toHaveCount(26);
-    await page.getByLabel('Rechercher une étape ou une sous-action').fill('audit');
+    const etapes = await page
+      .locator('button[data-etape]')
+      .evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.etape!));
+    const sousActions = new Set<string>();
+    for (const id of etapes) {
+      await choisirEtape(page, id);
+      for (const s of await detailEtape(page)
+        .locator('button[data-sousaction]')
+        .evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.sousaction!)))
+        sousActions.add(s);
+    }
+    expect(sousActions.size).toBe(26);
+    await page.getByLabel('Rechercher dans les étapes et sous-actions').fill('audit');
     await expect(page.locator('[data-etape]')).not.toHaveCount(16);
-    await page.getByLabel('Rechercher une étape ou une sous-action').fill('');
+    await page.getByLabel('Rechercher dans les étapes et sous-actions').fill('');
+    await choisirEtape(page, 'context');
     const premiere = page.locator('button[data-sousaction="context-1"]');
     await premiere.focus();
     await page.keyboard.press('Enter');
@@ -233,12 +252,13 @@ test('Parcours ISO / HDS : travaux présents retrouvés par périmètre, ouverts
     await page.locator('g.parcours-noeud[data-raccourci="revue"]').waitFor();
     // « Actions correctives » : l'action du périmètre est retrouvée (jamais ajoutée au parcours), la fiche s'ouvre dans son module.
     await vue(page, 'Liste');
+    await choisirEtape(page, 'objectives');
     await page.locator('button[data-sousaction="objectives-2"]').click();
-    const panneau = page.locator('#liste-objectives-2');
+    const panneau = page.locator('#fiche-objectives-2');
     await expect(panneau.getByText('Action : 1 élément')).toBeVisible();
-    await expect(page.locator('[data-etape="objectives"]').getByText('Travaux présents').first()).toBeVisible();
+    await expect(detailEtape(page).getByText('Travaux présents').first()).toBeVisible();
     // Ni revue ni conformité : aucun libellé de ce genre n'est calculé à partir de la présence.
-    await expect(page.locator('[data-etape="objectives"]')).not.toContainText(/conforme|revu\b/i);
+    await expect(detailEtape(page)).not.toContainText(/conforme|revu\b/i);
     await panneau.getByRole('link', { name: titre }).click();
     await expect(page).toHaveURL(new RegExp(`/pilotage/actions\\?.*perimetre=${a.id}`));
     await expect(
@@ -254,10 +274,11 @@ test('Parcours ISO / HDS : travaux présents retrouvés par périmètre, ouverts
     await etatInitial(page);
     await choisir(vide);
     await vue(page, 'Liste');
+    await choisirEtape(page, 'objectives');
     await page.locator('button[data-sousaction="objectives-2"]').click();
-    await expect(page.locator('#liste-objectives-2').getByText('Action : aucun élément')).toBeVisible();
-    await expect(page.locator('[data-etape="objectives"]').getByText('Aucun travail trouvé').first()).toBeVisible();
-    await expect(page.locator('#liste-objectives-2').getByText(titre)).toHaveCount(0);
+    await expect(page.locator('#fiche-objectives-2').getByText('Action : aucun élément')).toBeVisible();
+    await expect(detailEtape(page).getByText('Aucun travail trouvé').first()).toBeVisible();
+    await expect(page.locator('#fiche-objectives-2').getByText(titre)).toHaveCount(0);
     expect(problems).toEqual([]);
   } finally {
     await ctx.close();
@@ -321,8 +342,9 @@ test('Parcours ISO / HDS : fiche associée à une sous-action, conservée, retir
     await page.getByRole('combobox', { name: 'Périmètre affiché', exact: true }).click();
     await page.getByRole('option', { name: perimetre.name, exact: true }).click();
     await vue(page, 'Liste');
+    await choisirEtape(page, 'objectives');
     await page.locator('button[data-sousaction="objectives-2"]').click();
-    const panneau = page.locator('#liste-objectives-2');
+    const panneau = page.locator('#fiche-objectives-2');
     const groupe = panneau.getByRole('group', { name: /Fiches et preuves associées/ });
     await expect(groupe.getByText('Aucune fiche ni preuve associée.')).toBeVisible();
 
@@ -353,9 +375,10 @@ test('Parcours ISO / HDS : fiche associée à une sous-action, conservée, retir
     expect(fiches.items.map((o: { name: string }) => o.name)).toContain(titre);
 
     // Applicabilité HDS : lue dans le périmètre, jamais déduite (aucun référentiel HDS n'y est rattaché).
+    await choisirEtape(page, 'hds-scope');
     await page.locator('button[data-sousaction="hds-scope-1"]').click();
     await expect(
-      page.locator('#liste-hds-scope-1').getByText(/aucun référentiel HDS n’est rattaché et actif dans ce périmètre/),
+      page.locator('#fiche-hds-scope-1').getByText(/aucun référentiel HDS n’est rattaché et actif dans ce périmètre/),
     ).toBeVisible();
     expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()).violations).toEqual([]);
     expect(problems).toEqual([]);

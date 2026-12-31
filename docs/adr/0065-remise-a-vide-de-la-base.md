@@ -43,3 +43,40 @@ Demande du RSSI du 23/11/2026 : un bouton pour régénérer les jeux de test dir
 5. **Contrat.** `RemiseAVideRequest.demonstration` (facultatif, portée « travail » seulement), `phrases.demonstration`
    dans l'état, `demonstration: 'chargee' | 'echec'` dans le résultat. Aucune migration, aucun droit nouveau, aucune
    dépendance.
+
+## Addendum du 15/12/2026 — instance de test : charger les données de test, tout effacer
+
+Demande du RSSI du 15/12/2026 : « un bouton pour ajouter des données de test […] Et un bouton pour effacer tout et avoir
+l'instance de zéro comme une fresh install avec quand même recette / recette ».
+
+1. **Où.** Administration > Configuration système : panneau « Instance de test » en tête de la page, au-dessus des cartes.
+   Il n'apparaît **qu'en recette locale** (adresse du site « localhost » **et** double authentification désactivée,
+   `MFA_REQUIRED=false` : la condition de `suivi recette-locale`, `refusPosteDeTest` dans `apps/api/src/recette-locale.ts`)
+   et pour le droit `administration:administrer`. L'état est lu par `GET /api/admin/instance-de-test` (`active`).
+2. **Garde-fous.** Les deux actions (`POST /api/admin/instance-de-test/donnees` et `/effacement`) passent par `route()`
+   (session, droit `administration:administrer`, origine, jeton CSRF) et répondent **404 hors recette locale**, sans rien
+   toucher. Une seule action à la fois (409). Ni interrupteur, ni sauvegarde récente, ni code de double authentification :
+   la recette locale n'en a pas (double authentification désactivée) et elle est jetable, ce qui est précisément la condition
+   contrôlée. « Tout effacer » exige la phrase `TOUT EFFACER` (celle de la portée « tout »), recopiée dans la fenêtre de
+   confirmation (ConfirmDialog de la charte, paramètre `phrase`).
+3. **Charger les données de test.** Le jeu fictif de `suivi jeu-de-test` (`chargerJeuDeTest`, par l'API publique, au nom de
+   la personne), complété le même jour (`demo-rubriques.ts`) : rôles et groupes de machines reliés aux fournisseurs,
+   produits surveillés reliés aux machines, surface externe par deux imports Silène fictifs, deux imports de l'Active
+   Directory, délais et instantanés des tendances, contacts des fournisseurs, « Qui décide quoi », documents et liens. Sur
+   une instance qui contient déjà des données de pilotage, refus (409, `non_vide`) : l'écran propose « Tout effacer »
+   d'abord (choix le plus simple, sans effacement implicite). Un échec en cours de route laisse les données déjà chargées
+   (500, détail au journal) : « Tout effacer », puis recommencer.
+4. **Tout effacer.** Portée « tout » (point 5, même transaction, mêmes déclencheurs suspendus puis rétablis), plus, dans la
+   même transaction, les réglages à valeur unique remis à l'état d'une installation neuve : modules tous actifs, assistant
+   non réglé et profils par défaut, politique de sauvegarde et niveau du journal technique par défaut, flux vers l'extérieur
+   voulus fermés (l'état appliqué reste rapporté par l'exécutant). Puis amorçage comme au démarrage, **sans jeton**, et
+   compte administrateur `recette` / `recette` recréé par la route d'installation normale (`installerRecetteLocale` :
+   nouveaux poivre et clé de secours, aucun changement de mot de passe imposé). La session de la personne disparaît avec les
+   comptes : l'écran ferme la session locale et revient à la connexion.
+5. **Jamais touché** (point 6, inchangé) : journal d'audit, historique des migrations, sauvegardes, opérations et mises à
+   jour, rôles prédéfinis ; restent aussi la politique métier publiée (versions immuables) et les types de processus.
+6. **Journal.** `remise_a_vide.executee` (portée « tout », `installationNeuve`), `instance_de_test.effacee`,
+   `instance_de_test.donnees_chargees`, `instance_de_test.donnees_refusees`, `instance_de_test.donnees_echec`, en plus de
+   `jeu-de-test.loaded`.
+7. **Contrat.** `InstanceDeTestEtat`, `InstanceDeTestEffacement`, `InstanceDeTestEffacee`, `InstanceDeTestChargee`
+   (`packages/shared/src/instance-de-test.ts`). Aucune migration, aucun droit nouveau, aucune dépendance.

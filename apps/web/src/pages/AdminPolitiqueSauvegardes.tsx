@@ -9,6 +9,7 @@ import {
   nextBackupAt,
   type BackupPolicyOut,
   type ExploitationOut,
+  pourcentage,
 } from '@suivi/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -69,7 +70,7 @@ export function PolitiqueSauvegardesPanel() {
         {disque && (
           <Text size="sm" data-espace-disque>
             {`Disque des données : ${fmtOctets(disque.libreOctets)} libres sur ${fmtOctets(disque.totalOctets)} ` +
-              `(${Math.floor((100 * disque.libreOctets) / disque.totalOctets)} %, alerte sous ${SEUIL_ESPACE_LIBRE_POURCENT} %). ` +
+              `(${pourcentage(Math.floor((100 * disque.libreOctets) / disque.totalOctets))}, alerte sous ${pourcentage(SEUIL_ESPACE_LIBRE_POURCENT)}). ` +
               `Sauvegardes : ${fmtOctets(disque.sauvegardesOctets)} ; images de l’application : ` +
               `${disque.imagesOctets === null ? 'non mesurées' : fmtOctets(disque.imagesOctets)}.`}
           </Text>

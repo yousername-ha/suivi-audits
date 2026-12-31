@@ -458,11 +458,38 @@ export const ETATS = {
 } as const;
 export type EtatCouleur = keyof typeof ETATS;
 
-/** Fonds du style global « Clair » (Paramètres > Apparence), posés par `html[data-style='clair']` en mode clair. */
-export const STYLE_CLAIR = { page: '#faf9fc', surfaceDouce: '#f5f2fa' } as const;
-
-/** Sceau décoratif de l'écran de connexion : écu tricolore assombri, posé sur le fond de la navigation vert profond. */
-export const SCEAU = { bleu: '#00005E', blanc: '#B9C4BD', rouge: '#9C0A14' } as const;
+/** Style « Verre », cohérence du système visuel (critique Verre du 11/12/2026, lot S, verre-systeme.css) : couleurs posées
+    par la feuille et fonds contre lesquels COUPLES_CONTRASTE les vérifie.
+    surface : surface opaque du verre (--verre-surface-opaque de verre.css), mêlée à la teinte des pastilles légères ;
+    surfaceFenetre : celle des fiches de saisie compactes (.fiche-saisie, sombre) ; texteIndicatif : textes indicatifs des
+    champs en clair (--verre-discret) ; rouge et orange : accents de la carte d'un cran plus foncés en clair (ETATS) ou plus
+    clair en sombre ; pastillesSombre : nuance 2 pour indigo et encre sur le bleu, sinon 3 de chaque teinte, texte des variantes légères en sombre (Mantine pour les
+    teintes par défaut, la charte pour violet, suivi et encre). */
+export const VERRE_SYSTEME = {
+  clair: {
+    surface: '#F8F9FC',
+    texteIndicatif: '#5D6380',
+    rouge: ETATS.red.texte,
+    orange: ETATS.orange.texte,
+  },
+  sombre: { surface: '#102966', surfaceFenetre: '#0E3056', rouge: '#FFB3AD' },
+  pastillesSombre: {
+    red: '#FFA8A8',
+    pink: '#FAA2C1',
+    grape: '#E599F7',
+    violet: VIOLET[3],
+    indigo: '#BAC8FF',
+    blue: '#74C0FC',
+    cyan: '#66D9E8',
+    teal: '#63E6BE',
+    green: '#8CE99A',
+    lime: '#C0EB75',
+    yellow: '#FFE066',
+    orange: '#FFC078',
+    suivi: VERT[3],
+    encre: ENCRE[2],
+  },
+} as const;
 
 /** Menu latéral bleu nuit opaque (refonte Neon, retenu le 13/11/2026) : identique dans les deux thèmes, le contenu
     garde son propre thème. Une teinte par identité d'entrée (famille ou page), jamais par position : réordonner le menu
@@ -560,16 +587,6 @@ export function variablesMenu(): Record<string, string> {
   return v;
 }
 
-/** Couleur `#rgb` ou `#rrggbb` à l'opacité `alpha` (bornée entre 0 et 1), pour un dessin sur canevas dont la teinte
-    vient d'une variable de la charte. Une valeur non hexadécimale est rendue telle quelle. */
-export function transparence(couleur: string, alpha: number): string {
-  const h = couleur.trim().replace('#', '');
-  if (!/^([0-9a-f]{3}|[0-9a-f]{6})$/i.test(h)) return couleur;
-  const n = parseInt(h.length === 3 ? [...h].map((c) => c + c).join('') : h, 16);
-  const a = Math.round(Math.max(0, Math.min(1, alpha)) * 1000) / 1000;
-  return `rgb(${(n >> 16) & 255} ${(n >> 8) & 255} ${n & 255} / ${a})`;
-}
-
 /** Couleur obtenue en posant `couleur` à l'opacité `alpha` sur `fond` (variantes légères de Mantine). */
 export function melange(couleur: string, alpha: number, fond: string): string {
   const v = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
@@ -609,6 +626,11 @@ export const COUPLES_CONTRASTE: { nom: string; texte: string; fond: string; seui
       seuil: 3,
     })),
   ),
+  // Pastilles du menu (décision du RSSI du 10/12/2026, « Rouge = critique seul », styles.css et verre-typo.css) : rouge des
+  // alertes critiques ; gris neutre de tout autre compteur, en clair (gray.9 sur gray.3) et en sombre (gray.0 sur gray.7).
+  { nom: 'Menu : pastille rouge des alertes critiques', texte: '#FFFFFF', fond: '#C92A2A', seuil: 4.5 },
+  { nom: 'Menu : pastille neutre (clair)', texte: GRIS[9], fond: GRIS[3], seuil: 4.5 },
+  { nom: 'Menu : pastille neutre (sombre)', texte: GRIS[0], fond: GRIS[7], seuil: 4.5 },
   ...(['clair', 'sombre'] as const).flatMap((mode) => [
     { nom: `Neon : titre navigation (${mode})`, texte: NEON[mode].titre, fond: NEON[mode].navigation, seuil: 4.5 },
     {
@@ -628,22 +650,6 @@ export const COUPLES_CONTRASTE: { nom: string; texte: string; fond: string; seui
   { nom: 'accent violet (clair)', texte: '#FFFFFF', fond: VIOLET[7], seuil: 4.5 },
   { nom: 'puce légère verte (clair)', texte: VERT[8], fond: VERT[0], seuil: 4.5 },
   { nom: 'puce légère violette (clair)', texte: VIOLET[7], fond: VIOLET[0], seuil: 4.5 },
-  ...(
-    [
-      ['page', STYLE_CLAIR.page],
-      ['surface douce', STYLE_CLAIR.surfaceDouce],
-    ] as const
-  ).flatMap(([nom, fond]) => [
-    { nom: `style Clair : texte sur ${nom}`, texte: FONDS.clair.texte, fond, seuil: 4.5 },
-    { nom: `style Clair : texte secondaire sur ${nom}`, texte: FONDS.clair.secondaire, fond, seuil: 4.5 },
-    { nom: `style Clair : lien vert sur ${nom}`, texte: VERT[8], fond, seuil: 4.5 },
-    ...(Object.keys(ETATS) as EtatCouleur[]).map((k) => ({
-      nom: `style Clair : état ${k}, texte léger sur ${nom}, teinte 15 %`,
-      texte: ETATS[k].texte,
-      fond: melange(ETATS[k].teinte, 0.15, fond),
-      seuil: 4.5,
-    })),
-  ]),
   { nom: 'texte sur fond de page (sombre)', texte: FONDS.sombre.texte, fond: FONDS.sombre.page, seuil: 4.5 },
   { nom: 'texte sur surface (sombre)', texte: FONDS.sombre.texte, fond: FONDS.sombre.surface, seuil: 4.5 },
   {
@@ -672,6 +678,63 @@ export const COUPLES_CONTRASTE: { nom: string; texte: string; fond: string; seui
     ),
   ]),
   { nom: 'onglet actif (sombre)', texte: VERT[2], fond: FONDS.sombre.page, seuil: 4.5 },
+  // Style « Verre », lot S (critique du 11/12/2026, verre-systeme.css). Pastilles légères sur fond opaque : en sombre, la
+  // nuance 3 sur sa teinte à 16 % de la surface ; en clair, le texte léger de la charte sur sa teinte à 10 %.
+  ...(Object.entries(VERRE_SYSTEME.pastillesSombre) as [string, string][]).flatMap(([k, texte]) =>
+    (
+      [
+        ['surface', VERRE_SYSTEME.sombre.surface],
+        ['fenêtre teintée', VERRE_SYSTEME.sombre.surfaceFenetre],
+      ] as const
+    ).map(([lieu, surface]) => ({
+      nom: `Verre sombre : pastille ${k} sur ${lieu}`,
+      texte,
+      fond: melange(texte, 0.16, surface),
+      seuil: 4.5,
+    })),
+  ),
+  ...(Object.keys(ETATS) as EtatCouleur[]).map((k) => ({
+    nom: `Verre clair : pastille ${k}`,
+    texte: ETATS[k].texte,
+    fond: melange(ETATS[k].texte, 0.1, VERRE_SYSTEME.clair.surface),
+    seuil: 4.5,
+  })),
+  ...(
+    [
+      ['suivi', VERT[9]],
+      ['gris', GRIS[9]],
+      ['encre', ENCRE[9]],
+    ] as const
+  ).map(([k, texte]) => ({
+    nom: `Verre clair : pastille ${k}`,
+    texte,
+    fond: melange(texte, 0.1, VERRE_SYSTEME.clair.surface),
+    seuil: 4.5,
+  })),
+  // Fonds les plus défavorables relevés par la critique (pixels mesurés sous le verre, halos et teintes compris).
+  { nom: 'Verre clair : surtitre de l’alerte critique', texte: VERRE_SYSTEME.clair.rouge, fond: '#EED4D5', seuil: 4.5 },
+  { nom: 'Verre clair : niveau « Maximale »', texte: VERRE_SYSTEME.clair.rouge, fond: '#E8D6D9', seuil: 4.5 },
+  { nom: 'Verre clair : puce « Exploitable »', texte: VERRE_SYSTEME.clair.orange, fond: '#ECEAEA', seuil: 4.5 },
+  { nom: 'Verre sombre : priorité P1', texte: VERRE_SYSTEME.sombre.rouge, fond: '#534C52', seuil: 4.5 },
+  {
+    nom: 'Verre sombre : surtitre de l’alerte critique',
+    texte: VERRE_SYSTEME.sombre.rouge,
+    fond: '#463337',
+    seuil: 4.5,
+  },
+  { nom: 'Verre clair : texte indicatif', texte: VERRE_SYSTEME.clair.texteIndicatif, fond: '#FFFFFF', seuil: 4.5 },
+  {
+    nom: 'Verre clair : texte indicatif sur surface',
+    texte: VERRE_SYSTEME.clair.texteIndicatif,
+    fond: VERRE_SYSTEME.clair.surface,
+    seuil: 4.5,
+  },
+  ...(['teal', 'yellow', 'blue', 'violet', 'orange'] as const).map((k) => ({
+    nom: `Verre clair : étape ou présence du parcours ISO (${k})`,
+    texte: ETATS[k].texte,
+    fond: '#EDEEF2',
+    seuil: 4.5,
+  })),
   { nom: 'bordure de champ (clair)', texte: GRIS[5], fond: FONDS.clair.surface, seuil: 3 },
   { nom: 'bordure de champ (sombre)', texte: SOMBRE[3], fond: FONDS.sombre.surface, seuil: 3 },
   ...(['clair', 'sombre'] as const).flatMap((m) => {
@@ -726,8 +789,6 @@ export const COUPLES_CONTRASTE: { nom: string; texte: string; fond: string; seui
     [
       ['clair', 'surface', FONDS.clair.surface],
       ['clair', 'surface douce', GRIS[0]],
-      ['clair', 'page du style Clair', STYLE_CLAIR.page],
-      ['clair', 'surface douce du style Clair', STYLE_CLAIR.surfaceDouce],
       ['clair', 'fiche, fond doux', FICHES.clair.doux],
       ['sombre', 'surface', FONDS.sombre.surface],
       ['sombre', 'page', FONDS.sombre.page],

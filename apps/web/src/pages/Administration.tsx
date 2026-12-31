@@ -1,7 +1,9 @@
 /* Administration en deux entrées, chacune une page de cartes (icône, nom, synthèse) : « Plateforme » (organisation,
    comptes, référentiels, échelles, configuration du pilotage, affichage, intégrations) et « Configuration système » (exploitation du serveur). Le détail d'une carte
    s'ouvre dans une fenêtre centrée à bordure visible ; la fermer ramène à la page de cartes. Les anciennes adresses
-   /parametres/… et /admin/… restent valables. Aucune API nouvelle : les panneaux sont ceux des écrans historiques. */
+   /parametres/… et /admin/… redirigent vers la carte correspondante (critique Verre, constat F86, décision du RSSI du
+   12/12/2026, anciennes-adresses.tsx) ; /parametres/configuration-grc et /admin/system (synthèse d'exploitation sans
+   carte) restent des pages. Aucune API nouvelle : les panneaux sont ceux des écrans historiques. */
 import { Badge, Card, Group, Modal, Stack, Text, Title } from '@mantine/core';
 import { ConfirmDialog, Page, PageHeader } from '@suivi/ui';
 import type { SystemeOut } from '@suivi/shared';
@@ -10,10 +12,11 @@ import { useCallback, useState, type ReactNode } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router';
 import { cartesVisibles, type Cote, type Peut } from '../administration-droits';
 import { get } from '../api';
-import { fmtDate } from '../components/common';
+import { fenetreAuDessus, fmtDate } from '../components/common';
 import { PoivrePanel } from '../components/Poivre';
 import { PolitiqueClesPanel } from '../components/PolitiqueCles';
 import { RemiseAVidePanel } from '../components/RemiseAVide';
+import { InstanceDeTestPanel } from '../components/InstanceDeTest';
 import { UpdatesPanel } from '../components/Updates';
 import { useCan } from '../session';
 import { DetailsTechniques, Audit, InstantanesEtat, Sessions } from './Admin';
@@ -64,7 +67,14 @@ type Icone =
   | 'logs'
   | 'modules'
   | 'reseau'
-  | 'terminal';
+  | 'terminal'
+  | 'batiment'
+  | 'boussole'
+  | 'agenda'
+  | 'processus'
+  | 'destinataires'
+  | 'etincelle'
+  | 'radar';
 
 interface Carte {
   id: string;
@@ -115,7 +125,7 @@ const DEFINITIONS: Omit<Carte, 'peut'>[] = [
     cote: 'plateforme',
     titre: 'Identité de l’établissement',
     resume: 'Raison sociale, FINESS, ARS et contact de signalement, repris dans les déclarations des incidents.',
-    icone: 'bouclier',
+    icone: 'batiment',
     teinte: 'orange',
     detail: (m) => <SectionLoader section="etablissement" onDirty={m} titreVisible={false} />,
   },
@@ -133,7 +143,7 @@ const DEFINITIONS: Omit<Carte, 'peut'>[] = [
     cote: 'plateforme',
     titre: 'Configuration du pilotage',
     resume: 'Méthodes d’appréciation des risques publiées, politique métier et accès aux périmètres existants.',
-    icone: 'reglages',
+    icone: 'boussole',
     teinte: 'violet',
     lien: '/pilotage/configuration',
   },
@@ -187,7 +197,7 @@ const DEFINITIONS: Omit<Carte, 'peut'>[] = [
     cote: 'plateforme',
     titre: 'Calendriers',
     resume: 'Jours fériés français et calendriers iCalendar réutilisés par les séries de tâches.',
-    icone: 'calendrier',
+    icone: 'agenda',
     teinte: 'bleu',
     detail: () => <CalendriersPanel />,
   },
@@ -196,7 +206,7 @@ const DEFINITIONS: Omit<Carte, 'peut'>[] = [
     cote: 'plateforme',
     titre: 'Types de processus',
     resume: 'Pilotage, réalisation, support ou vos propres types : classement des processus et de la cartographie.',
-    icone: 'fonction',
+    icone: 'processus',
     teinte: 'violet',
     detail: () => <TypesProcessusPanel />,
   },
@@ -204,7 +214,7 @@ const DEFINITIONS: Omit<Carte, 'peut'>[] = [
     id: 'apparence',
     cote: 'plateforme',
     titre: 'Apparence',
-    resume: 'Thème, densité et style par défaut pour l’organisation.',
+    resume: 'Thème, densité, fenêtres et police par défaut pour l’organisation.',
     icone: 'palette',
     teinte: 'orange',
     detail: (m) => <SectionLoader section="apparence" onDirty={m} titreVisible={false} />,
@@ -223,7 +233,7 @@ const DEFINITIONS: Omit<Carte, 'peut'>[] = [
     cote: 'plateforme',
     titre: 'Destinataires des notifications',
     resume: 'Qui reçoit quoi, dans l’application et par courriel : réglage par groupe, rôle et compte.',
-    icone: 'cloche',
+    icone: 'destinataires',
     teinte: 'orange',
     detail: () => <NotificationsPanel />,
   },
@@ -241,7 +251,7 @@ const DEFINITIONS: Omit<Carte, 'peut'>[] = [
     cote: 'plateforme',
     titre: 'Assistant RSSI',
     resume: 'Fournisseur du modèle, clé, profils et périmètres que l’assistant peut lire.',
-    icone: 'bouclier',
+    icone: 'etincelle',
     teinte: 'violet',
     detail: (m) => <ReglagesAssistantPanel onDirty={m} titreVisible={false} />,
   },
@@ -264,7 +274,7 @@ const DEFINITIONS: Omit<Carte, 'peut'>[] = [
     cote: 'plateforme',
     titre: 'Veille des vulnérabilités',
     resume: 'Activation de la veille, sources et fréquences, dictionnaire des produits (CPE), sources facultatives.',
-    icone: 'bouclier',
+    icone: 'radar',
     teinte: 'rouge',
     detail: () => <ConfigurationVeillePanel />,
     consultation: true,
@@ -283,6 +293,9 @@ const DEFINITIONS: Omit<Carte, 'peut'>[] = [
         <ImportTenacyPanel />
       </Stack>
     ),
+    // Un seul niveau d'étapes (critique Verre, constat F48, 11/12/2026) : les étapes de l'import (dépôt, simulation,
+    // confirmation) ne s'empilent plus sur les parties de la fenêtre ; elle garde son défilement.
+    consultation: true,
   },
   {
     id: 'sauvegardes',
@@ -403,7 +416,7 @@ const DEFINITIONS: Omit<Carte, 'peut'>[] = [
     id: 'journaux-techniques',
     cote: 'systeme',
     titre: 'Journaux techniques',
-    resume: 'Entrées du serveur par niveau (debug, info, avertissement, erreur), réglage du niveau, téléchargement.',
+    resume: 'Entrées du serveur par niveau (débogage, info, avertissement, erreur), réglage du niveau, téléchargement.',
     icone: 'logs',
     teinte: 'rouge',
     detail: () => <JournauxTechniquesPanel />,
@@ -479,7 +492,50 @@ const TRACES: Record<Icone, ReactNode> = {
   logs: <path d="M4 6h16M4 12h10M4 18h14M19 12h0" />,
   reseau: <path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" />,
   terminal: <path d="M3 5h18v14H3zM7 10l3 2-3 2M12 15h5" />,
+  batiment: <path d="M4 21V5l8-2v18M12 8h8v13M3 21h18M7 8h2M7 12h2M7 16h2M15 12h2M15 16h2" />,
+  boussole: <path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15.5 8.5l-2 5-5 2 2-5z" />,
+  agenda: <path d="M4 6h16v14H4zM4 10h16M9 3v4M15 3v4M8 14h2M14 14h2M8 17h2" />,
+  processus: <path d="M3 9h6v6H3zM15 9h6v6h-6zM9 12h6M13 10l2 2-2 2" />,
+  destinataires: <path d="M3 6h18v12H3zM3 7l9 6 9-6" />,
+  etincelle: (
+    <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM18 16l.8 2.2L21 19l-2.2.8L18 22l-.8-2.2L15 19l2.2-.8z" />
+  ),
+  radar: <path d="M12 3a9 9 0 1 0 9 9M12 7a5 5 0 1 0 5 5M12 12l6-6M12 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />,
 };
+
+/** Sections de la page Plateforme (critique Verre, constat F73, 11/12/2026) : les cartes, lues
+    jusque-là en une grille de 21 tuiles, se rangent sous quatre titres. Une carte absente de cette table reste visible,
+    dans une dernière section « Autres réglages ». */
+export const SECTIONS_PLATEFORME: readonly { titre: string; ids: readonly string[] }[] = [
+  {
+    titre: 'Organisation et référentiels',
+    ids: [
+      'general',
+      'etablissement',
+      'cycle',
+      'referentiels',
+      'echelles',
+      'configuration-pilotage',
+      'types-processus',
+      'calendriers',
+      'conservation',
+    ],
+  },
+  { titre: 'Comptes et droits', ids: ['utilisateurs', 'groupes', 'fonctions', 'roles'] },
+  { titre: 'Affichage et notifications', ids: ['apparence', 'notifications', 'notifications-destinataires', 'murs'] },
+  { titre: 'Outils et connecteurs', ids: ['assistant', 'integrations', 'veille-vulnerabilites', 'import'] },
+];
+/** Cartes visibles rangées par section (sections vides retirées). */
+export function sectionsPlateforme<T extends { id: string }>(cartes: readonly T[]): { titre: string; cartes: T[] }[] {
+  const rangees = new Set(SECTIONS_PLATEFORME.flatMap((s) => s.ids));
+  return [
+    ...SECTIONS_PLATEFORME.map((s) => ({
+      titre: s.titre,
+      cartes: s.ids.map((id) => cartes.find((c) => c.id === id)).filter((c): c is T => !!c),
+    })),
+    { titre: 'Autres réglages', cartes: cartes.filter((c) => !rangees.has(c.id)) },
+  ].filter((s) => s.cartes.length > 0);
+}
 
 function Pictogramme({ icone, teinte }: { icone: Icone; teinte: Teinte }) {
   return (
@@ -530,11 +586,30 @@ function useSyntheses(actif: boolean): Record<string, ReactNode> {
   };
 }
 
-/** Une fenêtre ouverte depuis le panneau d'une carte (configuration, historique, confirmation) se place au-dessus de la
-    fenêtre de la carte. Mantine ferme toutes les fenêtres ouvertes sur Échap (écouteur global) : tant qu'une autre fenêtre
-    est ouverte, la fenêtre de la carte ignore sa fermeture, et Échap ne ferme que celle du dessus. */
-export const fenetreAuDessus = (doc: Pick<Document, 'querySelectorAll'> = document) =>
-  doc.querySelectorAll('.mantine-Modal-content').length > 1;
+function CarteAdmin({ c, route, synthese, niveau }: { c: Carte; route: string; synthese?: ReactNode; niveau: 2 | 3 }) {
+  return (
+    <Card
+      withBorder
+      className="carte-admin"
+      component={Link}
+      to={c.lien ?? `${route}/${c.id}`}
+      aria-label={`${c.titre} : ${c.resume}`}
+    >
+      <Pictogramme icone={c.icone} teinte={c.teinte} />
+      <Title order={niveau} size="h4">
+        {c.titre}
+      </Title>
+      <Text size="sm" c="dimmed">
+        {c.resume}
+      </Text>
+      {synthese && <Group mt="xs">{synthese}</Group>}
+    </Card>
+  );
+}
+
+/* Fenêtre au-dessus de la fenêtre d'une carte : fonction commune (components/common), aussi employée par la fiche d'un
+   fournisseur. */
+export { fenetreAuDessus };
 
 export function PageCartes({ cote }: { cote: Cote }) {
   const can = useCan();
@@ -556,27 +631,28 @@ export function PageCartes({ cote }: { cote: Cote }) {
   return (
     <Page>
       <PageHeader title={info.titre} description={info.description} />
-      <div className="grille-cartes cartes-admin">
-        {cartes.map((c) => (
-          <Card
-            key={c.id}
-            withBorder
-            className="carte-admin"
-            component={Link}
-            to={c.lien ?? `${info.route}/${c.id}`}
-            aria-label={`${c.titre} : ${c.resume}`}
-          >
-            <Pictogramme icone={c.icone} teinte={c.teinte} />
-            <Title order={2} size="h4">
-              {c.titre}
+      {/* Instance de test (ADR 0065, addendum du 15/12/2026) : recette locale seulement, au-dessus des cartes du système. */}
+      {cote === 'systeme' && <InstanceDeTestPanel />}
+      {cote === 'plateforme' ? (
+        sectionsPlateforme(cartes).map((s, i) => (
+          <section key={s.titre} className="cartes-admin-section" aria-labelledby={`cartes-admin-section-${i}`}>
+            <Title order={2} size="h3" id={`cartes-admin-section-${i}`} className="cartes-admin-section__titre">
+              {s.titre}
             </Title>
-            <Text size="sm" c="dimmed">
-              {c.resume}
-            </Text>
-            {syntheses[c.id] && <Group mt="xs">{syntheses[c.id]}</Group>}
-          </Card>
-        ))}
-      </div>
+            <div className="grille-cartes cartes-admin">
+              {s.cartes.map((c) => (
+                <CarteAdmin key={c.id} c={c} route={info.route} synthese={syntheses[c.id]} niveau={3} />
+              ))}
+            </div>
+          </section>
+        ))
+      ) : (
+        <div className="grille-cartes cartes-admin">
+          {cartes.map((c) => (
+            <CarteAdmin key={c.id} c={c} route={info.route} synthese={syntheses[c.id]} niveau={2} />
+          ))}
+        </div>
+      )}
       <Modal
         closeButtonProps={{ 'aria-label': `Fermer ${ouverte?.titre ?? 'la fenêtre'}` }}
         opened={!!ouverte}

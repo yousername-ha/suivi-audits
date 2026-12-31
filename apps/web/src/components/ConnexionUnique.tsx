@@ -27,6 +27,7 @@ import {
   type FluxExternesOut,
   type FournisseurSsoOut,
   type SsoType,
+  pluriel,
 } from '@suivi/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -183,7 +184,7 @@ function CarteFournisseur({
       <Stack gap="xs">
         <Group justify="space-between">
           <Group gap="xs">
-            <Text fw={600}>{f.libelle}</Text>
+            <Text className="texte-titre">{f.libelle}</Text>
             <Badge variant="outline">{LIBELLES_SSO_TYPES[f.type]}</Badge>
           </Group>
           <Group gap="xs">
@@ -215,7 +216,7 @@ function CarteFournisseur({
         <Text size="sm">Adresse de retour (ACS, « URL de réponse » dans Entra ID) :</Text>
         <CopyCommand command={f.sp.acsUrl} />
         <Text size="sm" c="dimmed">
-          {f.comptes} compte(s) rattaché(s) · double authentification prouvée par{' '}
+          {pluriel(f.comptes, 'compte rattaché', 'comptes rattachés')} · double authentification prouvée par{' '}
           {f.mfaSource === 'attribut' ? `l’attribut ${f.mfaAttribut}` : 'la classe du contexte (AuthnContextClassRef)'}
         </Text>
         <Group gap="xs">

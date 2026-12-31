@@ -4,7 +4,8 @@
 import { Card, Group, Stack, Table, Text } from '@mantine/core';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
-import { APropos, DataTable, StatusChip } from '@suivi/ui';
+import { DataTable, StatusChip } from '@suivi/ui';
+import { AideDePage } from '../components/Explication';
 import { get } from '../api';
 import { ErrorAlert } from '../components/common';
 import type { Fournisseur } from './Fournisseurs';
@@ -22,32 +23,40 @@ export function FournisseursPerimetre({ smsi }: { smsi: string }) {
   const s = q.data?.summary;
   return (
     <Stack>
-      <APropos>
+      <AideDePage>
         Seuls les fournisseurs rattachés à ce périmètre sont listés. Leur évaluation est celle de l’organisation : elle
         est identique dans tous les périmètres. Le rattachement se gère dans{' '}
         <Text component={Link} to="/pilotage/fournisseurs" inherit td="underline">
           les fournisseurs de l’organisation
         </Text>
         .
-      </APropos>
+      </AideDePage>
       <ErrorAlert error={q.error} />
       {s && (
         <Group>
-          <Card withBorder>
-            <Text size="sm">Rattachés</Text>
-            <Text fw={700}>{s.attached}</Text>
+          <Card withBorder className="carte-chiffre">
+            <Text size="sm" className="carte-chiffre__libelle">
+              Rattachés
+            </Text>
+            <Text className="texte-appuye carte-chiffre__valeur">{s.attached}</Text>
           </Card>
-          <Card withBorder>
-            <Text size="sm">Évalués</Text>
-            <Text fw={700}>{s.evaluated}</Text>
+          <Card withBorder className="carte-chiffre">
+            <Text size="sm" className="carte-chiffre__libelle">
+              Évalués
+            </Text>
+            <Text className="texte-appuye carte-chiffre__valeur">{s.evaluated}</Text>
           </Card>
-          <Card withBorder>
-            <Text size="sm">Non évalués</Text>
-            <Text fw={700}>{s.notEvaluated}</Text>
+          <Card withBorder className="carte-chiffre">
+            <Text size="sm" className="carte-chiffre__libelle">
+              Non évalués
+            </Text>
+            <Text className="texte-appuye carte-chiffre__valeur">{s.notEvaluated}</Text>
           </Card>
-          <Card withBorder>
-            <Text size="sm">À réévaluer</Text>
-            <Text fw={700}>{s.toReview}</Text>
+          <Card withBorder className="carte-chiffre">
+            <Text size="sm" className="carte-chiffre__libelle">
+              À réévaluer
+            </Text>
+            <Text className="texte-appuye carte-chiffre__valeur">{s.toReview}</Text>
           </Card>
         </Group>
       )}
@@ -64,7 +73,7 @@ export function FournisseursPerimetre({ smsi }: { smsi: string }) {
             {(q.data?.suppliers ?? []).map((f) => (
               <Table.Tr key={f.id}>
                 <Table.Td>
-                  <Text fw={600}>{f.name}</Text>
+                  <Text className="texte-titre">{f.name}</Text>
                 </Table.Td>
                 <Table.Td>
                   {f.current ? (

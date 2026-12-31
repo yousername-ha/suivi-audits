@@ -2,9 +2,10 @@
    de rattachements ; liste compacte et critères par icônes. Présentation uniquement : la requête reste dans
    CartesProcessus et les écritures dans FicheCarteProcessus. Le corps d'une carte ouvre la consultation (clic, Entrée,
    Espace) ; le bouton centré déplie la finalité et les sous-processus. Les résultats défilent dans leur propre zone.
-   Boîte d'outils commune (7.3.0) : vues, recherche, filtres avancés (type, pilote, rattachement) et création au bout de
-   la ligne ; les en-têtes de la liste compacte restent décoratifs (aria-hidden), sans filtre de colonne. */
-import { Button, Select } from '@mantine/core';
+   Recherche et filtres des listes (refonte Verre, 27/11/2026) : vues, recherche (nom, code, pilote, finalité, type),
+   création au bout de la ligne, sans puces ; les en-têtes de la liste compacte restent décoratifs (aria-hidden), sans
+   filtre. */
+import { Button } from '@mantine/core';
 import { useReducedMotion } from '@mantine/hooks';
 import { retenirFocusFiche } from '@suivi/ui';
 import {
@@ -15,14 +16,9 @@ import {
   type ProcessusCartes,
 } from '@suivi/shared';
 import { useId, useState } from 'react';
-import { BoiteOutils, PastillesCriteres, type CritereActif } from '../components/BarreOutils';
+import { BoiteOutils, Surligne } from '../components/BarreOutils';
 import { ficheCliquable } from '../fiche-cliquable';
-import {
-  filtrerProcessus,
-  regrouperProcessus,
-  SANS_TYPE_PROCESSUS,
-  type FiltresProcessus,
-} from './processus-presentation';
+import { filtrerProcessus, regrouperProcessus, type FiltresProcessus } from './processus-presentation';
 import { ProcessusIcone as Icone } from './ProcessusIcone';
 
 /** Compteurs d'une carte : une catégorie inaccessible (« — ») se distingue d'une catégorie vide (0). */
@@ -83,36 +79,6 @@ export function ProcessusStudio({
   const champ = (cle: keyof FiltresProcessus, valeur: string) => setFiltres((old) => ({ ...old, [cle]: valeur }));
   const reinitialiser = () => setFiltres(FILTRES_VIDES);
   const filtresActifs = Object.values(filtres).filter(Boolean).length;
-  const codesTypes = [
-    ...new Set([...donnees.types.map((t) => t.code), ...donnees.processus.map((p) => p.family).filter(Boolean)]),
-  ];
-  const optionsTypes = codesTypes.map((code) => {
-    const t = donnees.types.find((x) => x.code === code);
-    return { value: code, label: t ? t.label + (t.archived ? ' (archivé)' : '') : code };
-  });
-  // Filtres avancés : tout sauf la recherche, qui reste dans son champ.
-  const filtresAvances = [filtres.type, filtres.pilote, filtres.rattachement].filter(Boolean).length;
-  const criteres: CritereActif[] = (
-    [
-      { cle: 'recherche', libelle: 'Recherche', valeur: filtres.recherche },
-      {
-        cle: 'type',
-        libelle: 'Type de processus',
-        valeur:
-          filtres.type === SANS_TYPE_PROCESSUS
-            ? 'Sans type'
-            : (optionsTypes.find((t) => t.value === filtres.type)?.label ?? filtres.type),
-      },
-      { cle: 'pilote', libelle: 'Pilote', valeur: filtres.pilote },
-      {
-        cle: 'rattachement',
-        libelle: 'Rattachement présent',
-        valeur: filtres.rattachement ? LIBELLES_RATTACHEMENT[filtres.rattachement] : '',
-      },
-    ] as { cle: keyof FiltresProcessus; libelle: string; valeur: string }[]
-  )
-    .filter((c) => !!filtres[c.cle])
-    .map((c) => ({ ...c, retirer: () => champ(c.cle, '') }));
   const sousProcessus = (p: CarteProcessus, vus = new Set<string>()) => {
     if (vus.has(p.id)) return null;
     const deja = new Set([...vus, p.id]),
@@ -157,7 +123,9 @@ export function ProcessusStudio({
               {enfants.length ? `${enfants.length} sous-processus` : p.parent ? 'Sous-processus' : 'Processus'}
             </span>
           </span>
-          <strong>{p.name}</strong>
+          <strong>
+            <Surligne texte={p.name} recherche={filtres.recherche} />
+          </strong>
           <span className="pr-pilot">
             <Icone name="user" />
             {p.owner || 'Pilote non renseigné'}
@@ -180,7 +148,9 @@ export function ProcessusStudio({
             aria-label={`${deplie ? 'Masquer' : 'Afficher'} ${objet} de ${p.name}`}
             onClick={() => setDeplies((old) => ({ ...old, [p.id]: !old[p.id] }))}
           >
-            <span aria-hidden="true">{deplie ? '−' : '+'}</span>
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+              <path d={deplie ? 'M3 10l5-5 5 5' : 'M3 6l5 5 5-5'} fill="none" stroke="currentColor" strokeWidth="1.6" />
+            </svg>
           </button>
         </div>
       </article>
@@ -193,9 +163,10 @@ export function ProcessusStudio({
       aria-label="Processus du périmètre"
     >
       <div className="pr-workspace">
-        {/* Boîte d'outils commune (7.3.0) : vues, recherche et filtres avancés ; création au bout de la ligne. */}
         <BoiteOutils
           label="Outils des processus"
+          total={donnees.processus.length}
+          affiches={visibles.length}
           vues={[
             { value: 'cartes', label: 'Vue cartes', icone: <Icone name="grid" /> },
             { value: 'liste', label: 'Vue liste compacte', icone: <Icone name="list" /> },
@@ -203,58 +174,12 @@ export function ProcessusStudio({
           vue={vue}
           onVue={(v) => setVue(v === 'liste' ? 'liste' : 'cartes')}
           recherche={{
-            label: 'Rechercher un processus',
+            label: 'Rechercher dans les processus',
             value: filtres.recherche,
             onChange: (v) => champ('recherche', v),
             placeholder: 'Nom, code, pilote, finalité…',
           }}
-          filtres={{
-            actifs: filtresAvances,
-            onReinitialiser: () => setFiltres((old) => ({ ...FILTRES_VIDES, recherche: old.recherche })),
-            contenu: (
-              <>
-                <Select
-                  label="Type de processus"
-                  data={[
-                    { value: '', label: 'Tous les types' },
-                    ...optionsTypes,
-                    { value: SANS_TYPE_PROCESSUS, label: 'Sans type' },
-                  ]}
-                  value={filtres.type}
-                  onChange={(v) => champ('type', v ?? '')}
-                  allowDeselect={false}
-                  comboboxProps={{ withinPortal: false }}
-                />
-                <Select
-                  label="Pilote"
-                  data={[
-                    { value: '', label: 'Tous les pilotes' },
-                    ...[...new Set(donnees.processus.map((p) => p.owner).filter(Boolean))]
-                      .sort()
-                      .map((value) => ({ value, label: value })),
-                  ]}
-                  value={filtres.pilote}
-                  onChange={(v) => champ('pilote', v ?? '')}
-                  allowDeselect={false}
-                  comboboxProps={{ withinPortal: false }}
-                />
-                <Select
-                  label="Rattachement présent"
-                  data={[
-                    { value: '', label: 'Tous' },
-                    ...NATURES_RATTACHEMENT.filter((n) => !indisponibles.includes(n)).map((value) => ({
-                      value,
-                      label: LIBELLES_RATTACHEMENT[value],
-                    })),
-                  ]}
-                  value={filtres.rattachement}
-                  onChange={(v) => champ('rattachement', v ?? '')}
-                  allowDeselect={false}
-                  comboboxProps={{ withinPortal: false }}
-                />
-              </>
-            ),
-          }}
+          onToutEffacer={reinitialiser}
           ajout={
             modifiable && (
               <Button
@@ -263,25 +188,11 @@ export function ProcessusStudio({
                   onCreate();
                 }}
               >
-                <span aria-hidden="true">+&nbsp;</span>Nouveau processus
+                Ajouter un processus
               </Button>
             )
           }
         />
-        {/* Chiffres du périmètre en une ligne : le bandeau « Périmètre affiché », qui répétait la liste de l'en-tête de
-            page, est retiré (décision du RSSI du 18/11/2026). */}
-        <p className="pr-resume">
-          <span>
-            <b>{donnees.processus.length}</b> processus
-          </span>
-          <span>
-            <b>{new Set(donnees.processus.map((p) => p.family).filter(Boolean)).size}</b> types utilisés
-          </span>
-          <span>
-            <b>{donnees.processus.filter((p) => p.owner).length}</b> pilotes renseignés
-          </span>
-        </p>
-        <PastillesCriteres criteres={criteres} onToutEffacer={reinitialiser} />
         <div className="pr-content" role="region" tabIndex={0} aria-label="Processus affichés">
           {!visibles.length ? (
             <div className="pr-empty">

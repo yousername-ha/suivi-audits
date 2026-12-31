@@ -138,7 +138,7 @@ Restriction : Recette du serveur utilisateur non reçue.
 Fonctions liées : voir la [matrice](../02_FONCTIONNALITES/MATRICE_TRACABILITE.md)
 et le cas TEST-004.
 
-## FCT-005 — Paramètres et charte Sauge
+## FCT-005 — Paramètres et charte Verre
 
 Objectif : Jetons, clair/sombre, paramètres par section, captures et contraste des combinaisons testées.
 
@@ -496,7 +496,11 @@ un environnement de recette autorisé pour les opérations sensibles.
 1. Ouvrir Pilotage → Plan d’actions et créer ou consulter une action liée aux objets existants.
 2. Renseigner responsable, échéance, statut, justificatifs et relations ; ne pas recopier l’action pour chaque objet.
 3. Passer entre liste, Kanban, calendrier, planning/Gantt et tableau de bord ; les cinq vues utilisent la même donnée.
-4. Dans Tâches récurrentes, préparer série/fréquence/fuseau et vérifier ses occurrences et rappels.
+4. Dans Tâches récurrentes, préparer série/fréquence/fuseau et vérifier ses occurrences et rappels. « Métriques à
+   relever à la validation » choisit les chiffres demandés quand une occurrence est déclarée « Réalisée » ; une métrique est
+   un nom et une unité. Pour la suivre avec une cible, ouvrir un indicateur (Objectifs et indicateurs, onglet Définition) et
+   écrire sa formule, par exemple « [Exploitables] / [Total] * 100 ». Créer ou choisir une métrique demande le droit de
+   modifier le Pilotage ; la remplir demande seulement de pouvoir valider la tâche.
 5. Terminer selon le workflow avec justification ; clôture d’action et réévaluation du risque sont distinctes.
 
 Champs/paramètres : Champs exacts dans le formulaire courant ou le contrat API ; pour une famille historique, inventaire détaillé restant à recetter.
@@ -523,6 +527,20 @@ un environnement de recette autorisé pour les opérations sensibles.
 3. Apprécier le risque brut et résiduel selon la méthode, justifier et valider selon les droits.
 4. Dans le Registre, « Plan d’action » d’un risque : mesures en place pour l’atténuer et actions rattachées (« Générer une action » depuis un traitement) ; consulter les évaluations antérieures.
 5. Après réalisation d’un traitement, déclencher une réévaluation explicite ; aucun résiduel automatiquement diminué.
+
+Scénarios EBIOS RM ([ADR 0118](../adr/0118-scenarios-ebios-dans-la-carte-des-risques.md)) :
+
+- Fiche d’une étude : « Évaluée le » et « Prochaine revue » (facultatives ; la revue ne peut pas précéder l’évaluation).
+  L’en-tête de l’étude les rappelle (« Évaluation non datée », « Prochaine revue non planifiée » sinon).
+- Fiche d’un scénario opérationnel, groupe « Mode opératoire structuré » (sous la séquence d’attaque, qui reste un texte
+  libre) : pour chaque étape « 1 · Connaître », « 2 · Rentrer », « 3 · Trouver », « 4 · Exploiter », décrire l’étape en
+  une ligne (200 caractères au plus), puis choisir les « Mesures qui coupent l’étape » ; enfin les « Mesures de
+  protection (après l’événement) ». Seules les fiches « Mesure » se rattachent, 50 au plus par liste, sans doublon ; une
+  étape doit être décrite avant d’y rattacher des mesures. Il faut pouvoir modifier le pilotage et lire les mesures.
+  L’atelier 4 de l’étude liste ensuite les étapes saisies et le nombre de mesures de chacune.
+- Fiche d’une mesure (Pilotage > Mesures, droit de modifier le module Audit) : « État » (En place, En cours, Prévue),
+  « Échéance » et « Porteur » (personne, groupe ou fonction). Le porteur est un simple affichage : il ne donne accès à la
+  mesure à personne, et une personne désignée doit déjà accéder au périmètre.
 
 Champs/paramètres : Champs exacts dans le formulaire courant ou le contrat API ; pour une famille historique, inventaire détaillé restant à recetter.
 Résultat attendu : fiche/décision/rapport dans la source décrite, visible selon

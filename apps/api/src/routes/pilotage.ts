@@ -1,5 +1,20 @@
 import { z } from 'zod';
-import { jourParis, GrcRef, GRC_MODULES, PilotageRecord, Recurrence, SuppressionBody } from '@suivi/shared';
+import {
+  jourParis,
+  GrcRef,
+  GRC_MODULES,
+  MatriceDecisionsBody,
+  MatriceDecisionsReponse,
+  MetriqueBody,
+  PilotageRecord,
+  Recurrence,
+  SuppressionBody,
+  FichesEnjeuBody,
+  SensEnjeuxBody,
+  SwotFiches,
+  SwotFichesQuery,
+  SwotSynthese,
+} from '@suivi/shared';
 import type { Session } from '../auth.js';
 import { Pilotage } from '../pilotage/service.js';
 import { PilotageObjectifs } from '../pilotage/objectifs.js';
@@ -7,11 +22,12 @@ import { PilotageBoites } from '../pilotage/boites.js';
 import { PilotageProcessusCartes } from '../pilotage/processus-cartes.js';
 import { PilotagePestel } from '../pilotage/pestel.js';
 import { PilotageRevue } from '../pilotage/revue.js';
+import { PilotageSwotFiches } from '../pilotage/swot-fiches.js';
 import { PorteeLecture } from '../acces/portee.js';
 import { horsRegistresMasques } from '../grc/registres.js';
 import { HttpError } from '../http/errors.js';
 import { route } from '../http/route.js';
-import { requireIfMatch } from '../http/concurrency.js';
+import { requireIfMatch, setEtag } from '../http/concurrency.js';
 import { classeur, docx, pptx } from '../export/office.js';
 import { modeleRevue } from '../export/revue.js';
 const base = { tags: ['Pilotage'], access: 'metier' as const };
@@ -19,6 +35,44 @@ const scope = z.object({ smsi: z.uuid() });
 const cleObjectifs = z.enum(['processes', 'objectives', 'indicators']);
 const recordBody = z.object({ ref: GrcRef, decision: PilotageRecord }).strict();
 export const pilotageRoutes = [
+  /* Matrice « Qui décide quoi » des rôles et responsabilités (ADR 0115) : une par périmètre, vide au départ. */
+  route({
+    tags: ['Pilotage'],
+    access: 'pilotage:lire' as const,
+    method: 'GET',
+    url: '/api/grc/:smsi/pilotage/responsabilites/raci',
+    params: scope,
+    response: MatriceDecisionsReponse,
+    summary:
+      'Matrice « Qui décide quoi » du périmètre (décisions × rôles du registre) et contrôle de la règle « un A, au moins un R »',
+    handler: async ({ svc, s, params, reply }) => {
+      const r = await svc.grc.raciDecisions.lire(params.smsi, (s as Session).user);
+      if (r.matrice) setEtag(reply, r.matrice.version);
+      return r;
+    },
+  }),
+  route({
+    tags: ['Pilotage'],
+    access: 'pilotage:modifier' as const,
+    method: 'PUT',
+    url: '/api/grc/:smsi/pilotage/responsabilites/raci',
+    params: scope,
+    body: MatriceDecisionsBody,
+    response: MatriceDecisionsReponse,
+    summary:
+      'Créer (If-Match "0") ou remplacer la matrice « Qui décide quoi » du périmètre ; la règle est signalée, jamais bloquante',
+    handler: async ({ svc, s, params, body, req, reply, ip }) => {
+      const r = await svc.grc.raciDecisions.enregistrer(
+        params.smsi,
+        body,
+        requireIfMatch(req),
+        (s as Session).user,
+        ip,
+      );
+      setEtag(reply, r.matrice.version);
+      return r;
+    },
+  }),
   route({
     ...base,
     method: 'GET',
@@ -76,6 +130,54 @@ export const pilotageRoutes = [
     handler: async ({ svc, s, params, body, ip }) =>
       new PilotagePestel(svc.grc, svc).affecter(params.smsi, body, (s as Session).user, ip),
   }),
+  /* Registre des enjeux (ADR 0116, décisions du RSSI du 29/11/2026) : sens de chaque enjeu du contexte, et risques et pistes
+     de progrès qui découlent de chaque enjeu (traçabilité 4.1 → 6.1). */
+  route({
+    ...base,
+    method: 'PUT',
+    url: '/api/grc/:smsi/pilotage/pestel/sens',
+    params: scope,
+    body: SensEnjeuxBody,
+    summary: 'Régler le sens (favorable, défavorable) d’enjeux externes du contexte',
+    handler: async ({ svc, s, params, body, ip }) =>
+      new PilotagePestel(svc.grc, svc).orienter(params.smsi, body, (s as Session).user, ip),
+  }),
+  route({
+    ...base,
+    method: 'PUT',
+    url: '/api/grc/:smsi/pilotage/pestel/fiches',
+    params: scope,
+    body: FichesEnjeuBody,
+    summary: 'Rattacher à un enjeu externe les risques et pistes de progrès qui en découlent, ou les en détacher',
+    handler: async ({ svc, s, params, body, ip }) =>
+      new PilotagePestel(svc.grc, svc).relier(params.smsi, body, (s as Session).user, ip),
+  }),
+  /* SWOT d'un processus construit depuis les fiches du registre (ADR 0116), lignes saisies des analyses en complément. */
+  route({
+    tags: ['Pilotage'],
+    access: 'pilotage:lire' as const,
+    method: 'GET',
+    url: '/api/grc/:smsi/pilotage/swot/fiches',
+    params: scope,
+    query: SwotFichesQuery,
+    response: SwotFiches,
+    summary:
+      'SWOT d’un processus construit depuis les fiches : indicateurs et objectifs atteints, constats ouverts, indicateurs non atteints, pistes de progrès, risques, puis lignes saisies des analyses',
+    handler: async ({ svc, s, params, query }) =>
+      new PilotageSwotFiches(svc.grc, svc).lire(params.smsi, query.processus, (s as Session).user),
+  }),
+  /* Synthèse du SWOT de tous les processus du périmètre (repères du rail, ADR 0116), en une lecture groupée. */
+  route({
+    tags: ['Pilotage'],
+    access: 'pilotage:lire' as const,
+    method: 'GET',
+    url: '/api/grc/:smsi/pilotage/swot/synthese',
+    params: scope,
+    response: SwotSynthese,
+    summary: 'Nombre d’éléments par quadrant du SWOT construit depuis les fiches, pour chaque processus du périmètre',
+    handler: async ({ svc, s, params }) =>
+      new PilotageSwotFiches(svc.grc, svc).synthese(params.smsi, (s as Session).user),
+  }),
   route({
     ...base,
     method: 'GET',
@@ -95,6 +197,62 @@ export const pilotageRoutes = [
       types: await svc.typesProcessus.lister(),
       ...(await new PilotageProcessusCartes(svc.grc).lire(params.smsi, (s as Session).user)),
     }),
+  }),
+  /* Métriques du périmètre (ADR 0123) : chiffres bruts relevés par les tâches récurrentes, utilisés dans les formules. */
+  route({
+    tags: ['Pilotage'],
+    access: 'pilotage:lire' as const,
+    method: 'GET',
+    url: '/api/grc/:smsi/pilotage/metriques',
+    params: scope,
+    summary:
+      'Métriques du périmètre : dernier relevé, tâches récurrentes qui les relèvent, indicateurs qui les utilisent',
+    handler: async ({ svc, s, params }) => ({
+      items: await svc.grc.metriques.lister(params.smsi, (s as Session).user),
+    }),
+  }),
+  route({
+    tags: ['Pilotage'],
+    access: 'pilotage:lire' as const,
+    method: 'GET',
+    url: '/api/grc/:smsi/pilotage/metriques/:id/releves',
+    params: scope.extend({ id: z.uuid() }),
+    summary: 'Évolution d’une métrique : tous ses relevés, du plus ancien au plus récent',
+    handler: async ({ svc, s, params }) => svc.grc.metriques.evolution(params.smsi, params.id, (s as Session).user),
+  }),
+  route({
+    tags: ['Pilotage'],
+    access: 'pilotage:modifier' as const,
+    method: 'POST',
+    url: '/api/grc/:smsi/pilotage/metriques',
+    params: scope,
+    body: MetriqueBody,
+    status: 201,
+    summary: 'Créer une métrique (nom et unité)',
+    handler: async ({ svc, s, params, body, ip }) =>
+      svc.grc.metriques.creer(params.smsi, body, (s as Session).user, ip),
+  }),
+  route({
+    tags: ['Pilotage'],
+    access: 'pilotage:modifier' as const,
+    method: 'PUT',
+    url: '/api/grc/:smsi/pilotage/metriques/:id',
+    params: scope.extend({ id: z.uuid() }),
+    body: MetriqueBody,
+    summary: 'Renommer une métrique ou changer son unité',
+    handler: async ({ svc, s, params, body, ip }) =>
+      svc.grc.metriques.modifier(params.smsi, params.id, body, (s as Session).user, ip),
+  }),
+  route({
+    tags: ['Pilotage'],
+    access: 'pilotage:supprimer' as const,
+    method: 'DELETE',
+    url: '/api/grc/:smsi/pilotage/metriques/:id',
+    params: scope.extend({ id: z.uuid() }),
+    query: SuppressionBody,
+    summary: 'Supprimer une métrique et ses relevés (refusé si un indicateur l’utilise)',
+    handler: async ({ svc, s, params, ip }) =>
+      svc.grc.metriques.supprimer(params.smsi, params.id, (s as Session).user, ip),
   }),
   route({
     ...base,

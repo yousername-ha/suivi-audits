@@ -434,6 +434,31 @@ export interface Fonctions {
   updated_at: ColumnType<Date, Date | string | undefined, Date | string>;
 }
 
+export interface FournisseursContacts {
+  id: Generated<string>;
+  fournisseur_id: string;
+  type: "technique" | "commercial" | "contractuel" | "securite" | "facturation" | "autre";
+  nom: Generated<string>;
+  prenom: Generated<string>;
+  role: Generated<string>;
+  email: Generated<string>;
+  telephone: Generated<string>;
+  ordre: Generated<number>;
+  version: Generated<number>;
+  cree_le: ColumnType<Date, Date | string | undefined, Date | string>;
+  mise_a_jour_le: ColumnType<Date, Date | string | undefined, Date | string>;
+  mise_a_jour_par: string;
+}
+
+export interface FournisseursLogos {
+  fournisseur_id: string;
+  type_mime: "image/png" | "image/jpeg";
+  contenu: Buffer;
+  version: Generated<number>;
+  mise_a_jour_le: ColumnType<Date, Date | string | undefined, Date | string>;
+  mise_a_jour_par: string;
+}
+
 export interface FournisseursRaci {
   fournisseur_id: string;
   activites: ColumnType<JsonValue, string, string>;
@@ -540,6 +565,8 @@ export interface GrcObjects {
   updated_at: ColumnType<Date, Date | string | undefined, Date | string>;
   registre_id: string | null;
   rang: number | null;
+  repere: number | null;
+  repere_etude_id: string | null;
 }
 
 export interface GrcOccurrences {
@@ -547,6 +574,12 @@ export interface GrcOccurrences {
   slot: string;
   action_id: string;
   created_at: ColumnType<Date, Date | string | undefined, Date | string>;
+}
+
+export interface GrcReperesEtudes {
+  etude_id: string;
+  kind: "strategic_scenario" | "operational_scenario";
+  dernier: number;
 }
 
 export interface GrcRequirementAssessments {
@@ -825,6 +858,24 @@ export interface Maps {
   extra: ColumnType<JsonValue, string | undefined, string>;
 }
 
+export interface Metriques {
+  id: Generated<string>;
+  smsi_id: string;
+  nom: string;
+  unite: Generated<string>;
+  created_at: ColumnType<Date, Date | string | undefined, Date | string>;
+  created_by: string;
+}
+
+export interface MetriquesReleves {
+  metrique_id: string;
+  occurrence_id: string;
+  date: ColumnType<Date, Date | string, Date | string>;
+  valeur: number;
+  created_at: ColumnType<Date, Date | string | undefined, Date | string>;
+  created_by: string;
+}
+
 export interface ModuleActivation {
   id: number;
   version: Generated<number>;
@@ -862,6 +913,7 @@ export interface OccurrenceValidations {
   proof_ref: Generated<string>;
   created_by: string;
   created_at: ColumnType<Date, Date | string | undefined, Date | string>;
+  mesures: ColumnType<JsonValue, string | undefined, string>;
 }
 
 export interface OperationJobs {
@@ -950,6 +1002,15 @@ export interface Registres {
   date_fin: ColumnType<Date | null, Date | string | null, Date | string | null>;
   statut: Generated<"prevu" | "en_cours" | "termine" | "abandonne">;
   responsable: ColumnType<JsonValue | null, string | null, string | null>;
+}
+
+export interface ResponsabilitesRaci {
+  smsi_id: string;
+  decisions: ColumnType<JsonValue, string, string>;
+  cases: ColumnType<JsonValue, string, string>;
+  version: Generated<number>;
+  mise_a_jour_le: ColumnType<Date, Date | string | undefined, Date | string>;
+  mise_a_jour_par: string;
 }
 
 export interface Roles {
@@ -2697,6 +2758,8 @@ export interface DB {
   flux_externes: FluxExternes;
   fonction_membres: FonctionMembres;
   fonctions: Fonctions;
+  fournisseurs_contacts: FournisseursContacts;
+  fournisseurs_logos: FournisseursLogos;
   fournisseurs_raci: FournisseursRaci;
   grc_framework_copy_versions: GrcFrameworkCopyVersions;
   grc_framework_versions: GrcFrameworkVersions;
@@ -2707,6 +2770,7 @@ export interface DB {
   grc_object_versions: GrcObjectVersions;
   grc_objects: GrcObjects;
   grc_occurrences: GrcOccurrences;
+  grc_reperes_etudes: GrcReperesEtudes;
   grc_requirement_assessments: GrcRequirementAssessments;
   grc_risk_evaluations: GrcRiskEvaluations;
   grc_scope_frameworks: GrcScopeFrameworks;
@@ -2726,6 +2790,8 @@ export interface DB {
   links: Links;
   map_versions: MapVersions;
   maps: Maps;
+  metriques: Metriques;
+  metriques_releves: MetriquesReleves;
   module_activation: ModuleActivation;
   notification_portees: NotificationPortees;
   notification_reglages: NotificationReglages;
@@ -2737,6 +2803,7 @@ export interface DB {
   recovery_codes: RecoveryCodes;
   registre_perimetres: RegistrePerimetres;
   registres: Registres;
+  responsabilites_raci: ResponsabilitesRaci;
   roles: Roles;
   schema_migrations: SchemaMigrations;
   sessions: Sessions;

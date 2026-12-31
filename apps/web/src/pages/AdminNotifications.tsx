@@ -132,7 +132,7 @@ function Apercu() {
   const ligne = (x: DestinataireApercuDto, exclu: boolean) => (
     <Table.Tr key={x.userId}>
       <Table.Td>
-        <Text fw={600}>{x.displayName}</Text>
+        <Text className="texte-titre">{x.displayName}</Text>
         <Text size="xs" c="dimmed">
           {x.username}
         </Text>

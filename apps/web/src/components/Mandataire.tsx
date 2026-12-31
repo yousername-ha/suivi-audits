@@ -143,7 +143,7 @@ export function MandatairePanel({ onDirty }: { onDirty?: (modifie: boolean) => v
       </Group>
       <Stack gap="xs" role="group" aria-label="Mot de passe du mandataire">
         <Group gap="xs">
-          <Text fw={600}>Mot de passe</Text>
+          <Text className="texte-titre">Mot de passe</Text>
           <Badge variant="light" color={defini ? 'green' : 'gray'}>
             {defini ? 'Défini' : 'Non défini'}
           </Badge>

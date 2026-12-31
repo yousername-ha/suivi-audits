@@ -36,6 +36,7 @@ import {
   SOURCES_SURFACE,
   type SourceSurface,
   type TypeAlerteAlh,
+  pluriel,
 } from '@suivi/shared';
 import { libelleCriticite, libellePerimetre } from './surface';
 import { libellePortActif, produitPortSilene } from './surface-silene';
@@ -930,7 +931,6 @@ export function disposer(m: ModeleFiltre, etat: EtatReplis, o: { peutModifier: b
 }
 
 /* ------------------------------------------------------------------ Libellés */
-const pluriel = (n: number, un: string, plusieurs: string) => `${n} ${n > 1 ? plusieurs : un}`;
 
 /** Résumé d'un faisceau en une ligne (nombres seulement). */
 export function libelleResume(r: Resume): string {

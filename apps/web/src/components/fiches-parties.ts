@@ -13,13 +13,15 @@ export interface RepereDePartie {
 export const PREMIERE_PARTIE = 'Informations';
 const LONGUEUR_MAX = 30;
 
-/** Intitulé d'onglet tiré d'un titre de section : sans la parenthèse d'explication finale, borné en longueur. */
-export function titreCourt(texte: string): string {
+/** Intitulé d'onglet tiré d'un titre de section : sans la parenthèse d'explication finale, borné en longueur. `entier`
+    (style « Verre », finitions du 02/12/2026) : intitulé gardé en entier ; le mini-menu ne le coupe à l'affichage, par
+    le CSS, que si la place manque vraiment, et le titre complet reste en info-bulle. */
+export function titreCourt(texte: string, entier = false): string {
   const t = texte
     .replace(/\s+/g, ' ')
     .replace(/\s*\([^)]*\)\s*$/, '')
     .trim();
-  return t.length > LONGUEUR_MAX ? `${t.slice(0, LONGUEUR_MAX - 1)}…` : t;
+  return !entier && t.length > LONGUEUR_MAX ? `${t.slice(0, LONGUEUR_MAX - 1)}…` : t;
 }
 
 /** Un intitulé par partie, jamais générique ni répété.
@@ -29,8 +31,14 @@ export function titreCourt(texte: string): string {
       milieu de la partie précédente), puis « Analyse (suite) ».
     - Un formulaire sans section (« Informations ») ou une section qui s'étend sur plus de deux parties : la partie
       porte le libellé de son premier champ, suivi de points de suspension (« Échéance… »), quand le composant le
-      fournit dans `champs` ; à défaut « … (suite 2) ». */
-export function nommerParties(total: number, reperes: RepereDePartie[], champs: (string | undefined)[] = []): string[] {
+      fournit dans `champs` ; à défaut « … (suite 2) ».
+    `entier` : libellés des champs gardés en entier (voir titreCourt). */
+export function nommerParties(
+  total: number,
+  reperes: RepereDePartie[],
+  champs: (string | undefined)[] = [],
+  entier = false,
+): string[] {
   const parties: { base: string; suite: boolean }[] = [];
   let enCours = PREMIERE_PARTIE;
   for (let p = 0; p < total; p++) {
@@ -48,7 +56,7 @@ export function nommerParties(total: number, reperes: RepereDePartie[], champs: 
     const rang = Math.max((rencontres.get(base) ?? 0) + 1, suite && base === PREMIERE_PARTIE ? 2 : 1);
     rencontres.set(base, rang);
     let nom = rang === 1 ? base : rang === 2 ? `${base} (suite)` : `${base} (suite ${rang - 1})`;
-    const champ = titreCourt(champs[p] ?? '');
+    const champ = titreCourt(champs[p] ?? '', entier);
     if (champ && rang >= (base === PREMIERE_PARTIE ? 2 : 3)) {
       const parChamp = champ.endsWith('…') ? champ : `${champ}…`;
       if (!pris.has(parChamp)) nom = parChamp;

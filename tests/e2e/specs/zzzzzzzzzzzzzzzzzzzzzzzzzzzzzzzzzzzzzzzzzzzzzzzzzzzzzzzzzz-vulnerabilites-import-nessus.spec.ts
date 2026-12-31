@@ -6,7 +6,8 @@
    accessibilité en clair (1 366 px) et en sombre (390 px). Fichiers .nessus fictifs écrits à la main (tests/fixtures/nessus).
    Lot N2 : le contrôle 919101 des deux fichiers porte `exploited_by_malware` : il est marqué « Exploitée par un logiciel
    malveillant (selon Tenable) », en P1, et sort du filtre « Exploitation avérée » ; il ouvre donc une alerte critique,
-   dont la fenêtre (toutes les pages) est écartée pour la session par « Plus tard » quand elle paraît. Le refus d'un import
+   dont la fenêtre (toutes les pages) est écartée pour la session par « Plus tard » quand elle paraît (rôle RSSI seulement
+   depuis la décision du RSSI du 10/12/2026 : le compte d'installation voit la pastille rouge du menu, pas la fenêtre). Le refus d'un import
    au-delà de la limite horaire (429) est simulé par une réponse interceptée, sans import de plus (la limite de trente
    imports par heure s'applique aussi en CI). Enfin la spec supprime l'instance par « Supprimer ce connecteur et tout ce
    qu'il a importé » (nombres annoncés, mot SUPPRIMER), et la supprime dans `finally` si le parcours a échoué avant : elle
@@ -32,14 +33,16 @@ const MALWARE_FICHE = 'Exploitée par un logiciel malveillant selon Tenable';
 const LIMITE = 'Trop d’imports de fichiers commencés (30 par heure). Réessayez dans une heure.';
 
 /** Fenêtre d'alerte critique (lot N2 : ouverte par le contrôle exploité par un logiciel malveillant) : écartée pour la
-    session, sans décision (« Plus tard » pour le rôle RSSI, « Fermer pour cette session » sinon). */
+    session, sans décision (« Plus tard »). Décision du RSSI du 10/12/2026 (« RSSI seul ») : elle ne s'affiche plus que pour
+    le rôle RSSI, que le compte d'installation (Administrateur) ne tient pas ; le bouton « Fermer pour cette session » des
+    autres personnes n'existe plus (auparavant : « Plus tard » ou « Fermer pour cette session »). */
 async function ecarterAlerte(page: Page) {
   const fenetre = page.getByRole('alertdialog');
   if (!(await fenetre.isVisible().catch(() => false))) return;
   // Appelée hors du gestionnaire (axe), ce clic peut lui-même déclencher le gestionnaire, qui écarte la fenêtre avant lui :
   // le clic est alors sans objet (délai court, erreur ignorée) ; seule compte la fenêtre écartée.
   await fenetre
-    .getByRole('button', { name: /^(Plus tard|Fermer pour cette session)$/ })
+    .getByRole('button', { name: 'Plus tard', exact: true })
     .click({ timeout: 5000 })
     .catch(() => undefined);
   await expect(fenetre).toBeHidden();
@@ -183,6 +186,22 @@ for (const [mode, scheme, largeur] of [
       // (choix du RSSI du 22/11/2026) : la liste dit « Exploitation avérée », la fiche en donne la source (Tenable).
       await expect(web).toContainText(AVEREE);
       await expect(web).toContainText('P1');
+      // Décision du RSSI du 10/12/2026 (« RSSI seul », « Rouge = critique seul ») : l'alerte critique ouverte par l'import
+      // donne une pastille rouge sur « Vulnérabilités » dans le menu (bureau ; le menu du téléphone est un tiroir fermé),
+      // et aucune fenêtre au compte d'installation, qui ne tient pas le rôle RSSI. Page rechargée : la requête du menu se
+      // relit au chargement (sinon toutes les 60 s).
+      if (largeur >= 1024) {
+        const menu = page.getByRole('navigation', { name: 'Navigation principale' });
+        await expect(async () => {
+          await page.reload();
+          await expect(menu.locator('.nav-pastille[data-alerte="rouge"]').first()).toHaveAccessibleName(
+            /\d+ alertes? critiques?/,
+            { timeout: 3000 },
+          );
+        }).toPass({ timeout: 30_000 });
+        await expect(page.getByRole('alertdialog')).toHaveCount(0);
+        await expect(page.getByRole('heading', { name: 'Failles détectées', level: 1 })).toBeVisible();
+      }
       await expect(lignes.filter({ hasText: 'Fictional SSH Daemon Weak Setting' })).not.toContainText(AVEREE);
       await web.getByRole('button', { name: 'Fictional Web Server < 9.9 Remote Flaw', exact: true }).click();
       const ficheWeb = page.getByRole('dialog', { name: 'Fictional Web Server < 9.9 Remote Flaw', exact: true });

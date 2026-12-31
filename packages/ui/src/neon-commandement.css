@@ -128,15 +128,8 @@
   gap: var(--mantine-spacing-sm);
   min-inline-size: 0;
 }
-.poste__paire {
-  display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-  gap: var(--mantine-spacing-sm);
-  align-items: start;
-}
 @media (max-width: 75em) {
-  .poste__grille,
-  .poste__paire {
+  .poste__grille {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -243,9 +236,14 @@ a.pc-tuile:focus-visible,
   outline: var(--suivi-trait-focus) solid var(--neon-accent);
   outline-offset: var(--suivi-trait-l);
 }
-.pc-tuile .pc-etiquette small {
+/* Précision de la tuile, sous le chiffre (libellé, chiffre, précision : décision du RSSI du 08/12/2026). */
+.pc-tuile > .pc-tuile__detail {
   display: block;
+  grid-column: 1 / -1;
   margin-block-start: 0.2em;
+  color: var(--pc-doux);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 650;
   letter-spacing: 0.04em;
   text-transform: none;
 }
@@ -300,12 +298,6 @@ a.pc-tuile:focus-visible,
   display: block;
   inline-size: 100%;
   block-size: 0.45em;
-}
-.pc-secteurs__fond {
-  fill: color-mix(in srgb, var(--pc-cyan) 14%, transparent);
-}
-.pc-secteurs__plein {
-  fill: var(--pc-cyan);
 }
 .pc-journal ol {
   display: grid;
@@ -477,25 +469,6 @@ a.pc-tuile:focus-visible,
   fill: none;
   stroke: var(--pc-texte);
   stroke-width: 1.2;
-}
-.pc-r-invisible {
-  fill: none;
-  stroke: none;
-}
-.pc-balayage {
-  pointer-events: none;
-  transform-box: fill-box;
-  transform-origin: center;
-  opacity: 0;
-}
-.pc-balayage__secteur {
-  fill: var(--pc-cyan);
-  fill-opacity: 0.09;
-}
-.pc-balayage__trait {
-  fill: none;
-  stroke: var(--pc-cyan);
-  stroke-width: 1.6;
 }
 /* Points : une faille suivie chacun. Cercle plein (présente), cercle vide (produit à confirmer), halo (exploitation). */
 .pc-noyau {
@@ -703,13 +676,6 @@ a.pc-tuile:focus-visible,
 .pc-capteur small {
   color: var(--pc-doux);
 }
-.pc-capteur__num {
-  position: absolute;
-  inset-block-start: var(--mantine-spacing-xs);
-  inset-inline-end: var(--mantine-spacing-sm);
-  color: var(--pc-doux);
-  font-size: var(--mantine-font-size-xs);
-}
 .pc-capteurs__lien {
   margin: var(--mantine-spacing-xs) 0 0;
 }
@@ -723,20 +689,11 @@ a.pc-tuile:focus-visible,
 }
 /* Animations : seulement sans préférence de mouvement réduit. */
 @media (prefers-reduced-motion: no-preference) {
-  .pc-balayage {
-    opacity: 1;
-    animation: pc-tour 9s linear infinite;
-  }
   .pc-halo {
     animation: pc-pouls 2s ease-out infinite;
   }
   .pc-jauge__cran[aria-current='step'] i {
     animation: pc-clign 2.4s ease-in-out infinite;
-  }
-}
-@keyframes pc-tour {
-  to {
-    transform: rotate(360deg);
   }
 }
 @keyframes pc-pouls {
@@ -751,22 +708,14 @@ a.pc-tuile:focus-visible,
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .poste .pc-balayage,
   .poste .pc-halo,
   .poste .pc-jauge__cran i {
     animation: none !important;
-  }
-  .poste .pc-balayage {
-    display: none;
   }
 }
 @media print {
-  .poste .pc-balayage,
   .poste .pc-halo,
   .poste .pc-jauge__cran i {
     animation: none !important;
-  }
-  .poste .pc-balayage {
-    display: none;
   }
 }

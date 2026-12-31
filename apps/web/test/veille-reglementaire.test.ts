@@ -163,10 +163,12 @@ describe('présentation', () => {
     expect(messageCollectes(2)).toMatch(/^2 collectes demandées/);
   });
 
-  it('pastilles maison : une forme distincte par source, jamais un logo', () => {
-    const formes = Object.values(PICTOS_REGLEMENTAIRES).map((p) => p.forme);
-    expect(new Set(formes).size).toBe(formes.length);
+  it('pastilles maison : une seule forme (rectangle arrondi, constat F82), un sigle distinct par source, jamais un logo', () => {
+    const sigles = Object.values(PICTOS_REGLEMENTAIRES).map((p) => p.sigle);
+    expect(new Set(sigles).size).toBe(sigles.length);
+    expect(Object.values(PICTOS_REGLEMENTAIRES).every((p) => !('forme' in p))).toBe(true);
     const html = rendu(h(ListePublications, { publications: [publication()] }));
+    expect(html).toContain('ps--rectangle');
     expect(html).toContain('aria-label="Source : CNIL"');
     expect(html).not.toMatch(/<img/);
     expect(PICTOS_REGLEMENTAIRES['cert-sante-actualites']).toMatchObject({ sigle: 'CS', nom: 'CERT Santé' });

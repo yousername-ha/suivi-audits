@@ -462,6 +462,11 @@ describe('notifications métier', () => {
       await t.svc.grc.tasks.tick(new Date());
       expect(a && b).toBeTruthy();
       await t.svc.db.q('UPDATE users SET disabled=true WHERE id=$1', [ids.B]);
+      // Les deux demandes naissent dans la même transaction (même created_at) : ordre fixé, celle de B d'abord.
+      await t.svc.db.q(
+        "UPDATE courriel_jobs SET created_at = created_at - interval '1 millisecond' WHERE user_id=$1 AND status='en_attente'",
+        [ids.B],
+      );
       const cfg = (await t.svc.settings.read('courriel')).values as never;
       const job = (await t.svc.courriel.reclamer(cfg)) as Record<string, string>;
       expect(job.to).toBe(mail('C'));

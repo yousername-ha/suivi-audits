@@ -75,11 +75,11 @@ test('Récurrences : fenêtre de réalisation, enchaînement et calendrier iCale
     await page.reload();
     await page.getByRole('combobox', { name: 'Périmètre affiché', exact: true }).click();
     await page.getByRole('option', { name: perimetre, exact: true }).click();
-    // Vue choisie dans les filtres avancés (boîte d'outils commune, 7.3.0).
-    await page.getByRole('button', { name: /^Filtres avancés/ }).click();
-    await page.getByRole('combobox', { name: 'Vue synchronisée' }).click();
-    await page.getByRole('option', { name: 'Liste', exact: true }).click();
-    await page.getByRole('button', { name: /^Filtres avancés/ }).click();
+    // Vue choisie par son pictogramme (barre de recherche et de filtres des listes, refonte Verre, 27/11/2026).
+    await page
+      .getByRole('group', { name: 'Vues', exact: true })
+      .getByRole('button', { name: 'Liste', exact: true })
+      .click();
 
     const ligne = (decalage: number) =>
       page
@@ -108,12 +108,22 @@ test('Récurrences : fenêtre de réalisation, enchaînement et calendrier iCale
     await page.keyboard.press('Escape');
 
     // Calendrier iCalendar : fichier incorrect refusé en aperçu, puis fichier valide importé.
-    await page
-      .locator('.mantine-Card-root')
-      .filter({ hasText: titreCalendrier })
-      .getByRole('button', { name: 'Ouvrir la fiche' })
+    // Critique Verre, constat F65 (11/12/2026) : les séries sont des lignes de tableau ; la ligne ouvre la fiche.
+    // Les registres s'ouvrent en fenêtre depuis la barre d'outils (demandes du RSSI du 16/12/2026) : d'abord la liste des
+    // registres de tâches récurrentes du périmètre, puis le contenu du registre qui porte la série (registre par défaut).
+    await page.getByRole('button', { name: 'Registres de tâches', exact: true }).click();
+    const registres = page.getByRole('dialog', { name: 'Registres de tâches récurrentes' });
+    await registres
+      .getByRole('table', { name: 'Registres de tâches récurrentes' })
+      .getByRole('row')
+      .filter({ hasText: perimetre })
+      .getByRole('cell')
+      .first()
       .click();
+    await expect(registres.getByRole('heading', { level: 3 })).toContainText(perimetre);
+    await registres.getByRole('row').filter({ hasText: titreCalendrier }).getByRole('cell').first().click();
     fiche = page.getByRole('dialog');
+    await fiche.getByRole('tab', { name: 'Jours exclus' }).click();
     const planning = fiche.getByRole('group', { name: 'Planning de la série' });
     const zone = planning.getByRole('textbox', { name: 'Ou collez le contenu du calendrier' });
     await zone.fill('BEGIN:VCALENDAR\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20300231\nEND:VEVENT\nEND:VCALENDAR');
@@ -136,7 +146,8 @@ test('Récurrences : fenêtre de réalisation, enchaînement et calendrier iCale
       ].join('\n'),
     );
     await planning.getByRole('button', { name: 'Prévisualiser l’import' }).click();
-    await expect(apercu).toContainText('2 nouveau(x) jour(s) à ajouter');
+    // critique Verre, constat F36 (11/12/2026) : pluriel accordé ; avant : « 2 nouveau(x) jour(s) à ajouter ».
+    await expect(apercu).toContainText('2 nouveaux jours à ajouter');
     await planning.getByRole('button', { name: 'Importer ces jours' }).click();
     await expect
       .poll(async () => {

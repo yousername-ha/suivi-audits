@@ -1,13 +1,29 @@
 /* Contrats des barres harmonisées : les filtres restent contrôlés par leur page, le bouton garde la soumission et
    une commande métier ne devient pas un filtre. Données fictives ; aucun appel réseau. */
-import { Button, Checkbox, SegmentedControl, Select, Text, TextInput } from '@mantine/core';
+import {
+  Button,
+  Checkbox,
+  Group,
+  MantineProvider,
+  SegmentedControl,
+  Select,
+  Text,
+  TextInput,
+  type SelectProps,
+} from '@mantine/core';
 import { Children, createElement, isValidElement, type ReactElement, type ReactNode } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { BarreFiltres, compterFiltres, NOM_BARRE_NEUTRE } from '../src/components/BarreFiltres';
-import type { VueBoite } from '../src/components/BarreOutils';
+import { PlusDeFiltres, THEME_PANNEAU_FILTRES, type VueBoite } from '../src/components/BarreOutils';
 
 type Element = ReactElement<Record<string, unknown> & { children?: ReactNode }>;
 const enfants = (n: ReactNode): Element[] => Children.toArray(n).filter(isValidElement) as Element[];
+/* Décision du RSSI du 09/12/2026 : les commandes annexes (filtre à segments, nombre de résultats, export) ne passent plus
+   par la case d'ajout (`ajout`, réservée au bouton d'ajout, au bout de la barre) mais par leur propre case
+   `div.barre-outils__annexes`, parmi les enfants de la boîte. */
+const caseAnnexes = (boite: { props: { children?: ReactNode } }): Element | undefined =>
+  enfants(boite.props.children).find((e) => e.props.className === 'barre-outils__annexes');
 
 describe('contrats des outils de registre', () => {
   it('garde les dates comme critères et ne les transforme pas en recherche', () => {
@@ -65,7 +81,9 @@ describe('contrats des outils de registre', () => {
     });
     // Pas de choix de vue en pictogrammes : ce sélecteur filtre, il ne change pas de présentation.
     expect(boite.props.vues).toBeUndefined();
-    const visibles = enfants((boite.props.ajout as Element).props.children);
+    // Décision du RSSI du 09/12/2026 : le filtre à segments est lu dans la case des annexes, plus dans `ajout`.
+    expect(boite.props.ajout).toBeUndefined();
+    const visibles = enfants(caseAnnexes(boite)?.props.children);
     expect(visibles[0]?.type).toBe(SegmentedControl);
     expect(visibles[0]?.props).toMatchObject({ value: 'open', onChange: changer });
     const replies = enfants(boite.props.filtres!.contenu.props.children);
@@ -166,7 +184,10 @@ describe('contrats des outils de registre', () => {
       ),
     });
     expect(boite.props.filtres).toBeUndefined();
-    const annexes = enfants(boite.props.ajout.props.children);
+    // Décision du RSSI du 09/12/2026 : le nombre de résultats et l'export sont lus dans la case des annexes, plus dans
+    // `ajout` (réservée au bouton d'ajout).
+    expect(boite.props.ajout).toBeUndefined();
+    const annexes = enfants(caseAnnexes(boite)?.props.children);
     expect(annexes.map((e) => e.props.children)).toEqual(['6 résultats fictifs', 'Exporter']);
     expect(annexes[1]?.props.onClick).toBe(agir);
   });
@@ -201,7 +222,9 @@ describe('contrats des outils de registre', () => {
     // Un filtre à segments n'est ni une vue en pictogrammes ni un critère replié : il reste visible à côté de la barre.
     expect(filtre.props.vues).toBeUndefined();
     expect(filtre.props.filtres).toBeUndefined();
-    expect(enfants((filtre.props.ajout as Element).props.children)[0]?.type).toBe(SegmentedControl);
+    // Décision du RSSI du 09/12/2026 : il est lu dans la case des annexes, plus dans `ajout`.
+    expect(filtre.props.ajout).toBeUndefined();
+    expect(enfants(caseAnnexes(filtre)?.props.children)[0]?.type).toBe(SegmentedControl);
   });
 
   it('compte les critères annoncés par un composant qui en regroupe plusieurs', () => {
@@ -221,5 +244,64 @@ describe('contrats des outils de registre', () => {
       </div>,
     ];
     expect(compterFiltres(controles)).toBe(2);
+  });
+});
+
+/* Défaut du 03/12/2026 (Délais et exceptions, « Statut de l’exception ») : une liste de choix rendue dans le panneau des
+   filtres, positionnée en absolu dans une boîte qui défile, était rognée par le panneau et un clic sur une option tombait
+   sur les pastilles voisines. Les listes du panneau sont désormais en position fixe : elles sortent de la boîte qui défile
+   et se retournent selon la place à l'écran. */
+describe('listes de choix du panneau des filtres', () => {
+  // Balise ouvrante de la liste qui suit le champ `id` (Mantine ne donne pas d'identifiant à la liste elle-même).
+  const liste = (html: string, id: string) => {
+    const champ = html.indexOf(`id="${id}"`);
+    expect(champ).toBeGreaterThan(-1);
+    const classe = html.indexOf('mantine-Select-dropdown', champ);
+    expect(classe).toBeGreaterThan(-1);
+    return html.slice(html.lastIndexOf('<div', classe), html.indexOf('>', classe) + 1);
+  };
+  const choix = (nom: string, props: Partial<SelectProps> = {}) => (
+    <Select
+      id={nom}
+      label={nom}
+      defaultDropdownOpened
+      data={['En cours', 'Échue', 'Sans échéance, à compléter']}
+      comboboxProps={{ withinPortal: false }}
+      {...props}
+    />
+  );
+  const rendu = (e: ReactElement) => renderToStaticMarkup(<MantineProvider>{e}</MantineProvider>);
+
+  it('place en position fixe toute liste rendue dans le panneau, même imbriquée, sans toucher au panneau', () => {
+    const html = rendu(
+      <PlusDeFiltres actifs={0}>
+        <div className="barre-filtres-champs">
+          {choix('statut')}
+          <Group>{choix('periode')}</Group>
+        </div>
+      </PlusDeFiltres>,
+    );
+    for (const id of ['statut', 'periode']) {
+      const dropdown = liste(html, id);
+      expect(dropdown).toContain('data-fixed="true"');
+    }
+    // Le panneau lui-même reste ancré à son bouton (position absolue dans la boîte d'outils).
+    const classePanneau = html.indexOf('filtres-avances');
+    expect(classePanneau).toBeGreaterThan(-1);
+    const panneau = html.slice(html.lastIndexOf('<div', classePanneau), html.indexOf('>', classePanneau) + 1);
+    expect(panneau).toContain('aria-label="Plus de filtres"');
+    expect(panneau).not.toContain('data-fixed');
+    expect(THEME_PANNEAU_FILTRES.components?.Popover?.defaultProps).toEqual({ floatingStrategy: 'fixed' });
+  });
+
+  it('ne change pas les listes hors du panneau et laisse prioritaire le réglage propre à une liste', () => {
+    const hors = rendu(choix('hors'));
+    expect(liste(hors, 'hors')).not.toContain('data-fixed');
+    const local = rendu(
+      <PlusDeFiltres actifs={0}>
+        {choix('local', { comboboxProps: { withinPortal: false, floatingStrategy: 'absolute' } })}
+      </PlusDeFiltres>,
+    );
+    expect(liste(local, 'local')).not.toContain('data-fixed');
   });
 });

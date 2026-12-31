@@ -2,6 +2,7 @@
    (calculée à partir de l'état de l'outil historique, déjà filtré selon les droits). */
 import { z } from 'zod';
 import { jourParis } from './heure-paris.js';
+import { DetailRisques, PlanActions } from './tableau-de-bord-verre.js';
 import { conformiteParReferentiel, indicateursSynthese, plansAnnee } from './tableau-de-bord.js';
 import { ECHELLES_PARC, VUES_MACHINES } from './parc-machines.js';
 import { BUSINESS_MODULES } from './permissions.js';
@@ -51,16 +52,6 @@ export const Preferences = z.object({
       mouvement: z.enum(['animees', 'automatique', 'arretees']).optional(),
     })
     .default({}),
-  /** Présentation de l'accueil choisie par la personne (refonte Neon, ADR 0093) : tableau personnalisable (défaut, absent)
-      ou vue analytique. Sans effet depuis le tableau de bord unique (ADR 0108) : gardée pour lire les préférences déjà
-      enregistrées. */
-  accueil: z.enum(['personnalisee', 'analytique']).optional(),
-  /** Onglets de page (rubriques d'une destination), essai demandé par le RSSI le 19/11/2026 : barre bleu nuit (défaut,
-      absent) ou pastilles. Affichage seulement, à retirer une fois la forme choisie. */
-  onglets: z.enum(['barre', 'pastilles']).optional(),
-  /** Boîte d'outils des pages en mode clair, essai demandé par le RSSI le 20/11/2026 : bloc clair au contour fin (défaut,
-      absent) ou bloc bleu nuit comme en mode sombre. Affichage seulement, à retirer une fois la forme choisie. */
-  boiteOutils: z.enum(['claire', 'bleu-nuit']).optional(),
   /** Écran « Machines » du module Vulnérabilités (ADR 0100, lot PC2) : liste ou parc en tuiles, et échelle du parc (réduit
       ou grand écran). Affichage seulement : les machines restent filtrées par les droits de la personne. */
   vulnerabilitesMachines: z
@@ -113,6 +104,10 @@ export type WallOut = z.infer<typeof WallOut>;
    écarts, actions, récurrences, risques et continuité viennent des fiches de registre (tous les périmètres lisibles, hors
    registres restreints non lisibles) ; mesures, conformité, indicateurs et plans viennent du suivi du SMSI. */
 export const Synthese = z.object({
+  /** Flux de la personne connectée uniquement. Une absence ne signifie jamais zéro anomalie. */
+  objectifsSuivis: z.object({ total: z.number(), rouges: z.number(), incomplets: z.number() }).optional(),
+  nonConformitesOuvertes: z.number().optional(),
+  occurrencesNonRealisees: z.number().optional(),
   organisation: z.string(),
   genereLe: z.string(),
   prochainAudit: z.object({ date: z.string(), annee: z.number().nullable(), libelle: z.string() }).nullable(),
@@ -211,6 +206,10 @@ export const Synthese = z.object({
       actionsEnRetard: z.number().nullable(),
     })
     .nullable(),
+  /** Tableau de bord du style « Verre » (décision du RSSI du 27/11/2026) : grille des risques selon la méthode paramétrée
+      et actions une par une. Calculés pour une personne connectée seulement (ni écran mural, ni chiffres ouverts). */
+  detailRisques: DetailRisques.nullable().optional(),
+  planActions: PlanActions.nullable().optional(),
 });
 export type Synthese = z.infer<typeof Synthese>;
 

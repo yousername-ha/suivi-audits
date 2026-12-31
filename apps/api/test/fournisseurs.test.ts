@@ -105,7 +105,9 @@ describe('registre et critères', () => {
   it('crée un fournisseur dans le registre historique, sans doublon de nom', async () => {
     expect((await reader.post('/api/suppliers', { name: 'Fournisseur fictif' })).statusCode).toBe(403);
     const before = (await a.get('/api/suivi/etat')).json();
-    const r = await contributor.post('/api/suppliers', { name: 'Fournisseur fictif' });
+    expect((await contributor.post('/api/suppliers', { name: 'Essai', bastion: 'invalide' })).statusCode).toBe(422);
+    const r = await contributor.post('/api/suppliers', { name: 'Fournisseur fictif', bastion: 'En cours' });
+    expect(r.json().bastion).toBe('En cours');
     expect(r.statusCode, r.body).toBe(200);
     supplier = r.json().id;
     expect(supplier).toBe('SUP-001');
@@ -119,10 +121,13 @@ describe('registre et critères', () => {
     expect((await contributor.patch(`/api/suppliers/${supplier}`, {})).statusCode).toBe(422);
     expect((await contributor.patch(`/api/suppliers/${supplier}`, { mfa: 'Peut-être' })).statusCode).toBe(422);
     expect((await contributor.patch('/api/suppliers/SUP-999', { mfa: 'Oui' })).statusCode).toBe(404);
+    expect((await reader.patch(`/api/suppliers/${supplier}`, { bastion: 'Oui' })).statusCode).toBe(403);
+    expect((await contributor.patch(`/api/suppliers/${supplier}`, { bastion: 'invalide' })).statusCode).toBe(422);
     const r = await contributor.patch(`/api/suppliers/${supplier}`, {
       saas: true,
       mfa: 'Non',
       sso: 'En cours',
+      bastion: 'Oui',
       critical: 'Oui',
       hds: 'Non',
       notes: 'Note fictive',
@@ -139,9 +144,11 @@ describe('registre et critères', () => {
     const liste = (await reader.get('/api/suppliers')).json() as {
       id: string;
       sso: string;
+      bastion: string;
       controls: { id: string }[];
     }[];
     const ligne = liste.find((x) => x.id === supplier)!;
+    expect(ligne.bastion).toBe('Oui');
     expect(ligne.sso).toBe('En cours');
     expect(ligne.controls.every((c) => !!c.id)).toBe(true);
     // Les autres données historiques ne sont pas touchées.
@@ -152,6 +159,41 @@ describe('registre et critères', () => {
       200,
     );
     expect((await contributor.patch(`/api/suppliers/${supplier}`, { name: 'x' })).statusCode).toBe(422);
+  });
+  it('protège la fiche contre l’écrasement : If-Match facultatif sur l’empreinte de l’enregistrement (412 si elle a changé)', async () => {
+    type Ligne = { id: string; notes: string; sourceSha: string };
+    const lue = ((await reader.get('/api/suppliers')).json() as Ligne[]).find((x) => x.id === supplier)!;
+    expect(lue.sourceSha).toMatch(/^[a-f0-9]{64}$/);
+    // Deux personnes ouvrent la même fiche ; la première enregistre avec l'empreinte lue.
+    const r1 = await contributor.patch(
+      `/api/suppliers/${supplier}`,
+      { notes: 'Note fictive A' },
+      { 'if-match': `"${lue.sourceSha}"` },
+    );
+    expect(r1.statusCode, r1.body).toBe(200);
+    const apres = r1.json() as Ligne;
+    expect(apres.sourceSha).not.toBe(lue.sourceSha);
+    expect(r1.headers.etag).toBe(`"${apres.sourceSha}"`);
+    // L'empreinte rendue est celle de la prochaine lecture.
+    expect(((await reader.get('/api/suppliers')).json() as Ligne[]).find((x) => x.id === supplier)!.sourceSha).toBe(
+      apres.sourceSha,
+    );
+    // La seconde enregistre avec l'ancienne empreinte : refusée, rien n'est écrit.
+    const r2 = await contributor.patch(
+      `/api/suppliers/${supplier}`,
+      { notes: 'Note fictive B' },
+      { 'if-match': `"${lue.sourceSha}"` },
+    );
+    expect(r2.statusCode).toBe(412);
+    expect(r2.json().error).toMatch(/modifiée par quelqu’un d’autre/);
+    expect(((await reader.get('/api/suppliers')).json() as Ligne[]).find((x) => x.id === supplier)!.notes).toBe(
+      'Note fictive A',
+    );
+    // En-tête illisible : 428 ; sans en-tête (édition d'un seul champ dans la liste) : modification acceptée.
+    expect(
+      (await contributor.patch(`/api/suppliers/${supplier}`, { notes: 'x' }, { 'if-match': '"3"' })).statusCode,
+    ).toBe(428);
+    expect((await contributor.patch(`/api/suppliers/${supplier}`, { notes: '' })).statusCode).toBe(200);
   });
   it('réserve la définition des critères au droit d’administration', async () => {
     expect((await contributor.post('/api/suppliers/criteria', critBody('Critère refusé'))).statusCode).toBe(403);

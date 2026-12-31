@@ -69,6 +69,15 @@ Caddy épinglée à la dernière publiée et ouvre une demande quand le correcti
 Il ne modifie aucun fichier. Première exception : go-jose v3 dans Caddy, jusqu'au 27/11/2026 ; go-jose v4 est fixé à 4.1.6
 dans `docker/web.Dockerfile`.
 
+## Addendum du 27/11/2026 — prolongation de l'exception go-jose v3
+
+L'exception go-jose v3 (CVE-2026-116587) a expiré le 27/11/2026 : le scan des images a échoué comme prévu. Réexamen du même
+jour : Caddy 2.11.9, dernière version publiée, embarque toujours go-jose v3 ; seule la branche de développement de Caddy
+l'a retiré (son `go.mod` ne cite plus que go-jose v4). L'exposition est inchangée : déni de service à l'analyse de clés JWK
+RSA, sans effet sur la confidentialité ni l'intégrité. Décision du RSSI du 27/11/2026 : prolonger l'exception de 30 jours,
+jusqu'au 27/12/2026, ou jusqu'à la sortie d'un Caddy sans go-jose v3 si elle est plus proche ; la veille Caddy reste le
+signal de retrait.
+
 ## Addendum du 28/10/2026 — images de base épinglées par empreinte
 
 Les images tierces des Dockerfiles (`node`, `caddy`, `golang`, `alpine`) et du compose de production (`postgres` 17 et 18,
@@ -110,3 +119,49 @@ dans `picomatch` ≤ 4.0.7 (gravité élevée), sur des motifs « extglob » ré
   copie du dépôt sans aucune exception) ni le registre npm ne signalent plus cet avis pour `picomatch` 4.0.7, restée la
   dernière version ; la raison de ce retrait de l'avis n'a pas été établie. L'exception ne servait donc plus à rien. Si
   l'avis réapparaît, le job « Qualité » échouera de nouveau et la question sera reposée au RSSI.
+
+Première exception **retirée le 03/12/2026** : ESLint 10.15.0 et `typescript-eslint` 8.74.0 acceptent `minimatch` 11, qui se
+résout en 11.0.9 ; `pnpm audit` ne signale plus GHSA-g3hv-75wg-m249 ni le nouvel avis GHSA-c859-jr93-m5j4 (`minimatch` ≤ 11.0.7).
+
+Troisième exception (décision du RSSI du 03/12/2026) : **GHSA-ghv9-86vm-4v8m**, injection de commande dans `cross-spawn` < 7.1.0
+(gravité critique), seulement sous Windows quand un fichier de commandes est lancé.
+- `cross-spawn` n'est tiré que par ESLint, outil de développement absent des images publiées ; la CI et les images tournent
+  sous Linux.
+- La 7.1.0 est publiée le 28/11/2026 ; `minimumReleaseAge` (7 jours) la refuse jusqu'au 05/12/2026 au soir. L'avis, publié
+  depuis, faisait échouer le job « Qualité » de toutes les branches.
+- Exception retirée le **05/12/2026** dans la PR qui adopte `cross-spawn` 7.1.x (mise à jour du fichier de verrouillage).
+- Complément (décision du RSSI du 04/12/2026) : **GHSA-m6qr-m48x-3xhh**, injection d'arguments dans `cross-spawn` < 7.1.0
+  (gravité élevée), sous Windows seulement, publié le 04/12/2026 : même paquet, même chemin (ESLint), même correctif. Il est
+  ajouté à la même exception et retiré avec elle le 05/12/2026.
+- Complément (décision du RSSI du 05/12/2026) : **GHSA-w3gc-668g-rf8f**, troisième avis sur `cross-spawn` (>= 7.0.0 et
+  < 7.1.1, gravité élevée), même chemin (ESLint). Il n'est corrigé qu'en 7.1.1, publiée le 28/11/2026 à 23:09 UTC et admise
+  par `minimumReleaseAge` le 05/12/2026 après 23:10 UTC : il rejoint la même exception, retirée avec elle le 05/12/2026 au
+  soir par la montée en 7.1.1 ou plus.
+
+Troisième exception **retirée le 05/12/2026** au soir : le fichier de verrouillage passe `cross-spawn` en 7.1.1 (la 7.1.2, publiée
+le 29/11/2026, n'est pas encore admise par `minimumReleaseAge`). `pnpm audit` ne signale plus GHSA-ghv9-86vm-4v8m,
+GHSA-m6qr-m48x-3xhh ni GHSA-w3gc-668g-rf8f ; la liste `ignoreGhsas` est vide.
+
+## Addendum du 31/12/2026 — seconde prolongation de l'exception go-jose v3
+
+L'exception go-jose v3 (CVE-2026-116587) a expiré le 27/12/2026. Réexamen du 30/12/2026 : Caddy 2.11.9 reste la dernière
+version publiée et embarque toujours go-jose v3.0.5 ; l'exposition est inchangée. Décision du RSSI : exception prolongée
+jusqu'au 27/01/2027, ou jusqu'à la sortie d'un Caddy sans go-jose v3 si elle est plus proche.
+
+## Addendum du 31/12/2026 — exception ponctuelle au délai de 7 jours (minimatch)
+
+`minimatch` 11.0.22, tiré par ESLint seulement (outil de développement absent des images publiées), fait échouer `pnpm audit`.
+Le correctif 11.0.25 et sa dépendance `@isaacs/nonrecursive-glob-match` 1.1.13 (GHSA-69rp-mmxg-f33g) datent du 25/12/2026 :
+le délai de 7 jours ne les admettait que le 01/01/2027 au soir. Décision du RSSI du 31/12/2026 : exception accordée pour
+cette fois. `minimumReleaseAgeExclude` ne nomme que ces deux versions exactes ; à retirer dès que le délai est écoulé.
+
+## Addendum du 31/12/2026 — images tierces dans l'analyse Trivy
+
+Le contrôle des versions du 31/12/2026 a montré que l'analyse des images ne portait que sur les trois images du projet. Les
+images PostgreSQL et ClamAV du compose de production sont désormais analysées par `scripts/ci/analyser-images-tierces.sh`,
+qui lit leurs empreintes dans `docker-compose.yml`. Le relevé n'est pas bloquant : même à jour, ces images portent des
+failles HIGH et CRITICAL que seul leur éditeur peut corriger (busybox, et `gosu` compilé avec un ancien Go). Les rendre
+bloquantes demanderait des exceptions, donc une décision du RSSI. Le scan des images du projet reste bloquant.
+
+Limite : Trivy lit les paquets, pas la version de PostgreSQL, de ClamAV ni de Node, que leur éditeur compile. Un correctif de
+ces logiciels reste à suivre par leurs annonces de sécurité et par les propositions Dependabot.

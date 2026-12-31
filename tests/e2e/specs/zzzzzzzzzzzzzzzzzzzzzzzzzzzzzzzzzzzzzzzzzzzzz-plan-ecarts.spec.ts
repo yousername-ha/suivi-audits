@@ -97,18 +97,20 @@ test('Bibliothèque : couverture d’un périmètre, évaluation, plan d’actio
     await carte.getByRole('button', { name: `Voir la couverture de ${definition.name}` }).click();
     await page.getByRole('button', { name: 'Créer le plan d’action des écarts' }).click();
     const plan = page.getByTestId('plan-ecarts');
-    await expect(plan).toContainText('2 écart(s)');
-    await expect(plan).toContainText('2 action(s) seraient créées');
+    // critique Verre, constat F36 (11/12/2026) : pluriel accordé ; avant : « 2 écart(s) », « 2 action(s) seraient créées », « 2 action(s) créée(s) »,
+    // « 0 action(s) seraient créées ».
+    await expect(plan).toContainText('2 écarts');
+    await expect(plan).toContainText('2 actions seraient créées');
     const creer = plan.getByRole('button', { name: 'Créer les actions' });
     await expect(creer).toBeDisabled();
     await plan.getByLabel('Confirmation').fill('CREER');
     await creer.click();
-    await expect(plan).toContainText('2 action(s) créée(s)');
+    await expect(plan).toContainText('2 actions créées');
     await page.getByRole('button', { name: 'Fermer', exact: true }).click();
 
     // Rejeu : plus rien à créer, et les deux exigences affichent leur mesure reliée.
     await page.getByRole('button', { name: 'Créer le plan d’action des écarts' }).click();
-    await expect(page.getByTestId('plan-ecarts')).toContainText('0 action(s) seraient créées');
+    await expect(page.getByTestId('plan-ecarts')).toContainText('0 action serait créée');
     expect(problems).toEqual([]);
   } finally {
     await ctx.close();

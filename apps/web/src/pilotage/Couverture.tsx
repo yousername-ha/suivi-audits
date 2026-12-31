@@ -1,8 +1,10 @@
 import { BarreFiltres } from '../components/BarreFiltres';
+import { Surligne } from '../components/BarreOutils';
+import { compterPuces, correspond } from '../components/recherche-liste';
 /* Couverture d'un référentiel dans le périmètre (ADR 0031, 0041 et 0089) : l'état de chaque exigence — applicabilité, mise en
    œuvre, test d'efficacité, validation métier — et les mesures qui la portent. Les états décrivent ce qui est établi dans le
    périmètre ; ils ne constituent ni un taux de conformité ni une preuve de conformité. Affichée dans la page « Bibliothèque de
-   référentiels » : résumé d'états (EtatsCouverture) et détail exigence par exigence (DetailExigences). */
+   référentiels » : détail exigence par exigence (DetailExigences). */
 import { Alert, Button, Card, Group, Modal, Select, Stack, Table, Text, Textarea, TextInput } from '@mantine/core';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -264,7 +266,7 @@ function Evaluation({
           Enregistrer une nouvelle version
         </Button>
       </Group>
-      <Text fw={600}>Historique des versions</Text>
+      <Text className="texte-titre">Historique des versions</Text>
       <ErrorAlert error={historique.error} />
       {historique.data && !historique.data.length && <Text size="sm">Aucune évaluation enregistrée.</Text>}
       {(historique.data ?? []).map((h) => (
@@ -272,73 +274,6 @@ function Evaluation({
           v{h.version} · {LIBELLES_ETAT[h.etat]} · {h.createdBy} · {String(h.createdAt).slice(0, 10)} — {h.reason}
         </Text>
       ))}
-    </Stack>
-  );
-}
-
-const COULEURS_BARRE: Record<EtatExigence, string> = {
-  non_implemente: 'couv-barre-rouge',
-  partiel: 'couv-barre-orange',
-  implemente: 'couv-barre-bleu',
-  teste: 'couv-barre-teal',
-  valide_metier: 'couv-barre-vert',
-  non_applicable: 'couv-barre-gris',
-};
-
-/** Barre des états des exigences d'un référentiel : SVG (aucun style en ligne, CSP stricte), une part par état non vide. */
-function BarreEtats({ etats }: { etats: CouvertureReferentiel['etats'] }) {
-  const total = ETATS_EXIGENCE.reduce((n, e) => n + etats[e], 0);
-  if (!total) return null;
-  let x = 0;
-  return (
-    <svg
-      className="couv-barre"
-      viewBox="0 0 100 3"
-      preserveAspectRatio="none"
-      role="img"
-      aria-label={ETATS_EXIGENCE.map((e) => `${etats[e]} ${LIBELLES_ETAT[e].toLowerCase()}`).join(', ')}
-    >
-      {ETATS_EXIGENCE.filter((e) => etats[e] > 0).map((e) => {
-        const largeur = (etats[e] / total) * 100;
-        const rect = <rect key={e} className={COULEURS_BARRE[e]} x={x} y={0} width={largeur} height={3} />;
-        x += largeur;
-        return rect;
-      })}
-    </svg>
-  );
-}
-
-/** Résumé d'un référentiel dans le périmètre : alertes de clauses, barre et états des exigences, mesures reliées. */
-export function EtatsCouverture({ f }: { f: CouvertureReferentiel }) {
-  return (
-    <Stack gap="xs">
-      <Text size="xs" c="dimmed">
-        Version active v{f.version} · {f.etats.applicables} applicable(s) ou à déterminer
-      </Text>
-      <BarreEtats etats={f.etats} />
-      <Group gap="xs">
-        {ETATS_EXIGENCE.map((e) => (
-          <StatusChip key={e} etat={COULEUR_ETAT[e]}>
-            {f.etats[e]} · {LIBELLES_ETAT[e]}
-          </StatusChip>
-        ))}
-      </Group>
-      <Group gap="xs">
-        <StatusChip etat="succes">{f.covered} avec mesure reliée</StatusChip>
-        <StatusChip etat="neutre">{f.uncovered} sans mesure reliée</StatusChip>
-      </Group>
-      {f.etats.obligatoiresNonConformes > 0 && (
-        <Alert color="red" role="alert">
-          {f.etats.obligatoiresNonConformes} clause(s) obligatoire(s) (4 à 10) pas encore conforme(s). Une clause est
-          conforme quand sa mise en œuvre est complète et son test d’efficacité conforme ; elle ne peut pas être exclue.
-        </Alert>
-      )}
-      {f.etats.aDeterminer > 0 && (
-        <Alert color="orange" role="alert">
-          {f.etats.aDeterminer} exigence(s) à déterminer : leur applicabilité n’a pas encore été tranchée. À revoir :
-          chaque exigence doit être déclarée applicable ou exclue (avec justification).
-        </Alert>
-      )}
     </Stack>
   );
 }
@@ -357,6 +292,7 @@ export function DetailExigences({
 }) {
   const can = useCan(),
     [filtre, setFiltre] = useState<string | null>(null),
+    [recherche, setRecherche] = useState(''),
     [ouverte, setOuverte] = useState<Detail | null>(null),
     [plan, setPlan] = useState(false);
   const q = useQuery({
@@ -366,12 +302,19 @@ export function DetailExigences({
         `/api/grc/${smsi}/couverture?frameworkId=${frameworkId}`,
       ),
   });
-  const lignes = (q.data?.detail ?? []).filter((r) => !filtre || r.etat === filtre);
+  // Recherche et filtres des listes (refonte Verre, 27/11/2026) : recherche dans le numéro, l'intitulé et les mesures
+  // reliées ; état en puces avec leur nombre.
+  const toutes = q.data?.detail ?? [];
+  const lignes = toutes.filter(
+    (r) =>
+      (!filtre || r.etat === filtre) &&
+      correspond([r.id, r.title, ...r.measures.flatMap((m) => [m.ref, m.name])], recherche),
+  );
   return (
     <Card withBorder id="couverture-detail">
       <Stack>
         <Group justify="space-between">
-          <Text fw={600}>Exigences de {nom} dans le périmètre</Text>
+          <Text className="texte-titre">Exigences de {nom} dans le périmètre</Text>
           <Button variant="default" onClick={onClose}>
             Fermer le détail
           </Button>
@@ -383,19 +326,33 @@ export function DetailExigences({
           constituent ni un taux de conformité ni une preuve de conformité à un référentiel.
         </Alert>
         <ErrorAlert error={q.error} />
-        <BarreFiltres label="Couverture des exigences">
+        <BarreFiltres
+          label="Couverture des exigences"
+          total={q.isPending ? 0 : toutes.length}
+          affiches={lignes.length}
+          puces={[
+            {
+              cle: 'etat',
+              libelle: 'État',
+              valeur: filtre,
+              options: compterPuces(toutes, (r) => r.etat, {
+                ordre: ETATS_EXIGENCE,
+                libelle: (v) => LIBELLES_ETAT[v as EtatExigence] ?? v,
+              }),
+              onChange: setFiltre,
+            },
+          ]}
+        >
           {can('ecarts', 'modifier') && (
             <Button variant="default" onClick={() => setPlan(true)}>
               Créer le plan d’action des écarts
             </Button>
           )}
-          <Select
-            label="Filtrer par état"
-            placeholder="Tous les états"
-            clearable
-            data={ETATS_EXIGENCE.map((e) => ({ value: e, label: LIBELLES_ETAT[e] }))}
-            value={filtre}
-            onChange={setFiltre}
+          <TextInput
+            label="Rechercher dans les exigences"
+            placeholder="Numéro, intitulé, mesure…"
+            value={recherche}
+            onChange={(e) => setRecherche(e.currentTarget.value)}
           />
         </BarreFiltres>
         {q.data?.detail && (
@@ -415,7 +372,7 @@ export function DetailExigences({
                 {lignes.map((r) => (
                   <Table.Tr key={r.id}>
                     <Table.Td>
-                      <b>{r.id}</b> · {r.title}
+                      <b>{r.id}</b> · <Surligne texte={r.title} recherche={recherche} />
                     </Table.Td>
                     <Table.Td>
                       {r.obligatoire ? (

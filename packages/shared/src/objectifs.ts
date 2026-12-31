@@ -2,6 +2,7 @@
    Les champs additionnels sont ceux que l'ISO 9001:2015 demande de définir (4.4.1 a à h, 6.2.2, 9.1.1, 9.1.2) ; tous sont
    facultatifs et vides par défaut : la norme n'impose ni valeur, ni fréquence, ni méthode. */
 import { z } from 'zod';
+import { FORMULE_MAX } from './metriques.js';
 
 const court = z.string().trim().max(300);
 const long = z.string().trim().max(5000);
@@ -69,6 +70,9 @@ export const IndicateurBody = z
     /** Cible : nombre, ou texte pour un sens « = » (par exemple « Oui »). Vide : cible à définir. */
     target: z.union([z.number().finite(), z.string().trim().max(120)]),
     owner: court,
+    /** Formule sur les métriques du périmètre et unité du résultat (ADR 0123) ; vide : les valeurs se saisissent. */
+    formule: z.string().trim().max(FORMULE_MAX),
+    unite: z.string().trim().max(20),
     freq: court,
     action: long,
     actionOwner: court,

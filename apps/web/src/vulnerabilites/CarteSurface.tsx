@@ -28,6 +28,7 @@ import {
   type SourceSurface,
   TYPES_ALERTE_ALH,
   type TypeAlerteAlh,
+  pluriel,
 } from '@suivi/shared';
 import { useEffect, useId, useMemo, useState, type ReactNode } from 'react';
 import {
@@ -82,7 +83,6 @@ function couperIp(ip: string): string[] {
   const i = ip.lastIndexOf(':', Math.ceil(ip.length / 2));
   return i > 0 ? [ip.slice(0, i + 1), ip.slice(i + 1)] : [ip];
 }
-const pluriel = (n: number, un: string, plusieurs: string) => `${n} ${n > 1 ? plusieurs : un}`;
 const classeCriticite = (c: CriticiteAlh | null | undefined) => `sc-crit-${c ?? 'inconnue'}`;
 const OPTIONS_TYPE = TYPES_ALERTE_ALH.map((t) => ({ value: t, label: libelleTypeAlerte(t) }));
 

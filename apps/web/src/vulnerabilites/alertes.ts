@@ -6,7 +6,6 @@ import {
   ETAT_ALERTE_LIBELLES,
   type EtatAlerte,
   type FiltreEtatAlerte,
-  libelleFaitPriorite,
   MOTIF_CLOTURE_ALERTE_LIBELLES,
   type NiveauAlerte,
   PRESENCE_LIBELLES,
@@ -47,7 +46,6 @@ export const libellePresences = (a: Pick<AlerteVulnerabiliteDto, 'presences'>) =
   a.presences.map((p) => PRESENCE_LIBELLES[p]).join(' · ');
 export const libelleExploitation = (a: Pick<AlerteVulnerabiliteDto, 'exploitation'>) =>
   resumeExploitationAlerte(a.exploitation);
-export const faitsAlerte = (a: Pick<AlerteVulnerabiliteDto, 'priorite'>) => a.priorite.faits.map(libelleFaitPriorite);
 
 /** Présence chez nous, en nombres que la personne lit (jamais de nom). */
 export function resumePresence(a: Pick<AlerteVulnerabiliteDto, 'machines' | 'actifs' | 'produits' | 'etat'>): string[] {
@@ -79,4 +77,4 @@ export function heureAlerte(a: Pick<AlerteVulnerabiliteDto, 'critiqueLe' | 'ouve
   };
 }
 
-export { ecarter, ecartees, marqueAlerte, oublierEcartees, PREFIXE_ECARTEES } from './alertes-session';
+export { ecarter, ecartees, marqueAlerte } from './alertes-session';

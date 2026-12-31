@@ -230,7 +230,7 @@ export function planImport(
   if (opts.mode === 'init') {
     if (!isEmptyState(cur)) {
       throw new LegacyFileError(
-        "Le mode « Initialiser » n'est possible que sur une base vide : des données ont déjà été saisies. Utilisez « Fusionner » ou « Remplacer un module ».",
+        'Le mode « Initialiser » n’est possible que sur une base vide : des données ont déjà été saisies. Utilisez « Fusionner » ou « Remplacer un module ».',
       );
     }
     next = structuredClone(inc);

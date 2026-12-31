@@ -41,16 +41,27 @@ for (const [mode, scheme] of [
       const onglets = page.getByRole('navigation', { name: 'Rubriques : Vulnérabilités' });
       await expect(onglets.getByRole('link').first()).toHaveText('Vue d’ensemble');
       await expect(onglets.getByRole('link', { name: 'Vue d’ensemble' })).toHaveAttribute('aria-current', 'page');
-      await expect(
-        page.getByRole('navigation', { name: 'Navigation principale' }).getByRole('link', { name: 'Vulnérabilités' }),
-      ).toHaveAttribute('href', '/vulnerabilites/vue');
+      // Clair : menu latéral, la famille de la page est dépliée. Sombre (Verre) : bandeau horizontal, la famille « Risques »
+      // ouvre la liste de ses destinations.
+      const nav = page.getByRole('navigation', { name: 'Navigation principale' });
+      if (mode === 'sombre') {
+        await nav.getByRole('button', { name: /^Risques/ }).click();
+        const destination = nav.getByRole('menuitem', { name: 'Vulnérabilités' });
+        await expect(destination).toBeVisible();
+        await expect(destination).toHaveAttribute('href', '/vulnerabilites/vue');
+        await expect(destination).toHaveAttribute('aria-current', 'page');
+        await page.keyboard.press('Escape');
+        await expect(destination).toBeHidden();
+      } else {
+        await expect(nav.getByRole('link', { name: 'Vulnérabilités' })).toHaveAttribute('href', '/vulnerabilites/vue');
+      }
 
       // Niveau d'alerte, radar vide, aucun bandeau d'alerte critique.
       const niveau = page.getByRole('region', { name: 'Niveau d’alerte' });
       await expect(niveau).toContainText('Veille');
       await expect(niveau).toContainText('à confirmer par le RSSI');
       await expect(page.getByText('Radar vide : aucune faille suivie.')).toBeVisible();
-      await expect(page.getByText(/Une faille exploitée est présente chez nous/)).toHaveCount(0);
+      await expect(page.getByText(/alertes? critiques? en cours/)).toHaveCount(0);
       await expect(page.getByRole('alertdialog')).toHaveCount(0);
 
       // Tuiles : liens vers les listes filtrées.

@@ -10,6 +10,7 @@ import {
   ProcessusBody,
   ValeurIndicateurBody,
   analyserValeurIndicateur,
+  ciblesApres,
 } from '@suivi/shared';
 import { isObject, type JsonObject } from '@suivi/shared/legacy';
 import type { SessionUser } from '../auth.js';
@@ -107,7 +108,8 @@ export class PilotageObjectifs {
       if (cle === 'processes') Object.assign(base, { owner: '' });
       if (cle === 'objectives') Object.assign(base, { due: '', owner: '', processes: [], enjeux: [] });
       if (cle === 'indicators') Object.assign(base, { obj: body.obj, target: '', dir: '', values: [] });
-      const ligne = this.ecrire(base, body, user.username);
+      let ligne = this.ecrire(base, body, user.username);
+      if (cle === 'indicators') ligne = await this.g.metriques.calculer(c, smsi, ligne);
       state.data[cle] = [...lignes, ligne];
       await this.enregistrer(c, state, user, ip, `pilotage.${cle}.created`, `legacy:${cle}:${id}`, smsi);
       return { id, ref: `legacy:${cle}:${id}` };
@@ -124,8 +126,14 @@ export class PilotageObjectifs {
       if (!avant) throw new HttpError(404, `${LIBELLE[cle]} introuvable.`);
       this.verifier(state.data, cle, body, smsi);
       if (cle === 'processes') await verifierTypeProcessus(c, body.family, avant.family);
-      const patch = { ...body };
-      state.data[cle] = lignes.map((r) => (r === avant ? this.ecrire(r, patch, user.username) : r));
+      let apres = this.ecrire(avant, body, user.username);
+      if (cle === 'indicators') {
+        apres = await this.g.metriques.calculer(c, smsi, apres);
+        const { ciblesPassees: _anciennes, ...reste } = apres;
+        const passees = ciblesApres(avant, reste);
+        apres = passees.length ? { ...reste, ciblesPassees: passees as never } : reste;
+      }
+      state.data[cle] = lignes.map((r) => (r === avant ? apres : r));
       await this.enregistrer(c, state, user, ip, `pilotage.${cle}.updated`, `legacy:${cle}:${id}`, smsi);
       return { id, ref: `legacy:${cle}:${id}` };
     }, user.username);
@@ -174,6 +182,11 @@ export class PilotageObjectifs {
           422,
           'Cet indicateur est calculé automatiquement : sa valeur ne se saisit pas manuellement.',
         );
+      if (ind.formule)
+        throw new HttpError(
+          422,
+          'Cet indicateur est calculé par sa formule : ses valeurs viennent des tâches récurrentes validées.',
+        );
       const v = analyserValeurIndicateur(ind, body.value);
       if (v === null) throw new HttpError(422, 'Saisissez une valeur.');
       const valeurs = Array.isArray(ind.values) ? ind.values : [];
@@ -195,6 +208,8 @@ export class PilotageObjectifs {
       if (!ind) throw new HttpError(404, 'Indicateur introuvable.');
       const valeurs = Array.isArray(ind.values) ? ind.values : [];
       if (rang < 0 || rang >= valeurs.length) throw new HttpError(404, 'Valeur introuvable.');
+      if (isObject(valeurs[rang]) && valeurs[rang].calculee === true)
+        throw new HttpError(422, 'Cette valeur est calculée : rouvrez la tâche récurrente pour la corriger.');
       state.data.indicators = lignes.map((r) =>
         r === ind ? this.ecrire(r, { values: valeurs.filter((_, k) => k !== rang) }, user.username) : r,
       );

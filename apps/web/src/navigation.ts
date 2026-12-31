@@ -54,6 +54,7 @@ const ONGLETS_PILOTAGE: Record<string, string> = {
   processus: 'Par processus',
   objectifs: 'Par objectif',
   boites: 'Boîtes de pilotage',
+  metriques: 'Métriques',
 };
 /** Rubrique du Pilotage décrite dans pilotage-navigation.ts. */
 const p = (id: string): Rubrique => {
@@ -85,7 +86,7 @@ export const FAMILLES: Famille[] = [
     id: 'organisation',
     label: 'Organisation',
     destinations: [
-      dest('contexte', 'Contexte de l’organisation', [p('contexte'), p('parties'), p('swot'), p('pestel')]),
+      dest('contexte', 'Contexte', [p('contexte'), p('parties'), p('swot'), p('pestel')]),
       dest('perimetres', 'Périmètres', [p('perimetres')]),
       dest('processus', 'Processus', [p('processus-cartes')]),
       dest('responsabilites', 'Rôles et responsabilités', [p('responsabilites')]),
@@ -112,7 +113,13 @@ export const FAMILLES: Famille[] = [
     destinations: [
       dest('synthese', 'Synthèse', [p('synthese')]),
       dest('parcours', 'Parcours guidé', [p('parcours-iso'), p('parcours')]),
-      dest('objectifs', 'Objectifs et indicateurs', [p('indicateurs'), p('processus'), p('objectifs'), p('boites')]),
+      dest('objectifs', 'Objectifs et indicateurs', [
+        p('indicateurs'),
+        p('processus'),
+        p('objectifs'),
+        p('boites'),
+        p('metriques'),
+      ]),
       dest('revues', 'Revues de direction', [p('revues')]),
       // 7.6.1 (demande du RSSI du 23/11/2026) : « Mes rappels » n'est plus au menu ; la cloche de l'en-tête
       // (ClocheRappels.tsx) y mène, à la même adresse et avec le même droit.
@@ -327,4 +334,40 @@ export function localiser(chemin: string) {
       if (rubrique) return { famille, destination, rubrique };
     }
   return undefined;
+}
+
+/** Famille nommée en surtitre d'une page : une famille du menu, ou l'un des deux groupes de pages hors familles. */
+export interface FamilleEntete {
+  id: FamilleId | 'espace' | 'compte';
+  label: string;
+}
+/** Groupes des pages hors familles du menu : les mêmes libellés que la recherche du menu (Layout.tsx). */
+export const ESPACE_DE_TRAVAIL: FamilleEntete = { id: 'espace', label: 'Espace de travail' };
+export const COMPTE_ET_ADMINISTRATION: FamilleEntete = { id: 'compte', label: 'Compte et administration' };
+const RESILIENCE: FamilleEntete = { id: 'resilience', label: FAMILLES.find((f) => f.id === 'resilience')!.label };
+
+/** Surtitre des pages hors menu (décision du RSSI du 08/12/2026, « Surtitre partout ») : adresse (exacte, ou suivie de
+    sous-adresses) et famille nommée au-dessus du titre. Table d'en-tête seulement : elle n'ajoute aucune entrée au menu,
+    ne déplie ni ne met en surbrillance aucune famille et n'ouvre aucun accès. */
+export const FAMILLES_HORS_MENU: readonly (readonly [adresse: string, famille: FamilleEntete])[] = [
+  ['/', ESPACE_DE_TRAVAIL],
+  ['/assistant', ESPACE_DE_TRAVAIL],
+  ['/retex', RESILIENCE],
+  ['/account', COMPTE_ET_ADMINISTRATION],
+  ['/admin', COMPTE_ET_ADMINISTRATION],
+  ['/parametres', COMPTE_ET_ADMINISTRATION],
+  ['/plateforme', COMPTE_ET_ADMINISTRATION],
+  ['/systeme', COMPTE_ET_ADMINISTRATION],
+  ['/aide', COMPTE_ET_ADMINISTRATION],
+  ['/installation/flux-externes', COMPTE_ET_ADMINISTRATION],
+  ['/pilotage/rappels', COMPTE_ET_ADMINISTRATION],
+  ['/pilotage/configuration', COMPTE_ET_ADMINISTRATION],
+];
+
+/** Famille affichée en surtitre de la page : celle du menu, sinon celle de la table des pages hors menu (indéfinie pour
+    une adresse inconnue). */
+export function familleEntete(chemin: string): FamilleEntete | undefined {
+  const lieu = localiser(chemin);
+  if (lieu) return { id: lieu.famille.id, label: lieu.famille.label };
+  return FAMILLES_HORS_MENU.find(([a]) => chemin === a || (a !== '/' && chemin.startsWith(a + '/')))?.[1];
 }

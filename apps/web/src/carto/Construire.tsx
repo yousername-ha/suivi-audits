@@ -1,3 +1,4 @@
+import { pluriel } from '@suivi/shared';
 import { BarreFiltres } from '../components/BarreFiltres';
 /* Construire une carte de zéro (CARTO-15 à CARTO-19, ADR 0026) : palette en glisser-déposer, menu contextuel,
    fenêtre de création d'un objet de la plateforme (enregistré dans son module), renommage, notes et cadres libres,
@@ -197,17 +198,24 @@ export function MenuContextuel({
   const hh = Math.min(h, Math.max(120, taille.h - 8));
   const x = Math.max(4, Math.min(ecran.x, taille.w - LARGEUR_MENU - 4));
   const y = Math.max(4, ecran.y + hh > taille.h - 4 ? taille.h - hh - 4 : ecran.y);
+  // La page passe une nouvelle fonction de fermeture à chaque rendu (enregistrement différé du cadrage, présence…) : lue
+  // par référence, elle ne relance pas l'effet, qui remettait le focus sur la première entrée pendant la navigation au
+  // clavier (CARTO-16).
+  const fermer = useRef(onClose);
+  useEffect(() => {
+    fermer.current = onClose;
+  }, [onClose]);
   useEffect(() => {
     ref.current?.querySelector<HTMLButtonElement>('[role="menuitem"]:not([disabled])')?.focus();
     const dehors = (e: globalThis.PointerEvent) => {
-      if (!ref.current?.contains(e.target as Node)) onClose();
+      if (!ref.current?.contains(e.target as Node)) fermer.current();
     };
     const t = setTimeout(() => window.addEventListener('pointerdown', dehors), 0);
     return () => {
       clearTimeout(t);
       window.removeEventListener('pointerdown', dehors);
     };
-  }, [onClose]);
+  }, []);
   const clavier = (e: KeyboardEvent<HTMLDivElement>) => {
     const items = [...(ref.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:not([disabled])') ?? [])];
     const i = items.indexOf(document.activeElement as HTMLButtonElement);
@@ -632,7 +640,7 @@ export function SelectionMultiple({
     <Stack className="carte-fiche" gap="sm">
       <Group justify="space-between" wrap="nowrap">
         <Title order={3} size="h5">
-          {refs.length} objets sélectionnés
+          {pluriel(refs.length, 'objet sélectionné', 'objets sélectionnés')}
         </Title>
         <Button variant="subtle" size="compact-sm" onClick={onClose} aria-label="Fermer la sélection">
           ×

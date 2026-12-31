@@ -16,6 +16,7 @@ import { ConfirmButton, ErrorAlert } from '../components/common';
 import { TYPES_PROCESSUS_KEY, useTypesProcessus } from '../processus/types';
 import { useCan } from '../session';
 import { ficheCliquable } from '../fiche-cliquable';
+import { BoutonRaison } from '../components/PiedFenetre';
 
 interface Formulaire {
   label: string;
@@ -216,9 +217,13 @@ export function TypesProcessusPanel() {
               <Button variant="default" onClick={() => setEdition(null)}>
                 Annuler
               </Button>
-              <Button loading={envoi} disabled={!edition.f.label.trim()} onClick={() => void enregistrer()}>
+              <BoutonRaison
+                loading={envoi}
+                raison={!edition.f.label.trim() && 'Saisissez le libellé du type pour l’enregistrer.'}
+                onClick={() => void enregistrer()}
+              >
                 Enregistrer
-              </Button>
+              </BoutonRaison>
             </Group>
           </Stack>
         )}

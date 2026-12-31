@@ -3,8 +3,8 @@
 import { Alert, Button, Checkbox, Select, Stack, Text, Textarea } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
-import { registreKindOf, type GrcObject, type ImpactDeplacement, type RegistreDto } from '@suivi/shared';
+import { useState, type ReactNode } from 'react';
+import { registreKindOf, type GrcObject, type ImpactDeplacement, type RegistreDto, pluriel } from '@suivi/shared';
 import { api, get } from '../api';
 import { ErrorAlert } from '../components/common';
 
@@ -13,7 +13,18 @@ const DEPLACABLES = ['action', 'nonconformity', 'task_series'];
 export const peutEtreDeplace = (o: GrcObject) =>
   DEPLACABLES.includes(o.kind) && !(o.kind === 'action' && typeof o.data.seriesId === 'string' && o.data.seriesId);
 
-export function DeplacerElement({ smsi, object, onDone }: { smsi: string; object: GrcObject; onDone?: () => void }) {
+export function DeplacerElement({
+  smsi,
+  object,
+  onDone,
+  siAucun = null,
+}: {
+  smsi: string;
+  object: GrcObject;
+  onDone?: () => void;
+  /** Rendu quand aucun registre cible n'est proposé, une fois la liste lue (fenêtre des registres) ; rien par défaut. */
+  siAucun?: ReactNode;
+}) {
   const qc = useQueryClient();
   const famille = registreKindOf(object.kind, object.data);
   const registres = useQuery({
@@ -61,13 +72,15 @@ export function DeplacerElement({ smsi, object, onDone }: { smsi: string; object
       setEnvoi(false);
     }
   };
-  if (!famille || !options.length) return null;
+  if (!famille || !options.length) return registres.isSuccess || !famille ? siAucun : null;
   const nomsPerimetres = (l: { perimetres: { name: string }[]; autresPerimetres: number }) =>
     l.perimetres.map((p) => p.name).join(', ') +
-    (l.autresPerimetres ? `${l.perimetres.length ? ' ; ' : ''}${l.autresPerimetres} autre(s) non accessible(s)` : '');
+    (l.autresPerimetres
+      ? `${l.perimetres.length ? ' ; ' : ''}${pluriel(l.autresPerimetres, 'autre non accessible', 'autres non accessibles')}`
+      : '');
   return (
     <Stack gap="xs" role="group" aria-label="Déplacer vers un autre registre">
-      <Text fw={600}>Déplacer vers un autre registre</Text>
+      <Text className="texte-titre">Déplacer vers un autre registre</Text>
       <Text size="sm">
         L’élément garde son identifiant et son historique ; il hérite des périmètres du registre choisi.
       </Text>
@@ -97,7 +110,7 @@ export function DeplacerElement({ smsi, object, onDone }: { smsi: string; object
             <Text size="sm" mt="xs">
               Liens qui ne peuvent pas suivre : {impact.liensIncompatibles.map((l) => l.nom).join(', ')}
               {impact.liensMasques > 0
-                ? `${impact.liensIncompatibles.length ? ' ; ' : ''}${impact.liensMasques} lien(s) vers des éléments que vous ne pouvez pas lire`
+                ? `${impact.liensIncompatibles.length ? ' ; ' : ''}${pluriel(impact.liensMasques, 'lien')} vers des éléments que vous ne pouvez pas lire`
                 : ''}
               .
             </Text>

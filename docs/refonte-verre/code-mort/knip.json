@@ -1,0 +1,26 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "workspaces": {
+    ".": { "entry": ["eslint.config.js", "scripts/**/*.mjs"], "project": ["scripts/**/*.mjs"] },
+    "apps/api": {
+      "entry": ["src/server.ts", "src/cli.ts", "src/init-secrets.ts", "src/assistant-relais.ts", "test/evaluation/assistant-evaluation.ts", "src/openapi-cli.ts", "src/db/types-cli.ts", "test/**/*.test.ts", "test/global-setup.ts", "vitest.config.ts"],
+      "project": ["src/**/*.ts", "test/**/*.ts"]
+    },
+    "apps/web": {
+      "entry": ["src/main.tsx", "scripts/*.ts", "test/**/*.test.{ts,tsx}", "vite.config.ts"],
+      "project": ["src/**/*.{ts,tsx}", "test/**/*.{ts,tsx}", "scripts/*.ts"]
+    },
+    "packages/shared": {
+      "entry": ["src/index.ts", "src/legacy/index.ts", "src/carto/index.ts", "src/audit/index.ts", "scripts/*.mjs", "test/**/*.test.ts", "vitest.config.ts"],
+      "project": ["src/**/*.ts", "test/**/*.ts", "scripts/*.mjs"]
+    },
+    "packages/ui": {
+      "entry": ["src/index.ts", "src/theme.ts", "src/tokens.ts", "test/**/*.test.{ts,tsx}"],
+      "project": ["src/**/*.{ts,tsx}", "test/**/*.{ts,tsx}"]
+    },
+    "tests/e2e": {
+      "entry": ["specs/**/*.ts", "playwright.config.ts", "rssi-virtuel/**/*.{ts,mjs}"],
+      "project": ["**/*.ts"]
+    }
+  }
+}

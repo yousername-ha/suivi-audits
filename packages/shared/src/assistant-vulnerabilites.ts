@@ -5,6 +5,7 @@
    d'une proposition d'action (V29). Ce module porte le format des repères, le découpage d'un texte en segments pour
    l'affichage, la décision sur une proposition et le bloc « actifs touchés » d'une action (V30). Fonctions pures. */
 import { z } from 'zod';
+import { pluriel } from './francais.js';
 import type { NatureSuivi } from './suivi-vulnerabilites.js';
 
 /* ------------------------------------------------------------------ Repères */
@@ -171,7 +172,7 @@ export function blocActifsTouches(a: ActifsTouches): string {
   if (apps.length)
     lignes.push(
       `Application${apps.length > 1 ? 's' : ''} touchée${apps.length > 1 ? 's' : ''} : ${apps.join(', ')}` +
-        (a.applications.length > apps.length ? ` et ${a.applications.length - apps.length} autre(s).` : '.'),
+        (a.applications.length > apps.length ? ` et ${pluriel(a.applications.length - apps.length, 'autre')}.` : '.'),
     );
   return lignes.length ? `Actifs touchés (selon vos droits de lecture) :\n${lignes.join('\n')}` : '';
 }

@@ -26,6 +26,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { api, get } from '../api';
 import { ConfirmButton, ErrorAlert, fmtDate } from '../components/common';
+import { TitreExplique } from '../components/Explication';
 import { ASSISTANT_GLOBAL } from './cles';
 
 const CLE_RONDES = ['assistant', 'rondes'];
@@ -85,7 +86,7 @@ function Rapport({ id }: { id: string }) {
       {d.rapport && <Text className="assistant-message__texte">{d.rapport}</Text>}
       {d.etat === 'terminee' && (
         <Stack gap="xs">
-          <Text size="sm" fw={600}>
+          <Text className="texte-titre" size="sm">
             Constaté par la plateforme
           </Text>
           {d.actions.length === 0 ? (
@@ -173,13 +174,17 @@ export function RondesAssistant({ profils, peutLancer }: { profils: Profils; peu
   return (
     <Card withBorder>
       <Stack>
-        <Title order={2} size="h4">
-          Rondes de l’assistant
-        </Title>
-        <Text size="sm" c="dimmed">
+        <TitreExplique
+          titre={
+            <Title order={2} size="h4">
+              Rondes de l’assistant
+            </Title>
+          }
+          libelle="À propos des rondes"
+        >
           Pendant une ronde, l’assistant travaille seul : il relève les retards et les manques, rappelle les
           responsables et rend un rapport. Il ne modifie aucun registre.
-        </Text>
+        </TitreExplique>
         <ErrorAlert error={q.error ?? erreur} />
         {peutLancer && profils.length > 0 && (
           <Group align="flex-end">
@@ -203,7 +208,7 @@ export function RondesAssistant({ profils, peutLancer }: { profils: Profils; peu
               <Group justify="space-between">
                 <Group gap="xs">
                   <StatusChip etat={ETATS[r.etat].etat}>{ETATS[r.etat].libelle}</StatusChip>
-                  <Text size="sm" fw={600}>
+                  <Text className="texte-titre" size="sm">
                     {libelle(r.profil)}
                   </Text>
                   <Text size="sm" c="dimmed" className="horodatage">
@@ -403,7 +408,7 @@ function FicheProposee({
         <ErrorAlert error={erreur} />
         <Group gap="xs">
           <StatusChip etat="attention">À décider</StatusChip>
-          <Text size="sm" fw={600}>
+          <Text className="texte-titre" size="sm">
             {m.titre}
           </Text>
           <Text size="xs" c="dimmed">
@@ -480,7 +485,7 @@ export function MethodesAssistant({ profils }: { profils: Profils }) {
                   <StatusChip etat={m.etat === 'validee' ? 'succes' : 'neutre'}>
                     {m.etat === 'validee' ? 'Validée' : 'Refusée'}
                   </StatusChip>
-                  <Text size="sm" fw={600}>
+                  <Text className="texte-titre" size="sm">
                     {m.titre}
                   </Text>
                 </Group>
@@ -626,20 +631,24 @@ export function QuestionsAssistant() {
   return (
     <Card withBorder>
       <Stack>
-        <Title order={2} size="h4">
-          Questions posées par l’assistant
-        </Title>
-        <Text size="sm" c="dimmed">
+        <TitreExplique
+          titre={
+            <Title order={2} size="h4">
+              Questions posées par l’assistant
+            </Title>
+          }
+          libelle="À propos des questions de l’assistant"
+        >
           L’assistant interroge le responsable d’un élément quand il lui manque une information. Sans réponse, il
           relance une fois, puis vous le signale.
-        </Text>
+        </TitreExplique>
         <ErrorAlert error={q.error} />
         {q.data && liste.length === 0 && <Text c="dimmed">Aucune question pour le moment.</Text>}
         {liste.map((x) => (
           <Stack key={x.id} gap="xs">
             <Group gap="xs">
               <StatusChip etat={ETATS_QUESTION[x.etat].etat}>{ETATS_QUESTION[x.etat].libelle}</StatusChip>
-              <Text size="sm" fw={600}>
+              <Text className="texte-titre" size="sm">
                 {x.objetNom}
               </Text>
               <Text size="xs" c="dimmed" className="horodatage">
@@ -761,13 +770,17 @@ export function PropositionsAssistant({ peutDecider }: { peutDecider: boolean })
   return (
     <Card withBorder>
       <Stack>
-        <Title order={2} size="h4">
-          Propositions de l’assistant
-        </Title>
-        <Text size="sm" c="dimmed">
+        <TitreExplique
+          titre={
+            <Title order={2} size="h4">
+              Propositions de l’assistant
+            </Title>
+          }
+          libelle="À propos des propositions de l’assistant"
+        >
           L’assistant ne crée rien lui-même. Quand il estime qu’une action manque, il la propose : vous la corrigez, la
           confirmez ou la rejetez. Une action confirmée est créée à votre nom, avec vos droits.
-        </Text>
+        </TitreExplique>
         <ErrorAlert error={q.error} />
         {q.data && liste.length === 0 && <Text c="dimmed">Aucune proposition pour le moment.</Text>}
         {liste.map((p) =>
@@ -779,7 +792,7 @@ export function PropositionsAssistant({ peutDecider }: { peutDecider: boolean })
                 <StatusChip etat={p.etat === 'confirmee' ? 'succes' : p.etat === 'rejetee' ? 'neutre' : 'attention'}>
                   {p.etat === 'confirmee' ? 'Confirmée' : p.etat === 'rejetee' ? 'Rejetée' : 'À décider'}
                 </StatusChip>
-                <Text size="sm" fw={600}>
+                <Text className="texte-titre" size="sm">
                   {p.titre}
                 </Text>
               </Group>

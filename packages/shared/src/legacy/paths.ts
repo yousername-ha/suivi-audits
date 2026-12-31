@@ -18,9 +18,9 @@ export const genericYears = (p: string): string => p.replace(/\.\d{4}(?=\.|\[|$)
 export const ID_LISTS: ReadonlyArray<{ path: string; prefix: string; label: string }> = [
   { path: '$.findings[].tasks', prefix: 'TK-', label: 'Tâches des écarts' },
   { path: '$.indicators[].values', prefix: 'IV-', label: 'Valeurs des indicateurs' },
-  { path: '$.ai.plan', prefix: 'AP-', label: "Plan d'action IA" },
+  { path: '$.ai.plan', prefix: 'AP-', label: 'Plan d’action IA' },
   { path: '$.ai.policies', prefix: 'AL-', label: 'Politiques IA' },
-  { path: '$.plan.slots[].proofs', prefix: 'PR-', label: "Preuves des créneaux du plan d'audit" },
+  { path: '$.plan.slots[].proofs', prefix: 'PR-', label: 'Preuves des créneaux du plan d’audit' },
   { path: '$.reviews[].cs.inc.focus', prefix: 'RF-', label: 'Incidents marquants des revues' },
   { path: '$.reviews[].cs.sujet', prefix: 'RS-', label: 'Sujets des revues' },
   { path: '$.crisis.cells[].log', prefix: 'CL-', label: 'Journal des cellules de crise' },

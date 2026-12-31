@@ -19,6 +19,8 @@ export interface Ligne {
   actionsRetard: number;
   occurrencesOuvertes: number;
   occurrencesRetard: number;
+  occurrencesNonRealisees: number;
+  nonConformitesOuvertes: number;
   seriesActives: number;
   ecartsOuverts: number;
   ecartsRetard: number;
@@ -57,6 +59,12 @@ export async function compter(g: Grc, ids: string[], masques: string[], maintena
        count(*) FILTER (WHERE o.kind='action' AND o.data->>'seriesId' IS NULL AND NOT (COALESCE(o.data->>'status','')=ANY(t.ids)) AND o.data->>'dueAt'<$3)::int AS "actionsRetard",
        count(*) FILTER (WHERE o.kind='action' AND o.data->>'seriesId' IS NOT NULL AND NOT (COALESCE(o.data->>'status','')=ANY(t.ids)) AND NOT ${OCCURRENCE_VALIDEE})::int AS "occurrencesOuvertes",
        count(*) FILTER (WHERE o.kind='action' AND o.data->>'seriesId' IS NOT NULL AND NOT (COALESCE(o.data->>'status','')=ANY(t.ids)) AND NOT ${OCCURRENCE_VALIDEE} AND o.data->>'dueAt'<$3)::int AS "occurrencesRetard",
+       count(*) FILTER (WHERE o.kind='action' AND o.data->>'seriesId' IS NOT NULL AND EXISTS (
+         SELECT 1 FROM occurrence_validations ov WHERE ov.objet_id=o.id AND ov.kind='validation' AND ov.result='ko'
+           AND ov.seq=(SELECT max(seq) FROM occurrence_validations ox WHERE ox.objet_id=o.id)
+       ))::int AS "occurrencesNonRealisees",
+       count(*) FILTER (WHERE ${ECART_OUVERT} AND COALESCE(${CLASSIFICATION} IN ('majeure','mineure'),
+         COALESCE(o.data->>'findingType','nonconformity')='nonconformity'))::int AS "nonConformitesOuvertes",
        count(*) FILTER (WHERE o.kind='task_series' AND o.data->'recurrence'->>'active'='true')::int AS "seriesActives",
        count(*) FILTER (WHERE ${ECART_OUVERT})::int AS "ecartsOuverts",
        count(*) FILTER (WHERE ${ECART_OUVERT} AND NULLIF(o.data->>'dueAt','')<to_char($3::timestamptz AT TIME ZONE s.timezone,'YYYY-MM-DD'))::int AS "ecartsRetard",

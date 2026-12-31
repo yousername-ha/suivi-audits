@@ -4,7 +4,8 @@
 import { randomUUID } from 'node:crypto';
 import type { LightMyRequestResponse } from 'fastify';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { type Agent, createTestApp, login, makeUser, type TestApp, type TestUser } from './helpers.js';
+import { OUTILS, type ContexteOutil } from '../src/assistant/outils.js';
+import { type Agent, createTestApp, login, makeUser, sessionUser, type TestApp, type TestUser } from './helpers.js';
 
 const donnees = (extra: Record<string, unknown> = {}) => ({
   description: '',
@@ -188,5 +189,65 @@ describe('tâches d’une action : droits (le responsable d’une tâche est un 
     );
     expect(ok.statusCode, ok.body).toBe(200);
     expect(ok.json().data.taches[0].faite).toBe(true);
+  });
+});
+
+describe('tâches d’une action : désignation déjà enregistrée', () => {
+  const nouveauGroupe = async (nom: string, membres: string[]) => {
+    const id = (await t.svc.db.one<{ id: string }>('INSERT INTO groups(name) VALUES ($1) RETURNING id', [nom]))!.id;
+    for (const m of membres) await t.svc.db.q('INSERT INTO user_groups(user_id, group_id) VALUES ($1, $2)', [m, id]);
+    return id;
+  };
+
+  it('une désignation inchangée ne bloque pas la mise à jour, même si le groupe s’est vidé ; une nouvelle est contrôlée', async () => {
+    const groupe = await nouveauGroupe('Équipe fictive des tâches', [designeUser.id]);
+    const vide = await nouveauGroupe('Équipe fictive sans membre', []);
+    const r = await creer('Action dont une tâche est confiée à un groupe', {
+      taches: [tache({ intitule: 'Tâche du groupe', responsable: { type: 'groupe', id: groupe } })],
+    });
+    expect(r.statusCode, r.body).toBe(200);
+    const o = r.json();
+    // Le groupe se vide : la tâche reste modifiable tant que sa désignation ne change pas.
+    await t.svc.db.q('DELETE FROM user_groups WHERE group_id = $1', [groupe]);
+    const cochee = o.data.taches.map((x: Record<string, unknown>) => ({ ...x, faite: true }));
+    const maj = await admin.put(
+      objet(o.id),
+      { kind: 'action', name: o.name, data: { ...o.data, taches: cochee } },
+      { 'if-match': etag(r) },
+    );
+    expect(maj.statusCode, maj.body).toBe(200);
+    expect(maj.json().data.taches[0]).toMatchObject({ faite: true, responsable: { type: 'groupe', id: groupe } });
+    // Une désignation nouvelle reste contrôlée : un groupe sans membre actif est refusé.
+    const nouvelle = await admin.put(
+      objet(o.id),
+      {
+        kind: 'action',
+        name: o.name,
+        data: { ...o.data, taches: [...cochee, tache({ responsable: { type: 'groupe', id: vide } })] },
+      },
+      { 'if-match': etag(maj) },
+    );
+    expect(nouvelle.statusCode).toBe(422);
+  });
+
+  it('l’assistant ne reçoit pas l’identité des responsables de tâches', async () => {
+    const r = await creer('Action dont la tâche est confiée à une personne', {
+      taches: [tache({ intitule: 'Tâche nominative', responsable: { type: 'utilisateur', id: designeUser.id } })],
+    });
+    expect(r.statusCode, r.body).toBe(200);
+    const lire = OUTILS.find((x) => x.nom === 'lire_element')!;
+    const ctx = {
+      g: t.svc.grc,
+      user: await sessionUser(t, await makeUser(t, 'ta_admin_assistant', 'admin')),
+      perimetres: new Set([P]),
+    } as unknown as ContexteOutil;
+    const lu = (await lire.executer(ctx, { perimetre: P, id: r.json().id })) as {
+      donnees: { champs: { taches: Record<string, unknown>[] } };
+    };
+    expect(JSON.stringify(lu)).not.toContain(designeUser.id);
+    expect(lu.donnees.champs.taches[0]).toMatchObject({
+      intitule: 'Tâche nominative',
+      responsable: 'responsable désigné (identité non transmise)',
+    });
   });
 });

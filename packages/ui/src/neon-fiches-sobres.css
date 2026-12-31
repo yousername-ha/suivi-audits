@@ -215,3 +215,42 @@ html
   color: var(--fiche-encre);
   background: var(--fiche-doux);
 }
+
+/* Scénarios EBIOS RM (ADR 0118) : groupe « Mode opératoire structuré » de la fiche d'un scénario opérationnel, étapes
+   saisies affichées dans l'atelier 4 et dates de l'étude. Tailles et graisses lisibles (au moins 13 px, 500 à 700),
+   jetons de la charte seulement. */
+.champs-groupe {
+  border-color: var(--suivi-trait);
+  background: transparent;
+}
+.champs-groupe .mantine-Fieldset-legend {
+  color: var(--mantine-color-text);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+}
+/* Dans le groupe, chaque étape puis ses mesures occupent toute la ligne, dans l'ordre des phases : la grille des fiches
+   élargies ne les apparie pas en colonnes décalées. */
+html
+  .mantine-Modal-content
+  .mantine-Modal-body
+  .champs-groupe.mantine-Fieldset-root
+  > .fenetre-champs.mantine-Stack-root
+  > .mantine-InputWrapper-root {
+  grid-column: 1 / -1;
+}
+.texte-etapes {
+  margin-block: var(--mantine-spacing-2xs) 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 500;
+}
+.texte-etape-phase {
+  font-weight: 700;
+}
+.texte-etude-dates {
+  margin: 0;
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 500;
+}

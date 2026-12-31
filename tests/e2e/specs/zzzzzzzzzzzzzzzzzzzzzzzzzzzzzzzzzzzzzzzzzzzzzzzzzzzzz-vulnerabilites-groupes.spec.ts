@@ -70,7 +70,7 @@ test('Vulnérabilités : groupes de machines, création, cases à cocher, filtre
     await axe(page);
 
     // Création : nom, description ; la fenêtre du groupe s'ouvre ensuite.
-    await liste.getByRole('button', { name: 'Nouveau groupe', exact: true }).click();
+    await liste.getByRole('button', { name: 'Créer un groupe de machines', exact: true }).click();
     const nouveau = page.getByRole('dialog', { name: 'Nouveau groupe de machines', exact: true });
     await nouveau.getByRole('textbox', { name: 'Nom du groupe' }).fill(nom);
     await nouveau.getByRole('textbox', { name: 'Description' }).fill('Serveurs d’une application fictive.');

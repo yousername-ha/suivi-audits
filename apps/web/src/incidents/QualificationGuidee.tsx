@@ -88,7 +88,7 @@ export function QualificationGuidee({
           </Text>
         </Stack>
         <Stack>
-          <Text fw={600}>Qualification proposée</Text>
+          <Text className="texte-titre">Qualification proposée</Text>
           <Card withBorder>
             <StatusChip etat={ETAT_QUALIFICATION[res.kind] ?? 'neutre'}>{res.kind}</StatusChip>
             <Text size="sm" mt="xs">
@@ -112,7 +112,7 @@ export function QualificationGuidee({
           )}
           {ob.length > 0 && (
             <>
-              <Text fw={600}>À vérifier</Text>
+              <Text className="texte-titre">À vérifier</Text>
               <ul>
                 {ob.map(([t, detail]) => (
                   <li key={t}>

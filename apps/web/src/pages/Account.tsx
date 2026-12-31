@@ -16,6 +16,7 @@ import {
   Title,
 } from '@mantine/core';
 import { TAILLE_LABELS, TAILLES, type FacteursOut, type Preferences } from '@suivi/shared';
+import { PageHeader } from '@suivi/ui';
 import { notifications } from '@mantine/notifications';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import qrcode from 'qrcode-generator';
@@ -28,6 +29,7 @@ import { ErrorAlert, fmtDate } from '../components/common';
 import { usePresence } from '../realtime';
 import { EditeurReglages } from '../notifications/Reglages';
 import { useMe, usePreferences, useRefreshMe } from '../session';
+import { etatSecondFacteur } from '../second-facteur';
 
 interface MySession {
   id: string;
@@ -43,10 +45,14 @@ export function AccountPage() {
   usePresence('account');
   return (
     <Stack className="page">
-      <Title order={1}>Mon compte</Title>
-      <Text c="dimmed">
-        {me.user?.displayName} ({me.user?.username})
-      </Text>
+      <PageHeader
+        title="Mon compte"
+        description={
+          <>
+            {me.user?.displayName} ({me.user?.username})
+          </>
+        }
+      />
       <AffichageCard />
       <ContactCriseCompteCarte />
       <NotificationsCard />
@@ -138,11 +144,10 @@ const THEMES = [
   { value: 'sombre', label: 'Sombre' },
 ];
 
-/** Onglets de page à l'essai (demande du RSSI du 19/11/2026) : deux formes, à réduire à une seule une fois le choix fait. */
-const ONGLETS = [
-  { value: 'barre', label: 'Barre bleu nuit' },
-  { value: 'pastilles', label: 'Pastilles' },
-];
+/* Onglets de page à l'essai (demande du RSSI du 19/11/2026) : le réglage de leur forme (barre ou pastilles) est retiré
+   de Mon compte (critique Verre, constat F89, 11/12/2026). Le fond bleu nuit n'existe plus (neon-verre.css habille les deux
+   formes du même verre) : l'option nommait une teinte retirée. Une préférence déjà enregistrée n'est plus appliquée (Layout.tsx
+   pose toujours la barre) ; aucune donnée n'est modifiée. */
 
 /** Préférences d'affichage : enregistrées sur le serveur, appliquées sur tous les appareils de la personne. */
 function AffichageCard() {
@@ -171,7 +176,7 @@ function AffichageCard() {
           onChange={(v) => v && set({ taille: v as Preferences['taille'] })}
         />
         <div>
-          <Text size="sm" fw={500} mb="2xs" id="densite-label">
+          <Text className="texte-moyen" size="sm" mb="2xs" id="densite-label">
             Densité
           </Text>
           <SegmentedControl
@@ -183,7 +188,7 @@ function AffichageCard() {
           />
         </div>
         <div>
-          <Text size="sm" fw={500} mb="2xs" id="theme-label">
+          <Text className="texte-moyen" size="sm" mb="2xs" id="theme-label">
             Thème
           </Text>
           <SegmentedControl
@@ -195,19 +200,7 @@ function AffichageCard() {
           />
         </div>
         <div>
-          <Text size="sm" fw={500} mb="2xs" id="onglets-label">
-            Onglets de page (essai)
-          </Text>
-          <SegmentedControl
-            aria-labelledby="onglets-label"
-            fullWidth
-            data={ONGLETS}
-            value={prefs.onglets ?? 'barre'}
-            onChange={(v) => set({ onglets: v as NonNullable<Preferences['onglets']> })}
-          />
-        </div>
-        <div>
-          <Text size="sm" fw={500} mb="2xs">
+          <Text className="texte-moyen" size="sm" mb="2xs">
             Ordre du menu
           </Text>
           <Text size="xs" c="dimmed" mb="xs" className="lecture">
@@ -298,6 +291,14 @@ function PasswordCard({ minLen }: { minLen: number }) {
 
 function TotpCard() {
   const refresh = useRefreshMe();
+  const me = useMe();
+  // Critique Verre, constat F74 (11/12/2026) : l'état dit ici est celui du compte (même source et même libellé que la liste
+  // des comptes de l'Administration), plus « Active et obligatoire » écrit en dur.
+  const etat = etatSecondFacteur({
+    totp: !!me.user?.totpEnabled,
+    cles: me.user?.cles,
+    obligatoire: me.mfaRequired,
+  });
   const [pw, setPw] = useState('');
   const [data, setData] = useState<{ secret: string; uri: string } | null>(null);
   const [code, setCode] = useState('');
@@ -314,9 +315,8 @@ function TotpCard() {
       <Title order={2} size="h4" mb="xs">
         Double authentification
       </Title>
-      <Text size="sm" c="dimmed" mb="sm">
-        Active et obligatoire. Pour changer de téléphone, configurez le nouveau ci-dessous (votre mot de passe est
-        demandé).
+      <Text size="sm" c="dimmed" mb="sm" data-etat-second-facteur={etat.ton}>
+        {etat.detail}
       </Text>
       {!data ? (
         <Stack className="formulaire">
@@ -338,7 +338,7 @@ function TotpCard() {
                 .catch((x) => setErr(errorMessage(x)))
             }
           >
-            Configurer un nouveau téléphone
+            {me.user?.totpEnabled ? 'Configurer un nouveau téléphone' : 'Configurer l’application d’authentification'}
           </Button>
         </Stack>
       ) : (

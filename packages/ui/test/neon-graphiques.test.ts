@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  cheminLisse,
   cheminMarque,
   formeMarque,
   graduationsCourbes,
@@ -42,5 +43,35 @@ describe('graphiques Neon, intégrité des représentations', () => {
     expect([0, 1, 2, 3, 4].map(formeMarque)).toEqual(['rond', 'carre', 'triangle', 'losange', 'rond']);
     for (const f of ['rond', 'carre', 'triangle', 'losange'] as const)
       expect(cheminMarque(f, 10, 20)).not.toMatch(/NaN|Infinity/);
+  });
+});
+
+describe('courbe lissée du style « Verre »', () => {
+  const ordonnees = (d: string) => [...d.matchAll(/-?\d+(?:\.\d+)? (-?\d+(?:\.\d+)?)/g)].map((m) => Number(m[1]));
+  it('passe par chaque point et ne dépasse jamais les valeurs qu’elle relie', () => {
+    const points = [
+      { x: 0, y: 100 },
+      { x: 10, y: 20 },
+      { x: 20, y: 20 },
+      { x: 30, y: 140 },
+      { x: 40, y: 60 },
+    ];
+    const d = cheminLisse(points);
+    expect(d.startsWith('M0 100 C')).toBe(true);
+    for (const p of points.slice(1)) expect(d).toContain(` ${p.x} ${p.y}`);
+    expect(d).not.toMatch(/NaN|Infinity/);
+    const ys = ordonnees(d);
+    expect(Math.min(...ys)).toBeGreaterThanOrEqual(20);
+    expect(Math.max(...ys)).toBeLessThanOrEqual(140);
+  });
+  it('un ou deux points : tracé droit, sans courbe', () => {
+    expect(cheminLisse([])).toBe('');
+    expect(cheminLisse([{ x: 1, y: 2 }])).toBe('M1 2');
+    expect(
+      cheminLisse([
+        { x: 1, y: 2 },
+        { x: 5, y: 8 },
+      ]),
+    ).toBe('M1 2 L5 8');
   });
 });

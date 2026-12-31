@@ -92,7 +92,9 @@ test('Traitement : action générée dans le plan choisi ; étude : socle de sé
     await page.reload();
     await page.getByRole('combobox', { name: 'Périmètre affiché', exact: true }).click();
     await page.getByRole('option', { name: perimetre, exact: true }).click();
-    await page.getByRole('button', { name: `Plan d’action de ${risqueNom}`, exact: true }).click();
+    // Critique Verre, constat F57 (11/12/2026) : le plan d'action est dans le menu « Autres actions » de la ligne.
+    await page.getByRole('button', { name: `Autres actions pour ${risqueNom}`, exact: true }).click();
+    await page.getByRole('menuitem', { name: `Plan d’action de ${risqueNom}`, exact: true }).click();
     await expect(page.getByRole('dialog').getByText(traitement)).toBeVisible();
     await page.getByRole('button', { name: `Générer une action pour ${traitement}`, exact: true }).click();
     const dialogue = page.getByRole('dialog');
@@ -113,10 +115,15 @@ test('Traitement : action générée dans le plan choisi ; étude : socle de sé
 
     // Étude : socle de sécurité saisi dans la fiche, restitué dans l'atelier 1.
     await page.goto('/pilotage/etudes');
-    await page.getByRole('button', { name: 'Ouvrir l’étude' }).first().click();
+    // Tuile de l'étude (ateliers « Verre », ADR 0121) : « Ouvrir », puis « Reprendre l’atelier N » une fois l'avancement lu.
+    await page
+      .getByRole('button', { name: /^(Ouvrir|Reprendre l’atelier \d|Consulter)$/ })
+      .first()
+      .click();
     await expect(page.getByText('Aucun socle renseigné')).toBeVisible();
     await page.getByRole('button', { name: 'Fiche de l’étude' }).click();
     const fiche = page.getByRole('dialog');
+    await fiche.getByText('Socle de sécurité et échelles', { exact: true }).click();
     await fiche.getByRole('button', { name: 'Ajouter un référentiel au socle' }).click();
     await fiche.getByLabel('Référentiel', { exact: true }).fill('Politique de sécurité fictive');
     await fiche.getByLabel('Écart constaté').fill('Revue annuelle à planifier');

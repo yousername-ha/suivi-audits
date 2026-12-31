@@ -1,4 +1,4 @@
-import { libelleAcceptabilite, libelleEtatAppreciation, libelleOptionTraitement } from '@suivi/shared';
+import { libelleAcceptabilite, libelleEtatAppreciation, libelleOptionTraitement, pluriel, accord } from '@suivi/shared';
 
 /** Horodatage ISO affiché « jj/mm/aaaa hh:mm » (sans fuseau ni fraction de seconde). */
 const horodatageFr = (v: unknown) => {
@@ -52,7 +52,7 @@ export function committeeReport(input: unknown) {
     <h1>Rapport de pilotage et audit</h1><h2>${escape(scope.name)}</h2><p>Périmètre : ${escape(scope.scope)}</p><p>Généré le ${escape(report.generatedAt)} par ${escape(report.generatedBy)}. Politique métier : version ${escape(record(report.policy).version)}.</p>
     ${
       sections.incidents
-        ? `<h2>Incidents</h2><p>${escape(incidents.length)} incident(s) dans ce périmètre, dont ${escape(incidents.filter((i) => !['Résolu', 'Clos'].includes(String(i.status))).length)} ouvert(s).</p>${table(
+        ? `<h2>Incidents</h2><p>${escape(pluriel(incidents.length, 'incident'))} dans ce périmètre, dont ${escape(incidents.filter((i) => !['Résolu', 'Clos'].includes(String(i.status))).length)} ${accord(incidents.filter((i) => !['Résolu', 'Clos'].includes(String(i.status))).length, 'ouvert')}.</p>${table(
             ['Référence', 'Intitulé', 'Qualification', 'Statut', 'Impact', 'Urgence', 'Détecté le', 'Résolu le'],
             incidents.map((i) => [
               i.id,
@@ -70,7 +70,7 @@ export function committeeReport(input: unknown) {
     ${sections.tasks ? `<h2>Suivi des actions</h2>${table(['Total', 'Closes', 'En retard', 'Sans responsable'], [[taskSummary.total, taskSummary.closed, taskSummary.overdue, taskSummary.unassigned]])}` : ''}
     ${
       sections.risks
-        ? `<h2>Registre et décisions de risques</h2><p>${escape(risks.total)} risques dans le registre. Les niveaux restent propres à chaque version méthodologique.</p>${table(['Code', 'Risque', 'Méthode', 'Version', 'Brut', 'Résiduel', 'Acceptabilité', 'Traitement', 'Réévaluation', 'Décision n°', 'Statut', 'Auteur', 'Date', 'Justification'], riskRows)}<h3>Relations de pilotage</h3>${table(
+        ? `<h2>Registre et décisions de risques</h2><p>${escape(pluriel(Number(risks.total), 'risque'))} dans le registre. Les niveaux restent propres à chaque version méthodologique.</p>${table(['Code', 'Risque', 'Méthode', 'Version', 'Brut', 'Résiduel', 'Acceptabilité', 'Traitement', 'Réévaluation', 'Décision n°', 'Statut', 'Auteur', 'Date', 'Justification'], riskRows)}<h3>Relations de pilotage</h3>${table(
             ['Source', 'Cible', 'Relation'],
             list(risks.edges).map((e) => [e.source_ref, e.target_ref, e.type]),
           )}`

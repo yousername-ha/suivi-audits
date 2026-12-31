@@ -326,13 +326,14 @@ function FichePaginee({ cadre }: { cadre: HTMLElement }) {
       }
       const haute = corps.getBoundingClientRect().top + parseFloat(style.paddingTop);
       const seuil = corps.clientHeight * 0.15;
+      // Intitulés entiers, coupés à l'affichage seulement si la place manque (fiches-parties.ts).
       const reperes: RepereDePartie[] = [];
       for (const e of corps.querySelectorAll<HTMLElement>('[data-fiche-section], [data-fiche-titre]')) {
         if (!visible(e)) continue;
         const declare = e.getAttribute('data-fiche-section');
         reperes.push({
           page: pageDe(e),
-          titre: titreCourt(declare || (e.textContent ?? '')),
+          titre: titreCourt(declare || (e.textContent ?? ''), true),
           explicite: !!declare,
           enTete: e.getBoundingClientRect().top - haute <= seuil,
         });
@@ -350,7 +351,7 @@ function FichePaginee({ cadre }: { cadre: HTMLElement }) {
           .join(' ')
           .trim();
       }
-      titres = nommerParties(total, reperes, champs);
+      titres = nommerParties(total, reperes, champs, true);
       if (
         focus instanceof HTMLElement &&
         focus !== corps &&
@@ -469,37 +470,71 @@ function FichePaginee({ cadre }: { cadre: HTMLElement }) {
     };
   }, [cadre]);
   if (!hote || pagination.titres.length < 2) return null;
+  const premiere = pagination.page === 0;
+  const derniere = pagination.page === pagination.titres.length - 1;
+  /* Précédent et Suivant (critique Verre, constat F48, 11/12/2026) : les parties se parcourent comme des étapes, sans
+     viser leur intitulé. Hors du menu des parties (dont les boutons restent un par partie) ; aux bornes, le bouton reste
+     atteignable (aria-disabled) pour ne pas perdre le focus, et n'agit pas. */
+  const commandesPas = (
+    <div className="fiche-pas" role="group" aria-label="Changer de partie">
+      <button
+        type="button"
+        className="fiche-pas__bouton"
+        data-sans-focus-erreur
+        aria-disabled={premiere || undefined}
+        title={
+          premiere ? 'Première partie de la fiche' : `Partie précédente : ${pagination.titres[pagination.page - 1]}`
+        }
+        onClick={() => !premiere && aller.current(pagination.page - 1)}
+      >
+        Précédent
+      </button>
+      <button
+        type="button"
+        className="fiche-pas__bouton"
+        data-sans-focus-erreur
+        aria-disabled={derniere || undefined}
+        title={derniere ? 'Dernière partie de la fiche' : `Partie suivante : ${pagination.titres[pagination.page + 1]}`}
+        onClick={() => !derniere && aller.current(pagination.page + 1)}
+      >
+        Suivant
+      </button>
+    </div>
+  );
   return createPortal(
-    <nav className="fiche-mini-menu" aria-label="Parties de la fiche">
-      {pagination.titres.map((titre, i) => (
-        <button
-          key={i}
-          type="button"
-          aria-current={pagination.page === i ? 'page' : undefined}
-          title={`${titre} — partie ${i + 1} sur ${pagination.titres.length}`}
-          onClick={() => aller.current(i)}
-          onKeyDown={(e) => {
-            const page =
-              e.key === 'ArrowRight'
-                ? i + 1
-                : e.key === 'ArrowLeft'
-                  ? i - 1
-                  : e.key === 'Home'
-                    ? 0
-                    : e.key === 'End'
-                      ? pagination.titres.length - 1
-                      : null;
-            if (page !== null) {
-              e.preventDefault();
-              aller.current(page, true);
-            }
-          }}
-        >
-          <span aria-hidden="true">{i + 1}</span>
-          {titre}
-        </button>
-      ))}
-    </nav>,
+    <>
+      <nav className="fiche-mini-menu" aria-label="Parties de la fiche">
+        {pagination.titres.map((titre, i) => (
+          <button
+            key={i}
+            type="button"
+            aria-current={pagination.page === i ? 'page' : undefined}
+            title={`${titre} — partie ${i + 1} sur ${pagination.titres.length}`}
+            onClick={() => aller.current(i)}
+            onKeyDown={(e) => {
+              const page =
+                e.key === 'ArrowRight'
+                  ? i + 1
+                  : e.key === 'ArrowLeft'
+                    ? i - 1
+                    : e.key === 'Home'
+                      ? 0
+                      : e.key === 'End'
+                        ? pagination.titres.length - 1
+                        : null;
+              if (page !== null) {
+                e.preventDefault();
+                aller.current(page, true);
+              }
+            }}
+          >
+            <span aria-hidden="true">{i + 1}</span>
+            <span className="fiche-mini-menu__titre">{titre}</span>
+          </button>
+        ))}
+      </nav>
+      {commandesPas}
+    </>,
     hote,
   );
 }

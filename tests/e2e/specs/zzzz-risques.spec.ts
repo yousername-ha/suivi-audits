@@ -50,31 +50,34 @@ test('Risques : étude EBIOS RM, atelier validé, risque issu du scénario et ac
     await page.goto('/pilotage/etudes');
     await page.getByRole('combobox', { name: 'Périmètre affiché', exact: true }).click();
     await page.getByRole('option', { name: s.name, exact: true }).click();
-    await expect(page.getByText('inspirée de la méthode EBIOS Risk Manager')).toBeVisible();
+    // Liste des études (ateliers « Verre », ADR 0121) : recherche et ajout ; l'en-tête n'a plus de description.
+    await expect(page.getByRole('searchbox', { name: 'Rechercher dans les études' })).toBeVisible();
     await page.getByRole('button', { name: 'Nouvelle étude' }).click();
     let d = page.getByRole('dialog');
     await d.getByRole('textbox', { name: 'Intitulé', exact: true }).fill('Étude fictive de recette');
     await d.getByRole('textbox', { name: 'Objet de l’étude', exact: true }).fill('Service fictif de recette');
-    await d.getByRole('textbox', { name: 'Périmètre étudié', exact: true }).fill('Plateforme fictive');
+    // Fiche d'une étude : le périmètre étudié se choisit parmi les périmètres existants.
+    await choisir(page, 'Périmètre étudié', s.name);
     await d.getByRole('button', { name: 'Enregistrer', exact: true }).click();
     await expect(d).toHaveCount(0);
-    await page.getByRole('button', { name: 'Ouvrir l’étude' }).click();
+    await page.getByRole('button', { name: /^(Ouvrir|Reprendre l’atelier \d|Consulter)$/ }).click();
 
     // Atelier 1 : valeur métier, puis événement redouté relié (référence typée) et gradué.
-    await page.getByRole('button', { name: 'Ajouter : Valeur métier' }).click();
+    await page.getByRole('button', { name: 'Ajouter une valeur métier' }).click();
     d = page.getByRole('dialog');
     await d.getByRole('textbox', { name: 'Intitulé', exact: true }).fill('Prise en charge fictive');
     await d.getByRole('button', { name: 'Enregistrer', exact: true }).click();
     await expect(d).toHaveCount(0);
-    await page.getByRole('button', { name: 'Ajouter : Événement redouté' }).click();
+    await page.getByRole('button', { name: 'Ajouter un événement redouté' }).click();
     d = page.getByRole('dialog');
     await d.getByRole('textbox', { name: 'Intitulé', exact: true }).fill('Interruption du service');
     await choisir(page, 'Valeur métier', 'Prise en charge fictive');
     await choisir(page, 'Gravité', '3 — Grave');
     await d.getByRole('button', { name: 'Enregistrer', exact: true }).click();
     await expect(d).toHaveCount(0);
-    const atelier1 = page.getByRole('region', { name: 'Atelier 1 — Cadrage et socle de sécurité' });
-    await expect(atelier1.getByRole('row', { name: /Interruption du service/ })).toContainText('Gravité 3 — Grave');
+    const evenement = page.locator('.em-element').filter({ hasText: 'Interruption du service' });
+    await expect(evenement).toContainText('Prise en charge fictive');
+    await expect(evenement).toContainText('G3');
 
     // Validation de l'atelier 1 : décision tracée, liée aux travaux de l'atelier.
     await page.getByRole('button', { name: 'Valider l’atelier' }).click();
@@ -96,20 +99,32 @@ test('Risques : étude EBIOS RM, atelier validé, risque issu du scénario et ac
       data: { studyRef: 'object:' + etude.id, attackSequence: 'Courriel piégé puis chiffrement', likelihood: 2 },
     });
     await page.reload();
-    await page.getByRole('button', { name: 'Ouvrir l’étude' }).click();
-    await page.getByRole('tab', { name: '4. Scénarios opérationnels' }).click();
+    await page.getByRole('button', { name: /^(Ouvrir|Reprendre l’atelier \d|Consulter)$/ }).click();
+    // Atelier 5 : le scénario opérationnel choisi (le seul ici) propose « Créer le risque ».
+    await page
+      .getByRole('navigation', { name: 'Ateliers de l’étude' })
+      .getByRole('button', { name: /Traitement/ })
+      .click();
     await page.getByRole('button', { name: 'Créer le risque' }).click();
-    d = page.getByRole('dialog', { name: 'Créer — Risque' });
-    await expect(d.getByRole('textbox', { name: 'Nom de la fiche' })).toHaveValue('Risque : Hameçonnage fictif');
-    await d.getByRole('textbox', { name: 'Menace', exact: true }).fill('Rançongiciel');
+    d = page.getByRole('dialog', { name: 'Ajouter un risque' });
+    // Fenêtre « Verre » du risque : l'intitulé s'appelle « Risque » ; l'analyse et le traitement sont des onglets, les
+    // menaces une liste.
+    await expect(d.getByRole('textbox', { name: 'Risque', exact: true })).toHaveValue('Risque : Hameçonnage fictif');
+    await d.getByRole('tab', { name: 'Analyse', exact: true }).click();
+    await d.getByRole('button', { name: 'Ajouter une menace', exact: true }).click();
+    await d.getByRole('combobox', { name: 'Menace', exact: true }).fill('Rançongiciel');
+    await d.getByRole('combobox', { name: 'Menace', exact: true }).press('Enter');
+    await expect(d.getByRole('button', { name: 'Modifier Rançongiciel', exact: true })).toBeVisible();
+    await d.getByRole('tab', { name: 'Traitement', exact: true }).click();
     await choisir(page, 'Stratégie', 'Accepter');
     await d.getByRole('textbox', { name: 'Justification d’acceptation' }).fill('Réduction disproportionnée en recette');
-    await d.getByRole('button', { name: 'Enregistrer la fiche' }).click();
+    await d.getByRole('button', { name: 'Enregistrer', exact: true }).click();
     await expect(d).toHaveCount(0);
 
     // Un risque jamais apprécié ne s'accepte pas (6.1.3 f et 8.3, BUG-039) : appréciation préparée par l'API, niveaux imposés
     // par la matrice de la méthode.
     const risque = (await (await page.request.get(root + '/objects?kind=risk')).json()).items[0];
+    expect(risque.data.threat).toBe('Rançongiciel');
     const cote = { dimensions: { severity: 'impact_2' }, likelihood: 'likelihood_2', level: null, inputs: {} };
     const appreciation = {
       ratings: { gross: cote, residual: cote },

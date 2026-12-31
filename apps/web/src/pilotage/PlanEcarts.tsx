@@ -4,7 +4,7 @@
 import { Alert, Button, Group, List, Modal, Select, Stack, Text, TextInput } from '@mantine/core';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { LIBELLES_ETAT, type EtatExigence, type RegistreDto } from '@suivi/shared';
+import { LIBELLES_ETAT, type EtatExigence, type RegistreDto, pluriel, accord } from '@suivi/shared';
 import { api, get } from '../api';
 import { ErrorAlert } from '../components/common';
 
@@ -55,7 +55,7 @@ export function PlanEcarts({ smsi, frameworkId, onClose }: { smsi: string; frame
       });
       setResultat(
         r.creees
-          ? `${r.creees} action(s) créée(s) et liée(s) à leur exigence. Les évaluations ne sont pas modifiées.`
+          ? `${pluriel(r.creees, 'action créée et liée', 'actions créées et liées')} à leur exigence. Les évaluations ne sont pas modifiées.`
           : 'Aucune action à créer : chaque écart est déjà porté par une action.',
       );
       await qc.invalidateQueries({ queryKey: ['grc', smsi] });
@@ -73,9 +73,10 @@ export function PlanEcarts({ smsi, frameworkId, onClose }: { smsi: string; frame
         {a && (
           <>
             <Text size="sm">
-              {a.nom} : {a.ecarts} écart(s) (exigences applicables non implémentées ou partielles), dont{' '}
-              {a.dejaCouverts} déjà porté(s) par une action. {a.aCreer} action(s) seraient créées ; {a.horsEcart}{' '}
-              exigence(s) ne sont pas des écarts.
+              {a.nom} : {pluriel(a.ecarts, 'écart')} (exigences applicables non implémentées ou partielles), dont{' '}
+              {a.dejaCouverts} déjà {accord(a.dejaCouverts, 'porté')} par une action.{' '}
+              {pluriel(a.aCreer, 'action serait créée', 'actions seraient créées')} ;{' '}
+              {pluriel(a.horsEcart, 'exigence n’est pas un écart', 'exigences ne sont pas des écarts')}.
             </Text>
             {a.avertissements.map((w) => (
               <Alert key={w} color="blue">
