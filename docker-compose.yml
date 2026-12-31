@@ -46,7 +46,7 @@ services:
 
   db:
     <<: *hardening
-    image: postgres:18-alpine@sha256:10a5c69a83035ab5239f5620d708520e8b28f5aa1f2b20143e6024532edadfb5
+    image: postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
     depends_on:
       init: { condition: service_completed_successfully }
     environment:
@@ -103,7 +103,7 @@ services:
   # au démarrage normal. Moteur 17 sur l'ancien dossier de données, sans réseau ; exporte la base vers etat/migration-postgresql.
   db-pg17:
     profiles: ['migration-postgresql']
-    image: postgres:17-alpine@sha256:266d3c257594e195b309ae9d1805e54c788f1d7b375f56bf6c367aac6c917e7b
+    image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
     user: '70:70'
     entrypoint: ['sh', '/migration/exporter-pg17.sh']
     network_mode: none
@@ -267,7 +267,7 @@ services:
   # Les deux s'exécutent sans privilège (utilisateur clamav, uid 100), système de fichiers en lecture seule.
   clamav:
     <<: *hardening
-    image: clamav/clamav:1.5@sha256:bda39705e291105049c3936e2803ac90b955172af8030f94f05dce1252df6c6d
+    image: clamav/clamav:1.5@sha256:46eb6eaa5c37f92e472b9347090a5bb09f6d2ed57a0fce36af0843ddea98eddd
     profiles: ['antivirus']
     user: '100:101'
     entrypoint: ['/init-unprivileged']
@@ -290,7 +290,7 @@ services:
 
   freshclam:
     <<: *hardening
-    image: clamav/clamav:1.5@sha256:bda39705e291105049c3936e2803ac90b955172af8030f94f05dce1252df6c6d
+    image: clamav/clamav:1.5@sha256:46eb6eaa5c37f92e472b9347090a5bb09f6d2ed57a0fce36af0843ddea98eddd
     profiles: ['antivirus']
     user: '100:101'
     entrypoint: ['/init-unprivileged']
