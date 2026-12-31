@@ -1,7 +1,7 @@
 # ADR 0123 — Métriques des tâches récurrentes
 
-- Statut : proposée. Le besoin vient du RSSI (30/12/2026) ; le point 4 (droits de saisie) est un choix provisoire de la
-  session, à confirmer par le RSSI avant la fusion.
+- Statut : proposée. Le besoin vient du RSSI (30/12/2026). Le point 4 (droits) applique les deux rôles qu'il a rappelés le
+  31/12/2026, pilote et contributeur.
 - Date : 2026-12-30
 - Numéro : 0123 ; migration `112`.
 - **Complète** les validations d'occurrences (migration `030`) et les objectifs et indicateurs du Pilotage.
@@ -22,9 +22,10 @@ de valider la tâche et qu'ils alimentent les KPI, les tableaux de bord et les o
 3. **Une transaction.** La validation et toutes ses mesures s'enregistrent ensemble ou pas du tout. Le journal immuable garde
    le nom et la valeur (`occurrence_validations.mesures`). La mesure porte l'identifiant de l'occurrence : rouvrir puis
    revalider remplace la valeur et conserve sa date, sans ajouter de point à la courbe.
-4. **Droits.** Associer un indicateur demande de modifier le module Pilotage et d'écrire dans le périmètre. Le remplir demande
-   seulement le droit de contribuer à l'occurrence, et ne donne accès qu'aux indicateurs associés à sa série. Autre choix
-   possible : exiger aussi le droit Pilotage pour remplir, ce qui empêcherait un contributeur de déclarer la tâche réalisée.
+4. **Droits.** Le pilote du périmètre choisit les métriques d'une tâche (il faut pouvoir modifier le module Pilotage et écrire
+   dans le périmètre). Le contributeur, personne ou groupe ajouté sur la tâche récurrente ou sur son registre (ADR 0092), les
+   remplit en validant : il n'écrit que dans les indicateurs associés à la tâche et ne change pas leur liste, même sur une
+   tâche qu'il a créée. Preuves : `apps/api/test/metriques-roles.test.ts`.
 5. **Suppression.** Supprimer un indicateur (ou son objectif) le retire des séries, car son identifiant peut resservir.
    Module Pilotage désactivé : aucune métrique n'est demandée.
 
@@ -35,3 +36,5 @@ de valider la tâche et qu'ils alimentent les KPI, les tableaux de bord et les o
 - Changer l'état d'une occurrence dans sa fiche d'action, sans passer par la validation, ne demande pas les métriques.
 - Une occurrence rouverte puis déclarée « Non réalisée » garde sa mesure précédente dans l'indicateur ; elle se supprime dans
   la fiche de l'indicateur.
+- Antérieur à cette décision : un contributeur ajouté sur une seule tâche récurrente n'accède qu'aux occurrences créées
+  ensuite. Celles déjà créées gardent leur attribution d'origine et lui restent fermées.
