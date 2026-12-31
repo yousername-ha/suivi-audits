@@ -12,6 +12,11 @@ ignoredOptionalDependencies:
 # détection d'un paquet compromis) ; une version publiée avec une preuve de confiance plus faible que les précédentes
 # (provenance perdue) est refusée ; une dépendance transitive ne peut venir que du registre (ni git ni archive distante).
 minimumReleaseAge: 10080
+# Exception ponctuelle (décision du RSSI du 31/12/2026, ADR 0063) : correctif de sécurité, ces deux versions exactes
+# seulement. À retirer une fois le délai écoulé (01/01/2027 au soir).
+minimumReleaseAgeExclude:
+  - minimatch@11.0.25
+  - '@isaacs/nonrecursive-glob-match@1.1.13'
 trustPolicy: no-downgrade
 blockExoticSubdeps: true
 # Exceptions de l'audit des dépendances (ADR 0063, addendum du 31/10/2026), sur décision du RSSI : une par avis, justifiée

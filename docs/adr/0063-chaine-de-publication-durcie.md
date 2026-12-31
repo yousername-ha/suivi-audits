@@ -147,3 +147,10 @@ GHSA-m6qr-m48x-3xhh ni GHSA-w3gc-668g-rf8f ; la liste `ignoreGhsas` est vide.
 L'exception go-jose v3 (CVE-2026-116587) a expiré le 27/12/2026. Réexamen du 30/12/2026 : Caddy 2.11.9 reste la dernière
 version publiée et embarque toujours go-jose v3.0.5 ; l'exposition est inchangée. Décision du RSSI : exception prolongée
 jusqu'au 27/01/2027, ou jusqu'à la sortie d'un Caddy sans go-jose v3 si elle est plus proche.
+
+## Addendum du 31/12/2026 — exception ponctuelle au délai de 7 jours (minimatch)
+
+`minimatch` 11.0.22, tiré par ESLint seulement (outil de développement absent des images publiées), fait échouer `pnpm audit`.
+Le correctif 11.0.25 et sa dépendance `@isaacs/nonrecursive-glob-match` 1.1.13 (GHSA-69rp-mmxg-f33g) datent du 25/12/2026 :
+le délai de 7 jours ne les admettait que le 01/01/2027 au soir. Décision du RSSI du 31/12/2026 : exception accordée pour
+cette fois. `minimumReleaseAgeExclude` ne nomme que ces deux versions exactes ; à retirer dès que le délai est écoulé.
