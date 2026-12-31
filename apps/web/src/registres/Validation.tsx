@@ -9,7 +9,8 @@ import {
   fenetreOccurrence,
   RESULTAT_LABELS,
   RESULTATS_VALIDATION,
-  lireMetrique,
+  formatNombreUnite,
+  lireReleve,
   type EtatValidation,
   type GrcObject,
   type MetriqueAttendue,
@@ -20,6 +21,7 @@ import { DataTable } from '@suivi/ui';
 import { api, get } from '../api';
 import { ErrorAlert, fmtDate } from '../components/common';
 import type { AccesElement } from './Contribution';
+import { nomEtUnite } from '../pilotage/metriques';
 import { actualiserObjectifsEtProcessus } from '../processus/actualisation';
 import { listeCourante } from './liste-courante';
 
@@ -111,25 +113,25 @@ export function MetriquesValidation({
     <Stack gap="xs" role="group" aria-label="Métriques à renseigner">
       <Text className="texte-titre">Métriques à renseigner</Text>
       <Text size="sm" c="dimmed">
-        Ces valeurs alimentent les objectifs et les tableaux de bord, à la date du jour.
+        Ces valeurs sont enregistrées à la date de l’échéance et alimentent les indicateurs.
       </Text>
       <div className="metriques-validation">
         {metriques.map((m) => {
           const saisie = valeurs[m.id] ?? '';
+          const dernier = m.precedents.at(-1);
           return (
             <TextInput
               key={m.id}
-              label={m.nom}
-              description={[
-                m.cible ? `Cible ${m.cible}` : 'Cible à définir',
-                m.derniere
-                  ? `dernière valeur ${m.derniere.valeur}${m.derniere.date ? ` le ${dateFr(m.derniere.date)}` : ''}`
-                  : 'jamais mesurée',
-              ].join(' · ')}
+              label={nomEtUnite(m)}
+              description={
+                dernier
+                  ? `Dernière valeur : ${formatNombreUnite(dernier.valeur, m.unite)} le ${dateFr(dernier.date)}`
+                  : 'Premier relevé'
+              }
               descriptionProps={{ 'data-aide-permanente': true }}
               required
               maxLength={120}
-              inputMode={m.nombre ? 'decimal' : undefined}
+              inputMode="decimal"
               value={saisie}
               error={saisie.trim() ? erreurMetrique(m, saisie) : undefined}
               onChange={(e) => onChange(m.id, e.currentTarget.value)}
@@ -141,8 +143,8 @@ export function MetriquesValidation({
   );
 }
 /** Même lecture que le serveur, qui reste seul juge. */
-export function erreurMetrique(m: MetriqueAttendue, saisie: string): string | undefined {
-  const lu = lireMetrique({ dir: m.nombre ? '≤' : m.cible.startsWith('=') ? '=' : '' }, saisie);
+export function erreurMetrique(m: { unite: string }, saisie: string): string | undefined {
+  const lu = lireReleve(saisie, m.unite);
   return 'erreur' in lu ? lu.erreur : undefined;
 }
 
@@ -222,7 +224,7 @@ export function ValidationOccurrence({
       setPreuve('');
       setMotif('');
       setValeurs({});
-      if (chemin === '' && metriques.length) {
+      if (chemin === '') {
         await qc.invalidateQueries({ queryKey: ['grc', smsi] });
         await actualiserObjectifsEtProcessus(qc, smsi);
       }

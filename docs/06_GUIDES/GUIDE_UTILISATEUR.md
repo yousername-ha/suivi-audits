@@ -497,9 +497,10 @@ un environnement de recette autorisé pour les opérations sensibles.
 2. Renseigner responsable, échéance, statut, justificatifs et relations ; ne pas recopier l’action pour chaque objet.
 3. Passer entre liste, Kanban, calendrier, planning/Gantt et tableau de bord ; les cinq vues utilisent la même donnée.
 4. Dans Tâches récurrentes, préparer série/fréquence/fuseau et vérifier ses occurrences et rappels. « Métriques à
-   renseigner à la validation » associe un ou plusieurs indicateurs du périmètre : leur valeur est demandée quand une
-   occurrence est déclarée « Réalisée », puis alimente les objectifs et les tableaux de bord. Associer une métrique demande
-   le droit de modifier le Pilotage ; la remplir demande seulement de pouvoir valider la tâche.
+   relever à la validation » choisit les chiffres demandés quand une occurrence est déclarée « Réalisée » ; une métrique est
+   un nom et une unité. Pour la suivre avec une cible, ouvrir un indicateur (Objectifs et indicateurs, onglet Définition) et
+   écrire sa formule, par exemple « [Exploitables] / [Total] * 100 ». Créer ou choisir une métrique demande le droit de
+   modifier le Pilotage ; la remplir demande seulement de pouvoir valider la tâche.
 5. Terminer selon le workflow avec justification ; clôture d’action et réévaluation du risque sont distinctes.
 
 Champs/paramètres : Champs exacts dans le formulaire courant ou le contrat API ; pour une famille historique, inventaire détaillé restant à recetter.

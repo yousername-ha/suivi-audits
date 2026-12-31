@@ -495,9 +495,9 @@ export const SeriesData = z
     priority: z.enum(['low', 'normal', 'high', 'urgent']),
     recurrence: Recurrence,
     refs: z.array(GrcRef).max(100),
-    /** Métriques (indicateurs du périmètre) à renseigner quand une occurrence est déclarée réalisée (ADR 0123). */
-    indicateurs: z
-      .array(z.string().trim().min(1).max(60))
+    /** Métriques du périmètre à relever quand une occurrence est déclarée réalisée (ADR 0123). */
+    metriques: z
+      .array(z.uuid())
       .max(METRIQUES_SERIE_MAX, `Une tâche récurrente compte au plus ${METRIQUES_SERIE_MAX} métriques.`)
       .refine((v) => new Set(v).size === v.length, 'Métriques dupliquées.')
       .optional(),

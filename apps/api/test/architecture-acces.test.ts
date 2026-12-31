@@ -92,7 +92,7 @@ const LISTE_BLANCHE: Record<string, Entree> = {
   'pilotage/metriques-taches.ts': {
     categorie: 'ecriture',
     raison:
-      'métriques des tâches récurrentes (ADR 0123) : indicateurs du seul périmètre de l’occurrence, après contrôle du droit d’y contribuer ; séries du même périmètre pour le retrait d’un indicateur supprimé',
+      'métriques des tâches récurrentes (ADR 0123) : indicateurs à formule du seul périmètre de l’occurrence, recalculés après contrôle du droit d’y contribuer ; séries du même périmètre, pour dire qui relève une métrique et retirer celle qu’on supprime',
   },
   'pilotage/objectifs.ts': {
     categorie: 'ecriture',

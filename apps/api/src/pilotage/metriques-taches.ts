@@ -1,16 +1,23 @@
-/* Métriques des tâches récurrentes (ADR 0123) : une série désigne des indicateurs de son périmètre ; déclarer une de ses
-   occurrences « Réalisée » demande leur valeur, inscrite comme mesure de l'indicateur (suivi_indicateurs_valeurs), donc lue par
-   les objectifs, la synthèse et les tableaux de bord sans copie.
-   Droits : associer un indicateur demande de pouvoir le modifier (module Pilotage et périmètre en écriture). La personne qui
-   valide l'occurrence n'a besoin que de son droit de contribuer : elle n'écrit que dans les indicateurs associés. */
+/* Métriques des tâches récurrentes (ADR 0123). Une métrique est un chiffre brut du périmètre (nom, unité) ; une tâche
+   récurrente désigne celles à relever ; déclarer une de ses occurrences « Réalisée » demande leur valeur. L'indicateur porte la
+   formule et la cible : ses mesures sont recalculées ici, dans l'état de l'outil de suivi (suivi_indicateurs_valeurs), donc
+   lues par les objectifs, la synthèse, les exports et les tableaux de bord sans règle particulière.
+   Droits : gérer ou associer une métrique demande le module Pilotage et le périmètre en écriture (le pilote). La personne qui
+   valide l'occurrence n'a besoin que de son droit de contribuer : elle n'écrit que les métriques associées. */
 import {
-  formatValeurIndicateur,
+  dateReleve,
+  formatNombreUnite,
   GRC_MODULES,
-  jourParis,
-  lireMetrique,
-  valeurIndicateur,
+  lireFormule,
+  lireReleve,
+  MetriqueBody,
+  metriquesDe,
+  serieFormule,
   type MesureValidation,
+  type Metrique,
   type MetriqueAttendue,
+  type MetriqueDto,
+  type Releve,
   type ValidationOccurrenceBody,
 } from '@suivi/shared';
 import { isObject, type JsonObject } from '@suivi/shared/legacy';
@@ -21,19 +28,169 @@ import { perimetreDe } from '../historique/registre.js';
 import { HttpError } from '../http/errors.js';
 import { verrouillerEtat } from '../legacy/store.js';
 
-const lignes = (etat: JsonObject): JsonObject[] =>
-  (Array.isArray(etat.indicators) ? (etat.indicators as unknown[]) : []).filter(isObject);
-const calcule = (i: JsonObject) => !!i.calc && i.auto !== false;
+/** Relevés précédents présentés avec le champ de saisie. */
+const PRECEDENTS = 6;
+const lignes = (etat: JsonObject, smsi: string): JsonObject[] =>
+  (Array.isArray(etat.indicators) ? (etat.indicators as unknown[]) : [])
+    .filter(isObject)
+    .filter((i) => perimetreDe(i) === smsi);
 const nomDe = (i: JsonObject) => (typeof i.name === 'string' && i.name.trim()) || String(i.id);
-export const indicateursDe = (serie: { data: Record<string, unknown> } | null): string[] =>
-  Array.isArray(serie?.data.indicateurs)
-    ? serie.data.indicateurs.filter((i): i is string => typeof i === 'string')
-    : [];
+const formuleDe = (i: JsonObject) => (typeof i.formule === 'string' ? i.formule : '');
+/** Métriques d'un indicateur ; aucune s'il n'a pas de formule lisible. */
+const utilisees = (i: JsonObject): string[] => {
+  const lu = formuleDe(i) ? lireFormule(formuleDe(i)) : null;
+  return lu && 'expression' in lu ? metriquesDe(lu.expression) : [];
+};
+export const metriquesSerie = (serie: { data: Record<string, unknown> } | null): string[] =>
+  Array.isArray(serie?.data.metriques) ? serie.data.metriques.filter((i): i is string => typeof i === 'string') : [];
 
 export class MetriquesTaches {
   constructor(private readonly g: Grc) {}
 
-  /** Association : seuls les indicateurs ajoutés sont contrôlés, pour qu'une fiche déjà associée reste modifiable par un
+  private async duPerimetre(smsi: string, c?: Client): Promise<Metrique[]> {
+    const sql = 'SELECT id, nom, unite FROM metriques WHERE smsi_id=$1 ORDER BY lower(nom), id';
+    return (await (c ? c.query<Metrique>(sql, [smsi]) : this.g.db.q<Metrique>(sql, [smsi]))).rows;
+  }
+  private async releves(ids: readonly string[], c: Client): Promise<Releve[]> {
+    return (
+      await c.query<Releve>(
+        `SELECT metrique_id AS "metriqueId", to_char(date,'YYYY-MM-DD') AS date, valeur FROM metriques_releves
+         WHERE metrique_id = ANY($1::uuid[]) ORDER BY date, created_at, occurrence_id`,
+        [[...ids]],
+      )
+    ).rows;
+  }
+
+  /* -------------------------------------------------------------------------------- Métriques du périmètre */
+
+  async lister(smsi: string, user: SessionUser): Promise<MetriqueDto[]> {
+    await this.g.permission(user, GRC_MODULES.indicator, 'lire');
+    await this.g.access(smsi, user);
+    const metriques = await this.duPerimetre(smsi);
+    if (!metriques.length) return [];
+    const releves = await this.g.db.q<{ id: string; n: number; valeur: number; date: string }>(
+      `SELECT DISTINCT ON (r.metrique_id) r.metrique_id AS id, r.valeur, to_char(r.date,'YYYY-MM-DD') AS date,
+              (count(*) OVER (PARTITION BY r.metrique_id))::int AS n
+       FROM metriques_releves r JOIN metriques m ON m.id=r.metrique_id WHERE m.smsi_id=$1
+       ORDER BY r.metrique_id, r.date DESC, r.created_at DESC, r.occurrence_id DESC`,
+      [smsi],
+    );
+    const parId = new Map(releves.rows.map((r) => [r.id, r]));
+    const series = (
+      await this.g.db.q<{ id: string; nom: string; metriques: string[] }>(
+        `SELECT id, name AS nom, data->'metriques' AS metriques FROM grc_objects
+         WHERE smsi_id=$1 AND kind='task_series' AND NOT archived AND jsonb_typeof(data->'metriques')='array'
+         ORDER BY name, id`,
+        [smsi],
+      )
+    ).rows;
+    const etat = await this.g.legacy.recompose();
+    const indicateurs = lignes(etat?.data ?? {}, smsi).map((i) => ({
+      id: String(i.id),
+      nom: nomDe(i),
+      metriques: utilisees(i),
+    }));
+    const quiCite = (l: { id: string; nom: string; metriques: string[] }[], id: string) =>
+      l.filter((x) => x.metriques.includes(id)).map(({ id, nom }) => ({ id, nom }));
+    return metriques.map((m) => {
+      const r = parId.get(m.id);
+      return {
+        ...m,
+        releves: r?.n ?? 0,
+        dernier: r ? { valeur: r.valeur, date: r.date } : null,
+        taches: quiCite(series, m.id),
+        indicateurs: quiCite(indicateurs, m.id),
+      };
+    });
+  }
+
+  private async exigerPilote(smsi: string, user: SessionUser, c: Client, droit: 'modifier' | 'supprimer' = 'modifier') {
+    await this.g.permission(user, GRC_MODULES.indicator, droit);
+    await this.g.access(smsi, user, true, c);
+  }
+  private async exigerNomLibre(smsi: string, nom: string, c: Client, sauf?: string) {
+    const pris = await c.query('SELECT 1 FROM metriques WHERE smsi_id=$1 AND lower(nom)=lower($2) AND id<>$3', [
+      smsi,
+      nom,
+      sauf ?? '00000000-0000-0000-0000-000000000000',
+    ]);
+    if (pris.rowCount) throw new HttpError(409, `La métrique « ${nom} » existe déjà dans ce périmètre.`);
+  }
+
+  async creer(smsi: string, input: unknown, user: SessionUser, ip: string): Promise<Metrique> {
+    const b = MetriqueBody.parse(input);
+    return this.g.db.tx(async (c) => {
+      await this.exigerPilote(smsi, user, c);
+      await verrouillerEtat(c);
+      await this.exigerNomLibre(smsi, b.nom, c);
+      const r = await c.query<Metrique>(
+        'INSERT INTO metriques(smsi_id, nom, unite, created_by) VALUES ($1,$2,$3,$4) RETURNING id, nom, unite',
+        [smsi, b.nom, b.unite, user.username],
+      );
+      await this.g.db.audit(user, ip, 'metrique.creee', r.rows[0]!.id, { smsi, nom: b.nom, unite: b.unite }, c);
+      return r.rows[0]!;
+    }, user.username);
+  }
+
+  /** Renommer ne touche ni les tâches ni les formules, qui désignent la métrique par son identifiant. */
+  async modifier(smsi: string, id: string, input: unknown, user: SessionUser, ip: string): Promise<Metrique> {
+    const b = MetriqueBody.parse(input);
+    return this.g.db.tx(async (c) => {
+      await this.exigerPilote(smsi, user, c);
+      await verrouillerEtat(c);
+      await this.exigerNomLibre(smsi, b.nom, c, id);
+      const r = await c.query<Metrique>(
+        'UPDATE metriques SET nom=$3, unite=$4 WHERE id=$1 AND smsi_id=$2 RETURNING id, nom, unite',
+        [id, smsi, b.nom, b.unite],
+      );
+      if (!r.rowCount) throw new HttpError(404, 'Métrique introuvable.');
+      await this.g.db.audit(user, ip, 'metrique.modifiee', id, { smsi, nom: b.nom, unite: b.unite }, c);
+      return r.rows[0]!;
+    }, user.username);
+  }
+
+  /** Supprime la métrique et ses relevés, et la retire des tâches. Refusé tant qu'un indicateur l'utilise : il perdrait
+      toutes ses valeurs. Le journal des validations garde les siennes. */
+  async supprimer(smsi: string, id: string, user: SessionUser, ip: string) {
+    return this.g.db.tx(async (c) => {
+      await this.exigerPilote(smsi, user, c, 'supprimer');
+      await verrouillerEtat(c);
+      const m = (await this.duPerimetre(smsi, c)).find((x) => x.id === id);
+      if (!m) throw new HttpError(404, 'Métrique introuvable.');
+      const etat = await this.g.legacy.recompose(c);
+      const citee = lignes(etat?.data ?? {}, smsi).filter((i) => utilisees(i).includes(id));
+      if (citee.length)
+        throw new HttpError(
+          409,
+          `« ${m.nom} » sert à calculer : ${citee.map(nomDe).join(', ')}. Modifiez d’abord la formule de l’indicateur.`,
+        );
+      const series = await c.query<{ id: string }>(
+        `SELECT id FROM grc_objects WHERE smsi_id=$1 AND kind='task_series' AND data->'metriques' ? $2 ORDER BY id FOR UPDATE`,
+        [smsi, id],
+      );
+      for (const s of series.rows) {
+        const o = await this.g.raw(s.id, c);
+        if (!o) continue;
+        const restantes = metriquesSerie(o).filter((x) => x !== id);
+        await this.g.write(c, o, o.name, { ...o.data, metriques: restantes }, user, ip, 'Métrique supprimée');
+      }
+      const releves = await c.query('DELETE FROM metriques_releves WHERE metrique_id=$1', [id]);
+      await c.query('DELETE FROM metriques WHERE id=$1', [id]);
+      await this.g.db.audit(
+        user,
+        ip,
+        'metrique.supprimee',
+        id,
+        { smsi, nom: m.nom, releves: releves.rowCount ?? 0 },
+        c,
+      );
+      return { id, releves: releves.rowCount ?? 0, taches: series.rows.length };
+    }, user.username);
+  }
+
+  /* -------------------------------------------------------------------------------- Tâche récurrente */
+
+  /** Association : seules les métriques ajoutées sont contrôlées, pour qu'une fiche déjà associée reste modifiable par un
       gestionnaire de la série qui n'a pas de droit sur le Pilotage. */
   async verifierAssociation(
     smsi: string,
@@ -42,142 +199,156 @@ export class MetriquesTaches {
     user: SessionUser,
     c: Client,
   ) {
-    const ajoutes = apres.filter((id) => !avant.includes(id));
-    if (!ajoutes.length) return;
-    await this.g.permission(user, GRC_MODULES.indicator, 'modifier');
-    await this.g.access(smsi, user, true, c);
-    const etat = await this.g.legacy.recompose(c);
-    const connus = new Map(
-      lignes(etat?.data ?? {})
-        .filter((i) => perimetreDe(i) === smsi)
-        .map((i) => [i.id, i]),
+    const ajoutees = apres.filter((id) => !avant.includes(id));
+    if (!ajoutees.length) return;
+    await this.exigerPilote(smsi, user, c);
+    const connues = new Set((await this.duPerimetre(smsi, c)).map((m) => m.id));
+    if (ajoutees.some((id) => !connues.has(id))) throw new HttpError(422, 'Métrique inconnue dans ce périmètre.');
+  }
+
+  /** Métriques à relever, dans l'ordre choisi ; aucune si le module Pilotage est désactivé. */
+  private async attendues(smsi: string, ids: readonly string[], c?: Client): Promise<Metrique[]> {
+    if (!ids.length || (await this.g.modules.state()).disabled.includes(GRC_MODULES.indicator)) return [];
+    const parId = new Map((await this.duPerimetre(smsi, c)).map((m) => [m.id, m]));
+    return ids.map((id) => parId.get(id)).filter((m) => m !== undefined);
+  }
+
+  /** Métriques à présenter dans le formulaire de validation, avec leurs relevés des échéances précédentes. */
+  async aRenseigner(
+    smsi: string,
+    ids: readonly string[],
+    occurrence: { data: Record<string, unknown> },
+  ): Promise<MetriqueAttendue[]> {
+    const metriques = await this.attendues(smsi, ids);
+    if (!metriques.length) return [];
+    const { rows } = await this.g.db.q<{ id: string; valeur: number; date: string }>(
+      `SELECT id, valeur, date FROM (
+         SELECT metrique_id AS id, valeur, to_char(date,'YYYY-MM-DD') AS date,
+                row_number() OVER (PARTITION BY metrique_id ORDER BY metriques_releves.date DESC, created_at DESC) AS rang
+         FROM metriques_releves WHERE metrique_id = ANY($1::uuid[]) AND metriques_releves.date < $2::date
+       ) r WHERE rang <= $3 ORDER BY date, rang DESC`,
+      [metriques.map((m) => m.id), dateReleve(occurrence.data.dueAt), PRECEDENTS],
     );
-    for (const id of ajoutes) {
-      const i = connus.get(id);
-      if (!i) throw new HttpError(422, 'Métrique inconnue dans ce périmètre.');
-      if (calcule(i))
-        throw new HttpError(422, `« ${nomDe(i)} » est calculée automatiquement : sa valeur ne se saisit pas.`);
-    }
+    return metriques.map((m) => ({
+      ...m,
+      precedents: rows.filter((r) => r.id === m.id).map(({ valeur, date }) => ({ valeur, date })),
+    }));
   }
 
-  /** Indicateurs de la série encore saisissables, dans l'ordre choisi ; aucun si le module Pilotage est désactivé. */
-  private async attendus(etat: JsonObject, smsi: string, ids: readonly string[]): Promise<JsonObject[]> {
-    if ((await this.g.modules.state()).disabled.includes(GRC_MODULES.indicator)) return [];
-    const parId = new Map(
-      lignes(etat)
-        .filter((i) => perimetreDe(i) === smsi && !calcule(i))
-        .map((i) => [i.id, i]),
-    );
-    return ids.map((id) => parId.get(id)).filter((i) => i !== undefined);
-  }
-
-  /** Métriques à présenter dans le formulaire de validation. */
-  async aRenseigner(smsi: string, ids: readonly string[]): Promise<MetriqueAttendue[]> {
-    if (!ids.length) return [];
-    const etat = await this.g.legacy.recompose();
-    if (!etat) return [];
-    return (await this.attendus(etat.data, smsi, ids)).map((i) => {
-      const d = valeurIndicateur(i, etat.data);
-      const cible = i.dir && i.target !== '' && i.target != null;
-      return {
-        id: String(i.id),
-        nom: nomDe(i),
-        cible: cible ? `${String(i.dir)} ${formatValeurIndicateur(i, i.target)}` : '',
-        nombre: i.dir === '≤' || i.dir === '≥',
-        derniere: d.v == null || d.v === '' ? null : { valeur: formatValeurIndicateur(i, d.v), date: d.date },
-      };
-    });
-  }
-
-  /** Inscrit les mesures d'une occurrence réalisée, dans la transaction de sa validation. Toutes les métriques de la série
-      sont exigées. Une occurrence rouverte puis validée de nouveau corrige sa mesure (même date) au lieu d'en ajouter une :
-      la valeur d'origine reste au journal de validation. */
+  /** Inscrit les relevés d'une occurrence validée, dans la transaction de sa validation. « Réalisée » exige toutes les
+      métriques de la tâche ; un autre résultat n'en admet aucune et retire ceux d'une validation rouverte. Revalider
+      remplace le relevé de la même échéance : la valeur d'origine reste au journal de validation. */
   async enregistrer(
     c: Client,
     smsi: string,
-    occurrence: { id: string; name: string },
+    occurrence: { id: string; data: Record<string, unknown> },
     ids: readonly string[],
-    saisies: ValidationOccurrenceBody['mesures'],
+    validation: Pick<ValidationOccurrenceBody, 'result' | 'mesures'>,
     user: SessionUser,
     ip: string,
   ): Promise<MesureValidation[]> {
-    if (!ids.length) {
-      if (saisies.length) throw new HttpError(422, 'Cette tâche récurrente n’a pas de métrique associée.');
-      return [];
+    const realisee = validation.result === 'ok';
+    const saisies = realisee ? validation.mesures : [];
+    // Tâche sans métrique, et qui n'en a jamais relevé pour cette échéance : rien à écrire ni à verrouiller.
+    if (!ids.length && !saisies.length) {
+      const deja = await c.query('SELECT 1 FROM metriques_releves WHERE occurrence_id=$1 LIMIT 1', [occurrence.id]);
+      if (!deja.rowCount) return [];
     }
     await verrouillerEtat(c);
-    const etat = await this.g.legacy.recompose(c);
-    if (!etat) throw new HttpError(409, 'Registre historique indisponible.');
-    const attendus = await this.attendus(etat.data, smsi, ids);
+    const attendues = realisee ? await this.attendues(smsi, ids, c) : [];
     const parId = new Map(saisies.map((m) => [m.id, m.value]));
-    if (saisies.some((m) => !attendus.some((i) => i.id === m.id)))
+    if (saisies.some((m) => !attendues.some((x) => x.id === m.id)))
       throw new HttpError(422, 'Les métriques de cette tâche ont changé : rechargez la fiche avant de valider.');
-    const manquantes = attendus.filter((i) => !parId.has(String(i.id)));
+    const manquantes = attendues.filter((m) => !parId.has(m.id));
     if (manquantes.length)
-      throw new HttpError(422, `Renseignez les métriques de la tâche : ${manquantes.map(nomDe).join(', ')}.`);
-    if (!attendus.length) return [];
-    const maintenant = new Date().toISOString();
-    const mesures: MesureValidation[] = [];
+      throw new HttpError(422, `Renseignez les métriques de la tâche : ${manquantes.map((m) => m.nom).join(', ')}.`);
+    const lus = attendues.map((m) => {
+      const lu = lireReleve(parId.get(m.id)!, m.unite);
+      if ('erreur' in lu) throw new HttpError(422, `${m.nom} : ${lu.erreur}`);
+      return { ...m, valeur: lu.valeur };
+    });
+    const retires = await c.query<{ id: string }>(
+      'DELETE FROM metriques_releves WHERE occurrence_id=$1 RETURNING metrique_id AS id',
+      [occurrence.id],
+    );
+    const date = dateReleve(occurrence.data.dueAt);
+    for (const m of lus)
+      await c.query(
+        'INSERT INTO metriques_releves(metrique_id, occurrence_id, date, valeur, created_by) VALUES ($1,$2,$3,$4,$5)',
+        [m.id, occurrence.id, date, m.valeur, user.username],
+      );
+    const touchees = new Set([...retires.rows.map((r) => r.id), ...lus.map((m) => m.id)]);
+    if (touchees.size) await this.recalculer(c, smsi, touchees, occurrence.id, user, ip);
+    return lus.map((m) => ({ id: m.id, nom: m.nom, valeur: formatNombreUnite(m.valeur, m.unite) }));
+  }
+
+  /* -------------------------------------------------------------------------------- Indicateur à formule */
+
+  /** Remet à jour les indicateurs dont la formule utilise une de ces métriques. L'état n'est pas réécrit s'il n'y en a pas. */
+  private async recalculer(
+    c: Client,
+    smsi: string,
+    touchees: ReadonlySet<string>,
+    occurrence: string,
+    user: SessionUser,
+    ip: string,
+  ) {
+    const etat = await this.g.legacy.recompose(c);
+    if (!etat) return;
     const suivants = new Map<JsonObject, JsonObject>();
-    for (const i of attendus) {
-      const lu = lireMetrique(i, parId.get(String(i.id))!);
-      if ('erreur' in lu) throw new HttpError(422, `${nomDe(i)} : ${lu.erreur}`);
-      const valeurs = Array.isArray(i.values) ? i.values : [];
-      const rang = valeurs.findIndex((v) => isObject(v) && v.occurrence === occurrence.id);
-      const precedente = rang >= 0 ? (valeurs[rang] as JsonObject) : null;
-      const mesure: JsonObject = {
-        date: typeof precedente?.date === 'string' ? precedente.date : jourParis(),
-        v: lu.valeur,
-        note: `Tâche récurrente : ${occurrence.name}`.slice(0, 500),
-        createdAt: maintenant,
-        occurrence: occurrence.id,
-      };
-      const suivant: JsonObject = {
-        ...i,
-        values: precedente ? valeurs.map((v, k) => (k === rang ? mesure : v)) : [...valeurs, mesure],
-        updatedAt: maintenant,
-        updatedBy: user.username,
-      };
-      if (isObject(i.pilotage)) {
-        const { values: _copie, ...reste } = i.pilotage as JsonObject;
-        suivant.pilotage = reste;
-      }
-      suivants.set(i, suivant);
-      mesures.push({ id: String(i.id), nom: nomDe(i), valeur: formatValeurIndicateur(i, lu.valeur) });
-    }
+    for (const i of lignes(etat.data, smsi))
+      if (utilisees(i).some((id) => touchees.has(id)))
+        suivants.set(i, {
+          ...(await this.calculer(c, smsi, i)),
+          updatedAt: new Date().toISOString(),
+          updatedBy: user.username,
+        });
+    if (!suivants.size) return;
     etat.data.indicators = (etat.data.indicators as unknown[]).map((i) =>
       isObject(i) ? (suivants.get(i) ?? i) : i,
     ) as never;
     const r = await this.g.legacy.nativeWrite(c, etat.data, user, etat.version);
     if (r.conflict) throw new HttpError(412, 'Le registre a changé. Rechargez avant de valider.');
-    for (const m of mesures) {
-      const ref = `legacy:indicators:${m.id}`;
-      await this.g.db.audit(
-        user,
-        ip,
-        'pilotage.indicators.value-added',
-        ref,
-        { version: r.version, occurrence: occurrence.id },
-        c,
-      );
+    for (const i of suivants.keys()) {
+      const ref = `legacy:indicators:${String(i.id)}`;
+      await this.g.db.audit(user, ip, 'pilotage.indicators.recalcule', ref, { version: r.version, occurrence }, c);
       await this.g.notify(c, ref, r.version, smsi, GRC_MODULES.indicator, user.username);
     }
-    return mesures;
   }
 
-  /** Indicateurs supprimés : retirés des séries. Leur identifiant pouvant resservir, une association oubliée viserait plus
-      tard un autre indicateur. */
-  async oublier(c: Client, smsi: string, ids: readonly string[], user: SessionUser, ip: string) {
-    if (!ids.length) return;
-    const series = await c.query<{ id: string }>(
-      `SELECT id FROM grc_objects WHERE smsi_id=$1 AND kind='task_series' AND data->'indicateurs' ?| $2::text[] ORDER BY id FOR UPDATE`,
-      [smsi, [...ids]],
+  /** Indicateur avec ses mesures recalculées depuis tous les relevés. Les mesures saisies à la main avant la formule sont
+      gardées ; les mesures calculées partent avec la formule. */
+  async calculer(c: Client, smsi: string, i: JsonObject): Promise<JsonObject> {
+    const saisies = (Array.isArray(i.values) ? (i.values as unknown[]) : []).filter(
+      (v) => !(isObject(v) && v.calculee === true),
     );
-    for (const { id } of series.rows) {
-      const o = await this.g.raw(id, c);
-      if (!o) continue;
-      const restants = indicateursDe(o).filter((i) => !ids.includes(i));
-      await this.g.write(c, o, o.name, { ...o.data, indicateurs: restants }, user, ip, 'Métrique supprimée');
+    const suivant: JsonObject = { ...i, values: saisies as never };
+    if (isObject(i.pilotage)) {
+      const { values: _copie, ...reste } = i.pilotage as JsonObject;
+      suivant.pilotage = reste;
     }
+    if (!formuleDe(i)) {
+      delete suivant.formule;
+      delete suivant.unite;
+      return suivant;
+    }
+    if (i.calc && i.auto !== false)
+      throw new HttpError(422, 'Cet indicateur est calculé automatiquement : il ne peut pas avoir de formule.');
+    const lu = lireFormule(formuleDe(i));
+    if ('erreur' in lu) throw new HttpError(422, lu.erreur);
+    const ids = metriquesDe(lu.expression);
+    const connues = new Set((await this.duPerimetre(smsi, c)).map((m) => m.id));
+    if (ids.some((id) => !connues.has(id)))
+      throw new HttpError(422, 'Une métrique de la formule n’existe pas dans ce périmètre.');
+    if (typeof i.target === 'string' && i.target)
+      throw new HttpError(422, 'La cible d’un indicateur à formule est un nombre.');
+    const points = serieFormule(lu.expression, await this.releves(ids, c)).map((p) => ({
+      date: p.date,
+      v: p.valeur,
+      note: 'Calculée à partir des métriques',
+      calculee: true,
+    }));
+    suivant.values = [...saisies, ...points] as never;
+    return suivant;
   }
 }

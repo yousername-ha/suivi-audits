@@ -2,7 +2,7 @@
    sans React. Ils ne lisent que l'indicateur tel que l'outil de suivi le conserve (sens, cible, mesures datées) et
    réutilisent les règles partagées (formatValeurIndicateur, analyserValeurIndicateur, etatIndicateur). Le dessin montre
    un « seuil d'alerte » et une « preuve » : l'outil ne les connaît pas, ils ne sont ni inventés ni affichés. */
-import { analyserValeurIndicateur, etatIndicateur, formatValeurIndicateur } from '@suivi/shared';
+import { analyserValeurIndicateur, estTaux, etatIndicateur, formatValeurIndicateur } from '@suivi/shared';
 
 type Ind = Record<string, unknown>;
 const texte = (v: unknown) => (typeof v === 'string' ? v : v == null ? '' : String(v));
@@ -15,9 +15,6 @@ const JOUR = 864e5;
 const temps = (d: string) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10));
 /** Date AAAA-MM-JJ affichée JJ/MM/AAAA. */
 export const jourCourt = (d: string) => d.split('-').reverse().join('/');
-
-/** Une cible chiffrée entre 0 et 1 désigne un taux (même règle que formatValeurIndicateur). */
-export const estTaux = (ind: Ind) => typeof ind.target === 'number' && ind.target > 0 && ind.target <= 1;
 
 /** Sens de lecture de la cible, en clair. */
 export function libelleSens(dir: string): string {

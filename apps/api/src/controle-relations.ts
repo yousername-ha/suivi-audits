@@ -31,6 +31,7 @@ export async function controleRelations(svc: Services): Promise<ControleRelation
   const etat = nouveau('État de l’outil de suivi : références entre objets');
   const processus = ids(state.processes),
     objectifs = ids(state.objectives);
+  const metriques = new Set((await k.selectFrom('metriques').select('id').execute()).map((m) => m.id));
   for (const [cle, nom] of [
     ['processes', 'processus'],
     ['objectives', 'objectif'],
@@ -57,6 +58,11 @@ export async function controleRelations(svc: Services): Promise<ControleRelation
     for (const p of Array.isArray(i.processes) ? i.processes : []) {
       etat.verifie();
       if (!processus.has(String(p))) etat.anomalie(`indicateur ${String(i.id)} : processus inconnu ${String(p)}`);
+    }
+    // Formule (ADR 0123) : chaque métrique existe encore, sinon l'indicateur ne se calcule plus.
+    for (const [, m] of String(i.formule ?? '').matchAll(/\{([^{}]*)\}/g)) {
+      etat.verifie();
+      if (!metriques.has(m!)) etat.anomalie(`indicateur ${String(i.id)} : métrique inconnue ${m}`);
     }
   }
   for (const s of lignes(state.swots)) {

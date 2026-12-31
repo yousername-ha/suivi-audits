@@ -66,7 +66,7 @@ import { GrcRegistres } from './registres.js';
 import { GrcContributions } from './contributions.js';
 import { GrcParcours } from './parcours.js';
 import { GrcValidations } from './validations.js';
-import { indicateursDe, MetriquesTaches } from '../pilotage/metriques-taches.js';
+import { metriquesSerie, MetriquesTaches } from '../pilotage/metriques-taches.js';
 import { GrcAnnuaires } from './annuaires.js';
 import { GrcTasks } from './tasks.js';
 export const DEFAULT_SMSI = '00000000-0000-4000-8000-000000000001';
@@ -1010,7 +1010,7 @@ export class Grc {
       await this.annuaires.normaliser(smsi, d, c);
       await this.checkOwner(smsi, d.ownerId, c, true);
       for (const ref of d.refs) await this.resolve(smsi, ref, user, c);
-      await this.metriques.verifierAssociation(smsi, d.indicateurs ?? [], indicateursDe(previous ?? null), user, c);
+      await this.metriques.verifierAssociation(smsi, d.metriques ?? [], metriquesSerie(previous ?? null), user, c);
       return d;
     }
     if (kind === 'risk') {

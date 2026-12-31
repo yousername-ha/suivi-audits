@@ -198,8 +198,13 @@ export function FicheIndicateurVerre({
     titreDernieres = useId();
   const etat: EtatIndicateur = synthese?.etat ?? etatIndicateur(indicateur, {});
   const valeur = synthese?.valeur ?? formatValeurIndicateur(indicateur, valeurIndicateur(indicateur, {}).v);
-  const origine = calcule ? `Mesure automatique${synthese?.source ? ` · ${synthese.source}` : ''}` : 'Saisie manuelle';
-  const tendance = calcule ? null : tendanceMesures(indicateur);
+  const formule = !!indicateur.formule;
+  const origine = formule
+    ? 'Calculé depuis les métriques'
+    : calcule
+      ? `Mesure automatique${synthese?.source ? ` · ${synthese.source}` : ''}`
+      : 'Saisie manuelle';
+  const tendance = calcule && !formule ? null : tendanceMesures(indicateur);
   const alerte = modifiable && !calcule ? alerteSaisie(indicateur, saisie.valeur) : null;
   const dernieres = dernieresMesures(indicateur, 3);
   const lien = lienSource(indicateur.calc);
@@ -271,7 +276,7 @@ export function FicheIndicateurVerre({
                   )}
                 </p>
                 <GraphiqueSerie indicateur={indicateur} periode={periode} />
-                {calcule && (
+                {calcule && !formule && (
                   <p className="indv-note">
                     Valeur calculée par l’outil à partir des autres modules ; la série ne montre que les mesures
                     enregistrées.
@@ -304,9 +309,13 @@ export function FicheIndicateurVerre({
             </div>
             <section className="indv-bloc indv-saisie" aria-labelledby={titreSaisie}>
               <h3 id={titreSaisie} className="indv-bloc__titre">
-                Saisir une mesure
+                {formule ? 'Origine des valeurs' : 'Saisir une mesure'}
               </h3>
-              {calcule ? (
+              {formule ? (
+                <Alert>
+                  Les valeurs viennent des tâches récurrentes validées, par la formule de l’onglet Définition.
+                </Alert>
+              ) : calcule ? (
                 <Alert>Indicateur calculé automatiquement : sa valeur ne se saisit pas manuellement.</Alert>
               ) : !modifiable ? (
                 <Text size="sm">La saisie d’une mesure demande le droit de modifier le Pilotage.</Text>

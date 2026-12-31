@@ -18,7 +18,7 @@ import {
 import type { SessionUser } from '../auth.js';
 import { surConnexion, type Client, type Kdb } from '../db/db.js';
 import { HttpError } from '../http/errors.js';
-import { indicateursDe } from '../pilotage/metriques-taches.js';
+import { metriquesSerie } from '../pilotage/metriques-taches.js';
 import type { Grc } from './core.js';
 
 interface Ligne {
@@ -127,7 +127,7 @@ export class GrcValidations {
     const voitMetriques = contribue || (await this.g.visible(user, smsi, 'pilotage'));
     const metriques: MetriqueAttendue[] =
       contribue && etatDe(lignes) !== 'validee'
-        ? await this.g.metriques.aRenseigner(smsi, indicateursDe(await this.g.raw(String(o.data.seriesId))))
+        ? await this.g.metriques.aRenseigner(smsi, metriquesSerie(await this.g.raw(String(o.data.seriesId))), o)
         : [];
     // Intitulé des preuves, résolu avec les droits de la personne : une preuve qu'elle ne peut pas lire reste une référence.
     const noms = new Map<string, string | null>();
@@ -210,19 +210,16 @@ export class GrcValidations {
       if (etatDe(lignes) === 'validee')
         throw new HttpError(409, 'Cette occurrence est déjà validée : seule une réouverture motivée la reprend.');
       await this.exigerFenetreOuverte(o, c);
-      // Réalisée : la mesure des métriques et la validation s'enregistrent ensemble, ou pas du tout (ADR 0123).
-      const mesures =
-        b.result === 'ok'
-          ? await this.g.metriques.enregistrer(
-              c,
-              smsi,
-              o,
-              indicateursDe(await this.g.raw(String(o.data.seriesId), c)),
-              b.mesures,
-              user,
-              ip,
-            )
-          : [];
+      // Les relevés des métriques et la validation s'enregistrent ensemble, ou pas du tout (ADR 0123).
+      const mesures = await this.g.metriques.enregistrer(
+        c,
+        smsi,
+        o,
+        metriquesSerie(await this.g.raw(String(o.data.seriesId), c)),
+        b,
+        user,
+        ip,
+      );
       const l = await this.ajouter(
         c,
         o,

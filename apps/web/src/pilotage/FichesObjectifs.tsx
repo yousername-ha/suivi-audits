@@ -4,7 +4,15 @@
 import { Button, Checkbox, Chip, Group, Modal, Select, Stack, Table, Text, Textarea, TextInput } from '@mantine/core';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
-import { jourParis, formatValeurIndicateur, type IndicateurObjectif, pluriel } from '@suivi/shared';
+import {
+  estTaux,
+  formatValeurIndicateur,
+  formuleLisible,
+  type IndicateurObjectif,
+  jourParis,
+  lireReleve,
+  pluriel,
+} from '@suivi/shared';
 import { actualiserObjectifsEtProcessus } from '../processus/actualisation';
 import { optionsTypesProcessus, useTypesProcessus } from '../processus/types';
 import { ConfirmButton, ConfirmDialog, DataTable } from '@suivi/ui';
@@ -14,6 +22,8 @@ import { useCan } from '../session';
 import { AssociationsVerre } from './AssociationsVerre';
 import { IconeCorbeille } from './icones-fiche';
 import { ListeTexte } from './ListeRevue';
+import { essayerFormule, FormuleIndicateur } from './FormuleIndicateur';
+import { useMetriques } from './metriques';
 import { FicheIndicateurVerre } from './FicheIndicateurVerre';
 
 export type Ligne = Record<string, unknown>;
@@ -50,10 +60,7 @@ function analyserCible(saisie: string, dir: string): string | number {
   if (Number.isNaN(n)) return brut;
   return brut.includes('%') ? Math.round(n * 10) / 1000 : n;
 }
-const saisieCible = (ind: Ligne) =>
-  typeof ind.target === 'number' && ind.target > 0 && ind.target <= 1
-    ? formatValeurIndicateur(ind, ind.target)
-    : texte(ind.target);
+const saisieCible = (ind: Ligne) => (estTaux(ind) ? formatValeurIndicateur(ind, ind.target) : texte(ind.target));
 
 /** Rubrique d'une fiche : un groupe de champs titré (fieldset et legend), sans changer les champs qu'il contient. */
 function RubriqueObjectifs({ titre, children }: { titre: string; children: ReactNode }) {
@@ -497,14 +504,27 @@ export function FicheIndicateur({
   const mesures = lignes(indicateur.values)
     .map((m, rang) => ({ m, rang }))
     .sort((a, b) => texte(a.m.date).localeCompare(texte(b.m.date)));
-  const calcule = !!indicateur.calc && v.auto;
+  // Formule (ADR 0123) : null tant qu'elle n'a pas été touchée ; l'unité est proposée jusqu'à ce qu'on la saisisse.
+  const metriques = useMetriques(smsi).data;
+  const [formuleSaisie, setFormuleSaisie] = useState<string | null>(null);
+  const [uniteSaisie, setUniteSaisie] = useState<string | null>(null);
+  const formule = formuleSaisie ?? formuleLisible(texte(indicateur.formule), metriques ?? []);
+  const essai = essayerFormule(metriques ? formule : '', metriques ?? []);
+  const avecFormule = metriques ? !!essai.formule : !!indicateur.formule;
+  const unite = uniteSaisie ?? (formuleSaisie === null ? texte(indicateur.unite) : essai.unite);
+  const lue = lireReleve(v.cible, unite.trim());
+  const cibleFausse = avecFormule && !!v.cible.trim() && 'erreur' in lue;
+  const calcule = !!indicateur.formule || (!!indicateur.calc && v.auto);
   const maj = <K extends keyof typeof v>(cle: K, valeurChamp: (typeof v)[K]) => setV({ ...v, [cle]: valeurChamp });
   const enregistrer = async () => {
     const { cible, ...reste } = v;
     const ok = await ecrire('PATCH', `indicators/${encodeURIComponent(id)}`, {
       ...reste,
       dir: v.dir,
-      target: analyserCible(cible, v.dir),
+      target: avecFormule ? ('valeur' in lue ? lue.valeur : '') : analyserCible(cible, v.dir),
+      ...(metriques && (formuleSaisie !== null || uniteSaisie !== null)
+        ? { formule: essai.formule, unite: unite.trim() }
+        : {}),
       ...(indicateur.calc ? {} : { auto: undefined }),
     });
     if (ok !== null) onClose();
@@ -553,9 +573,20 @@ export function FicheIndicateur({
           label="Cible"
           disabled={!modifiable}
           value={v.cible}
+          error={cibleFausse ? 'Un nombre est attendu.' : undefined}
           onChange={(e) => maj('cible', e.currentTarget.value)}
         />
       </Group>
+      {!(indicateur.calc && v.auto) && metriques && (
+        <FormuleIndicateur
+          metriques={metriques}
+          formule={formule}
+          unite={unite}
+          onFormule={setFormuleSaisie}
+          onUnite={setUniteSaisie}
+          modifiable={modifiable}
+        />
+      )}
       <Group grow align="flex-start" className="objectif-grille">
         <TextInput
           label="Responsable"
@@ -701,7 +732,7 @@ export function FicheIndicateur({
               <Table.Td>{texte(m.note) || '–'}</Table.Td>
               <Table.Td>{texte(m.hist) || '–'}</Table.Td>
               <Table.Td>
-                {modifiable && peutSupprimer && (
+                {modifiable && peutSupprimer && m.calculee !== true && (
                   <ConfirmButton
                     size="xs"
                     variant="default"
@@ -736,7 +767,7 @@ export function FicheIndicateur({
       <span />
     );
   const boutonEnregistrer = modifiable && (
-    <Button disabled={!v.name.trim()} onClick={enregistrer}>
+    <Button disabled={!v.name.trim() || !!essai.erreur || cibleFausse} onClick={enregistrer}>
       Enregistrer
     </Button>
   );

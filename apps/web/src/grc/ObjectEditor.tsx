@@ -703,8 +703,8 @@ export function ObjectEditor({
                 <div>
                   <MetriquesSerie
                     smsi={smsi}
-                    value={Array.isArray(data.indicateurs) ? (data.indicateurs as string[]) : []}
-                    onChange={(v) => set('indicateurs', v)}
+                    value={Array.isArray(data.metriques) ? (data.metriques as string[]) : []}
+                    onChange={(v) => set('metriques', v)}
                     readonly={readonly}
                   />
                 </div>

@@ -208,7 +208,7 @@ export const ValidationOccurrenceBody = z
     proofRef: z.string().trim().max(500).default(''),
     /** Valeurs des métriques associées à la tâche récurrente (ADR 0123), demandées pour un résultat « Réalisée ». */
     mesures: z
-      .array(z.object({ id: z.string().trim().min(1).max(60), value: z.string().trim().min(1).max(120) }).strict())
+      .array(z.object({ id: z.uuid(), value: z.string().trim().min(1).max(120) }).strict())
       .max(METRIQUES_SERIE_MAX)
       .refine((v) => new Set(v.map((m) => m.id)).size === v.length, 'Métrique renseignée deux fois.')
       .default([]),
@@ -237,12 +237,9 @@ export type ReouvertureOccurrenceBody = z.infer<typeof ReouvertureOccurrenceBody
 export interface MetriqueAttendue {
   id: string;
   nom: string;
-  /** Cible mise en forme (« ≤ 5 »), vide si elle n'est pas définie. */
-  cible: string;
-  /** Vrai : la valeur attendue est un nombre (cible avec ≤ ou ≥). */
-  nombre: boolean;
-  /** Dernière mesure mise en forme et sa date (AAAA-MM-JJ) ; null sans mesure. */
-  derniere: { valeur: string; date: string } | null;
+  unite: string;
+  /** Relevés des échéances précédentes, du plus ancien au plus récent (6 au plus). */
+  precedents: { valeur: number; date: string }[];
 }
 /** Métrique enregistrée avec une validation : nom et valeur mis en forme au moment de la saisie. */
 export interface MesureValidation {

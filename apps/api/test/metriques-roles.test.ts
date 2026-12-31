@@ -30,7 +30,7 @@ const creerSerie = (a: Agent, name: string, extra: Record<string, unknown>, regi
   a.post(`/api/grc/${P}/objects`, {
     kind: 'task_series',
     name,
-    data: donnees({ indicateurs: [metrique], ...extra }),
+    data: donnees({ metriques: [metrique], ...extra }),
     ...(registreId ? { registreId } : {}),
   });
 /** Série créée par le pilote, avec son occurrence d'octobre. */
@@ -48,7 +48,7 @@ const changerMetriques = async (a: Agent, serie: string, ids: string[]) => {
   const lu = (await admin.get(`/api/grc/${P}/objects/${serie}`)).json();
   return a.put(
     `/api/grc/${P}/objects/${serie}`,
-    { kind: 'task_series', name: lu.name, data: { ...lu.data, indicateurs: ids } },
+    { kind: 'task_series', name: lu.name, data: { ...lu.data, metriques: ids } },
     { 'if-match': `"${lu.version}"` },
   );
 };
@@ -76,14 +76,13 @@ beforeAll(async () => {
   tiers = await makeUser(t, 'mr_tiers', null);
   groupe = (await t.svc.db.one<{ id: string }>("INSERT INTO groups(name) VALUES ('Équipe fictive') RETURNING id"))!.id;
   await t.svc.db.q('INSERT INTO user_groups(user_id, group_id) VALUES ($1,$2)', [membre.id, groupe]);
-  const creer = async (cle: string, corps: Record<string, unknown>) => {
-    const r = await pilote.post(`/api/grc/${P}/pilotage/objectifs/${cle}`, corps);
-    expect(r.statusCode, r.body).toBeLessThan(300);
+  const creer = async (nom: string) => {
+    const r = await pilote.post(`/api/grc/${P}/pilotage/metriques`, { nom });
+    expect(r.statusCode, r.body).toBe(201);
     return r.json().id as string;
   };
-  const obj = await creer('objectives', { name: 'Réduire les vulnérabilités' });
-  metrique = await creer('indicators', { name: 'Vulnérabilités critiques', obj, dir: '≤', target: 10 });
-  autre = await creer('indicators', { name: 'Vulnérabilités exploitables', obj, dir: '≤', target: 10 });
+  metrique = await creer('Vulnérabilités critiques');
+  autre = await creer('Vulnérabilités exploitables');
 });
 afterAll(() => t.close());
 
@@ -125,7 +124,21 @@ describe('métriques : le pilote choisit, le contributeur remplit', () => {
     const r = await t.svc.db.one<{ id: string }>("SELECT id FROM registres WHERE name='Registre attribué'");
     const a = await login(t, duRegistre);
     expect((await creerSerie(a, 'Avec métrique', {}, r!.id)).statusCode).toBe(403);
-    expect((await creerSerie(a, 'Sans métrique', { indicateurs: [] }, r!.id)).statusCode).toBe(200);
+    expect((await creerSerie(a, 'Sans métrique', { metriques: [] }, r!.id)).statusCode).toBe(200);
+  });
+
+  it('seul le pilote du périmètre crée, renomme ou supprime une métrique', async () => {
+    const url = `/api/grc/${P}/pilotage/metriques`;
+    for (const a of [await login(t, duRegistre), piloteAilleurs]) {
+      expect((await a.get(url)).statusCode).toBeGreaterThanOrEqual(403);
+      expect((await a.post(url, { nom: 'Intruse' })).statusCode).toBeGreaterThanOrEqual(403);
+      expect((await a.put(`${url}/${autre}`, { nom: 'Intruse' })).statusCode).toBeGreaterThanOrEqual(403);
+      expect((await a.del(`${url}/${autre}?confirm=SUPPRIMER`)).statusCode).toBeGreaterThanOrEqual(403);
+    }
+    // Pilote de l'autre périmètre : l'identifiant ne se devine pas depuis le sien.
+    const chezLui = `/api/grc/${Q}/pilotage/metriques/${autre}`;
+    expect((await piloteAilleurs.put(chezLui, { nom: 'Intruse' })).statusCode).toBe(404);
+    expect((await piloteAilleurs.del(`${chezLui}?confirm=SUPPRIMER`)).statusCode).toBe(404);
   });
 
   it('le pilote d’un autre périmètre ne choisit pas les métriques', async () => {
