@@ -259,7 +259,7 @@ html[data-style='verre'][data-mantine-color-scheme]
 }
 html[data-style='verre'][data-mantine-color-scheme]
   .app-main.app-main[data-module='vulnerabilites']:not(#_)
-  :is(.pc-niveau, .pc-ecran, .pc-panneau, .pc-cible, .pc-variation, .vx-apercu, .mantine-Paper-root, .ps-carte) {
+  :is(.pc-niveau, .pc-ecran, .pc-panneau, .pc-cible, .pc-variation, .vx-apercu, .mantine-Paper-root) {
   border: 0;
   border-radius: var(--vx-rayon);
   background: var(--vx-panneau);

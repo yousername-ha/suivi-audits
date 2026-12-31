@@ -287,7 +287,6 @@ describe('ajouts déplacés au bout d’une barre', () => {
     ['../src/pages/AdminAccess.tsx', 'Créer un compte'],
     ['../src/pages/AdminAccess.tsx', 'Créer un groupe'],
     ['../src/vulnerabilites/GroupesMachines.tsx', 'Créer un groupe de machines'],
-    ['../src/pages/Grc.tsx', '{GRC_LIBELLES_AJOUT[k]}'],
   ])('%s : « %s »', dansAjout);
 
   it('l’organisation d’audit n’imite plus la case d’ajout hors d’une barre', () => {

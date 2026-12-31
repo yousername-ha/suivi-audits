@@ -12,7 +12,6 @@ import {
   type ConversationAssistantDetailDto,
   type ConversationAssistantDto,
   type EtatAssistantDto,
-  type MessageAssistantDto,
   type MissionAssistantDto,
   type ProfilAssistant,
   type PropositionAssistantDto,
@@ -22,7 +21,6 @@ import {
 export type Profil = ProfilAssistant;
 export type EtatAssistant = EtatAssistantDto;
 export type Source = SourceAssistant;
-export type Message = MessageAssistantDto;
 export type Conversation = ConversationAssistantDto;
 export type Fil = ConversationAssistantDetailDto;
 export type Proposition = PropositionAssistantDto;

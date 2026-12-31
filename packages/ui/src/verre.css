@@ -604,11 +604,7 @@ html[data-style='verre'] .mantine-Table-th {
 /* Mode sombre : en-têtes de colonnes dans la teinte du texte (la teinte secondaire tombait à 4 à 4,4:1 sur le bandeau
    d'en-tête flouté, 02/12/2026). */
 html[data-style='verre'][data-mantine-color-scheme='dark']
-  :is(
-    .mantine-Table-th,
-    .data-table :is(thead th, thead th:first-child, .mantine-Table-th),
-    .objectifs-entete-colonne > span
-  ) {
+  :is(.mantine-Table-th, .data-table :is(thead th, thead th:first-child, .mantine-Table-th)) {
   color: var(--verre-texte);
 }
 
@@ -1166,10 +1162,6 @@ html[data-style='verre'] .nav-neon .nav-footer > .nav-signature .mantine-Text-ro
   font-size: 0.875rem;
   font-weight: 700;
 }
-html[data-style='verre'] .nav-neon .nav-footer > .nav-commandes {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-}
 html[data-style='verre'] .nav-neon .nav-footer > .app-version {
   grid-column: 1;
   justify-self: start;
@@ -1228,12 +1220,7 @@ html[data-style='verre']
   .tdb
   :is(
     .tdb-dalle-sous-titre,
-    .na-note,
-    .na-ligne,
-    .na-legende,
     .na-barres li,
-    .na-compteur span,
-    .na-compteur small,
     .tdb-phare-detail,
     .tdb-phare-legende,
     .tdb-chiffre-legende,
@@ -1245,8 +1232,6 @@ html[data-style='verre']
   font-size: var(--verre-texte-min);
   font-weight: 500;
 }
-html[data-style='verre'] .tdb .na-ligne b,
-html[data-style='verre'] .tdb .na-legende b,
 html[data-style='verre'] .tdb .na-barres b {
   color: var(--verre-texte);
   font-weight: 700;
@@ -1282,12 +1267,6 @@ html[data-style='verre'] .tdb .na-stats dd {
   color: var(--verre-sens, var(--verre-texte));
   font-size: 1.25rem;
   font-weight: 650;
-}
-html[data-style='verre'] .tdb .na-compteur strong {
-  color: var(--verre-sens, var(--verre-texte));
-  font-size: 2.75rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
 }
 html[data-style='verre'] .tdb .tdb-chiffre-valeur:not([class*='tdb-t-']),
 html[data-style='verre'] .tdb .tdb-phare-valeur {
@@ -1345,35 +1324,6 @@ html[data-style='verre'][data-mantine-color-scheme='light'] .tdb .tdb-dalle.tdb-
   background:
     linear-gradient(155deg, rgba(124, 58, 237, 0.16), rgba(79, 70, 229, 0.05) 55%, rgba(26, 120, 120, 0.08)),
     var(--verre-surface);
-}
-html[data-style='verre'] .tdb .na-surtitre {
-  padding: 0;
-  border: 0;
-  color: var(--verre-violet);
-  font-size: var(--verre-texte-min);
-  font-weight: 700;
-  letter-spacing: 0.1em;
-}
-html[data-style='verre'] .tdb .na-hero-titre {
-  text-shadow: none;
-}
-html[data-style='verre'] .tdb .na-hero-titre > span {
-  color: var(--verre-secondaire);
-  font-size: var(--verre-texte-min);
-  font-weight: 700;
-  letter-spacing: 0.1em;
-}
-html[data-style='verre'] .tdb .na-hero-titre strong {
-  color: var(--verre-texte-fort);
-  font-size: 2rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
-}
-html[data-style='verre'] .tdb .na-hero-titre small {
-  color: var(--verre-secondaire);
-  font-size: var(--verre-texte-min);
-  font-weight: 500;
 }
 /* Rail des tableaux favoris et outils ronds. */
 html[data-style='verre'] .tdb .tdb-favoris {
@@ -2177,15 +2127,12 @@ html[data-style='verre'] .tdbv-choix a:is(:hover, :focus-visible) {
 html[data-style='verre'] {
   --acr-encre: #13200a;
   --acr-encre-2: #2c4113;
-  --acr-lueur: #bcd786;
   --acr-fond:
     radial-gradient(80% 60% at 50% 34%, rgba(255, 255, 255, 0.1), transparent 62%),
     radial-gradient(130% 110% at 50% 50%, #9fbd62 0%, #82a346 48%, #5f7e2c 100%);
   /* Halo vert adouci (demandes du RSSI du 26/11/2026 : vert plus doux, plus foncé, moins de blanc). */
   --acr-halo: 150, 196, 70;
   --acr-prisme-fort: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 220'%3E%3Cdefs%3E%3ClinearGradient id='f' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.6'/%3E%3Cstop offset='.45' stop-color='%23fff' stop-opacity='.12'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='.35'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M18 62 L96 8 L228 30 L232 150 L150 212 L10 170 Z' fill='url(%23f)' stroke='%233c5a0a' stroke-opacity='.35' stroke-width='5' stroke-linejoin='round'/%3E%3Cpath d='M18 62 L96 8 L228 30 L232 150 L150 212 L10 170 Z' fill='none' stroke='%23fff' stroke-opacity='.95' stroke-width='2.5' stroke-linejoin='round'/%3E%3Cpath d='M34 70 L100 26 L212 44 L216 144 L146 194 L28 160 Z' fill='none' stroke='%23fff' stroke-opacity='.6' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M46 76 l8 -5 M200 52 l6 6 M204 140 l-6 6 M40 152 l7 4' stroke='%23fff' stroke-opacity='.9' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E");
-  --acr-pastille-fond: rgba(20, 32, 10, 0.88);
-  --acr-pastille-bord: rgba(220, 255, 120, 0.7);
 }
 
 /* --- Connexion (maquette 1 du canevas de la refonte, avec la touche acrylique choisie par le RSSI le 26/11/2026) :
@@ -2196,9 +2143,6 @@ html[data-style='verre'] .auth-wrap.auth-connexion {
     radial-gradient(38% 48% at 20% 24%, rgba(91, 91, 240, 0.5), transparent 70%),
     radial-gradient(32% 42% at 80% 16%, rgba(25, 167, 184, 0.38), transparent 70%),
     radial-gradient(38% 48% at 74% 86%, rgba(176, 55, 122, 0.4), transparent 70%), #0b0e1c;
-}
-html[data-style='verre'] .auth-connexion :is(.auth-fond, .onde-menu, .auth-sceau, .auth-kicker, .auth-accroche) {
-  display: none;
 }
 html[data-style='verre'] .auth-connexion > .auth-panneau {
   --mantine-color-text: #eef0fb;
@@ -2388,18 +2332,6 @@ html[data-style='verre']
 html[data-style='verre'] .tdb .tdb-dalle.tdb-bandeau .na-stats dd {
   font-weight: 800;
 }
-html[data-style='verre'] .tdb .tdb-dalle.tdb-bandeau .na-hero > .na-surtitre {
-  display: inline-block;
-  padding: 0.3rem 0.7rem;
-  border: 1px solid var(--acr-pastille-bord);
-  border-radius: 0.6rem;
-  background: var(--acr-pastille-fond);
-  color: var(--acr-lueur);
-}
-html[data-style='verre'] .tdb .tdb-dalle.tdb-bandeau .neon-motif {
-  opacity: 0.22;
-  filter: grayscale(1) brightness(0.3);
-}
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
   html[data-style='verre'][data-mantine-color-scheme] .tdb .tdb-dalle.tdb-bandeau {
     background: #82a346;
@@ -2507,17 +2439,6 @@ html[data-style='verre'] .app-main .processus-studio .pr-workspace {
     min-block-size: clamp(20rem, 100dvh - 26rem, 48rem);
   }
 }
-html[data-style='verre'] .app-main[data-famille='organisation'] .pr-resume {
-  align-items: baseline;
-  gap: 1.75rem;
-  padding-block: 0.75rem;
-}
-html[data-style='verre'] .app-main[data-famille='organisation'] .pr-resume > span {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.5rem;
-  color: var(--verre-secondaire);
-}
 html[data-style='verre'] .app-main .processus-studio .pr-card.carte-processus {
   border: 0;
   background: transparent;
@@ -2551,15 +2472,6 @@ html[data-style='verre'] .app-main[data-famille='organisation'] .pr-lane-header 
 /* Pilotage : surtitre bleu ; Revues de direction, les trois temps en panneaux de verre (maquette 38). */
 html[data-style='verre'] .app-main[data-famille='pilotage']:has(> .page > .page-header)::before {
   color: var(--verre-bleu);
-}
-html[data-style='verre'] .app-main[data-famille='pilotage'] .revue-temps {
-  padding: 1rem;
-  border: 1px solid var(--verre-bord);
-  border-radius: var(--verre-rayon);
-  background: var(--verre-surface);
-  box-shadow: var(--verre-reflet), var(--verre-ombre-douce);
-  -webkit-backdrop-filter: var(--verre-flou-leger);
-  backdrop-filter: var(--verre-flou-leger);
 }
 
 /* Périmètre et contexte : encadré « Le contexte en bref » en panneau de verre (maquette « Organisation · Contexte de
@@ -2639,64 +2551,29 @@ html[data-style='verre'] .contexte-anneau__arc {
 html[data-style='verre'] .contexte-anneau__texte {
   fill: var(--verre-texte-fort);
 }
-html[data-style='verre'] .contexte-rubrique {
-  --contexte-teinte: var(--verre-vert);
-  gap: 0.625rem;
-  padding: 1rem 1.125rem;
-  border: 1px solid var(--verre-ligne-trait);
-  border-radius: 1.375rem;
-  background: var(--verre-ligne-fond);
-  box-shadow: var(--verre-reflet);
-}
-html[data-style='verre'][data-mantine-color-scheme='dark'] .contexte-rubrique {
-  border-color: rgba(255, 255, 255, 0.1);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
-}
-html[data-style='verre'] .contexte-rubrique[data-etat='a-completer'] {
-  border-color: color-mix(in srgb, var(--verre-ambre) 40%, transparent);
-}
-html[data-style='verre'] :is(.contexte-rubrique, .contexte-dossier__a-decrire li)[data-rubrique='organisation'] {
+html[data-style='verre'] :is(.contexte-dossier__a-decrire li)[data-rubrique='organisation'] {
   --contexte-teinte: var(--verre-vert);
 }
-html[data-style='verre'] :is(.contexte-rubrique, .contexte-dossier__a-decrire li)[data-rubrique='scope'] {
+html[data-style='verre'] :is(.contexte-dossier__a-decrire li)[data-rubrique='scope'] {
   --contexte-teinte: var(--verre-bleu);
 }
-html[data-style='verre'] :is(.contexte-rubrique, .contexte-dossier__a-decrire li)[data-rubrique='interfaces'] {
+html[data-style='verre'] :is(.contexte-dossier__a-decrire li)[data-rubrique='interfaces'] {
   --contexte-teinte: var(--verre-sarcelle);
 }
-html[data-style='verre'] :is(.contexte-rubrique, .contexte-dossier__a-decrire li)[data-rubrique='issues'] {
+html[data-style='verre'] :is(.contexte-dossier__a-decrire li)[data-rubrique='issues'] {
   --contexte-teinte: var(--verre-ambre);
 }
-html[data-style='verre'] :is(.contexte-rubrique, .contexte-dossier__a-decrire li)[data-rubrique='exclusions'] {
+html[data-style='verre'] :is(.contexte-dossier__a-decrire li)[data-rubrique='exclusions'] {
   --contexte-teinte: var(--verre-rose);
 }
 html[data-style='verre'] .contexte-rubrique__repere {
   box-shadow: 0 0 10px var(--contexte-teinte);
 }
-html[data-style='verre'] .contexte-rubrique .contexte-rubrique__titre {
-  color: var(--verre-texte-fort);
-  font-size: 0.9375rem;
-  font-weight: 700;
-}
-html[data-style='verre'] .contexte-rubrique__texte {
-  color: var(--verre-texte-menu);
-  font-size: 0.875rem;
-}
-html[data-style='verre'] .contexte-rubrique__aide {
-  color: var(--verre-secondaire);
-  font-size: 0.875rem;
-}
 /* Pastilles du dessin (mode sombre) ; en mode clair, les pastilles communes du verre. */
-html[data-style='verre'][data-mantine-color-scheme='dark']
-  :is(.contexte-etat[data-etat='renseigne'], .contexte-dossier__pastille[data-pastille='existant']) {
+html[data-style='verre'][data-mantine-color-scheme='dark'] :is(.contexte-dossier__pastille[data-pastille='existant']) {
   border-color: rgba(110, 231, 183, 0.5);
   background: rgba(52, 211, 153, 0.16);
   color: #a7f3d0;
-}
-html[data-style='verre'][data-mantine-color-scheme='dark'] .contexte-etat[data-etat='a-completer'] {
-  border-color: rgba(252, 211, 77, 0.5);
-  background: rgba(251, 191, 36, 0.16);
-  color: #fde68a;
 }
 
 /* ---------------------------------------------------------------- Recherche et filtres des listes (27/11/2026)
@@ -3462,11 +3339,6 @@ html[data-style='verre'] .fsv-puce[data-tone='info'] {
 html[data-style='verre'][data-mantine-color-scheme='dark'] .fsv-puce {
   background: color-mix(in srgb, var(--fsv-ton) 10%, transparent);
 }
-html[data-style='verre'] .fsv-puces {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 0.375rem;
-}
 
 /* Accès : « SSO ✓ · MFA ✕ ». */
 html[data-style='verre'] .fsv-acces {
@@ -3490,77 +3362,11 @@ html[data-style='verre'] .fsv-signe[data-tone='warn'] {
 html[data-style='verre'] .fsv-signe[data-tone='neutral'] {
   color: var(--verre-secondaire);
 }
-
-/* Lignes de la liste : identité, colonnes compactes, chevron rond. */
-html[data-style='verre'] .data-table table.fsv-table {
-  width: 100%;
-  min-width: 52rem;
-  table-layout: fixed;
-}
-html[data-style='verre'] .data-table table.fsv-table > tbody > tr.fsv-ligne {
-  cursor: pointer;
-}
-html[data-style='verre'] .data-table table.fsv-table > tbody > tr > td {
-  padding-block: 0.6875rem;
-  vertical-align: middle;
-}
-/* Rangée uniforme (dessin) : la première cellule ne porte ni flou ni fond plus sombre ; en-têtes alignés à gauche. */
-html[data-style='verre'] .data-table table.fsv-table > tbody > tr > td:first-child {
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-html[data-style='verre'] .fournisseurs-studio .data-table table.fsv-table > thead th {
-  width: auto;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  text-align: start;
-  white-space: nowrap;
-}
-html[data-style='verre'] .fournisseurs-studio .data-table table.fsv-table > thead th:first-child {
-  width: 28%;
-}
-html[data-style='verre'] .fournisseurs-studio .data-table table.fsv-table > thead th:nth-child(2) {
-  width: 15%;
-}
-html[data-style='verre'] .fournisseurs-studio .data-table table.fsv-table > thead th:nth-child(3) {
-  width: 18%;
-}
-html[data-style='verre'] .fournisseurs-studio .data-table table.fsv-table > thead th:nth-child(4) {
-  width: 19%;
-}
-html[data-style='verre'] .fournisseurs-studio .data-table table.fsv-table > thead th:nth-child(5) {
-  width: 14%;
-}
-html[data-style='verre'] .fournisseurs-studio .data-table table.fsv-table > thead th:last-child {
-  width: 4.5rem;
-}
-html[data-style='verre'] .fsv-edition .mantine-Input-input {
-  font-size: var(--verre-texte-min);
-  font-weight: 600;
-}
 html[data-style='verre'] .fsv-identite {
   display: flex;
   align-items: center;
   gap: 0.625rem;
   min-width: 0;
-}
-html[data-style='verre'] .fsv-nom {
-  display: block;
-  color: var(--verre-texte-fort);
-  font-size: 0.90625rem;
-  font-weight: 700;
-}
-html[data-style='verre'] :is(.fsv-sous, .fsv-retard) {
-  display: block;
-  margin-top: 0.125rem;
-  color: var(--verre-secondaire-2);
-  font-size: var(--verre-texte-min);
-  font-weight: 500;
-}
-html[data-style='verre'] .fsv-retard {
-  color: var(--verre-rouge);
-  font-weight: 600;
 }
 html[data-style='verre'] .fsv-prochain {
   color: var(--verre-texte-menu);
@@ -3569,25 +3375,10 @@ html[data-style='verre'] .fsv-prochain {
 html[data-style='verre'] .fsv-vide {
   color: var(--verre-secondaire);
 }
-html[data-style='verre'] .fsv-col-chevron {
-  width: 3.5rem;
-  text-align: end;
-}
-html[data-style='verre'] .fsv-chevron {
-  width: 2.125rem;
-  height: 2.125rem;
-}
 html[data-style='verre'] .fsv-chevron__icone {
   width: 0.875rem;
   height: 0.875rem;
   transition: transform var(--suivi-motion);
-}
-html[data-style='verre'] .fsv-chevron[aria-expanded='true'] {
-  border-color: var(--verre-primaire-bord);
-  background: color-mix(in srgb, var(--verre-violet) 26%, transparent);
-}
-html[data-style='verre'] .fsv-chevron[aria-expanded='true'] .fsv-chevron__icone {
-  transform: rotate(180deg);
 }
 @media (prefers-reduced-motion: reduce) {
   html[data-style='verre'] .fsv-chevron__icone {
@@ -3595,29 +3386,6 @@ html[data-style='verre'] .fsv-chevron[aria-expanded='true'] .fsv-chevron__icone 
   }
 }
 
-/* Ligne dépliée et détail : une seule plaque, bord violet, collée à la ligne (même décalage que l'espacement des lignes). */
-html[data-style='verre'] .data-table table.fsv-table > tbody > tr[aria-expanded='true'] > td,
-html[data-style='verre'] .data-table table.fsv-table > tbody > tr.fsv-detail > td {
-  border-color: color-mix(in srgb, var(--verre-violet) 38%, transparent);
-  background: var(--verre-ligne-survol);
-}
-html[data-style='verre'] .data-table table.fsv-table > tbody > tr[aria-expanded='true'] > td:first-child {
-  border-end-start-radius: 0;
-}
-html[data-style='verre'] .data-table table.fsv-table > tbody > tr[aria-expanded='true'] > td:last-child {
-  border-end-end-radius: 0;
-}
-html[data-style='verre'] .data-table table.fsv-table > tbody > tr[aria-expanded='true'] > td {
-  border-block-end-color: transparent;
-}
-html[data-style='verre'] .data-table table.fsv-table > tbody > tr.fsv-detail > td {
-  padding: 0 0.875rem 0.875rem;
-  border-block-start: 0;
-  border-inline: 1px solid color-mix(in srgb, var(--verre-violet) 38%, transparent);
-  border-radius: 0 0 var(--verre-rayon-ligne) var(--verre-rayon-ligne);
-  cursor: default;
-  transform: translateY(-0.4375rem);
-}
 html[data-style='verre'] .fsv-detail__blocs {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, 1fr);
@@ -3716,23 +3484,6 @@ html[data-style='verre'] .fsv-score__chiffre {
   font-weight: 500;
   letter-spacing: -0.03em;
   white-space: nowrap;
-}
-html[data-style='verre'] .fsv-edition {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.375rem 0.75rem;
-  margin-top: 0.375rem;
-}
-html[data-style='verre'] .fsv-edition__champ {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  color: var(--verre-secondaire-2);
-  font-size: var(--verre-texte-min);
-  font-weight: 600;
-}
-html[data-style='verre'] .fsv-edition__champ .mantine-Select-root {
-  width: 6.5rem;
 }
 html[data-style='verre'] .fsv-detail__commandes {
   display: flex;
@@ -4639,42 +4390,6 @@ html[data-style='verre'] .frise-resultats__titre .frise-resultats__nb-ko {
   color: var(--verre-rouge);
 }
 
-/* Pied du panneau : actions hors série, lien vers les séries proposées par la norme. */
-html[data-style='verre'] .timeline-studio:is([data-mode='occurrences'], [data-mode='plan']) .frise-plus {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.25rem 0.5rem;
-  border-block-start: 0;
-  color: var(--verre-secondaire-2);
-  font-size: var(--verre-texte-min);
-  font-weight: 500;
-}
-html[data-style='verre']
-  .timeline-studio:is([data-mode='occurrences'], [data-mode='plan'])
-  :is(.frise-plus__bouton, .frise-plus__norme) {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--verre-violet);
-  font: inherit;
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-  cursor: pointer;
-}
-html[data-style='verre'] .timeline-studio:is([data-mode='occurrences'], [data-mode='plan']) .frise-plus__norme {
-  margin-inline-start: auto;
-}
-html[data-style='verre']
-  .timeline-studio:is([data-mode='occurrences'], [data-mode='plan'])
-  .frise-plus__norme:focus-visible {
-  outline: 2px solid var(--verre-focus);
-  outline-offset: 2px;
-}
-html[data-style='verre'] .timeline-studio:is([data-mode='occurrences'], [data-mode='plan']) .frise-plus__liste {
-  flex-basis: 100%;
-}
 @media (max-width: 62em) {
   html[data-style='verre'] .taches-tuiles {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -4700,12 +4415,6 @@ html[data-style='verre'] .timeline-studio:is([data-mode='occurrences'], [data-mo
    des publications et publication choisie côte à côte, en panneaux liquides ; blocs « Résumé » et « Qualification ».
    Teintes de statut : à qualifier ambre, à suivre sarcelle, sans objet lavande, impactant rose.
    ======================================================================== */
-html[data-style='verre'] .vr-verre__surtitre {
-  margin: 0 0 -0.5rem;
-  color: var(--verre-secondaire-2);
-  font-size: 0.875rem;
-  font-weight: 600;
-}
 html[data-style='verre'] .vr-verre__rail {
   display: inline-flex;
   flex-wrap: wrap;
@@ -5376,18 +5085,6 @@ html[data-style='verre'] .etat-connecteur__detail {
 }
 html[data-style='verre'] .etat-connecteur__detail > a {
   justify-self: start;
-}
-
-/* ---------------------------------------------------------------- Objectifs et indicateurs : boutons d'ouverture
-   Le bouton qui ouvre un objectif ou un indicateur (code + nom) prend ici la gélule des boutons du verre ; sa marge nulle
-   (neon-objectifs.css, bouton dessiné comme un lien) collait le nom au bord droit de la gélule (02/12/2026). */
-html[data-style='verre']
-  :is(
-    .objectifs-ouvrir,
-    .objectifs-module .objectifs-cellule-nom .mantine-Button-root,
-    .objectifs-compact-entete .mantine-Button-root
-  ) {
-  padding: 0.1875rem 0.75rem 0.1875rem 0.1875rem;
 }
 
 /* ---------------------------------------------------------------- Cartographie : champ de recherche de l'en-tête
@@ -6293,9 +5990,6 @@ html[data-style='verre']
 html[data-style='verre'] .fs-workspace > .titre-explique {
   margin-block-start: 0.625rem;
 }
-html[data-style='verre'] .fs-workspace > .titre-explique > .fs-caption {
-  margin: 0;
-}
 
 /* Verre sombre bleu. Réserver le relief aux fenêtres et la couleur aux états. */
 html[data-style='verre'][data-mantine-color-scheme='dark'] .nav-neon .nav-marque .brand-mark:not(.brand-mark--logo) {
@@ -6668,17 +6362,6 @@ html[data-style='verre'][data-mantine-color-scheme='dark'] .fiche-compacte .fich
   --verre-surface-opaque: #0e3056;
 }
 
-html[data-style='verre'] .contexte-identite {
-  display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-  gap: 1rem;
-}
-@media (max-width: 42em) {
-  html[data-style='verre'] .contexte-identite {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
 /* Le dossier est un document. Les commandes de ligne restent visibles au clavier et au toucher. */
 html[data-style='verre'] .ctx-lecture {
   margin-top: 1rem;
@@ -6765,20 +6448,6 @@ html[data-style='verre'] .contexte-bref .contexte-bref__tuile:is(:hover, :focus-
 }
 
 /* Parties intéressées – une liste continue et un statut discret dans la fiche. */
-html[data-style='verre'] .parties-studio .pi-row {
-  margin: 0;
-  min-height: 3.75rem;
-  background: transparent;
-  border: 0;
-  border-bottom: 1px solid var(--verre-bord);
-  border-radius: 0;
-}
-html[data-style='verre'] .parties-studio .pi-row:nth-child(even) {
-  background: color-mix(in srgb, var(--verre-focus) 6%, transparent);
-}
-html[data-style='verre'] .parties-studio .pi-row:is(:hover, :focus-visible) {
-  background: var(--verre-survol);
-}
 html[data-style='verre'] .pi-lecture .pi-treatment {
   display: inline-flex;
   align-items: center;

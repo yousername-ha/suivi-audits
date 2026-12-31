@@ -20,10 +20,6 @@
 .data-table tbody tr[data-fiche-ouvrable]:focus-visible > td:first-child {
   background: color-mix(in srgb, var(--neon-accent) 10%, var(--suivi-surface));
 }
-.data-table tbody tr.ligne-choisie > td:first-child {
-  background:
-    linear-gradient(var(--mantine-primary-color-light), var(--mantine-primary-color-light)), var(--suivi-surface);
-}
 
 [data-liste-fiches]:has([data-fiche-ouvrable]) {
   max-block-size: var(--liste-fiches-hauteur, 60dvh);
@@ -41,25 +37,8 @@
 [data-liste-fiches] tr[data-fiche-ouvrable] > :is(td, th) {
   padding-block: 6px;
 }
-.task-timeline-rows[data-liste-fiches] {
-  gap: 9px;
-  padding: 3px;
-}
-.task-timeline-rows .task-identity {
-  padding-block: 12px;
-}
-[data-liste-fiches] .task-compact-labels {
-  position: sticky;
-  inset-block-start: 0;
-  z-index: 2;
-  background: var(--task-panel);
-}
 .fiches-mobiles > .mantine-Card-root + .mantine-Card-root {
   margin-block-start: var(--mantine-spacing-xs);
-}
-.actions-ligne-compactes {
-  display: grid;
-  grid-template-columns: repeat(2, max-content);
 }
 
 /* ---------------------------------------------------------------- Loupe des champs de recherche

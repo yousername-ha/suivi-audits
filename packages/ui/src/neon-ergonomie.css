@@ -56,43 +56,9 @@
 /* La boîte d'outils bleu nuit (16/11/2026) est remplacée par la barre de recherche et de filtres des listes (refonte
    Verre, 27/11/2026, styles.css). */
 
-/* Registres en studio (Fournisseurs, Processus, Parties, Bibliothèque) et registre commun : la bande s'efface, les groupes
-   d'icônes prennent la forme de la boîte. */
-.app-main :is(.fs-toolbar, .pr-toolbar, .pi-toolbar, .bb-toolbar, .barre-registre) {
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-}
-.app-main
-  :is(.fs-views, .pr-views, .pi-views, .fs-toolbar-end, .pr-toolbar-end, .pi-toolbar-end, .bb-toolbar .bb-search) {
-  border: 1px solid var(--menu-trait);
-  border-radius: var(--menu-rayon);
-  background: var(--menu-fond);
-  box-shadow: none;
-  color: var(--menu-texte);
-}
-.app-main :is(.fs-toolbar-end, .pr-toolbar-end, .pi-toolbar-end) {
-  padding: var(--mantine-spacing-2xs);
-}
-.app-main :is(.fs-tool, .pr-tool, .pi-tool, .bb-toolbar .bb-search) {
-  border-color: transparent;
-  background: transparent;
-  color: var(--menu-commande);
-}
-.app-main :is(.fs-tool, .pr-tool, .pi-tool):is([aria-pressed='true'], [data-active='true']) {
-  border-color: var(--menu-teinte-pilotage);
-  background: var(--menu-destination-fond);
-  color: var(--menu-selection);
-}
-.app-main :is(.fs-toolbar-end, .pr-toolbar-end, .pi-toolbar-end) .mantine-Button-root[data-variant='default'] {
-  border-color: var(--menu-commande-trait);
-  background: transparent;
-  color: var(--menu-commande);
-}
-
 /* Action principale : bleu du menu, texte bleu nuit ; ajout secondaire : contour. */
 .app-main
-  :is(.barre-outils__ajout, .barre-outils__annexes, .fs-toolbar-end, .pr-toolbar-end, .barre-registre)
+  :is(.barre-outils__ajout, .barre-outils__annexes)
   :is(.mantine-Button-root:not([data-variant]), .mantine-Button-root[data-variant='filled'], .fs-ajouter):not(
     :disabled,
     [data-disabled]
@@ -256,18 +222,6 @@
 
 /* Processus plus dense (décision du RSSI du 18/11/2026) : plus de bandeau en tête, les chiffres du périmètre tiennent
    sur une ligne, et les cartes se resserrent pour montrer davantage de processus à l'écran. */
-.app-main .processus-studio .pr-resume {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--mantine-spacing-lg);
-  margin: var(--mantine-spacing-xs) 0 0;
-  color: var(--compact-muted);
-  font-size: var(--mantine-font-size-sm);
-}
-.app-main .processus-studio .pr-resume b {
-  color: var(--compact-ink);
-  font-weight: 650;
-}
 .app-main .processus-studio .pr-board {
   gap: var(--mantine-spacing-lg);
 }
@@ -422,12 +376,6 @@ body:has(.as-launcher) .shell-main {
    Panneau blanc, repères en bleu ardoise lisible sur le blanc. Les cartes Identifiant et Mot de passe et le bouton
    prennent le bleu nuit du menu (libellés en bleu du menu éclairci). Le fond animé lit ses teintes sur sa toile : ligne, ronds, lueur et ondes en bleu du menu, libellés
    des référentiels en bleu ardoise du menu. Le reste de l'application garde ses couleurs. */
-.auth-connexion > .auth-fond {
-  --suivi-nav-fond: var(--menu-teinte-pilotage);
-  --suivi-nav-active: var(--menu-trait);
-  --suivi-turquoise: var(--menu-teinte-pilotage);
-  --suivi-turquoise-nav: var(--menu-teinte-pilotage);
-}
 .auth-connexion > .auth-panneau {
   --suivi-nav-repere: color-mix(in srgb, var(--menu-teinte-pilotage) 50%, var(--menu-fond-haut));
   --suivi-nav-survol: color-mix(in srgb, var(--menu-fond-haut) 6%, var(--suivi-nav-fond));
@@ -562,7 +510,7 @@ body:has(.as-launcher) .shell-main {
    fois le choix fait, retirer la forme écartée, la préférence et son réglage. Les onglets verticaux ne changent pas.
    Le sélecteur :is() prend la spécificité de son élément le plus précis : la forme commune l'emporte ainsi sur les habillages
    propres à un écran. */
-html:is([data-onglets='barre'], [data-onglets='pastilles'])
+html[data-onglets='barre']
   :is(.app-main .onglets-rubriques, .mantine-Tabs-list:not([data-orientation='vertical']), .retex-onglets, .as-tabs) {
   width: fit-content;
   max-width: 100%;
@@ -570,15 +518,14 @@ html:is([data-onglets='barre'], [data-onglets='pastilles'])
   padding: 0.3rem;
   border-radius: 0.85rem;
 }
-html:is([data-onglets='barre'], [data-onglets='pastilles'])
-  .mantine-Tabs-list:not([data-orientation='vertical'])::before {
+html[data-onglets='barre'] .mantine-Tabs-list:not([data-orientation='vertical'])::before {
   display: none;
 }
-html:is([data-onglets='barre'], [data-onglets='pastilles']) .as-tabs {
+html[data-onglets='barre'] .as-tabs {
   min-height: 0;
   margin: 0.5rem 1rem;
 }
-html:is([data-onglets='barre'], [data-onglets='pastilles'])
+html[data-onglets='barre']
   :is(
     .app-main .onglets-rubriques a,
     .mantine-Tabs-list:not([data-orientation='vertical']) > .mantine-Tabs-tab,
@@ -644,44 +591,4 @@ html[data-onglets='barre']
   background: var(--menu-teinte-pilotage);
   color: var(--menu-fond-haut);
   font-weight: 650;
-}
-/* Pastilles : cadre clair, onglet actif en bleu nuit du menu, cerné de bleu pour rester visible en sombre. */
-html[data-onglets='pastilles']
-  :is(.app-main .onglets-rubriques, .mantine-Tabs-list:not([data-orientation='vertical']), .retex-onglets, .as-tabs) {
-  border: var(--suivi-trait-l) solid var(--suivi-trait);
-  background: var(--suivi-surface-douce);
-  box-shadow: none;
-}
-html[data-onglets='pastilles']
-  :is(
-    .app-main .onglets-rubriques a,
-    .mantine-Tabs-list:not([data-orientation='vertical']) > .mantine-Tabs-tab,
-    .retex-onglet,
-    .as-tabs > button
-  ) {
-  color: var(--mantine-color-dimmed);
-}
-html[data-onglets='pastilles']
-  :is(
-    .app-main .onglets-rubriques a,
-    .mantine-Tabs-list:not([data-orientation='vertical']) > .mantine-Tabs-tab,
-    .retex-onglet,
-    .as-tabs > button
-  ):hover:not(:disabled, [data-disabled], [aria-current='page'], [data-active], [aria-selected='true']) {
-  background: color-mix(in srgb, var(--menu-teinte-pilotage) 12%, transparent);
-  color: var(--mantine-color-text);
-}
-html[data-onglets='pastilles']
-  :is(
-    .app-main .onglets-rubriques a[aria-current='page'],
-    .mantine-Tabs-list:not([data-orientation='vertical']) > .mantine-Tabs-tab[data-active],
-    .retex-onglet[aria-current='page'],
-    .as-tabs > button[aria-selected='true']
-  ) {
-  background: var(--menu-fond);
-  color: var(--menu-texte);
-  font-weight: 600;
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--menu-teinte-pilotage) 45%, transparent),
-    0 4px 14px color-mix(in srgb, var(--menu-fond-haut) 22%, transparent);
 }

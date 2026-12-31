@@ -136,7 +136,6 @@ export interface Enfant {
   /** Courbe du parent au cercle de l'enfant. */
   d: string;
 }
-export const LARGEUR_LIBELLE_ENFANT = 150;
 
 /** Coupe un titre en lignes d'au plus `max` caractères, sur les espaces. */
 export function coupe(titre: string, max = 18): string[] {

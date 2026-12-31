@@ -15,8 +15,6 @@
 html[data-style='verre'][data-mantine-color-scheme='light']
   :is(
     .nav-neon .nav-caption,
-    .tdb .na-hero-titre > span,
-    .contexte-bref__libelle,
     .indv-bloc__titre,
     .vr-verre__bloc h3,
     .pa-coin,
@@ -34,7 +32,6 @@ html[data-style='verre'][data-mantine-color-scheme='light']
 /* En-têtes de colonnes : teinte secondaire. */
 html[data-style='verre'][data-mantine-color-scheme='light']
   :is(
-    .objectifs-entete-colonne > span,
     .mantine-Table-th,
     .data-table :is(thead th, thead th:first-child, .mantine-Table-th),
     .app-main:is([data-module='vulnerabilites'], [data-module='veille-reglementaire']) .data-table .mantine-Table-th
@@ -60,15 +57,6 @@ html[data-style='verre'][data-mantine-color-scheme='light'] .tdb .tdb-dalle.tdb-
   background: linear-gradient(155deg, rgba(132, 204, 22, 0.14), rgba(132, 204, 22, 0.03) 60%), var(--verre-surface);
   box-shadow: var(--verre-ombre-douce);
 }
-html[data-style='verre'][data-mantine-color-scheme='light'] .tdb .tdb-dalle.tdb-bandeau .na-hero > .na-surtitre {
-  padding: 0.25rem 0.6rem;
-  border-color: rgba(77, 124, 15, 0.28);
-  background: rgba(132, 204, 22, 0.1);
-  color: var(--acr-encre-2);
-}
-html[data-style='verre'][data-mantine-color-scheme='light'] .tdb .tdb-dalle.tdb-bandeau .neon-motif {
-  opacity: 0.1;
-}
 
 /* ---------------------------------------------------------------- Recherche du module Vulnérabilités : champ creux clair */
 html[data-style='verre'][data-mantine-color-scheme='light'] .rv .rv__champ {
@@ -89,20 +77,6 @@ html[data-style='verre'][data-mantine-color-scheme='light'] .rv .rv__champ input
 /* ---------------------------------------------------------------- Contrastes en clair : sélection pâle, marque lisible */
 html[data-style='verre'][data-mantine-color-scheme='light'] .swotc-processus[aria-current='true'] {
   background: color-mix(in srgb, var(--verre-violet) 8%, transparent);
-}
-
-/* Bouton principal des revues de direction (verre-bouton) : violet plein comme les autres, sans lueur ni ombre de texte. */
-html[data-style='verre'][data-mantine-color-scheme='light']
-  :is(
-    .verre-bouton[data-principal='oui'],
-    .app-main:has(.revue-ecran) .mantine-Button-root:not([data-variant]),
-    .app-main:has(.revue-ecran) .mantine-Button-root[data-variant='filled']
-  ) {
-  border-color: var(--verre-primaire-bord);
-  background: var(--verre-primaire);
-  box-shadow: var(--verre-primaire-ombre);
-  color: #ffffff;
-  text-shadow: none;
 }
 
 /* ---------------------------------------------------------------- Fenêtres : pied sans second cadre */

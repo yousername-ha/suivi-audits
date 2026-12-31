@@ -133,7 +133,6 @@ import { RealtimeProvider } from './realtime';
 import { canAdminArea, SessionProvider, useCan, useMe } from './session';
 import { theme } from '@suivi/ui/theme';
 import { surveillerRefus } from '@suivi/ui';
-import { oublierEssaisRetires } from './essais-verre-retires';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -254,10 +253,6 @@ const loading = (
 
 // Après un enregistrement refusé, le focus rejoint le premier champ invalide ou le message d'erreur (focus-erreur.ts).
 surveillerRefus();
-
-// Teinte « Nuit technique » et fond « bleu nuit » retirés (décision du RSSI du 06/12/2026) : un navigateur qui avait gardé
-// l'un de ces choix l'oublie avant le premier rendu et retombe sur Verre violet (essais-verre-retires.ts).
-oublierEssaisRetires();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

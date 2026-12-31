@@ -1,7 +1,5 @@
 /* Habillage de l'assistant global (ADR 0086) : importé une seule fois, ici. */
 @import './neon-assistant.css';
-/* Polices à l'essai (Plateforme > Apparence, 23/11/2026). */
-@import './polices-essai.css';
 /* Police Lexend variable, hébergée avec l'application (SIL OFL, licence dans fonts/ ; choix du RSSI du 19/11/2026). */
 @font-face {
   font-family: 'Lexend';
@@ -47,8 +45,7 @@
    Couleurs : variables --suivi-* et --mantine-* générées depuis tokens.ts (mantine-vars.css). */
 
 :root {
-  --grc-colonne-min: 14.375rem;
-  --grc-boite-min: 21rem; /* boîtes de pilotage par processus : nom complet d’un indicateur lisible */
+  --grc-colonne-min: 14.375rem; /* boîtes de pilotage par processus : nom complet d’un indicateur lisible */
   --grc-jour-min: 7.5rem;
   --grc-jour-hauteur: 6.875rem;
   --grc-planning-min: 53.125rem;
@@ -75,8 +72,6 @@
   --suivi-nav-repliee: 4.25rem;
   --suivi-marge-page: clamp(0.75rem, 0.5rem + 1vw, 2.5rem);
   --suivi-carte-min: 24rem; /* cartes de tableau de bord : 320 à 480 px environ */
-  --suivi-fiche-l: clamp(26rem, 32vw, 48rem);
-  --suivi-panneau-l: clamp(20rem, 22vw, 34rem);
   --suivi-echelle: 1;
   /* Cartographie (ADR 0013) : panneau latéral, fiche détaillée, hauteur du canevas, aperçu, échantillons. */
   --carte-panneau-l: clamp(14rem, 16vw, 20rem);
@@ -400,10 +395,6 @@ table,
   width: var(--suivi-champ-s);
   max-width: 100%;
 }
-.champ-m {
-  width: var(--suivi-champ-m);
-  max-width: 100%;
-}
 .champ-l {
   width: var(--suivi-champ-l);
   max-width: 100%;
@@ -440,32 +431,9 @@ table,
   gap: var(--mantine-spacing-md);
   align-items: start;
 }
-.settings-nav {
-  display: none;
-}
-.settings-content {
-  min-width: 0;
-}
 @media (min-width: 64em) {
   .settings {
     grid-template-columns: var(--suivi-nav-l) minmax(0, 1fr);
-  }
-  .settings-nav {
-    display: flex;
-    flex-direction: column;
-    position: sticky;
-    top: calc(var(--suivi-entete-h) + var(--mantine-spacing-md));
-    padding: var(--mantine-spacing-xs);
-    background: var(--suivi-surface);
-    border: var(--suivi-trait-l) solid var(--mantine-color-default-border);
-    border-radius: var(--mantine-radius-lg);
-  }
-  .settings-select {
-    display: none;
-  }
-  .settings-content {
-    grid-column: 2;
-    grid-row: 1 / span 2;
   }
 }
 .settings-logo {
@@ -513,41 +481,6 @@ table,
 @container (min-width: 72rem) {
   .grille-formulaire .grille-formulaire__champs {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-/* ---------------------------------------------------------------- Liste et fiche (maître-détail)
-   Large (≥ 90em) : liste et fiche côte à côte. Ultra (≥ 160em) : troisième panneau (historique, éléments liés). */
-.maitre-detail {
-  display: grid;
-  gap: var(--mantine-spacing-md);
-  grid-template-columns: minmax(0, 1fr);
-  align-items: start;
-}
-.maitre-detail__fiche,
-.maitre-detail__annexe {
-  display: none;
-}
-@media (min-width: 90em) {
-  .maitre-detail--ouvert {
-    grid-template-columns: minmax(0, 1fr) var(--suivi-fiche-l);
-  }
-  .maitre-detail--ouvert .maitre-detail__fiche {
-    display: block;
-    position: sticky;
-    top: calc(var(--suivi-entete-h) + var(--mantine-spacing-md));
-    max-height: calc(100vh - var(--suivi-entete-h) - 2 * var(--mantine-spacing-md));
-    overflow: auto;
-  }
-}
-@media (min-width: 160em) {
-  .maitre-detail--ouvert {
-    grid-template-columns: minmax(0, 1fr) var(--suivi-fiche-l) var(--suivi-panneau-l);
-  }
-  .maitre-detail--ouvert .maitre-detail__annexe {
-    display: block;
-    position: sticky;
-    top: calc(var(--suivi-entete-h) + var(--mantine-spacing-md));
   }
 }
 
@@ -657,14 +590,6 @@ table,
   padding: var(--suivi-marge-page);
   background: var(--suivi-fond-page);
   text-align: center;
-}
-
-/* Liste avec fiche ouverte : ligne sélectionnée mise en évidence. */
-.ligne-choisie > td {
-  background: var(--mantine-primary-color-light);
-}
-.pousse-droite {
-  margin-left: auto;
 }
 
 /* ========================================================================
@@ -1114,13 +1039,6 @@ h3,
 .mantine-Drawer-overlay {
   background: rgb(11 31 23 / 30%);
 }
-.settings-nav {
-  border-color: var(--suivi-trait);
-}
-.settings-nav .mantine-NavLink-root {
-  border-radius: var(--mantine-radius-sm);
-  padding-block: var(--mantine-spacing-sm);
-}
 .form-section__pied {
   border-color: var(--suivi-trait);
   margin-top: var(--mantine-spacing-xs);
@@ -1293,12 +1211,6 @@ h3,
   background: var(--suivi-surface-douce);
   box-shadow: none;
 }
-.reprise-carte {
-  box-shadow: none;
-}
-.reprise-carte .table-wrap {
-  margin-top: var(--mantine-spacing-xs);
-}
 @media (min-width: 90em) {
   .synthese-grille {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1426,15 +1338,6 @@ h3,
   padding-inline: max(var(--mantine-spacing-md), env(safe-area-inset-left, 0px))
     max(var(--mantine-spacing-md), env(safe-area-inset-right, 0px));
 }
-.auth-fond {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
 .auth-panneau {
   /* Panneau toujours sombre : textes et champs Mantine de l'étape lisibles sur le vert profond, dans les deux modes. */
   --mantine-color-text: var(--suivi-nav-texte);
@@ -1455,36 +1358,9 @@ h3,
   box-shadow: var(--suivi-ombre-haute);
   text-align: start;
 }
-.auth-panneau > :not(.auth-sceau, .onde-menu) {
+.auth-panneau.auth-panneau > * {
   position: relative;
   z-index: 1;
-}
-/* Onde en fond de panneau (OndeMenu) : sous le sceau et le texte, masquée sans mouvement et à l'impression. */
-.onde-menu {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-.onde-menu__toile {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.auth-kicker {
-  color: var(--suivi-nav-repere);
-  font-size: 0.65rem;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-.auth-accroche {
-  margin: 1rem 0 0;
-  font-size: clamp(2rem, 6vw, 3rem);
-  font-weight: 500;
-  line-height: 1.12;
-  letter-spacing: -0.05em;
 }
 
 /* En-tête de la connexion propre au style « Verre » : masqué ici, affiché par verre.css. */
@@ -1493,83 +1369,6 @@ h3,
 }
 
 /* Sceau : en haut à droite, derrière le texte. */
-.auth-panneau > .auth-sceau {
-  position: absolute;
-  z-index: 0;
-  top: -0.35rem;
-  right: -0.6rem;
-  width: clamp(7.5rem, 26vw, 10.75rem);
-  height: auto;
-  pointer-events: none;
-}
-.auth-sceau__deco {
-  opacity: 0.45;
-}
-.auth-sceau__drapeau {
-  opacity: 0.82;
-}
-.auth-sceau__bleu {
-  fill: var(--suivi-sceau-bleu);
-}
-.auth-sceau__blanc {
-  fill: var(--suivi-sceau-blanc);
-}
-.auth-sceau__rouge {
-  fill: var(--suivi-sceau-rouge);
-}
-.auth-sceau__ombre {
-  fill: var(--suivi-nav-fond);
-  opacity: 0.28;
-}
-.auth-sceau__anneau,
-.auth-sceau__bord {
-  fill: none;
-  stroke: var(--suivi-nav-repere);
-  stroke-width: 1.5;
-}
-.auth-sceau__bord {
-  opacity: 0.7;
-}
-.auth-sceau__fin {
-  fill: none;
-  stroke: var(--suivi-nav-active);
-  stroke-width: 1;
-}
-.auth-sceau__coeur {
-  fill: var(--suivi-nav-survol);
-  stroke: var(--suivi-nav-active);
-  stroke-width: 1;
-}
-.auth-sceau__coche-fond,
-.auth-sceau__coche {
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.auth-sceau__coche-fond {
-  stroke: var(--suivi-nav-fond);
-  stroke-width: 6.5;
-}
-.auth-sceau__coche {
-  stroke: var(--mantine-color-white);
-  stroke-width: 3.2;
-}
-.auth-sceau__texte {
-  font-family: var(--mantine-font-family);
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.22em;
-  fill: var(--suivi-nav-repere);
-}
-.auth-sceau__tourne {
-  transform-origin: 120px 120px;
-  animation: auth-sceau-tourne 40s linear infinite;
-}
-@keyframes auth-sceau-tourne {
-  to {
-    transform: rotate(360deg);
-  }
-}
 
 /* Connexion unique (ADR 0114) : un bouton par fournisseur d'identité, au-dessus des cartes du compte local ; l'onde du
    panneau se place alors au-dessus de ces boutons. */
@@ -1800,26 +1599,10 @@ h3,
   .auth-carte--valider {
     margin-inline-start: 1.5rem;
   }
-  .auth-panneau > .auth-sceau {
-    top: -0.4rem;
-    right: -0.5rem;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .onde-menu {
-    display: none;
-  }
-  .auth-sceau__tourne {
-    animation: none;
-  }
   .auth-carte--valider {
     transition: none;
-  }
-}
-@media print {
-  .auth-fond,
-  .onde-menu {
-    display: none;
   }
 }
 .auth-wrap .auth-card {
@@ -2121,29 +1904,6 @@ h3,
 :root {
   --suivi-turquoise: #00a8b0;
   --suivi-turquoise-nav: #2cc4cb;
-  --suivi-marine: #142f61;
-}
-.org-signature {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-inline-start: var(--mantine-spacing-md);
-  padding-inline-start: var(--mantine-spacing-md);
-  border-inline-start: 1px solid var(--suivi-trait);
-}
-.org-signature__carre {
-  width: 0.55rem;
-  height: 0.55rem;
-  background: var(--suivi-turquoise);
-}
-.org-signature__nom {
-  font-size: 1.15rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--suivi-marine);
-}
-[data-mantine-color-scheme='dark'] .org-signature__nom {
-  color: var(--mantine-color-text);
 }
 .shell-nav .mantine-NavLink-root[data-active] {
   box-shadow: inset 3px 0 var(--suivi-turquoise-nav);
@@ -3367,48 +3127,20 @@ h3,
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-.contexte-dossier__rubriques {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--mantine-spacing-sm);
-}
-.contexte-rubrique {
-  --contexte-teinte: var(--mantine-color-green-6);
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: var(--mantine-spacing-xs);
-  min-width: 0;
-  padding: var(--mantine-spacing-md);
-  border: var(--suivi-trait-l) solid var(--mantine-color-default-border);
-  border-radius: var(--mantine-radius-md);
-  background: var(--suivi-surface-douce);
-}
-.contexte-rubrique[data-etat='a-completer'] {
-  border-color: var(--mantine-color-orange-6);
-}
-.contexte-rubrique[data-etendue] {
-  grid-column: 1 / -1;
-}
-:is(.contexte-rubrique, .contexte-dossier__a-decrire li)[data-rubrique='scope'] {
+:is(.contexte-dossier__a-decrire li)[data-rubrique='scope'] {
   --contexte-teinte: var(--mantine-color-blue-6);
 }
-:is(.contexte-rubrique, .contexte-dossier__a-decrire li)[data-rubrique='interfaces'] {
+:is(.contexte-dossier__a-decrire li)[data-rubrique='interfaces'] {
   --contexte-teinte: var(--mantine-color-cyan-7);
 }
-:is(.contexte-rubrique, .contexte-dossier__a-decrire li)[data-rubrique='issues'] {
+:is(.contexte-dossier__a-decrire li)[data-rubrique='issues'] {
   --contexte-teinte: var(--mantine-color-yellow-6);
 }
-:is(.contexte-rubrique, .contexte-dossier__a-decrire li)[data-rubrique='exclusions'] {
+:is(.contexte-dossier__a-decrire li)[data-rubrique='exclusions'] {
   --contexte-teinte: var(--mantine-color-pink-6);
 }
 .contexte-dossier__a-decrire li {
   --contexte-teinte: var(--mantine-color-green-6);
-}
-.contexte-rubrique__tete {
-  display: flex;
-  align-items: center;
-  gap: var(--mantine-spacing-sm);
 }
 .contexte-rubrique__repere {
   flex: none;
@@ -3416,34 +3148,6 @@ h3,
   height: 0.625rem;
   border-radius: 50%;
   background: var(--contexte-teinte, var(--mantine-color-green-6));
-}
-.contexte-rubrique__titre {
-  flex: 1;
-  min-width: 0;
-  margin: 0;
-  font-size: var(--mantine-font-size-md);
-  font-weight: 700;
-}
-.contexte-rubrique__texte,
-.contexte-rubrique__aide {
-  margin: 0;
-  font-weight: 500;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-.contexte-rubrique__texte {
-  white-space: pre-line;
-}
-.contexte-rubrique__aide {
-  color: var(--mantine-color-dimmed);
-}
-.contexte-rubrique :is(.contexte-rubrique__suite, .contexte-rubrique__completer) {
-  align-self: flex-start;
-}
-@media (max-width: 48em) {
-  .contexte-dossier__rubriques {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 /* ---------------------------------------------------------------- Recherche et filtres des listes (27/11/2026)

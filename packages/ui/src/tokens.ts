@@ -491,9 +491,6 @@ export const VERRE_SYSTEME = {
   },
 } as const;
 
-/** Sceau décoratif de l'écran de connexion : écu tricolore assombri, posé sur le fond de la navigation vert profond. */
-export const SCEAU = { bleu: '#00005E', blanc: '#B9C4BD', rouge: '#9C0A14' } as const;
-
 /** Menu latéral bleu nuit opaque (refonte Neon, retenu le 13/11/2026) : identique dans les deux thèmes, le contenu
     garde son propre thème. Une teinte par identité d'entrée (famille ou page), jamais par position : réordonner le menu
     ne change pas la couleur d'une entrée. Les pictogrammes sont décoratifs, le libellé porte l'information. */
@@ -588,16 +585,6 @@ export function variablesMenu(): Record<string, string> {
   };
   for (const [id, c] of Object.entries(MENU.teintes)) v[`--menu-teinte-${id}`] = c;
   return v;
-}
-
-/** Couleur `#rgb` ou `#rrggbb` à l'opacité `alpha` (bornée entre 0 et 1), pour un dessin sur canevas dont la teinte
-    vient d'une variable de la charte. Une valeur non hexadécimale est rendue telle quelle. */
-export function transparence(couleur: string, alpha: number): string {
-  const h = couleur.trim().replace('#', '');
-  if (!/^([0-9a-f]{3}|[0-9a-f]{6})$/i.test(h)) return couleur;
-  const n = parseInt(h.length === 3 ? [...h].map((c) => c + c).join('') : h, 16);
-  const a = Math.round(Math.max(0, Math.min(1, alpha)) * 1000) / 1000;
-  return `rgb(${(n >> 16) & 255} ${(n >> 8) & 255} ${n & 255} / ${a})`;
 }
 
 /** Couleur obtenue en posant `couleur` à l'opacité `alpha` sur `fond` (variantes légères de Mantine). */

@@ -22,7 +22,6 @@ import {
 import type { Etat } from '@suivi/ui';
 
 export const CLE_DELAIS = ['vulnerabilites', 'delais'] as const;
-export const ADRESSE_DELAIS = '/vulnerabilites/delais';
 export const urlDelais = (periode: number) => `/api/vulnerabilites/delais?periode=${periode}`;
 export const OPTIONS_PERIODE = PERIODES_MESURE.map((p) => ({
   value: String(p),

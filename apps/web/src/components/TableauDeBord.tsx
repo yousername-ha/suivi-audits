@@ -55,8 +55,6 @@ import { fmtJour, TEINTE_ECART } from './Synthese';
 import { agregerIncidents, dallesNeon, type DonneesNeon } from './tdb-neon';
 import type { DalleTableauDeBord, RenduDalle } from './tdb-types';
 
-export type { DalleTableauDeBord } from './tdb-types';
-
 /** Jours restants avant l'audit : rouge sous 30 jours, orange sous 60, vert au-delà. */
 const SEUILS_JOURS: Seuils = {
   base: 'rouge',

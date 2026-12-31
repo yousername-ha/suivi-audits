@@ -191,7 +191,6 @@ describe('revue de code : heures, accords et tons', () => {
     expect(lire('pilotage/FichesObjectifs.tsx')).toContain("siens.length === 1 ? ' et son indicateur'");
     expect(lire('pilotage/Bibliotheque.tsx')).toContain("'n’est pas copié : il reste propre'");
     expect(lire('pilotage/BibliothequeStudio.tsx')).toContain("accord(c.etats.aDeterminer, 'son', 'leur')");
-    expect(lire('pilotage/Couverture.tsx')).toContain("accord(f.etats.aDeterminer, 'son', 'leur')");
     expect(lire('components/TableauDeBord.tsx')).toContain(
       "accord(eo.actionsRealisees, 'action réalisée', 'actions réalisées')",
     );

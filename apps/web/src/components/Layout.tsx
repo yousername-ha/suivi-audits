@@ -60,7 +60,6 @@ import { FenetreAlerteCritique } from '../vulnerabilites/FenetreAlerteCritique';
 import { RappelAlertesCritiques } from '../vulnerabilites/Alertes';
 import { RechercheVulnerabilites } from '../vulnerabilites/RechercheVulnerabilites';
 import { appliquerStyleFenetres } from '../fenetres';
-import { appliquerPolice } from '../police';
 import { useFenetresVerre } from '../fenetres-verre';
 import { adresseDeFamille, useDernieresDestinations, useMenuEpure } from '../menu-epure';
 import { SousPages } from './SousPages';
@@ -102,26 +101,13 @@ function useAffichage() {
     const html = document.documentElement;
     html.dataset.taille = prefs.taille;
     html.dataset.densite = densite;
-    // Style « Verre » unique (ADR 0121), déjà posé par index.html : réaffirmé ici, la valeur du serveur est toujours « verre ».
-    html.dataset.style = me.appearance.style;
     // Fenêtres : style à l'essai pour toute l'instance (Plateforme > Apparence, barre d'accent par défaut).
     appliquerStyleFenetres(html, me.appearance.fenetres);
-    // Police : à l'essai pour toute l'instance (Plateforme > Apparence, Lexend par défaut).
-    appliquerPolice(html, me.appearance.police);
     // Onglets de page : une seule forme, la barre. Le réglage est retiré de Mon compte (critique Verre, constat F89,
     // 11/12/2026) ; une préférence « pastilles » déjà enregistrée n'est plus appliquée, faute de moyen d'en revenir.
     html.dataset.onglets = 'barre';
     if (colorScheme !== SCHEME[theme]) setColorScheme(SCHEME[theme]);
-  }, [
-    prefs.taille,
-    densite,
-    me.appearance.style,
-    me.appearance.fenetres,
-    me.appearance.police,
-    theme,
-    colorScheme,
-    setColorScheme,
-  ]);
+  }, [prefs.taille, densite, me.appearance.fenetres, theme, colorScheme, setColorScheme]);
   return theme;
 }
 

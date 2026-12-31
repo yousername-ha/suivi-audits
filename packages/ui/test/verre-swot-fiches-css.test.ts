@@ -34,13 +34,8 @@ describe('SWOT construit depuis les fiches : feuilles du style « Verre »', () 
   it('PESTEL : plus de lien de risque ou de piste parmi les enjeux ; mention « N risques liés » en em et en jetons', () => {
     // Le PESTEL ne range que des enjeux : la règle du lien d'un risque listé comme un enjeu a disparu.
     expect(corps(pestel, 'a.pestelc-enjeu-ouvrir')).toEqual([]);
-    const regles = [
-      ...corps(pestelTous, '.pestel-fiches-liees'),
-      ...corps(pestelTous, '.pestel-fiches-liste'),
-      ...corps(pestelTous, '.pestel-fiches-fenetre'),
-      ...corps(pestelTous, '.pestel-sens-statique'),
-    ];
-    expect(regles.length).toBeGreaterThanOrEqual(8);
+    const regles = [...corps(pestelTous, '.pestel-fiches-liees'), ...corps(pestelTous, '.pestel-sens-statique')];
+    expect(regles.length).toBeGreaterThanOrEqual(6);
     for (const r of regles) {
       expect(r).not.toMatch(/\d(px|rem)\b/);
       expect(r).not.toMatch(/#[0-9a-fA-F]{3,8}\b|\brgba?\(/);

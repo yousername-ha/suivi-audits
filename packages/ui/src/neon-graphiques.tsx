@@ -1,10 +1,6 @@
 /* Graphiques Neon : présentation SVG seule, sans dépendance ni valeur métier de démonstration.
    Les motifs orbitaux et les vagues sont décoratifs. Les autres dessins ont une alternative chiffrée. */
 import { useId, type ReactNode } from 'react';
-export interface ValeurNeon {
-  libelle: string;
-  valeur: number;
-}
 export interface AxeNeon {
   libelle: string;
   valeur: number | null;

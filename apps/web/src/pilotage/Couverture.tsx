@@ -4,7 +4,7 @@ import { compterPuces, correspond } from '../components/recherche-liste';
 /* Couverture d'un référentiel dans le périmètre (ADR 0031, 0041 et 0089) : l'état de chaque exigence — applicabilité, mise en
    œuvre, test d'efficacité, validation métier — et les mesures qui la portent. Les états décrivent ce qui est établi dans le
    périmètre ; ils ne constituent ni un taux de conformité ni une preuve de conformité. Affichée dans la page « Bibliothèque de
-   référentiels » : résumé d'états (EtatsCouverture) et détail exigence par exigence (DetailExigences). */
+   référentiels » : détail exigence par exigence (DetailExigences). */
 import { Alert, Button, Card, Group, Modal, Select, Stack, Table, Text, Textarea, TextInput } from '@mantine/core';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -25,8 +25,6 @@ import {
   type MiseEnOeuvre,
   type ResultatTest,
   type SyntheseEtats,
-  pluriel,
-  accord,
 } from '@suivi/shared';
 import { DataTable, StatusChip, type Etat } from '@suivi/ui';
 import { api, get } from '../api';
@@ -276,75 +274,6 @@ function Evaluation({
           v{h.version} · {LIBELLES_ETAT[h.etat]} · {h.createdBy} · {String(h.createdAt).slice(0, 10)} — {h.reason}
         </Text>
       ))}
-    </Stack>
-  );
-}
-
-const COULEURS_BARRE: Record<EtatExigence, string> = {
-  non_implemente: 'couv-barre-rouge',
-  partiel: 'couv-barre-orange',
-  implemente: 'couv-barre-bleu',
-  teste: 'couv-barre-teal',
-  valide_metier: 'couv-barre-vert',
-  non_applicable: 'couv-barre-gris',
-};
-
-/** Barre des états des exigences d'un référentiel : SVG (aucun style en ligne, CSP stricte), une part par état non vide. */
-function BarreEtats({ etats }: { etats: CouvertureReferentiel['etats'] }) {
-  const total = ETATS_EXIGENCE.reduce((n, e) => n + etats[e], 0);
-  if (!total) return null;
-  let x = 0;
-  return (
-    <svg
-      className="couv-barre"
-      viewBox="0 0 100 3"
-      preserveAspectRatio="none"
-      role="img"
-      aria-label={ETATS_EXIGENCE.map((e) => `${etats[e]} ${LIBELLES_ETAT[e].toLowerCase()}`).join(', ')}
-    >
-      {ETATS_EXIGENCE.filter((e) => etats[e] > 0).map((e) => {
-        const largeur = (etats[e] / total) * 100;
-        const rect = <rect key={e} className={COULEURS_BARRE[e]} x={x} y={0} width={largeur} height={3} />;
-        x += largeur;
-        return rect;
-      })}
-    </svg>
-  );
-}
-
-/** Résumé d'un référentiel dans le périmètre : alertes de clauses, barre et états des exigences, mesures reliées. */
-export function EtatsCouverture({ f }: { f: CouvertureReferentiel }) {
-  return (
-    <Stack gap="xs">
-      <Text size="xs" c="dimmed">
-        Version active v{f.version} · {pluriel(f.etats.applicables, 'applicable')} ou à déterminer
-      </Text>
-      <BarreEtats etats={f.etats} />
-      <Group gap="xs">
-        {ETATS_EXIGENCE.map((e) => (
-          <StatusChip key={e} etat={COULEUR_ETAT[e]}>
-            {f.etats[e]} · {LIBELLES_ETAT[e]}
-          </StatusChip>
-        ))}
-      </Group>
-      <Group gap="xs">
-        <StatusChip etat="succes">{f.covered} avec mesure reliée</StatusChip>
-        <StatusChip etat="neutre">{f.uncovered} sans mesure reliée</StatusChip>
-      </Group>
-      {f.etats.obligatoiresNonConformes > 0 && (
-        <Alert color="red" role="alert">
-          {pluriel(f.etats.obligatoiresNonConformes, 'clause obligatoire', 'clauses obligatoires')} (4 à 10) pas encore{' '}
-          {accord(f.etats.obligatoiresNonConformes, 'conforme')}. Une clause est conforme quand sa mise en œuvre est
-          complète et son test d’efficacité conforme ; elle ne peut pas être exclue.
-        </Alert>
-      )}
-      {f.etats.aDeterminer > 0 && (
-        <Alert color="orange" role="alert">
-          {pluriel(f.etats.aDeterminer, 'exigence')} à déterminer : {accord(f.etats.aDeterminer, 'son', 'leur')}{' '}
-          applicabilité n’a pas encore été tranchée. À revoir : chaque exigence doit être déclarée applicable ou exclue
-          (avec justification).
-        </Alert>
-      )}
     </Stack>
   );
 }

@@ -274,9 +274,6 @@ html[data-style='verre'] .qui-decide-quoi:focus-visible {
   outline: 2px solid var(--verre-focus);
   outline-offset: 2px;
 }
-html[data-style='verre'] .qui-decide-quoi .qui-decide-quoi__legende {
-  color: var(--verre-secondaire);
-}
 /* Liste d'une case en puce : teinte de sa lettre (règles ci-dessus) ; case vide (« — ») en creux, comme les autres champs. */
 html[data-style='verre'] .qui-decide-quoi .qui-decide-quoi__grille td[data-lettre] select {
   border-color: color-mix(in srgb, var(--raci-ton) 55%, transparent);

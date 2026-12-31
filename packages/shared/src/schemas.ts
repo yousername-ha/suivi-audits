@@ -6,7 +6,7 @@ import { Preferences as PreferencesSchema } from './affichage.js';
 import { PoivreAEnregistrer } from './poivre.js';
 import { CleSecoursAEnregistrer } from './cle-secours.js';
 import { AdresseSite } from './adresse-site.js';
-import { FENETRES, POLICES, StyleInstanceSchema } from './settings.js';
+import { FENETRES, StyleInstanceSchema } from './settings.js';
 import { ModeConnexion, SSO_BORNES } from './connexion-unique.js';
 
 export const USERNAME_RE = /^[a-zA-Z0-9._@-]{2,64}$/;
@@ -118,8 +118,6 @@ export const MeOut = z.object({
     style: StyleInstanceSchema,
     /** Style des fenêtres à l'essai (addendum du 19/11/2026 à l'ADR 0093). */
     fenetres: z.enum(FENETRES),
-    /** Police à l'essai (demande du RSSI du 23/11/2026) ; absente : Lexend. */
-    police: z.enum(POLICES).optional(),
   }),
   /** Préférences d'affichage de la personne (null avant la connexion). */
   preferences: PreferencesSchema.nullable(),

@@ -414,13 +414,10 @@ html[data-style='verre'][data-mantine-color-scheme] small:not(#_) {
 }
 html[data-style='verre'][data-mantine-color-scheme]
   :is(
-    .bb-crumb,
     .bb-primary,
     .bb-catalogue-title > span,
-    .bb-search input,
     .bb-scope-title strong,
     .bb-scope p,
-    .bb-criteria,
     .bb-catalogue-only,
     .bb-record-name > p,
     .bb-version,
@@ -438,7 +435,6 @@ html[data-style='verre'][data-mantine-color-scheme]
     .perimetres-synthese-titre small,
     .perimetres-graphe-compact .graphe-total dt,
     .perimetres-graphe-compact .graphe-total dd,
-    .perimetres-graphe-titre small,
     .perimetres-graphe-commandes .mantine-Button-root,
     .perimetres-graphe-compact .perimetre-sur-titre,
     .perimetre-resume dt,
@@ -512,7 +508,6 @@ html[data-style='verre'][data-mantine-color-scheme]
     .fsv-ligne-puce,
     .fsv-controles > li,
     .impv-refus > li,
-    .fsv-nom,
     .pi-hub-caption strong,
     .tdbv-case,
     .ris-etapes__rond
@@ -581,7 +576,6 @@ html[data-style='verre'][data-mantine-color-scheme]
     .tdb dd.chiffres,
     .fsv-score__chiffre,
     .pestel-context-hub strong,
-    .pr-resume > span > b,
     .maj-version strong,
     .ris-etude__chiffres b,
     .mantine-Card-root > p.texte-appuye:not(:first-child)
@@ -719,14 +713,6 @@ html[data-style='verre'][data-mantine-color-scheme] .graph-histogramme svg :is(.
 /* Anneau de la synthèse (viewBox de 100, 7,5 rem au moins, soit une échelle de 1,2 au moins) : mot sous le chiffre. */
 html[data-style='verre'][data-mantine-color-scheme] .graph-anneau .graph-sous-centre {
   font-size: calc(var(--verre-texte-min) / 1.2);
-}
-/* Mini-anneaux des objectifs (4 rem pour un viewBox de 160, échelle 0,4) : la fraction à 13 px ; le mot « atteints »,
-   illisible à cette échelle, est retiré du dessin (la fraction et la carte le disent). */
-html[data-style='verre'][data-mantine-color-scheme] .objectifs-avancement .neon-ring-centre {
-  font-size: calc(var(--verre-texte-min) / 0.4);
-}
-html[data-style='verre'][data-mantine-color-scheme] .objectifs-avancement .neon-axe {
-  display: none;
 }
 /* Anneau de la DdA (viewBox de 140) : affiché à 8,5 rem (136 px, au lieu de 6,75 à 7,25 rem) pour que « Niveau Total »
    tienne dans l'anneau à 13 px ; un peu remonté. */

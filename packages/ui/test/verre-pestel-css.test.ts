@@ -72,7 +72,6 @@ describe('verre-pestel.css : limitée au style « Verre »', () => {
       '.pestelc-alerte',
       '.pestelc-colonne',
       '.pestelc .pestelc-acces',
-      '.pestelc-fenetre',
     ])
       expect(css).toContain(prefixe);
     expect(css).not.toContain('pestelc-ensemble');

@@ -138,24 +138,16 @@ html[data-style='verre'][data-mantine-color-scheme] {
     padding: clamp(14px, 1.25vw, 24px);
     overflow-wrap: anywhere;
   }
-  .vb-dalle > .mantine-Group-root:last-child,
-  .vb-paire:last-child {
+  .vb-dalle > .mantine-Group-root:last-child {
     margin-top: auto;
     border-top: 1px solid var(--vb-bord);
     padding-top: 10px;
-  }
-  .vb-paire {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    flex-wrap: wrap;
   }
   .vb-fournisseurs .fsv-detail {
     grid-column: 1/-1;
   }
   .fournisseurs-studio .fs-summary,
-  .objectifs-module :is(.objectifs-registre-entete, .objectifs-legende-etats, .objectifs-synthese) {
+  .objectifs-module :is(.objectifs-registre-entete, .objectifs-synthese) {
     display: none;
   }
   .fournisseurs-studio .fs-workspace {
@@ -176,18 +168,6 @@ html[data-style='verre'][data-mantine-color-scheme] {
     justify-content: center;
     gap: 16px;
     flex-wrap: wrap;
-  }
-  .objectifs-module .boites-pilotage {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
-    gap: var(--vb-gap);
-    margin: auto;
-    width: min(100%, 110rem);
-  }
-  .objectifs-module .boites-pilotage .objectifs-boite {
-    padding: 1rem;
-  }
-  .objectifs-module .objectifs-boite > .mantine-Stack-root {
-    gap: 8px;
   }
   .vb-annee {
     grid-template-columns: repeat(4, 1fr);
@@ -793,7 +773,6 @@ html[data-style='verre'][data-mantine-color-scheme] {
     border-top: 1px solid var(--vb-bord);
   }
   .app-main .swotc .swotc-grille .swot-sector .swotc-fiche a,
-  .app-main .objectifs-module .boites-pilotage button,
   .app-main .vb-liens a {
     border: 0;
     box-shadow: none;
@@ -812,11 +791,6 @@ html[data-style='verre'][data-mantine-color-scheme] {
     border-top: 0;
     padding: 0 0 10px;
     justify-content: center;
-  }
-  .objectifs-module .boite-pilotage .boite-chiffres {
-    background: transparent;
-    border-top: 1px solid var(--vb-bord);
-    padding: 10px 0 0;
   }
   .app-main .fournisseurs-studio .fs-workspace {
     padding: 0;
@@ -1126,16 +1100,6 @@ html[data-style='verre'][data-mantine-color-scheme] {
     align-content: start;
     padding: 2px 6px 4px 2px;
   }
-  html[data-style='verre'][data-mantine-color-scheme] .objectifs-module .boites-pilotage {
-    max-height: max(20rem, var(--swotc-hauteur, 60vh));
-    grid-auto-rows: max-content;
-    align-content: start;
-    overflow: auto;
-    padding-right: 6px;
-  }
-}
-html[data-style='verre'] .vb-choix-mois {
-  width: 9rem;
 }
 html[data-style='verre'][data-mantine-color-scheme] .objectifs-module .objectifs-registre .objectifs-outils-droite {
   flex: 0 1 auto;
@@ -1146,13 +1110,7 @@ html[data-style='verre'][data-mantine-color-scheme] .objectifs-module .objectifs
 html[data-style='verre'][data-mantine-color-scheme] .app-main .perimetres-graphe-compact {
   gap: 6px;
   grid-template-columns: minmax(0, 1fr);
-  :is(
-    .graphe-total,
-    .perimetres-graphe-panneau,
-    .perimetres-graphe-zone,
-    .perimetres-graphe-barre,
-    .perimetres-graphe-legende
-  ) {
+  :is(.graphe-total, .perimetres-graphe-panneau, .perimetres-graphe-zone, .perimetres-graphe-legende) {
     background: transparent;
     border: 0;
     box-shadow: none;
@@ -1173,7 +1131,6 @@ html[data-style='verre'][data-mantine-color-scheme] .app-main .perimetres-graphe
   .perimetres-graphe-zone {
     overflow: auto;
   }
-  .perimetres-graphe-barre,
   .perimetres-graphe-legende {
     justify-content: center;
     padding: 4px;
