@@ -2,7 +2,7 @@
    sans React. Ils ne lisent que l'indicateur tel que l'outil de suivi le conserve (sens, cible, mesures datées) et
    réutilisent les règles partagées (formatValeurIndicateur, analyserValeurIndicateur, etatIndicateur). Le dessin montre
    un « seuil d'alerte » et une « preuve » : l'outil ne les connaît pas, ils ne sont ni inventés ni affichés. */
-import { analyserValeurIndicateur, etatIndicateur, formatValeurIndicateur } from '@suivi/shared';
+import { analyserValeurIndicateur, estTaux, etatIndicateur, formatValeurIndicateur } from '@suivi/shared';
 
 type Ind = Record<string, unknown>;
 const texte = (v: unknown) => (typeof v === 'string' ? v : v == null ? '' : String(v));
@@ -15,9 +15,6 @@ const JOUR = 864e5;
 const temps = (d: string) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10));
 /** Date AAAA-MM-JJ affichée JJ/MM/AAAA. */
 export const jourCourt = (d: string) => d.split('-').reverse().join('/');
-
-/** Une cible chiffrée entre 0 et 1 désigne un taux (même règle que formatValeurIndicateur). */
-export const estTaux = (ind: Ind) => typeof ind.target === 'number' && ind.target > 0 && ind.target <= 1;
 
 /** Sens de lecture de la cible, en clair. */
 export function libelleSens(dir: string): string {
@@ -117,57 +114,4 @@ export function lienSource(calc: unknown): { to: string; libelle: string; module
   if (calc === 'afnorNcMaj' || calc === 'interneNcMaj' || calc === 'interneNcMajOpen')
     return { to: '/pilotage/amelioration', libelle: 'Voir les écarts', module: 'ecarts' };
   return null;
-}
-
-/* ------------------------------------------------------------------ Géométrie du graphique (SVG à attributs) */
-export interface GeometrieSerie {
-  /** Tracé de la courbe et de l'aire sous la courbe. */
-  ligne: string;
-  aire: string;
-  points: { x: number; y: number; date: string; v: number }[];
-  /** Ordonnée de la cible chiffrée, et zone où la cible est respectée (≤ : dessous ; ≥ : dessus). */
-  cible: { y: number; zone: { y: number; hauteur: number } | null } | null;
-  /** Repères de l'axe du temps, régulièrement espacés de la première à la dernière date. */
-  reperes: string[];
-}
-/** Positions dans un cadre `largeur` × `hauteur` (unités CSS) : abscisse proportionnelle au temps, ordonnée à la valeur,
-    domaine élargi à la cible pour qu'elle reste visible. */
-export function geometrieSerie(
-  ind: Ind,
-  serie: readonly PointSerie[],
-  largeur: number,
-  hauteur: number,
-): GeometrieSerie {
-  const marge = { haut: 12, bas: 12, gauche: 6, droite: 6 };
-  const cibleChiffree = typeof ind.target === 'number' && ['≤', '≥'].includes(texte(ind.dir)) ? ind.target : null;
-  const valeurs = [...serie.map((p) => p.v), ...(cibleChiffree !== null ? [cibleChiffree] : [])];
-  let min = Math.min(...valeurs),
-    max = Math.max(...valeurs);
-  if (!valeurs.length) [min, max] = [0, 1];
-  if (min === max) [min, max] = [min - (estTaux(ind) ? 0.1 : 1), max + (estTaux(ind) ? 0.1 : 1)];
-  const jeu = (max - min) * 0.12;
-  [min, max] = [min - jeu, max + jeu];
-  const t0 = serie.length ? temps(serie[0]!.date) : 0,
-    t1 = serie.length ? temps(serie.at(-1)!.date) : 1;
-  const xDe = (d: string) =>
-    t1 === t0 ? largeur / 2 : marge.gauche + ((temps(d) - t0) / (t1 - t0)) * (largeur - marge.gauche - marge.droite);
-  const yDe = (v: number) => marge.haut + (1 - (v - min) / (max - min)) * (hauteur - marge.haut - marge.bas);
-  const arrondi = (n: number) => Math.round(n * 10) / 10;
-  const points = serie.map((p) => ({ x: arrondi(xDe(p.date)), y: arrondi(yDe(p.v)), date: p.date, v: p.v }));
-  const ligne = points.map((p, i) => `${i ? 'L' : 'M'}${p.x} ${p.y}`).join(' ');
-  const aire = points.length ? `${ligne} L${points.at(-1)!.x} ${hauteur} L${points[0]!.x} ${hauteur} Z` : '';
-  let cible: GeometrieSerie['cible'] = null;
-  if (cibleChiffree !== null) {
-    const y = arrondi(yDe(cibleChiffree));
-    cible = { y, zone: texte(ind.dir) === '≤' ? { y, hauteur: arrondi(hauteur - y) } : { y: 0, hauteur: y } };
-  }
-  const mois = new Intl.DateTimeFormat('fr-FR', { month: 'short', timeZone: 'UTC' });
-  const annee = new Intl.DateTimeFormat('fr-FR', { month: 'short', year: '2-digit', timeZone: 'UTC' });
-  const surPlusieursAnnees = serie.length > 0 && serie[0]!.date.slice(0, 4) !== serie.at(-1)!.date.slice(0, 4);
-  const nb = serie.length < 2 ? serie.length : Math.min(7, serie.length);
-  const reperes = Array.from({ length: nb }, (_, k) => {
-    const t = nb === 1 ? t0 : t0 + ((t1 - t0) * k) / (nb - 1);
-    return (surPlusieursAnnees ? annee : mois).format(new Date(t));
-  });
-  return { ligne, aire, points, cible, reperes };
 }

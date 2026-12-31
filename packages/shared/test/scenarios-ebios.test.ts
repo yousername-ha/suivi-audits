@@ -331,3 +331,15 @@ describe('échéance affichée d’une mesure', () => {
     expect(() => echeanceMesure(mesure, liste)).not.toThrow();
   });
 });
+
+it('borne les pictogrammes et réserve les références de logo aux fournisseurs', () => {
+  const data = scenario.parse({ enterIcon: 'usb', enterSupplierRef: 'legacy:suppliers:demo' });
+  expect(data.enterIcon).toBe('usb');
+  expect(grcReferences(data)).toContain('legacy:suppliers:demo');
+  expect(referencesTypees('operational_scenario', data)).toEqual([
+    { champ: 'enterSupplierRef', ref: 'legacy:suppliers:demo', cibles: ['legacy:suppliers'] },
+  ]);
+  expect(scenario.safeParse({ knowIcon: 'https://example.invalid/icon.svg' }).success).toBe(false);
+  expect(scenario.safeParse({ findSupplierRef: 'legacy:items:demo' }).success).toBe(false);
+  expect(scenario.safeParse({ exploitIcon: null, exploitSupplierRef: null }).success).toBe(true);
+});

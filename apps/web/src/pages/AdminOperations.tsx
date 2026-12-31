@@ -1,5 +1,5 @@
 import { BarreFiltres } from '../components/BarreFiltres';
-/* Lot A : catalogue et opérations du serveur, composants et tokens Sauge existants. */
+/* Lot A : catalogue et opérations du serveur, composants et jetons de la charte existants. */
 import { Alert, Button, Card, FileInput, Group, Modal, Stack, Table, Text, TextInput, Title } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import {

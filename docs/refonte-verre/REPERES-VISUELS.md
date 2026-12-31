@@ -7,7 +7,7 @@ Ces repères traduisent les quatre vues fournies le 12 décembre 2026 pour les p
 - Laisser le dégradé continu du bureau traverser le bandeau et les surfaces. Bleu nuit en haut à gauche, bleu profond au centre, lumière indigo en haut à droite et bleu pétrole vers le bas. Réserver le turquoise aux accents et aux actions.
 - Centrer la navigation horizontale. Garder l’identité à gauche et les outils à droite. Signaler la rubrique active par un trait fin turquoise. Au survol, éviter le cumul de soulignement et d’aplat.
 - Aligner le titre et les contenus sur la même marge. Sur un grand écran, viser environ 4 % de marge latérale et 20 à 24 px entre panneaux. Resserrer les espaces avant de réduire le texte.
-- Utiliser Inter, des titres blancs semi-gras et des libellés secondaires plus doux. Conserver un contraste de 4,5 pour 1 pour le texte courant, y compris sur les zones claires du dégradé.
+- Utiliser Open Sans, des titres blancs semi-gras et des libellés secondaires plus doux. Conserver un contraste de 4,5 pour 1 pour le texte courant, y compris sur les zones claires du dégradé.
 - Préférer une surface bleue légèrement translucide par groupe, un filet discret et des angles presque droits. Éviter les cadres imbriqués. Le graphe des périmètres se centre directement sur la page, avec ses fournisseurs et ses commandes.
 - Réserver les sous-onglets aux vues réellement distinctes. Dans les formulaires, adapter la largeur de chaque champ à sa valeur et proposer l’ajout ou la suppression sur place quand cela évite une fenêtre supplémentaire.
 

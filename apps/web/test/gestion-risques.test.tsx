@@ -3,6 +3,7 @@
    résiduel de la cartographie. Données fictives, rendu statique sans réseau ni base. */
 import { MantineProvider } from '@mantine/core';
 import type { GrcObject, RiskMethod } from '@suivi/shared';
+import { couleurRampe } from '@suivi/ui';
 import { createElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
@@ -132,7 +133,10 @@ describe('échelle de la méthode (décision 2 : jamais d’échelle codée en d
     ]);
     const rendu = decode(html(createElement(LegendeEchelle, { methode })));
     for (const n of ['Niveau vert', 'Niveau ambre', 'Niveau pourpre']) expect(rendu).toContain(n);
-    for (const c of ['#118844', '#cc9900', '#880088']) expect(rendu).toContain(`fill="${c}"`);
+    // Pastilles sur la rampe graduée des niveaux (constat F3), dérivée des couleurs de la méthode (mode clair du rendu).
+    ['#118844', '#cc9900', '#880088'].forEach((c, rang) =>
+      expect(rendu).toContain(`fill="${couleurRampe(c, rang, 3, 'clair').fond}"`),
+    );
     expect(rendu).toContain('Inacceptable : Niveau pourpre');
     // Aucune échelle par défaut ne s'invite.
     expect(rendu).not.toMatch(/Critique|Faible|Modéré/);

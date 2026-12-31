@@ -129,7 +129,7 @@ describe('rendu', () => {
     expect(LIENS_TUILES.depassement).toBe('/vulnerabilites/failles?delai=en_depassement&tri=echeance');
     expect(html).toContain('href="/vulnerabilites/failles?delai=en_depassement&amp;tri=echeance"');
     expect(html).toContain('En dépassement');
-    expect(html).toContain('07');
+    expect(html).toContain('<b>7</b>');
   });
   it('onglet « Délais et exceptions » : mesures et exceptions', () => {
     const m = rendu(

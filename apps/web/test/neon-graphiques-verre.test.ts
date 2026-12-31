@@ -1,6 +1,6 @@
 /* Graphiques Neon de la charte (packages/ui/src/neon-graphiques.tsx) en style « Verre » (critique du 05/12/2026, constat
    F20) : graduations et détail écrits sous le dessin, en texte de la page, pour rester à 13 px au moins quelle que soit
-   l'échelle du SVG ; sans ces options (autres styles), dessin d'origine. Rendu statique, données fictives. */
+   l'échelle du SVG ; sans ces options, dessin d'origine. Rendu statique, données fictives. */
 import { NeonAnneau, NeonCourbes } from '@suivi/ui';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';

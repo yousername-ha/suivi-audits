@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # Exécutant sans serveur HTTP ; les demandes viennent exclusivement de la CLI locale authentifiée.
-ARG GO_IMAGE=golang:1.26.11-alpine@sha256:ecb67f987aa1a57794c91d19ade7ae0209f2f0f5496aaef9e6ae85ddf92d02ab
+ARG GO_IMAGE=golang:1.26.12-alpine@sha256:4d2cf55d41880773be5cf6ad35fbdd53d3555d44e476a7892594482eac973bbe
 # Les échecs réseau passagers (proxy ou base de sommes de Go) sont réessayés ; la vérification des modules reste active.
 FROM ${GO_IMAGE} AS cosign
 RUN --mount=type=secret,id=build_ca --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \
@@ -8,7 +8,7 @@ RUN --mount=type=secret,id=build_ca --mount=type=cache,target=/go/pkg/mod --moun
     export CGO_ENABLED=0 GOTOOLCHAIN=local; \
     essayer() { n=1; until "$@"; do [ "$n" -ge 4 ] && return 1; echo "essai $n échoué : $*" >&2; sleep $((n * 15)); n=$((n + 1)); done; }; \
     mkdir /build-cosign && cd /build-cosign && go mod init suivi-cosign \
-    && go mod edit -require=github.com/sigstore/cosign/v3@v3.1.3 -require=golang.org/x/net@v0.62.0 -require=golang.org/x/mod@v0.40.0 -require=google.golang.org/grpc@v1.83.2 -require=github.com/klauspost/compress@v1.20.2 -require=github.com/go-openapi/swag/yamlutils@v0.27.1 -require=github.com/go-jose/go-jose/v4@v4.1.6 \
+    && go mod edit -require=github.com/sigstore/cosign/v3@v3.1.3 -require=golang.org/x/net@v0.64.0 -require=golang.org/x/mod@v0.40.0 -require=google.golang.org/grpc@v1.83.2 -require=github.com/klauspost/compress@v1.20.2 -require=github.com/go-openapi/swag/yamlutils@v0.27.1 -require=github.com/go-jose/go-jose/v4@v4.1.6 \
     && essayer go build -mod=mod -o /go/bin/cosign github.com/sigstore/cosign/v3/cmd/cosign
 FROM alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
 RUN --mount=type=secret,id=build_ca \

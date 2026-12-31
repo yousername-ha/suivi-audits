@@ -4,6 +4,8 @@
    `plansOf` (l. 3641, 3644), et les écarts ouverts de `viewDash` (l. 4855). L'état reçu est déjà filtré selon les droits :
    un module masqué est vide. Aucun de ces chiffres n'est un taux de conformité certifié. */
 
+import { formatNombreUnite } from './metriques.js';
+
 type Obj = Record<string, unknown>;
 const arr = (v: unknown): Obj[] => (Array.isArray(v) ? (v.filter((x) => x && typeof x === 'object') as Obj[]) : []);
 const obj = (v: unknown): Obj => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Obj) : {});
@@ -106,14 +108,19 @@ export function valeurIndicateur(ind: Obj, state: Obj): { v: unknown; calcule: b
     .filter((x) => !x.hist);
   const derniere = valeurs[valeurs.length - 1];
   if (auto) return { v: auto.v, calcule: true, date: '' };
-  return { v: derniere ? derniere.v : null, calcule: false, date: derniere ? str(derniere.date) : '' };
+  return { v: derniere ? derniere.v : null, calcule: !!ind.formule, date: derniere ? str(derniere.date) : '' };
 }
+
+/** Taux de l'outil historique : une cible entre 0 et 1 se lit en pourcentage. Un indicateur à formule (ADR 0123) porte son
+    unité : une cible de 1 y vaut 1. */
+export const estTaux = (ind: Obj): boolean =>
+  !ind.formule && typeof ind.target === 'number' && ind.target > 0 && ind.target <= 1;
 
 /** `fmtVal(ind, v)` : taux (cible entre 0 et 1) en pourcentage, nombres à la française, « – » sans valeur. */
 export function formatValeurIndicateur(ind: Obj, v: unknown): string {
   if (v == null || v === '') return '–';
-  const taux = typeof ind.target === 'number' && ind.target > 0 && ind.target <= 1;
-  if (typeof v === 'number' && taux) return String(Math.round(v * 1000) / 10).replace('.', ',') + ' %';
+  if (ind.formule && typeof v === 'number') return formatNombreUnite(v, str(ind.unite));
+  if (typeof v === 'number' && estTaux(ind)) return String(Math.round(v * 1000) / 10).replace('.', ',') + ' %';
   if (typeof v === 'number') return String(v).replace('.', ',');
   return str(v);
 }
@@ -147,7 +154,7 @@ export function detailMesures(
     tendance = derniere.v > precedente.v ? '↗' : derniere.v < precedente.v ? '↘' : '→';
   const h = historiques[historiques.length - 1];
   const entier = (v: unknown) =>
-    typeof v === 'number' && Number.isInteger(v) ? String(v) : formatValeurIndicateur(ind, v);
+    typeof v === 'number' && Number.isInteger(v) && !ind.formule ? String(v) : formatValeurIndicateur(ind, v);
   return {
     tendance,
     source: auto ? auto.src : derniere ? str(derniere.date) : '',
@@ -164,8 +171,7 @@ export function analyserValeurIndicateur(ind: Obj, saisie: string): string | num
     return /^oui$/i.test(brut) ? 'Oui' : /^non$/i.test(brut) ? 'Non' : brut;
   let n = parseFloat(brut.replace(',', '.').replace(/%/g, ''));
   if (Number.isNaN(n)) return brut;
-  const taux = typeof ind.target === 'number' && ind.target > 0 && ind.target <= 1;
-  if (taux && (brut.includes('%') || n > 1)) n = n / 100;
+  if (estTaux(ind) && (brut.includes('%') || n > 1)) n = n / 100;
   return n;
 }
 

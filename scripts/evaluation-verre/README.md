@@ -25,3 +25,24 @@ démarrages suivants reprennent les mêmes données (dossier `.donnees-verre`). 
   seule la porte est publiée, sur `127.0.0.1`. L'API et l'interface restent internes à la pile (sans la porte : 401).
 - Pile jetable, réservée au poste du RSSI : ne jamais la déployer sur un serveur. `docker-compose.verre.yml` et ce
   dossier ne se reportent jamais dans `claude-suivi-smsi` ni `main` : les lots de la refonte y passent sans eux.
+
+## Préparer le ZIP Windows de test
+
+Depuis la racine de `refonte-verre`, avec Python 3 et Git, choisir un nom de sortie libre.
+
+```sh
+python3 scripts/evaluation-verre/zip-windows.py ../EBIOS-Verre.zip
+```
+
+Le script lit le commit courant, y compris les modèles du répertoire `windows`. Il ignore les modifications locales
+non enregistrées et ne remplace jamais un ZIP existant. L’option `--captures DOSSIER` joint uniquement
+`Carte.png` et `Chemin.png`. Vérifier auparavant que ces deux captures présentent des données fictives.
+
+Le nom du projet Docker reprend le dernier commit touchant les sources applicatives sélectionnées. Une mise à jour
+des seuls lanceurs ou de la documentation conserve donc les volumes. Une nouvelle révision applicative démarre avec
+des volumes distincts. Aucune migration entre les projets Docker n’est automatique.
+
+Extraire le ZIP, démarrer Docker Desktop en mode Linux et lancer `Demarrer.cmd`. Le premier démarrage requiert Internet.
+`Diagnostic.cmd` vérifie la configuration, les services et les réponses HTTP locales sans afficher les données de session.
+`Arreter.cmd` conserve les volumes. Cette pile ouvre une session administrateur locale sur le port 5173.
+N’utiliser que des données fictives sur un poste individuel.

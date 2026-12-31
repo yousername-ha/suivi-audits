@@ -5,7 +5,7 @@
    aria-describedby, fermée par Échap) et mène à sa fiche ou à la page filtrée qui le montre. Quand plusieurs fiches
    partagent un élément (case de la grille des risques, mois d'incidents) et qu'aucun filtre d'adresse ne permet de les
    montrer ensemble, le clic ouvre la liste de leurs liens. Les couleurs viennent de la feuille verre.css (classes), les
-   géométries des attributs SVG : aucun style en ligne (ADR 0006). Les autres styles gardent les cartes de tdb-neon.tsx. */
+   géométries des attributs SVG : aucun style en ligne (ADR 0006). tdb-neon.tsx assemble ces dalles (seul style depuis l'ADR 0121). */
 import { Popover } from '@mantine/core';
 import {
   incidentOuvert,
@@ -613,7 +613,7 @@ export function RisquesVerre({ p, s }: { p: RenduDalle; s: Synthese }) {
                       const cle = `case-${c.colonne}-${c.ligne}`;
                       const classe = `tdbv-case tdbv-chaleur-${teinteNiveau(c.niveau, g.niveaux.length)}`;
                       const position = `${g.axe} ${g.colonnes[c.colonne]}, vraisemblance ${g.lignes[c.ligne]}`;
-                      if (!c.n) return <span key={cle} className={classe} />;
+                      if (!c.n) return <span key={cle} className={`${classe} tdbv-case--vide`} />;
                       const titre = `${pluriel(c.n, 'risque')}${niveau(c.niveau) ? ` · niveau ${niveau(c.niveau)}` : ''}`;
                       const noms = c.risques.map((x) => (x.code ? `${x.code} · ${x.nom}` : x.nom));
                       return (
@@ -1082,15 +1082,16 @@ export function PlanActionVerre({ p, s }: { p: RenduDalle; s: Synthese }) {
         <dl className="tdbv-pied tdbv-pied--legende">
           {(
             [
-              ['À faire', c.aFaire, 'tdbv-t-bleu'],
-              ['En cours', c.enCours, 'tdbv-t-violet'],
-              ['Planifiées', c.planifiees, 'tdbv-t-gris'],
-              ['Terminées', c.terminees, 'tdbv-t-vert'],
-              ['En retard', c.enRetard, 'tdbv-t-retard'],
-              ['Prioritaires', c.prioritaires, 'tdbv-t-or'],
+              ['À faire', c.aFaire, 'tdbv-t-bleu', 'afaire'],
+              ['En cours', c.enCours, 'tdbv-t-violet', 'encours'],
+              ['Planifiées', c.planifiees, 'tdbv-t-gris', 'planifiee'],
+              ['Terminées', c.terminees, 'tdbv-t-vert', 'terminee'],
+              ['En retard', c.enRetard, 'tdbv-t-retard', 'retard'],
+              ['Prioritaires', c.prioritaires, 'tdbv-t-or', 'prioritaire'],
             ] as const
-          ).map(([libelle, valeur, classe]) => (
-            <div key={libelle} data-nul={valeur === 0 ? '' : undefined}>
+          ).map(([libelle, valeur, classe, temoin]) => (
+            // Légende : la pastille de chaque entrée (data-temoin, dessinée par la feuille du style) reprend la case.
+            <div key={libelle} data-nul={valeur === 0 ? '' : undefined} data-temoin={temoin}>
               <dt>{libelle}</dt>
               <dd className={`chiffres ${classe}`}>{valeur ?? '—'}</dd>
             </div>

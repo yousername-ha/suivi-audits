@@ -420,9 +420,9 @@ Détection : 2026-11-12, session « Agent RSSI virtuel » (`session_01EnWdzi6XW7
 | Champ | Constat |
 | --- | --- |
 | Fonction, gravité, priorité | Tâches récurrentes ; MAJEURE ; P2 |
-| Statut | OUVERT |
-| Cause / niveau | Libellés non traduits des champs de récurrence. |
-| Non-régression | `30-recette-2026-11-12.spec.ts`, « RSSI-15 ouvert » |
+| Statut | CORRIGÉ (31/12/2026), parcours E2E à confirmer par la CI |
+| Cause / niveau | Libellés non traduits des champs de récurrence ; onglet « Planification » à champs nommés. |
+| Non-régression | `30-recette-2026-11-12.spec.ts`, « RSSI-15 corrigé » ; `planification-serie.test.tsx` |
 
 ## BUG-030 — Audit interne : « Référentiels audités » sans option ; programme et revue à 0 après planification (RSSI-17)
 

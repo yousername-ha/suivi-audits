@@ -190,7 +190,14 @@ export interface GrcObject {
   archived: boolean;
   /** Registre qui contient l'élément (actions, écarts, séries) ; null pour les autres types d'objets. */
   registreId?: string | null;
+  /** Repère enregistré d'un scénario EBIOS RM dans son étude (ADR 0122) : attribué par le serveur, jamais réutilisé ni
+      modifiable par le client ; null pour les autres types d'objets ou un scénario jamais rattaché à une étude. */
+  repere?: number | null;
 }
+/** Types d'objets qui reçoivent un repère enregistré dans leur étude (ADR 0122), chacun avec sa propre suite. */
+export const TYPES_REPERE = ['strategic_scenario', 'operational_scenario'] as const satisfies readonly GrcKind[];
+export type TypeRepere = (typeof TYPES_REPERE)[number];
+export const estTypeRepere = (kind: string): kind is TypeRepere => (TYPES_REPERE as readonly string[]).includes(kind);
 /** Natures proposées à la création d'un périmètre : de simples suggestions, la nature reste un libellé libre. */
 export const NATURES_PERIMETRE = ['SMSI', 'SMQ', 'SMI'] as const;
 const natureLibelle = z.string().trim().max(60);
@@ -477,6 +484,8 @@ export function avancementTaches(taches: readonly { faite: boolean }[] | undefin
   return { faites, total: taches.length, pourcentage: Math.round((faites / taches.length) * 100) };
 }
 export type TaskData = z.infer<typeof TaskData>;
+/** Nombre maximal de métriques associées à une tâche récurrente (ADR 0123). */
+export const METRIQUES_SERIE_MAX = 20;
 export const SeriesData = z
   .object({
     description: z.string().max(10000),
@@ -486,6 +495,12 @@ export const SeriesData = z
     priority: z.enum(['low', 'normal', 'high', 'urgent']),
     recurrence: Recurrence,
     refs: z.array(GrcRef).max(100),
+    /** Métriques du périmètre à relever quand une occurrence est déclarée réalisée (ADR 0123). */
+    metriques: z
+      .array(z.uuid())
+      .max(METRIQUES_SERIE_MAX, `Une tâche récurrente compte au plus ${METRIQUES_SERIE_MAX} métriques.`)
+      .refine((v) => new Set(v).size === v.length, 'Métriques dupliquées.')
+      .optional(),
   })
   .strict();
 export type SeriesData = z.infer<typeof SeriesData>;
@@ -570,6 +585,10 @@ export const CHAMPS_REF_RISQUES = [
   'auditRef',
   'recidiveRef',
   // Mode opératoire structuré d'un scénario opérationnel (ADR 0118).
+  'knowSupplierRef',
+  'enterSupplierRef',
+  'findSupplierRef',
+  'exploitSupplierRef',
   'knowMeasureRefs',
   'enterMeasureRefs',
   'findMeasureRefs',

@@ -25,7 +25,7 @@ import { ICONES_CARTE } from './icones';
    de la case ; s'il ne tient pas du tout (case trop petite), il est masqué. Les autres libellés (sous-titres, codes,
    pastilles) sont masqués sous leur seuil de 13 px. Le nom complet s'affiche au survol ou au focus clavier quand le nom
    écrit est coupé ou masqué (Etiquette.tsx, attribut data-nom-coupe). Au-delà du seuil, rendu normal. Sans contexte
-   (exports, autres styles), tout est dessiné comme avant. Critique « Verre » du 08/12/2026 (F10) : le nom agrandi d'un
+   (exports), tout est dessiné comme avant. Critique « Verre » du 08/12/2026 (F10) : le nom agrandi d'un
    objet de la plateforme (processus, partie intéressée, enjeu, fournisseur…) occupe jusqu'à trois lignes, coupées entre les
    mots, dans la hauteur libre de sa case ; couloirs, cadres, notes et périmètre gardent leur titre sur une ligne. */
 /** Taille minimale d'un libellé à l'écran, en pixels CSS. */

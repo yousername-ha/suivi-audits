@@ -746,8 +746,9 @@ test('CAMP-C2-09 corrigé : un scénario G4 × V2 des échelles publiées se pla
       likelihoodLevel: 'v2',
     });
     await s.page.goto(`/pilotage/etudes?perimetre=${p.id}`);
-    await s.page.getByRole('button', { name: 'Ouvrir l’étude' }).click();
-    await s.page.getByRole('tab', { name: 'Suivi, matrice et cercle' }).click();
+    // Ateliers « Verre » de l'étude (ADR 0121) : tuile « Ouvrir » ou « Reprendre l’atelier N », puis « Synthèse ».
+    await s.page.getByRole('button', { name: /^(Ouvrir|Reprendre l’atelier \d|Consulter)$/ }).click();
+    await s.page.getByRole('button', { name: 'Synthèse', exact: true }).click();
     await expect(s.page.getByRole('row', { name: /Campagne C2-09 SO \(fictif\).*V2 — Vraisemblable/ })).toBeVisible();
     const matrice = s.page.getByRole('region', { name: 'Scénarios opérationnels par gravité et vraisemblance' });
     await expect(matrice.getByRole('row', { name: /^G4 — Critique/ }).getByRole('button')).toHaveCount(1);

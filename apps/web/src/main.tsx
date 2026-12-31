@@ -33,8 +33,8 @@ import '@suivi/ui/neon-fiches-pages.css';
 import '@suivi/ui/neon-fiches-sobres.css';
 // Vulnérabilités et veille réglementaire : feuille limitée à ces modules (zone principale), chargée en dernier.
 import '@suivi/ui/neon-vulnerabilites.css';
-// Style d'instance « Verre » (décision du RSSI du 26/11/2026) : chaque règle est limitée à html[data-style='verre'].
-// Chargé en dernier, sans effet sur les autres styles.
+// Style « Verre » (décision du RSSI du 26/11/2026), style unique depuis le 15/12/2026 (ADR 0121) : chaque règle est limitée
+// à html[data-style='verre'], attribut posé dans index.html dès le premier rendu. Chargé en dernier.
 import '@suivi/ui/verre.css';
 // Complément « Verre » de la famille Documents (dessins validés par le RSSI le 28/11/2026), mêmes règles que verre.css.
 import '@suivi/ui/verre-documents.css';
@@ -49,6 +49,20 @@ import '@suivi/ui/verre-scenarios.css';
 // Typographie sobre du style « Verre », modes clair et sombre (demandes du RSSI du 02/12/2026) : chaque règle est limitée
 // à html[data-style='verre'][data-mantine-color-scheme] ; graisses de 500 à 700, 13 px au moins, capitales peu espacées.
 import '@suivi/ui/verre-sobre.css';
+// Module Vulnérabilités, refonte visuelle du 15/12/2026 (demande du RSSI) : feuille propre au module (zone principale du
+// module et fenêtres ouvertes depuis elle), chaque règle limitée à html[data-style='verre'][data-mantine-color-scheme]
+// .app-main[data-module='vulnerabilites']. Chargée avant le mode clair, le système, la gouvernance, la lisibilité et la
+// typographie, qui restent en dernier (ses sélecteurs, plus précis, gardent la main dans le module).
+import '@suivi/ui/verre-vulnerabilites.css';
+// Page Tâches récurrentes, refonte visuelle du 15/12/2026 (demande du RSSI), même vocabulaire que le module Vulnérabilités :
+// feuille propre à la page (enveloppe .page-recurrences, fenêtres et volet ouverts depuis elle), chaque règle limitée à
+// html[data-style='verre'][data-mantine-color-scheme] … .page-recurrences:not(#_). Même place que la feuille du module.
+import '@suivi/ui/verre-recurrences.css';
+// Registre en fenêtre des pages Plan d'actions et Tâches récurrentes (16/12/2026) : feuille propre à la fenêtre (classe
+// « registre-verre » posée sur la fenêtre elle-même), même rendu sur les deux pages, juste après celle des récurrences.
+import '@suivi/ui/verre-registre.css';
+// Métriques (ADR 0123) : courbes, tuiles de saisie, étiquettes et page « Métriques » ; classes propres à ces composants.
+import '@suivi/ui/verre-metriques.css';
 // Mode clair sobre du style « Verre » (02/12/2026) : couleurs et surfaces propres au mode clair, chaque règle limitée à
 // html[data-style='verre'][data-mantine-color-scheme='light']. Chargé en dernier.
 import '@suivi/ui/verre-clair.css';
@@ -65,7 +79,7 @@ import '@suivi/ui/verre-gouvernance.css';
 // html[data-style='verre'][data-mantine-color-scheme]. Chargé en dernier.
 import '@suivi/ui/verre-lisibilite.css';
 // Typographie et menus du style « Verre » (lot du 06/12/2026) : une seule échelle en jetons (titres de page 24 px, sections
-// 20 px, cartes 16 px, corps 14 px, 13 px au moins), Inter partout, chasse fixe réservée au code, menu à 13 px ;
+// 20 px, cartes 16 px, corps 14 px, 13 px au moins), Open Sans partout, chasse fixe réservée au code, menu à 13 px ;
 // chaque règle est limitée à html[data-style='verre'][data-mantine-color-scheme]. Chargé après toutes les autres feuilles.
 import '@suivi/ui/verre-bureau.css';
 import '@suivi/ui/verre-typo.css';
@@ -121,7 +135,6 @@ import { RealtimeProvider } from './realtime';
 import { canAdminArea, SessionProvider, useCan, useMe } from './session';
 import { theme } from '@suivi/ui/theme';
 import { surveillerRefus } from '@suivi/ui';
-import { oublierEssaisRetires } from './essais-verre-retires';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -243,14 +256,11 @@ const loading = (
 // Après un enregistrement refusé, le focus rejoint le premier champ invalide ou le message d'erreur (focus-erreur.ts).
 surveillerRefus();
 
-// Teinte « Nuit technique » et fond « bleu nuit » retirés (décision du RSSI du 06/12/2026) : un navigateur qui avait gardé
-// l'un de ces choix l'oublie avant le premier rendu et retombe sur Verre violet (essais-verre-retires.ts).
-oublierEssaisRetires();
-
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    {/* Aucune balise <style> injectée (CSP stricte) : variables et classes dans src/generated/mantine-vars.css. */}
-    <MantineProvider theme={theme} defaultColorScheme="auto" withCssVariables={false} withGlobalClasses={false}>
+    {/* Aucune balise <style> injectée (CSP stricte) : variables et classes dans src/generated/mantine-vars.css. Thème sombre
+        par défaut (style « Verre » unique, ADR 0121), comme l'attribut posé dans index.html avant le premier rendu. */}
+    <MantineProvider theme={theme} defaultColorScheme="dark" withCssVariables={false} withGlobalClasses={false}>
       <Notifications position="top-right" />
       <FichesSansDefilement />
       <QueryClientProvider client={queryClient}>

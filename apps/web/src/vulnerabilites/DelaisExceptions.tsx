@@ -39,6 +39,7 @@ import {
   urlDelais,
 } from './delais';
 import { langueSource } from './typographie';
+import { MiniBarre } from './Vocabulaire';
 
 /** Mesure des corrections (sans état) : une ligne par priorité, puis l'ensemble. */
 export function MesuresTable({ m }: { m: MesuresDelaisDto }) {
@@ -67,7 +68,15 @@ export function MesuresTable({ m }: { m: MesuresDelaisDto }) {
               <Table.Td>{libelleDuree(l.moyenneHeures)}</Table.Td>
               <Table.Td>{libelleDuree(l.medianeHeures)}</Table.Td>
               <Table.Td>{libelleDansLesDelais(l)}</Table.Td>
-              <Table.Td>{libelleTaux(l.taux)}</Table.Td>
+              <Table.Td>
+                {l.taux === null ? (
+                  libelleTaux(l.taux)
+                ) : (
+                  <MiniBarre valeur={l.taux} max={1} teinte={l.taux >= 0.9 ? 'cyan' : l.taux >= 0.5 ? 'jaune' : 'rose'}>
+                    {libelleTaux(l.taux)}
+                  </MiniBarre>
+                )}
+              </Table.Td>
             </Table.Tr>
           ))}
         </Table.Tbody>

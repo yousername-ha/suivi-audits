@@ -127,10 +127,10 @@ describe('F9 : cases du résumé des cartes de périmètre', () => {
     expect(formuleOuverts({ ouverts: 1200, enRetard: 3 }, false)).toMatch(/^1\s200 ouverts · 3 en retard$/);
   });
 
-  it('carte repliée plus large en style « Verre » seulement ; chiffre, puis un libellé court par ligne', () => {
+  it('carte repliée plus large que la largeur par défaut de la disposition ; chiffre, puis un libellé court par ligne', () => {
     expect(LARGEUR_CARTE_VERRE).toBeGreaterThan(LARGEUR_CARTE);
     const cartes = source('pilotage/CartesPerimetres.tsx');
-    expect(cartes).toContain('const largeurRepliee = verre ? LARGEUR_CARTE_VERRE : LARGEUR_CARTE;');
+    expect(cartes).toContain('const largeurRepliee = LARGEUR_CARTE_VERRE;');
     expect(cartes).toContain('<small>{ouvertsAccordes(c.ouverts, feminin)}</small>');
     expect(cartes).toContain('<small>{n(c.enRetard)} en retard</small>');
   });

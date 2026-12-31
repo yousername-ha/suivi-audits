@@ -972,11 +972,34 @@ test('27. note et cadre : grouper deux objets dans un cadre qui les emporte ; co
   // Le cadre emporte son contenu : chaque objet se déplace exactement comme le cadre (mesure relative, indépendante
   // du zoom et des bandeaux au-dessus de la carte).
   const position = async () => Promise.all([cadre!, pi!, sup!].map((r) => centreNoeud(p, r)));
+  // Un grand cadre est dessiné derrière les plus petits : le périmètre peut couvrir son coin. On le saisit donc par un
+  // point où il est vraiment sous le pointeur, une fois le menu refermé.
+  await expect(p.getByRole('menu')).toHaveCount(0);
+  let prise: { x: number; y: number } | null = null;
+  await expect
+    .poll(
+      async () => {
+        const b = (await noeud(p, cadre!).locator('rect').first().boundingBox())!;
+        prise = await p.evaluate(
+          ({ b, ref }) => {
+            for (let y = b.y + 12; y < b.y + b.height; y += 12)
+              for (let x = b.x + 30; x < b.x + b.width; x += 12)
+                if (document.elementFromPoint(x, y)?.closest('g.noeud')?.getAttribute('data-n') === ref)
+                  return { x, y };
+            return null;
+          },
+          { b, ref: cadre! },
+        );
+        return prise !== null;
+      },
+      { message: 'le cadre peut être saisi' },
+    )
+    .toBe(true);
   const avant = await position();
-  const fb = (await noeud(p, cadre!).locator('rect').first().boundingBox())!;
-  await p.mouse.move(fb.x + 30, fb.y + 12);
+  const { x: px, y: py } = prise!;
+  await p.mouse.move(px, py);
   await p.mouse.down();
-  await p.mouse.move(fb.x + 60, fb.y + 52, { steps: 5 });
+  await p.mouse.move(px + 30, py + 40, { steps: 5 });
   await p.mouse.up();
   // Mesure relative attendue stable, pas instantanée : le rendu des objets du cadre suit celui du cadre quelques
   // images plus tard (sous charge, 6 px de retard relevés juste après le relâchement). Mêmes seuils qu'avant (15 px de

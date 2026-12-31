@@ -69,7 +69,7 @@ export function RegistreRisques({
   const can = useCan();
   const { methode: publiee } = useMethodePerimetre(smsi);
   const rampe = useRampeVerre();
-  const methode = publiee && rampe ? { ...publiee, levels: niveauxAffiches(publiee.levels, rampe) } : publiee;
+  const methode = publiee ? { ...publiee, levels: niveauxAffiches(publiee.levels, rampe) } : publiee;
   const responsables = useResponsables(smsi);
   const [demarche, setDemarche] = useState<string | null>(null),
     [strategie, setStrategie] = useState<string | null>(null),
@@ -211,6 +211,7 @@ export function RegistreRisques({
           />
           <TuileChiffre
             titre="Revues échues"
+            bouton={{ presse: retard, onClick: () => setRetard((v) => !v) }}
             valeur={synthese.revuesEchues.nombre}
             ton={synthese.revuesEchues.nombre ? 'danger' : undefined}
             detail={synthese.revuesEchues.nombre ? synthese.revuesEchues.noms.join(' · ') : 'Aucune revue en retard'}

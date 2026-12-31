@@ -8,7 +8,7 @@
    SWOT construit depuis les fiches (ADR 0116, décisions du RSSI du 29/11/2026), style « Verre », processus affiché : chaque
    quadrant liste d'abord les éléments venus des fiches du registre (pictogramme de la source, intitulé, lien qui ouvre la
    fiche), lus par `GET …/pilotage/swot/fiches`, puis les lignes saisies de l'analyse affichée, marquées « saisi ». La
-   matrice s'affiche dès qu'une fiche y figure, même sans analyse. Autres styles inchangés. */
+   matrice s'affiche dès qu'une fiche y figure, même sans analyse. */
 import { Button, Group, Loader, Menu, Modal, Select, Text, VisuallyHidden } from '@mantine/core';
 import { useReducedMotion } from '@mantine/hooks';
 import {
@@ -25,12 +25,11 @@ import { useLigneSwot } from './SwotEdition';
 import { ecrireFiche } from './ecrire-fiche';
 import { retenirFocusFiche } from '@suivi/ui';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useId, useRef, useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router';
 import { get } from '../api';
 import { ErrorAlert } from '../components/common';
 import { CARTES_PROCESSUS_KEY } from '../processus/CartesProcessus';
-import { useMe } from '../session';
 import { ColonneAnalyses, RailProcessus, useHauteurRestante } from './SwotVerre';
 import { Icone } from './swot-icones';
 import {
@@ -40,7 +39,6 @@ import {
   analyseLisible,
   choixSwot,
   codeProcessus,
-  dateSwot,
   detailAnalyse,
   elementsFiches,
   elementsSwot,
@@ -108,7 +106,6 @@ export function SwotMatrice({
   writable,
   peutArchiver = false,
   onOpen,
-  onCreate,
   onHistory,
   total,
   children,
@@ -120,11 +117,10 @@ export function SwotMatrice({
   writable: boolean;
   peutArchiver?: boolean;
   onOpen: (o: GrcObject, vue?: VueFiche) => void;
-  onCreate: () => void;
   onHistory: (o: GrcObject) => void;
-  /** Nombre de fiches du registre complet (lien « Registre des analyses » du style « Verre ») ; absent : inconnu. */
+  /** Nombre de fiches du registre complet (lien « Registre des analyses ») ; absent : inconnu. */
   total?: number;
-  /** Registre complet, affiché tel quel sous la matrice. */
+  /** Registre complet, affiché dans la fenêtre « Analyses SWOT ». */
   children: ReactNode;
 }) {
   const [params, setParams] = useSearchParams();
@@ -137,11 +133,8 @@ export function SwotMatrice({
   const anime = !reduit;
   const menuAnalyse = useRef<HTMLButtonElement>(null);
   const origineLecture = useRef<HTMLButtonElement | null>(null);
-  const registre = useRef<HTMLElement>(null);
-  const titreRegistre = useId();
-  // Style « Verre » : vue compacte, à la hauteur de l'écran (décision du RSSI du 28/11/2026). Autres styles inchangés.
-  const verre = useMe().appearance.style === 'verre';
-  const grille = useHauteurRestante<HTMLDivElement>(verre, true);
+  // Vue compacte, à la hauteur de l'écran (décision du RSSI du 28/11/2026).
+  const grille = useHauteurRestante<HTMLDivElement>(true, true);
 
   const cartes = useQuery({
     queryKey: CARTES_PROCESSUS_KEY(smsi),
@@ -187,11 +180,11 @@ export function SwotMatrice({
     enabled: !!choisi,
   });
   const object = courant.data;
-  // Verre, processus affiché : éléments venus des fiches du registre (ADR 0116), avant les lignes saisies de l'analyse.
+  // Processus affiché : éléments venus des fiches du registre (ADR 0116), avant les lignes saisies de l'analyse.
   const cache = useQueryClient();
   const ligne = useLigneSwot(
     JSON.stringify([smsi, process?.ref, object?.id, object?.version, object?.data.sourceSha]),
-    verre && writable && !!object && object.data.status !== 'closed',
+    writable && !!object && object.data.status !== 'closed',
     object?.data ?? {},
     async (suivant) => {
       if (!object) return;
@@ -199,7 +192,7 @@ export function SwotMatrice({
       await cache.invalidateQueries({ queryKey: ['grc', smsi] });
     },
   );
-  const avecFiches = verre && !!process;
+  const avecFiches = !!process;
   const fiches = useQuery({
     queryKey: SWOT_FICHES_KEY(smsi, process?.ref),
     queryFn: () =>
@@ -207,11 +200,10 @@ export function SwotMatrice({
     enabled: avecFiches,
   });
   const elementsDesFiches = avecFiches ? (fiches.data?.elements.filter((e) => e.source !== 'saisi') ?? []) : [];
-  // Verre : repères du rail pour TOUS les processus (décision du RSSI du 29/11/2026), en une lecture groupée.
+  // Repères du rail pour TOUS les processus (décision du RSSI du 29/11/2026), en une lecture groupée.
   const synthese = useQuery({
     queryKey: SWOT_SYNTHESE_KEY(smsi),
     queryFn: () => get<SwotSynthese>(`/api/grc/${smsi}/pilotage/swot/synthese`),
-    enabled: verre,
   });
   // Matrice affichée avec une analyse, ou sans analyse dès qu'une fiche du processus y figure.
   const vueMatrice = !!object || elementsDesFiches.length > 0;
@@ -303,16 +295,7 @@ export function SwotMatrice({
     );
   const [registreOuvert, setRegistreOuvert] = useState(false);
   const parcourir = () => {
-    if (verre) {
-      setRegistreOuvert(true);
-      return;
-    }
-    registre.current?.scrollIntoView({ block: 'start', behavior: reduit ? 'auto' : 'smooth' });
-    registre.current?.focus({ preventScroll: true });
-  };
-  const ouvrirFiche = (o: GrcObject, origine: HTMLElement | null) => {
-    if (origine) retenirFocusFiche(origine);
-    onOpen(o);
+    setRegistreOuvert(true);
   };
   const actionAnalyse = (analyse: GrcObject, swot: VueFiche['swot']) => {
     if (menuAnalyse.current) retenirFocusFiche(menuAnalyse.current);
@@ -349,8 +332,8 @@ export function SwotMatrice({
         </header>
         {ligne.formulaire(q)}
         {total ? (
-          // Verre : la liste défile dans le quadrant compacté ; elle se parcourt donc aussi au clavier.
-          <ul tabIndex={verre ? 0 : undefined} aria-label={verre ? `Éléments : ${q.label.toLowerCase()}` : undefined}>
+          // La liste défile dans le quadrant compacté ; elle se parcourt donc aussi au clavier.
+          <ul tabIndex={0} aria-label={`Éléments : ${q.label.toLowerCase()}`}>
             {listeElements(q)}
           </ul>
         ) : (
@@ -377,7 +360,7 @@ export function SwotMatrice({
     );
   };
 
-  /** Plan de la matrice (axes, quadrants, liaisons et cercle du processus) : même visuel dans tous les styles. */
+  /** Plan de la matrice (axes, quadrants, liaisons et cercle du processus) : même visuel partout. */
   const planSwot = () => (
     <div className="swot-plan">
       <span className="swot-axis swot-axis-col" data-axe="favorable" aria-hidden="true">
@@ -491,21 +474,6 @@ export function SwotMatrice({
               <Button variant="default" onClick={fermerLecture}>
                 Revenir à la matrice
               </Button>
-              {!verre && object && (
-                <Button
-                  leftSection={<Icone nom="edit" />}
-                  onClick={() => {
-                    setLecture(null);
-                    // La lecture est retirée avant l'ouverture de la fiche : une seule fenêtre, un seul piège de focus.
-                    requestAnimationFrame(() => {
-                      origineLecture.current?.focus();
-                      ouvrirFiche(object, origineLecture.current);
-                    });
-                  }}
-                >
-                  Ouvrir la fiche SWOT
-                </Button>
-              )}
             </Group>
           </div>
         </Modal>
@@ -554,7 +522,7 @@ export function SwotMatrice({
       </Modal>
     </>
   );
-  /** Chargement, analyse absente ou lecture en échec : mêmes messages dans tous les styles. */
+  /** Chargement, analyse absente ou lecture en échec : mêmes messages partout. */
   const attente = (
     <>
       {chargement && !vueMatrice && (
@@ -583,286 +551,138 @@ export function SwotMatrice({
       )}
     </>
   );
-  const registreComplet = (
-    <section className="swot-registry" ref={registre} tabIndex={-1} aria-labelledby={titreRegistre}>
-      <h2 id={titreRegistre} className="swot-registry-title">
-        Registre complet des analyses SWOT
-      </h2>
-      {children}
-    </section>
-  );
-
-  if (verre) {
-    // Données déjà chargées : l'analyse affichée, sinon les fiches lues par le registre. Aucune requête de plus.
-    const donneesAnalyse = (ref: string) =>
-      object && ref === choisi?.ref ? object.data : objects.find((o) => referenceSwot(o) === ref)?.data;
-    const rail = processus.map((p) => {
-      const affiche = p.ref === process?.ref;
-      // Processus affiché : ses analyses (fiche et relations) ; autres : rattachements connus par sa carte, sinon inconnus.
-      const choixDuProcessus =
-        affiche && (!liens.isPending || p.rattaches) ? choix : p.rattaches ? choixSwot(p.rattaches, [], commun) : null;
-      // Processus affiché, fiches lues : quadrants renseignés par les fiches ou par l'analyse affichée (ADR 0116). Autres
-      // processus : synthèse groupée (fiches et lignes saisies de leurs analyses), sinon les analyses connues.
-      const resume = affiche ? undefined : pastillesSynthese(synthese.data, p.ref);
-      const indicateur =
-        affiche && fiches.data && (elementsDesFiches.length || choixDuProcessus?.length)
-          ? { type: 'pastilles' as const, pastilles: pastillesFiches(elementsDesFiches, object?.data) }
-          : resume
-            ? { type: 'pastilles' as const, pastilles: resume, synthese: true }
-            : indicateurRail(choixDuProcessus, affiche ? choisi?.ref : undefined, donneesAnalyse);
-      return { ref: p.ref, code: codeProcessus(p.id), nom: p.name, type: p.family, indicateur };
-    });
-    // En-tête de la matrice, sur une ligne : dans sa surface quand une analyse est affichée, au-dessus du message sinon.
-    const entete = (
-      <header className="swotc-entete">
-        <div className="swotc-identite">
-          <span className="swotc-surtitre">
-            {process ? [code, process.family].filter(Boolean).join(' · ') : 'Analyses du registre'}
-          </span>
-          <h2>{process?.name ?? 'Toutes les analyses accessibles'}</h2>
-          {process && (
-            <span className="swotc-pilote">{process.owner ? `Pilote : ${process.owner}` : 'Pilote non renseigné'}</span>
-          )}
-        </div>
-        <div className="swotc-entete-actions">
-          {process && (
-            <button type="button" className="swot-button" onClick={() => setResume(true)}>
-              Résumé du processus
-            </button>
-          )}
-          {choix.length > 1 && (
-            <Select
-              allowDeselect={false}
-              searchable
-              className="swotc-choix-analyse"
-              aria-label="Analyse affichée"
-              value={choisi?.ref ?? null}
-              onChange={(v) => regler('analyse', v)}
-              data={choix.map((c) => ({ value: c.ref, label: c.name }))}
-            />
-          )}
-          {object && (
-            <Menu position="bottom-end" width={260} returnFocus={false}>
-              <Menu.Target>
-                <button
-                  ref={menuAnalyse}
-                  type="button"
-                  className="swot-button"
-                  aria-label="Actions de l’analyse"
-                  title="Actions de l’analyse"
-                  disabled={ligne.enCours}
-                >
-                  <svg width="20" height="18" viewBox="0 0 20 18" fill="currentColor" aria-hidden="true">
-                    <circle cx="4" cy="9" r="1.6" />
-                    <circle cx="10" cy="9" r="1.6" />
-                    <circle cx="16" cy="9" r="1.6" />
-                  </svg>
-                </button>
-              </Menu.Target>
-              <Menu.Dropdown>
-                <Menu.Item onClick={() => actionAnalyse(object, 'identite')}>
-                  {writable && object.data.status !== 'closed'
-                    ? 'Modifier le nom et le responsable'
-                    : 'Nom et responsable'}
-                </Menu.Item>
-                <Menu.Item onClick={() => actionAnalyse(object, 'liens')}>Liens et justificatifs</Menu.Item>
-                <Menu.Item onClick={() => actionAnalyse(object, 'historique')}>Historique</Menu.Item>
-                {peutArchiver && !object.id.startsWith('legacy:') && (
-                  <>
-                    <Menu.Divider />
-                    <Menu.Item color="red" onClick={() => actionAnalyse(object, 'archiver')}>
-                      Archiver l’analyse
-                    </Menu.Item>
-                  </>
-                )}
-              </Menu.Dropdown>
-            </Menu>
-          )}
-        </div>
-      </header>
-    );
-    return (
-      <>
-        <section
-          className="swot-studio swotc"
-          aria-label="Matrice SWOT par processus"
-          data-motion={anime ? 'on' : 'off'}
-        >
-          <div className="swotc-grille" ref={grille}>
-            <RailProcessus
-              processus={rail}
-              actif={process?.ref ?? REGISTRE}
-              onChoisir={(ref) => regler('processus', ref, 'analyse')}
-            />
-            <div className="swotc-centre swot-vue">
-              {!vueMatrice && entete}
-              <ErrorAlert error={erreur} />
-              {attente}
-              {vueMatrice && (
-                <section className="swot-matrix-wrap" aria-label={`Matrice SWOT ${object?.name ?? code}`}>
-                  <div className="swot-matrix-surface">
-                    {entete}
-                    {planSwot()}
-                    {piedMatrice(object, true)}
-                  </div>
-                </section>
-              )}
-            </div>
-            <ColonneAnalyses
-              titre={process ? 'Les analyses de ce processus' : 'Les analyses chargées'}
-              analyses={choix.map((c) => ({ ref: c.ref, nom: c.name, detail: detailAnalyse(donneesAnalyse(c.ref)) }))}
-              affichee={object ? choisi?.ref : undefined}
-              onChoisir={(ref) => regler('analyse', ref)}
-              onDecisions={object ? () => onHistory(object) : undefined}
-              total={total}
-              onRegistre={parcourir}
-            />
-          </div>
-          {fenetres}
-        </section>
-        <Modal
-          opened={registreOuvert}
-          onClose={() => setRegistreOuvert(false)}
-          size="80%"
-          title="Analyses SWOT"
-          keepMounted
-        >
-          {children}
-        </Modal>
-      </>
-    );
-  }
-
-  return (
-    <>
-      <section
-        className="swot-studio swot-vue"
-        aria-label="Matrice SWOT par processus"
-        data-motion={anime ? 'on' : 'off'}
-      >
-        {writable && (
-          <Group justify="flex-end" className="swot-commandes">
-            <Button onClick={onCreate} leftSection={<Icone nom="plus" />}>
-              Ajouter une analyse SWOT
-            </Button>
-          </Group>
+  // Données déjà chargées : l'analyse affichée, sinon les fiches lues par le registre. Aucune requête de plus.
+  const donneesAnalyse = (ref: string) =>
+    object && ref === choisi?.ref ? object.data : objects.find((o) => referenceSwot(o) === ref)?.data;
+  const rail = processus.map((p) => {
+    const affiche = p.ref === process?.ref;
+    // Processus affiché : ses analyses (fiche et relations) ; autres : rattachements connus par sa carte, sinon inconnus.
+    const choixDuProcessus =
+      affiche && (!liens.isPending || p.rattaches) ? choix : p.rattaches ? choixSwot(p.rattaches, [], commun) : null;
+    // Processus affiché, fiches lues : quadrants renseignés par les fiches ou par l'analyse affichée (ADR 0116). Autres
+    // processus : synthèse groupée (fiches et lignes saisies de leurs analyses), sinon les analyses connues.
+    const resume = affiche ? undefined : pastillesSynthese(synthese.data, p.ref);
+    const indicateur =
+      affiche && fiches.data && (elementsDesFiches.length || choixDuProcessus?.length)
+        ? { type: 'pastilles' as const, pastilles: pastillesFiches(elementsDesFiches, object?.data) }
+        : resume
+          ? { type: 'pastilles' as const, pastilles: resume, synthese: true }
+          : indicateurRail(choixDuProcessus, affiche ? choisi?.ref : undefined, donneesAnalyse);
+    return { ref: p.ref, code: codeProcessus(p.id), nom: p.name, type: p.family, indicateur };
+  });
+  // En-tête de la matrice, sur une ligne : dans sa surface quand une analyse est affichée, au-dessus du message sinon.
+  const entete = (
+    <header className="swotc-entete">
+      <div className="swotc-identite">
+        <span className="swotc-surtitre">
+          {process ? [code, process.family].filter(Boolean).join(' · ') : 'Analyses du registre'}
+        </span>
+        <h2>{process?.name ?? 'Toutes les analyses accessibles'}</h2>
+        {process && (
+          <span className="swotc-pilote">{process.owner ? `Pilote : ${process.owner}` : 'Pilote non renseigné'}</span>
         )}
-        <div className="swot-process-hero">
-          <div className="swot-hero-identity">
-            <span className="swot-hero-symbol">
-              <Icone nom="tree" />
-              <small>{code}</small>
-            </span>
-            <div>
-              <div className="swot-hero-eyebrow">
-                {process ? 'Processus rattaché' : 'Analyses du registre'}
-                {process?.family && <> · {process.family}</>}
-              </div>
-              <h2>{process?.name ?? 'Toutes les analyses accessibles'}</h2>
-              <div className="swot-hero-meta">
-                {process && (
-                  <span>
-                    <Icone nom="people" />
-                    {process.owner ? `Pilote : ${process.owner}` : 'Pilote non renseigné'}
-                  </span>
-                )}
-                <span>
-                  <Icone nom="link" />
-                  {chargement
-                    ? 'Chargement…'
-                    : erreur
-                      ? 'Lecture partielle'
-                      : `${choix.length} analyse${choix.length > 1 ? 's' : ''} ${process ? 'SWOT' : 'chargée' + (choix.length > 1 ? 's' : '')}`}
-                </span>
-              </div>
-            </div>
-          </div>
-          <div className="swot-hero-picker">
-            <Select
-              allowDeselect={false}
-              searchable
-              label="Choisir un processus"
-              value={process?.ref ?? REGISTRE}
-              onChange={(v) => regler('processus', v, 'analyse')}
-              data={[
-                ...processus.map((p) => ({ value: p.ref, label: `${codeProcessus(p.id)} · ${p.name}` })),
-                { value: REGISTRE, label: 'Analyses du registre' },
-              ]}
-              description={
-                process
-                  ? 'Ses analyses SWOT sont regroupées dans cette vue.'
-                  : 'Le registre complet, plus bas, conserve sa recherche et sa pagination.'
-              }
-            />
-          </div>
-        </div>
-        <ErrorAlert error={erreur} />
+      </div>
+      <div className="swotc-entete-actions">
+        {process && (
+          <button type="button" className="swot-button" onClick={() => setResume(true)}>
+            Résumé du processus
+          </button>
+        )}
         {choix.length > 1 && (
           <Select
             allowDeselect={false}
             searchable
-            className="swot-analysis-picker"
-            label="Analyse affichée"
+            className="swotc-choix-analyse"
+            aria-label="Analyse affichée"
             value={choisi?.ref ?? null}
             onChange={(v) => regler('analyse', v)}
             data={choix.map((c) => ({ value: c.ref, label: c.name }))}
           />
         )}
-        {attente}
         {object && (
-          <>
-            <section className="swot-matrix-wrap" aria-label={`Matrice SWOT ${object.name}`}>
-              <div className="swot-matrix-surface">
-                <header className="swot-matrix-toolbar">
-                  <div className="swot-matrix-heading">
-                    <span className="swot-tile-icon swot-blue">
-                      <Icone nom="layers" />
-                    </span>
-                    <div>
-                      <h2>Analyse SWOT · {object.name}</h2>
-                      <p>{metaAnalyse(object)}</p>
-                    </div>
-                  </div>
-                  <div className="swot-matrix-actions">
-                    <button
-                      type="button"
-                      className="swot-button"
-                      onClick={(event) => ouvrirFiche(object, event.currentTarget)}
-                    >
-                      <Icone nom="edit" />
-                      Ouvrir la fiche
-                    </button>
-                  </div>
-                </header>
-                {planSwot()}
-                {piedMatrice(object)}
-              </div>
-            </section>
-            <div className="swot-analysis-strip">
-              <span className="swot-tile-icon">
-                <Icone nom="layers" />
-              </span>
-              <div className="swot-strip-title">
-                <h2>{process ? 'Les analyses de ce processus' : 'Le registre des analyses'}</h2>
-                <p>
-                  {object.name}
-                  {dateSwot(object.data.date) && ` · ${dateSwot(object.data.date)}`}
-                  {txt(object.data.author) && ` · ${txt(object.data.author)}`}
-                </p>
-              </div>
-              <button type="button" className="swot-button" onClick={parcourir}>
-                Parcourir le registre <Icone nom="arrow" />
+          <Menu position="bottom-end" width={260} returnFocus={false}>
+            <Menu.Target>
+              <button
+                ref={menuAnalyse}
+                type="button"
+                className="swot-button"
+                aria-label="Actions de l’analyse"
+                title="Actions de l’analyse"
+                disabled={ligne.enCours}
+              >
+                <svg width="20" height="18" viewBox="0 0 20 18" fill="currentColor" aria-hidden="true">
+                  <circle cx="4" cy="9" r="1.6" />
+                  <circle cx="10" cy="9" r="1.6" />
+                  <circle cx="16" cy="9" r="1.6" />
+                </svg>
               </button>
-              <button type="button" className="swot-button" onClick={() => onHistory(object)}>
-                <Icone nom="history" />
-                Décisions et réalisations
-              </button>
-            </div>
-          </>
+            </Menu.Target>
+            <Menu.Dropdown>
+              <Menu.Item onClick={() => actionAnalyse(object, 'identite')}>
+                {writable && object.data.status !== 'closed'
+                  ? 'Modifier le nom et le responsable'
+                  : 'Nom et responsable'}
+              </Menu.Item>
+              <Menu.Item onClick={() => actionAnalyse(object, 'liens')}>Liens et justificatifs</Menu.Item>
+              <Menu.Item onClick={() => actionAnalyse(object, 'historique')}>Historique</Menu.Item>
+              {peutArchiver && !object.id.startsWith('legacy:') && (
+                <>
+                  <Menu.Divider />
+                  <Menu.Item color="red" onClick={() => actionAnalyse(object, 'archiver')}>
+                    Archiver l’analyse
+                  </Menu.Item>
+                </>
+              )}
+            </Menu.Dropdown>
+          </Menu>
         )}
+      </div>
+    </header>
+  );
+  return (
+    <>
+      <section className="swot-studio swotc" aria-label="Matrice SWOT par processus" data-motion={anime ? 'on' : 'off'}>
+        <div className="swotc-grille" ref={grille}>
+          <RailProcessus
+            processus={rail}
+            actif={process?.ref ?? REGISTRE}
+            onChoisir={(ref) => regler('processus', ref, 'analyse')}
+          />
+          <div className="swotc-centre swot-vue">
+            {!vueMatrice && entete}
+            <ErrorAlert error={erreur} />
+            {attente}
+            {vueMatrice && (
+              <section className="swot-matrix-wrap" aria-label={`Matrice SWOT ${object?.name ?? code}`}>
+                <div className="swot-matrix-surface">
+                  {entete}
+                  {planSwot()}
+                  {piedMatrice(object, true)}
+                </div>
+              </section>
+            )}
+          </div>
+          <ColonneAnalyses
+            titre={process ? 'Les analyses de ce processus' : 'Les analyses chargées'}
+            analyses={choix.map((c) => ({ ref: c.ref, nom: c.name, detail: detailAnalyse(donneesAnalyse(c.ref)) }))}
+            affichee={object ? choisi?.ref : undefined}
+            onChoisir={(ref) => regler('analyse', ref)}
+            onDecisions={object ? () => onHistory(object) : undefined}
+            total={total}
+            onRegistre={parcourir}
+          />
+        </div>
         {fenetres}
       </section>
-      {registreComplet}
+      <Modal
+        opened={registreOuvert}
+        onClose={() => setRegistreOuvert(false)}
+        size="80%"
+        title="Analyses SWOT"
+        keepMounted
+      >
+        {children}
+      </Modal>
     </>
   );
 }

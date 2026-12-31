@@ -17,7 +17,6 @@ import {
   RecusInstallations,
   UpdatesPanel,
 } from '../src/components/Updates';
-import { appliquerStyleFenetres, styleFenetres } from '../src/fenetres';
 import { InstantanesEtat } from '../src/pages/Admin';
 import { cartesDuCote } from '../src/pages/Administration';
 
@@ -165,25 +164,15 @@ describe('pastille d’état des versions', () => {
   });
 });
 
-describe('fenêtres : style à l’essai et taille automatique', () => {
-  it('barre d’accent par défaut ; une valeur absente ou inconnue vaut la barre ; l’attribut est posé sur <html>', () => {
-    expect(styleFenetres(undefined)).toBe('barre');
-    expect(styleFenetres('hexagone')).toBe('barre');
-    expect(styleFenetres('lisere')).toBe('lisere');
-    const html = { dataset: {} as DOMStringMap };
-    appliquerStyleFenetres(html, undefined);
-    expect(html.dataset.fenetres).toBe('barre');
-    appliquerStyleFenetres(html, 'lisere');
-    expect(html.dataset.fenetres).toBe('lisere');
-  });
-  it('plus de coins coupés : arrondi, barre dégradée par défaut, liseré sur [data-fenetres=lisere]', () => {
+describe('fenêtres : cadre commun et taille automatique', () => {
+  it('plus de coins coupés : arrondi, barre dégradée par défaut, liseré à l’essai retiré', () => {
     expect(fenetresCss).not.toMatch(/clip-path/);
     expect(fenetresCss).not.toMatch(/neon-cadre-biseau|contexte-cadre|data-cadre/);
     expect(fenetresCss).toMatch(/border-radius: var\(--fenetre-rayon\);/);
     expect(fenetresCss).toMatch(
       /height: var\(--fenetre-accent\);[\s\S]*?linear-gradient\(90deg, var\(--neon-violet\), var\(--neon-cyan\)\)/,
     );
-    expect(fenetresCss).toMatch(/html\[data-fenetres='lisere'\][\s\S]*?padding: var\(--fenetre-lisere\);/);
+    expect(fenetresCss).not.toMatch(/data-fenetres|--fenetre-lisere/);
     expect(fenetresCss).toMatch(/@media \(forced-colors: active\)[\s\S]*?CanvasText/);
   });
   it('92 % de la largeur et 90 % de la hauteur au plus ; seul le corps défile, verticalement ; tableau élargi', () => {

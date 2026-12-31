@@ -1,14 +1,14 @@
 /* Module Vulnérabilités, « Vue d'ensemble » en style « Verre » (critique Impeccable du 05/12/2026, constats F18, F19, F20 et
    F44) : ton sobre (pas de balayage, pas d'index de tuile ni de zéro de tête, « Situation »), radar lisible (polices de
    13 px au moins à l'écran, zones cliquables de 24 px au moins, secteurs vides non nommés), liste classée par priorité à
-   la place d'un radar dont un seul secteur porte plus de 80 % des failles. Les autres styles gardent le dessin d'origine
-   (vulnerabilites-vue-ensemble.test.ts). Données entièrement fictives. */
+   la place d'un radar dont un seul secteur porte plus de 80 % des failles. Le style « Verre » est le seul depuis l'ADR 0121.
+   Données entièrement fictives. */
 import { MantineProvider } from '@mantine/core';
 import { type CibleVueDto, NIVEAUX_PRIORITE, type NiveauPriorite, type SecteurRadar } from '@suivi/shared';
 import { createElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
   disposerRadar,
   ETIQUETTES_MAX,
@@ -19,15 +19,6 @@ import {
 } from '../src/vulnerabilites/radar';
 import { ListePriorites, RadarTactique, Tuiles } from '../src/vulnerabilites/VueEnsemble';
 import { modeRadar, SEUIL_SECTEUR_DOMINANT } from '../src/vulnerabilites/vue-ensemble';
-
-const { style } = vi.hoisted(() => ({ style: { verre: true } }));
-vi.mock('../src/session', async (original) => ({
-  ...(await original<Record<string, unknown>>()),
-  useStyleVerre: () => style.verre,
-}));
-beforeEach(() => {
-  style.verre = true;
-});
 
 const rendre = (n: ReactNode) =>
   renderToStaticMarkup(
@@ -134,7 +125,7 @@ describe('radar lisible (constats F19, F20 et F44)', () => {
     expect(2 * REGLAGE_RADAR_LISIBLE.zone * ECHELLE_1440).toBeGreaterThanOrEqual(24);
     // Zones jamais superposées : deux emplacements sont séparés d'au moins un diamètre de zone.
     expect(REGLAGE_RADAR_LISIBLE.espace).toBeGreaterThanOrEqual(2 * REGLAGE_RADAR_LISIBLE.zone);
-    // Le réglage d'origine reste celui des autres styles.
+    // Le réglage d'origine reste la valeur par défaut de disposerRadar (tests de la mise en page).
     expect(REGLAGE_RADAR.zone).toBe(0);
     expect(REGLAGE_RADAR.espace).toBe(2 * POINT_MAX + 2);
   });
@@ -184,16 +175,6 @@ describe('radar lisible (constats F19, F20 et F44)', () => {
     expect(zones).toHaveLength(scene.points.length);
     for (const r of zones) expect(r).toBeGreaterThanOrEqual(REGLAGE_RADAR_LISIBLE.zone);
   });
-
-  it('autres styles : dessin d’origine (balayage, « Situation tactique »)', () => {
-    style.verre = false;
-    const s = disposerRadar(reparties, casesDe(reparties));
-    const html = rendre(
-      createElement(RadarTactique, { scene: s, total: reparties.length, onPoint: rien, onGroupe: rien }),
-    );
-    expect(html).toContain('Situation tactique');
-    expect(html).toContain('pc-balayage');
-  });
 });
 
 describe('tuiles sobres (constat F19)', () => {
@@ -216,11 +197,5 @@ describe('tuiles sobres (constat F19)', () => {
     expect(html).toContain('<b>6</b>');
     expect(html).not.toContain('<b>06</b>');
     expect(html).not.toMatch(/>0[1-6]</);
-  });
-  it('autres styles : deux chiffres et index, comme avant', () => {
-    style.verre = false;
-    const html = rendre(createElement(Tuiles, { tuiles }));
-    expect(html).toContain('<b>06</b>');
-    expect(html).toMatch(/>01</);
   });
 });

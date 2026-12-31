@@ -27,15 +27,16 @@ test('Pilotage : DdA historique, objectifs par processus, plans et graphiques de
     await page.goto('/pilotage/applicabilite');
     await expect(page.getByText(dda.items[0].name).first()).toBeVisible();
 
-    // Objectifs : vues « Par processus » et « Vue compacte », onglets de la page depuis la 7.6.1.
+    // Objectifs : onglets « Par processus » et « Par objectif » de la page (style « Verre », seul style depuis l'ADR 0121 ;
+    // l'ancienne « Vue compacte » en tableau, propre aux anciens styles, est retirée) ; chaque objectif a sa dalle.
     await page.goto('/pilotage/objectifs');
-    const vues = page.getByRole('navigation', { name: 'Rubriques : Objectifs et indicateurs' });
+    const vues = page.getByRole('navigation', { name: 'Objectifs et indicateurs', exact: true });
     await expect(vues.getByRole('link', { name: 'Par processus' })).toBeVisible();
     if ((etat.objectives ?? []).length) {
-      await vues.getByRole('link', { name: 'Vue compacte' }).click();
+      await vues.getByRole('link', { name: 'Par objectif' }).click();
       await expect(page).toHaveURL(/\/pilotage\/indicateurs$/);
-      const compacte = page.getByRole('region', { name: 'Objectifs, vue compacte' });
-      for (const o of etat.objectives) await expect(compacte).toContainText(o.id);
+      const suivi = page.getByRole('region', { name: 'Suivi des objectifs et de leurs indicateurs' });
+      for (const o of etat.objectives) await expect(suivi).toContainText(o.id);
     }
 
     // Audits internes et exercices : programme et plan de l'outil de suivi, modifiables ici (clé `plans`).

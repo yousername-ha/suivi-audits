@@ -4,6 +4,7 @@
    texte libre). Données fictives, sans réseau ni base. */
 import { MantineProvider } from '@mantine/core';
 import type { Action, LigneScenario, MesureScenario, Module, NiveauScenario } from '@suivi/shared';
+import { couleurRampe } from '@suivi/ui';
 import { createElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
@@ -208,8 +209,9 @@ describe('vue Scénarios : rendu du tableau', () => {
     expect(html).toContain('0 en place sur 1');
     expect(html).toContain('Mode opératoire à décrire');
     expect(html).toContain('dont 1 scénario stratégique à décliner');
-    // Bande du niveau résiduel par attribut SVG, sans style en ligne.
-    expect(html).toContain('fill="#888888"');
+    // Bande du niveau résiduel par attribut SVG, sans style en ligne, sur la rampe graduée des niveaux (mode clair).
+    expect(html).toContain(`fill="${couleurRampe('#888888', ELEVE.rang!, 3, 'clair').fond}"`);
+    expect(html).toContain(`fill="${couleurRampe('#888888', MODERE.rang!, 3, 'clair').fond}"`);
     expect(html).not.toContain('style=');
   });
 

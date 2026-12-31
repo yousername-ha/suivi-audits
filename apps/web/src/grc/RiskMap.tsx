@@ -1,8 +1,8 @@
 /* Cartographie des risques. Dessin validé par le RSSI le 27/11/2026 : niveau affiché (brut ou résiduel) en bascule visible,
    représentation (matrice par méthode ou carte des liens) en pictogrammes ; en matrice, à côté de la grille, la
    répartition du brut au résiduel, les risques non placés et la légende de l'échelle de la méthode. Toute échelle vient
-   de la méthode publiée (décision 2) ; dans le style « Verre », la matrice est la représentation par défaut. Troisième
-   représentation, en style « Verre » seulement : « Scénarios » EBIOS RM (ADR 0118, lot 3, ScenariosRisques.tsx). */
+   de la méthode publiée (décision 2) ; la matrice est la représentation par défaut. Troisième représentation :
+   « Scénarios » EBIOS RM (ADR 0118, lot 3, ScenariosRisques.tsx). */
 import { Alert, Anchor, Button, Card, Group, Select, Stack, Text, TextInput } from '@mantine/core';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
@@ -23,7 +23,7 @@ import { exporter } from '../carto/exports';
 import type { MethodVersion } from './Risks';
 import { niveauxAffiches, useRampeVerre } from './rampe-verre';
 import { MatriceRisques } from './MatriceRisques';
-import { useCan, useMe } from '../session';
+import { useCan } from '../session';
 import { BarreRepartition, LegendeEchelle, Pastille } from './EchelleRisques';
 import { repartitionBrutResiduel, risquesNonPlaces } from './gestion-risques';
 import { IconeScenarios, ScenariosRisques } from './ScenariosRisques';
@@ -81,7 +81,6 @@ export function AnnonceMatricesVides({
 export function RiskMap({ smsi, onOpen }: { smsi: string; onOpen: (o: GrcObject) => void }) {
   const rampe = useRampeVerre();
   const can = useCan(),
-    verre = useMe().appearance.style === 'verre',
     [basis, setBasis] = useState<'gross' | 'residual'>('residual'),
     [methodId, setMethodId] = useState<string | null>(null),
     [domain, setDomain] = useState(''),
@@ -93,12 +92,10 @@ export function RiskMap({ smsi, onOpen }: { smsi: string; onOpen: (o: GrcObject)
     [compareAt, setCompareAt] = useState(''),
     [strategy, setStrategy] = useState<string | null>(null),
     [grouping, setGrouping] = useState('method'),
-    [choixMode, setMode] = useState(verre ? 'matrix' : 'graph'),
+    [mode, setMode] = useState('matrix'),
     [selected, setSelected] = useState<Selection>(null),
     [vp, setVp] = useState<Viewport>({ x: 20, y: 20, k: 0.8 }),
     [error, setError] = useState<unknown>(null);
-  // La vue « Scénarios » n'existe qu'en style « Verre » ; hors de ce style, la matrice la remplace.
-  const mode = !verre && choixMode === 'scenarios' ? 'matrix' : choixMode;
   const scenarios = mode === 'scenarios';
   const filters = new URLSearchParams({
     basis,
@@ -271,9 +268,7 @@ export function RiskMap({ smsi, onOpen }: { smsi: string; onOpen: (o: GrcObject)
         vues={[
           { value: 'matrix', label: 'Matrices et niveaux par méthode', icone: <IconeMatrice />, court: 'Matrices' },
           { value: 'graph', label: 'Cartographie des liens', icone: <IconeLiens />, court: 'Liens' },
-          ...(verre
-            ? [{ value: 'scenarios', label: 'Scénarios EBIOS RM', icone: <IconeScenarios />, court: 'Scénarios' }]
-            : []),
+          { value: 'scenarios', label: 'Scénarios EBIOS RM', icone: <IconeScenarios />, court: 'Scénarios' },
         ]}
         nomVues="Représentation"
         vue={mode}

@@ -66,6 +66,7 @@ import {
   jourFr,
 } from '@suivi/shared';
 import { DataTable, ErrorAlert, Page, StatusChip } from '@suivi/ui';
+import { BarreSegmentee } from './Vocabulaire';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
@@ -204,6 +205,9 @@ export function MachinesTable({
 }) {
   const choix = !!selection && !!onSelection;
   const colonnes = 7 + (choix ? 1 : 0) + (scoresTenable ? 2 : 0);
+  // Refonte du 15/12/2026 : barre segmentée des failles présentes, relative à la machine la plus chargée de la page.
+  const total = (m: MachineDto) => m.compteurs.critique + m.compteurs.elevee + m.compteurs.moyenne + m.compteurs.faible;
+  const plusChargee = Math.max(1, ...machines.map(total));
   return (
     <DataTable label="Machines">
       <Table>
@@ -308,7 +312,18 @@ export function MachinesTable({
                 )}
               </Table.Td>
               <Table.Td>
-                {m.compteurs.critique} · {m.compteurs.elevee} · {m.compteurs.moyenne} · {m.compteurs.faible}
+                <span className="vx-compteurs">
+                  {m.compteurs.critique} · {m.compteurs.elevee} · {m.compteurs.moyenne} · {m.compteurs.faible}
+                </span>
+                <BarreSegmentee
+                  total={plusChargee}
+                  segments={[
+                    { cle: 'critique', valeur: m.compteurs.critique, teinte: 'rose' },
+                    { cle: 'elevee', valeur: m.compteurs.elevee, teinte: 'jaune' },
+                    { cle: 'moyenne', valeur: m.compteurs.moyenne, teinte: 'bleu' },
+                    { cle: 'faible', valeur: m.compteurs.faible, teinte: 'gris' },
+                  ]}
+                />
               </Table.Td>
               <Table.Td>
                 {m.compteurs.exploites} · {m.compteurs.exploitables} · {m.compteurs.declarees}

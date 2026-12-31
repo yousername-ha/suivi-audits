@@ -11,18 +11,16 @@ import type { ProcessusCartes } from '@suivi/shared';
 import { get } from '../api';
 import { ErrorAlert } from '../components/common';
 import { usePerimetres } from '../components/selecteurs';
-import { useCan, useMe } from '../session';
+import { useCan } from '../session';
 import { FicheCarteProcessus, NouveauProcessus } from './FicheCarteProcessus';
 import { useTypesProcessus } from './types';
 import { ProcessusStudio } from './ProcessusStudio';
-import { ProcessusPresentation } from './ProcessusPresentation';
 
 import { CARTES_PROCESSUS_KEY } from './actualisation';
 export { CARTES_PROCESSUS_KEY } from './actualisation';
 
 export function CartesProcessus({ smsi }: { smsi: string }) {
   const can = useCan();
-  const verre = useMe().appearance.style === 'verre';
   const q = useQuery({
     queryKey: CARTES_PROCESSUS_KEY(smsi),
     queryFn: () => get<ProcessusCartes>(`/api/grc/${smsi}/pilotage/processus-cartes`),
@@ -62,30 +60,20 @@ export function CartesProcessus({ smsi }: { smsi: string }) {
           onCreate={() => setCreation(true)}
         />
       )}
-      {courante &&
-        donnees &&
-        (verre || (edition && modifier) ? (
-          <FicheCarteProcessus
-            key={courante.id}
-            consultation={verre && !(edition && modifier)}
-            onModifier={() => setEdition(true)}
-            smsi={smsi}
-            carte={courante}
-            donnees={donnees}
-            modifiable={modifier}
-            onClose={fermer}
-            onCancel={() => setEdition(false)}
-            onSaved={() => setEdition(false)}
-          />
-        ) : (
-          <ProcessusPresentation
-            key={courante.id}
-            carte={courante}
-            donnees={donnees}
-            onClose={fermer}
-            onModify={modifier ? () => setEdition(true) : undefined}
-          />
-        ))}
+      {courante && donnees && (
+        <FicheCarteProcessus
+          key={courante.id}
+          consultation={!(edition && modifier)}
+          onModifier={() => setEdition(true)}
+          smsi={smsi}
+          carte={courante}
+          donnees={donnees}
+          modifiable={modifier}
+          onClose={fermer}
+          onCancel={() => setEdition(false)}
+          onSaved={() => setEdition(false)}
+        />
+      )}
       {creation && donnees && modifier && (
         <NouveauProcessus
           smsi={smsi}
@@ -96,10 +84,10 @@ export function CartesProcessus({ smsi }: { smsi: string }) {
             requestAnimationFrame(rendreFocusFiche);
           }}
           onCree={(id) => {
-            // Dans Verre, les rattachements sont directement accessibles en consultation.
+            // Les rattachements sont directement accessibles en consultation.
             setCreation(false);
             setSelection(id);
-            setEdition(!verre);
+            setEdition(false);
           }}
         />
       )}

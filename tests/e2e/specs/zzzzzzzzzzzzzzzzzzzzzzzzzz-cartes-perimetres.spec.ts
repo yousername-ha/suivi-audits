@@ -53,7 +53,10 @@ test('Graphe des périmètres : compteurs de la carte et création d’un enfant
     const carte = page.getByRole('group', { name: `Périmètre ${parent}` });
     await expect(carte).toBeVisible();
     // critique Verre, constat F36 (11/12/2026) : pluriel accordé ; avant : « 1 ouverte(s) · 1 en retard », « Total avec 1 sous-périmètre(s) ».
-    await expect(carte.getByText('1 ouverte · 1 en retard').first()).toBeVisible();
+    // Carte repliée (refonte Verre) : chiffres clés à l'écran, formule complète dans le nom du lien.
+    const actions = carte.getByRole('link', { name: 'Actions : 1 ouverte · 1 en retard' });
+    await expect(actions).toBeVisible();
+    await expect(actions).toContainText(/1 ouverte\s+1 en retard/);
     // Aucun référentiel activé : la conformité n'est pas mesurable, elle n'est pas affichée comme 0 %.
     await expect(carte.getByText('indisponible')).toBeVisible();
 
@@ -64,7 +67,8 @@ test('Graphe des périmètres : compteurs de la carte et création d’un enfant
     await dialogue.getByRole('button', { name: 'Créer', exact: true }).click();
     await expect(dialogue).toHaveCount(0);
     await expect(page.getByRole('group', { name: `Périmètre ${enfant}` })).toBeVisible();
-    // La carte parent affiche son total avec le sous-périmètre : l'action du parent n'est comptée qu'une fois.
+    // La carte parent, dépliée, affiche son total avec le sous-périmètre : l'action du parent n'est comptée qu'une fois.
+    await carte.getByRole('button', { name: `Déplier la carte ${parent}` }).click();
     const total = carte.getByRole('group', { name: /^Total de .* avec ses sous-périmètres/ });
     await expect(total).toContainText('Total avec 1 sous-périmètre');
     await expect(total).toContainText('1 ouverte · 1 en retard');
@@ -205,6 +209,8 @@ test('Graphe des périmètres : écarts par classification, compteurs cliquables
     await page.reload();
     await page.getByText('Graphe', { exact: true }).click();
     const carte = page.getByRole('group', { name: `Périmètre ${nom}` });
+    // Refonte Verre : la répartition par classification est dans la carte dépliée.
+    await carte.getByRole('button', { name: `Déplier la carte ${nom}` }).click();
     const classes = carte.getByRole('group', { name: 'Écarts ouverts par classification' });
     await expect(classes).toContainText('Majeurs 1');
     await expect(classes).toContainText('Mineurs 1');

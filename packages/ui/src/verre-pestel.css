@@ -285,26 +285,6 @@ html[data-style='verre'] .pestelc .pestel-registry-row[data-cible='oui'] {
   box-shadow: inset 3px 0 var(--verre-violet);
 }
 
-/* ---------------------------------------------------------------- Fenêtres : enjeux internes et note de lecture */
-html[data-style='verre'] .pestelc-fenetre .pestel-internal-shelf {
-  margin: 0;
-  border: 0;
-  background: none;
-  box-shadow: none;
-}
-html[data-style='verre'] .pestelc-fenetre .pestel-internal-shelf > small {
-  margin: 0 0 0.25rem;
-  color: var(--verre-secondaire);
-}
-html[data-style='verre'] .pestelc-fenetre .pestel-internal-shelf > div {
-  padding: 0;
-}
-html[data-style='verre'] .pestelc-fenetre .pestel-methodology {
-  margin-top: 0;
-  color: var(--verre-secondaire);
-  font-size: 0.875rem;
-}
-
 /* ---------------------------------------------------------------- Place réduite et impression : les listes s'allongent */
 @container swotc (max-width: 60rem) {
   html[data-style='verre'] .pestelc .swotc-grille {

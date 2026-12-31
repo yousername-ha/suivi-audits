@@ -1,7 +1,7 @@
 /* Rôles et responsabilités en style « Verre » (décisions du RSSI du 28/11/2026) : fenêtre d'un rôle (puces de
    désignation, ordre et disposition des champs du registre, lettres du rôle lues dans la matrice « Qui décide quoi », pied
    « registre — périmètre · modifié par … le … » limité aux données connues) et matrice de la page (lettres en puces,
-   colonne « Contrôle » qualifiée), sans changement hors du style « Verre ». Données fictives, rendu statique sans réseau
+   colonne « Contrôle » qualifiée). Données fictives, rendu statique sans réseau
    ni base. */
 import { MantineProvider } from '@mantine/core';
 import { PILOTAGE_FIELDS, type ColonneRoleRaci, type GrcObject, type MatriceDecisionsReponse } from '@suivi/shared';
@@ -258,7 +258,7 @@ describe('matrice « Qui décide quoi » de la page', () => {
     expect(h.match(/<td[^>]*data-lettre="A"/g)).toHaveLength(3);
     expect(h).toContain('aria-label="Appréciation des risques – Responsable fictif de la sécurité"');
   });
-  it('hors du style « Verre » : ni puce, ni attribut ajouté', () => {
+  it('sans l’option des lettres en puces (lettresEnPuces) : ni puce, ni attribut ajouté', () => {
     for (const modifiable of [true, false]) {
       const h = grille(modifiable);
       expect(h).not.toContain('raci-puce');
@@ -269,10 +269,10 @@ describe('matrice « Qui décide quoi » de la page', () => {
 });
 
 describe('branchements', () => {
-  it('la fenêtre d’un rôle suit le style « Verre » ; les autres fiches et les autres styles gardent leur fenêtre', () => {
+  it('la fenêtre d’un rôle est celle du dessin FicheRole ; les autres fiches gardent leur fenêtre', () => {
     const editeur = lire('../src/pilotage/RecordEditor.tsx');
-    expect(editeur).toContain("verre = useMe().appearance.style === 'verre',");
-    expect(editeur).toContain("roleVerre = verre && kind === 'governance',");
+    expect(editeur).not.toContain('appearance.style');
+    expect(editeur).toContain("roleVerre = kind === 'governance',");
     expect(editeur).toMatch(/if \(roleVerre\)\s*return \(\s*<FicheRoleVerre/);
     expect(editeur).toContain('ordre={roleVerre ? ORDRE_CHAMPS_ROLE : undefined}');
     // Même enregistrement (If-Match), même archivage, mêmes droits : la fenêtre ne reçoit que des éléments déjà faits.
@@ -282,11 +282,11 @@ describe('branchements', () => {
     expect(fenetre).toContain("classNames={{ content: 'rolev-fenetre fiche-defilement' }}");
     expect(fenetre).not.toMatch(/\bapi\(/);
   });
-  it('la matrice de la page porte l’ancre du lien et ne prend les puces qu’en style « Verre »', () => {
+  it('le bouton de la matrice porte l’ancre du lien ; la grille de saisie prend les lettres en puces', () => {
     const page = lire('../src/pilotage/QuiDecideQuoi.tsx');
-    expect(page).toContain('id={ANCRE_QUI_DECIDE_QUOI} tabIndex={-1}');
-    expect(page).toContain("verre = useMe().appearance.style === 'verre'");
-    expect(page).toContain('lettresEnPuces={verre}');
+    expect(page).toMatch(/<button\s+id=\{ANCRE_QUI_DECIDE_QUOI\}/);
+    expect(page).not.toContain('appearance.style');
+    expect(page).toMatch(/\n\s+lettresEnPuces\n/);
     expect(ANCRE_QUI_DECIDE_QUOI).toBe('qui-decide-quoi');
   });
 });

@@ -97,11 +97,11 @@ describe('rendu « Verre »', () => {
   });
 });
 
-describe('branchement sur le style d’instance', () => {
+describe('branchement de la page', () => {
   const source = readFileSync(new URL('../src/pages/Exports.tsx', import.meta.url), 'utf8');
-  it('rendu Verre seulement pour le style « Verre », même appel de téléchargement', () => {
-    expect(source).toContain("const verre = useMe().appearance.style === 'verre';");
-    expect(source).toContain('if (verre)');
+  it('rendu Verre seul, même appel de téléchargement', () => {
+    expect(source).not.toContain('appearance.style');
+    expect(source).toContain('<GrilleExportsVerre');
     expect(source).toContain('download(`/api/suivi/export?groupe=${groupe}&mode=${mode}');
     expect(source).toContain('onExport={(g, mode) => lien(g, mode)()}');
     // Constat F106 : un seul choix de mode, partagé par le bandeau et la grille.

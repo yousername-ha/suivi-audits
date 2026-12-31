@@ -1,28 +1,37 @@
-/* Style d'instance « Verre » (refonte verre, lot 1, décision du RSSI du 26/11/2026) : choisi dans Paramètres > Apparence à
-   côté de « Sauge » et « Clair bleuté », appliqué par html[data-style], feuille de la charte chargée en dernier. */
+/* Style d'instance « Verre » (refonte verre, lot 1, décision du RSSI du 26/11/2026), style unique et officiel depuis le
+   15/12/2026 (ADR 0121) : plus de choix dans Paramètres > Apparence, appliqué par html[data-style] dès le premier rendu
+   (index.html), thème sombre par défaut, feuille de la charte chargée en dernier. */
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { styleInstance } from '../src/style-instance';
 
 const ICI = path.dirname(fileURLToPath(import.meta.url));
 const lire = (...p: string[]) => readFileSync(path.resolve(ICI, ...p), 'utf8');
 
 describe('style « Verre »', () => {
-  it('valeur lue telle quelle ; absente ou inconnue : le style par défaut', () => {
-    expect(styleInstance('verre')).toBe('verre');
-    expect(styleInstance('clair')).toBe('clair');
-    expect(styleInstance('sage')).toBe('sage');
-    for (const v of [undefined, null, '', 'Verre', 'glass', 3]) expect(styleInstance(v), String(v)).toBe('sage');
+  it('posé par index.html seulement : aucun écran ne le relit ni ne le remplace', () => {
+    for (const f of ['components/Layout.tsx', 'pages/Login.tsx', 'pages/Mur.tsx'])
+      expect(lire('../src', f), f).not.toMatch(/dataset\.style|appearance\??\.style/);
   });
 
-  it('proposé dans Paramètres > Apparence, à côté des deux autres styles', () => {
+  it('plus de sélecteur de style dans Paramètres > Apparence ; thème et densité restent réglables ; police fixée (Open Sans)', () => {
     const settings = lire('../src/pages/Settings.tsx');
-    expect(settings).toMatch(/<Radio\s+value="verre"\s+label="Verre"/);
-    expect(settings).toMatch(/<Radio\s+value="sage"/);
-    expect(settings).toMatch(/<Radio\s+value="clair"/);
-    expect(settings).toContain('const choisi = styleInstance(p.values.style);');
+    expect(settings).not.toMatch(/<Radio\s+value="(?:verre|sage|clair)"/);
+    expect(settings).not.toContain('StyleGlobal');
+    expect(settings).not.toContain("p.set('style'");
+    expect(settings).not.toMatch(/Clair bleuté|Référence 08|Sauge/);
+    expect(settings).toContain('aria-label="Thème par défaut"');
+    expect(settings).toContain('aria-label="Densité par défaut"');
+    expect(settings).not.toMatch(/FenetresEssai|Fenêtres \(essai\)/);
+    expect(settings).not.toMatch(/PoliceEssai|Police \(essai\)/);
+    expect(lire('../src/help.ts')).not.toMatch(/Clair bleuté|Référence 08/);
+  });
+
+  it('posé dès le premier rendu, en thème sombre par défaut (connexion, installation, erreurs comprises)', () => {
+    const index = lire('../index.html');
+    expect(index).toContain('<html lang="fr" data-style="verre" data-mantine-color-scheme="dark">');
+    expect(lire('../src/main.tsx')).toMatch(/<MantineProvider[^>]*defaultColorScheme="dark"/);
   });
 
   it('feuille exportée par la charte et chargée après toutes les autres', () => {
@@ -42,6 +51,15 @@ describe('style « Verre »', () => {
       '@suivi/ui/verre-pestel.css',
       '@suivi/ui/verre-scenarios.css',
       '@suivi/ui/verre-sobre.css',
+      // Refonte visuelle du module Vulnérabilités (15/12/2026) : feuille propre au module, avant le mode clair, le système,
+      // la gouvernance, la lisibilité et la typographie, qui restent en dernier.
+      '@suivi/ui/verre-vulnerabilites.css',
+      // Refonte visuelle de la page Tâches récurrentes (15/12/2026) : feuille propre à la page, juste après le module
+      // Vulnérabilités dont elle reprend le vocabulaire.
+      '@suivi/ui/verre-recurrences.css',
+      // Registre en fenêtre des pages Plan d'actions et Tâches récurrentes (16/12/2026) : feuille propre à la fenêtre.
+      '@suivi/ui/verre-registre.css',
+      '@suivi/ui/verre-metriques.css',
       '@suivi/ui/verre-clair.css',
       // Critique Verre, lot S (11/12/2026) : cohérence du système visuel, avant la gouvernance.
       '@suivi/ui/verre-systeme.css',
@@ -64,10 +82,8 @@ describe('style « Verre »', () => {
     );
   });
 
-  it('connexion : maquette 1 du canevas avec la touche acrylique, en-tête masqué hors du style « Verre »', () => {
+  it('connexion : maquette 1 du canevas avec la touche acrylique, en-tête masqué par la règle de base et affiché par verre.css', () => {
     const login = lire('../src/pages/Login.tsx');
-    expect(login).toContain('const style = styleInstance(me.appearance?.style);');
-    expect(login).toContain('document.documentElement.dataset.style = style;');
     expect(login).toMatch(/<div className="auth-verre-tete" aria-hidden="true">/);
     // critique Verre, constat F34 (11/12/2026) : « Bon retour » (calque de l'anglais) devient « Bienvenue ».
     expect(login).toContain('Bienvenue');
@@ -95,6 +111,5 @@ describe('style « Verre »', () => {
     );
     expect(verre).toContain('content: attr(data-famille-libelle);');
     expect(verre).toContain("html[data-style='verre'] .app-main[data-famille='organisation'] .pr-lane {");
-    expect(verre).toContain("html[data-style='verre'] .app-main[data-famille='pilotage'] .revue-temps {");
   });
 });

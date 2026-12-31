@@ -1,6 +1,6 @@
 /* Composants communs de la charte : page, en-tête de page, tableau, section de formulaire, puce d'état,
    confirmation, message d'erreur. Tous les écrans les utilisent. */
-import { Alert, Badge, Button, Card, Group, Modal, Stack, Text, Title } from '@mantine/core';
+import { Alert, Badge, Button, Card, Group, Modal, Stack, Text, TextInput, Title } from '@mantine/core';
 import { useState, type ReactNode } from 'react';
 import { ListeDefilante } from './liste-defilante.tsx';
 
@@ -85,7 +85,7 @@ const ETAT_COULEUR: Record<Etat, string> = {
 };
 /** Puce d'état : couleur selon le sens (succès, attention, erreur, information, neutre). `data-etat` porte le sens : le
     style « Verre » y lit la teinte, le violet étant réservé à l'interaction (succès en vert, information en bleu ;
-    critique Verre, constat F41, 11/12/2026, verre-systeme.css) ; sans effet dans les autres styles. */
+    critique Verre, constat F41, 11/12/2026, verre-systeme.css). */
 export function StatusChip({ etat, children }: { etat: Etat; children: ReactNode }) {
   return (
     <Badge color={ETAT_COULEUR[etat]} variant="light" data-etat={etat}>
@@ -176,7 +176,8 @@ export function FormSection({
   );
 }
 
-/** Boîte de dialogue de confirmation. */
+/** Boîte de dialogue de confirmation. `phrase` : action irréversible, le bouton de confirmation ne s'active qu'une fois la
+    phrase recopiée exactement. */
 export function ConfirmDialog({
   opened,
   title = 'Confirmation',
@@ -184,6 +185,7 @@ export function ConfirmDialog({
   confirmLabel = 'Confirmer',
   cancelLabel = 'Annuler',
   color = 'red',
+  phrase,
   onConfirm,
   onClose,
 }: {
@@ -194,13 +196,20 @@ export function ConfirmDialog({
   /** Libellé du bouton qui renonce (« Rester » quand la confirmation porte sur une sortie). */
   cancelLabel?: string;
   color?: string;
+  /** Phrase à recopier avant de confirmer. */
+  phrase?: string;
   onConfirm: () => unknown;
   onClose: () => void;
 }) {
+  const [saisie, setSaisie] = useState('');
+  const fermer = () => {
+    setSaisie('');
+    onClose();
+  };
   return (
     <Modal
       opened={opened}
-      onClose={onClose}
+      onClose={fermer}
       title={title}
       centered
       // En-tête en simple bloc : un <header> dans la fenêtre doublerait le repère « banner » de la page (axe,
@@ -209,15 +218,25 @@ export function ConfirmDialog({
     >
       <Stack>
         <Text>{message}</Text>
-        {/* confirmation-actions : pied plat en style « Verre » (verre.css), sans effet ailleurs. */}
+        {phrase !== undefined && (
+          <TextInput
+            label={`Recopiez exactement : ${phrase}`}
+            value={saisie}
+            autoComplete="off"
+            data-autofocus
+            onChange={(e) => setSaisie(e.currentTarget.value)}
+          />
+        )}
+        {/* confirmation-actions : pied plat en style « Verre » (verre.css). */}
         <Group justify="flex-end" className="confirmation-actions">
-          <Button variant="default" onClick={onClose}>
+          <Button variant="default" onClick={fermer}>
             {cancelLabel}
           </Button>
           <Button
             color={color}
+            disabled={phrase !== undefined && saisie !== phrase}
             onClick={async () => {
-              onClose();
+              fermer();
               await onConfirm();
             }}
           >

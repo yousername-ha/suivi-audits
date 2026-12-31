@@ -1,6 +1,8 @@
 # ADR 0034 — Apparence « Référence 08 » de l'application principale et style global (lot M4 suite)
 
-**Statut** : proposée le 13/10/2026. Reprend, pour l'application principale (React/Mantine), les décisions de design du
+**Statut** : proposée le 13/10/2026 ; décision 1 (style global `sage` ou `clair`) **remplacée** par
+l'[ADR 0121](0121-verre-style-unique.md) (« Verre », style unique, 15/12/2026 : styles « Sauge » et « Clair bleuté »
+retirés, code compris). Reprend, pour l'application principale (React/Mantine), les décisions de design du
 [dossier d'implémentation 08](https://github.com/yousername-ha/suivi-audits/blob/legacy/samples/2026-10-13-astra-15/DOSSIER-IMPLEMENTATION.md)
 (branche `legacy`) et l'[ADR 0006](0006-front-react-mantine-csp-stricte.md) (CSP stricte).
 

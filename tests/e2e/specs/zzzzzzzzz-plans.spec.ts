@@ -13,29 +13,35 @@ test('Plans : action de formation créée, calendrier, planning décalé au clav
     suffixe = Date.now().toString(36),
     titre = `Accueil des arrivants ${suffixe}`;
   try {
-    // Plan de formation : ajout, saisie, enregistrement.
+    // Style « Verre », seul style depuis l'ADR 0121 : « Planifier … » ouvre une fiche de création ; « Enregistrer » crée
+    // l'action et referme la fenêtre ; l'action prend sa carte dans « Fiches des plans » ; une fiche existante s'ouvre en
+    // lecture. Les détails propres à chaque plan (participants, RETEX…) sont dans une section repliable de la fiche.
+
+    // Plan de formation : création, saisie, enregistrement.
     await page.goto('/pilotage/plans-formation');
     await expect(page.getByText('Plan de formation', { exact: true }).first()).toBeVisible();
     await page.getByRole('button', { name: 'Planifier une formation', exact: true }).click();
-    const fiche = page.getByRole('dialog');
-    await expect(fiche.getByText(/^PL-FOR-\d{3}/).first()).toBeVisible();
+    const fiche = page.getByRole('dialog', { name: 'Planifier une formation' });
     await fiche.getByRole('textbox', { name: 'Intitulé de l’action' }).fill(titre);
     await fiche.getByLabel('Date prévue').fill(`${annee}-03-10`);
     await fiche.getByLabel('Responsable').fill('Responsable fictif');
+    await fiche.getByText('Organisme et participants', { exact: true }).click();
     await fiche.getByLabel('Participants prévus').fill('12');
     await fiche.getByRole('button', { name: 'Enregistrer' }).click();
-    await expect(fiche.getByText('Modifications enregistrées.')).toBeVisible();
-    await fiche.getByRole('button', { name: 'Fermer', exact: true }).click();
-    const liste = page.getByRole('region', { name: 'Plan de formation' });
-    await expect(liste.getByText(titre)).toBeVisible();
-    await expect(liste.getByText(`Planifié`).or(liste.getByText('En retard')).first()).toBeVisible();
+    await expect(fiche).toHaveCount(0);
+    const liste = page.getByRole('region', { name: 'Fiches des plans' });
+    const carte = liste.locator('article').filter({ hasText: titre });
+    await expect(carte).toBeVisible();
+    await expect(carte.getByText('Planifié').or(carte.getByText('En retard')).first()).toBeVisible();
 
-    // Calendrier : l'action est placée dans son mois, une pastille ouvre la fiche.
+    // Calendrier : l'action est placée dans son mois, son entrée ouvre la fiche (en lecture).
     await page.goto('/pilotage/plans-calendrier');
-    const calendrier = page.getByRole('region', { name: `Calendrier des plans ${annee}` });
-    await calendrier.getByRole('button', { name: new RegExp(titre) }).click();
-    await expect(page.getByRole('dialog').getByRole('textbox', { name: 'Intitulé de l’action' })).toHaveValue(titre);
-    await page.getByRole('dialog').getByRole('button', { name: 'Fermer', exact: true }).click();
+    await page
+      .getByRole('button', { name: new RegExp(titre) })
+      .first()
+      .click();
+    await expect(page.getByRole('dialog').getByRole('heading', { name: titre, exact: true })).toBeVisible();
+    await page.getByRole('dialog').getByRole('button', { name: 'Fermer la fenêtre', exact: true }).click();
 
     // Planning annuel : la barre se décale d'un jour avec la flèche droite.
     await page.goto('/pilotage/plans-planning');
@@ -52,20 +58,28 @@ test('Plans : action de formation créée, calendrier, planning décalé au clav
     await decale;
     await relue;
     await barre.press('Enter');
-    await expect(page.getByRole('dialog').getByLabel('Date prévue')).toHaveValue(`${annee}-03-11`);
-    await page.getByRole('dialog').getByRole('button', { name: 'Fermer', exact: true }).click();
+    await expect(page.getByRole('dialog')).toContainText(`11/03/${annee}`);
+    await page.getByRole('dialog').getByRole('button', { name: 'Fermer la fenêtre', exact: true }).click();
     await page.screenshot({ path: 'test-results/plans-planning.png', fullPage: true });
 
-    // Exercice : fiche, puis action créée dans le registre des écarts.
+    // Exercice : création, puis action créée dans le registre des écarts depuis la fiche en lecture.
+    const exercice = `Exercice fictif ${suffixe}`;
     await page.goto('/pilotage/exercices');
     await page.getByRole('button', { name: 'Planifier un exercice', exact: true }).click();
-    const exo = page.getByRole('dialog');
-    await exo.getByRole('textbox', { name: 'Intitulé de l’action' }).fill(`Exercice fictif ${suffixe}`);
+    const exo = page.getByRole('dialog', { name: 'Planifier un exercice' });
+    await exo.getByRole('textbox', { name: 'Intitulé de l’action' }).fill(exercice);
+    await exo.getByText('Scénario et résultats', { exact: true }).click();
     await exo.getByRole('textbox', { name: 'Retour d’expérience (RETEX)' }).fill('Retour fictif de recette');
     await exo.getByRole('button', { name: 'Enregistrer' }).click();
-    await expect(exo.getByText('Modifications enregistrées.')).toBeVisible();
-    await exo.getByRole('button', { name: 'Créer une action dans le registre des écarts' }).click();
-    await expect(exo.getByText(/Action EXO-\d+ créée dans le registre des écarts\./)).toBeVisible();
+    await expect(exo).toHaveCount(0);
+    await page
+      .getByRole('region', { name: 'Fiches des plans' })
+      .getByRole('button', { name: new RegExp(exercice) })
+      .click();
+    const lecture = page.getByRole('dialog');
+    await lecture.getByText('Actions associées', { exact: true }).click();
+    await lecture.getByRole('button', { name: 'Créer une action dans le registre des écarts' }).click();
+    await expect(lecture.getByText(/Action EXO-\d+ créée dans le registre des écarts\./)).toBeVisible();
     expect(problems).toEqual([]);
   } finally {
     await ctx.close();

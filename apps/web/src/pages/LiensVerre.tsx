@@ -3,7 +3,7 @@
    modification) et lien choisi à droite (adresse complète à copier, description, rattachements, étiquettes, ouverture,
    modification). Composants de présentation sans requête : la page (Documents.tsx) tient les données, les filtres et les
    droits. Un élément sans donnée n'est pas dessiné (pas de description ni de catégorie inventée).
-   Ouverture : la même que le rendu classique (lien vers l'adresse enregistrée, nouvel onglet), quel que soit le genre ;
+   Ouverture : la même qu'avant la refonte (lien vers l'adresse enregistrée, nouvel onglet), quel que soit le genre ;
    rien n'est promis de plus que ce que fait le navigateur. */
 import { CopyButton, Text, VisuallyHidden } from '@mantine/core';
 import type { LinkOut } from '@suivi/shared';

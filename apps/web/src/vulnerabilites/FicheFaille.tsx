@@ -47,7 +47,6 @@ import {
 } from '@suivi/shared';
 import { ErrorAlert, StatusChip } from '@suivi/ui';
 import { TitreAide } from '../components/Explication';
-import { useStyleVerre } from '../session';
 import { useQuery } from '@tanstack/react-query';
 import { type ReactNode, useId } from 'react';
 import { Link } from 'react-router';
@@ -180,9 +179,7 @@ function CorrectifFiche({ f }: { f: FicheFailleDto }) {
 /* ------------------------------------------------------------------ En-tête */
 const MENTION_PRIORITE = 'Priorité et faits calculés par la plateforme, les mêmes pour tous.';
 function EnTete({ f }: { f: FicheFailleDto }) {
-  // Style « Verre » (finitions du 02/12/2026) : la mention sur le calcul de la priorité devient l'aide « ? » de la
-  // pastille, à sa droite ; autres styles inchangés.
-  const verre = useStyleVerre();
+  // Finitions du 02/12/2026 : la mention sur le calcul de la priorité devient l'aide « ? » de la pastille, à sa droite.
   const aidePriorite = (titre: ReactNode) => (
     <TitreAide titre={titre} libelle="À propos de la priorité">
       {MENTION_PRIORITE}
@@ -211,36 +208,21 @@ function EnTete({ f }: { f: FicheFailleDto }) {
         <div className="ff-tete__priorite">
           {f.priorite ? (
             <>
-              {verre ? (
-                aidePriorite(
-                  <StatusChip etat={ETAT_PRIORITE[f.priorite.niveau]}>
-                    Priorité {f.priorite.niveau.slice(1)} ({f.priorite.niveau})
-                  </StatusChip>,
-                )
-              ) : (
+              {aidePriorite(
                 <StatusChip etat={ETAT_PRIORITE[f.priorite.niveau]}>
                   Priorité {f.priorite.niveau.slice(1)} ({f.priorite.niveau})
-                </StatusChip>
+                </StatusChip>,
               )}
               <Text size="xs" c="dimmed">
                 {faitsPrioriteComplets(f.priorite).join(' · ')}
               </Text>
             </>
-          ) : verre ? (
+          ) : (
             aidePriorite(
               <Text size="sm" c="dimmed">
                 Aucune priorité calculée : aucune CVE n’est citée.
               </Text>,
             )
-          ) : (
-            <Text size="sm" c="dimmed">
-              Aucune priorité calculée : aucune CVE n’est citée.
-            </Text>
-          )}
-          {!verre && (
-            <Text size="xs" c="dimmed">
-              {MENTION_PRIORITE}
-            </Text>
           )}
         </div>
         {(f.marques.zeroDay || f.marques.exploitable) && (

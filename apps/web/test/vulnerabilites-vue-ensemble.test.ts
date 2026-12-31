@@ -110,7 +110,7 @@ describe('tuiles : chaque tuile mène à la liste filtrée', () => {
     expect(html).toContain('Produits à confirmer');
     expect(html).toContain('Corrigées ce mois');
     expect(html).toContain('<b>12</b>');
-    expect(html).toContain('<b>06</b>');
+    expect(html).toContain('<b>6</b>');
     expect(html).toContain('4 failles, 2 produits');
     sansStyle(html);
   });
@@ -175,7 +175,7 @@ describe('bandeau d’alerte critique', () => {
       const texte = texteBandeauAlerte(total, tuile);
       const exploitees = /exploitées et présentes : (\d+)/.exec(texte);
       expect(exploitees ? Number(exploitees[1]) : 0, texte).toBe(tuile);
-      // Tuile 01 : même nombre (rendu sur deux chiffres hors du style « Verre »).
+      // Tuile « Exploitées et présentes » : même nombre.
       const tuile01 = /Exploitées et présentes[\s\S]*?<b>(\d+)<\/b>/.exec(
         rendre(createElement(Tuiles, { tuiles: tuilesAvec(tuile) })),
       );
@@ -240,7 +240,8 @@ describe('radar', () => {
     expect(html.match(/class="pc-halo"/g)).toHaveLength(2);
     expect(html.match(/pc-noyau pc-noyau--vide/g)?.length).toBeGreaterThanOrEqual(1);
     expect(html).toContain('Légende du radar');
-    expect(html).toContain('pc-balayage');
+    // Ton sobre (constat F19) : pas de balayage.
+    expect(html).not.toContain('pc-balayage');
     sansStyle(html);
   });
   it('radar vide : aucun point inventé', () => {

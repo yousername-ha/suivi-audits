@@ -12,12 +12,11 @@ import {
   type MotCleEurLex,
   type PublicationReglementaireDto,
   type SourceFiltreeMotsCles,
-  sourceReglementaire,
   type SourceReglementaire,
   type StatutPublication,
 } from '@suivi/shared';
 import type { Etat } from '@suivi/ui';
-import type { FormePicto, TeintePicto } from '../vulnerabilites/pictos-sources';
+import type { TeintePicto } from '../vulnerabilites/pictos-sources';
 
 export interface FiltresPublications {
   statut: StatutPublication | '';
@@ -43,12 +42,6 @@ export function urlPublications(f: FiltresPublications, page = 1): string {
 export const lienPublication = (p: Pick<PublicationReglementaireDto, 'source' | 'lien'>): string | null =>
   lienPublicationValide(p.source, p.lien) ? p.lien : null;
 
-export const ETAT_STATUT: Record<StatutPublication, Etat> = {
-  'a-qualifier': 'info',
-  'sans-objet': 'neutre',
-  'a-suivre': 'attention',
-  impactant: 'erreur',
-};
 export const libelleStatut = (s: StatutPublication) => LIBELLES_STATUTS[s];
 
 /** La personne peut-elle qualifier cette publication (rôle du domaine) ? Affichage seulement. */
@@ -118,9 +111,6 @@ export function messageCollectes(n: number): string {
   return `${n} collecte${s} demandée${s} : l’exécutant les traite à son prochain passage.`;
 }
 
-/** Nom de la source. */
-export const libelleSource = (s: SourceReglementaire) => sourceReglementaire(s).libelle;
-
 /** Carte d'une publication (choix du RSSI du 22/11/2026, « actes ») : nom court de la source et nature de l'autorité,
     affichés en tête de la carte. Libellés descriptifs, sans valeur juridique. */
 export const AUTORITES_REGLEMENTAIRES: Record<SourceReglementaire, { court: string; autorite: string }> = {
@@ -137,16 +127,16 @@ export const AUTORITES_REGLEMENTAIRES: Record<SourceReglementaire, { court: stri
 export interface PictoReglementaire {
   sigle: string;
   nom: string;
-  forme: FormePicto;
   teinte: TeintePicto;
 }
-/** Une pastille par source, de forme différente de ses voisines : la distinction ne repose jamais sur la couleur seule. */
+/** Une pastille par source, de même forme (rectangle arrondi, critique Verre, constat F82) : la source se reconnaît à son
+    sigle, la teinte ne fait que l'accompagner. */
 export const PICTOS_REGLEMENTAIRES: Record<SourceReglementaire, PictoReglementaire> = {
-  cnil: { sigle: 'CNIL', nom: 'CNIL', forme: 'hexagone', teinte: 'violet' },
-  cepd: { sigle: 'CEPD', nom: 'Comité européen de la protection des données', forme: 'pilule', teinte: 'bleu' },
-  'eur-lex': { sigle: 'EUR', nom: 'EUR-Lex', forme: 'rectangle', teinte: 'marine' },
-  anssi: { sigle: 'SSI', nom: 'ANSSI', forme: 'bouclier', teinte: 'rouge' },
-  'cert-sante-actualites': { sigle: 'CS', nom: 'CERT Santé', forme: 'fanion', teinte: 'sarcelle' },
-  ans: { sigle: 'ANS', nom: 'Agence du numérique en santé', forme: 'octogone', teinte: 'vert' },
-  legifrance: { sigle: 'JO', nom: 'Journal officiel (Légifrance)', forme: 'trapeze', teinte: 'gris' },
+  cnil: { sigle: 'CNIL', nom: 'CNIL', teinte: 'violet' },
+  cepd: { sigle: 'CEPD', nom: 'Comité européen de la protection des données', teinte: 'bleu' },
+  'eur-lex': { sigle: 'EUR', nom: 'EUR-Lex', teinte: 'marine' },
+  anssi: { sigle: 'SSI', nom: 'ANSSI', teinte: 'rouge' },
+  'cert-sante-actualites': { sigle: 'CS', nom: 'CERT Santé', teinte: 'sarcelle' },
+  ans: { sigle: 'ANS', nom: 'Agence du numérique en santé', teinte: 'vert' },
+  legifrance: { sigle: 'JO', nom: 'Journal officiel (Légifrance)', teinte: 'gris' },
 };

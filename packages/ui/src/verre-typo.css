@@ -1,7 +1,7 @@
 /* ========================================================================
    STYLE « VERRE » : TYPOGRAPHIE ET MENUS (lot décidé par le RSSI le 06/12/2026, audit typographique du style « Verre »)
    Une seule échelle, en jetons, pour toutes les pages du style « Verre » (teinte actuelle, modes clair et sombre) :
-   - police : Inter partout ; chasse fixe réservée au code et aux commandes (police déclarée, servie avec l'application) ;
+   - police : Open Sans partout (décision du RSSI du 16/12/2026, police des images de référence ; Inter auparavant) ; chasse fixe réservée au code et aux commandes (police déclarée, servie avec l'application) ;
    - titre de page 24 px, 600, interlignage 1,25, -0,02 em ; section 20 px, 600, 1,3, -0,01 em ; sous-section, titre de
      carte 16 px, titre de fenêtre 18 px, 600, 1,35 ;
    - corps, cellules et champs 14 px, 400, 1,5 ; libellés, aides, pastilles, légendes et petits boutons 13 px (plancher
@@ -9,30 +9,30 @@
    - chiffres clés 20, 28 ou 40 px, 700, chiffres tabulaires ; textes des graphiques à 13 px au moins à l'affichage ;
    - graisses 400, 500, 600 et 700 seulement ; casse de phrase, aucune capitale forcée, aucun espacement des lettres (0 ; titres
      resserrés de 0,01 ou 0,02 em).
-   Chaque sélecteur commence par html[data-style='verre'][data-mantine-color-scheme] : les styles « Sauge » et « Clair
-   bleuté » ne changent pas (test packages/ui/test/verre-typo-css.test.ts). Chargée après toutes les autres feuilles
+   Chaque sélecteur commence par html[data-style='verre'][data-mantine-color-scheme] (test
+   packages/ui/test/verre-typo-css.test.ts). Chargée après toutes les autres feuilles
    (apps/web/src/main.tsx). Les règles d'échelle portent :not(#_) (poids d'un identifiant, comme les classes texte-* de
    styles.css) : elles l'emportent sur les tailles, graisses et espacements particuliers des feuilles du verre et des
    feuilles communes, sans !important ; un style posé par le DOM (prop Mantine) garde la main.
    ======================================================================== */
 
-/* Police Inter variable, hébergée avec l'application (SIL OFL, licence dans fonts/). */
+/* Police Open Sans variable, hébergée avec l'application (SIL OFL, licence dans fonts/). */
 @font-face {
-  font-family: 'Inter';
+  font-family: 'Open Sans';
   font-style: normal;
-  font-weight: 100 900;
+  font-weight: 300 800;
   font-display: swap;
-  src: url('./fonts/inter-latin-ext-wght-normal.woff2') format('woff2');
+  src: url('./fonts/open-sans-latin-ext-wght-normal.woff2') format('woff2');
   unicode-range:
     U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F,
     U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
-  font-family: 'Inter';
+  font-family: 'Open Sans';
   font-style: normal;
-  font-weight: 100 900;
+  font-weight: 300 800;
   font-display: swap;
-  src: url('./fonts/inter-latin-wght-normal.woff2') format('woff2');
+  src: url('./fonts/open-sans-latin-wght-normal.woff2') format('woff2');
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074,
     U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
@@ -64,7 +64,7 @@
 /* ---------------------------------------------------------------- Jetons de l'échelle */
 html[data-style='verre'][data-mantine-color-scheme] {
   --verre-police:
-    'Inter', -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', 'Noto Sans',
+    'Open Sans', -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', 'Noto Sans',
     'Liberation Sans', Arial, sans-serif;
   --verre-police-code: 'JetBrains Mono', 'Liberation Mono', 'DejaVu Sans Mono', Consolas, monospace;
   --verre-titre-page: 1.5rem;
@@ -94,7 +94,7 @@ html[data-style='verre'][data-mantine-color-scheme] {
   --verre-chiffre-m: 1.75rem;
   --verre-chiffre-l: 2.5rem;
   --verre-chiffre-graisse: 700;
-  /* Corps de Mantine et chasse fixe : Inter (identifiants, dates, adresses, journaux) ; le code reprend
+  /* Corps de Mantine et chasse fixe : Open Sans (identifiants, dates, adresses, journaux) ; le code reprend
      --verre-police-code ci-dessous. */
   --mantine-line-height: var(--verre-texte-corps-interligne);
   --mantine-font-family-monospace: var(--verre-police);
@@ -111,9 +111,9 @@ html[data-style='verre'][data-mantine-color-scheme] :not(#_)::after {
   text-transform: none;
 }
 
-/* ---------------------------------------------------------------- G7 : Inter, chasse fixe réservée au code
-   La variable de la chasse fixe vaut Inter (jetons ci-dessus) : identifiants CVE, horodatages, dates, adresses, sigles,
-   journaux et sessions passent en Inter, chiffres tabulaires. Le code et les commandes gardent une chasse fixe. */
+/* ---------------------------------------------------------------- G7 : Open Sans, chasse fixe réservée au code
+   La variable de la chasse fixe vaut Open Sans (jetons ci-dessus) : identifiants CVE, horodatages, dates, adresses, sigles,
+   journaux et sessions passent en Open Sans, chiffres tabulaires. Le code et les commandes gardent une chasse fixe. */
 html[data-style='verre'][data-mantine-color-scheme]
   :is(
     .mono,
@@ -230,7 +230,7 @@ html[data-style='verre'][data-mantine-color-scheme]
   .app-main:is([data-famille='espace'], [data-famille='compte'])::before {
   color: var(--verre-secondaire-2);
 }
-/* Accueil : le surtitre de famille remplace le sourcil « Vue d'ensemble » (gardé dans les autres styles). Le tableau de
+/* Accueil : le surtitre de famille remplace le sourcil « Vue d'ensemble » (masqué ici). Le tableau de
    bord de l'accueil et la cartographie gardent leur rythme serré (petit espacement), le surtitre restant collé au titre ;
    la préparation de revue (.tdb aussi, famille Pilotage) garde la colonne espacée des pages. */
 html[data-style='verre'][data-mantine-color-scheme]
@@ -414,13 +414,10 @@ html[data-style='verre'][data-mantine-color-scheme] small:not(#_) {
 }
 html[data-style='verre'][data-mantine-color-scheme]
   :is(
-    .bb-crumb,
     .bb-primary,
     .bb-catalogue-title > span,
-    .bb-search input,
     .bb-scope-title strong,
     .bb-scope p,
-    .bb-criteria,
     .bb-catalogue-only,
     .bb-record-name > p,
     .bb-version,
@@ -438,7 +435,6 @@ html[data-style='verre'][data-mantine-color-scheme]
     .perimetres-synthese-titre small,
     .perimetres-graphe-compact .graphe-total dt,
     .perimetres-graphe-compact .graphe-total dd,
-    .perimetres-graphe-titre small,
     .perimetres-graphe-commandes .mantine-Button-root,
     .perimetres-graphe-compact .perimetre-sur-titre,
     .perimetre-resume dt,
@@ -512,7 +508,6 @@ html[data-style='verre'][data-mantine-color-scheme]
     .fsv-ligne-puce,
     .fsv-controles > li,
     .impv-refus > li,
-    .fsv-nom,
     .pi-hub-caption strong,
     .tdbv-case,
     .ris-etapes__rond
@@ -581,7 +576,6 @@ html[data-style='verre'][data-mantine-color-scheme]
     .tdb dd.chiffres,
     .fsv-score__chiffre,
     .pestel-context-hub strong,
-    .pr-resume > span > b,
     .maj-version strong,
     .ris-etude__chiffres b,
     .mantine-Card-root > p.texte-appuye:not(:first-child)
@@ -720,14 +714,6 @@ html[data-style='verre'][data-mantine-color-scheme] .graph-histogramme svg :is(.
 html[data-style='verre'][data-mantine-color-scheme] .graph-anneau .graph-sous-centre {
   font-size: calc(var(--verre-texte-min) / 1.2);
 }
-/* Mini-anneaux des objectifs (4 rem pour un viewBox de 160, échelle 0,4) : la fraction à 13 px ; le mot « atteints »,
-   illisible à cette échelle, est retiré du dessin (la fraction et la carte le disent). */
-html[data-style='verre'][data-mantine-color-scheme] .objectifs-avancement .neon-ring-centre {
-  font-size: calc(var(--verre-texte-min) / 0.4);
-}
-html[data-style='verre'][data-mantine-color-scheme] .objectifs-avancement .neon-axe {
-  display: none;
-}
 /* Anneau de la DdA (viewBox de 140) : affiché à 8,5 rem (136 px, au lieu de 6,75 à 7,25 rem) pour que « Niveau Total »
    tienne dans l'anneau à 13 px ; un peu remonté. */
 html[data-style='verre'][data-mantine-color-scheme] .dda-donut {
@@ -754,7 +740,7 @@ html[data-style='verre'][data-mantine-color-scheme] .ps__pastille .ps__sigle {
    gagne 1,5 rem (16,5 rem au lieu de 15 rem) et le retrait des destinations, leur marge et la pastille d'alerte sont
    resserrés : avec la seule pastille d'alerte (F8), chaque libellé tient sur une ligne, même en 600 et suivi de sa
    pastille (« Objectifs et indicateurs ») ; un libellé plus long que prévu finit par des points de suspension au lieu de
-   passer à la ligne. Le rail du menu épuré garde sa largeur (sa colonne ne lit pas --suivi-nav-l). */
+   passer à la ligne. */
 html[data-style='verre'][data-mantine-color-scheme] {
   --suivi-nav-l: 16.5rem;
 }
@@ -824,13 +810,12 @@ html[data-style='verre'][data-mantine-color-scheme] .nav-neon :is(.nav-recherche
 /* ---------------------------------------------------------------- F8 : seule la pastille d'alerte dans le menu
    Le nombre de destinations d'une famille (gris, à côté de la pastille) n'est plus affiché : la famille dépliée les
    montre. F21 (décision du RSSI du 10/12/2026, « Rouge = critique seul ») : la pastille rouge (5,9:1 avec le texte
-   blanc) et le point rouge sur l'icône du rail sont réservés aux alertes critiques du module Vulnérabilités ; toute autre
-   pastille est grise (jetons --nav-pastille-neutre-* de styles.css, clair et sombre), son point aussi. Menu et barre des
-   sous-pages. */
+   blanc) est réservée aux alertes critiques du module Vulnérabilités ; toute autre
+   pastille est grise (jetons --nav-pastille-neutre-* de styles.css, clair et sombre). */
 html[data-style='verre'][data-mantine-color-scheme] .nav-neon .nav-compte:not(#_) {
   display: none;
 }
-html[data-style='verre'][data-mantine-color-scheme] :is(.shell-nav, .sous-pages) .nav-pastille:not(#_) {
+html[data-style='verre'][data-mantine-color-scheme] .shell-nav .nav-pastille:not(#_) {
   --badge-bd: 0;
   border-color: transparent;
   --badge-bg: var(--nav-pastille-neutre-fond);
@@ -838,71 +823,11 @@ html[data-style='verre'][data-mantine-color-scheme] :is(.shell-nav, .sous-pages)
   background: var(--nav-pastille-neutre-fond);
   color: var(--nav-pastille-neutre-texte);
 }
-html[data-style='verre'][data-mantine-color-scheme]
-  :is(.shell-nav, .sous-pages)
-  .nav-pastille[data-alerte='rouge']:not(#_) {
+html[data-style='verre'][data-mantine-color-scheme] .shell-nav .nav-pastille[data-alerte='rouge']:not(#_) {
   --badge-bg: #c92a2a;
   --badge-color: #fff;
   background: #c92a2a;
   color: #fff;
-}
-@media (min-width: 64em) {
-  html[data-style='verre'][data-mantine-color-scheme][data-menu-verre='epure']
-    .shell-nav-inner.nav-neon
-    .mantine-NavLink-root:not(.nav-destination):has(.nav-pastille)
-    > .mantine-NavLink-section:not(#_)::after {
-    background: var(--nav-pastille-neutre-point);
-    box-shadow: 0 0 0 0.125rem var(--menu-epure-point-anneau);
-  }
-  html[data-style='verre'][data-mantine-color-scheme][data-menu-verre='epure']
-    .shell-nav-inner.nav-neon
-    .mantine-NavLink-root:not(.nav-destination):has(.nav-pastille[data-alerte='rouge'])
-    > .mantine-NavLink-section:not(#_)::after {
-    background: #ef4444;
-    box-shadow:
-      0 0 0 0.125rem var(--menu-epure-point-anneau),
-      0 0 0.5rem rgba(239, 68, 68, 0.8);
-  }
-}
-
-/* ---------------------------------------------------------------- F13 : un seul style d'onglets avec le rail
-   Avec le menu épuré, la barre des sous-pages est soulignée : les rubriques voisines de la page le sont aussi (même
-   soulignement de 2 px pour la rubrique active, sans fond ni gélule), un cran plus petites (13 px) et sans filet, pour
-   que les deux niveaux restent distincts. */
-@media (min-width: 64em) {
-  html[data-style='verre'][data-mantine-color-scheme][data-menu-verre='epure'] .app-main .onglets-rubriques:not(#_) {
-    gap: 0.25rem 1.25rem;
-    padding: 0;
-    border-radius: 0;
-    background: none;
-    box-shadow: none;
-  }
-  html[data-style='verre'][data-mantine-color-scheme][data-menu-verre='epure'] .app-main .onglets-rubriques a:not(#_) {
-    padding-inline: 0;
-    border: 0;
-    border-block-end: 2px solid transparent;
-    border-radius: 0;
-    background: none;
-    box-shadow: none;
-    color: var(--verre-secondaire);
-    font-size: var(--verre-texte-libelle);
-    font-weight: var(--verre-texte-libelle-graisse);
-  }
-  html[data-style='verre'][data-mantine-color-scheme][data-menu-verre='epure']
-    .app-main
-    .onglets-rubriques
-    a:hover:not(#_) {
-    border-block-end-color: var(--verre-bord-fort);
-    color: var(--verre-texte-fort);
-  }
-  html[data-style='verre'][data-mantine-color-scheme][data-menu-verre='epure']
-    .app-main
-    .onglets-rubriques
-    a[aria-current='page']:not(#_) {
-    border-block-end-color: var(--verre-focus);
-    color: var(--verre-texte-fort);
-    font-weight: var(--verre-pastille-graisse);
-  }
 }
 
 /* ---------------------------------------------------------------- F6 : onglets du module Vulnérabilités

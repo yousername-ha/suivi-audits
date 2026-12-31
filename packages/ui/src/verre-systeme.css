@@ -121,10 +121,6 @@ html[data-style='verre'][data-mantine-color-scheme]
   text-transform: none;
   opacity: 1;
 }
-html[data-style='verre'][data-mantine-color-scheme] .mantine-Badge-root.filtres-compteur .mantine-Badge-label:not(#_) {
-  overflow: visible;
-  font-size: inherit;
-}
 
 /* ---------------------------------------------------------------- F43 : hiérarchie des boutons des pages */
 /* Commandes secondaires : la gélule « default », que le bouton soit au contour (variante par défaut de la charte) ou
@@ -156,15 +152,7 @@ html[data-style='verre'][data-mantine-color-scheme]
 html[data-style='verre'][data-mantine-color-scheme]
   :where(.app-main, .mantine-Modal-body, .mantine-Drawer-body)
   :where(
-    .mantine-Table-table:not(
-      .plan-calendrier,
-      .matrix,
-      .matrice-risques,
-      .tdb-tableau,
-      .tableau-empilable,
-      .fsv-table,
-      .vu-failles
-    )
+    .mantine-Table-table:not(.plan-calendrier, .matrix, .matrice-risques, .tdb-tableau, .tableau-empilable, .vu-failles)
   )
   :is(.mantine-Table-th, .mantine-Table-td):not(#_) {
   padding-block: var(--suivi-cellule-py);
@@ -173,15 +161,7 @@ html[data-style='verre'][data-mantine-color-scheme]
 html[data-style='verre'][data-mantine-color-scheme]
   :where(.app-main, .mantine-Modal-body, .mantine-Drawer-body)
   :where(
-    .mantine-Table-table:not(
-      .plan-calendrier,
-      .matrix,
-      .matrice-risques,
-      .tdb-tableau,
-      .tableau-empilable,
-      .fsv-table,
-      .vu-failles
-    )
+    .mantine-Table-table:not(.plan-calendrier, .matrix, .matrice-risques, .tdb-tableau, .tableau-empilable, .vu-failles)
   )
   > .mantine-Table-thead
   .mantine-Table-th:not(#_) {
@@ -190,15 +170,7 @@ html[data-style='verre'][data-mantine-color-scheme]
 html[data-style='verre'][data-mantine-color-scheme]
   :where(.app-main, .mantine-Modal-body, .mantine-Drawer-body)
   :where(
-    .mantine-Table-table:not(
-      .plan-calendrier,
-      .matrix,
-      .matrice-risques,
-      .tdb-tableau,
-      .tableau-empilable,
-      .fsv-table,
-      .vu-failles
-    )
+    .mantine-Table-table:not(.plan-calendrier, .matrix, .matrice-risques, .tdb-tableau, .tableau-empilable, .vu-failles)
   )
   > .mantine-Table-tbody
   > .mantine-Table-tr:not(#_) {

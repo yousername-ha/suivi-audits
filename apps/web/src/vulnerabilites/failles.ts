@@ -401,9 +401,6 @@ export function originePerimetre(m: Pick<MachineDto, 'perimetreOrigine' | 'depot
   return null;
 }
 
-export const totalCompteurs = (m: Pick<MachineDto, 'compteurs'>) =>
-  m.compteurs.critique + m.compteurs.elevee + m.compteurs.moyenne + m.compteurs.faible;
-
 /** Lot N1 : source d'une machine ou d'un constat, en clair (« Source : Nessus fictif (Nessus, import de fichier) »). Un
     contrôle Nessus reste un contrôle de Tenable ; la source est l'instance qui l'a rapporté. */
 export const texteSource = (o: OrigineConnecteurDto) => `Source : ${o.nom} (${SOURCE_MACHINE_LIBELLES[o.type]})`;

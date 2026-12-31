@@ -1,5 +1,6 @@
-/* Style d'instance « Verre » (refonte verre, lot 1, décision du RSSI du 26/11/2026) : accepté par Paramètres > Apparence,
-   transmis à tous les comptes par /api/auth/me, réversible, réservé à la permission d'écriture sur les paramètres. */
+/* Style d'instance « Verre » (refonte verre, lot 1, décision du RSSI du 26/11/2026), devenu le style unique de l'application
+   (décision du RSSI du 15/12/2026, ADR 0121) : transmis à tous les comptes par /api/auth/me ; un ancien style envoyé est
+   relu comme « verre » ; section réservée à la permission d'écriture sur les paramètres. */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createTestApp, login, makeUser, type Agent, type TestApp } from './helpers.js';
 
@@ -17,19 +18,18 @@ const apparence = async () => {
 };
 
 describe('style global « Verre »', () => {
-  it('choisi d’un clic, lu par tous les comptes, puis rétabli', async () => {
+  it('style par défaut, lu par tous les comptes ; un ancien style envoyé reste « verre »', async () => {
     const lecteur = await login(t, await makeUser(t, 'lecteur_verre', 'ro'));
     let s = await apparence();
-    expect(s.values.style).toBe('sage');
-    const verre = await A.put('/api/settings/apparence', { ...s.values, style: 'verre' }, { 'if-match': s.etag });
-    expect(verre.statusCode, verre.body).toBe(200);
+    expect(s.values.style).toBe('verre');
     expect((await lecteur.get('/api/auth/me')).json().appearance.style).toBe('verre');
-    expect((await apparence()).values.style).toBe('verre');
-    // Réversible : retour au style par défaut.
-    s = await apparence();
-    const retour = await A.put('/api/settings/apparence', { ...s.values, style: 'sage' }, { 'if-match': s.etag });
-    expect(retour.statusCode, retour.body).toBe(200);
-    expect((await lecteur.get('/api/auth/me')).json().appearance.style).toBe('sage');
+    for (const ancien of ['sage', 'clair']) {
+      s = await apparence();
+      const r = await A.put('/api/settings/apparence', { ...s.values, style: ancien }, { 'if-match': s.etag });
+      expect(r.statusCode, r.body).toBe(200);
+      expect((await lecteur.get('/api/auth/me')).json().appearance.style, ancien).toBe('verre');
+      expect((await apparence()).values.style, ancien).toBe('verre');
+    }
   });
 
   it('refusé sans la permission d’écriture ; une valeur voisine reste invalide', async () => {
@@ -39,6 +39,6 @@ describe('style global « Verre »', () => {
     expect(refus.statusCode).toBe(403);
     const invalide = await A.put('/api/settings/apparence', { ...s.values, style: 'glass' }, { 'if-match': s.etag });
     expect(invalide.statusCode).toBe(422);
-    expect((await apparence()).values.style).toBe('sage');
+    expect((await apparence()).values.style).toBe('verre');
   });
 });

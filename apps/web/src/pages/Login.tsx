@@ -7,23 +7,11 @@ import { notifications } from '@mantine/notifications';
 import type { OptionsConnexionSsoOut, QuestionsFluxOut } from '@suivi/shared';
 import { useQuery } from '@tanstack/react-query';
 import qrcode from 'qrcode-generator';
-import {
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  type FormEvent,
-  type KeyboardEvent,
-  type ReactNode,
-  type RefObject,
-} from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router';
 import { ApiError, api, get, post, setCsrf } from '../api';
 import { CriteresMotDePasse } from '../components/CriteresMotDePasse';
 import { AjoutCle, EnrolementImpose } from '../components/ClesSecurite';
-import { OndeMenu } from '../components/OndeMenu';
-import { dispositionConnexion, type DispositionConnexion } from '../components/onde-menu';
-import { FondConnexion } from '../connexion/FondConnexion';
 import {
   IconeBouclier,
   IconeCadenas,
@@ -32,63 +20,22 @@ import {
   IconeOeilBarre,
   IconePersonne,
 } from '../connexion/icones';
-import { Sceau } from '../connexion/Sceau';
 import { fetchMe, useMe, useRefreshMe } from '../session';
-import { styleInstance } from '../style-instance';
 import { connexionParCle, MESSAGE_NAVIGATEUR, navigateurCompatible } from '../webauthn';
 import { destinationApresConnexion, retourSur } from '../installation-flux';
 import { lienConnexionSso, messageEchecSso } from '../connexion-unique';
 
-/* Panneau unique centré : bandeau, accroche, puis le formulaire de l'étape (connexion, code, enrôlement, mot de passe). */
-/** Horizon de l'onde : à mi-chemin entre le bas du titre et le haut de la première carte, mesuré sur la mise en page
-    (taille du panneau, chargement des polices). */
-function useDispositionOnde(panneau: RefObject<HTMLElement | null>, titre: RefObject<HTMLElement | null>) {
-  const [disposition, setDisposition] = useState<DispositionConnexion | null>(null);
-  useEffect(() => {
-    const p = panneau.current;
-    const h2 = titre.current;
-    if (!p || !h2) return;
-    const mesurer = () => {
-      const carte = p.querySelector('.auth-sso, .auth-carte--identifiant, .auth-etape');
-      if (!carte) return;
-      const d = dispositionConnexion(
-        p.getBoundingClientRect(),
-        h2.getBoundingClientRect().bottom,
-        carte.getBoundingClientRect().top,
-      );
-      setDisposition((avant) => (avant && avant.horizon === d.horizon && avant.ecart === d.ecart ? avant : d));
-    };
-    mesurer();
-    const taille = typeof ResizeObserver === 'function' ? new ResizeObserver(mesurer) : null;
-    taille?.observe(p);
-    const polices = 'fonts' in document ? document.fonts : null;
-    void polices?.ready.then(mesurer);
-    polices?.addEventListener('loadingdone', mesurer);
-    return () => {
-      taille?.disconnect();
-      polices?.removeEventListener('loadingdone', mesurer);
-    };
-  }, [panneau, titre]);
-  return disposition;
-}
-
+/* Panneau unique centré : en-tête, puis le formulaire de l'étape (connexion, code, enrôlement, mot de passe). */
 function AuthCard({ title, etape = true, children }: { title: string; etape?: boolean; children: ReactNode }) {
   const panneau = useRef<HTMLElement>(null);
-  const titre = useRef<HTMLHeadingElement>(null);
-  const disposition = useDispositionOnde(panneau, titre);
   const me = useMe();
-  // Style de l'instance dès la connexion : le style « Verre » a sa propre page (maquette 1 du canevas de la refonte).
-  const style = styleInstance(me.appearance?.style);
-  useEffect(() => {
-    document.documentElement.dataset.style = style;
-  }, [style]);
   // Panneau sans nom accessible : le h1 suffit, et un nom ferait doublon avec les libellés des champs.
   return (
     <main
       className="auth-wrap auth-connexion"
-      data-mire={!etape && style === 'verre' ? 'verre' : undefined}
+      data-mire={!etape ? 'verre' : undefined}
       onPointerMove={
-        !etape && style === 'verre'
+        !etape
           ? (e) => {
               if (e.pointerType !== 'mouse') return;
               const surface = panneau.current;
@@ -102,12 +49,9 @@ function AuthCard({ title, etape = true, children }: { title: string; etape?: bo
           : undefined
       }
     >
-      <FondConnexion />
       <section className="auth-panneau" ref={panneau}>
-        {disposition && <OndeMenu connexion={disposition} />}
-        <Sceau />
         <VisuallyHidden component="h1">{title}</VisuallyHidden>
-        {/* En-tête du style « Verre » (masqué dans les autres styles) : décoratif, le h1 porte le nom de l'étape. */}
+        {/* En-tête du style « Verre » : décoratif, le h1 porte le nom de l'étape. */}
         <div className="auth-verre-tete" aria-hidden="true">
           <span className="auth-verre-pastille">
             <IconeBouclier />
@@ -115,12 +59,6 @@ function AuthCard({ title, etape = true, children }: { title: string; etape?: bo
           <span className="auth-verre-titre">{etape ? 'Bienvenue' : title}</span>
           <span className="auth-verre-org">{[me.appName, me.orgName].filter(Boolean).join(' — ')}</span>
         </div>
-        <span className="auth-kicker">Gouvernance · Risques · Conformité</span>
-        <h2 className="auth-accroche" ref={titre}>
-          Une vision claire.
-          <br />
-          Un pilotage serein.
-        </h2>
         {etape ? (
           <Stack className="auth-etape">
             <span className="auth-label" aria-hidden="true">

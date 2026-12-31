@@ -565,6 +565,8 @@ export interface GrcObjects {
   updated_at: ColumnType<Date, Date | string | undefined, Date | string>;
   registre_id: string | null;
   rang: number | null;
+  repere: number | null;
+  repere_etude_id: string | null;
 }
 
 export interface GrcOccurrences {
@@ -572,6 +574,12 @@ export interface GrcOccurrences {
   slot: string;
   action_id: string;
   created_at: ColumnType<Date, Date | string | undefined, Date | string>;
+}
+
+export interface GrcReperesEtudes {
+  etude_id: string;
+  kind: "strategic_scenario" | "operational_scenario";
+  dernier: number;
 }
 
 export interface GrcRequirementAssessments {
@@ -850,6 +858,24 @@ export interface Maps {
   extra: ColumnType<JsonValue, string | undefined, string>;
 }
 
+export interface Metriques {
+  id: Generated<string>;
+  smsi_id: string;
+  nom: string;
+  unite: Generated<string>;
+  created_at: ColumnType<Date, Date | string | undefined, Date | string>;
+  created_by: string;
+}
+
+export interface MetriquesReleves {
+  metrique_id: string;
+  occurrence_id: string;
+  date: ColumnType<Date, Date | string, Date | string>;
+  valeur: number;
+  created_at: ColumnType<Date, Date | string | undefined, Date | string>;
+  created_by: string;
+}
+
 export interface ModuleActivation {
   id: number;
   version: Generated<number>;
@@ -887,6 +913,7 @@ export interface OccurrenceValidations {
   proof_ref: Generated<string>;
   created_by: string;
   created_at: ColumnType<Date, Date | string | undefined, Date | string>;
+  mesures: ColumnType<JsonValue, string | undefined, string>;
 }
 
 export interface OperationJobs {
@@ -2743,6 +2770,7 @@ export interface DB {
   grc_object_versions: GrcObjectVersions;
   grc_objects: GrcObjects;
   grc_occurrences: GrcOccurrences;
+  grc_reperes_etudes: GrcReperesEtudes;
   grc_requirement_assessments: GrcRequirementAssessments;
   grc_risk_evaluations: GrcRiskEvaluations;
   grc_scope_frameworks: GrcScopeFrameworks;
@@ -2762,6 +2790,8 @@ export interface DB {
   links: Links;
   map_versions: MapVersions;
   maps: Maps;
+  metriques: Metriques;
+  metriques_releves: MetriquesReleves;
   module_activation: ModuleActivation;
   notification_portees: NotificationPortees;
   notification_reglages: NotificationReglages;

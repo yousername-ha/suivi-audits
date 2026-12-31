@@ -2,6 +2,8 @@
 
 ## Jeu court à lire d'abord (18/10/2026)
 
+0. [Dossier d’implémentation Verre du 23 décembre 2026](refonte-verre/implementation-interface-2026-12-23/README.md) — reprise, écrans, EBIOS RM et recette Docker.
+
 0. [Code mort à traiter pendant la refonte Verre — 01/12/2026](refonte-verre/CODE-MORT-A-TRAITER.md) : relevé fait sur
    la 7.8.0 et rangé par écran de la refonte ; rien n'est retiré avant le lot qui reprend l'écran (décision du RSSI).
 

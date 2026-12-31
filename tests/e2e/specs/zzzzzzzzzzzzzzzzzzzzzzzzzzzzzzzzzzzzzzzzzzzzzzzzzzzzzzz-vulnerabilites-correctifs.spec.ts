@@ -147,7 +147,8 @@ for (const [mode, scheme] of [
         'href',
         '/vulnerabilites/failles?finSupport=oui',
       );
-      await expect(tuiles.getByRole('link', { name: /Fin de support/ })).toContainText('00');
+      // Chiffre exact de la tuile, sans zéro de tête (critique Verre, constat F19).
+      await expect(tuiles.getByRole('link', { name: /Fin de support/ }).getByText('0', { exact: true })).toBeVisible();
       expect(problems).toEqual([]);
     } finally {
       await page.unrouteAll({ behavior: 'ignoreErrors' });

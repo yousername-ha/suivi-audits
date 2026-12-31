@@ -275,7 +275,7 @@ describe('verre-typo.css : plancher de 13 px, graisses, espacement', () => {
         if (p === 'font-weight')
           expect(/^(400|500|600|700|var\(--verre-[\w-]*graisse[\w-]*\))$/.test(v), `${r.prelude} : ${v}`).toBe(true);
     for (const r of liste.filter((x) => x.prelude === '@font-face'))
-      expect(valeur(r.corps, 'font-weight')).toBe(valeur(r.corps, 'font-family') === "'Inter'" ? '100 900' : '500');
+      expect(valeur(r.corps, 'font-weight')).toBe(valeur(r.corps, 'font-family') === "'Open Sans'" ? '300 800' : '500');
   });
 
   it('remise à zéro des capitales et de l’espacement, de poids d’identifiant, pseudo-éléments compris', () => {
@@ -321,8 +321,8 @@ describe('verre-typo.css : plancher de 13 px, graisses, espacement', () => {
         if (!espacement || /^(0|normal|0em|-[\d.]+em|0\.0[12]em|0\.02em)$/.test(espacement)) continue;
         if (/^[\d.]+em$/.test(espacement) && Number.parseFloat(espacement) <= 0.02) continue;
         for (const s of selecteurs(r.prelude)) {
-          // Hors style « Verre » (Sauge, Clair bleuté) ou teinte Nuit retirée : hors du lot.
-          if (/data-style='(?!verre)|data-teinte='nuit'|data-style="(?!verre)/.test(s)) continue;
+          // Teinte Nuit retirée : hors du lot (les styles « Sauge » et « Clair bleuté » sont retirés, ADR 0121).
+          if (/data-teinte='nuit'/.test(s)) continue;
           examinees++;
           const important = /!important/.test(espacement);
           if (important || comparer(spec(s), zero) >= 0) fautives.push(`${m[2] ?? 'app.css'} ${s} : ${espacement}`);
@@ -335,16 +335,17 @@ describe('verre-typo.css : plancher de 13 px, graisses, espacement', () => {
 });
 
 describe('verre-typo.css : polices', () => {
-  it('Inter partout ; chasse fixe déclarée, servie avec l’application, réservée au code', () => {
-    expect(jeton('--verre-police')).toMatch(/^'Inter',/);
+  it('Open Sans partout ; chasse fixe déclarée, servie avec l’application, réservée au code', () => {
+    expect(jeton('--verre-police')).toMatch(/^'Open Sans',/);
     expect(jeton('--verre-police-code')).toMatch(/^'JetBrains Mono', /);
     expect(css).not.toContain('ui-monospace');
     expect(jeton('--mantine-font-family-monospace')).toBe('var(--verre-police)');
-    expect(existsSync(new URL('../src/fonts/LICENSE-inter', import.meta.url))).toBe(true);
-    for (const subset of ['latin', 'latin-ext']) expect(css).toContain('fonts/inter-' + subset + '-wght-normal.woff2');
+    expect(existsSync(new URL('../src/fonts/LICENSE-open-sans', import.meta.url))).toBe(true);
+    for (const subset of ['latin', 'latin-ext'])
+      expect(css).toContain('fonts/open-sans-' + subset + '-wght-normal.woff2');
     for (const face of liste.filter((r) => r.prelude === '@font-face')) {
       expect(valeur(face.corps, 'font-family')).toBe(
-        face.corps.includes('fonts/inter-') ? "'Inter'" : "'JetBrains Mono'",
+        face.corps.includes('fonts/open-sans-') ? "'Open Sans'" : "'JetBrains Mono'",
       );
       const url = /url\('\.\/(fonts\/[\w-]+\.woff2)'\)/.exec(face.corps)?.[1];
       expect(url, face.corps).toBeTruthy();
@@ -384,22 +385,12 @@ describe('verre-typo.css : menu latéral', () => {
     const compte = styles.find((r) => r.prelude === `${PORTEE} .nav-neon .nav-compte:not(#_)`)!;
     expect(valeur(compte.corps, 'display')).toBe('none');
     const plat = (r: Regle) => r.prelude.replace(/\s+/g, ' ');
-    const pastille = styles.find((r) => plat(r) === `${PORTEE} :is(.shell-nav, .sous-pages) .nav-pastille:not(#_)`)!;
+    const pastille = styles.find((r) => plat(r) === `${PORTEE} .shell-nav .nav-pastille:not(#_)`)!;
     expect(valeur(pastille.corps, 'background')).toBe('var(--nav-pastille-neutre-fond)');
     expect(valeur(pastille.corps, 'color')).toBe('var(--nav-pastille-neutre-texte)');
-    const rouge = styles.find(
-      (r) => plat(r) === `${PORTEE} :is(.shell-nav, .sous-pages) .nav-pastille[data-alerte='rouge']:not(#_)`,
-    )!;
+    const rouge = styles.find((r) => plat(r) === `${PORTEE} .shell-nav .nav-pastille[data-alerte='rouge']:not(#_)`)!;
     expect(valeur(rouge.corps, 'background')).toBe('#c92a2a');
     expect(valeur(rouge.corps, 'color')).toBe('#fff');
-    // Point du rail : gris par défaut, rouge seulement pour une pastille rouge.
-    const points = liste.filter((r) => r.prelude.endsWith('> .mantine-NavLink-section:not(#_)::after'));
-    expect(points).toHaveLength(2);
-    const pointRouge = points.find((r) => r.prelude.includes(".nav-pastille[data-alerte='rouge']"))!;
-    const pointNeutre = points.find((r) => r !== pointRouge)!;
-    expect(valeur(pointRouge.corps, 'background')).toBe('#ef4444');
-    expect(valeur(pointNeutre.corps, 'background')).toBe('var(--nav-pastille-neutre-point)');
-    expect(pointNeutre.corps).not.toMatch(/ef4444|239, 68, 68/);
     const recherche = styles.find((r) => r.prelude.includes('.nav-recherche__resultats'))!;
     expect(valeur(recherche.corps, 'background')).toBe('var(--verre-surface-opaque)');
   });
@@ -425,7 +416,7 @@ describe('plaque du pied de fenêtre (G2) : réservée aux vrais pieds', () => {
 });
 
 describe('graphiques : noms des barres hors du dessin', () => {
-  it('noms des catégories en texte de la page (13 px en Verre), masqués hors du style « Verre »', () => {
+  it('noms des catégories en texte de la page (13 px en Verre), masqués par la règle de base', () => {
     const composant = brut('graphiques.tsx');
     expect(composant).toContain('className="graph-axe graph-axe--categorie"');
     expect(composant).toMatch(/<ul className="graph-categories" aria-hidden="true">/);

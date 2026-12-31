@@ -4,8 +4,8 @@
    respectée) et la définition résumée ; à droite « Saisir une mesure » (alerte si la valeur saisie manque la cible) et
    « Dernières mesures ». Définition : tous les champs de la fiche existante. Historique : le tableau des mesures et leur
    suppression. Pied : lien vers les données d'un indicateur calculé, « Fermer ». Les champs, écritures et droits sont
-   ceux de FicheIndicateur (FichesObjectifs.tsx), passés tels quels. Graphique en SVG à attributs (CSP stricte), couleurs
-   portées par des classes (verre.css). Le dessin montre aussi un seuil d'alerte et une preuve jointe : l'outil ne les
+   ceux de FicheIndicateur (FichesObjectifs.tsx), passés tels quels. Graphique : composant Courbe, partagé
+   avec les métriques. Le dessin montre aussi un seuil d'alerte et une preuve jointe : l'outil ne les
    connaît pas, ils ne sont pas affichés. */
 import {
   Alert,
@@ -20,21 +20,22 @@ import {
   Textarea,
   TextInput,
 } from '@mantine/core';
-import { useElementSize } from '@mantine/hooks';
 import { useId, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import {
+  cibleALaDate,
+  estTaux,
   etatIndicateur,
   formatValeurIndicateur,
   valeurIndicateur,
   type EtatIndicateur,
   type IndicateurObjectif,
 } from '@suivi/shared';
+import { Courbe } from '../components/Courbe';
 import { useCan } from '../session';
 import {
   alerteSaisie,
   dernieresMesures,
-  geometrieSerie,
   jourCourt,
   libelleCible,
   libelleSens,
@@ -67,85 +68,24 @@ function Pastille() {
   );
 }
 
-/** Graphique de la série : abscisse au temps, zone où la cible est respectée, ligne de cible pointillée, courbe et aire. */
+/** Courbe de la série, chaque mesure jugée par la cible en vigueur à sa date (cibleALaDate). Un taux enregistré en
+    fraction (0,88) se trace en pourcentage, comme il s'affiche. */
 export function GraphiqueSerie({ indicateur, periode }: { indicateur: Ligne; periode: PeriodeSerie }) {
-  const { ref, width } = useElementSize();
-  const degrade = useId().replace(/:/g, '');
   const serie = serieIndicateur(indicateur, periode);
-  const g = geometrieSerie(indicateur, serie, Math.max(width, 1), HAUTEUR_GRAPHIQUE);
-  const resume = serie.length
-    ? `${serie.length} mesure${serie.length > 1 ? 's' : ''} du ${jourCourt(serie[0]!.date)} au ${jourCourt(serie.at(-1)!.date)}, de ${formatValeurIndicateur(indicateur, Math.min(...serie.map((p) => p.v)))} à ${formatValeurIndicateur(indicateur, Math.max(...serie.map((p) => p.v)))} ; ${libelleCible(indicateur)}.`
-    : '';
   if (!serie.length) return <p className="indv-vide">Aucune mesure chiffrée à tracer sur cette période.</p>;
+  const taux = !indicateur.formule && estTaux(indicateur);
+  const lisible = (v: number) => (taux ? Math.round(v * 1e6) / 1e4 : v);
   return (
-    <div className="indv-graphique">
-      <div ref={ref} className="indv-graphique__cadre">
-        {width > 0 && (
-          <svg
-            className="indv-graphique__svg"
-            width={width}
-            height={HAUTEUR_GRAPHIQUE}
-            viewBox={`0 0 ${width} ${HAUTEUR_GRAPHIQUE}`}
-            role="img"
-            aria-label={`Série de l’indicateur : ${resume}`}
-          >
-            <defs>
-              <linearGradient id={degrade} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" className="indv-degrade-haut" />
-                <stop offset="1" className="indv-degrade-bas" />
-              </linearGradient>
-            </defs>
-            {g.cible?.zone && (
-              <rect
-                className="indv-zone-cible"
-                x="0"
-                y={g.cible.zone.y}
-                width={width}
-                height={Math.max(g.cible.zone.hauteur, 0)}
-              />
-            )}
-            <path className="indv-aire" d={g.aire} fill={`url(#${degrade})`} />
-            <path className="indv-courbe" d={g.ligne} fill="none" />
-            {g.cible && (
-              <>
-                <line
-                  className="indv-ligne-cible"
-                  x1="0"
-                  x2={width}
-                  y1={g.cible.y}
-                  y2={g.cible.y}
-                  strokeDasharray="5 5"
-                />
-                <text
-                  className="indv-etiquette-cible"
-                  x={width - 6}
-                  y={g.cible.y > 24 ? g.cible.y - 7 : g.cible.y + 18}
-                  textAnchor="end"
-                >
-                  {libelleCible(indicateur)}
-                </text>
-              </>
-            )}
-            {g.points.map((p, i) => (
-              <circle
-                key={p.date + i}
-                className={i === g.points.length - 1 ? 'indv-point indv-point--dernier' : 'indv-point'}
-                cx={p.x}
-                cy={p.y}
-                r={i === g.points.length - 1 ? 5 : 3}
-              >
-                <title>{`${jourCourt(p.date)} : ${formatValeurIndicateur(indicateur, p.v)}`}</title>
-              </circle>
-            ))}
-          </svg>
-        )}
-      </div>
-      <p className="indv-axe" aria-hidden="true">
-        {g.reperes.map((r, i) => (
-          <span key={i}>{r}</span>
-        ))}
-      </p>
-    </div>
+    <Courbe
+      nom={`Série de l’indicateur ${texte(indicateur.name)}`}
+      points={serie.map((p) => ({ date: p.date, v: lisible(p.v) }))}
+      unite={taux ? '%' : indicateur.formule ? texte(indicateur.unite) : ''}
+      cibleDe={(date) => {
+        const c = cibleALaDate(indicateur, date);
+        return c && { ...c, target: lisible(c.target) };
+      }}
+      hauteur={HAUTEUR_GRAPHIQUE}
+    />
   );
 }
 
@@ -198,8 +138,13 @@ export function FicheIndicateurVerre({
     titreDernieres = useId();
   const etat: EtatIndicateur = synthese?.etat ?? etatIndicateur(indicateur, {});
   const valeur = synthese?.valeur ?? formatValeurIndicateur(indicateur, valeurIndicateur(indicateur, {}).v);
-  const origine = calcule ? `Mesure automatique${synthese?.source ? ` · ${synthese.source}` : ''}` : 'Saisie manuelle';
-  const tendance = calcule ? null : tendanceMesures(indicateur);
+  const formule = !!indicateur.formule;
+  const origine = formule
+    ? 'Calculé depuis les métriques'
+    : calcule
+      ? `Mesure automatique${synthese?.source ? ` · ${synthese.source}` : ''}`
+      : 'Saisie manuelle';
+  const tendance = calcule && !formule ? null : tendanceMesures(indicateur);
   const alerte = modifiable && !calcule ? alerteSaisie(indicateur, saisie.valeur) : null;
   const dernieres = dernieresMesures(indicateur, 3);
   const lien = lienSource(indicateur.calc);
@@ -271,7 +216,7 @@ export function FicheIndicateurVerre({
                   )}
                 </p>
                 <GraphiqueSerie indicateur={indicateur} periode={periode} />
-                {calcule && (
+                {calcule && !formule && (
                   <p className="indv-note">
                     Valeur calculée par l’outil à partir des autres modules ; la série ne montre que les mesures
                     enregistrées.
@@ -304,9 +249,13 @@ export function FicheIndicateurVerre({
             </div>
             <section className="indv-bloc indv-saisie" aria-labelledby={titreSaisie}>
               <h3 id={titreSaisie} className="indv-bloc__titre">
-                Saisir une mesure
+                {formule ? 'Origine des valeurs' : 'Saisir une mesure'}
               </h3>
-              {calcule ? (
+              {formule ? (
+                <Alert>
+                  Les valeurs viennent des tâches récurrentes validées, par la formule de l’onglet Définition.
+                </Alert>
+              ) : calcule ? (
                 <Alert>Indicateur calculé automatiquement : sa valeur ne se saisit pas manuellement.</Alert>
               ) : !modifiable ? (
                 <Text size="sm">La saisie d’une mesure demande le droit de modifier le Pilotage.</Text>
@@ -392,6 +341,7 @@ export function FicheIndicateurVerre({
           <Button variant="default" onClick={onClose}>
             Fermer
           </Button>
+          {onglet !== 'definition' && modifiable && <Button onClick={() => setOnglet('definition')}>Modifier</Button>}
           {onglet === 'definition' && enregistrer}
         </Group>
       </Group>

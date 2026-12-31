@@ -269,23 +269,10 @@
   /* Un onglet qui passe à la ligne s'aligne sous le premier onglet du groupe, pas sous le titre. */
   padding-inline-start: calc(9.5 * var(--mantine-font-size-sm));
 }
-.onglets-groupe__titre {
-  flex: 0 0 calc(9.5 * var(--mantine-font-size-sm));
-  margin-inline-start: calc(-9.5 * var(--mantine-font-size-sm));
-  padding-inline: var(--mantine-spacing-2xs);
-  color: var(--mantine-color-dimmed);
-  font-size: var(--mantine-font-size-sm);
-  font-weight: 600;
-  white-space: nowrap;
-}
 /* Téléphone et petite tablette : le titre du groupe prend sa propre ligne, ses onglets suivent dessous (sinon ils se
    repliaient sous le titre, décalés). */
 @media (max-width: 48em) {
   .onglets-groupe {
     padding-inline-start: 0;
-  }
-  .onglets-groupe__titre {
-    flex-basis: 100%;
-    margin-inline-start: 0;
   }
 }

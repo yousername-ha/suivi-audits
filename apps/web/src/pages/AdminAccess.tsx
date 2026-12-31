@@ -143,7 +143,7 @@ export function UsersPanel() {
       </BoiteOutils>
       <ErrorAlert error={q.error} />
       <DataTable label="Comptes">
-        {/* Classe sans effet hors du style « Verre » (verre.css : nom du compte sur une ligne). */}
+        {/* Nom du compte sur une ligne (verre.css). */}
         <Table className="table-comptes">
           <Table.Thead>
             <Table.Tr>

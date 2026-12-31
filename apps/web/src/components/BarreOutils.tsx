@@ -9,7 +9,7 @@
      panneau qui garde les champs existants (leurs noms, contraintes et formulaires) ;
    - moins de 8 éléments : ni recherche ni puces, sauf critère déjà actif (adresse), pour pouvoir l'effacer.
    Aucun filtre réel n'est retiré. Ctrl K (recherche du menu) ne change pas. Aspect « Verre » dans packages/ui/src/verre.css,
-   présentation sobre des autres styles dans packages/ui/src/styles.css. */
+   présentation de base dans packages/ui/src/styles.css. */
 import {
   ActionIcon,
   Anchor,

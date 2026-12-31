@@ -16,7 +16,6 @@ import {
   type Module,
 } from '@suivi/shared';
 import { TitreFicheVerre } from '../src/pilotage/FicheFournisseurVerre';
-import { FournisseursStudio, type FournisseursStudioProps } from '../src/pilotage/FournisseursStudio';
 import { ListeFournisseursVerre } from '../src/pilotage/FournisseursVerre';
 import { CLE_LOGOS_FOURNISSEURS, LogoFicheVerre, PastilleFournisseur } from '../src/pilotage/LogoFournisseur';
 import type { Fournisseur } from '../src/pilotage/fournisseurs-types';
@@ -134,34 +133,6 @@ describe('logo près du nom', () => {
     expect(h).toContain('Fiche de ');
     expect(h).toContain('Éditeur fictif');
     expect(html(<TitreFicheVerre nom="Éditeur fictif" id="SUP-001" />, [])).toContain('fsv-initiales--grand');
-  });
-  it('hors du style « Verre », le registre ne montre aucun logo', () => {
-    const props: FournisseursStudioProps = {
-      tous: [a],
-      affiches: [a],
-      chargement: false,
-      disponible: true,
-      modifier: true,
-      recherche: '',
-      filtre: 'all',
-      type: 'all',
-      situations: [{ value: 'all', label: 'Tous' }],
-      mfa: { oui: 1, saas: 1, pct: 100 },
-      sso: { oui: 1, saas: 1, pct: 100 },
-      onRecherche: () => undefined,
-      onFiltre: () => undefined,
-      onType: () => undefined,
-      onCreer: () => undefined,
-      onFiche: () => undefined,
-      onEvaluer: () => undefined,
-      onHistorique: () => undefined,
-      onPerimetres: () => undefined,
-      cellule: (x, champ) => x[champ],
-    };
-    const h = html(<FournisseursStudio {...props} />);
-    expect(h).toContain('fs-table');
-    expect(h).not.toContain('fsv-logo');
-    expect(h).not.toContain('/logo');
   });
 });
 

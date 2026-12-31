@@ -37,7 +37,7 @@
   ops-schedule <UUID>         demande planifiée (verrou hôte)
   consigner-mise-a-jour       consigne au journal d'audit le rapport de mise à jour lu sur l'entrée standard
   charger-jeu <compte> --confirmer  instance de test vide : charge un jeu de données JSON lu sur l'entrée standard
-  recette-locale              poste de test sur localhost : crée le compte administrateur sans assistant d'installation
+  recette-locale              poste de test sur localhost : crée le compte administrateur recette / recette (ou lui remet ce mot de passe)
   poivre-restaurer            reprend le poivre des mots de passe (texte sur l'entrée standard) après perte de la clé maîtresse
   poivre-reinitialiser --confirmer  URGENCE, poivre perdu : nouveau poivre, mots de passe temporaires pour tous les comptes
    Raccourci : docker compose exec app setup-token                                                                */
@@ -567,7 +567,9 @@ async function main() {
       const app = await buildApp(svc);
       try {
         const c = await installerRecetteLocale(svc, app);
-        console.log(`\nCompte de recette créé.\n  Identifiant  : ${c.identifiant}\n  Mot de passe : ${c.motDePasse}\n`);
+        console.log(
+          `\nCompte de recette ${c.dejaCree ? 'remis à son mot de passe fixe' : 'créé'}.\n  Identifiant  : ${c.identifiant}\n  Mot de passe : ${c.motDePasse}\n`,
+        );
       } catch (e) {
         console.error((e as Error).message);
         process.exitCode = 1;

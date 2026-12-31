@@ -28,6 +28,8 @@ for (const theme of ['light', 'dark'] as const) {
       await page.goto('/');
       const nav = page.getByRole('navigation', { name: 'Navigation principale' });
       // Critique Verre, constat F81 (11/12/2026) : une famille du menu complet est un bouton qui déplie, plus un lien.
+      // En sombre, le menu est un bandeau horizontal (refonte Verre) : la famille ouvre une liste déroulante.
+      const bandeau = theme === 'dark';
       const famille = nav.getByRole('button', { name: /^Risques/ }).first();
       await expect(famille).toHaveAttribute('aria-expanded', 'false');
       await famille.focus();
@@ -35,12 +37,12 @@ for (const theme of ['light', 'dark'] as const) {
       await page.keyboard.press('Shift+Tab');
       await expect(famille).toBeFocused();
       expect(await focusVisible(page)).toBe(true);
-      // Entrée déplie la famille ; Tab mène à sa première destination, que Entrée ouvre.
+      // Entrée déplie la famille ; Tab (flèche bas dans la liste du bandeau) mène à sa première destination, que Entrée ouvre.
       await page.keyboard.press('Enter');
-      const destination = nav.getByRole('link', { name: 'Gestion des risques' });
+      const destination = nav.getByRole(bandeau ? 'menuitem' : 'link', { name: 'Gestion des risques' });
       await expect(destination).toBeVisible();
       await expect(famille).toHaveAttribute('aria-expanded', 'true');
-      await page.keyboard.press('Tab');
+      await page.keyboard.press(bandeau ? 'ArrowDown' : 'Tab');
       await expect(destination).toBeFocused();
       expect(await focusVisible(page)).toBe(true);
       await page.keyboard.press('Enter');
@@ -142,6 +144,8 @@ test('Recherche du menu : la liste se replie au clic dehors et se vide au change
     const nav = page.getByRole('navigation', { name: 'Navigation principale' });
     await nav.getByRole('link', { name: /^Objectifs et indicateurs/ }).click();
     await expect(page).toHaveURL(/\/pilotage\/indicateurs/);
+    // L'adresse change avant l'affichage de la page : la saisie n'est effacée qu'à l'arrivée de celle-ci, on l'attend.
+    await expect(page.getByRole('heading', { name: 'Objectifs et indicateurs', level: 1 })).toBeVisible();
     const champ = page.getByLabel('Rechercher une page du menu').first();
     const liste = page.getByRole('listbox', { name: 'Pages trouvées' });
     await page.keyboard.press('ControlOrMeta+k');

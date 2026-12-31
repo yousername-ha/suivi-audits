@@ -1,18 +1,16 @@
-/* Tâches récurrentes, style « Verre » (dessin TachesTimeline validé par le RSSI le 27/11/2026) : calculs purs des tuiles
+/* Tâches récurrentes (dessin TachesTimeline validé par le RSSI le 27/11/2026) : calculs purs des tuiles
    d'en-tête, du total de la Timeline (occurrences par période, récapitulatif) et de la ligne discrète « Résultats du
    mois · OK · KO ». Tout est calculé sur les fiches déjà chargées par la page : aucune occurrence, aucune date ni aucun
    résultat n'est créé ; une donnée absente reste absente (null, « — »). */
-import { type BusinessPolicy, type GrcObject, type StyleInstance, pourcentage, pluriel } from '@suivi/shared';
+import { type BusinessPolicy, type GrcObject, pourcentage, pluriel } from '@suivi/shared';
 import { classeResultat, enRetard, estOccurrence, validationDe } from './etat-action';
 import { dateCourte } from './Timeline';
 import { jour, type Placement } from './timeline-calendrier';
 
-/** Vue d'ouverture de la page : en style « Verre », les tâches récurrentes et le plan d'actions s'ouvrent sur la Timeline
-    (décisions du RSSI du 27/11/2026) ; ailleurs, la vue par défaut de la politique métier du périmètre. La vue choisie
-    reste dans l'adresse (« tvue »), prioritaire. */
-export function vueParDefaut(style: StyleInstance, defautPolitique: string): string {
-  return style === 'verre' ? 'timeline' : defautPolitique;
-}
+/** Vue d'ouverture de la page : les tâches récurrentes et le plan d'actions s'ouvrent sur la Timeline (décisions du RSSI
+    du 27/11/2026, style unique « Verre » depuis le 15/12/2026, ADR 0121). La vue choisie reste dans l'adresse (« tvue »),
+    prioritaire. */
+export const VUE_PAR_DEFAUT = 'timeline';
 
 /* ---------- Séries ---------- */
 
@@ -103,6 +101,9 @@ export interface TuileRecurrence {
   valeur: string;
   detail: string;
   ton: 'neutre' | 'orange' | 'rouge' | 'vert';
+  /** Part réalisée, de 0 à 1 (barre de progression fine de « Tenue des échéances », refonte du 15/12/2026) ; absente sans
+      résultat : aucune barre n'est inventée. */
+  part?: number;
 }
 export function tuilesRecurrences(
   s: { actives: number; mensuelles: number },
@@ -144,8 +145,58 @@ export function tuilesRecurrences(
           ? `aucune occurrence réalisée ou non réalisée en ${o.annee}`
           : `${pluriel(o.ok, 'réalisée')} sur ${pluriel(o.ok + o.ko, 'résultat', 'résultats')} en ${o.annee}`,
       ton: o.tenue === null ? 'neutre' : 'vert',
+      ...(o.ok + o.ko ? { part: o.ok / (o.ok + o.ko) } : {}),
     },
   ];
+}
+
+/* ---------- Registre des séries (refonte visuelle du 15/12/2026) ---------- */
+
+/** État de la prochaine échéance d'une série : en retard, résultat attendu (échue sans résultat, pas en retard) ou à
+    venir. */
+export type EtatEcheance = 'retard' | 'attendu' | 'avenir';
+export const LIBELLES_ECHEANCE: Record<EtatEcheance, string> = {
+  retard: 'En retard',
+  attendu: 'Résultat attendu',
+  avenir: 'À venir',
+};
+
+export interface SyntheseSerie {
+  /** Prochaine occurrence sans résultat (actions closes exclues) : échéance (jour, ms) et état. */
+  prochaine: { echeance: number; etat: EtatEcheance } | null;
+  /** Résultats enregistrés sur les occurrences chargées de la série. */
+  ok: number;
+  ko: number;
+}
+
+/** Synthèse d'une série sur les occurrences chargées (mêmes règles que la Timeline) : rien n'est créé ni deviné ; une
+    série sans occurrence chargée n'a ni prochaine échéance ni résultat. */
+export function syntheseSerie(
+  serieId: string,
+  items: readonly GrcObject[],
+  policy: BusinessPolicy,
+  maintenant: number,
+): SyntheseSerie {
+  const occurrences = items.filter((o) => estOccurrence(o) && o.data.seriesId === serieId);
+  const echeance = (o: GrcObject) => (typeof o.data.dueAt === 'string' ? Date.parse(o.data.dueAt) : Number.NaN);
+  const terminale = (o: GrcObject) => !!policy.statuses.find((s) => s.id === o.data.status)?.terminal;
+  const suivante = occurrences
+    .filter((o) => !validationDe(o) && !terminale(o) && Number.isFinite(echeance(o)))
+    .sort((a, b) => echeance(a) - echeance(b))[0];
+  return {
+    prochaine: suivante
+      ? {
+          echeance: echeance(suivante),
+          etat: enRetard(suivante, policy, maintenant)
+            ? 'retard'
+            : echeance(suivante) < maintenant
+              ? 'attendu'
+              : 'avenir',
+        }
+      : null,
+    ok: occurrences.filter((o) => classeResultat(o) === 'ok').length,
+    ko: occurrences.filter((o) => classeResultat(o) === 'ko').length,
+  };
 }
 
 /* ---------- Total et résultats par période (Timeline) ---------- */

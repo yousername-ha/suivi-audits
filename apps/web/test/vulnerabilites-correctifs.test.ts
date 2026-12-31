@@ -321,7 +321,7 @@ describe('vue d’ensemble et fiche illustrée', () => {
     expect(html).toContain('dont 1 sans correctif connu, 2 correctif non renseigné');
     expect(html).toContain('machines : 3 lues (et d’autres)');
     expect(html).toContain('services exposés : 1 lu');
-    expect(html).toContain('<b>04</b>');
+    expect(html).toContain('<b>4</b>');
     sansStyle(html);
   });
   it('fiche illustrée : état du correctif, sa source, la précision et la fin de support', () => {

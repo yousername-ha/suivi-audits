@@ -11,13 +11,6 @@ export const LIBELLES_ETAT: Record<EtatIndicateur, string> = {
   na: 'Non mesuré',
   undef: 'Cible à définir',
 };
-/** Explication courte sous l'état, dans les blocs des vues Par processus et Par objectif. */
-export const EXPLICATIONS_ETAT: Record<EtatIndicateur, string> = {
-  ok: 'Seuil respecté',
-  ko: 'Écart constaté',
-  na: 'Aucune mesure courante',
-  undef: 'Renseigner une cible',
-};
 /** Ordre du plus défavorable au plus favorable : l'état d'un ensemble est le pire de ses indicateurs. */
 export const ORDRE_ETATS: readonly EtatIndicateur[] = ['ko', 'undef', 'na', 'ok'];
 export const FILTRES_ETAT = [

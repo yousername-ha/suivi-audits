@@ -6,11 +6,13 @@ import { notifications } from '@mantine/notifications';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import {
+  dateReleve,
   fenetreOccurrence,
   RESULTAT_LABELS,
   RESULTATS_VALIDATION,
   type EtatValidation,
   type GrcObject,
+  type MetriqueAttendue,
   type SeriesData,
   type ValidationDto,
 } from '@suivi/shared';
@@ -18,6 +20,10 @@ import { DataTable } from '@suivi/ui';
 import { api, get } from '../api';
 import { ErrorAlert, fmtDate } from '../components/common';
 import type { AccesElement } from './Contribution';
+import { IndicateursAlimentes } from './IndicateursAlimentes';
+import { erreurMetrique, saisiesLisibles, TuilesMetriques } from './TuilesMetriques';
+import { actualiserObjectifsEtProcessus } from '../processus/actualisation';
+import { useCan } from '../session';
 import { listeCourante } from './liste-courante';
 
 const ETAT_LABELS: Record<EtatValidation, string> = {
@@ -109,17 +115,21 @@ export function ValidationOccurrence({
   onEnregistre?: () => void;
 }) {
   const qc = useQueryClient();
+  const can = useCan();
   const cle = ['validations', object.id];
   const journal = useQuery({
     queryKey: cle,
     queryFn: () =>
-      get<{ etat: EtatValidation; items: ValidationDto[] }>(`/api/grc/${smsi}/objects/${object.id}/validations`),
+      get<{ etat: EtatValidation; metriques?: MetriqueAttendue[]; items: ValidationDto[] }>(
+        `/api/grc/${smsi}/objects/${object.id}/validations`,
+      ),
   });
   const fenetre = useFenetre(smsi, object);
   const [resultat, setResultat] = useState<string | null>('ok');
   const [commentaire, setCommentaire] = useState('');
   const [preuve, setPreuve] = useState('');
   const [motif, setMotif] = useState('');
+  const [valeurs, setValeurs] = useState<Record<string, string>>({});
   const [erreur, setErreur] = useState<unknown>(null);
   const [envoi, setEnvoi] = useState(false);
   // Un identifiant par intention : il ne change qu'après un succès, pour qu'un rejeu ne duplique rien.
@@ -152,6 +162,9 @@ export function ValidationOccurrence({
       setErreur(e);
     }
   };
+  const metriques = resultat === 'ok' ? (journal.data?.metriques ?? []) : [];
+  const mesurees = metriques.every((m) => valeurs[m.id]?.trim() && !erreurMetrique(m, valeurs[m.id]!));
+  const avecMesures = !!journal.data?.items.some((l) => l.mesures?.length);
   const justifie = resultat === 'ok' || commentaire.trim().length >= 10;
   const envoyer = async (chemin: string, body: Record<string, unknown>, message: string) => {
     setEnvoi(true);
@@ -162,6 +175,11 @@ export function ValidationOccurrence({
       setCommentaire('');
       setPreuve('');
       setMotif('');
+      setValeurs({});
+      if (chemin === '') {
+        await qc.invalidateQueries({ queryKey: ['grc', smsi] });
+        await actualiserObjectifsEtProcessus(qc, smsi);
+      }
       await qc.invalidateQueries({ queryKey: cle });
       onEnregistre?.();
       notifications.show({ color: 'teal', message });
@@ -173,8 +191,8 @@ export function ValidationOccurrence({
     }
   };
   return (
-    <Stack gap="xs" role="group" aria-label="Validation de l’occurrence">
-      <Group gap="xs">
+    <Stack gap="xs" role="group" aria-label="Validation de l’occurrence" className="validation-occurrence">
+      <Group gap="xs" className="validation-occurrence__titre">
         <Text className="texte-titre">Validation de l’occurrence</Text>
         <Badge variant="light" color={etat === 'validee' ? 'teal' : 'gray'}>
           {ETAT_LABELS[etat]}
@@ -202,7 +220,7 @@ export function ValidationOccurrence({
         />
       )}
       {etat !== 'validee' && acces.peut.contribuer && (
-        <Stack gap="xs">
+        <Stack gap="xs" className="validation-formulaire">
           <Select
             label="Résultat"
             allowDeselect={false}
@@ -210,7 +228,23 @@ export function ValidationOccurrence({
             value={resultat}
             onChange={setResultat}
           />
+          <TuilesMetriques
+            smsi={smsi}
+            metriques={metriques}
+            dueAt={object.data.dueAt}
+            valeurs={valeurs}
+            onChange={(id, v) => setValeurs((old) => ({ ...old, [id]: v }))}
+          />
+          {metriques.length > 0 && can('pilotage', 'lire') && (
+            <IndicateursAlimentes
+              smsi={smsi}
+              metriques={metriques}
+              saisies={saisiesLisibles(metriques, valeurs)}
+              date={dateReleve(object.data.dueAt)}
+            />
+          )}
           <Textarea
+            className="validation-compte-rendu"
             label="Compte rendu"
             description={
               resultat === 'ok'
@@ -222,7 +256,9 @@ export function ValidationOccurrence({
             value={commentaire}
             onChange={(e) => setCommentaire(e.currentTarget.value)}
           />
-          <SelecteurPreuve smsi={smsi} value={preuve} onChange={setPreuve} />
+          <div className="validation-preuve">
+            <SelecteurPreuve smsi={smsi} value={preuve} onChange={setPreuve} />
+          </div>
           {fenetre && fenetre.etat !== 'ouverte' && (
             <Text size="sm" role="status">
               {fenetre.etat === 'a_venir'
@@ -231,12 +267,21 @@ export function ValidationOccurrence({
             </Text>
           )}
           <Button
+            className="validation-enregistrer"
             loading={envoi}
-            disabled={!resultat || !justifie || (!!fenetre && fenetre.etat !== 'ouverte')}
+            disabled={!journal.data || !resultat || !justifie || !mesurees || (!!fenetre && fenetre.etat !== 'ouverte')}
             onClick={() =>
               void envoyer(
                 '',
-                { requestId: requete.current, result: resultat, comment: commentaire, proofRef: preuve },
+                {
+                  requestId: requete.current,
+                  result: resultat,
+                  comment: commentaire,
+                  proofRef: preuve,
+                  ...(metriques.length
+                    ? { mesures: metriques.map((m) => ({ id: m.id, value: valeurs[m.id]!.trim() })) }
+                    : {}),
+                },
                 'Validation enregistrée.',
               )
             }
@@ -275,16 +320,34 @@ export function ValidationOccurrence({
                 <Table.Th>N°</Table.Th>
                 <Table.Th>Événement</Table.Th>
                 <Table.Th>Compte rendu</Table.Th>
+                {avecMesures && <Table.Th>Métriques</Table.Th>}
                 <Table.Th>Preuve</Table.Th>
                 <Table.Th>Par</Table.Th>
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
               {journal.data.items.map((l) => (
-                <Table.Tr key={l.id}>
+                // Repères de présentation (liseré et pastille du résultat), utilisés par la page Tâches récurrentes
+                // (verre-recurrences.css) ; sans règle ailleurs.
+                <Table.Tr key={l.id} className="journal-validation__ligne" data-resultat={l.result ?? 'reouverture'}>
                   <Table.Td>{l.seq}</Table.Td>
-                  <Table.Td>{l.result ? RESULTAT_LABELS[l.result] : 'Réouverture'}</Table.Td>
+                  <Table.Td>
+                    <span className="journal-validation__evenement">
+                      {l.result ? RESULTAT_LABELS[l.result] : 'Réouverture'}
+                    </span>
+                  </Table.Td>
                   <Table.Td>{l.comment || '—'}</Table.Td>
+                  {avecMesures && (
+                    <Table.Td>
+                      {l.mesures?.length
+                        ? l.mesures.map((m) => (
+                            <div key={m.id}>
+                              {m.nom} : {m.valeur}
+                            </div>
+                          ))
+                        : '—'}
+                    </Table.Td>
+                  )}
                   <Table.Td>{l.proofRef ? (l.proofName ?? `${l.proofRef} (non consultable)`) : '—'}</Table.Td>
                   <Table.Td>
                     {l.createdBy}, {fmtDate(l.createdAt)}

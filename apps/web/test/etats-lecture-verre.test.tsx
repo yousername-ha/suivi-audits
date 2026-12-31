@@ -1,5 +1,5 @@
 /* États de lecture en style « Verre » (report des lots 2 et 3 du 06/12/2026 dans la refonte Verre) : les vues propres au
-   Verre (Veille réglementaire, Documents et liens) suivent la même règle que les autres styles : une seule alerte par
+   Verre (Veille réglementaire, Documents et liens) suivent la même règle que les autres vues : une seule alerte par
    écran, avec « Réessayer », un indicateur pendant la lecture, ni « jamais » ni invitation à choisir tant que rien n'est
    lu. Rendu statique, données fictives, sans réseau (cache prérempli ; une requête en erreur y reste en erreur). */
 import { MantineProvider } from '@mantine/core';
@@ -36,7 +36,7 @@ function rendre(element: ReactElement, permissions: string[], cache: Cache = [],
     stage: 'ok',
     permissions,
     preferences: null,
-    appearance: { theme: 'sombre', densite: 'normale', style: 'verre', fenetres: 'sobres' },
+    appearance: { theme: 'sombre', densite: 'normale', style: 'verre' },
   } as unknown as MeOut);
   for (const { cle, etat } of cache) {
     if (etat === 'erreur')

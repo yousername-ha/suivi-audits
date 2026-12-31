@@ -1,5 +1,55 @@
 # Reprendre Suivi des audits
 
+> **31/12/2026, Paris — Épuration et relecture de Verre, session « Épurer et relire la refonte Verre »**. Code et styles des anciens affichages retirés, sans changement visible ([ADR 0121](docs/adr/0121-verre-style-unique.md), suite du lot B ; [recensement](docs/refonte-verre/CODE-MORT-A-TRAITER.md) à jour). Essais de fenêtres et de menu retirés, rendu par défaut gardé (décision du RSSI du 31/12/2026).
+
+> **31/12/2026, Paris — Métriques des tâches récurrentes, session « Associer des métriques aux tâches récurrentes »**. Depuis `refonte-verre` (`f0156cce`), [ADR 0123](docs/adr/0123-metriques-des-taches-recurrentes.md), migration additive `112` : métrique (nom, unité), tâche récurrente (métriques à relever, exigées à la validation « Réalisée ») et indicateur (formule, cible) sont trois notions séparées, décision du RSSI du 31/12/2026. Affichage repris du prototype qu'il a validé le même jour : tuiles de saisie, page « Métriques », étiquettes, courbes (`apps/web/src/components/Courbe.tsx`, `packages/ui/src/verre-metriques.css`). Choix provisoire à lui faire confirmer : quand la cible d'un indicateur change, les mesures passées gardent la leur (`cibleALaDate`, ADR 0123 point 9). Fiche de la série refaite en onglets (BUG-029). Le pilote choisit les métriques, le contributeur les remplit (rôles rappelés par le RSSI le 31/12/2026). Changer le responsable d'une tâche, ou y attribuer un rôle, vaut aussi pour ses occurrences pas encore validées (alignement sur Tenacy). Tests partagés, UI, web et API joués sous Linux avec PostgreSQL 16, parcours vérifié dans Chromium sur données fictives. E2E Playwright adaptés, non exécutés (CI).
+
+> **26/12/2026, Paris — Codex Verre bleu**. Le [générateur Windows](scripts/evaluation-verre/README.md) assemble le ZIP de recette depuis HEAD avec des lanceurs et un diagnostic local. Les volumes restent liés à la révision applicative. Exécution native Windows à vérifier.
+
+> **26/12/2026, Paris — Codex Verre bleu**. Sur `refonte-verre`, application `93c091b1`, repère S3 et teinte conservés après renommage et réouverture sous Chromium Linux. 27 tests web et 9 API ciblés réussis. [Recette](docs/refonte-verre/implementation-interface-2026-12-23/INTEGRATION-ET-RECETTE.md). Windows natif reste à tester.
+
+> **25/12/2026, Paris — Repères enregistrés des scénarios EBIOS RM, session « Version de test GitHub Codex/Verre-bleu »**. Sur `claude/determined-euler-1zgulo` (contient `refonte-verre`), décision du RSSI du 23/12/2026 « Numéro enregistré » : [ADR 0122](docs/adr/0122-reperes-enregistres-des-scenarios-ebios.md), migration additive `111` (colonnes `repere` et `repere_etude_id` de `grc_objects`, table `grc_reperes_etudes`, reprise des études existantes dans l’ordre alphabétique affiché). Le numéro « S » suivi du repère est le même dans la carte de l’atelier 4, l’atelier 5 et la synthèse et ne change plus au renommage ; la couleur des chemins suit le repère. Tests : `apps/api/test/reperes-scenarios.test.ts` (9), `apps/web/test/ebios-reperes.test.tsx` (8) ; suite web 2024, UI 999, shared 1389, API 2048 réussis (21 échecs déjà présents au relevé du 12/12 : scripts shell dans le conteneur Alpine) ; parcours à l’écran sur la pile locale. E2E Playwright non exécutés (CI). Le dossier du 23/12 n’a plus l’anomalie « à traiter en premier ».
+
+> **23/12/2026, Paris — Codex Verre bleu**. [Dossier d’implémentation Verre](docs/refonte-verre/implementation-interface-2026-12-23/README.md) sur la base de `de6d2865`. Persistance testée sous Docker Linux. Après renommage, les numéros de scénarios peuvent changer. Recette Windows ouverte.
+
+> **20/12/2026, Paris — Plan technique EBIOS RM, Codex Verre bleu**. Sur `refonte-verre` depuis `d2dc9fd7`, l’atelier 4 lit le registre filtré par étude et la méthode du périmètre. Les contours concernent le scénario, sans recalcul. Vitest ciblé (186 web, 327 UI), TypeScript, ESLint, Prettier et Vite réussis. Chromium Linux sur données fictives, vue mobile et plein écran vérifiés. Windows et API réelle non testés.
+
+> **20/12/2026, Paris — Illustrations EBIOS RM, Codex Verre bleu**. Sur `refonte-verre` depuis `37de9b49`, 16 pictogrammes et références facultatives aux fournisseurs par phase. Les images restent dans le registre. Vitest ciblé (299 web, 327 UI et 72 shared), TypeScript, ESLint, Prettier et Vite réussis. Enregistrement simulé et rendu testés sous Chromium Linux. Windows et API réelle non testés.
+
+> **20/12/2026, Paris — Carte des scénarios opérationnels, Codex Verre bleu**. Sur `refonte-verre` depuis `dc3eda41`, regroupement visuel par scénario stratégique, phase et libellé renseigné. Les identifiants S suivent la matrice. Vitest ciblé (184 web, 327 UI), tsc --noEmit, ESLint, Prettier et Vite réussis. Vue générale et chemin isolé contrôlés dans Chromium Linux sur données fictives. Aucun changement de stockage. Windows et API réelle non testés.
+
+> **20/12/2026, Paris — Ateliers EBIOS RM, Codex Verre bleu**. Sur `refonte-verre` depuis `c86e5b61`, parcours Verre et fiches sur les API existantes. La couleur de la matrice indique la gravité. Les scénarios sans double cotation restent dans la liste. Vitest ciblé (224 web, 327 UI), tsc --noEmit, ESLint, Prettier et Vite réussis. Chromium Linux à 1 366 et 390 pixels, données fictives. Windows et écritures sur API réelle non testés.
+
+> **19/12/2026, Paris — Registre et fiche risque, Codex Verre bleu**. Sur `refonte-verre` depuis `2cdb1f08`, liste des actifs et des faits, périmètres disponibles et étapes de la méthode repliables. Vitest ciblé (231 web, 327 UI), tsc --noEmit, ESLint, Prettier et Vite réussis (code 0). Démo Chromium Linux à 1 366 et 1 920 pixels sur données fictives. Windows et écritures sur API réelle non testés.
+
+> **14/12/2026, Paris — Associations de la fiche objectif, Codex Verre bleu**. Sur `refonte-verre` depuis `a31c369e`, les liens et les processus gardent leurs identifiants. Enjeux et planification utilisent les formats existants. Vérifications avec Vitest, TypeScript, ESLint, Vite et Chromium Linux à 1 366 × 768 sur données fictives. Windows et écritures sur API réelle non testés.
+
+> **14/12/2026, Paris — Listes de réunion, Codex Verre bleu**. Sur `refonte-verre` depuis `c6c264da`, saisie ligne par ligne et suggestions du périmètre. Les libellés restent du texte dans les rapports. Vitest ciblé (92 web, 327 UI), ESLint, Vite et Chromium Linux sur données fictives réussis (code 0). Windows et API réelle non testés.
+
+> **14/12/2026, Paris — Revues de direction, Codex Verre bleu**. Sur `refonte-verre` depuis `1519c8c3`, préparation en trois colonnes et fiche à onglets. Vitest ciblé (90 tests web et 327 UI), tsc --noEmit, ESLint et Vite ont réussi (code 0). Chromium Linux sur données fictives à 1 366 et 1 920 pixels. Préremplissage des dix points, conservation des saisies, abandon et revue vierge vérifiés. Windows et écritures sur API réelle non testés.
+
+> **14/12/2026, Paris — Barres des objectifs, Codex Verre bleu**. Sur `refonte-verre`, la couleur de la barre suit le bilan de tous les indicateurs, y compris ceux masqués par le filtre. Contrôles Chromium Linux à 1 366, 1 600 et 1 920 pixels sur données fictives, 415 tests ciblés, TypeScript, Vite et ESLint. Windows et API réelle non testés.
+
+> **14/12/2026, Paris — Alignement des objectifs, Codex Verre bleu**. Sur `refonte-verre`, première rangée alignée par famille de processus. Les mesures hors cible utilisent le résultat du calcul partagé. Contrôles Chromium Linux à 1 366, 1 600 et 1 920 pixels sur données fictives, 412 tests ciblés, TypeScript, Vite et ESLint. Windows et API réelle non testés.
+
+> **14/12/2026, Paris — Deux vues des objectifs, Codex Verre bleu**. Sur `refonte-verre`, les quatre routes historiques donnent accès à deux onglets en style Verre. Vérification des filtres, fiches, sources et suivis dans Chromium Linux sur données fictives. 412 tests ciblés, TypeScript, ESLint et Vite. Windows et API réelle non testés.
+
+> **14/12/2026, Paris — Objectifs et indicateurs, Codex Verre bleu**. Sur `refonte-verre`, les dalles reprennent les calculs existants et les accès directs par identifiant. La fiche objectif demande confirmation avant de quitter une saisie modifiée. Essais de filtrage des quatre vues, ouverture par lien, navigation et abandon dans Chromium Linux sur données fictives. Windows et écritures sur API réelle non testés.
+
+> **14/12/2026, Paris — Parcours guidé et revue du bureau, Codex Verre bleu**. Sur `refonte-verre`, la liste ISO présente une seule fiche à côté des étapes. Contrôles sur 21 vues à 1 366 et 1 920 pixels et sept fenêtres dans Chromium Linux. Le menu a été vérifié de 1 280 à 1 920 pixels. Vitest ciblé (873 tests), TypeScript, ESLint et Vite. La démo autonome corrige cinq réponses simulées hors dépôt. Windows, API réelle et toutes les variantes de droits restent à vérifier.
+
+> **14/12/2026, Paris — Synthèse du pilotage, Codex Verre bleu**. Les barres de conformité affichent la mise en œuvre totale sur les exigences applicables. Les plans affichent les réalisations sur le total et les volumes par état. Tests ciblés Vitest (398), TypeScript, ESLint, Vite et Chromium Linux sur données fictives à 1 366, 1 600 et 1 920 pixels. Windows et API réelle non testés.
+
+> **14/12/2026, Paris — Lecture des plans, Codex Verre bleu**. Sur `refonte-verre`, les quatre types de plans s’ouvrent en lecture. La modification et la suppression confirmée restent soumises aux droits existants. Vérifications Vitest (387 tests), TypeScript, ESLint, compilation de la démo et essais de lecture, annulation et enregistrement dans Chromium Linux sur données fictives. Windows et API réelle non testés.
+
+> **14/12/2026, Paris — Fiches des plans, Codex Verre bleu**. Sur `refonte-verre`, la vue Fiches filtre par année et type, inclut les actions à programmer et laisse les actions annulées consultables. Les accès par type gardent toutes les années. Vitest web et UI, TypeScript, ESLint et compilation Vite de la démo. Essais Chromium Linux sur données fictives à 1 366 et 1 600 pixels. Windows et API réelle non testés.
+
+> **13/12/2026, Paris — Plans annuels, Codex Verre bleu**. Sur `refonte-verre`, l’agenda crée une action par POST à l’enregistrement du brouillon. Vérifications sur données fictives dans Chromium Linux à 1 366 × 768 (changement d’année, ajout, abandon, coche et décoche). Tests ciblés Vitest web et UI, compilation Vite de la démo. Windows et API réelle non testés.
+
+> **13/12/2026, Paris — Fiche fournisseur, Codex Verre bleu**. Sur `refonte-verre`, onglets à soulignement turquoise, synthèse limitée à l’évaluation et aux alertes, contact principal à droite. Vérifié dans Chromium Linux à 1 366 et 1 920 pixels sur données fictives. Aucun changement de contrat API.
+
+> **13/12/2026, Paris — Rôles et responsabilités, Codex Verre bleu**. Sur `refonte-verre`, panneau latéral des décisions et dalles du registre. Vérifié dans Chromium Linux sur données fictives à 1 366, 1 440 et 1 920 pixels. Le dialogue de la matrice conserve le brouillon à la fermeture et rend la main à la fiche. Aucun changement de contrat API.
+
 > **13/12/2026, Paris — Images, Codex Verre bleu**. Trivy a signalé CVE-2026-116591 dans Caddy lors du contrôle de la PR 414. Les deux images utilisant cette bibliothèque Go demandent maintenant la version 1.20.2. Le contrôle du frontal passe sur `15f72c5c`. Dans Cosign, Trivy demande aussi yamlutils 0.27.1 pour CVE-2026-85280.
 
 > **13/12/2026, Paris — Fiche fournisseur, Codex Verre bleu**. La branche de Claude et la branche de travail partageaient le commit `1ffd10da`. Les contacts conservent leur API et leur enregistrement indépendant. Vérification sous Chromium Linux avec données fictives des cinq onglets, des deux lectures RACI et de l’ajout, la recherche, la modification et la suppression de contacts. Windows natif non testé.
@@ -183,7 +233,7 @@ préservée comme `main`). Les sections suivantes décrivent l'état de `feature
 Application auto-hébergée de suivi d’audit et de pilotage qualité/sécurité/HDS
 multi-référentiels. On ne doit pas imposer la création d’un SMSI pour un SMQ.
 Stack : Node 26+, pnpm 10.34.6, TypeScript 6.0.3, Fastify 5.12.7, React 19.3.1,
-Vite 8, Vitest 5, React Router 8, Mantine 9, zod 4.6.7, PostgreSQL 18, Docker Compose, Caddy 2.11.7.
+Vite 8, Vitest 5, React Router 8, Mantine 9, zod 4.6.7, PostgreSQL 18, Docker Compose, Caddy 2.11.9.
 
 Architecture actuelle : `gateway → web → app → db` ; gateway sert la maintenance
 indépendante, updater exécute les mises à jour et l’exploitation. API/base isolées

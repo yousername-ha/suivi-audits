@@ -1,4 +1,4 @@
-/* Plan d'actions en Timeline, style « Verre » (dessin PlanTimeline validé par le RSSI le 27/11/2026 : « pas de carré,
+/* Plan d'actions en Timeline (dessin PlanTimeline validé par le RSSI le 27/11/2026 : « pas de carré,
    logique, épuré, propre ») : une ligne par action, triée par échéance ; à gauche le point d'état (couleur de la politique
    métier), l'intitulé, l'origine et le responsable ; à droite une barre fine du début à l'échéance (partie écoulée pleine,
    reste en filet, anneau au début, rond à l'échéance, ↑ pour une priorité haute ou urgente). Retard : rond plein rose et
@@ -7,14 +7,18 @@
    Origine : l'action ne porte pas la source qui l'a fait naître (constat, risque, revue, audit, vulnérabilité) ; seules
    les relations de sa fiche la disent, servies une fiche à la fois. La ligne montre donc le registre de l'action (ou
    « Outil historique »), jamais une origine devinée.
+   Jours de fond (ADR 0047, addendum) : fériés et autres calendriers en bandes derrière les barres, par deux bascules de la
+   légende, éteintes par défaut ; leur liste est écrite sous la légende.
    Une ligne ouvre la fiche de l'action. Dessin par attributs SVG, couleurs d'état par l'attribut `color` (CSP stricte),
-   textes de 13 px au moins (verre.css). Les autres styles gardent la frise du 20/11/2026 (FriseActions). */
+   textes de 13 px au moins (verre.css). La frise du 20/11/2026 (FriseActions) est retirée avec les anciens styles
+   (ADR 0121, lot B). */
 import { ActionIcon, Button, Group, Text } from '@mantine/core';
 import { useElementSize } from '@mantine/hooks';
 import type { BusinessPolicy, GrcObject } from '@suivi/shared';
 import { useFiltreUrl } from '../components/filtre-url';
 import { ficheCliquable } from '../fiche-cliquable';
 import { libelleStatut } from './etat-action';
+import type { FamilleFond, JourFond } from './jours-de-fond';
 import {
   ECHELLES_PLAN,
   estEchellePlan,
@@ -30,6 +34,7 @@ import {
 } from './plan-actions';
 import { sansResponsable } from './Timeline';
 import {
+  Bascule,
   largeurTexte,
   PastilleResponsable,
   RegleTemps,
@@ -172,6 +177,9 @@ export function PlanActionsVerre({
   ownerOf,
   closes,
   origineDe,
+  fond = [],
+  fondActif = { feries: false, autres: false },
+  onFond = () => undefined,
 }: {
   items: GrcObject[];
   policy: BusinessPolicy;
@@ -181,6 +189,11 @@ export function PlanActionsVerre({
   closes: boolean;
   /** Registre de l'action (nom), ou null s'il n'est pas connu. */
   origineDe: (o: GrcObject) => string | null;
+  /** Jours de fond (fériés, fermetures) : repères derrière les barres, sans effet sur les actions. */
+  fond?: readonly JourFond[];
+  /** Familles de jours de fond affichées, et leur bascule. */
+  fondActif?: Readonly<Record<FamilleFond, boolean>>;
+  onFond?: (famille: FamilleFond, actif: boolean) => void;
 }) {
   const [pas, setPas] = useFiltreUrl('tpas', 'mois'),
     [depart, setDepart] = useFiltreUrl('tpdebut', ''),
@@ -204,6 +217,9 @@ export function PlanActionsVerre({
   const incoherentes = montrees.filter((l) => l.incoherente);
   const xa = x(maintenant);
   const aujourdhuiVisible = xa >= 0 && xa <= largeur;
+  const fondVisible = fond
+    .map((j) => ({ ...j, jour: Date.parse(`${j.date}T00:00:00Z`) }))
+    .filter((j) => j.jour >= f.debut && j.jour < f.fin);
   const ligne = (l: LignePlan) => {
     const o = l.objet,
       reg = o.id.startsWith('legacy:') ? 'Outil historique' : origineDe(o),
@@ -253,6 +269,17 @@ export function PlanActionsVerre({
         </div>
         <div className="pa-piste">
           <svg className="pa-piste__svg" width={largeur} height={LIGNE} aria-hidden="true">
+            {fondVisible.map((j) => (
+              <rect
+                key={j.calendrier + j.date}
+                className={`grc-timeline__fond grc-timeline__fond--${j.famille}`}
+                data-fond={j.famille}
+                x={x(j.jour)}
+                y="0"
+                width={Math.max(2, x(j.jour + JOUR) - x(j.jour))}
+                height={LIGNE}
+              />
+            ))}
             {f.colonnes.map((c) => (
               <line key={c.debut} className="frise-trait" x1={x(c.debut)} x2={x(c.debut)} y1="0" y2={LIGNE} />
             ))}
@@ -335,7 +362,34 @@ export function PlanActionsVerre({
             <span aria-hidden="true">↑</span> priorité haute
           </span>
         </div>
+        <div className="frise-legende__droite">
+          <div className="frise-bascules" role="group" aria-label="Affichage de la frise">
+            <Bascule
+              libelle="Jours fériés"
+              complement="en fond"
+              coche={fondActif.feries}
+              onChange={(v) => onFond('feries', v)}
+            />
+            <Bascule
+              libelle="Autres calendriers"
+              complement="en fond"
+              coche={fondActif.autres}
+              onChange={(v) => onFond('autres', v)}
+            />
+          </div>
+        </div>
       </div>
+      {fondVisible.length > 0 && (
+        <div className="frise-notes">
+          <Text size="sm" data-testid="timeline-fond" className="timeline-fond">
+            Jours de fond dans la période ({fondVisible.length}) :{' '}
+            {fondVisible
+              .map((j) => `${dateLongue(j.jour)} ${j.label} (${j.famille === 'feries' ? 'férié' : 'fermeture'})`)
+              .join(' · ')}
+            . Le fond est un repère : il ne change aucune échéance.
+          </Text>
+        </div>
+      )}
       <div
         className="pa-grille"
         role="region"
@@ -345,7 +399,7 @@ export function PlanActionsVerre({
         <div className="pa-axe">
           <div className="pa-coin">Action · origine · responsable</div>
           <div ref={regle.ref} className="pa-regle">
-            <RegleTemps colonnes={f.colonnes} x={x} largeur={largeur} hauteur={ENTETE} aujourdhui={maintenant} verre />
+            <RegleTemps colonnes={f.colonnes} x={x} largeur={largeur} hauteur={ENTETE} aujourdhui={maintenant} />
           </div>
         </div>
         {ouvertes.map(ligne)}

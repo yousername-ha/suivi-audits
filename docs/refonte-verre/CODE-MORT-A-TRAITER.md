@@ -1,5 +1,10 @@
 # Code mort à traiter pendant la refonte Verre
 
+- **État au 31/12/2026** (demande du RSSI, session « Épurer et relire la refonte Verre ») : sections 1 à 8 et 11 **traitées** sur `refonte-verre`. Restent
+  les listes blanches Silène et Nessus de la section 4 (décision du RSSI), la section 9 (serveur, décisions du RSSI), la
+  section 10 et les déclarations « utilisées seulement par des tests » de la section 11 (gardées). Quelques classes sans usage
+  restent dans un sélecteur partagé avec une classe vivante, pour ne pas changer sa spécificité. Les tableaux ci-dessous
+  gardent le recensement d’origine.
 - **Décision du RSSI du 01/12/2026** : préparer le retrait du code mort sans rien retirer pour l'instant. La refonte
   graphique va toucher directement ces fichiers : chaque lot de la refonte traite les éléments de son écran au moment où il
   le reprend.
@@ -127,3 +132,23 @@ vers `claude-suivi-smsi`.
 ne sont pas mortes : les tests s'en servent comme oracle (par exemple `TABLES_SYSTEME`, `referentielsEffectifs`, les outils de
 contraste de `tokens.ts`). Elles ne se reprennent qu'à l'occasion d'un changement du module concerné, sans jamais supprimer de
 test.
+
+## 11. Après le lot B de l'ADR 0121 (« Verre », style unique, 15/12/2026)
+
+Le lot B a retiré les branches et les composants propres aux styles « Sauge » et « Clair bleuté »
+([ADR 0121](../adr/0121-verre-style-unique.md)). Restent, sans effet à l'écran :
+
+| Élément | Fichier | Confiance |
+|---|---|---|
+| 250 classes CSS qui n'étaient plus employées que par les rendus retirés (anciennes listes, ancienne frise, anciennes cartes du tableau de bord, balayage du radar…) ; certaines figurent aussi dans des sélecteurs des feuilles `verre*.css` | `code-mort/classes-css-adr-0121-lot-b.tsv` (classe, feuilles) | probable |
+| Décor de l'écran de connexion masqué par « Verre » (`display: none`) mais toujours rendu : fond animé, onde, sceau, accroche | `apps/web/src/connexion/FondConnexion.tsx`, `fond-geometrie.ts`, `Sceau.tsx`, `apps/web/src/components/OndeMenu.tsx`, `onde-menu.ts`, `apps/web/src/pages/Login.tsx` | sûr (avec leurs tests `fond-connexion.test.ts`, `onde-menu.test.ts` et le jeton `SCEAU`) |
+| Variable `--mantine-color-sauge-6` : la palette `sauge` n'existe pas dans le thème (antérieur au lot B) | `apps/web/src/app.css:960, 1019` | sûr, mais retirer la règle change la valeur calculée : à vérifier sur capture |
+
+Déclarations devenues « utilisées seulement par des tests » (règle 3 : elles restent, avec leurs tests) :
+`placerActions`, `periodeFrise`, `grouperActions`, `tachesDe`, `reperesTaches` (`grc/Timeline.tsx`), `infobulleTache`
+(`grc/etat-action.ts`), `LegendeRaci` (`pilotage/MatriceRaci.tsx`), `SynthesePartiesBandeau` (`pilotage/Pestel.tsx`),
+`apercuTexte` (`pilotage/contexte-dossier.ts`), `tonCertificats`, `detailCritere` (`pilotage/fournisseurs-types.ts`),
+`pireEtat` (`pilotage/objectifs-presentation.ts`), `titrePerspectives` (`pilotage/pestel-presentation.ts`),
+`SyntheseReglementaire`, `ListePublications` (`veille-reglementaire/VeilleReglementaire.tsx`), `NeonRadar`
+(`packages/ui/src/neon-graphiques.tsx`). Les déclarations devenues mortes sans test (`NeonColonnes`, `NeonEcheances`,
+`NeonMotif`, `EXPLICATIONS_ETAT`, `PastilleEtat`, `RAISON_DATE_LABELS`, `estUniteFrise`, `estCritereGroupe`) sont retirées.

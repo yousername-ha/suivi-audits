@@ -81,9 +81,9 @@ describe('Processus Studio : repères conservés', () => {
     expect(html).toMatch(/<button[^>]*>(?:<[^>]+>)*Ajouter un processus</);
     expect(html).not.toContain('Nouveau processus');
     // Le bandeau « Périmètre affiché » est retiré : la liste de l'en-tête de page donne le périmètre (lot 2, décision du
-    // RSSI du 18/11/2026) ; les chiffres du périmètre tiennent sur une ligne.
+    // RSSI du 18/11/2026) ; la ligne des chiffres du périmètre n'est plus affichée non plus.
     expect(html).not.toContain('Périmètre affiché');
-    expect(html).toMatch(/class="pr-resume"/);
+    expect(html).not.toMatch(/class="pr-resume"/);
   });
   it('n’affiche pas la création sans droit de modification', () => {
     const lecture = rendu(
@@ -166,13 +166,11 @@ describe('Parties intéressées Studio', () => {
     expect(etatPartie(partie('C', { addressed: 'Non' }))).toBe('Non traitées');
     expect(etatPartie(partie('D', {}))).toBe('Non renseigné');
   });
-  it('n’offre que le panorama en Verre, sans bascule vers la liste, en consultation seule', () => {
+  it('n’offre que le panorama, sans bascule vers la liste, en consultation seule', () => {
     const html = rendu(
       createElement(PartiesInteresseesStudio, {
         objects: [partie('A', { nature: 'Interne', addressed: 'Oui' }), partie('B', {})],
         scopeName: 'Mon organisation',
-        owner: () => 'Non attribué',
-        verre: true,
         writable: false,
         loading: false,
         total: 60,
@@ -197,7 +195,6 @@ describe('Parties intéressées Studio', () => {
       createElement(PartiesInteresseesStudio, {
         objects: [partie('A', { nature: 'Interne', addressed: 'Oui' }), partie('B', {})],
         scopeName: 'Mon organisation',
-        owner: () => 'Non attribué',
         writable: true,
         loading: false,
         total: 60,

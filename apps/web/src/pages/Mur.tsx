@@ -9,8 +9,6 @@ import { Link, useNavigate, useSearchParams } from 'react-router';
 import { ApiError, errorMessage, get, post } from '../api';
 import { WALL_QUERY_KEY } from '../logout';
 import { SyntheseCartes, VUE_LABELS, VUES, type SyntheseApi, type Vue } from '../components/Synthese';
-import { useMe } from '../session';
-import { styleInstance } from '../style-instance';
 
 const KEY = WALL_QUERY_KEY;
 const ROTATION_S = [15, 30, 60, 120] as const;
@@ -23,15 +21,6 @@ function useMurPlein() {
       delete html.dataset.mur;
     };
   }, []);
-}
-
-/** Style de l'instance (« Verre »…) : le mur n'est pas dans la coquille qui le pose ailleurs ; /api/me le donne aussi à un
-    écran activé sans session (critique de la refonte Verre, constat F72 : le mur restait en Lexend, graisse 400, 10 px). */
-function useStyleMur() {
-  const style = styleInstance(useMe().appearance?.style);
-  useEffect(() => {
-    document.documentElement.dataset.style = style;
-  }, [style]);
 }
 
 /** Flux temps réel de l'écran : recharge la synthèse à chaque changement ; « révoqué » si le serveur coupe l'accès. */
@@ -69,7 +58,6 @@ function MessageMur({ titre, children }: { titre: string; children: ReactNode })
 
 export function MurPage() {
   useMurPlein();
-  useStyleMur();
   const [params, setParams] = useSearchParams();
   const [revoque, setRevoque] = useState(false);
   const [onRevoque] = useState(() => () => setRevoque(true));
@@ -191,7 +179,6 @@ export function MurPage() {
 
 /** Activation d'un écran : le code est lu dans le fragment de l'adresse (#), jamais envoyé dans l'URL au serveur. */
 export function MurActiverPage() {
-  useStyleMur();
   const nav = useNavigate();
   const [erreur, setErreur] = useState<string | null>(null);
   const fait = useRef(false);

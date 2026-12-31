@@ -59,7 +59,11 @@
     "./verre-lisibilite.css": "./src/verre-lisibilite.css",
     "./verre-bureau.css": "./src/verre-bureau.css",
     "./verre-typo.css": "./src/verre-typo.css",
-    "./verre-gouvernance.css": "./src/verre-gouvernance.css"
+    "./verre-gouvernance.css": "./src/verre-gouvernance.css",
+    "./verre-vulnerabilites.css": "./src/verre-vulnerabilites.css",
+    "./verre-recurrences.css": "./src/verre-recurrences.css",
+    "./verre-registre.css": "./src/verre-registre.css",
+    "./verre-metriques.css": "./src/verre-metriques.css"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json --noEmit",

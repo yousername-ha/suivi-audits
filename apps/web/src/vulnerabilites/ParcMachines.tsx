@@ -258,7 +258,9 @@ export function TuileMachine({
       </span>
       <MarquesMachine marques={m.marques} />
       <IconeMachine zone={m.role ?? 'aucun'} />
-      <strong className="parc-tuile__nom">{libelleMachine(m)}</strong>
+      <strong className="parc-tuile__nom" title={libelleMachine(m)}>
+        {libelleMachine(m)}
+      </strong>
       <span className="parc-tuile__prio" aria-hidden="true">
         {libellePrioriteMachine(m.marques.priorite)}
       </span>

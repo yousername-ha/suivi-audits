@@ -11,7 +11,6 @@ import { ETATS_EXIGENCE, LIBELLES_ETAT, type FrameworkDefinition, pluriel, accor
 import { DataTable, ListeDefilante } from '@suivi/ui';
 import { AideDePage, TitreAide } from '../components/Explication';
 import { ficheCliquable } from '../fiche-cliquable';
-import { useStyleVerre } from '../session';
 import {
   filtrerReferentiels,
   provenance,
@@ -154,7 +153,6 @@ export function BibliothequeStudio({
   passage,
 }: BibliothequeStudioProps) {
   const affiches = filtrerReferentiels(catalogue ?? [], recherche);
-  const verre = useStyleVerre();
   const titreCouverture = (
     <div className="bb-scope-title">
       <Icone nom="chart" />
@@ -170,16 +168,9 @@ export function BibliothequeStudio({
   return (
     <div className="bb-module">
       <div className="bb-introduction">
-        {/* Critique Verre, constats F54 et F100 (11/12/2026) : sous le style « Verre », l'explication passe dans l'aide
-            « ? » de l'en-tête et le second fil d'Ariane disparaît (le surtitre de la famille suffit). */}
-        {verre ? (
-          <AideDePage libelle="À propos de la bibliothèque">{AIDE_BIBLIOTHEQUE}</AideDePage>
-        ) : (
-          <div>
-            <span className="bb-crumb">Conformité et audits / Bibliothèque</span>
-            <p>{AIDE_BIBLIOTHEQUE}</p>
-          </div>
-        )}
+        {/* Critique Verre, constats F54 et F100 (11/12/2026) : l'explication passe dans l'aide « ? » de l'en-tête et le
+            second fil d'Ariane disparaît (le surtitre de la famille suffit). */}
+        <AideDePage libelle="À propos de la bibliothèque">{AIDE_BIBLIOTHEQUE}</AideDePage>
         {modifier && (
           <button type="button" className="bb-primary" onClick={onImporter}>
             <Icone nom="plus" />
@@ -203,21 +194,14 @@ export function BibliothequeStudio({
           </div>
           {barre}
         </header>
-        {smsi &&
-          (verre ? (
-            <div className="bb-scope">
-              <TitreAide titre={titreCouverture} libelle="À propos de la couverture">
-                {texteCouverture}
-                {passage}
-              </TitreAide>
-            </div>
-          ) : (
-            <div className="bb-scope">
-              {titreCouverture}
+        {smsi && (
+          <div className="bb-scope">
+            <TitreAide titre={titreCouverture} libelle="À propos de la couverture">
               {texteCouverture}
               {passage}
-            </div>
-          ))}
+            </TitreAide>
+          </div>
+        )}
         <ListeDefilante className="bb-scroll" label="Référentiels et états de couverture">
           <div className="bb-records">
             {chargement && (

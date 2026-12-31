@@ -9,6 +9,8 @@ import { Compteur, StatusChip, theme } from '@suivi/ui';
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import { Parcours } from '../src/grc/ebios-visuel/Ateliers';
+import { etatEtude } from '../src/grc/gestion-risques';
 import { etatFiche } from '../src/registres/statut-element';
 
 const source = (f: string) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8');
@@ -16,17 +18,36 @@ const rendu = (n: ReactNode) => renderToStaticMarkup(<MantineProvider theme={the
 const fiche = (kind: string, data: Record<string, unknown>) => ({ kind, data }) as Pick<GrcObject, 'kind' | 'data'>;
 
 describe('F41 : la puce d’état porte son sens', () => {
-  it('StatusChip pose data-etat (teinte du style « Verre ») sans changer sa couleur dans les autres styles', () => {
+  it('StatusChip pose data-etat (teinte du style « Verre ») et garde la couleur Mantine de base', () => {
     const html = rendu(<StatusChip etat="succes">Réalisé</StatusChip>);
     expect(html).toContain('data-etat="succes"');
     expect(html).toContain('--mantine-color-suivi-light');
     expect(rendu(<StatusChip etat="info">Planifié</StatusChip>)).toContain('data-etat="info"');
   });
 
-  it('EBIOS RM : l’atelier validé dit son état (vert en style « Verre », pas le violet des commandes)', () => {
-    expect(source('grc/Ebios.tsx')).toContain(
-      "data-etat={a.valide ? 'succes' : a.modifieDepuisValidation ? 'attention' : 'neutre'}",
-    );
+  it('EBIOS RM : l’atelier validé dit son état (parcours des ateliers « Verre »)', () => {
+    // Depuis la fusion des ateliers « Verre » (ADR 0121), l'état se lit dans le parcours de l'étude (Parcours,
+    // ebios-visuel/Ateliers.tsx) : validé, à revoir après une modification, en cours, à venir.
+    const atelier = (id: string, valide: boolean, modifie = false) => ({
+      id,
+      valide,
+      modifieDepuisValidation: modifie,
+      objets: [],
+      validations: [],
+    });
+    const etat = etatEtude({
+      ateliers: [atelier('a1', true), atelier('a2', true, true), atelier('a3', false), atelier('a4', false)],
+    });
+    const html = rendu(<Parcours etat={etat} actif="a3" choisir={() => {}} />);
+    const boutons = [...html.matchAll(/<button[^>]*>([\s\S]*?)<\/button>/g)].map((m) => m[0]);
+    expect(boutons).toHaveLength(5);
+    expect(boutons[0]).toContain('data-fini="true"');
+    expect(boutons[0]).toContain('✓ Validé');
+    expect(boutons[1]).toContain('data-fini="false"');
+    expect(boutons[1]).toContain('À revoir');
+    expect(boutons[2]).toContain('aria-current="step"');
+    expect(boutons[2]).toContain('En cours');
+    expect(boutons[3]).toContain('À venir');
   });
 });
 
@@ -40,11 +61,10 @@ describe('F40 : colonnes « État » en puces d’état', () => {
     expect(etatFiche(fiche('evidence', {}))).toBe('neutre');
   });
 
-  it('liste du Pilotage : puce en style « Verre », texte ailleurs (capture de référence des contrôles)', () => {
+  it('liste du Pilotage : état en puce, sauf « non renseigné » laissé en texte (capture de référence des contrôles)', () => {
     const s = source('pilotage/Registry.tsx');
-    expect(s).toContain('const verre = useStyleVerre();');
     expect(s).toContain(
-      'return verre && libelle !== NON_RENSEIGNE ? <StatusChip etat={etatFiche(o)}>{libelle}</StatusChip> : libelle;',
+      'return libelle !== NON_RENSEIGNE ? <StatusChip etat={etatFiche(o)}>{libelle}</StatusChip> : libelle;',
     );
     expect(s).toContain('{celluleEtat(o)}');
   });
@@ -85,10 +105,6 @@ describe('F39 : compteurs en pastille numérique', () => {
     expect(cfg).toContain('rightSection={<Compteur n={item.versions.length} />}');
     expect(cfg).toContain('rightSection={<Compteur n={item.usages} />}');
     expect(cfg).not.toMatch(/Versions \(\{|Dépendances \(\{/);
-  });
-
-  it('bouton « Filtres » : sa pastille rejoint la forme commune en style « Verre »', () => {
-    expect(source('components/Filtres.tsx')).toContain('<Badge size="sm" circle className="filtres-compteur">');
   });
 });
 

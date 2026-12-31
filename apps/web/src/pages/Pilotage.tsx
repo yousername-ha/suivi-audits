@@ -29,14 +29,14 @@ import {
 } from '@suivi/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { notifications } from '@mantine/notifications';
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useParams, useNavigate, useSearchParams } from 'react-router';
 import { api, get } from '../api';
 import { ErrorAlert } from '../components/common';
 import { lectureDe } from '../components/lecture';
 import { listePyramide } from '../components/selecteurs';
 import { ObjectifsPerimetre } from '../pilotage/ObjectifsPerimetre';
-import { useCan, useMe, useStyleVerre } from '../session';
+import { useCan } from '../session';
 import { Icone } from '../pilotage/swot-icones';
 import { PILOTAGE_LABELS } from '../pilotage-navigation';
 import { localiser } from '../navigation';
@@ -50,7 +50,7 @@ import { RiskEvaluation } from '../grc/Risks';
 import { RiskMap } from '../grc/RiskMap';
 import { Imports } from '../grc/Imports';
 import { BusinessPolicyPanel } from '../grc/BusinessPolicy';
-import { Registry } from './Grc';
+import { RegistreEnFenetre } from '../grc/RegistreFenetre';
 import { BusinessRegistry } from '../pilotage/Registry';
 import { cheminRetourSur } from '../retour';
 import { RecordEditor, type VueFiche } from '../pilotage/RecordEditor';
@@ -67,9 +67,10 @@ import { Relations } from '../grc/Relations';
 import { pilotageReport } from '../pilotage/report';
 import { EtudesEbios } from '../grc/Ebios';
 import { RegistreRisques } from '../grc/RegistreRisques';
+import { Metriques } from '../pilotage/Metriques';
 import { ObjectifsProcessus } from '../pilotage/ObjectifsProcessus';
 import { CartesProcessus } from '../processus/CartesProcessus';
-import { Pestel, SynthesePartiesBandeau } from '../pilotage/Pestel';
+import { Pestel } from '../pilotage/Pestel';
 import { DispositionContexte } from '../pilotage/ContexteEnBref';
 import { PreparationRevue } from '../pilotage/PreparationRevue';
 import { SeriesProposees } from '../pilotage/SeriesProposees';
@@ -96,8 +97,8 @@ const RUBRIQUES_COMMUNES = new Set([
   'fournisseurs',
   'criteres-fournisseurs',
 ]);
-/** Rubriques dont le contenu pose déjà l'aide « ? » de la page (AideDePage ou Explication en en-tête) : sous le style
-    « Verre », les autres reçoivent l'aide qui renvoie au guide (AideGuide, critique Verre, constat F70, 11/12/2026). */
+/** Rubriques dont le contenu pose déjà l'aide « ? » de la page (AideDePage ou Explication en en-tête) : les autres
+    reçoivent l'aide qui renvoie au guide (AideGuide, critique Verre, constat F70, 11/12/2026). */
 const RUBRIQUES_AVEC_AIDE = new Set([
   'perimetres',
   'parcours-iso',
@@ -105,6 +106,7 @@ const RUBRIQUES_AVEC_AIDE = new Set([
   'objectifs',
   'indicateurs',
   'boites',
+  'metriques',
   'plans-calendrier',
   'plans-planning',
   'plans-formation',
@@ -209,10 +211,26 @@ const REGISTERS: Record<string, { kind: GrcKind; legacy?: string; description: s
     description: 'Préparez les résultats à examiner et conservez les décisions de la direction.',
   },
 };
+/** Tâches récurrentes : enveloppe de la page (classe « page-recurrences », portée de verre-recurrences.css) ; ailleurs, le
+    contenu tel quel (même disposition qu'avant). */
+function EnveloppeRecurrences({ actif, children }: { actif: boolean; children: ReactNode }) {
+  return actif ? <Stack className="page-recurrences">{children}</Stack> : <>{children}</>;
+}
+function ColonnesRoles({ children }: { children: ReactNode }) {
+  return <div className="rolev-page">{children}</div>;
+}
+
 export function PilotagePage() {
+  return (
+    <Modal.Stack>
+      <ContenuPilotage />
+    </Modal.Stack>
+  );
+}
+
+function ContenuPilotage() {
   const { section = 'synthese' } = useParams(),
     can = useCan(),
-    verre = useMe().appearance.style === 'verre',
     navigate = useNavigate(),
     [params, setParams] = useSearchParams();
   // `?perimetre=<id>` (lien d'une carte de périmètre) l'emporte sur le dernier choix mémorisé.
@@ -238,7 +256,9 @@ export function PilotagePage() {
     } | null>(null),
     [schedule, setSchedule] = useState<GrcObject | null>(null),
     [initial, setInitial] = useState<Record<string, unknown> | undefined>(undefined),
-    [preset, setPreset] = useState<{ name?: string; data?: Record<string, unknown> } | undefined>(undefined);
+    [preset, setPreset] = useState<{ name?: string; data?: Record<string, unknown>; registreId?: string } | undefined>(
+      undefined,
+    );
   useEffect(() => {
     if (perimetreUrl) setSelected(perimetreUrl);
   }, [perimetreUrl]);
@@ -316,6 +336,15 @@ export function PilotagePage() {
     setPreset({ name, data });
     setOpened(true);
   };
+  /** Fiche créée dans un registre choisi depuis la fenêtre des registres (registre d'accueil préréglé, modifiable). */
+  const createDans = (k: GrcKind, registreId: string) => {
+    setEditing(null);
+    setKind(k);
+    setVue(undefined);
+    setInitial(undefined);
+    setPreset({ registreId });
+    setOpened(true);
+  };
   /** Risque du registre issu d'une étude EBIOS RM : intitulé, étude et scénario préremplis. */
   const createRisk = (name: string, data: Record<string, unknown>) => {
     setEditing(null);
@@ -349,11 +378,11 @@ export function PilotagePage() {
       onChange={chooseScope}
     />
   );
-  // SWOT, style « Verre » (décision du RSSI du 28/11/2026) : le bouton d'ajout d'une analyse quitte la vue compacte pour
-  // l'en-tête de la page, en bouton principal violet ; mêmes droits que le registre (module des analyses). Autres styles
-  // inchangés. Libellé « Ajouter une analyse SWOT » (décision du RSSI du 09/12/2026).
-  const nouvelleAnalyse = verre &&
-    section === 'swot' &&
+  const DispositionRegistre = section === 'responsabilites' ? ColonnesRoles : Fragment;
+  // SWOT (décision du RSSI du 28/11/2026) : le bouton d'ajout d'une analyse quitte la vue compacte pour l'en-tête de la
+  // page, en bouton principal violet ; mêmes droits que le registre (module des analyses). Libellé « Ajouter une analyse
+  // SWOT » (décision du RSSI du 09/12/2026).
+  const nouvelleAnalyse = section === 'swot' &&
     allowed &&
     !!smsi &&
     !!policy.data &&
@@ -381,7 +410,13 @@ export function PilotagePage() {
     <Page>
       <PageHeader
         title={titreRubrique(section)}
-        description={config?.description ?? DESCRIPTIONS_RISQUES[section]}
+        description={
+          ['objectifs', 'indicateurs', 'processus', 'boites', 'metriques', 'revues', 'risques', 'etudes'].includes(
+            section,
+          )
+            ? undefined
+            : (config?.description ?? DESCRIPTIONS_RISQUES[section])
+        }
         actions={
           (selecteurPerimetre || nouvelleAnalyse) && (
             <>
@@ -391,7 +426,7 @@ export function PilotagePage() {
           )
         }
       />
-      {verre && !RUBRIQUES_AVEC_AIDE.has(section) && <AideGuide chemin={'/pilotage/' + section} />}
+      {!RUBRIQUES_AVEC_AIDE.has(section) && <AideGuide chemin={'/pilotage/' + section} />}
       <Stack>
         {retour && (
           <Anchor component={Link} to={retour}>
@@ -416,7 +451,6 @@ export function PilotagePage() {
             {config && (
               <>
                 {section === 'amelioration' && <ImprovementIndicators smsi={smsi} />}
-                {section === 'parties' && !verre && <SynthesePartiesBandeau smsi={smsi} />}
                 {section === 'revues' && (
                   <PreparationRevue smsi={smsi} onCreer={(initial) => create('management_review', initial)} />
                 )}
@@ -427,67 +461,46 @@ export function PilotagePage() {
                 {section === 'boites' && <ObjectifsProcessus smsi={smsi} vue="boites" />}
                 {section === 'audits' && can('pilotage', 'lire') && <PlansSmsi vue="audit" smsi={smsi} />}
                 {section === 'exercices' && <PlansSmsi vue="exo" smsi={smsi} lectureSignaleeAilleurs />}
-                {!['processus', 'objectifs', 'indicateurs', 'boites'].includes(section) && (
-                  <DispositionContexte actif={section === 'contexte'} smsi={smsi}>
-                    <BusinessRegistry
-                      key={smsi + section}
-                      smsi={smsi}
-                      kind={config.kind}
-                      legacyKey={config.legacy}
-                      onOpen={open}
-                      onCreate={create}
-                      onDecision={decide}
-                      onSchedule={setSchedule}
-                      lecturesAnnexes={lecturesAnnexes}
-                    />
-                  </DispositionContexte>
-                )}
-                {/* « Qui décide quoi » (ADR 0115) : matrice RACI des décisions, sous la liste des fiches du registre. */}
-                {section === 'responsabilites' && <QuiDecideQuoi key={smsi} smsi={smsi} />}
+                <DispositionRegistre>
+                  {!['processus', 'objectifs', 'indicateurs', 'boites'].includes(section) && (
+                    <DispositionContexte actif={section === 'contexte'} smsi={smsi}>
+                      <BusinessRegistry
+                        key={smsi + section}
+                        smsi={smsi}
+                        kind={config.kind}
+                        legacyKey={config.legacy}
+                        onOpen={open}
+                        onCreate={create}
+                        onDecision={decide}
+                        onSchedule={setSchedule}
+                        lecturesAnnexes={lecturesAnnexes}
+                      />
+                    </DispositionContexte>
+                  )}
+                  {/* « Qui décide quoi » (ADR 0115) : matrice RACI des décisions, à droite du registre. */}
+                  {section === 'responsabilites' && <QuiDecideQuoi key={smsi} smsi={smsi} />}
+                </DispositionRegistre>
                 {['continuite', 'exercices', 'preuves', 'controles', 'amelioration', 'revues'].includes(section) &&
                   can('import_export', 'exporter') && <ExportRegister smsi={smsi} kind={config.kind} />}
               </>
             )}
+            {section === 'metriques' && <Metriques key={smsi} smsi={smsi} />}
             {section === 'processus-cartes' && <CartesProcessus key={smsi} smsi={smsi} />}
             {section === 'parcours-iso' && <ParcoursIso key={smsi} smsi={smsi} />}
             {section === 'synthese' && (
-              <>
-                {verre ? (
-                  <Group justify="center" className="vb-liens">
-                    <Link to="/pilotage/parcours-iso">Parcours guidés</Link>
-                    <Link to="/pilotage/actions">Actions</Link>
-                    <Link to="/pilotage/bibliotheque">Référentiels</Link>
-                  </Group>
-                ) : (
-                  <Card withBorder>
-                    <Stack>
-                      <Text className="texte-titre">Vos travaux de pilotage</Text>
-                      <Text>
-                        Commencez par vos référentiels et votre contexte, ou reprenez les actions et contrôles en cours.
-                        Les parcours guidés (ISO 27001 / HDS, ou par démarche qualité, sécurité ou intégrée) vous
-                        accompagnent étape par étape.
-                      </Text>
-                      <Group>
-                        <Button component={Link} to="/pilotage/parcours-iso">
-                          Ouvrir les parcours guidés
-                        </Button>
-                        <Button component={Link} to="/pilotage/actions" variant="light">
-                          Voir les actions
-                        </Button>
-                        <Button component={Link} to="/pilotage/bibliotheque" variant="default">
-                          Voir les référentiels
-                        </Button>
-                      </Group>
-                    </Stack>
-                  </Card>
-                )}
+              <Stack className="sp-pilotage">
+                <Group justify="center" className="vb-liens">
+                  <Link to="/pilotage/parcours-iso">Parcours guidés</Link>
+                  <Link to="/pilotage/actions">Actions</Link>
+                  <Link to="/pilotage/bibliotheque">Référentiels</Link>
+                </Group>
                 {smsi === '00000000-0000-4000-8000-000000000001' ? (
                   <TableauPilotage smsi={smsi} />
                 ) : (
                   <ObjectifsPerimetre smsi={smsi} />
                 )}
                 <Overview smsi={smsi} />
-              </>
+              </Stack>
             )}
             {section === 'parcours' && (
               <Journey
@@ -498,47 +511,46 @@ export function PilotagePage() {
               />
             )}
             {['actions', 'recurrences'].includes(section) && can('ecarts', 'lire') && (
-              <>
+              // Tâches récurrentes : la page est enveloppée de « page-recurrences », portée de sa feuille propre
+              // (verre-recurrences.css, refonte visuelle du 15/12/2026) ; le plan d'actions n'est pas touché.
+              <EnveloppeRecurrences actif={section === 'recurrences'}>
                 <Tasks
                   outils={
-                    can('ecarts', 'modifier') &&
-                    (verre ? (
-                      // Style « Verre » : un seul bouton rond « + », qui propose les deux ajouts, celui de la vue en tête
-                      // (critique Verre, constat F71, 11/12/2026).
-                      <Menu position="bottom-end" withinPortal={false}>
-                        <Menu.Target>
-                          <Tooltip label="Ajouter" withArrow>
-                            <ActionIcon variant="default" size="lg" className="outil-rond" aria-label="Ajouter">
-                              <span aria-hidden="true">+</span>
-                            </ActionIcon>
-                          </Tooltip>
-                        </Menu.Target>
-                        <Menu.Dropdown>
-                          <Menu.Item onClick={() => create(section === 'recurrences' ? 'task_series' : 'action')}>
-                            {section === 'recurrences' ? 'Ajouter une tâche récurrente' : 'Ajouter une action'}
-                          </Menu.Item>
-                          <Menu.Item onClick={() => create(section === 'recurrences' ? 'action' : 'task_series')}>
-                            {section === 'recurrences' ? 'Ajouter une action' : 'Ajouter une tâche récurrente'}
-                          </Menu.Item>
-                        </Menu.Dropdown>
-                      </Menu>
-                    ) : (
-                      // Un seul bouton « Ajouter » au bout de la barre, qui propose l'action ou la tâche récurrente
-                      // (critique Verre, constat F71, 11/12/2026) ; libellés verbe et objet dans le menu.
-                      <Menu position="bottom-end">
-                        <Menu.Target>
-                          <Button rightSection={<span aria-hidden="true">▾</span>}>Ajouter</Button>
-                        </Menu.Target>
-                        <Menu.Dropdown>
-                          <Menu.Item onClick={() => create(section === 'recurrences' ? 'task_series' : 'action')}>
-                            {section === 'recurrences' ? 'Ajouter une tâche récurrente' : 'Ajouter une action'}
-                          </Menu.Item>
-                          <Menu.Item onClick={() => create(section === 'recurrences' ? 'action' : 'task_series')}>
-                            {section === 'recurrences' ? 'Ajouter une action' : 'Ajouter une tâche récurrente'}
-                          </Menu.Item>
-                        </Menu.Dropdown>
-                      </Menu>
-                    ))
+                    <>
+                      {/* Les registres s'ouvrent en fenêtre : la liste des registres de la famille, puis le contenu de
+                          celui qu'on ouvre ; plus rien sous le planning (demandes du RSSI du 16/12/2026). */}
+                      <RegistreEnFenetre
+                        series={section === 'recurrences'}
+                        smsi={smsi}
+                        policy={policy.data.definition}
+                        onOpen={open}
+                        onRelation={setRelation}
+                        onCreate={(registreId) =>
+                          createDans(section === 'recurrences' ? 'task_series' : 'action', registreId)
+                        }
+                      />
+                      {/* Un seul bouton rond « + », qui propose les deux ajouts, celui de la vue en tête (critique Verre,
+                          constat F71, 11/12/2026). */}
+                      {can('ecarts', 'modifier') && (
+                        <Menu position="bottom-end" withinPortal={false}>
+                          <Menu.Target>
+                            <Tooltip label="Ajouter" withArrow>
+                              <ActionIcon variant="default" size="lg" className="outil-rond" aria-label="Ajouter">
+                                <span aria-hidden="true">+</span>
+                              </ActionIcon>
+                            </Tooltip>
+                          </Menu.Target>
+                          <Menu.Dropdown>
+                            <Menu.Item onClick={() => create(section === 'recurrences' ? 'task_series' : 'action')}>
+                              {section === 'recurrences' ? 'Ajouter une tâche récurrente' : 'Ajouter une action'}
+                            </Menu.Item>
+                            <Menu.Item onClick={() => create(section === 'recurrences' ? 'action' : 'task_series')}>
+                              {section === 'recurrences' ? 'Ajouter une action' : 'Ajouter une tâche récurrente'}
+                            </Menu.Item>
+                          </Menu.Dropdown>
+                        </Menu>
+                      )}
+                    </>
                   }
                   key={smsi + section}
                   smsi={smsi}
@@ -549,27 +561,18 @@ export function PilotagePage() {
                 {section === 'recurrences' && can('ecarts', 'modifier') && (
                   <SeriesProposees onPreparer={(name, data) => createPreset('task_series', name, data)} />
                 )}
-                {section === 'recurrences' && (
-                  <Registry
-                    smsi={smsi}
-                    fixedKind="task_series"
-                    onOpen={open}
-                    onEvaluation={setEvaluation}
-                    onRelation={setRelation}
-                  />
-                )}
-              </>
+              </EnveloppeRecurrences>
             )}
             {section === 'risques' && can('pilotage', 'lire') && (
               <>
-                <Group>
-                  <Anchor component={Link} to="/pilotage/configuration">
-                    Choisir ou adapter la méthode d’appréciation
-                  </Anchor>
-                </Group>
                 <RegistreRisques
                   ajout={
-                    can('pilotage', 'modifier') && <Button onClick={() => create('risk')}>Ajouter un risque</Button>
+                    <Group gap="sm">
+                      <Anchor component={Link} to="/pilotage/configuration" size="sm">
+                        Méthode d’appréciation
+                      </Anchor>
+                      {can('pilotage', 'modifier') && <Button onClick={() => create('risk')}>Ajouter un risque</Button>}
+                    </Group>
                   }
                   key={smsi}
                   smsi={smsi}
@@ -693,11 +696,18 @@ export function PilotagePage() {
 }
 /** Indicateurs, écarts, conformité et plans de l'outil de suivi (périmètre de l'instance), selon les droits. */
 function TableauPilotage({ smsi }: { smsi: string }) {
+  const can = useCan();
   const q = useQuery({ queryKey: ['synthese'], queryFn: () => get<SyntheseApi>('/api/mur/synthese') });
   return (
     <>
       <ErrorAlert error={q.error} />
-      {q.data && <CartesPilotage s={q.data} objectifs={<ObjectifsPerimetre smsi={smsi} integre />} />}
+      {q.data && (
+        <CartesPilotage
+          liens={{ pilotage: can('pilotage', 'lire'), ecarts: can('ecarts', 'lire') }}
+          s={q.data}
+          objectifs={<ObjectifsPerimetre smsi={smsi} integre />}
+        />
+      )}
       {/* Sans carte d'indicateurs (droits, lecture en échec), les objectifs gardent leur propre carte. */}
       {!q.isPending && !q.data?.indicateurs && <ObjectifsPerimetre smsi={smsi} />}
     </>
@@ -724,8 +734,7 @@ function requeteIndicateursAmelioration(smsi: string) {
 /** Indicateurs d'amélioration. Leur erreur de lecture est affichée par l'alerte unique du registre des constats, placé
     dessous (finition du 06/12/2026) : rien ici tant qu'ils ne sont pas lus. */
 function ImprovementIndicators({ smsi }: { smsi: string }) {
-  // Style « Verre » (décision du RSSI du 02/12/2026) : la note sur les délais devient l'aide « ? » de la tuile du délai.
-  const verre = useStyleVerre();
+  // Décision du RSSI du 02/12/2026 : la note sur les délais devient l'aide « ? » de la tuile du délai.
   const q = useQuery(requeteIndicateursAmelioration(smsi));
   return (
     <Stack>
@@ -753,14 +762,10 @@ function ImprovementIndicators({ smsi }: { smsi: string }) {
               </Text>
             </Card>
             <Card withBorder>
-              {verre ? (
-                <Group gap="xs" wrap="nowrap" justify="space-between">
-                  <Text className="texte-fort">Délai moyen de traitement</Text>
-                  <APropos label="Précisions sur les délais">{q.data.note}</APropos>
-                </Group>
-              ) : (
+              <Group gap="xs" wrap="nowrap" justify="space-between">
                 <Text className="texte-fort">Délai moyen de traitement</Text>
-              )}
+                <APropos label="Précisions sur les délais">{q.data.note}</APropos>
+              </Group>
               <Text>
                 {q.data.meanDays === null
                   ? 'Dates insuffisantes'
@@ -773,7 +778,6 @@ function ImprovementIndicators({ smsi }: { smsi: string }) {
               Cause récurrente : {c.cause} · {pluriel(c.count, 'constat')}
             </Text>
           ))}
-          {!verre && <Text size="sm">{q.data.note}</Text>}
         </>
       )}
     </Stack>

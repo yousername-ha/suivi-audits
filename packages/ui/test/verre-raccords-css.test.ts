@@ -1,7 +1,7 @@
 /* Raccords des fractures visibles du style « Verre » (critique Impeccable, priorité P1 du RSSI, 08/12/2026) : sous-section
    « RACCORDS DES FRACTURES VISIBLES » de verre-lisibilite.css. Elle ne touche que le style « Verre » (chaque sélecteur
    commence par html[data-style='verre'][data-mantine-color-scheme]) ; jetons du verre seulement (aucune couleur codée en
-   dur), ni !important, ni typographie ; elle redéfinit des variables plutôt que de reprendre les règles des autres styles.
+   dur), ni !important, ni typographie ; elle redéfinit des variables plutôt que de reprendre les règles des autres feuilles.
    F2 : tuiles des versions sur la surface opaque du verre, texte contrasté (AA) en clair et en sombre. F3 : variables de
    l'îlot du module Vulnérabilités redéfinies sans bleu nuit, dalles en cartes du verre sans coins lumineux, liens d'action
    en gélules. F4 : lignes des tableaux d'une seule surface opaque, cellule figée comprise, sans flou propre, survol violet.

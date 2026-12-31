@@ -32,7 +32,6 @@ vi.mock('../src/session', async (original) => ({
   ...(await original<Record<string, unknown>>()),
   useMe: () => ME,
   useCan: () => () => true,
-  useStyleVerre: () => true,
   usePreferences: () => ({ prefs: DEFAULT_PREFERENCES, save: async () => undefined }),
 }));
 
@@ -219,17 +218,17 @@ describe('F22 : un seul contrôle du thème, Clair, Sombre ou Système', () => {
 
 /* ------------------------------------------------------------------ F23 : rangée Compte et administration */
 describe('F23 : libellés courts sous les boutons ronds de la rangée', () => {
-  it('chaque entrée a un libellé court, rendu sous le bouton hors du rail, invisible aux lecteurs d’écran', () => {
+  it('chaque entrée a un libellé court, rendu sous le bouton, invisible aux lecteurs d’écran', () => {
     for (const court of ["'Plateforme', 'plateforme', 'Plateforme'", "'parametres', 'Système'", "'compte', 'Compte'"])
       expect(layout).toContain(court);
     expect(layout).toMatch(
-      /\{rangee && !rail && \(\s*<Link to=\{to\} className="nav-rangee__libelle" aria-hidden="true" tabIndex=\{-1\} onClick=\{close\}>/,
+      /\{rangee && \(\s*<Link to=\{to\} className="nav-rangee__libelle" aria-hidden="true" tabIndex=\{-1\} onClick=\{close\}>/,
     );
   });
   it('verre.css : grille de trois entrées, libellé lisible (13 px au moins, graisse 600)', () => {
     const verre = feuille('verre.css');
     expect(verre).toMatch(
-      /\.nav-administration:has\(\.nav-rangee__entree\) \{\s*display: grid;\s*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/,
+      /\.nav-administration:has\(\.nav-rangee__entree\) \{\s*display: grid;\s*(?:\/\*[^*]*\*\/\s*)?grid-template-columns: repeat\(3, minmax\(min-content, 1fr\)\);/,
     );
     expect(verre).toMatch(/\.nav-rangee__libelle \{[^}]*font-size: var\(--verre-texte-min\);\s*font-weight: 600;/);
   });
@@ -281,11 +280,9 @@ describe('F70 : aide « ? » sur les pages du Pilotage qui n’en avaient pas', 
     for (const chemin of ['/pilotage/actions', '/pilotage/risques', '/pilotage/controles'])
       expect(articleDuGuide(chemin, tous), chemin).toBeDefined();
   });
-  it('Pilotage : sous le style « Verre », toute rubrique sans aide propre reçoit l’aide du guide', () => {
+  it('Pilotage : toute rubrique sans aide propre reçoit l’aide du guide', () => {
     const pilotage = source('pages/Pilotage.tsx');
-    expect(pilotage).toContain(
-      "{verre && !RUBRIQUES_AVEC_AIDE.has(section) && <AideGuide chemin={'/pilotage/' + section} />}",
-    );
+    expect(pilotage).toContain("{!RUBRIQUES_AVEC_AIDE.has(section) && <AideGuide chemin={'/pilotage/' + section} />}");
     for (const s of ['actions', 'risques', 'controles', 'recurrences', 'preuves'])
       expect(pilotage).not.toMatch(new RegExp(`RUBRIQUES_AVEC_AIDE = new Set\\(\\[[^\\]]*'${s}'`));
   });

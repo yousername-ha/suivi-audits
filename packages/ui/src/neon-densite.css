@@ -109,10 +109,6 @@
   padding-block-end: var(--suivi-carte-padding);
   margin-block-end: var(--mantine-spacing-sm);
 }
-.nav-neon .nav-marque__texte > strong {
-  font-size: var(--mantine-font-size-sm);
-  font-weight: 500;
-}
 .nav-neon .nav-caption {
   padding-block: var(--mantine-spacing-xs);
   letter-spacing: 0.1em;
@@ -166,12 +162,12 @@
 }
 /* Les deux formes d'onglets possèdent déjà une spécificité forte dans neon-ergonomie.css.
    Reprendre leur sélecteur maintient les deux préférences et évite un !important ou une hauteur figée. */
-html:is([data-onglets='barre'], [data-onglets='pastilles'])
+html[data-onglets='barre']
   :is(.app-main .onglets-rubriques, .mantine-Tabs-list:not([data-orientation='vertical']), .retex-onglets, .as-tabs) {
   gap: var(--mantine-spacing-2xs);
   padding: var(--mantine-spacing-2xs);
 }
-html:is([data-onglets='barre'], [data-onglets='pastilles'])
+html[data-onglets='barre']
   :is(
     .app-main .onglets-rubriques a,
     .mantine-Tabs-list:not([data-orientation='vertical']) > .mantine-Tabs-tab,
@@ -234,27 +230,18 @@ html:is([data-onglets='barre'], [data-onglets='pastilles'])
   padding-block: 0;
   font-weight: 500;
 }
-.app-main :is(.fs-views, .pr-views, .pi-views) {
-  padding: var(--mantine-spacing-2xs);
-}
-.app-main :is(.fs-tool, .pr-tool, .pi-tool) {
-  inline-size: var(--suivi-controle-h);
-  block-size: var(--suivi-controle-h);
-  padding: var(--mantine-spacing-xs);
-}
 
 /* Dalles des registres : même rythme dans les vues existantes, détails et états toujours disponibles. */
-.app-main :is(.fournisseurs-studio, .processus-studio, .parties-studio, .objectifs-studio) {
+.app-main :is(.fournisseurs-studio, .processus-studio, .parties-studio) {
   gap: var(--suivi-section-gap);
 }
-.app-main :is(.fs-summary, .pr-summary, .pi-summary) {
+.app-main :is(.fs-summary, .pi-summary) {
   gap: var(--mantine-spacing-md);
 }
-.app-main :is(.fs-stat, .pr-stat, .pi-stat) {
+.app-main :is(.fs-stat) {
   padding: var(--suivi-carte-padding);
   gap: var(--mantine-spacing-2xs) var(--mantine-spacing-sm);
 }
-.app-main :is(.pr-stat, .pi-stat) > strong,
 .app-main .fs-stat .ris-tuile__nombre {
   font-size: var(--suivi-chiffre);
   font-weight: 600;
@@ -267,32 +254,18 @@ html:is([data-onglets='barre'], [data-onglets='pastilles'])
   inline-size: 1.75rem;
   block-size: 1.75rem;
 }
-.app-main :is(.fs-workspace, .pr-workspace, .pi-workspace, .bb-workspace) {
+.app-main :is(.fs-workspace, .pr-workspace, .bb-workspace) {
   padding: var(--suivi-carte-padding);
 }
-.app-main .fournisseurs-studio .fs-table {
-  border-spacing: 0 var(--mantine-spacing-xs);
-}
 .app-main .fournisseurs-studio .data-table thead th,
-.app-main .fournisseurs-studio .data-table thead th:first-child,
-.app-main .fournisseurs-studio tr.fs-row > td {
+.app-main .fournisseurs-studio .data-table thead th:first-child {
   padding-block: var(--suivi-cellule-py);
   padding-inline: var(--mantine-spacing-sm);
-}
-.app-main .fs-identity strong {
-  font-size: var(--mantine-font-size-sm);
-  font-weight: 500;
 }
 .app-main .fs-chip {
   min-height: var(--suivi-statut-h);
   padding-block: var(--mantine-spacing-2xs);
   font-weight: 500;
-}
-.app-main :is(.fs-cell, .fs-pair) {
-  gap: var(--mantine-spacing-xs);
-}
-.app-main .neon-analytics {
-  --na-hauteur: var(--suivi-graphique-h);
 }
 
 /* Poste vulnérabilités : le radar ne grossit plus jusqu'à remplir toute la hauteur d'un écran 4K. */

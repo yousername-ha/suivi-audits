@@ -3,9 +3,8 @@
    CartesProcessus et les écritures dans FicheCarteProcessus. Le corps d'une carte ouvre la consultation (clic, Entrée,
    Espace) ; le bouton centré déplie la finalité et les sous-processus. Les résultats défilent dans leur propre zone.
    Recherche et filtres des listes (refonte Verre, 27/11/2026) : vues, recherche (nom, code, pilote, finalité, type),
-   puces Type, Pilote et Rattachement présent avec leur nombre, création au bout de la ligne ; les en-têtes de la liste
-   compacte restent décoratifs (aria-hidden), sans filtre. */
-import { useStyleVerre } from '../session';
+   création au bout de la ligne, sans puces ; les en-têtes de la liste compacte restent décoratifs (aria-hidden), sans
+   filtre. */
 import { Button } from '@mantine/core';
 import { useReducedMotion } from '@mantine/hooks';
 import { retenirFocusFiche } from '@suivi/ui';
@@ -17,15 +16,9 @@ import {
   type ProcessusCartes,
 } from '@suivi/shared';
 import { useId, useState } from 'react';
-import { BoiteOutils, Surligne, type CriterePuces } from '../components/BarreOutils';
-import { compterPuces } from '../components/recherche-liste';
+import { BoiteOutils, Surligne } from '../components/BarreOutils';
 import { ficheCliquable } from '../fiche-cliquable';
-import {
-  filtrerProcessus,
-  regrouperProcessus,
-  SANS_TYPE_PROCESSUS,
-  type FiltresProcessus,
-} from './processus-presentation';
+import { filtrerProcessus, regrouperProcessus, type FiltresProcessus } from './processus-presentation';
 import { ProcessusIcone as Icone } from './ProcessusIcone';
 
 /** Compteurs d'une carte : une catégorie inaccessible (« — ») se distingue d'une catégorie vide (0). */
@@ -71,7 +64,6 @@ export function ProcessusStudio({
   onCreate: () => void;
 }) {
   const id = useId();
-  const verre = useStyleVerre();
   const [vue, setVue] = useState<'cartes' | 'liste'>('cartes');
   const [filtres, setFiltres] = useState<FiltresProcessus>(FILTRES_VIDES);
   const [deplies, setDeplies] = useState<Record<string, boolean>>({});
@@ -87,44 +79,6 @@ export function ProcessusStudio({
   const champ = (cle: keyof FiltresProcessus, valeur: string) => setFiltres((old) => ({ ...old, [cle]: valeur }));
   const reinitialiser = () => setFiltres(FILTRES_VIDES);
   const filtresActifs = Object.values(filtres).filter(Boolean).length;
-  const codesTypes = [
-    ...new Set([...donnees.types.map((t) => t.code), ...donnees.processus.map((p) => p.family).filter(Boolean)]),
-  ];
-  const optionsTypes = codesTypes.map((code) => {
-    const t = donnees.types.find((x) => x.code === code);
-    return { value: code, label: t ? t.label + (t.archived ? ' (archivé)' : '') : code };
-  });
-  const puces: CriterePuces[] = [
-    {
-      cle: 'type',
-      libelle: 'Type de processus',
-      valeur: filtres.type || null,
-      options: compterPuces(donnees.processus, (p) => p.family || SANS_TYPE_PROCESSUS, {
-        ordre: [...codesTypes, SANS_TYPE_PROCESSUS],
-        libelle: (v) =>
-          v === SANS_TYPE_PROCESSUS ? 'Sans type' : (optionsTypes.find((t) => t.value === v)?.label ?? v),
-      }),
-      onChange: (v) => champ('type', v ?? ''),
-    },
-    {
-      cle: 'pilote',
-      libelle: 'Pilote',
-      valeur: filtres.pilote || null,
-      options: compterPuces(donnees.processus, (p) => p.owner),
-      onChange: (v) => champ('pilote', v ?? ''),
-    },
-    {
-      cle: 'rattachement',
-      libelle: 'Rattachement présent',
-      valeur: filtres.rattachement || null,
-      options: compterPuces(
-        donnees.processus,
-        (p) => NATURES_RATTACHEMENT.filter((n) => !indisponibles.includes(n) && !!p.rattaches[n]?.length),
-        { ordre: NATURES_RATTACHEMENT, libelle: (v) => LIBELLES_RATTACHEMENT[v as NatureRattachement] ?? v },
-      ),
-      onChange: (v) => champ('rattachement', (v ?? '') as NatureRattachement | ''),
-    },
-  ];
   const sousProcessus = (p: CarteProcessus, vus = new Set<string>()) => {
     if (vus.has(p.id)) return null;
     const deja = new Set([...vus, p.id]),
@@ -194,18 +148,9 @@ export function ProcessusStudio({
             aria-label={`${deplie ? 'Masquer' : 'Afficher'} ${objet} de ${p.name}`}
             onClick={() => setDeplies((old) => ({ ...old, [p.id]: !old[p.id] }))}
           >
-            {verre ? (
-              <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-                <path
-                  d={deplie ? 'M3 10l5-5 5 5' : 'M3 6l5 5 5-5'}
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                />
-              </svg>
-            ) : (
-              <span aria-hidden="true">{deplie ? '−' : '+'}</span>
-            )}
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+              <path d={deplie ? 'M3 10l5-5 5 5' : 'M3 6l5 5 5-5'} fill="none" stroke="currentColor" strokeWidth="1.6" />
+            </svg>
           </button>
         </div>
       </article>
@@ -234,7 +179,6 @@ export function ProcessusStudio({
             onChange: (v) => champ('recherche', v),
             placeholder: 'Nom, code, pilote, finalité…',
           }}
-          puces={verre ? [] : puces}
           onToutEffacer={reinitialiser}
           ajout={
             modifiable && (
@@ -249,21 +193,6 @@ export function ProcessusStudio({
             )
           }
         />
-        {/* Chiffres du périmètre en une ligne : le bandeau « Périmètre affiché », qui répétait la liste de l'en-tête de
-            page, est retiré (décision du RSSI du 18/11/2026). */}
-        {!verre && (
-          <p className="pr-resume">
-            <span>
-              <b>{donnees.processus.length}</b> processus
-            </span>
-            <span>
-              <b>{new Set(donnees.processus.map((p) => p.family).filter(Boolean)).size}</b> types utilisés
-            </span>
-            <span>
-              <b>{donnees.processus.filter((p) => p.owner).length}</b> pilotes renseignés
-            </span>
-          </p>
-        )}
         <div className="pr-content" role="region" tabIndex={0} aria-label="Processus affichés">
           {!visibles.length ? (
             <div className="pr-empty">

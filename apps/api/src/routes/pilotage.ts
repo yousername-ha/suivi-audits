@@ -5,6 +5,7 @@ import {
   GRC_MODULES,
   MatriceDecisionsBody,
   MatriceDecisionsReponse,
+  MetriqueBody,
   PilotageRecord,
   Recurrence,
   SuppressionBody,
@@ -196,6 +197,62 @@ export const pilotageRoutes = [
       types: await svc.typesProcessus.lister(),
       ...(await new PilotageProcessusCartes(svc.grc).lire(params.smsi, (s as Session).user)),
     }),
+  }),
+  /* Métriques du périmètre (ADR 0123) : chiffres bruts relevés par les tâches récurrentes, utilisés dans les formules. */
+  route({
+    tags: ['Pilotage'],
+    access: 'pilotage:lire' as const,
+    method: 'GET',
+    url: '/api/grc/:smsi/pilotage/metriques',
+    params: scope,
+    summary:
+      'Métriques du périmètre : dernier relevé, tâches récurrentes qui les relèvent, indicateurs qui les utilisent',
+    handler: async ({ svc, s, params }) => ({
+      items: await svc.grc.metriques.lister(params.smsi, (s as Session).user),
+    }),
+  }),
+  route({
+    tags: ['Pilotage'],
+    access: 'pilotage:lire' as const,
+    method: 'GET',
+    url: '/api/grc/:smsi/pilotage/metriques/:id/releves',
+    params: scope.extend({ id: z.uuid() }),
+    summary: 'Évolution d’une métrique : tous ses relevés, du plus ancien au plus récent',
+    handler: async ({ svc, s, params }) => svc.grc.metriques.evolution(params.smsi, params.id, (s as Session).user),
+  }),
+  route({
+    tags: ['Pilotage'],
+    access: 'pilotage:modifier' as const,
+    method: 'POST',
+    url: '/api/grc/:smsi/pilotage/metriques',
+    params: scope,
+    body: MetriqueBody,
+    status: 201,
+    summary: 'Créer une métrique (nom et unité)',
+    handler: async ({ svc, s, params, body, ip }) =>
+      svc.grc.metriques.creer(params.smsi, body, (s as Session).user, ip),
+  }),
+  route({
+    tags: ['Pilotage'],
+    access: 'pilotage:modifier' as const,
+    method: 'PUT',
+    url: '/api/grc/:smsi/pilotage/metriques/:id',
+    params: scope.extend({ id: z.uuid() }),
+    body: MetriqueBody,
+    summary: 'Renommer une métrique ou changer son unité',
+    handler: async ({ svc, s, params, body, ip }) =>
+      svc.grc.metriques.modifier(params.smsi, params.id, body, (s as Session).user, ip),
+  }),
+  route({
+    tags: ['Pilotage'],
+    access: 'pilotage:supprimer' as const,
+    method: 'DELETE',
+    url: '/api/grc/:smsi/pilotage/metriques/:id',
+    params: scope.extend({ id: z.uuid() }),
+    query: SuppressionBody,
+    summary: 'Supprimer une métrique et ses relevés (refusé si un indicateur l’utilise)',
+    handler: async ({ svc, s, params, ip }) =>
+      svc.grc.metriques.supprimer(params.smsi, params.id, (s as Session).user, ip),
   }),
   route({
     ...base,

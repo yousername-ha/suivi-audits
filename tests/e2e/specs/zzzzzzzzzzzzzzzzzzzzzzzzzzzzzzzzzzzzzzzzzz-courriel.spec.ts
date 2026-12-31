@@ -37,7 +37,9 @@ test('Courriel : configuration, mot de passe scellé, test réel dont l’échec
     await expect(fenetre.getByText('Flux « Courriel (SMTP/SMTPS) » fermé')).toBeVisible();
     await expect(fenetre.getByRole('link', { name: 'Résumé des flux vers l’extérieur' })).toBeVisible();
 
-    await fenetre.getByLabel('Activer l’envoi de courriels').check({ force: true });
+    // Au clavier : un clic forcé tombait à côté tant que la fenêtre finissait de s'ouvrir.
+    await fenetre.getByLabel('Activer l’envoi de courriels').press('Space');
+    await expect(fenetre.getByLabel('Activer l’envoi de courriels')).toBeChecked();
     await fenetre.getByLabel('Serveur SMTP (nom d’hôte)').fill('smtp.invalid');
     await fenetre.getByLabel('Compte (laisser vide pour un relais sans authentification)').fill('compte-test');
     await fenetre.getByLabel('Adresse d’expédition').fill('suivi@exemple.test');

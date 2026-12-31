@@ -1,6 +1,5 @@
 /* Typographie sobre du style « Verre », modes clair et sombre (demandes du RSSI du 02/12/2026 : « la clarté avant tout, pas
-   de texte gras inutile » ; « de la qualité plutôt que de la quantité »). La feuille verre-sobre.css ne touche jamais les
-   autres styles : chaque règle est limitée à html[data-style='verre'][data-mantine-color-scheme] (les deux modes). Elle
+   de texte gras inutile » ; « de la qualité plutôt que de la quantité »). Dans la feuille verre-sobre.css, chaque règle est limitée à html[data-style='verre'][data-mantine-color-scheme] (les deux modes). Elle
    ne porte que de la typographie et la mise en page qui l'accompagne (ni couleur, ni fond, ni ombre) : graisses de 500 à
    700 (700 pour les seuls grands chiffres), 13 px au moins, capitales peu espacées. Les assertions de graisse viennent de
    verre-clair-css.test.ts (mode clair sobre, 02/12/2026), étendues au mode sombre. La teinte « Nuit technique » est

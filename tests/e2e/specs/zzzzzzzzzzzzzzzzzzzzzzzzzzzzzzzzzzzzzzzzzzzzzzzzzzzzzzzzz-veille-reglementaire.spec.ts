@@ -135,13 +135,18 @@ test('Veille réglementaire : qualification en un clic (données fictives)', asy
     await page.goto('/veille-reglementaire');
     const liste = page.getByRole('list', { name: 'Publications' });
     await expect(liste).toContainText('Publication fictive de l’ANSSI');
-    await expect(liste.getByRole('link', { name: 'Lire sur le site de la source' })).toHaveAttribute(
-      'rel',
-      'noopener noreferrer',
-    );
-    const groupe = liste.getByRole('group', { name: /Qualifier « Publication fictive/ });
+    await expect(liste).toContainText('À qualifier');
+    // Rendu Verre : liste compacte à gauche ; la publication choisie (lien, qualification) s'affiche à droite.
+    await liste.getByRole('button', { name: /Publication fictive de l’ANSSI/ }).click();
+    const detail = page.getByRole('region', { name: 'Publication choisie' });
+    await expect(detail.getByRole('heading', { name: 'Publication fictive de l’ANSSI', level: 2 })).toBeVisible();
+    const lien = detail.getByRole('link', { name: 'Lire sur le site de la source (nouvel onglet)', exact: true });
+    await expect(lien).toHaveAttribute('href', PUBLICATION.lien);
+    await expect(lien).toHaveAttribute('rel', 'noopener noreferrer');
+    const groupe = detail.getByRole('group', { name: /Qualifier « Publication fictive/ });
     await groupe.getByRole('button', { name: 'Impactant' }).click();
-    await expect(liste).toContainText('Qualifiée par Nom fictif');
+    await expect(detail).toContainText('Qualifiée par Nom fictif');
+    await expect(liste).toContainText('Impactant');
     await expect(groupe.getByRole('button', { name: 'Impactant' })).toHaveAttribute('aria-pressed', 'true');
     expect(envois).toEqual([{ statut: 'impactant', ifMatch: '"4"' }]);
     expect(problems).toEqual([]);

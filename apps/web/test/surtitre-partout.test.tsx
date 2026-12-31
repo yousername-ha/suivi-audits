@@ -21,28 +21,23 @@ import {
   localiser,
 } from '../src/navigation';
 
-const { etat } = vi.hoisted(() => ({ etat: { verre: false } }));
 const ME = {
   stage: 'ok',
   user: { id: 'u-fictif', username: 'personne.fictive', displayName: 'Personne Fictive', sso: false },
   permissions: [],
   preferences: undefined,
   passwordMinLength: 12,
-  appearance: { style: 'standard', theme: 'clair', densite: 'confort' },
+  appearance: { style: 'verre', theme: 'clair', densite: 'confort' },
   orgName: 'Organisation fictive',
   version: 'test',
 } as unknown as MeOut;
 vi.mock('../src/session', async (original) => ({
   ...(await original<Record<string, unknown>>()),
-  useMe: () => ({ ...ME, appearance: { ...ME.appearance, style: etat.verre ? 'verre' : 'standard' } }),
+  useMe: () => ME,
   useCan: () => () => true,
   usePermission: () => () => true,
-  useStyleVerre: () => etat.verre,
   usePreferences: () => ({ prefs: DEFAULT_PREFERENCES, save: async () => undefined }),
 }));
-beforeEach(() => {
-  etat.verre = false;
-});
 
 const source = (f: string) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8');
 const feuille = (f: string) =>
@@ -272,15 +267,12 @@ describe('règles du surtitre (style « Verre »)', () => {
 
 /* ------------------------------------------------------------------ Pages corrigées */
 describe('pages corrigées : un seul h1, dans l’en-tête commun enfant direct de la page', () => {
-  it('Rapport de pilotage des vulnérabilités (tous styles) : en-tête hors de la zone d’écran, avant elle', async () => {
+  it('Rapport de pilotage des vulnérabilités : en-tête hors de la zone d’écran, avant elle', async () => {
     const { RapportPage } = await import('../src/vulnerabilites/Rapport');
-    for (const verre of [false, true]) {
-      etat.verre = verre;
-      const { page, entete } = enTeteCommun(rendre(createElement(RapportPage)));
-      expect(page.enfants[0]).toBe(entete);
-      expect(page.enfants.some((n) => n.classes.includes('rapport-ecran'))).toBe(true);
-      expect(tous(entete).some((n) => n.classes.includes('rapport-ecran'))).toBe(false);
-    }
+    const { page, entete } = enTeteCommun(rendre(createElement(RapportPage)));
+    expect(page.enfants[0]).toBe(entete);
+    expect(page.enfants.some((n) => n.classes.includes('rapport-ecran'))).toBe(true);
+    expect(tous(entete).some((n) => n.classes.includes('rapport-ecran'))).toBe(false);
   });
 
   it('Rapport : le titre du document est un h2', async () => {
@@ -346,21 +338,20 @@ describe('pages corrigées : un seul h1, dans l’en-tête commun enfant direct 
     expect(flux.match(/<PageHeader title=/g)).toHaveLength(3);
   });
 
-  it('Documents (autres styles) : h1 dans l’en-tête commun, présence à droite', async () => {
+  it('Documents : h1 dans l’en-tête commun, présence à droite', async () => {
     const { DocumentsPage } = await import('../src/pages/Documents');
     const html = rendre(createElement(DocumentsPage), '/documents', '/documents/:id?');
     enTeteCommun(html);
     expect(html).toMatch(/<h1[^>]*>Documents et liens<\/h1>/);
   });
 
-  it('Veille réglementaire (« Verre ») : un seul surtitre (la famille), la dernière collecte sous le titre', async () => {
+  it('Veille réglementaire : un seul surtitre (la famille), la dernière collecte sous le titre', async () => {
     const vr = source('veille-reglementaire/VeilleReglementaire.tsx');
     expect(vr).not.toContain('className="vr-verre__surtitre"');
     expect(vr).toMatch(/<PageHeader\s+title="Veille réglementaire"\s+description=\{/);
     expect(vr).toContain('Dernière collecte le <span className="horodatage">{fmtDate(s.derniereCollecteLe)}</span>');
     expect(vr).toContain("'Dernière collecte : jamais'");
     const { VeilleReglementairePage } = await import('../src/veille-reglementaire/VeilleReglementaire');
-    etat.verre = true;
     const html = rendre(createElement(VeilleReglementairePage), '/veille-reglementaire');
     expect(html).toContain('class="vr-verre"');
     enTeteCommun(html);

@@ -32,7 +32,7 @@ import { Link } from 'react-router';
 import { EnteteVulnerabilites } from './EnteteVulnerabilites';
 import { get } from '../api';
 import { fmtDate } from '../components/common';
-import { useCan, useStyleVerre } from '../session';
+import { useCan } from '../session';
 import {
   ADRESSE_RAPPORT,
   cellule,
@@ -87,9 +87,6 @@ export function CourbeTendance({
   entieres?: boolean;
 }) {
   const id = useId();
-  // Critique Verre, constat F84 (11/12/2026) : sous « Verre », début, fin et échelle écrits sous le dessin, à 13 px, au
-  // lieu de graduations dessinées dans le SVG (20 px environ à la largeur commune des graphiques).
-  const verre = useStyleVerre();
   const premier = points[0]?.etiquetteLongue ?? '';
   const dernier = points.at(-1)?.etiquetteLongue ?? '';
   return (
@@ -111,8 +108,10 @@ export function CourbeTendance({
           etiquettes={points.map((p) => p.etiquetteLongue)}
           marques
           entieres={entieres}
-          aire={verre}
-          axesHors={verre}
+          // Critique Verre, constat F84 (11/12/2026) : début, fin et échelle écrits sous le dessin, à 13 px, au lieu de
+          // graduations dessinées dans le SVG (20 px environ à la largeur commune des graphiques).
+          aire
+          axesHors
         />
       </div>
       <DataTable label={`${titre} : tableau`}>

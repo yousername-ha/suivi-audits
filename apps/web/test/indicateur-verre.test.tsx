@@ -9,7 +9,6 @@ import { GraphiqueSerie } from '../src/pilotage/FicheIndicateurVerre';
 import {
   alerteSaisie,
   dernieresMesures,
-  geometrieSerie,
   libelleCible,
   libelleSens,
   lienSource,
@@ -116,22 +115,13 @@ describe('lien du pied et graphique', () => {
     expect(lienSource('interneNcMajOpen')?.to).toBe('/pilotage/amelioration');
     expect(lienSource(undefined)).toBeNull();
   });
-  it('abscisse au temps, ordonnée inversée, zone de la cible du bon côté', () => {
-    const serie = serieIndicateur(delai, 'tout');
-    const g = geometrieSerie(delai, serie, 600, 200);
-    expect(g.points).toHaveLength(5);
-    expect(g.points[0]!.x).toBe(6);
-    expect(g.points.at(-1)!.x).toBe(594);
-    // La plus forte valeur est la plus haute (ordonnée la plus faible).
-    expect(Math.min(...g.points.map((p) => p.y))).toBe(g.points[0]!.y);
-    expect(g.ligne.startsWith('M6 ')).toBe(true);
-    expect(g.aire.endsWith('Z')).toBe(true);
-    // Cible ≤ : la zone respectée est sous la ligne de cible.
-    expect(g.cible!.zone).toEqual({ y: g.cible!.y, hauteur: Math.round((200 - g.cible!.y) * 10) / 10 });
-    expect(g.reperes).toHaveLength(5);
-    const h = geometrieSerie(taux, serieIndicateur(taux, 'tout'), 600, 200);
-    expect(h.cible!.zone).toEqual({ y: 0, hauteur: h.cible!.y });
-    expect(geometrieSerie({ dir: '=', target: 'Oui' }, serie, 600, 200).cible).toBeNull();
+  it('trace un taux en pourcentage, la cible comprise', () => {
+    const h = renderToStaticMarkup(
+      createElement(MantineProvider, null, createElement(GraphiqueSerie, { indicateur: taux, periode: 'tout' })),
+    );
+    expect(h).toContain('31 mai 2026 : 80\u00a0% (hors cible), 30 juin 2026 : 88\u00a0%');
+    expect(h).toContain('cible 85');
+    expect(h).not.toContain('style=');
   });
   it('sans mesure chiffrée sur la période : un message plutôt qu’un graphique vide', () => {
     const h = renderToStaticMarkup(

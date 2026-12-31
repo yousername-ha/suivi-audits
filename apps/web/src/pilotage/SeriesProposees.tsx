@@ -1,23 +1,20 @@
 /* Séries récurrentes proposées (ISO 9001:2015) : modèles tirés du texte de la norme, sans fréquence. Rien n'est planifié
-   d'office : la série est préparée inactive, l'organisme choisit la fréquence, puis l'active. En style « Verre » (dessin
-   TachesTimeline du 27/11/2026), le bloc est replié derrière le lien « Séries proposées par la norme » du pied de la
-   Timeline (paramètre d'adresse « tnorme ») ; les autres styles le montrent toujours. */
-import { Button, Card, Drawer, Group, Stack, Text } from '@mantine/core';
+   d'office : la série est préparée inactive, l'organisme choisit la fréquence, puis l'active. Dessin TachesTimeline du
+   27/11/2026 : le bloc est replié derrière le lien « Séries proposées par la norme » du pied de la Timeline (paramètre
+   d'adresse « tnorme »). */
+import { Button, Drawer, Group, Stack, Text } from '@mantine/core';
 import { jourParis, SERIES_PROPOSEES, type SerieProposee } from '@suivi/shared';
-import { useRef } from 'react';
 import { useFiltreUrl } from '../components/filtre-url';
 import { ID_SERIES_PROPOSEES } from '../grc/TimelineOccurrences';
-import { useCan, useMe } from '../session';
+import { useCan } from '../session';
 
 export function SeriesProposees({ onPreparer }: { onPreparer: (name: string, data: Record<string, unknown>) => void }) {
   const can = useCan();
-  const verre = useMe().appearance.style === 'verre';
   const [norme, setNorme] = useFiltreUrl('tnorme', '0');
-  const bloc = useRef<HTMLDivElement>(null);
-  const ouvert = !verre || norme === '1';
+  const ouvert = norme === '1';
   const preparer = (s: SerieProposee) => {
     // Le volet se referme : la fiche de la série préparée s'ouvre à sa place.
-    if (verre) setNorme('0');
+    setNorme('0');
     onPreparer(s.titre, {
       description: `${s.description} (ISO 9001:2015, article ${s.article})`,
       recurrence: {
@@ -61,24 +58,18 @@ export function SeriesProposees({ onPreparer }: { onPreparer: (name: string, dat
       ))}
     </Stack>
   );
-  // Style « Verre » : volet à droite, ouvert depuis le volet des compléments de la Timeline ; rien dans la page.
-  if (verre)
-    return (
-      <Drawer
-        opened={ouvert}
-        onClose={() => setNorme('0')}
-        title="Séries proposées par la norme"
-        position="right"
-        size="lg"
-        lockScroll={false}
-        closeButtonProps={{ 'aria-label': 'Fermer les séries proposées' }}
-      >
-        <div id={ID_SERIES_PROPOSEES}>{contenu}</div>
-      </Drawer>
-    );
+  // Volet à droite, ouvert depuis le volet des compléments de la Timeline ; rien dans la page.
   return (
-    <Card withBorder aria-label="Séries proposées" id={ID_SERIES_PROPOSEES} ref={bloc}>
-      {contenu}
-    </Card>
+    <Drawer
+      opened={ouvert}
+      onClose={() => setNorme('0')}
+      title="Séries proposées par la norme"
+      position="right"
+      size="lg"
+      lockScroll={false}
+      closeButtonProps={{ 'aria-label': 'Fermer les séries proposées' }}
+    >
+      <div id={ID_SERIES_PROPOSEES}>{contenu}</div>
+    </Drawer>
   );
 }

@@ -1,8 +1,8 @@
 /* Graisses des textes posées par classe (demande du RSSI du 02/12/2026 : « de la clarté, une plateforme épurée ») : la prop
    Mantine `fw` écrivait un style en ligne que le style « Verre » ne pouvait pas ramener à son échelle. Les composants
-   posent désormais une classe de la charte : texte-moyen, texte-fort, texte-titre ou texte-appuye. Hors du style « Verre »,
-   chaque classe garde la graisse de la prop qu'elle remplace (rendu identique au pixel des styles « Sauge » et « Clair
-   bleuté ») ; sous le style « Verre », verre-sobre.css la ramène à l'échelle 500 / 600. */
+   posent désormais une classe de la charte : texte-moyen, texte-fort, texte-titre ou texte-appuye. Chaque classe garde la
+   graisse de la prop qu'elle remplace (styles.css) ; sous le style « Verre », seul style depuis l'ADR 0121,
+   verre-sobre.css la ramène à l'échelle 500 / 600. */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -19,7 +19,7 @@ const fichiers = (dir: string): string[] =>
   });
 const sansCommentaires = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ');
 
-/** Graisse de chaque classe hors du style « Verre » (celle de la prop remplacée) et sous le style « Verre ». */
+/** Graisse de chaque classe par la règle de base (celle de la prop remplacée) et sous le style « Verre ». */
 const CLASSES = {
   'texte-moyen': { base: 500, verre: 500 },
   'texte-fort': { base: 600, verre: 500 },
@@ -50,7 +50,7 @@ describe('graisses des textes : classes de la charte, sans prop fw', () => {
     expect(inconnues).toEqual([]);
   });
 
-  it('hors du style « Verre » : la graisse de la prop remplacée, avec la priorité qu’avait le style en ligne', () => {
+  it('règle de base (styles.css) : la graisse de la prop remplacée, avec la priorité qu’avait le style en ligne', () => {
     const styles = sansCommentaires(readFileSync(path.join(UI, 'styles.css'), 'utf8'));
     for (const [c, { base }] of Object.entries(CLASSES)) {
       // :not(#_) donne au sélecteur le poids d'un identifiant : aucune règle de classe ne l'emporte, comme sur un style

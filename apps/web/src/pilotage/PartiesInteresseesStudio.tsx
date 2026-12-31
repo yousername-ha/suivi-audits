@@ -10,8 +10,7 @@ import { ActionIcon, Button, Tooltip } from '@mantine/core';
 import { useReducedMotion } from '@mantine/hooks';
 import { type GrcObject, jourParis, pluriel } from '@suivi/shared';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { BoiteOutils, Surligne, type CriterePuces } from '../components/BarreOutils';
-import { compterPuces } from '../components/recherche-liste';
+import { BoiteOutils, Surligne } from '../components/BarreOutils';
 import { ficheCliquable } from '../fiche-cliquable';
 import { liaisonsParties, parcoursParties, cheminPartie, type CartePartie, type RoutePartie } from './parties-liaisons';
 
@@ -367,27 +366,10 @@ function Panorama({
   );
 }
 
-const sansAccents = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLocaleLowerCase('fr');
-
-const NATURES: Record<string, string> = { Interne: 'Internes', Externe: 'Externes', 'À préciser': 'Nature à préciser' };
-const EXIGENCES: Record<string, string> = {
-  Oui: 'Exigences traitées',
-  Partiel: 'Exigences partiellement traitées',
-  Non: 'Exigences non traitées',
-  unknown: 'Exigences non renseignées',
-};
-const REVUES: Record<string, string> = {
-  check: 'À revoir',
-  missing: 'Revue non renseignée',
-  recent: 'Revue de moins d’un an',
-};
-
 /** Présentation du registre déjà chargé : aucune requête ou écriture métier supplémentaire. */
 export function PartiesInteresseesStudio({
-  verre = false,
   objects,
   scopeName,
-  owner,
   writable,
   loading,
   total,
@@ -397,10 +379,8 @@ export function PartiesInteresseesStudio({
   registreOuvert,
   pagination,
 }: {
-  verre?: boolean;
   objects: GrcObject[];
   scopeName: string;
-  owner: (o: GrcObject) => string;
   writable: boolean;
   loading: boolean;
   total: number;
@@ -411,108 +391,24 @@ export function PartiesInteresseesStudio({
   registreOuvert: boolean;
   pagination: ReactNode;
 }) {
-  // Style « Verre » : le panorama est la seule vue (décision du RSSI du 12/12/2026) ; la liste compacte n'y est plus
-  // proposée, le registre détaillé reste accessible par « … ».
-  const [mode, setMode] = useState<'panorama' | 'list'>('panorama');
-  const [query, setQuery] = useState(''),
-    [nature, setNature] = useState('all'),
-    [addressed, setAddressed] = useState('all'),
-    [review, setReview] = useState('all'),
-    [category, setCategory] = useState('all'),
-    [responsable, setResponsable] = useState('all');
+  // Le panorama est la seule vue (décision du RSSI du 12/12/2026) ; la liste compacte n'est plus proposée, le registre
+  // détaillé reste accessible par le bouton rond à gauche du titre.
   // Animations en continu (ADR 0099) : seule la préférence système de mouvement réduit les arrête.
   const moving = !useReducedMotion();
-  const active = [nature, addressed, review, category, responsable].filter((v) => v !== 'all').length + Number(!!query);
-  const items = objects.filter(
-    (o) =>
-      (!query ||
-        sansAccents(
-          [o.name, ...Object.values(o.data).filter((v) => typeof v === 'string'), owner(o)].join(' '),
-        ).includes(sansAccents(query))) &&
-      (nature === 'all' || naturePartie(o) === nature) &&
-      (addressed === 'all' || (textePartie(o.data.addressed) || 'unknown') === addressed) &&
-      (category === 'all' || textePartie(o.data.category) === category) &&
-      (responsable === 'all' || owner(o) === responsable) &&
-      (review === 'all' ||
-        (review === 'check' ? revuePartie(o) : review === 'missing' ? !o.data.reviewedAt : !revuePartie(o))),
-  );
-  const reset = () => {
-    setQuery('');
-    setNature('all');
-    setAddressed('all');
-    setReview('all');
-    setCategory('all');
-    setResponsable('all');
-  };
-  const valeur = (v: string) => (v === 'all' ? null : v);
-  // Puces (refonte Verre, 27/11/2026) : valeurs présentes parmi les fiches chargées, avec leur nombre. « À revoir »
-  // (date absente ou de plus de 365 jours) recoupe « Revue non renseignée » : une seule des deux est retenue à la fois.
-  const puces: CriterePuces[] = [
-    {
-      cle: 'pinat',
-      libelle: 'Nature',
-      valeur: valeur(nature),
-      options: compterPuces(objects, naturePartie, {
-        ordre: ['Externe', 'Interne', 'À préciser'],
-        libelle: (v) => NATURES[v] ?? v,
-      }),
-      onChange: (v) => setNature(v ?? 'all'),
-    },
-    {
-      cle: 'pirev',
-      libelle: 'Dernière revue',
-      valeur: valeur(review),
-      options: compterPuces(
-        objects,
-        (o) => (revuePartie(o) ? ['check', ...(o.data.reviewedAt ? [] : ['missing'])] : ['recent']),
-        {
-          ordre: ['check', 'missing', 'recent'],
-          libelle: (v) => REVUES[v] ?? v,
-          ton: (v) => (v === 'check' ? 'alerte' : undefined),
-        },
-      ),
-      onChange: (v) => setReview(v ?? 'all'),
-    },
-    {
-      cle: 'piexi',
-      libelle: 'Exigences traitées',
-      valeur: valeur(addressed),
-      options: compterPuces(objects, (o) => textePartie(o.data.addressed) || 'unknown', {
-        ordre: ['Non', 'Partiel', 'Oui', 'unknown'],
-        libelle: (v) => EXIGENCES[v] ?? v,
-      }),
-      onChange: (v) => setAddressed(v ?? 'all'),
-    },
-    {
-      cle: 'picat',
-      libelle: 'Catégorie',
-      valeur: valeur(category),
-      options: compterPuces(objects, (o) => textePartie(o.data.category)),
-      onChange: (v) => setCategory(v ?? 'all'),
-    },
-    {
-      cle: 'piresp',
-      libelle: 'Responsable',
-      valeur: valeur(responsable),
-      options: compterPuces(objects, owner),
-      onChange: (v) => setResponsable(v ?? 'all'),
-    },
-  ];
+  const items = objects;
   const titre = `${total} partie${total > 1 ? 's' : ''} intéressée${total > 1 ? 's' : ''}`;
-  // Registre détaillé : en Verre, bouton rond discret à gauche du titre ; ailleurs, « … » au bout de la barre.
   const basculeRegistre = (
-    <Tooltip label={registreOuvert ? 'Replier le registre détaillé' : 'Registre détaillé'} withArrow disabled={!verre}>
+    <Tooltip label={registreOuvert ? 'Replier le registre détaillé' : 'Registre détaillé'} withArrow>
       <ActionIcon
         size="lg"
-        variant={verre ? 'default' : 'subtle'}
-        className={verre ? 'pi-registre-rond' : undefined}
+        variant="default"
+        className="pi-registre-rond"
         id="pi-bascule-registre"
         aria-label={registreOuvert ? 'Replier le registre détaillé' : 'Ouvrir le registre détaillé'}
         aria-expanded={registreOuvert}
-        title={verre ? undefined : 'Registre détaillé et historique des décisions'}
         onClick={onBrowse}
       >
-        <IconePartie name={verre ? 'list' : 'more'} />
+        <IconePartie name="list" />
       </ActionIcon>
     </Tooltip>
   );
@@ -545,109 +441,31 @@ export function PartiesInteresseesStudio({
         <BoiteOutils
           label="Outils des parties intéressées"
           titre={
-            verre ? (
-              <span className="pi-titre-registre">
-                {basculeRegistre}
-                {titre}
-              </span>
-            ) : (
-              titre
-            )
+            <span className="pi-titre-registre">
+              {basculeRegistre}
+              {titre}
+            </span>
           }
           total={Math.max(total, objects.length)}
           affiches={items.length}
-          vues={
-            verre
-              ? undefined
-              : [
-                  { value: 'panorama', label: 'Vue panorama', icone: <IconePartie name="network" /> },
-                  { value: 'list', label: 'Vue liste compacte', icone: <IconePartie name="list" /> },
-                ]
-          }
-          vue={mode}
-          onVue={(v) => setMode(v === 'list' ? 'list' : 'panorama')}
-          recherche={
-            verre
-              ? undefined
-              : {
-                  label: 'Rechercher dans les parties intéressées',
-                  value: query,
-                  onChange: setQuery,
-                  placeholder: 'Nom, besoin, responsable…',
-                }
-          }
-          puces={verre ? undefined : puces}
-          onToutEffacer={verre ? undefined : reset}
           ajout={
             writable && (
-              <Button
-                className={verre ? 'fiche-enregistrer' : undefined}
-                aria-label="Ajouter une partie intéressée"
-                onClick={onCreate}
-              >
+              <Button className="fiche-enregistrer" aria-label="Ajouter une partie intéressée" onClick={onCreate}>
                 <span aria-hidden="true">+&nbsp;</span>
-                {verre ? 'Ajouter' : 'Ajouter une partie intéressée'}
+                Ajouter
               </Button>
             )
           }
-        >
-          {!verre && basculeRegistre}
-        </BoiteOutils>
+        />
         <div className="pi-content" tabIndex={0} role="region" aria-label="Acteurs affichés" aria-busy={loading}>
           {loading && <p role="status">Chargement des parties intéressées…</p>}
           {!items.length && !loading ? (
             <div className="pi-empty">
-              <h2>{active ? 'Aucune partie dans cette vue' : 'Aucune partie intéressée'}</h2>
-              <p>
-                {active
-                  ? 'Adaptez les filtres pour retrouver les acteurs.'
-                  : 'Les parties du périmètre apparaîtront ici.'}
-              </p>
-              {!!active && (
-                <Button variant="default" onClick={reset}>
-                  Réinitialiser
-                </Button>
-              )}
+              <h2>Aucune partie intéressée</h2>
+              <p>Les parties du périmètre apparaîtront ici.</p>
             </div>
-          ) : mode === 'panorama' ? (
-            <Panorama items={items} scopeName={scopeName} moving={moving} onOpen={onOpen} recherche={query} />
           ) : (
-            <div className="pi-list">
-              <div className="pi-list-header" aria-hidden="true">
-                <span>Partie intéressée</span>
-                <span>Besoins et attentes</span>
-                <span>Responsable</span>
-                <span>Exigences</span>
-                <span>Dernière revue</span>
-                <span />
-              </div>
-              {items.map((o) => (
-                <button
-                  type="button"
-                  className="pi-row"
-                  key={o.id}
-                  id={`pi-open-${o.id}`}
-                  {...ficheCliquable(() => onOpen(o), `Afficher ${o.name}`)}
-                  aria-label={`Afficher ${o.name}`}
-                >
-                  <span className="pi-row-title">
-                    <strong>
-                      <Surligne texte={o.name} recherche={query} />
-                    </strong>
-                    <small>
-                      {naturePartie(o)} · {textePartie(o.data.category) || 'Catégorie non renseignée'}
-                    </small>
-                  </span>
-                  <span className="pi-row-expectation">
-                    <Surligne texte={textePartie(o.data.expectations) || 'Non renseignés'} recherche={query} />
-                  </span>
-                  <span>{owner(o)}</span>
-                  <EtatPartie object={o} />
-                  <Revue object={o} />
-                  <span aria-hidden="true">{verre ? '›' : '↗'}</span>
-                </button>
-              ))}
-            </div>
+            <Panorama items={items} scopeName={scopeName} moving={moving} onOpen={onOpen} recherche="" />
           )}
         </div>
         <footer className="pi-footer">

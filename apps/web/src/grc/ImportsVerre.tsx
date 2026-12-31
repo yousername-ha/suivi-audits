@@ -2,7 +2,7 @@
    fichier » en trois étapes visibles (choisir, simuler, appliquer), fichier choisi, contenu à simuler, résultat de la
    simulation et motifs d'un refus, puis la confirmation humaine ; à droite, trois cartes : exporter un référentiel,
    rapport de pilotage et d'audit, modèles pour préparer un fichier. Composant de présentation : Imports.tsx garde les
-   appels à l'API, les droits et la confirmation, à l'identique du rendu classique. Seuls les chiffres rendus par la
+   appels à l'API, les droits et la confirmation, comme avant la refonte. Seuls les chiffres rendus par la
    simulation sont affichés (domaines, exigences, doublon, avertissement) : ni fiches créées, mises à jour ou rejetées,
    ni détail par feuille, que l'API ne fournit pas. */
 import { FileButton, Select, Textarea } from '@mantine/core';

@@ -1,6 +1,6 @@
 /* Module Vulnérabilités (ADR 0100, point 18 ; lot PC1) : « Vue d'ensemble », premier onglet du module, dans l'esprit d'un
    poste de commandement (V8), d'après la maquette 01-vue de docs/unification/maquettes-vulnerabilites. Niveau d'alerte de 1
-   à 4, tuiles, radar « Situation tactique » (chaque point est une faille suivie réelle, placée par radar.ts), cible
+   à 4, tuiles, radar « Situation » (chaque point est une faille suivie réelle, placée par radar.ts), cible
    prioritaire, journal des traces existantes, tableau « Cibles par priorité » (équivalent accessible du radar) et capteurs
    (sources de veille d'un côté, connecteurs de l'autre). Sous la CSP stricte (ADR 0006) : aucun style en ligne ; positions
    par attributs SVG ; couleurs, traits et animations par les classes de packages/ui/src/neon-commandement.css (jetons de la
@@ -41,11 +41,11 @@ import { get } from '../api';
 import { fmtDate } from '../components/common';
 import { LienConfigurerIntegration } from '../integrations/EtatIntegration';
 import { erreurSynchronisation, peutConfigurerIntegration } from '../integrations/etat-integration';
-import { useCan, useStyleVerre } from '../session';
+import { useCan } from '../session';
 import { CLE_ALERTES, lienFicheAlerte, urlAlertes } from './alertes';
 import { FicheConstat, FicheDeclaree } from './FaillesDetectees';
 import { FicheFaille } from './FicheFaille';
-import { Ondes, Reacteur, TeteCase } from './Instruments';
+import { arcCran, Ondes, TeteCase } from './Instruments';
 import {
   ANNEAUX,
   disposerRadar,
@@ -58,6 +58,7 @@ import {
   VUE,
 } from './radar';
 import { SuiviFaille } from './SuiviFaille';
+import { BarreSegmentee, CarteInventaire, Evolution, MiniBarre, TEINTE_VX_PRIORITE, teinteEpss } from './Vocabulaire';
 import { ADRESSE_TENDANCES } from './tendances';
 import { etatSource } from './veille';
 import { etatConnecteur as etatConnecteurCommun, etatImport } from '../integrations/etat-integration';
@@ -65,7 +66,6 @@ import {
   type CaseChoisie,
   CIBLES_PAR_PAGE,
   CLE_VUE,
-  deuxChiffres,
   faitsCible,
   FILTRE_CIBLES_LIBELLES,
   FILTRES_CIBLES,
@@ -128,9 +128,10 @@ export function NiveauAlerteBloc({ niveau }: { niveau: VueEnsembleDto['niveau'] 
       <h2 className="pc-etiquette" id={id}>
         Niveau d’alerte
       </h2>
-      {/* Réacteur (choix du RSSI du 22/11/2026) : le dessin est décoratif, le niveau et son libellé restent écrits. */}
-      <div className="vu-niveau">
-        <Reacteur niveau={niveau.niveau} />
+      {/* Refonte du 15/12/2026 : anneau épuré à quatre crans à la place du réacteur ; le dessin est décoratif, le niveau
+          et son libellé restent écrits. */}
+      <div className="vu-niveau vx-niveau">
+        <AnneauNiveau niveau={niveau.niveau} />
         <p className="pc-niveau__gros">
           <b>{niveau.niveau}</b>
           <span>/ 4</span>
@@ -160,6 +161,22 @@ export function NiveauAlerteBloc({ niveau }: { niveau: VueEnsembleDto['niveau'] 
   );
 }
 
+/** Anneau du niveau d'alerte (refonte du 15/12/2026) : quatre crans sur 270 degrés, ouverts en bas ; les crans atteints
+    prennent la teinte du niveau. Décor seulement (aria-hidden) : le niveau et l'échelle sont écrits à côté. */
+export function AnneauNiveau({ niveau }: { niveau: VueEnsembleDto['niveau']['niveau'] }) {
+  return (
+    <svg className="vx-anneau" viewBox="20 20 200 200" aria-hidden="true" focusable="false">
+      {NIVEAUX_ALERTE_GLOBAL.map((n) => (
+        <path
+          key={n}
+          d={arcCran(n)}
+          className={`vx-anneau__cran${n <= niveau ? ` vx-anneau__cran--atteint pc-teinte--${TEINTE_NIVEAU[niveau]}` : ''}`}
+        />
+      ))}
+    </svg>
+  );
+}
+
 /** Lot S3 : nombre lu, avec la mention des autres sans nombre : « 3 lues (et d'autres) ». */
 function libelleLu(n: { lisibles: number; horsLecture: boolean }, feminin: boolean): string {
   const lu = feminin ? 'lue' : 'lu';
@@ -168,20 +185,30 @@ function libelleLu(n: { lisibles: number; horsLecture: boolean }, feminin: boole
 
 /** Chiffres clés, liens vers les listes filtrées : libellé, chiffre, précision (décision du RSSI du 08/12/2026) ; la tuile
     double garde ses deux liens (P1, P2). */
-export function Tuiles({ tuiles }: { tuiles: VueEnsembleDto['tuiles'] }) {
-  // Style « Verre » (constat F19) : nombres sans zéro de tête, sans index de tuile.
-  const verre = useStyleVerre();
-  const nombre = verre ? String : deuxChiffres;
-  const rang = (n: number) => (verre ? null : n);
+export function Tuiles({
+  tuiles,
+  variation = null,
+}: {
+  tuiles: VueEnsembleDto['tuiles'];
+  /** Refonte du 15/12/2026 : petite puce d'évolution sur sept jours à côté des chiffres qui en ont une. */
+  variation?: VueEnsembleDto['variation'];
+}) {
+  // Constat F19 : nombres sans zéro de tête, sans index de tuile (rang nul).
+  const ecart = (cle: string) => variation?.lignes.find((l) => l.cle === cle)?.ecart;
+  const puce = (cle: string) => {
+    const e = ecart(cle);
+    return e === undefined ? null : <Evolution ecart={e} />;
+  };
   return (
     <nav className="pc-tuiles" aria-label="Chiffres clés : listes filtrées">
       <Link
         to={LIENS_TUILES.exploitees}
         className={`pc-tuile pc-teinte--rouge${tuiles.exploiteesPresentes > 0 ? ' vu-case--active' : ''}`}
       >
-        <TeteCase icone="exploitees" rang={rang(1)} />
+        <TeteCase icone="exploitees" rang={null} />
         <span className="pc-etiquette">Exploitées et présentes</span>
-        <b>{nombre(tuiles.exploiteesPresentes)}</b>
+        <b>{String(tuiles.exploiteesPresentes)}</b>
+        {puce('exploitees')}
         {tuiles.exploiteesPresentes > 0 && (
           <small className="pc-tuile__detail">
             dont {tuiles.exploiteesSansCorrectif} sans correctif connu, {tuiles.exploiteesCorrectifNonRenseigne}{' '}
@@ -193,21 +220,23 @@ export function Tuiles({ tuiles }: { tuiles: VueEnsembleDto['tuiles'] }) {
       <div
         className={`pc-tuile pc-tuile--double pc-teinte--orange${tuiles.aTraiter.p1 + tuiles.aTraiter.p2 > 0 ? ' vu-case--active' : ''}`}
       >
-        <TeteCase icone="aTraiter" rang={rang(2)} />
+        <TeteCase icone="aTraiter" rang={null} />
         <span className="pc-etiquette">À traiter (P1 et P2)</span>
         <span className="pc-tuile__liens">
           <Link to={LIENS_TUILES.p1} aria-label={`P1 : ${tuiles.aTraiter.p1}`}>
-            P1 <b>{nombre(tuiles.aTraiter.p1)}</b>
+            P1 <b>{String(tuiles.aTraiter.p1)}</b>
+            {puce('p1')}
           </Link>
           <Link to={LIENS_TUILES.p2} aria-label={`P2 : ${tuiles.aTraiter.p2}`}>
-            P2 <b>{nombre(tuiles.aTraiter.p2)}</b>
+            P2 <b>{String(tuiles.aTraiter.p2)}</b>
+            {puce('p2')}
           </Link>
         </span>
       </div>
       <Link to={LIENS_TUILES.aConfirmer} className="pc-tuile pc-teinte--violet">
-        <TeteCase icone="aConfirmer" rang={rang(3)} />
+        <TeteCase icone="aConfirmer" rang={null} />
         <span className="pc-etiquette">Produits à confirmer</span>
-        <b>{nombre(tuiles.aConfirmer.failles)}</b>
+        <b>{String(tuiles.aConfirmer.failles)}</b>
         <small className="pc-tuile__detail">
           {tuiles.aConfirmer.failles} faille{tuiles.aConfirmer.failles > 1 ? 's' : ''}, {tuiles.aConfirmer.produits}{' '}
           produit{tuiles.aConfirmer.produits > 1 ? 's' : ''}
@@ -217,25 +246,26 @@ export function Tuiles({ tuiles }: { tuiles: VueEnsembleDto['tuiles'] }) {
         to={LIENS_TUILES.depassement}
         className={`pc-tuile pc-teinte--rouge${tuiles.enDepassement > 0 ? ' vu-case--active' : ''}`}
       >
-        <TeteCase icone="depassement" rang={rang(4)} />
+        <TeteCase icone="depassement" rang={null} />
         <span className="pc-etiquette">En dépassement</span>
-        <b>{nombre(tuiles.enDepassement)}</b>
+        <b>{String(tuiles.enDepassement)}</b>
+        {puce('depassements')}
         <small className="pc-tuile__detail">délai de correction dépassé</small>
         {tuiles.enDepassement > 0 && <Ondes />}
       </Link>
       <Link to={LIENS_TUILES.finSupport} className="pc-tuile pc-teinte--orange">
-        <TeteCase icone="finSupport" rang={rang(5)} />
+        <TeteCase icone="finSupport" rang={null} />
         <span className="pc-etiquette">Fin de support</span>
-        <b>{nombre(tuiles.finDeSupport.constats)}</b>
+        <b>{String(tuiles.finDeSupport.constats)}</b>
         <small className="pc-tuile__detail">
           contrôles de Tenable · machines : {libelleLu(tuiles.finDeSupport.machines, true)} · services exposés :{' '}
           {libelleLu(tuiles.finDeSupport.services, false)}
         </small>
       </Link>
       <Link to={LIENS_TUILES.corrigees} className="pc-tuile pc-teinte--vert">
-        <TeteCase icone="corrigees" rang={rang(6)} />
+        <TeteCase icone="corrigees" rang={null} />
         <span className="pc-etiquette">Corrigées ce mois</span>
-        <b>{nombre(tuiles.corrigeesCeMois)}</b>
+        <b>{String(tuiles.corrigeesCeMois)}</b>
       </Link>
     </nav>
   );
@@ -277,26 +307,43 @@ export function VariationSeptJours({ variation }: { variation: VueEnsembleDto['v
   );
 }
 
+/** Failles par secteur (refonte du 15/12/2026) : une barre segmentée fine par secteur, un segment par priorité (P1 à P4),
+    longueur relative au secteur le plus chargé ; le total est écrit, et le détail par priorité est lu par les lecteurs
+    d'écran (la couleur ne porte pas seule le sens). */
 export function Secteurs({ vue }: { vue: VueEnsembleDto }) {
   const id = useId();
-  const nombre = useStyleVerre() ? String : deuxChiffres;
   const lignes = totauxSecteurs(vue.cases, SECTEURS_RADAR);
   const max = Math.max(1, ...lignes.map((l) => l.total));
+  const parCase = (secteur: SecteurRadar, n: (typeof NIVEAUX_PRIORITE)[number]) =>
+    vue.cases.find((c) => c.secteur === secteur && c.priorite === n)?.total ?? 0;
   return (
-    <section className="pc-panneau" aria-labelledby={id}>
+    <section className="pc-panneau vx-secteurs" aria-labelledby={id}>
       <h2 className="pc-etiquette pc-panneau__titre" id={id}>
         <span>Failles par secteur</span>
-        <span className="pc-mono">{nombre(vue.total)}</span>
+        <span className="pc-mono">{String(vue.total)}</span>
       </h2>
       <ul className="pc-secteurs">
-        {lignes.map((l) => (
-          <li key={l.secteur}>
-            <span>{l.libelle}</span>
-            <svg viewBox="0 0 100 4" preserveAspectRatio="none" className="pc-secteurs__barre" aria-hidden="true">
-              <rect x={0} y={0} width={100} height={4} className="pc-secteurs__fond" />
-              <rect x={0} y={0} width={(l.total / max) * 100} height={4} className="pc-secteurs__plein" />
-            </svg>
-            <b className="pc-mono">{nombre(l.total)}</b>
+        {lignes.map((l) => {
+          const parts = NIVEAUX_PRIORITE.map((n) => ({
+            cle: n,
+            valeur: parCase(l.secteur, n),
+            teinte: TEINTE_VX_PRIORITE[n],
+          }));
+          const detail = parts.filter((x) => x.valeur > 0).map((x) => `${x.cle} : ${x.valeur}`);
+          return (
+            <li key={l.secteur}>
+              <span>{l.libelle}</span>
+              <BarreSegmentee segments={parts} total={max} className="pc-secteurs__barre" />
+              <b className="pc-mono">{String(l.total)}</b>
+              {detail.length > 0 && <VisuallyHidden>({detail.join(', ')})</VisuallyHidden>}
+            </li>
+          );
+        })}
+      </ul>
+      <ul className="vx-legende" aria-label="Légende des barres">
+        {NIVEAUX_PRIORITE.map((n) => (
+          <li key={n} className={`vx-teinte--${TEINTE_VX_PRIORITE[n]}`}>
+            {n}
           </li>
         ))}
       </ul>
@@ -304,7 +351,42 @@ export function Secteurs({ vue }: { vue: VueEnsembleDto }) {
   );
 }
 
-/* ------------------------------------------------------------------ Radar « Situation tactique » */
+/** Répartition par priorité (refonte du 15/12/2026) : une ligne par priorité, drapeau, nombre, libellé et puce des failles
+    à l'état « Nouvelle » parmi les failles rendues (« au moins » quand la vue est bornée). La ligne mène à la liste des
+    failles détectées filtrée sur la priorité, comme les tuiles P1 et P2. */
+export function RepartitionPriorites({ vue }: { vue: Pick<VueEnsembleDto, 'parPriorite' | 'cibles' | 'tronquee'> }) {
+  const id = useId();
+  return (
+    <section className="vx-priorites" aria-labelledby={id}>
+      <h2 className="pc-etiquette" id={id}>
+        Failles suivies par priorité
+      </h2>
+      <ul>
+        {NIVEAUX_PRIORITE.map((n) => {
+          const nouvelles = vue.cibles.filter((c) => c.priorite.niveau === n && c.etat === 'nouvelle').length;
+          return (
+            <li key={n} className={`vx-priorite vx-teinte--${TEINTE_VX_PRIORITE[n]}`}>
+              <svg viewBox="0 0 24 24" className="vx-priorite__drapeau" aria-hidden="true" focusable="false">
+                <path d="M6 21V4m0 0h10l-2 4 2 4H6" />
+              </svg>
+              <Link to={`/vulnerabilites/failles?priorite=${n}`} className="vx-priorite__lien">
+                <b>{String(vue.parPriorite[n])}</b>{' '}
+                <span className="vx-priorite__libelle">{vue.parPriorite[n] > 1 ? 'failles' : 'faille'} en</span>{' '}
+                <span className="vx-priorite__niveau">{n}</span>
+              </Link>
+              <span className="vx-puce">
+                {vue.tronquee && nouvelles > 0 ? 'au moins ' : ''}
+                {nouvelles} nouvelle{nouvelles > 1 ? 's' : ''}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ Radar « Situation » */
 function Graduations() {
   const traits: string[] = [];
   for (let d = 0; d < 360; d += 10) {
@@ -366,15 +448,14 @@ export function RadarTactique({
     else noeuds.current.delete(cle);
   };
   const etiquettes = new Map(scene.etiquettes.map((e) => [e.cle, e]));
-  // Style « Verre » (constats F18 à F20, F44) : « Situation », sans balayage, secteurs vides sans nom, polices et zones
-  // cliquables du réglage lisible (scene.reglage).
-  const verre = useStyleVerre();
+  // Constats F18 à F20, F44 : « Situation », sans balayage, secteurs vides sans nom, polices et zones cliquables du
+  // réglage lisible (scene.reglage).
   const police = scene.reglage.police;
   return (
     <div className="pc-ecran">
       <p className="pc-ecran__tete">
         <span>
-          <b>{verre ? 'Situation' : 'Situation tactique'}</b> · {total} faille{total > 1 ? 's' : ''} suivie
+          <b>Situation</b> · {total} faille{total > 1 ? 's' : ''} suivie
           {total > 1 ? 's' : ''}
         </span>
         <span>
@@ -412,19 +493,6 @@ export function RadarTactique({
             {scene.secteurs.map((s) => (
               <path key={s.secteur} d={`M0 0L${s.bord.x} ${s.bord.y}`} className="pc-r-rayon" />
             ))}
-            {!verre && (
-              <g className="pc-balayage">
-                <circle r={RAYON} className="pc-r-invisible" />
-                <path
-                  d={`M0 0L0 ${-RAYON}A${RAYON} ${RAYON} 0 0 1 ${(RAYON * Math.sin(0.6)).toFixed(1)} ${(-RAYON * Math.cos(0.6)).toFixed(1)}Z`}
-                  className="pc-balayage__secteur"
-                />
-                <path
-                  d={`M0 0L${(RAYON * Math.sin(0.6)).toFixed(1)} ${(-RAYON * Math.cos(0.6)).toFixed(1)}`}
-                  className="pc-balayage__trait"
-                />
-              </g>
-            )}
             {NIVEAUX_PRIORITE.map((n) => (
               <text
                 key={n}
@@ -437,7 +505,7 @@ export function RadarTactique({
               </text>
             ))}
             {scene.secteurs
-              .filter((s) => !verre || s.total > 0)
+              .filter((s) => s.total > 0)
               .map((s) => (
                 <text
                   key={s.secteur}
@@ -641,12 +709,11 @@ export function ListePriorites({
 
 /** Radar sans aucune faille suivie : aucun point n'est inventé. */
 export function RadarVide() {
-  const verre = useStyleVerre();
   return (
     <div className="pc-ecran">
       <p className="pc-ecran__tete">
         <span>
-          <b>{verre ? 'Situation' : 'Situation tactique'}</b> · aucune faille suivie
+          <b>Situation</b> · aucune faille suivie
         </span>
       </p>
       <p className="pc-vide" role="status">
@@ -715,7 +782,7 @@ export function Journal({ entrees }: { entrees: VueEnsembleDto['journal'] }) {
           {entrees.map((e, i) => {
             const l = ligneJournal(e);
             return (
-              <li key={`${e.nature}-${e.le}-${i}`}>
+              <li key={`${e.nature}-${e.le}-${i}`} className={`vx-ligne-evenement pc-teinte--${l.teinte}`}>
                 <time dateTime={e.le} className="horodatage">
                   {l.heure}
                 </time>
@@ -760,10 +827,18 @@ export function CiblesTable({
           {cibles.map((c) => (
             <Table.Tr key={c.cle} className={`pc-ligne pc-p--${c.priorite.niveau}`}>
               <Table.Td>
-                <span className="pc-prio">{c.priorite.niveau}</span>
+                <span className={`pc-prio vx-pastille vx-teinte--${TEINTE_VX_PRIORITE[c.priorite.niveau]}`}>
+                  {c.priorite.niveau}
+                </span>
               </Table.Td>
-              <Table.Td>
-                <Anchor component="button" type="button" onClick={() => onOuvrir(c)} className="pc-table__nom">
+              <Table.Td className="vx-cellule-titre">
+                <Anchor
+                  component="button"
+                  type="button"
+                  onClick={() => onOuvrir(c)}
+                  className="pc-table__nom vx-une-ligne"
+                  title={c.titre}
+                >
                   {c.titre}
                 </Anchor>
                 <Text size="xs" c="dimmed" className="pc-mono">
@@ -783,7 +858,13 @@ export function CiblesTable({
                 </span>
               </Table.Td>
               <Table.Td className="pc-mono">
-                {c.epss === null ? '—' : c.epss.toLocaleString('fr-FR', { maximumFractionDigits: 2 })}
+                {c.epss === null ? (
+                  '—'
+                ) : (
+                  <MiniBarre valeur={c.epss} max={1} teinte={teinteEpss(c.epss)}>
+                    {c.epss.toLocaleString('fr-FR', { maximumFractionDigits: 2 })}
+                  </MiniBarre>
+                )}
               </Table.Td>
               <Table.Td>{c.etat ? ETAT_SUIVI_LIBELLES[c.etat] : '—'}</Table.Td>
               <Table.Td>{(c.produitId && responsables.get(c.produitId)) || '—'}</Table.Td>
@@ -805,6 +886,21 @@ export function CiblesTable({
 }
 
 /* ------------------------------------------------------------------ Capteurs */
+/** Pictogramme décoratif d'une carte de capteur : antenne (source de veille) ou prise (connecteur). */
+function IconeCapteur({ nature }: { nature: 'source' | 'connecteur' }) {
+  return (
+    <svg viewBox="0 0 24 24" focusable="false">
+      <path
+        d={
+          nature === 'source'
+            ? 'M12 13v8M9 21h6M8.5 9.5a5 5 0 0 1 7 0M5.5 6.5a9 9 0 0 1 13 0M12 11.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3'
+            : 'M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4'
+        }
+      />
+    </svg>
+  );
+}
+
 const heureCourte = (iso: string | null) => (iso ? fmtDate(iso) : 'jamais');
 
 /** Capteurs : état en lecture seule des sources de veille et des connecteurs (ADR 0076, addendum du 19/11/2026 : aucun
@@ -824,8 +920,7 @@ export function Capteurs({
   peutConfigurer?: boolean;
 }) {
   const id = useId();
-  // Style « Verre » (constat F19) : pas d'index décoratif « 01 », « 02 » devant chaque capteur.
-  const index = !useStyleVerre();
+  // Constat F19 : pas d'index décoratif « 01 », « 02 » devant chaque capteur.
   const sources: EtatSourceVeilleDto[] = veille?.sources ?? [];
   const connecteurs = [
     ...(tenable ?? []).map((c) => ({ c, type: 'Tenable Security Center', imp: false })),
@@ -841,16 +936,22 @@ export function Capteurs({
       <h3 className="pc-etiquette">Sources de veille</h3>
       {sources.length ? (
         <ul className="pc-capteurs__liste">
-          {sources.map((s, i) => {
+          {sources.map((s) => {
             const e = etatSource(s, !!veille?.flux.ouvert);
             return (
               <li key={s.source} className={`pc-capteur pc-capteur--${e.etat}`}>
-                {index && <span className="pc-capteur__num pc-mono">{deuxChiffres(i + 1)}</span>}
-                <strong>{s.libelle}</strong>
-                <span className="pc-capteur__pied">
-                  <StatusChip etat={e.etat}>{e.libelle}</StatusChip>
-                  <span className="horodatage">{heureCourte(s.derniereReussite)}</span>
-                </span>
+                <CarteInventaire
+                  icone={<IconeCapteur nature="source" />}
+                  surtitre="Source de veille"
+                  titre={s.libelle}
+                  etat={e.etat}
+                  pied={
+                    <span className="pc-capteur__pied">
+                      <StatusChip etat={e.etat}>{e.libelle}</StatusChip>
+                      <span className="horodatage">{heureCourte(s.derniereReussite)}</span>
+                    </span>
+                  }
+                />
               </li>
             );
           })}
@@ -863,19 +964,24 @@ export function Capteurs({
       <h3 className="pc-etiquette">Connecteurs</h3>
       {connecteurs.length ? (
         <ul className="pc-capteurs__liste">
-          {connecteurs.map(({ c, type, imp }, i) => {
+          {connecteurs.map(({ c, type, imp }) => {
             const e = imp ? etatImport(c) : etatConnecteurCommun(c);
             const erreur = erreurSynchronisation(c);
             return (
               <li key={c.integrationId} className={`pc-capteur pc-capteur--${e.etat}`}>
-                {index && <span className="pc-capteur__num pc-mono">{deuxChiffres(i + 1)}</span>}
-                <strong>{c.nom}</strong>
-                <small>{type}</small>
-                {erreur && <small>Erreur : {erreur}</small>}
-                <span className="pc-capteur__pied">
-                  <StatusChip etat={e.etat}>{e.libelle}</StatusChip>
-                  <span className="horodatage">{heureCourte(e.reussie)}</span>
-                </span>
+                <CarteInventaire
+                  icone={<IconeCapteur nature="connecteur" />}
+                  surtitre={type}
+                  titre={c.nom}
+                  etat={e.etat}
+                  alerte={erreur ? `Erreur : ${erreur}` : undefined}
+                  pied={
+                    <span className="pc-capteur__pied">
+                      <StatusChip etat={e.etat}>{e.libelle}</StatusChip>
+                      <span className="horodatage">{heureCourte(e.reussie)}</span>
+                    </span>
+                  }
+                />
               </li>
             );
           })}
@@ -952,13 +1058,9 @@ export function VueEnsemblePage() {
     queryFn: () => get<FicheDeclareeDto>(`/api/vulnerabilites/declarees/${(ouverte as { id: string }).id}`),
     enabled: lire && ouverte?.nature === 'declaree',
   });
-  const verre = useStyleVerre();
   const scene = useMemo(
-    () =>
-      vue.data
-        ? disposerRadar(vue.data.cibles, vue.data.cases, ETIQUETTES_MAX, verre ? REGLAGE_RADAR_LISIBLE : undefined)
-        : null,
-    [vue.data, verre],
+    () => (vue.data ? disposerRadar(vue.data.cibles, vue.data.cases, ETIQUETTES_MAX, REGLAGE_RADAR_LISIBLE) : null),
+    [vue.data],
   );
   const responsables = useMemo(
     () =>
@@ -989,8 +1091,8 @@ export function VueEnsemblePage() {
     tableau.current?.focus();
   };
   const v = vue.data;
-  // Style « Verre » (constat F18) : liste par priorité quand un seul secteur porte plus de 80 % des failles.
-  const radar = v && verre ? modeRadar(v.cases, v.total) : { mode: 'radar' as const, secteur: null, dansLeSecteur: 0 };
+  // Constat F18 : liste par priorité quand un seul secteur porte plus de 80 % des failles.
+  const radar = v ? modeRadar(v.cases, v.total) : { mode: 'radar' as const, secteur: null, dansLeSecteur: 0 };
   const filtrees = v ? filtrerCibles(v.cibles, filtre, caseChoisie) : [];
   const pages = Math.max(1, Math.ceil(filtrees.length / CIBLES_PAR_PAGE));
   const affichees = filtrees.slice((page - 1) * CIBLES_PAR_PAGE, page * CIBLES_PAR_PAGE);
@@ -1022,13 +1124,14 @@ export function VueEnsemblePage() {
               exploiteesPresentes={v.tuiles.exploiteesPresentes}
             />
           )}
+          {/* Refonte du 15/12/2026 : bandeau d'aperçu à plat (niveau d'alerte, chiffres clés avec leur évolution,
+              répartition par priorité), puis la situation et ses panneaux, sans cadres empilés. */}
+          <div className="vx-apercu">
+            <NiveauAlerteBloc niveau={v.niveau} />
+            <Tuiles tuiles={v.tuiles} variation={v.variation} />
+            <RepartitionPriorites vue={v} />
+          </div>
           <div className="poste__grille">
-            <div className="poste__colonne">
-              <NiveauAlerteBloc niveau={v.niveau} />
-              <Tuiles tuiles={v.tuiles} />
-              <VariationSeptJours variation={v.variation} />
-              <CiblePrioritaire cible={v.cibles[0]} onOuvrir={() => v.cibles[0] && ouvrir(v.cibles[0])} />
-            </div>
             <div className="poste__colonne">
               {v.total === 0 ? (
                 <RadarVide />
@@ -1049,10 +1152,12 @@ export function VueEnsemblePage() {
               ) : (
                 <RadarTactique scene={scene} total={v.total} onPoint={ouvrir} onGroupe={choisirCase} />
               )}
-              <div className="poste__paire">
-                <Journal entrees={v.journal} />
-                <Secteurs vue={v} />
-              </div>
+              <Journal entrees={v.journal} />
+            </div>
+            <div className="poste__colonne">
+              <Secteurs vue={v} />
+              <CiblePrioritaire cible={v.cibles[0]} onOuvrir={() => v.cibles[0] && ouvrir(v.cibles[0])} />
+              <VariationSeptJours variation={v.variation} />
             </div>
           </div>
           <section className="pc-cibles" aria-labelledby="pc-cibles-titre">
@@ -1128,9 +1233,7 @@ export function VueEnsemblePage() {
             peutConfigurer={peutConfigurerIntegration(can)}
           />
           <p className="poste__note">
-            {verre
-              ? 'Chaque point du radar est une faille suivie, placée par la plateforme. '
-              : 'Chaque point du radar est une faille suivie, placée par la plateforme ; seul le balayage est décoratif. '}
+            {'Chaque point du radar est une faille suivie, placée par la plateforme. '}
             La plateforme décide des alertes ; une personne décide du traitement.
           </p>
         </div>

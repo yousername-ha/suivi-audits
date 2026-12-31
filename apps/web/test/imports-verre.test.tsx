@@ -177,11 +177,11 @@ describe('rendu « Verre »', () => {
   });
 });
 
-describe('branchement sur le style d’instance', () => {
+describe('branchement de la page', () => {
   const source = readFileSync(new URL('../src/grc/Imports.tsx', import.meta.url), 'utf8');
-  it('rendu Verre seulement pour le style « Verre », mêmes appels à l’API', () => {
-    expect(source).toContain("verre = useMe().appearance.style === 'verre',");
-    expect(source).toContain('if (verre)');
+  it('rendu Verre seul, mêmes appels à l’API', () => {
+    expect(source).not.toContain('appearance.style');
+    expect(source).toContain('<ImportsVerre');
     expect(source).toContain("await api('POST', `/api/grc/${smsi}/import/preview`");
     expect(source).toContain("await api('POST', `/api/grc/${smsi}/import/commit`, {");
     expect(source).toContain("confirm: 'IMPORTER'");

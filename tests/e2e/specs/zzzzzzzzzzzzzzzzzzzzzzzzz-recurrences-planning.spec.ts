@@ -109,8 +109,21 @@ test('Récurrences : fenêtre de réalisation, enchaînement et calendrier iCale
 
     // Calendrier iCalendar : fichier incorrect refusé en aperçu, puis fichier valide importé.
     // Critique Verre, constat F65 (11/12/2026) : les séries sont des lignes de tableau ; la ligne ouvre la fiche.
-    await page.getByRole('row').filter({ hasText: titreCalendrier }).getByRole('cell').first().click();
+    // Les registres s'ouvrent en fenêtre depuis la barre d'outils (demandes du RSSI du 16/12/2026) : d'abord la liste des
+    // registres de tâches récurrentes du périmètre, puis le contenu du registre qui porte la série (registre par défaut).
+    await page.getByRole('button', { name: 'Registres de tâches', exact: true }).click();
+    const registres = page.getByRole('dialog', { name: 'Registres de tâches récurrentes' });
+    await registres
+      .getByRole('table', { name: 'Registres de tâches récurrentes' })
+      .getByRole('row')
+      .filter({ hasText: perimetre })
+      .getByRole('cell')
+      .first()
+      .click();
+    await expect(registres.getByRole('heading', { level: 3 })).toContainText(perimetre);
+    await registres.getByRole('row').filter({ hasText: titreCalendrier }).getByRole('cell').first().click();
     fiche = page.getByRole('dialog');
+    await fiche.getByRole('tab', { name: 'Jours exclus' }).click();
     const planning = fiche.getByRole('group', { name: 'Planning de la série' });
     const zone = planning.getByRole('textbox', { name: 'Ou collez le contenu du calendrier' });
     await zone.fill('BEGIN:VCALENDAR\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20300231\nEND:VEVENT\nEND:VCALENDAR');

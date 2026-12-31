@@ -87,7 +87,11 @@ test('Pilotage : objet relié, indicateurs et rapport comité utilisables', asyn
     await expect(page.getByText('Référentiels activés', { exact: true })).toBeVisible();
     await page.goto('/pilotage/imports');
     const promise = page.waitForEvent('download');
-    await page.getByRole('button', { name: 'Rapport de pilotage / audit', exact: true }).click();
+    // Rendu Verre : la carte « Rapport de pilotage et d’audit » porte le bouton.
+    await page
+      .getByRole('region', { name: 'Rapport de pilotage et d’audit', exact: true })
+      .getByRole('button', { name: 'Produire le rapport', exact: true })
+      .click();
     const download = await promise;
     expect(download.suggestedFilename()).toBe('rapport-comite-smsi.html');
     const html = await (await import('node:fs/promises')).readFile((await download.path())!, 'utf8');
@@ -171,7 +175,7 @@ test('Pilotage : gabarit Excel réel, simulation, import atomique et doublon ref
     await page.getByRole('option', { name: smsi.name, exact: true }).click();
     await page.goto('/pilotage/imports');
     const promise = page.waitForEvent('download');
-    await page.getByRole('button', { name: 'Gabarit et exemple Excel', exact: true }).click();
+    await page.getByRole('button', { name: 'Gabarit et exemple Excel XLSX', exact: true }).click();
     const download = await promise;
     expect(download.suggestedFilename()).toBe('exemple-fictif.xlsx');
     const path = await download.path();
@@ -182,9 +186,14 @@ test('Pilotage : gabarit Excel réel, simulation, import atomique et doublon ref
     });
     await expect(page.getByLabel('Contenu à simuler', { exact: true })).toHaveValue(/PSSI-EXEMPLE/);
     await page.getByRole('button', { name: 'Simuler l’importation', exact: true }).click();
-    // Critique Verre, constat F36 (11/12/2026) : pluriels accordés.
-    await expect(page.getByText(/1 domaine · 1 exigence/)).toBeVisible();
-    await page.getByRole('button', { name: 'Importer le contenu simulé', exact: true }).click();
+    // Rendu Verre : le résultat de la simulation est une rangée de chiffres (libellé au-dessus de chaque valeur).
+    const resultat = page.getByRole('region', { name: /^Résultat de la simulation/ });
+    await expect(resultat).toContainText('PSSI-EXEMPLE');
+    for (const libelle of ['Domaines', 'Exigences'])
+      await expect(resultat.getByText(libelle, { exact: true }).locator('..')).toHaveText(
+        new RegExp(`^${libelle}\\s*1$`),
+      );
+    await page.getByRole('button', { name: 'Appliquer l’importation', exact: true }).click();
     const imported = page.waitForResponse(
       (response) =>
         response.url().endsWith(`/api/grc/${smsi.id}/import/commit`) && response.request().method() === 'POST',
@@ -194,7 +203,7 @@ test('Pilotage : gabarit Excel réel, simulation, import atomique et doublon ref
     await expect(page.getByRole('button', { name: 'Confirmer l’importation', exact: true })).toHaveCount(0);
     await page.getByRole('button', { name: 'Simuler l’importation', exact: true }).click();
     await expect(page.getByText(/Identifiant de référentiel déjà présent/)).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Importer le contenu simulé', exact: true })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Appliquer l’importation', exact: true })).toBeDisabled();
     expect((await (await page.request.get(`/api/grc/${smsi.id}/objects?kind=framework`)).json()).items).toHaveLength(1);
     expect(problems).toEqual([]);
   } finally {
@@ -268,6 +277,11 @@ test('Pilotage : EBIOS RM publié, appréciation conservée, cartographie et exp
     await expect(dialog.getByText(/Révision 1/)).toBeVisible();
     await page.keyboard.press('Escape');
     await page.goto('/pilotage/carte');
+    // Rendu Verre : la page s'ouvre sur les matrices ; la carte des liens est une représentation à choisir.
+    await page
+      .getByRole('group', { name: 'Représentation', exact: true })
+      .getByRole('button', { name: 'Cartographie des liens', exact: true })
+      .click();
     await expect(page.locator(`.grc-risk-canvas [data-n="object:${risk.id}"]`)).toBeVisible();
     // Régression « écran gris » : la zone de la carte doit rester dans son cadre, jamais recouvrir la page.
     const cadre = (await page.locator('.grc-risk-canvas').boundingBox())!;

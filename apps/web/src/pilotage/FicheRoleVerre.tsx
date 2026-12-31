@@ -1,14 +1,14 @@
-/* Fenêtre d'un rôle en style « Verre » (dessin FicheRole validé par le RSSI le 28/11/2026). En-tête : pastille violette,
+/* Fenêtre d'un rôle en style « Verre » (dessin FicheRole validé par le RSSI le 28/11/2026). En-tête : icône de rôle,
    nom du rôle, puces « Titulaire désigné » et « Suppléant désigné » (seulement si renseignés) et les onglets habituels
    (Informations, Liens et justificatifs, Historique). Informations : à gauche le bloc « Le rôle » (champs du registre en
-   creux, sur deux colonnes), à droite « Matrice RACI » : les lettres de ce rôle dans la matrice « Qui décide quoi » du
+   creux, sur deux colonnes), à droite « Matrice RACI » et suivi de la fiche : les lettres de ce rôle dans la matrice « Qui décide quoi » du
    périmètre (ADR 0115), en lecture, et le lien vers la matrice complète de la page. Pied : registre, périmètre et dernière
    modification quand la fiche les porte, puis « Archiver la fiche », « Fermer » et « Enregistrer ».
    Les champs, l'enregistrement (If-Match), l'archivage et les droits sont ceux de RecordEditor, passés tels quels : cette
    vue ne fait que les répartir. La matrice se lit avec la même requête et le même cache que la page (QuiDecideQuoi). */
 import { Anchor, Button, Group, Modal, Stack, Tabs, Text } from '@mantine/core';
 import { useQuery } from '@tanstack/react-query';
-import { useId, useRef, useState, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 import type { GrcObject, MatriceDecisionsReponse } from '@suivi/shared';
 import { ErrorAlert } from '@suivi/ui';
@@ -38,7 +38,7 @@ function Pastille() {
   );
 }
 
-/** Bloc « Matrice RACI » : les lettres du rôle, une décision par ligne, puis le lien vers la matrice complète. */
+/** Bloc « Matrice RACI » et suivi de la fiche : les lettres du rôle, une décision par ligne, puis le lien vers la matrice complète. */
 export function MatriceRaciDuRole({
   smsi,
   object,
@@ -142,9 +142,6 @@ export function FicheRoleVerre({
     if (opened) setOnglet('details');
   }
   const titreRole = useId();
-  // « Voir la matrice complète » : la fenêtre se ferme, puis la page descend à la matrice une fois la transition finie
-  // (après le retour du focus sur la ligne d'origine, que Mantine rend dès la fermeture).
-  const versMatrice = useRef(false);
   const perimetres = useQuery({
     queryKey: ['grc', 'smsis'],
     queryFn: () => get<{ id: string; name: string }[]>('/api/grc/smsis'),
@@ -154,22 +151,18 @@ export function FicheRoleVerre({
   const puces = pucesRole(object?.data);
   const allerALaMatrice = () => {
     const cible = document.getElementById(ANCRE_QUI_DECIDE_QUOI);
-    if (!cible) {
+    // Garder les saisies de la fiche en ouvrant la matrice par-dessus.
+    if (cible instanceof HTMLButtonElement) cible.click();
+    else {
+      onClose();
       void navigate('/pilotage/responsabilites');
-      return;
     }
-    cible.scrollIntoView({ block: 'start' });
-    cible.focus({ preventScroll: true });
   };
   return (
     <Modal
+      stackId="fiche-role"
       opened={opened}
       onClose={onClose}
-      onExitTransitionEnd={() => {
-        if (!versMatrice.current) return;
-        versMatrice.current = false;
-        allerALaMatrice();
-      }}
       size="xl"
       closeButtonProps={{ 'aria-label': 'Fermer la fiche' }}
       classNames={{ content: 'rolev-fenetre fiche-defilement' }}
@@ -211,17 +204,15 @@ export function FicheRoleVerre({
               <div className="rolev-champs">
                 {intitule}
                 {champs}
-                {complements}
               </div>
             </section>
-            <MatriceRaciDuRole
-              smsi={smsi}
-              object={object}
-              onVoirMatrice={() => {
-                versMatrice.current = true;
-                onClose();
-              }}
-            />
+            <div className="rolev-suivi">
+              <MatriceRaciDuRole smsi={smsi} object={object} onVoirMatrice={allerALaMatrice} />
+              <section className="rolev-bloc">
+                <h3 className="rolev-bloc__titre">Suivi de la fiche</h3>
+                {complements}
+              </section>
+            </div>
           </div>
         </Tabs.Panel>
         <Tabs.Panel value="links" pt="md">

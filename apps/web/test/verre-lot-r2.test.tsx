@@ -153,10 +153,11 @@ describe('F73 : plateforme en quatre sections titrées', () => {
     ]);
   });
 
-  it('sous le style « Verre », une icône distincte par carte', () => {
-    const icones = cartes.map((c) => c.iconeVerre ?? c.icone);
+  it('une icône distincte par carte', () => {
+    const icones = cartes.map((c) => c.icone);
     expect(new Set(icones).size).toBe(icones.length);
-    expect(source('pages/Administration.tsx')).toContain('icone={(verre && c.iconeVerre) || c.icone}');
+    expect(source('pages/Administration.tsx')).toContain('icone={c.icone}');
+    expect(source('pages/Administration.tsx')).not.toContain('iconeVerre');
   });
 });
 
@@ -167,8 +168,8 @@ describe('branchements dans les pages', () => {
     expect(source('registres/Registres.tsx')).not.toMatch(/<Text className="texte-fort" component=\{Link\}/);
   });
 
-  it('F54 : longs textes de tête repliés dans l’aide « ? » sous le style « Verre »', () => {
-    expect(source('registres/Registres.tsx')).toContain('description={verre ? undefined : AIDE_REGISTRES}');
+  it('F54 : longs textes de tête repliés dans l’aide « ? »', () => {
+    expect(source('registres/Registres.tsx')).not.toContain('description={AIDE_REGISTRES}');
     expect(source('registres/Registres.tsx')).toContain('<AideDePage libelle="À propos des registres">');
     expect(source('pilotage/BibliothequeStudio.tsx')).toContain('libelle="À propos de la bibliothèque"');
     expect(source('dda/Dda.tsx')).toContain('<AideDePage');
@@ -189,14 +190,14 @@ describe('branchements dans les pages', () => {
     expect(s).toContain('data-classe="non_classe"');
   });
 
-  it('F66 : vue « Liste » par défaut sous le style « Verre », arbre ailleurs', () => {
-    expect(source('parcours-iso/ParcoursIso.tsx')).toContain("const vue = pc.vue ?? (verre ? 'liste' : 'arbre');");
+  it('F66 : vue « Liste » par défaut, l’arbre reste à un clic', () => {
+    expect(source('parcours-iso/ParcoursIso.tsx')).toContain("const vue = pc.vue ?? 'liste';");
   });
 
-  it('F82 : une seule forme de badge dans la veille sous le style « Verre »', () => {
-    expect(source('veille-reglementaire/VeilleReglementaire.tsx')).toContain(
-      "const forme = useStyleVerre() ? 'rectangle' : d.forme;",
-    );
+  it('F82 : une seule forme de badge dans la veille', () => {
+    const s = source('veille-reglementaire/VeilleReglementaire.tsx');
+    expect(s).toContain('ps--${d.teinte} ps--rectangle');
+    expect(s).toContain('d={TRACES_FORMES.rectangle}');
   });
 
   it('F87 : configuration GRC sans texte redondant, champ « Rechercher »', () => {

@@ -2,7 +2,9 @@
    indicateurs (atteints, non atteints, non mesurés, calculés, satisfaction), parties intéressées, fournisseurs évalués,
    écarts, plans d'audit, une revue de direction, un référentiel de démonstration, une méthode de risque, des risques
    appréciés, des actions, une série récurrente reliés entre eux, et le résultat fictif d'une synchronisation de Tenable
-   Security Center pour le module Vulnérabilités. Aucun texte normatif, aucun nom réel.
+   Security Center pour le module Vulnérabilités, complétés des rubriques restées vides jusqu'au 15/12/2026 (demo-rubriques.ts :
+   groupes de machines, produits surveillés, surface externe, Active Directory, tendances, contacts des fournisseurs, « Qui
+   décide quoi », documents et liens). Aucun texte normatif, aucun nom réel.
    Chargé uniquement à la demande (`suivi jeu-de-test`), jamais automatiquement, et refusé sur une instance qui contient
    déjà des données de pilotage : les données de départ restent vides. Les écritures passent par l'API publique
    (mêmes validations que l'interface), sauf exceptions dites sur place (état de l'outil de suivi, état clos d'un écart,
@@ -19,6 +21,7 @@ import { modulesAnnexes, type BilanAnnexes } from './demo-annexes.js';
 import { modulesComplements, resultatsRecurrences, type BilanComplements } from './demo-complements.js';
 import { modulesVulnerabilites, type BilanVulnerabilites } from './demo-vulnerabilites.js';
 import { etudeScenariosEbios, type BilanScenariosEbios } from './demo-scenarios-ebios.js';
+import { modulesRubriques, type BilanRubriques } from './demo-rubriques.js';
 
 export const ORGANISATION_TEST = 'Établissement de santé fictif (démonstration)';
 type Json = Record<string, unknown>;
@@ -468,6 +471,9 @@ export interface BilanChargement {
   vulnerabilites: BilanVulnerabilites | null;
   /** Étude EBIOS RM de la vue « Scénarios » de la carte des risques (ADR 0118, lot 3). */
   scenariosEbios: BilanScenariosEbios | null;
+  /** Rubriques complétées le 15/12/2026 : rôles et groupes de machines, produits surveillés, surface externe (Silène
+      fictif), Active Directory, tendances, contacts des fournisseurs, « Qui décide quoi », documents et liens. */
+  rubriques: BilanRubriques | null;
 }
 
 /** Charge le jeu de test par l'API publique, au nom d'un compte administrateur existant (session temporaire). */
@@ -518,10 +524,15 @@ export async function chargerJeuDeTest(
         host: new URL(cfg.publicUrl).host,
         cookie: `suivi_sid=${jeton}; __Host-suivi_sid=${jeton}`,
         ...(method === 'GET' ? {} : { origin: origine, 'x-csrf-token': csrf }),
-        ...(json !== undefined ? { 'content-type': 'application/json' } : {}),
+        // Corps binaire (dépôt d'un document) ou JSON.
+        ...(Buffer.isBuffer(json)
+          ? { 'content-type': 'application/octet-stream' }
+          : json !== undefined
+            ? { 'content-type': 'application/json' }
+            : {}),
         ...headers,
       },
-      payload: json !== undefined ? JSON.stringify(json) : undefined,
+      payload: Buffer.isBuffer(json) ? json : json !== undefined ? JSON.stringify(json) : undefined,
     });
     return res;
   };
@@ -549,6 +560,7 @@ export async function chargerJeuDeTest(
       recurrences: null,
       vulnerabilites: null,
       scenariosEbios: null,
+      rubriques: null,
     };
     const commun = '00000000-0000-4000-8000-000000000001';
     // 1) État de l'outil de suivi : refusé s'il contient déjà des données de pilotage.
@@ -925,6 +937,9 @@ export async function chargerJeuDeTest(
     // 10) Vulnérabilités : instance Tenable fictive, inactive et sans clé, et deux synchronisations fictives rangées par le
     // chemin d'écriture de l'exécutant ; sautée si le module Vulnérabilités ou Intégrations est désactivé.
     bilan.vulnerabilites = await modulesVulnerabilites({ appel, exiger, commun }, svc, compte);
+    // 11) Rubriques encore vides : machines (rôles, groupes reliés aux fournisseurs), produits surveillés, surface externe
+    // (import Silène fictif), Active Directory, tendances, contacts des fournisseurs, « Qui décide quoi », documents et liens.
+    bilan.rubriques = await modulesRubriques({ appel, exiger, commun, decaler }, svc, bilan.vulnerabilites);
     await svc.db.audit({ username: 'jeu-de-test' } as never, '127.0.0.1', 'jeu-de-test.loaded', commun, {
       compte,
       ...bilan,

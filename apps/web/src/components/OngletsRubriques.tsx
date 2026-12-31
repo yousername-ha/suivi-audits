@@ -11,10 +11,10 @@ import {
   IconeResilience,
   IconeRisques,
 } from '@suivi/ui';
-import type { ComponentType, ReactNode } from 'react';
+import { type ComponentType, type ReactNode, useId, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { localiser, rubriquesVisibles } from '../navigation';
-import { useCan, useStyleVerre } from '../session';
+import { useCan } from '../session';
 
 function Pictogramme({ children }: { children: ReactNode }) {
   return (
@@ -99,13 +99,39 @@ export function rubriquesParGroupe<R extends { id: string }>(
 
 export function OngletsRubriques() {
   const can = useCan();
-  const verre = useStyleVerre();
   const { pathname } = useLocation();
+  // Refonte du module Vulnérabilités (15/12/2026) : groupe dont les onglets sont affichés, choisi par la personne ; il revient
+  // au groupe de la page affichée à chaque changement d'adresse.
+  const [choix, setChoix] = useState<{ chemin: string; groupe: GroupeOnglets } | null>(null);
+  const idGroupes = useId();
   const lieu = localiser(pathname);
   if (!lieu) return null;
   const rubriques = rubriquesVisibles(lieu.destination, can);
   if (rubriques.length < 2) return null;
-  if (verre && ['plans', 'fournisseurs'].includes(lieu.destination.id)) {
+  if (lieu.destination.id === 'objectifs') {
+    const onglet = ['processus', 'boites'].includes(lieu.rubrique.id)
+      ? 'processus'
+      : lieu.rubrique.id === 'metriques'
+        ? 'metriques'
+        : 'indicateurs';
+    const libelles: Record<string, string> = {
+      indicateurs: 'Par objectif',
+      processus: 'Par processus',
+      metriques: 'Métriques',
+    };
+    return (
+      <nav className="onglets-rubriques" aria-label="Objectifs et indicateurs">
+        {rubriques
+          .filter((r) => libelles[r.id])
+          .map((r) => (
+            <Link key={r.id} to={r.to} aria-current={r.id === onglet ? 'page' : undefined}>
+              {libelles[r.id]}
+            </Link>
+          ))}
+      </nav>
+    );
+  }
+  if (['plans', 'fournisseurs'].includes(lieu.destination.id)) {
     const accueil = rubriques[0]!;
     if (lieu.rubrique.id === accueil.id || (lieu.destination.id === 'plans' && lieu.rubrique.id === 'plans-planning'))
       return null;
@@ -152,23 +178,61 @@ export function OngletsRubriques() {
     );
   };
   const blocs = avecIcones ? rubriquesParGroupe(rubriques) : [{ groupe: null, rubriques }];
+  /* Refonte du module Vulnérabilités (demande du RSSI du 15/12/2026) : deux niveaux d'onglets au lieu de trois rangées. Au
+     premier, les groupes (boutons qui montrent leurs onglets, sans changer de page) ; au second, les rubriques du groupe
+     affiché (liens). Le groupe de la page affichée est montré par défaut ; les onglets des autres groupes restent dans la
+     page, masqués (attribut hidden) : aucune rubrique, adresse ni droit n'est perdu, et chaque rubrique se joint en deux
+     clics au plus. */
+  const groupes = blocs.filter((b) => b.groupe);
+  if (groupes.length) {
+    const courant = groupes.find((b) => b.rubriques.some((r) => r.id === lieu.rubrique.id))?.groupe?.id;
+    const affiche = (choix?.chemin === pathname ? choix.groupe : undefined) ?? courant ?? groupes[0]!.groupe!.id;
+    const idDe = (g: GroupeOnglets) => `${idGroupes}-${g}`;
+    return (
+      <nav
+        aria-label={`Rubriques : ${lieu.destination.label}`}
+        className="onglets-rubriques onglets-rubriques--icones onglets-rubriques--groupes onglets-rubriques--niveaux"
+      >
+        <div className="onglets-niveaux__groupes">
+          {groupes.map((b) => (
+            <button
+              key={b.groupe!.id}
+              type="button"
+              className="onglets-niveaux__groupe"
+              aria-expanded={b.groupe!.id === affiche}
+              aria-controls={idDe(b.groupe!.id)}
+              data-courant={b.groupe!.id === courant || undefined}
+              onClick={() => setChoix({ chemin: pathname, groupe: b.groupe!.id })}
+            >
+              {b.groupe!.libelle}
+            </button>
+          ))}
+        </div>
+        {blocs.map((b) =>
+          b.groupe ? (
+            <div
+              key={b.groupe.id}
+              id={idDe(b.groupe.id)}
+              role="group"
+              aria-label={b.groupe.libelle}
+              className="onglets-groupe"
+              hidden={b.groupe.id !== affiche}
+            >
+              {b.rubriques.map(onglet)}
+            </div>
+          ) : (
+            b.rubriques.map(onglet)
+          ),
+        )}
+      </nav>
+    );
+  }
   return (
     <nav
       aria-label={`Rubriques : ${lieu.destination.label}`}
-      className={`onglets-rubriques${avecIcones ? ' onglets-rubriques--icones' : ''}${blocs.some((b) => b.groupe) ? ' onglets-rubriques--groupes' : ''}`}
+      className={`onglets-rubriques${avecIcones ? ' onglets-rubriques--icones' : ''}`}
     >
-      {blocs.map((b) =>
-        b.groupe ? (
-          <div key={b.groupe.id} role="group" aria-label={b.groupe.libelle} className="onglets-groupe">
-            <span className="onglets-groupe__titre" aria-hidden="true">
-              {b.groupe.libelle}
-            </span>
-            {b.rubriques.map(onglet)}
-          </div>
-        ) : (
-          b.rubriques.map(onglet)
-        ),
-      )}
+      {blocs.flatMap((b) => b.rubriques.map(onglet))}
     </nav>
   );
 }

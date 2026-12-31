@@ -94,7 +94,8 @@ for (const [mode, scheme] of [
         'href',
         '/vulnerabilites/failles?delai=en_depassement&tri=echeance',
       );
-      await expect(tuiles.getByRole('link', { name: /En dépassement/ })).toContainText('00');
+      // Chiffre exact de la tuile, sans zéro de tête (critique Verre, constat F19).
+      await expect(tuiles.getByRole('link', { name: /En dépassement/ }).getByText('0', { exact: true })).toBeVisible();
 
       // Seuils de priorité : délais par défaut ; une durée hors bornes est refusée avant tout envoi.
       await page.goto('/vulnerabilites/priorite');

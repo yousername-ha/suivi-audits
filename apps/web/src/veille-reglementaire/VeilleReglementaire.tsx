@@ -43,8 +43,6 @@ import {
   type PagePublicationsDto,
   PRECISION_MANDATAIRE,
   type PublicationReglementaireDto,
-  SOURCES_REGLEMENTAIRES,
-  STATUTS_PUBLICATION,
   STATUTS_QUALIFIES,
   type StatutQualifie,
   type SyntheseVeilleReglementaireDto,
@@ -60,7 +58,7 @@ import { ChampFrequence } from '../components/ChampFrequence';
 import { fmtDate } from '../components/common';
 import { CLE_FLUX_EXTERNES } from '../components/FluxExternes';
 import { Destinations, useValidationFlux } from '../components/ValidationFlux';
-import { useCan, useMe, usePermission, useStyleVerre } from '../session';
+import { useCan, usePermission } from '../session';
 import { DetailPublicationVerre, ListeTextesVerre, RailSources, RailStatut, TuilesVeilleVerre } from './VeilleVerre';
 import { TeteCase } from '../vulnerabilites/Instruments';
 import { TRACES_FORMES } from '../vulnerabilites/pictos-sources';
@@ -71,7 +69,6 @@ import {
   FILTRES_MOTS_CLES,
   FILTRES_VIDES,
   type FiltresPublications,
-  libelleSource,
   libelleStatut,
   lienPublication,
   lignesMotsCles,
@@ -90,13 +87,12 @@ const FLUX = 'veille-reglementaire' as const;
 /** Pastille d'une source réglementaire (sigle, forme, teinte de la charte ; classes de packages/ui, aucun logo officiel). */
 export function PictoReglementaire({ source }: { source: PublicationReglementaireDto['source'] }) {
   const d = PICTOS_REGLEMENTAIRES[source];
-  // Critique Verre, constat F82 (11/12/2026) : sous le style « Verre », une seule forme de pastille (rectangle arrondi) ;
-  // la source se reconnaît à son sigle et à sa teinte.
-  const forme = useStyleVerre() ? 'rectangle' : d.forme;
+  // Critique Verre, constat F82 (11/12/2026) : une seule forme de pastille (rectangle arrondi) ; la source se
+  // reconnaît à son sigle et à sa teinte.
   return (
-    <span className={`ps ps--${d.teinte} ps--${forme}`} role="img" aria-label={`Source : ${d.nom}`}>
+    <span className={`ps ps--${d.teinte} ps--rectangle`} role="img" aria-label={`Source : ${d.nom}`}>
       <svg className="ps__pastille" viewBox="0 0 44 24" aria-hidden="true" focusable="false">
-        <path className="ps__forme" d={TRACES_FORMES[forme]} />
+        <path className="ps__forme" d={TRACES_FORMES.rectangle} />
         <text className="ps__sigle" x={22} y={16.2} textAnchor="middle" fontSize={d.sigle.length > 3 ? 10.5 : 12}>
           {d.sigle}
         </text>
@@ -392,7 +388,6 @@ export function MotsClesEurLex({
   }));
   const reglable = peutRegler && !!onEnregistrer;
   const filtre = FILTRES_MOTS_CLES[estSourceFiltree(source.source) ? source.source : 'eur-lex'];
-  const verre = useStyleVerre();
   const titre = (
     <Title order={2} size="h4">
       {filtre.titre}
@@ -407,25 +402,14 @@ export function MotsClesEurLex({
   const natureListe = source.motsCles?.parDefaut ? 'Liste par défaut.' : 'Liste réglée.';
   return (
     <Stack gap="xs" component="section" aria-label={filtre.titre}>
-      {/* Critique Verre, constat F54 (11/12/2026) : sous le style « Verre », l'explication du filtre passe dans l'aide
-          « ? » à droite du titre ; seule la nature de la liste reste affichée. */}
-      {verre ? (
-        <>
-          <TitreAide titre={titre} libelle={`À propos : ${filtre.titre}`}>
-            {explication}
-          </TitreAide>
-          <Text size="sm" c="dimmed">
-            {natureListe}
-          </Text>
-        </>
-      ) : (
-        <>
-          {titre}
-          <Text size="sm" className="lecture">
-            {explication} {natureListe}
-          </Text>
-        </>
-      )}
+      {/* Critique Verre, constat F54 (11/12/2026) : l'explication du filtre passe dans l'aide « ? » à droite du titre ;
+          seule la nature de la liste reste affichée. */}
+      <TitreAide titre={titre} libelle={`À propos : ${filtre.titre}`}>
+        {explication}
+      </TitreAide>
+      <Text size="sm" c="dimmed">
+        {natureListe}
+      </Text>
       {reglable ? (
         <>
           <Group align="flex-start" grow>
@@ -560,9 +544,7 @@ export function ActivationVeilleReglementaire({
   );
 }
 
-const optionsStatut = STATUTS_PUBLICATION.map((s) => ({ value: s, label: libelleStatut(s) }));
 const optionsDomaine = DOMAINES_REGLEMENTAIRES.map((d) => ({ value: d, label: LIBELLES_DOMAINES[d] }));
-const optionsSource = SOURCES_REGLEMENTAIRES.map((s) => ({ value: s, label: libelleSource(s) }));
 
 export function VeilleReglementairePage() {
   const can = useCan();
@@ -582,8 +564,7 @@ export function VeilleReglementairePage() {
   const [reglage, setReglage] = useState<string | null>(null);
   const [motsClesEnCours, setMotsClesEnCours] = useState(false);
   const [erreur, setErreur] = useState<unknown>(null);
-  const verre = useMe().appearance.style === 'verre';
-  // Publication montrée à droite (style « Verre ») : la première de la page tant qu'aucune n'est choisie.
+  // Publication montrée à droite : la première de la page tant qu'aucune n'est choisie.
   const [choisie, setChoisie] = useState<string | null>(null);
 
   const synthese = useQuery({
@@ -773,165 +754,95 @@ export function VeilleReglementairePage() {
   const chargementPublications = publications.isPending && !publications.error && (
     <ChargementLecture libelle="Chargement des publications…" />
   );
-  if (verre) {
-    const elements = publications.data?.elements ?? [];
-    const montree = elements.find((p) => p.id === choisie) ?? elements[0];
-    const s = synthese.data;
-    return (
-      <Page>
-        {/* Un seul surtitre, celui de la famille (« Conformité et audits », posé par la coquille) ; la dernière collecte
-            passe sous le titre (décision du RSSI du 08/12/2026, « Surtitre partout »). « jamais » seulement une fois la
-            synthèse lue (finition du 06/12/2026). */}
-        <PageHeader
-          title="Veille réglementaire"
-          description={
-            s && (
-              <>
-                {s.derniereCollecteLe ? (
-                  <>
-                    Dernière collecte le <span className="horodatage">{fmtDate(s.derniereCollecteLe)}</span>
-                  </>
-                ) : (
-                  'Dernière collecte : jamais'
-                )}
-                {!!s.sourcesEnErreur && ` · ${s.sourcesEnErreur} source${s.sourcesEnErreur > 1 ? 's' : ''} en erreur`}
-              </>
-            )
-          }
-          actions={
-            <>
-              <RailSources source={filtres.source} onSource={(source) => filtrer({ source })} />
-              {collecteBouton}
-            </>
-          }
-        />
-        <AideDePage libelle="À propos de la veille réglementaire">{description}</AideDePage>
-        <Stack>
-          {alerteLecture}
-          <ErrorAlert error={erreur} />
-          {s && <TuilesVeilleVerre s={s} statut={filtres.statut} onStatut={(statut) => filtrer({ statut })} />}
-          <div className="vr-verre">
-            <section className="vr-verre__liste" aria-labelledby="vr-verre-liste">
-              <div className="vr-verre__liste-tete">
-                <h2 id="vr-verre-liste">Publications</h2>
-                <RailStatut statut={filtres.statut} onStatut={(statut) => filtrer({ statut })} />
-              </div>
-              <form onSubmit={chercher} role="search">
-                <BarreFiltres label="Veille réglementaire">
-                  <Select
-                    label="Domaine"
-                    placeholder="Tous"
-                    data={optionsDomaine}
-                    value={filtres.domaine || null}
-                    onChange={(v) => filtrer({ domaine: (v as FiltresPublications['domaine']) ?? '' })}
-                    clearable
-                    comboboxProps={{ withinPortal: true }}
-                  />
-                  <TextInput
-                    label="Rechercher"
-                    description="Texte du titre ou du résumé."
-                    maxLength={100}
-                    value={saisie}
-                    onChange={(e) => setSaisie(e.currentTarget.value)}
-                  />
-                  <Button type="submit" variant="default">
-                    Rechercher
-                  </Button>
-                </BarreFiltres>
-              </form>
-              {chargementPublications}
-              {publications.data && (
-                <ListeTextesVerre publications={elements} choisie={montree?.id ?? null} onChoisir={setChoisie} />
-              )}
-              {pagination}
-            </section>
-            <section className="vr-verre__droite" aria-label="Publication choisie">
-              {montree ? (
-                <DetailPublicationVerre
-                  p={montree}
-                  droits={droits.data}
-                  enCours={qualification === montree.id}
-                  onQualifier={(p, st) => void qualifier(p, st)}
-                />
-              ) : (
-                // Rien à choisir tant que la liste n'est pas lue (chargement ou échec signalé par l'alerte unique).
-                publications.data && (
-                  <Text size="sm" c="dimmed">
-                    Choisissez une publication dans la liste pour la lire et la qualifier.
-                  </Text>
-                )
-              )}
-            </section>
-          </div>
-          {fonctionnement}
-        </Stack>
-      </Page>
-    );
-  }
+  const elements = publications.data?.elements ?? [];
+  const montree = elements.find((p) => p.id === choisie) ?? elements[0];
+  const s = synthese.data;
   return (
     <Page>
-      <p className="vu-surtitre" aria-hidden="true">
-        Veille réglementaire · Sécurité et données personnelles
-      </p>
-      <PageHeader title="Veille réglementaire" description={description} actions={collecteBouton} />
+      {/* Un seul surtitre, celui de la famille (« Conformité et audits », posé par la coquille) ; la dernière collecte
+          passe sous le titre (décision du RSSI du 08/12/2026, « Surtitre partout »). « jamais » seulement une fois la
+          synthèse lue (finition du 06/12/2026). */}
+      <PageHeader
+        title="Veille réglementaire"
+        description={
+          s && (
+            <>
+              {s.derniereCollecteLe ? (
+                <>
+                  Dernière collecte le <span className="horodatage">{fmtDate(s.derniereCollecteLe)}</span>
+                </>
+              ) : (
+                'Dernière collecte : jamais'
+              )}
+              {!!s.sourcesEnErreur && ` · ${s.sourcesEnErreur} source${s.sourcesEnErreur > 1 ? 's' : ''} en erreur`}
+            </>
+          )
+        }
+        actions={
+          <>
+            <RailSources source={filtres.source} onSource={(source) => filtrer({ source })} />
+            {collecteBouton}
+          </>
+        }
+      />
+      <AideDePage libelle="À propos de la veille réglementaire">{description}</AideDePage>
       <Stack>
         {alerteLecture}
         <ErrorAlert error={erreur} />
-        {synthese.data && <SyntheseReglementaire s={synthese.data} />}
-        <Title order={2} size="h4">
-          Publications
-        </Title>
-        <form onSubmit={chercher} role="search">
-          <BarreFiltres label="Veille réglementaire">
-            <Select
-              label="Statut"
-              placeholder="Tous"
-              data={optionsStatut}
-              value={filtres.statut || null}
-              onChange={(v) => filtrer({ statut: (v as FiltresPublications['statut']) ?? '' })}
-              clearable
-              comboboxProps={{ withinPortal: true }}
-            />
-            <Select
-              label="Domaine"
-              placeholder="Tous"
-              data={optionsDomaine}
-              value={filtres.domaine || null}
-              onChange={(v) => filtrer({ domaine: (v as FiltresPublications['domaine']) ?? '' })}
-              clearable
-              comboboxProps={{ withinPortal: true }}
-            />
-            <Select
-              label="Source"
-              placeholder="Toutes"
-              data={optionsSource}
-              value={filtres.source || null}
-              onChange={(v) => filtrer({ source: (v as FiltresPublications['source']) ?? '' })}
-              clearable
-              comboboxProps={{ withinPortal: true }}
-            />
-            <TextInput
-              label="Rechercher"
-              description="Texte du titre ou du résumé."
-              maxLength={100}
-              value={saisie}
-              onChange={(e) => setSaisie(e.currentTarget.value)}
-            />
-            <Button type="submit" variant="default">
-              Rechercher
-            </Button>
-          </BarreFiltres>
-        </form>
-        {chargementPublications}
-        {publications.data && (
-          <ListePublications
-            publications={publications.data.elements}
-            droits={droits.data}
-            enCours={qualification}
-            onQualifier={(p, s) => void qualifier(p, s)}
-          />
-        )}
-        {pagination}
+        {s && <TuilesVeilleVerre s={s} statut={filtres.statut} onStatut={(statut) => filtrer({ statut })} />}
+        <div className="vr-verre">
+          <section className="vr-verre__liste" aria-labelledby="vr-verre-liste">
+            <div className="vr-verre__liste-tete">
+              <h2 id="vr-verre-liste">Publications</h2>
+              <RailStatut statut={filtres.statut} onStatut={(statut) => filtrer({ statut })} />
+            </div>
+            <form onSubmit={chercher} role="search">
+              <BarreFiltres label="Veille réglementaire">
+                <Select
+                  label="Domaine"
+                  placeholder="Tous"
+                  data={optionsDomaine}
+                  value={filtres.domaine || null}
+                  onChange={(v) => filtrer({ domaine: (v as FiltresPublications['domaine']) ?? '' })}
+                  clearable
+                  comboboxProps={{ withinPortal: true }}
+                />
+                <TextInput
+                  label="Rechercher"
+                  description="Texte du titre ou du résumé."
+                  maxLength={100}
+                  value={saisie}
+                  onChange={(e) => setSaisie(e.currentTarget.value)}
+                />
+                <Button type="submit" variant="default">
+                  Rechercher
+                </Button>
+              </BarreFiltres>
+            </form>
+            {chargementPublications}
+            {publications.data && (
+              <ListeTextesVerre publications={elements} choisie={montree?.id ?? null} onChoisir={setChoisie} />
+            )}
+            {pagination}
+          </section>
+          <section className="vr-verre__droite" aria-label="Publication choisie">
+            {montree ? (
+              <DetailPublicationVerre
+                p={montree}
+                droits={droits.data}
+                enCours={qualification === montree.id}
+                onQualifier={(p, st) => void qualifier(p, st)}
+              />
+            ) : (
+              // Rien à choisir tant que la liste n'est pas lue (chargement ou échec signalé par l'alerte unique).
+              publications.data && (
+                <Text size="sm" c="dimmed">
+                  Choisissez une publication dans la liste pour la lire et la qualifier.
+                </Text>
+              )
+            )}
+          </section>
+        </div>
         {fonctionnement}
       </Stack>
     </Page>

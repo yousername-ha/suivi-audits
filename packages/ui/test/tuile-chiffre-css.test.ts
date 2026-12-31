@@ -1,7 +1,7 @@
 /* Tuile chiffrée commune, feuilles de style (décision du RSSI du 08/12/2026, « Libellé, chiffre, précision ») : l'ordre de
    lecture vient du balisage, plus d'un correctif CSS qui dépendait de l'ordre des paragraphes d'une carte ; la tuile
    pleine, la rangée compacte et les cartes de chiffres sont sur l'échelle commune du style « Verre » (28 px) ; les
-   règles propres aux anciennes tuiles d'écran ont disparu ; les autres styles gardent leur présentation. */
+   règles propres aux anciennes tuiles d'écran ont disparu. */
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 

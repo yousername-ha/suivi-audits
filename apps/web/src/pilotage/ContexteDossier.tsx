@@ -11,7 +11,6 @@ import { useId, useState, type ReactElement, type ReactNode } from 'react';
 import { ContexteLecture } from './ContexteLecture';
 import type { VueFiche } from './RecordEditor';
 import {
-  apercuTexte,
   arcCompletude,
   commandesDossier,
   completudeContexte,
@@ -85,7 +84,6 @@ export function AnneauCompletude({ renseignees, total }: { renseignees: number; 
 }
 
 export interface ProprietesDossier {
-  verre?: boolean;
   /** Fiches de contexte du périmètre affiché, telles que chargées par le registre. */
   fiches: GrcObject[];
   chargement: boolean;
@@ -106,81 +104,8 @@ export interface ProprietesDossier {
   entreeAjout?: ReactNode;
 }
 
-function Rubriques({
-  fiche,
-  writable,
-  onOpen,
-}: {
-  fiche: GrcObject;
-  writable: boolean;
-  onOpen: ProprietesDossier['onOpen'];
-}) {
-  const id = useId();
-  return (
-    <div className="contexte-dossier__rubriques">
-      {rubriquesContexte(fiche.data).map((r) => {
-        const apercu = apercuTexte(r.texte);
-        return (
-          <article
-            key={r.cle}
-            className="contexte-rubrique"
-            data-rubrique={r.cle}
-            data-etat={r.renseignee ? 'renseigne' : 'a-completer'}
-            data-etendue={r.etendue || undefined}
-            aria-labelledby={`${id}-${r.cle}`}
-          >
-            <div className="contexte-rubrique__tete">
-              <span className="contexte-rubrique__repere" aria-hidden="true" />
-              <h3 id={`${id}-${r.cle}`} className="contexte-rubrique__titre">
-                {r.libelle}
-              </h3>
-              <Badge
-                variant="light"
-                color={r.renseignee ? 'green' : 'orange'}
-                className="contexte-etat"
-                data-etat={r.renseignee ? 'renseigne' : 'a-completer'}
-              >
-                {r.renseignee ? 'Renseigné' : 'À compléter'}
-              </Badge>
-            </div>
-            {r.renseignee ? (
-              <p className="contexte-rubrique__texte">{apercu.texte}</p>
-            ) : (
-              <p className="contexte-rubrique__aide">{r.aide}</p>
-            )}
-            {r.renseignee && apercu.tronque && (
-              <Button
-                variant="subtle"
-                size="compact-sm"
-                className="contexte-rubrique__suite"
-                aria-label={`Lire la suite : ${r.libelle}`}
-                onClick={() => onOpen(fiche)}
-              >
-                Lire la suite
-              </Button>
-            )}
-            {!r.renseignee && writable && (
-              <Button
-                variant="default"
-                size="sm"
-                className="contexte-rubrique__completer"
-                leftSection={<IconeCrayon />}
-                aria-label={`Compléter : ${r.libelle}`}
-                onClick={() => onOpen(fiche, { champ: r.cle })}
-              >
-                Compléter
-              </Button>
-            )}
-          </article>
-        );
-      })}
-    </div>
-  );
-}
-
 /** Dossier d'une fiche de contexte, précédé du choix de la fiche quand le périmètre en a plusieurs. */
 export function ContexteDossier({
-  verre,
   fiches,
   chargement,
   erreur = false,
@@ -269,7 +194,7 @@ export function ContexteDossier({
         <div className="contexte-dossier__identite">
           <h2 id={titre} className="contexte-dossier__nom">
             {fiche.name}
-            {verre && writable && fiche.data.status !== 'closed' && (
+            {writable && fiche.data.status !== 'closed' && (
               <ActionIcon
                 variant="subtle"
                 aria-label="Modifier le titre et le responsable"
@@ -321,42 +246,27 @@ export function ContexteDossier({
             </ActionIcon>,
             commandes.ajoutDansMenu ? entreeAjout : null,
           )}
-          {verre ? (
-            <ActionIcon
-              variant="default"
-              aria-label="Informations et liens de la fiche"
-              title="Informations et liens de la fiche"
-              onClick={() => onOpen(fiche, { onglet: 'links' })}
+          <ActionIcon
+            variant="default"
+            aria-label="Informations et liens de la fiche"
+            title="Informations et liens de la fiche"
+            onClick={() => onOpen(fiche, { onglet: 'links' })}
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              aria-hidden="true"
             >
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                aria-hidden="true"
-              >
-                <path d="M10 14l4-4M7 12l-2 2a4 4 0 005 6l4-4M17 12l2-2a4 4 0 00-5-6l-4 4" />
-              </svg>
-            </ActionIcon>
-          ) : (
-            <Button
-              className="contexte-dossier__modifier"
-              variant={writable ? 'filled' : 'default'}
-              leftSection={writable ? <IconeCrayon /> : undefined}
-              onClick={() => onOpen(fiche)}
-            >
-              {commandes.principal}
-            </Button>
-          )}
+              <path d="M10 14l4-4M7 12l-2 2a4 4 0 005 6l4-4M17 12l2-2a4 4 0 00-5-6l-4 4" />
+            </svg>
+          </ActionIcon>
         </div>
       </div>
-      {verre ? (
-        <ContexteLecture fiche={fiche} writable={writable} onOpen={onOpen} />
-      ) : (
-        <Rubriques fiche={fiche} writable={writable} onOpen={onOpen} />
-      )}
+      <ContexteLecture fiche={fiche} writable={writable} onOpen={onOpen} />
     </Card>
   );
 }

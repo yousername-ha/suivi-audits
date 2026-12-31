@@ -12,7 +12,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { RACI_DECISIONS_LETTRES_LIBELLES, type ColonneRoleRaci, type MatriceDecisions } from '@suivi/shared';
 import { GrilleRaci, LegendeRaci, ResumeControleRaci } from '../src/pilotage/MatriceRaci';
-import { MOTS_DECISIONS, NoteRolesRetires } from '../src/pilotage/QuiDecideQuoi';
+import { ApercuDecisions, MOTS_DECISIONS, NoteRolesRetires } from '../src/pilotage/QuiDecideQuoi';
 import {
   ajouterDecision,
   colonnesDecisions,
@@ -181,7 +181,19 @@ describe('rendu', () => {
       'Aucune décision : ajoutez-en une.',
     );
   });
-  it('s’affiche sous la liste des fiches de « Rôles et responsabilités », titré « Qui décide quoi »', () => {
+  it('résume les approbateurs et exécutants actifs sans attribuer une décision au rôle retiré', () => {
+    const html = rendre(ApercuDecisions, { contenu: contenu() });
+    expect(html).toContain('1 à revoir');
+    expect(html).toContain('Direction fictive');
+    expect(html).toContain('À désigner');
+    expect(html).not.toContain('Rôle retiré');
+    expect(html.match(/RSSI fictif/g)).toHaveLength(2);
+    expect(html).not.toContain('<table');
+    expect(rendre(ApercuDecisions, { contenu: contenuDecisions(null, ROLES) })).toContain(
+      'Aucune décision enregistrée',
+    );
+  });
+  it('s’affiche avec la liste des fiches de « Rôles et responsabilités », titré « Qui décide quoi »', () => {
     const ici = path.dirname(fileURLToPath(import.meta.url));
     const page = readFileSync(path.resolve(ici, '../src/pages/Pilotage.tsx'), 'utf8');
     expect(page).toMatch(

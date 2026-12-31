@@ -1,21 +1,8 @@
-import { APropos } from '@suivi/ui';
 /* Fiche d'une carte de processus : identité (type, parent, pilote, finalité) et rattachements. Chaque rattachement se lit et
    s'écrit à sa source : objectifs (champ `processes` de l'objectif), liens transverses (indicateurs, SWOT, risques,
    fournisseurs). Ce qui vient d'une autre fiche (objectif du processus, champ « processus » d'un SWOT, références d'un
    risque) se détache dans cette fiche d'origine. */
-import {
-  ActionIcon,
-  Badge,
-  Button,
-  Group,
-  Modal,
-  Select,
-  Stack,
-  Text,
-  Textarea,
-  TextInput,
-  Title,
-} from '@mantine/core';
+import { ActionIcon, Button, Group, Modal, Select, Stack, Text, Textarea, TextInput } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -32,7 +19,6 @@ import {
 import { api, errorMessage } from '../api';
 import { ErrorAlert } from '../components/common';
 import { actualiserObjectifsEtProcessus } from './actualisation';
-import { useMe } from '../session';
 import { ProcessusIcone } from './ProcessusIcone';
 import { optionsTypesProcessus } from './types';
 import { parentsPossibles } from './processus-presentation';
@@ -69,13 +55,11 @@ function Rattachements({
 }) {
   const actualiser = useActualiser(smsi);
   const [envoi, setEnvoi] = useState(false);
-  const verre = useMe().appearance.style === 'verre';
   const [categorie, setCategorie] = useState<NatureRattachement>(
     () => NATURES_RATTACHEMENT.find((n) => carte.rattaches[n] && donnees.candidats[n]) ?? 'objectifs',
   );
   const [ajout, setAjout] = useState(false);
   const [retrait, setRetrait] = useState<string | null>(null);
-  const [choix, setChoix] = useState<Partial<Record<NatureRattachement, string | null>>>({});
   const agir = async (fn: () => Promise<unknown>, message: string) => {
     setEnvoi(true);
     try {
@@ -126,217 +110,130 @@ function Rattachements({
     return agir(() => api('DELETE', `/api/grc/${smsi}/links/${r.lienId}`), 'Élément détaché.');
   };
 
-  if (verre) {
-    const liste = carte.rattaches[categorie];
-    const candidats = donnees.candidats[categorie];
-    const libelle = LIBELLES_RATTACHEMENT[categorie];
-    const deja = new Set(liste?.map((r) => r.ref));
-    const disponibles = candidats?.filter((c) => !deja.has(c.ref)) ?? [];
-    return (
-      <section className="pr-liens" aria-label="Éléments rattachés">
-        <div className="pr-categories" role="group" aria-label="Nature des rattachements">
-          {NATURES_RATTACHEMENT.map((n) => (
-            <button
-              type="button"
-              key={n}
-              aria-pressed={categorie === n}
-              disabled={envoi}
-              onClick={() => {
-                setCategorie(n);
-                setAjout(false);
-                setRetrait(null);
-              }}
-            >
-              {LIBELLES_RATTACHEMENT[n]}{' '}
-              <span>{donnees.candidats[n] && carte.rattaches[n] ? carte.rattaches[n].length : '—'}</span>
-            </button>
-          ))}
-        </div>
-        {!liste || !candidats ? (
-          <Text size="sm">Accès à cette catégorie non disponible.</Text>
-        ) : (
-          <>
-            <Group justify="space-between" wrap="nowrap">
-              {ajout ? (
-                <Select
-                  allowDeselect={false}
-                  aria-label={`Rattacher : ${libelle}`}
-                  searchable
-                  autoFocus
-                  flex={1}
-                  placeholder={categorie === 'objectifs' ? 'Rechercher un objectif existant' : 'Rechercher un élément'}
-                  disabled={envoi}
-                  value={null}
-                  data={disponibles.map((c) => ({
-                    value: c.ref,
-                    label: categorie === 'objectifs' ? `${c.id} · ${c.name}` : c.name,
-                  }))}
-                  onChange={(v) => {
-                    if (v) void rattacher(categorie, v);
-                  }}
-                />
-              ) : (
-                <Text size="sm" c="dimmed">
-                  {liste.length ? AIDE[categorie] : 'Aucun élément rattaché.'}
-                </Text>
-              )}
-              {modifiable &&
-                (ajout ? (
-                  <Button variant="subtle" disabled={envoi} onClick={() => setAjout(false)}>
-                    Annuler
-                  </Button>
-                ) : (
-                  <ActionIcon
-                    variant="subtle"
-                    size="lg"
-                    aria-label={categorie === 'objectifs' ? 'Rattacher un objectif existant' : `Ajouter · ${libelle}`}
-                    title={
-                      !disponibles.length
-                        ? 'Aucun autre élément disponible'
-                        : categorie === 'objectifs'
-                          ? 'Rattacher un objectif existant'
-                          : 'Rattacher un élément'
-                    }
-                    disabled={envoi || !disponibles.length}
-                    onClick={() => {
-                      setRetrait(null);
-                      setAjout(true);
-                    }}
-                  >
-                    <ProcessusIcone name="plus" />
-                  </ActionIcon>
-                ))}
-            </Group>
-            {liste.map((r) => {
-              const direct = categorie === 'objectifs' || (r.via === 'lien' && !!r.lienId);
-              return (
-                <div key={r.ref} className="pr-lien">
-                  <div>
-                    <small>{r.id}</small> {r.name}
-                    {!direct && r.via !== 'lien' && (
-                      <Text size="xs" c="dimmed">
-                        {VIA[r.via]}
-                      </Text>
-                    )}
-                  </div>
-                  {modifiable &&
-                    direct &&
-                    (retrait === r.ref ? (
-                      <Group gap="xs" wrap="nowrap">
-                        <Button variant="subtle" disabled={envoi} onClick={() => setRetrait(null)}>
-                          Annuler
-                        </Button>
-                        <Button variant="light" color="red" loading={envoi} onClick={() => void detacher(categorie, r)}>
-                          Retirer le lien
-                        </Button>
-                      </Group>
-                    ) : (
-                      <ActionIcon
-                        variant="subtle"
-                        size="lg"
-                        aria-label={`Détacher ${r.name}`}
-                        title="Retirer le lien"
-                        disabled={envoi}
-                        onClick={() => {
-                          setAjout(false);
-                          setRetrait(r.ref);
-                        }}
-                      >
-                        <ProcessusIcone name="trash" />
-                      </ActionIcon>
-                    ))}
-                </div>
-              );
-            })}
-          </>
-        )}
-      </section>
-    );
-  }
+  const liste = carte.rattaches[categorie];
+  const candidats = donnees.candidats[categorie];
+  const libelle = LIBELLES_RATTACHEMENT[categorie];
+  const deja = new Set(liste?.map((r) => r.ref));
+  const disponibles = candidats?.filter((c) => !deja.has(c.ref)) ?? [];
   return (
-    <Stack gap="md">
-      {NATURES_RATTACHEMENT.map((nature) => {
-        const liste = carte.rattaches[nature];
-        const candidats = donnees.candidats[nature];
-        if (liste === null || candidats === null)
-          return (
-            <Text key={nature} size="sm" c="dimmed">
-              {LIBELLES_RATTACHEMENT[nature]} : vous n’avez pas le droit de consulter ce module.
-            </Text>
-          );
-        const deja = new Set(liste.map((x) => x.ref));
-        const proposes = candidats.filter((c) => !deja.has(c.ref));
-        return (
-          <Stack key={nature} gap="xs" aria-label={LIBELLES_RATTACHEMENT[nature]} role="group">
-            <Group gap="xs">
-              <Title order={3} size="h5">
-                {LIBELLES_RATTACHEMENT[nature]}
-              </Title>
-              <Badge variant="light" color="gray">
-                {liste.length}
-              </Badge>
-            </Group>
-            <Text size="xs" c="dimmed">
-              {AIDE[nature]}
-            </Text>
-            {liste.length === 0 && (
+    <section className="pr-liens" aria-label="Éléments rattachés">
+      <div className="pr-categories" role="group" aria-label="Nature des rattachements">
+        {NATURES_RATTACHEMENT.map((n) => (
+          <button
+            type="button"
+            key={n}
+            aria-pressed={categorie === n}
+            disabled={envoi}
+            onClick={() => {
+              setCategorie(n);
+              setAjout(false);
+              setRetrait(null);
+            }}
+          >
+            {LIBELLES_RATTACHEMENT[n]}{' '}
+            <span>{donnees.candidats[n] && carte.rattaches[n] ? carte.rattaches[n].length : '—'}</span>
+          </button>
+        ))}
+      </div>
+      {!liste || !candidats ? (
+        <Text size="sm">Accès à cette catégorie non disponible.</Text>
+      ) : (
+        <>
+          <Group justify="space-between" wrap="nowrap">
+            {ajout ? (
+              <Select
+                allowDeselect={false}
+                aria-label={`Rattacher : ${libelle}`}
+                searchable
+                autoFocus
+                flex={1}
+                placeholder={categorie === 'objectifs' ? 'Rechercher un objectif existant' : 'Rechercher un élément'}
+                disabled={envoi}
+                value={null}
+                data={disponibles.map((c) => ({
+                  value: c.ref,
+                  label: categorie === 'objectifs' ? `${c.id} · ${c.name}` : c.name,
+                }))}
+                onChange={(v) => {
+                  if (v) void rattacher(categorie, v);
+                }}
+              />
+            ) : (
               <Text size="sm" c="dimmed">
-                Aucun rattachement.
+                {liste.length ? AIDE[categorie] : 'Aucun élément rattaché.'}
               </Text>
             )}
-            <Group gap="xs">
-              {liste.map((r) => {
-                const detachable = nature === 'objectifs' ? true : r.via === 'lien';
-                return (
-                  <Badge
-                    key={r.ref}
-                    size="lg"
-                    variant="light"
-                    className="rattache"
-                    title={r.via === 'lien' || nature === 'objectifs' ? undefined : VIA[r.via as 'fiche' | 'objectif']}
-                    rightSection={
-                      modifiable && detachable ? (
-                        <ActionIcon
-                          size="xs"
-                          variant="transparent"
-                          aria-label={`Détacher ${r.name}`}
-                          disabled={envoi}
-                          onClick={() => void detacher(nature, r)}
-                        >
-                          ×
-                        </ActionIcon>
-                      ) : undefined
-                    }
-                  >
-                    {r.name}
-                  </Badge>
-                );
-              })}
-            </Group>
-            {modifiable && (
-              <Group align="flex-end">
-                <Select
-                  allowDeselect={false}
-                  aria-label={`Rattacher : ${LIBELLES_RATTACHEMENT[nature]}`}
-                  placeholder={proposes.length ? 'Rattacher…' : 'Rien d’autre à rattacher'}
-                  searchable
-                  disabled={!proposes.length || envoi}
-                  data={proposes.map((c) => ({
-                    value: c.ref,
-                    label: nature === 'objectifs' ? `${c.id} · ${c.name}` : c.name,
-                  }))}
-                  value={choix[nature] ?? null}
-                  onChange={(v) => {
-                    setChoix((c) => ({ ...c, [nature]: null }));
-                    if (v) void rattacher(nature, v);
+            {modifiable &&
+              (ajout ? (
+                <Button variant="subtle" disabled={envoi} onClick={() => setAjout(false)}>
+                  Annuler
+                </Button>
+              ) : (
+                <ActionIcon
+                  variant="subtle"
+                  size="lg"
+                  aria-label={categorie === 'objectifs' ? 'Rattacher un objectif existant' : `Ajouter · ${libelle}`}
+                  title={
+                    !disponibles.length
+                      ? 'Aucun autre élément disponible'
+                      : categorie === 'objectifs'
+                        ? 'Rattacher un objectif existant'
+                        : 'Rattacher un élément'
+                  }
+                  disabled={envoi || !disponibles.length}
+                  onClick={() => {
+                    setRetrait(null);
+                    setAjout(true);
                   }}
-                />
-              </Group>
-            )}
-          </Stack>
-        );
-      })}
-    </Stack>
+                >
+                  <ProcessusIcone name="plus" />
+                </ActionIcon>
+              ))}
+          </Group>
+          {liste.map((r) => {
+            const direct = categorie === 'objectifs' || (r.via === 'lien' && !!r.lienId);
+            return (
+              <div key={r.ref} className="pr-lien">
+                <div>
+                  <small>{r.id}</small> {r.name}
+                  {!direct && r.via !== 'lien' && (
+                    <Text size="xs" c="dimmed">
+                      {VIA[r.via]}
+                    </Text>
+                  )}
+                </div>
+                {modifiable &&
+                  direct &&
+                  (retrait === r.ref ? (
+                    <Group gap="xs" wrap="nowrap">
+                      <Button variant="subtle" disabled={envoi} onClick={() => setRetrait(null)}>
+                        Annuler
+                      </Button>
+                      <Button variant="light" color="red" loading={envoi} onClick={() => void detacher(categorie, r)}>
+                        Retirer le lien
+                      </Button>
+                    </Group>
+                  ) : (
+                    <ActionIcon
+                      variant="subtle"
+                      size="lg"
+                      aria-label={`Détacher ${r.name}`}
+                      title="Retirer le lien"
+                      disabled={envoi}
+                      onClick={() => {
+                        setAjout(false);
+                        setRetrait(r.ref);
+                      }}
+                    >
+                      <ProcessusIcone name="trash" />
+                    </ActionIcon>
+                  ))}
+              </div>
+            );
+          })}
+        </>
+      )}
+    </section>
   );
 }
 
@@ -364,7 +261,6 @@ export function FicheCarteProcessus({
   onSaved?: () => void;
 }) {
   const actualiser = useActualiser(smsi);
-  const verre = useMe().appearance.style === 'verre';
   const identite = {
     name: carte.name,
     owner: carte.owner,
@@ -404,12 +300,12 @@ export function FicheCarteProcessus({
     <Modal
       opened
       onClose={onClose}
-      size={verre ? '42rem' : 'xl'}
+      size="42rem"
       centered
-      classNames={{ content: verre ? 'pr-fiche-verre' : 'fenetre-admin' }}
+      classNames={{ content: 'pr-fiche-verre' }}
       title={`${carte.id} · ${carte.name}`}
     >
-      <Stack gap={verre ? 'sm' : 'lg'}>
+      <Stack gap="sm">
         {consultation ? (
           <>
             <Group justify="space-between" wrap="nowrap">
@@ -470,7 +366,7 @@ export function FicheCarteProcessus({
                 clearable
                 searchable
                 disabled={!modifiable}
-                placeholder={verre ? 'Aucun' : 'Aucun (processus de premier niveau)'}
+                placeholder="Aucun"
                 data={parents.map((p) => ({ value: p.id, label: `${p.id} · ${p.name}` }))}
                 value={v.parent || null}
                 onChange={(p) => setV({ ...v, parent: p ?? '' })}
@@ -480,7 +376,7 @@ export function FicheCarteProcessus({
               label="Finalité"
               autosize
               minRows={2}
-              maxRows={verre ? 5 : undefined}
+              maxRows={5}
               disabled={!modifiable}
               value={v.purpose}
               onChange={(e) => setV({ ...v, purpose: e.currentTarget.value })}
@@ -507,29 +403,14 @@ export function FicheCarteProcessus({
             )}
           </>
         )}
-        {(!verre || consultation) && (
-          <Rattachements smsi={smsi} carte={carte} donnees={donnees} modifiable={modifiable} />
-        )}
-        {verre ? (
-          consultation && (
-            <Group justify="space-between">
-              <Button component={Link} to="/pilotage/processus" variant="subtle">
-                Objectifs par processus
-              </Button>
-              <Button variant="default" onClick={onClose}>
-                Fermer
-              </Button>
-            </Group>
-          )
-        ) : (
+        {consultation && <Rattachements smsi={smsi} carte={carte} donnees={donnees} modifiable={modifiable} />}
+        {consultation && (
           <Group justify="space-between">
-            <APropos label="Aide et précisions">
-              <Text size="sm" c="dimmed">
-                Fiche détaillée (ISO 9001, 4.4.1), objectifs et indicateurs : page « Objectifs par processus ».
-              </Text>
-            </APropos>
-            <Button component={Link} to="/pilotage/processus" variant="default" size="compact-sm">
-              Ouvrir les objectifs par processus
+            <Button component={Link} to="/pilotage/processus" variant="subtle">
+              Objectifs par processus
+            </Button>
+            <Button variant="default" onClick={onClose}>
+              Fermer
             </Button>
           </Group>
         )}
@@ -552,7 +433,6 @@ export function NouveauProcessus({
   onCree: (id: string) => void;
 }) {
   const actualiser = useActualiser(smsi);
-  const verre = useMe().appearance.style === 'verre';
   const premier = types.find((t) => !t.archived)?.code ?? '';
   const [v, setV] = useState({ name: '', owner: '', family: premier, parent: '' });
   const [envoi, setEnvoi] = useState(false);
@@ -577,11 +457,11 @@ export function NouveauProcessus({
       opened
       onClose={onClose}
       centered
-      size={verre ? '28rem' : undefined}
+      size="28rem"
       title="Nouveau processus"
-      classNames={{ content: verre ? 'pr-fiche-verre' : 'fenetre-admin' }}
+      classNames={{ content: 'pr-fiche-verre' }}
     >
-      <Stack gap={verre ? 'sm' : 'md'}>
+      <Stack gap="sm">
         <ErrorAlert error={erreur} />
         <TextInput
           label="Nom du processus"
@@ -598,8 +478,8 @@ export function NouveauProcessus({
           onChange={(f) => setV({ ...v, family: f ?? '' })}
         />
         <Select
-          label={verre ? 'Processus parent' : 'Processus parent (pour un sous-processus)'}
-          placeholder={verre ? 'Aucun' : undefined}
+          label="Processus parent"
+          placeholder="Aucun"
           clearable
           searchable
           data={processus.map((p) => ({ value: p.id, label: `${p.id} · ${p.name}` }))}
