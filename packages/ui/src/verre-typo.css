@@ -2,11 +2,12 @@
    STYLE « VERRE » : TYPOGRAPHIE ET MENUS (lot décidé par le RSSI le 06/12/2026, audit typographique du style « Verre »)
    Une seule échelle, en jetons, pour toutes les pages du style « Verre » (teinte actuelle, modes clair et sombre) :
    - police : Open Sans partout (décision du RSSI du 16/12/2026, police des images de référence ; Inter auparavant) ; chasse fixe réservée au code et aux commandes (police déclarée, servie avec l'application) ;
-   - titre de page 24 px, 600, interlignage 1,25, -0,02 em ; section 20 px, 600, 1,3, -0,01 em ; sous-section, titre de
-     carte 16 px, titre de fenêtre 18 px, 600, 1,35 ;
-   - corps, cellules et champs 14 px, 400, 1,5 ; libellés, aides, pastilles, légendes et petits boutons 13 px (plancher
-     absolu), 500 (600 pour les pastilles), 1,4 ; menu 13 px (600 pour la famille active), intitulés de groupe 13 px, 600 ;
-   - chiffres clés 20, 28 ou 40 px, 700, chiffres tabulaires ; textes des graphiques à 13 px au moins à l'affichage ;
+   - échelle compacte (décision du RSSI du 01/01/2027, ADR 0124), à 14,8 px de base sur un écran de travail ;
+   - titre de page 20 px, 600, interlignage 1,25, -0,02 em ; section 17 px, 600, 1,3, -0,01 em ; sous-section, titre de
+     carte 14 px, titre de fenêtre 16 px, 600, 1,35 ;
+   - corps, cellules et champs 13 px, 400, 1,5 ; libellés, aides, pastilles, légendes et petits boutons 12 px (plancher
+     absolu), 500 (600 pour les pastilles), 1,4 ; menu 12 px (600 pour la famille active), intitulés de groupe 12 px, 600 ;
+   - chiffres clés 17, 22 ou 32 px, 700, chiffres tabulaires ; textes des graphiques à 12 px au moins à l'affichage ;
    - graisses 400, 500, 600 et 700 seulement ; casse de phrase, aucune capitale forcée, aucun espacement des lettres (0 ; titres
      resserrés de 0,01 ou 0,02 em).
    Chaque sélecteur commence par html[data-style='verre'][data-mantine-color-scheme] (test
@@ -67,21 +68,24 @@ html[data-style='verre'][data-mantine-color-scheme] {
     'Open Sans', -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', 'Noto Sans',
     'Liberation Sans', Arial, sans-serif;
   --verre-police-code: 'JetBrains Mono', 'Liberation Mono', 'DejaVu Sans Mono', Consolas, monospace;
-  --verre-titre-page: 1.5rem;
+  --verre-titre-page: 1.35rem;
   --verre-titre-page-graisse: 600;
   --verre-titre-page-interligne: 1.25;
   --verre-titre-page-espacement: -0.02em;
-  --verre-titre-section: 1.25rem;
+  --verre-titre-section: 1.15rem;
   --verre-titre-section-graisse: 600;
   --verre-titre-section-interligne: 1.3;
   --verre-titre-section-espacement: -0.01em;
-  --verre-titre-fenetre: 1.125rem;
-  --verre-titre-carte: 1rem;
+  --verre-titre-fenetre: 1.08rem;
+  --verre-titre-carte: 0.95rem;
   --verre-titre-carte-graisse: 600;
   --verre-titre-carte-interligne: 1.35;
-  --verre-texte-corps: max(14px, 0.875rem);
+  --verre-texte-corps: max(13px, 0.875rem);
   --verre-texte-corps-graisse: 400;
   --verre-texte-corps-interligne: 1.5;
+  /* Texte d'un dessin SVG dont la taille affichée suit la base réduite : la réduction est compensée, pour que le texte
+     reste au plancher à l'affichage. */
+  --verre-texte-dessin: calc(var(--verre-texte-min) / 0.925);
   --verre-texte-libelle: var(--verre-texte-min);
   --verre-texte-libelle-graisse: 500;
   --verre-texte-libelle-interligne: 1.4;
@@ -90,14 +94,26 @@ html[data-style='verre'][data-mantine-color-scheme] {
   --verre-menu-graisse: 500;
   --verre-menu-graisse-active: 600;
   --verre-menu-groupe: var(--verre-texte-min);
-  --verre-chiffre-s: 1.25rem;
-  --verre-chiffre-m: 1.75rem;
-  --verre-chiffre-l: 2.5rem;
+  --verre-chiffre-s: 1.15rem;
+  --verre-chiffre-m: 1.5rem;
+  --verre-chiffre-l: 2.15rem;
   --verre-chiffre-graisse: 700;
   /* Corps de Mantine et chasse fixe : Open Sans (identifiants, dates, adresses, journaux) ; le code reprend
      --verre-police-code ci-dessous. */
   --mantine-line-height: var(--verre-texte-corps-interligne);
   --mantine-font-family-monospace: var(--verre-police);
+}
+
+/* Écran mural : lu de loin, il garde les titres et les chiffres d'avant l'échelle compacte. */
+html[data-style='verre'][data-mantine-color-scheme][data-mur] {
+  --verre-titre-page: 1.5rem;
+  --verre-titre-section: 1.25rem;
+  --verre-titre-fenetre: 1.125rem;
+  --verre-titre-carte: 1rem;
+  --verre-texte-dessin: var(--verre-texte-min);
+  --verre-chiffre-s: 1.25rem;
+  --verre-chiffre-m: 1.75rem;
+  --verre-chiffre-l: 2.5rem;
 }
 
 /* ---------------------------------------------------------------- F1 : casse de phrase, aucun espacement des lettres
@@ -406,7 +422,7 @@ html[data-style='verre'][data-mantine-color-scheme]
   font-weight: var(--verre-texte-corps-graisse);
 }
 
-/* ---------------------------------------------------------------- G4 : plancher de 13 px du texte de page
+/* ---------------------------------------------------------------- G4 : plancher de 12 px du texte de page
    Bibliothèque des référentiels, graphe des Périmètres, parc des machines, synthèse : les tailles de 8 à 12 px des
    feuilles communes passent à 13 px. Un « small » vaut 13 ou 14 px (texte du corps), même dans un chiffre clé (« / 8 »). */
 html[data-style='verre'][data-mantine-color-scheme] small:not(#_) {
@@ -618,7 +634,7 @@ html[data-style='verre'][data-mantine-color-scheme]
   line-height: var(--verre-texte-libelle-interligne);
 }
 
-/* ---------------------------------------------------------------- G3 : textes des graphiques, 13 px au moins à l'affichage
+/* ---------------------------------------------------------------- G3 : textes des graphiques, 12 px au moins à l'affichage
    Un texte de SVG suit l'échelle du dessin (largeur affichée / largeur du viewBox). Sa taille, en unités du dessin, est
    donc le plancher divisé par l'échelle : par paliers de la largeur du graphique pour l'histogramme (requêtes de
    conteneur), par l'échelle la plus petite permise par la feuille pour les anneaux et les pastilles. */
@@ -712,7 +728,7 @@ html[data-style='verre'][data-mantine-color-scheme] .graph-histogramme svg :is(.
 }
 /* Anneau de la synthèse (viewBox de 100, 7,5 rem au moins, soit une échelle de 1,2 au moins) : mot sous le chiffre. */
 html[data-style='verre'][data-mantine-color-scheme] .graph-anneau .graph-sous-centre {
-  font-size: calc(var(--verre-texte-min) / 1.2);
+  font-size: calc(var(--verre-texte-dessin) / 1.2);
 }
 /* Anneau de la DdA (viewBox de 140) : affiché à 8,5 rem (136 px, au lieu de 6,75 à 7,25 rem) pour que « Niveau Total »
    tienne dans l'anneau à 13 px ; un peu remonté. */
@@ -721,7 +737,7 @@ html[data-style='verre'][data-mantine-color-scheme] .dda-donut {
   max-inline-size: none;
 }
 html[data-style='verre'][data-mantine-color-scheme] .dda-donut .dda-ring-label {
-  font-size: calc(var(--verre-texte-min) * 140 / 136);
+  font-size: calc(var(--verre-texte-dessin) * 140 / 136);
   translate: 0 -0.125rem;
 }
 /* Pastilles des sources (viewBox de 44 × 24) : dessin agrandi (3,5 rem, échelle 1,27) et sigle de 10,5 unités, soit
@@ -731,11 +747,11 @@ html[data-style='verre'][data-mantine-color-scheme] .ps__pastille {
   block-size: calc(3.5rem * 24 / 44);
 }
 html[data-style='verre'][data-mantine-color-scheme] .ps__pastille .ps__sigle {
-  font-size: calc(var(--verre-texte-min) * 44 / 56);
+  font-size: calc(var(--verre-texte-dessin) * 44 / 56);
   font-weight: 600;
 }
 
-/* ---------------------------------------------------------------- G8 : menu latéral à 14 px, libellés sur une ligne
+/* ---------------------------------------------------------------- G8 : menu latéral à 12 px, libellés sur une ligne
    Familles et destinations à 13 px (500 ; 600 pour l'entrée active), intitulés de groupe à 13 px en 600. Le menu complet
    gagne 1,5 rem (16,5 rem au lieu de 15 rem) et le retrait des destinations, leur marge et la pastille d'alerte sont
    resserrés : avec la seule pastille d'alerte (F8), chaque libellé tient sur une ligne, même en 600 et suivi de sa

@@ -5,14 +5,14 @@
    sans ce style, l'interface et ses captures de référence restent identiques au pixel.
    Valeurs reprises des maquettes validées (Main.dc.html, menu officiel) : fond bleu profond à halo turquoise,
    surfaces « liquides » (bord blanc translucide, dégradé, flou modéré), gélules, rails segmentés, champs
-   creux. Lisibilité (règle du RSSI) : aucun petit texte fin, 13 px au moins en graisse 500 à 700 ; grands chiffres colorés
+   creux. Lisibilité (règle du RSSI) : aucun petit texte fin, 12 px au moins en graisse 500 à 700 ; grands chiffres colorés
    selon leur sens. Mode clair : verre blanc, texte foncé. Repli opaque pour prefers-reduced-transparency, prefers-contrast
    et les navigateurs sans backdrop-filter. Chargée en dernier (apps/web/src/main.tsx).
    ======================================================================== */
 
 /* ---------------------------------------------------------------- Jetons : mode sombre (valeurs des maquettes) */
 html[data-style='verre'] {
-  --verre-texte-min: max(13px, 0.8125rem);
+  --verre-texte-min: max(12px, 0.8125rem);
   /* Plus petite zone cliquable du style (WCAG 2.5.8) : 24 px, ou davantage si la taille de base du texte augmente. */
   --verre-cible-min: max(24px, 1.5rem);
   --verre-rayon: 0.875rem;
@@ -1378,7 +1378,7 @@ html[data-style='verre'] .app-main .acces-icone {
    Sept dalles (conformité, applicabilité, risques, incidents, constats, plan d'action, maturité) : titre et flèche en
    haut ; chiffre clé et graphique centrés ; rangée de chiffres du bas de même hauteur partout, donc alignée d'une dalle
    à l'autre. Éléments des graphiques cliquables, bulle d'intitulé au survol et au focus (au-dessus du graphique, jamais
-   hors de la dalle en largeur). Textes de 13 px au moins, graisses 500 à 700 ; grands chiffres en graisse 500.
+   hors de la dalle en largeur). Textes de 12 px au moins, graisses 500 à 700 ; grands chiffres en graisse 500.
    ======================================================================== */
 html[data-style='verre'] {
   /* Remplissages des graphiques : teintes 400 du dessin en sombre. */
@@ -3934,7 +3934,7 @@ html[data-style='verre'] .indv-dernieres strong {
    Quatre tuiles en verre liquide ; « Planning des séries » en panneau liquide : rail d'échelle, lignes de série en verre
    (ligne d'une série en retard teintée de rose), repères en carrés arrondis (OK vert à coche, KO rose à croix, NA gris à
    tiret, résultat attendu en anneau orange, retard rose lumineux, à venir en pointillés), trait violet d'aujourd'hui,
-   période courante en gélule, pied « Total » et ligne discrète des résultats. Textes de 13 px au moins.
+   période courante en gélule, pied « Total » et ligne discrète des résultats. Textes de 12 px au moins.
    ======================================================================== */
 html[data-style='verre'] .taches-studio {
   --verre-frise-ok: #34d399;

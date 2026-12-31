@@ -89,7 +89,7 @@
     display: grid;
     grid-template-columns: repeat(3, minmax(15.625rem, 1fr));
     gap: 1.5625rem;
-    max-width: 92.5rem;
+    max-width: 100rem;
     margin: 0 auto;
   }
   .pr-lane {
@@ -323,7 +323,7 @@
   }
   .pr-list {
     min-width: 53.125rem;
-    max-width: 92.5rem;
+    max-width: 100rem;
     margin: auto;
   }
   .pr-list-head,
@@ -405,7 +405,7 @@
   }
   @media (min-width: 137.5em) {
     .pr-board {
-      max-width: 98.75rem;
+      max-width: 106.76rem;
       gap: 1.875rem;
     }
     .pr-card-open {

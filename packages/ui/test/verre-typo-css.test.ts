@@ -1,7 +1,7 @@
 /* Typographie et menus du style « Verre » (lot du RSSI du 06/12/2026) : verre-typo.css ne touche que le style « Verre »
    (chaque sélecteur commence par html[data-style='verre'][data-mantine-color-scheme]) ; l'échelle est en jetons (titre
-   de page 24 px, section 20 px, carte 16 px, corps 14 px, libellés 13 px, chiffres clés 20, 28 et 40 px) ; aucune taille
-   de texte sous 13 px ; graisses 400, 500, 600 et 700 ; aucun espacement des lettres au-delà de 0,02 em sous le style « Verre »
+   de page 20 px, section 17 px, carte 14 px, corps 13 px, libellés 12 px, chiffres clés 17, 22 et 32 px, ADR 0124) ; aucune
+   taille de texte sous 12 px ; graisses 400, 500, 600 et 700 ; aucun espacement des lettres au-delà de 0,02 em sous le style « Verre »
    (remise à zéro de poids d'identifiant, qu'aucune règle antérieure ne dépasse) ; chasse fixe déclarée et servie avec
    l'application ; plaque du pied de fenêtre réservée aux vrais pieds (G2). */
 import { existsSync, readFileSync } from 'node:fs';
@@ -145,19 +145,19 @@ describe('verre-typo.css : limitée au style « Verre »', () => {
 
 describe('verre-typo.css : échelle en jetons', () => {
   it('jetons de l’échelle validée par le RSSI', () => {
-    expect(jeton('--verre-titre-page')).toBe('1.5rem');
+    expect(jeton('--verre-titre-page')).toBe('1.35rem');
     expect(jeton('--verre-titre-page-graisse')).toBe('600');
     expect(jeton('--verre-titre-page-interligne')).toBe('1.25');
     expect(jeton('--verre-titre-page-espacement')).toBe('-0.02em');
-    expect(jeton('--verre-titre-section')).toBe('1.25rem');
+    expect(jeton('--verre-titre-section')).toBe('1.15rem');
     expect(jeton('--verre-titre-section-graisse')).toBe('600');
     expect(jeton('--verre-titre-section-interligne')).toBe('1.3');
     expect(jeton('--verre-titre-section-espacement')).toBe('-0.01em');
-    expect(jeton('--verre-titre-fenetre')).toBe('1.125rem');
-    expect(jeton('--verre-titre-carte')).toBe('1rem');
+    expect(jeton('--verre-titre-fenetre')).toBe('1.08rem');
+    expect(jeton('--verre-titre-carte')).toBe('0.95rem');
     expect(jeton('--verre-titre-carte-graisse')).toBe('600');
     expect(jeton('--verre-titre-carte-interligne')).toBe('1.35');
-    expect(jeton('--verre-texte-corps')).toBe('max(14px, 0.875rem)');
+    expect(jeton('--verre-texte-corps')).toBe('max(13px, 0.875rem)');
     expect(jeton('--verre-texte-corps-graisse')).toBe('400');
     expect(jeton('--verre-texte-corps-interligne')).toBe('1.5');
     expect(jeton('--verre-texte-libelle')).toBe('var(--verre-texte-min)');
@@ -169,13 +169,26 @@ describe('verre-typo.css : échelle en jetons', () => {
     expect(jeton('--verre-menu-graisse-active')).toBe('600');
     expect(jeton('--verre-menu-groupe')).toBe('var(--verre-texte-min)');
     expect([jeton('--verre-chiffre-s'), jeton('--verre-chiffre-m'), jeton('--verre-chiffre-l')]).toEqual([
-      '1.25rem',
-      '1.75rem',
-      '2.5rem',
+      '1.15rem',
+      '1.5rem',
+      '2.15rem',
     ]);
     expect(jeton('--verre-chiffre-graisse')).toBe('700');
-    // Plancher de 13 px défini par verre.css (jeton existant).
-    expect(lire('verre.css')).toMatch(/--verre-texte-min:\s*max\(13px, 0\.8125rem\);/);
+    // Plancher de 12 px défini par verre.css (jeton existant).
+    expect(lire('verre.css')).toMatch(/--verre-texte-min:\s*max\(12px, 0\.8125rem\);/);
+  });
+
+  it('échelle compacte : base à 92,5 %, dessins compensés, écran mural inchangé (ADR 0124)', () => {
+    const base = lire('styles.css');
+    expect(base).toMatch(/html \{\s*--suivi-compact: 0\.925;/);
+    expect(base).toContain('100%) * var(--suivi-compact) * var(--suivi-echelle));');
+    expect(base).toMatch(
+      /html\[data-mur\] \{\s*font-size: calc\(clamp\(87\.5%, 82\.5% \+ 0\.2vw, 100%\) \* var\(--suivi-echelle\)/,
+    );
+    expect(jeton('--verre-texte-dessin')).toBe('calc(var(--verre-texte-min) / 0.925)');
+    const mur = styles.find((r) => r.prelude === `${PORTEE}[data-mur]`)!;
+    expect(valeur(mur.corps, '--verre-titre-page')).toBe('1.5rem');
+    expect(valeur(mur.corps, '--verre-chiffre-l')).toBe('2.5rem');
   });
 
   it('un seul titre de page : h1 de la page aux jetons du titre, de poids d’identifiant', () => {
@@ -201,7 +214,7 @@ describe('verre-typo.css : échelle en jetons', () => {
       ).toBe(true);
   });
 
-  it('sections à 20 px, cartes, sous-sections et fenêtres à 16 px ; second titre de la DdA masqué visuellement', () => {
+  it('sections à 17 px, cartes et sous-sections à 14 px, fenêtres à 16 px ; second titre de la DdA masqué visuellement', () => {
     const section = styles.find((r) => r.corps.includes('var(--verre-titre-section)'))!;
     expect(section.prelude).toContain(':is(h2,');
     expect(valeur(section.corps, 'letter-spacing')).toBe('var(--verre-titre-section-espacement)');
@@ -217,8 +230,8 @@ describe('verre-typo.css : échelle en jetons', () => {
   });
 });
 
-describe('verre-typo.css : plancher de 13 px, graisses, espacement', () => {
-  it('aucune taille de texte sous 13 px : jetons, plancher, ou compensation d’échelle des dessins', () => {
+describe('verre-typo.css : plancher de 12 px, graisses, espacement', () => {
+  it('aucune taille de texte sous 12 px : jetons, plancher, ou compensation d’échelle des dessins', () => {
     const tailles = styles.flatMap((r) =>
       declarations(r.corps)
         .filter(([p]) => p === 'font-size')
@@ -235,14 +248,15 @@ describe('verre-typo.css : plancher de 13 px, graisses, espacement', () => {
           v,
         ) ||
         /^max\(var\(--verre-texte-min\), min\([\d.]+em, var\(--verre-texte-corps\)\)\)$/.test(v) ||
-        // Texte d'un dessin SVG : 13 px multipliés par le rapport viewBox / taille affichée (supérieur à 1).
-        /^calc\(var\(--verre-texte-min\) (\* [\d.]+ \/ [\d.]+|\/ [\d.]+|\* [\d.]+)\)$/.test(v);
+        // Texte d'un dessin SVG : 12 px multipliés par le rapport viewBox / taille affichée (supérieur à 1).
+        /^calc\(var\(--verre-texte-(?:min|dessin)\) (\* [\d.]+ \/ [\d.]+|\/ [\d.]+|\* [\d.]+)\)$/.test(v);
       expect(permis, `${prelude} : ${v}`).toBe(true);
       if (v.startsWith('calc(')) {
         const facteur = Function(
-          `return ${v.replace(/^calc\(var\(--verre-texte-min\) /, '1 ').replace(/\)$/, '')}`,
+          `return ${v.replace(/^calc\(var\(--verre-texte-(?:min|dessin)\) /, '1 ').replace(/\)$/, '')}`,
         )() as number;
-        // Échelle d'affichage du dessin (taille affichée / viewBox) : 13 px × facteur × échelle ≥ 13 px.
+        // Échelle d'affichage du dessin (taille affichée / viewBox) : 12 px × facteur × échelle ≥ 12 px.
+        // Un dessin dont la taille affichée est en rem rétrécit avec la base (0,925) : il doit prendre le jeton compensé.
         const conteneur = /min-width: ([\d.]+)em/.exec(contexteDe(prelude, v))?.[1];
         const echelle = prelude.includes('.graph-histogramme')
           ? (conteneur ? Number(conteneur) * 16 : 240) / 420 // largeur minimale du palier (240 px par défaut) / 420
@@ -255,10 +269,11 @@ describe('verre-typo.css : plancher de 13 px, graisses, espacement', () => {
                 : prelude.includes('.ps__sigle')
                   ? 56 / 44 // pastille de 3,5 rem pour un viewBox de 44
                   : Number.NaN;
+        if (!prelude.includes('.graph-histogramme')) expect(v, prelude).toContain('--verre-texte-dessin');
         expect(facteur * echelle, `${prelude} : ${v}`).toBeGreaterThanOrEqual(1 - 1e-9);
       }
     }
-    // Jetons de taille : 13 px au moins.
+    // Jetons de taille : 13 px au moins à la base de 14,8 px (écran de travail).
     for (const nom of [
       '--verre-titre-page',
       '--verre-titre-section',
@@ -266,7 +281,10 @@ describe('verre-typo.css : plancher de 13 px, graisses, espacement', () => {
       '--verre-texte-corps',
       '--verre-titre-fenetre',
     ])
-      expect(pixels(jeton(nom)), nom).toBeGreaterThanOrEqual(13);
+      expect(
+        jeton(nom).startsWith('max(') ? pixels(jeton(nom)) : pixels(jeton(nom)) * 0.925,
+        nom,
+      ).toBeGreaterThanOrEqual(13);
   });
 
   it('graisses 400, 500, 600 et 700 seulement', () => {
@@ -363,7 +381,7 @@ describe('verre-typo.css : polices', () => {
 });
 
 describe('verre-typo.css : menu latéral', () => {
-  it('menu à 14 px, entrée active en 600, intitulés de groupe à 13 px en 600, libellés sur une ligne', () => {
+  it('menu à 12 px, entrée active en 600, intitulés de groupe à 12 px en 600, libellés sur une ligne', () => {
     expect(jeton('--suivi-nav-l')).toBe('16.5rem');
     const lien = styles.find((r) => r.prelude === `${PORTEE} .nav-neon .mantine-NavLink-label:not(#_)`)!;
     expect(valeur(lien.corps, 'font-size')).toBe('var(--verre-menu-taille)');
@@ -416,7 +434,7 @@ describe('plaque du pied de fenêtre (G2) : réservée aux vrais pieds', () => {
 });
 
 describe('graphiques : noms des barres hors du dessin', () => {
-  it('noms des catégories en texte de la page (13 px en Verre), masqués par la règle de base', () => {
+  it('noms des catégories en texte de la page (12 px en Verre), masqués par la règle de base', () => {
     const composant = brut('graphiques.tsx');
     expect(composant).toContain('className="graph-axe graph-axe--categorie"');
     expect(composant).toMatch(/<ul className="graph-categories" aria-hidden="true">/);

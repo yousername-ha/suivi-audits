@@ -4,7 +4,7 @@
    est compactée pour que l'en-tête de la page, le rail des processus, la matrice et la colonne des analyses tiennent dans
    la hauteur de l'écran, en 1920 × 1080 comme en 1440 × 900. Le registre complet reste dessous.
    Mêmes règles que verre.css : chaque sélecteur commence par html[data-style='verre'], aucune couleur écrite en dur
-   (jetons --verre-* et --swot-*), textes de 13 px au moins en graisse 500 à 700. Hauteur de la vue : variable
+   (jetons --verre-* et --swot-*), textes de 12 px au moins en graisse 500 à 700. Hauteur de la vue : variable
    --swotc-hauteur, écrite par le DOM (CSSOM, ADR 0006) depuis la place restante sous l'en-tête de la page.
    ======================================================================== */
 
@@ -498,7 +498,7 @@ html[data-style='verre'] :is(.swotc-processus, .swotc-analyse, .swotc-registre):
   outline-offset: 2px;
 }
 
-/* ---------------------------------------------------------------- Lisibilité : 13 px au moins, graisse 500 au moins
+/* ---------------------------------------------------------------- Lisibilité : 12 px au moins, graisse 500 au moins
    (petits textes de la matrice, de la lecture agrandie et du résumé du processus, dans le style « Verre » seulement). */
 html[data-style='verre']
   .swot-studio

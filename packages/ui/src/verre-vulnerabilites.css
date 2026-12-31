@@ -1841,7 +1841,7 @@ html[data-style='verre'][data-mantine-color-scheme]
 html[data-style='verre'][data-mantine-color-scheme]
   .app-main.app-main[data-module='vulnerabilites']:not(#_)
   .parc-grille {
-  grid-template-columns: repeat(auto-fill, minmax(10.5em, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(12em, 1fr));
 }
 html[data-style='verre'][data-mantine-color-scheme]
   .app-main.app-main[data-module='vulnerabilites']:not(#_)

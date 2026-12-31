@@ -101,9 +101,12 @@
 /* ---------------------------------------------------------------- Taille d'affichage et typographie fluide
    Base fluide bornée (14 à 16 px selon la largeur), multipliée par la taille d'affichage choisie.
    L'agrandissement automatique à distance est réservé au mode mural : un écran de travail 4K n'est pas un écran mural.
-   Les tailles choisies explicitement (90 à 150 %) restent inchangées. */
+   Les tailles choisies explicitement (90 à 150 %) restent proportionnelles à cette base.
+   Échelle compacte (décision du RSSI du 01/01/2027, ADR 0124) : base réduite à 92,5 %, soit 14,8 px sur un écran de
+   travail ; texte courant 13 px, libellés 12 px. Les écrans muraux, lus de loin, gardent la base entière. */
 html {
-  font-size: calc(clamp(87.5%, 82.5% + 0.2vw, 100%) * var(--suivi-echelle));
+  --suivi-compact: 0.925;
+  font-size: calc(clamp(87.5%, 82.5% + 0.2vw, 100%) * var(--suivi-compact) * var(--suivi-echelle));
 }
 /* Écran mural : texte agrandi d'un quart en plus de la taille d'affichage. */
 html[data-mur] {
@@ -3305,7 +3308,7 @@ h3,
   background: var(--mantine-color-default);
   color: var(--mantine-color-text);
   font: inherit;
-  font-size: max(13px, var(--mantine-font-size-sm));
+  font-size: max(12px, var(--mantine-font-size-sm));
   font-weight: 600;
   line-height: 1.2;
   cursor: pointer;
@@ -3325,7 +3328,7 @@ h3,
   color: var(--carte-orange-accent);
 }
 .liste-puce__nombre {
-  font-size: max(13px, var(--mantine-font-size-xs));
+  font-size: max(12px, var(--mantine-font-size-xs));
   font-weight: 700;
   opacity: 0.85;
 }
@@ -3338,7 +3341,7 @@ h3,
   padding: 0 0.5em;
   border-radius: 999px;
   background: var(--mantine-color-default-hover);
-  font-size: max(13px, var(--mantine-font-size-xs));
+  font-size: max(12px, var(--mantine-font-size-xs));
   font-variant-numeric: tabular-nums;
   font-weight: 700;
   line-height: 1.5;
@@ -3355,7 +3358,7 @@ h3,
 }
 .liste-puces__effacer.liste-puces__effacer {
   margin-inline-start: auto;
-  font-size: max(13px, var(--mantine-font-size-sm));
+  font-size: max(12px, var(--mantine-font-size-sm));
   font-weight: 600;
 }
 .surligne {

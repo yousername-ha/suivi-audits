@@ -113,7 +113,7 @@ html[data-style='verre'][data-mantine-color-scheme] {
     display: grid;
     gap: var(--vb-gap);
     margin-inline: auto;
-    width: min(100%, 108rem);
+    width: min(100%, 116.76rem);
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
     justify-content: center;
     align-items: start;
@@ -151,7 +151,7 @@ html[data-style='verre'][data-mantine-color-scheme] {
     display: none;
   }
   .fournisseurs-studio .fs-workspace {
-    width: min(100%, 108rem);
+    width: min(100%, 116.76rem);
     margin-inline: auto;
   }
   .vb-dalles:has(.vb-objectif) {
@@ -230,7 +230,7 @@ html[data-style='verre'][data-mantine-color-scheme] {
     --vb-retard: #a21c35;
   }
   .vb-registre-plans {
-    width: min(100%, 100rem);
+    width: min(100%, 108.11rem);
     margin-inline: auto;
   }
   .vb-bilan-plans,
@@ -299,7 +299,7 @@ html[data-style='verre'][data-mantine-color-scheme] {
   .vb-plan-ligne,
   .vb-plan-pied {
     justify-content: space-between;
-    font-size: 0.81rem;
+    font-size: var(--verre-texte-min);
   }
   .vb-plan-ligne span {
     color: var(--teinte);
@@ -340,7 +340,7 @@ html[data-style='verre'][data-mantine-color-scheme] {
   }
   .vb-plan-chiffres small {
     display: block;
-    font-size: 0.78rem;
+    font-size: var(--verre-texte-min);
     margin-bottom: 0.2rem;
   }
   .vb-plan-chiffres progress {
@@ -499,7 +499,7 @@ html[data-style='verre'][data-mantine-color-scheme] {
     min-width: 0;
   }
   .vb-action small {
-    font-size: 0.77rem;
+    font-size: var(--verre-texte-min);
     color: var(--plan-ton);
   }
   .vb-action input {
@@ -517,7 +517,7 @@ html[data-style='verre'][data-mantine-color-scheme] {
   }
   .vb-plan-barre > span:not([class]) {
     margin-right: auto;
-    font-size: 0.8rem;
+    font-size: var(--verre-texte-min);
     color: var(--verre-secondaire);
   }
   .vb-plan-barre > button:not([class*='mantine']) {
@@ -565,7 +565,7 @@ html[data-style='verre'][data-mantine-color-scheme] {
   .vb-plan-lecture small {
     display: block;
     color: var(--verre-secondaire);
-    font-size: 0.8rem;
+    font-size: var(--verre-texte-min);
     margin-bottom: 3px;
   }
   .vb-plan-lecture dd {
@@ -622,7 +622,7 @@ html[data-style='verre'][data-mantine-color-scheme] {
     display: flex;
     flex-direction: column;
     gap: var(--vb-gap);
-    width: min(100%, 98rem);
+    width: min(100%, 105.95rem);
     margin: auto;
   }
   .contexte-disposition > * {
@@ -655,7 +655,7 @@ html[data-style='verre'][data-mantine-color-scheme] {
     color: var(--verre-focus);
   }
   .app-main .processus-studio .pr-workspace {
-    width: min(100%, 108rem);
+    width: min(100%, 116.76rem);
     margin: auto;
     grid-template-rows: auto 1fr;
   }
@@ -675,7 +675,7 @@ html[data-style='verre'][data-mantine-color-scheme] {
   }
   .swotc .swotc-grille {
     height: clamp(29rem, var(--swotc-hauteur, 65vh), 49rem);
-    max-width: 106rem;
+    max-width: 114.59rem;
     margin-inline: auto;
   }
   .swotc .swotc-grille :is(button, a, button *, a *) {
@@ -961,7 +961,7 @@ html[data-style='verre'][data-mantine-color-scheme] {
     }
     .fsv-prochain {
       color: var(--verre-secondaire);
-      font-size: 0.8rem;
+      font-size: var(--verre-texte-min);
       font-weight: 400;
       display: block;
       margin-top: 0.25rem;
@@ -1254,7 +1254,7 @@ html[data-style='verre'][data-mantine-color-scheme] .tdb .tdb-grille .flux-pilot
     height: 1.125rem;
     border: 1.5px solid currentColor;
     border-radius: 50%;
-    font-size: 0.75rem;
+    font-size: var(--verre-texte-min);
     font-weight: 700;
     line-height: 1;
   }
@@ -1519,7 +1519,7 @@ html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv--actions [data-te
 }
 /* Synthèse du pilotage uniquement. */
 html[data-style='verre'][data-mantine-color-scheme] .sp-pilotage {
-  width: min(100%, 108rem);
+  width: min(100%, 116.76rem);
   margin-inline: auto;
   gap: var(--vb-gap);
   --sp-retard: #ff94a0;
@@ -1671,7 +1671,7 @@ html[data-style='verre'][data-mantine-color-scheme] .sp-pilotage {
   .sp-legende {
     flex-wrap: wrap;
     gap: 5px 16px;
-    font-size: 0.8rem;
+    font-size: var(--verre-texte-min);
     margin-top: 5px;
   }
   .sp-legende i {
@@ -1712,7 +1712,7 @@ html[data-style='verre'][data-mantine-color-scheme] {
   .pg-iso,
   .pg-demarche {
     margin-inline: auto;
-    width: min(100%, 94rem);
+    width: min(100%, 101.62rem);
   }
   .pg-outils {
     justify-content: center;
@@ -1907,7 +1907,7 @@ html[data-style='verre'][data-mantine-color-scheme] {
     line-height: 1.25;
   }
   .vb-famille {
-    width: min(100%, 108rem);
+    width: min(100%, 116.76rem);
     margin: auto;
   }
   .vb-famille h3 {
@@ -2023,7 +2023,7 @@ html[data-style='verre'][data-mantine-color-scheme] {
   .vb-familles {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
-    width: min(100%, 108rem);
+    width: min(100%, 116.76rem);
     gap: var(--vb-gap);
     margin-inline: auto;
   }
@@ -2149,7 +2149,7 @@ html[data-style='verre'][data-mantine-color-scheme] {
 /* Revues de direction */
 html[data-style='verre'][data-mantine-color-scheme] {
   .rd-preparation {
-    width: min(100%, 108rem);
+    width: min(100%, 116.76rem);
     margin-inline: auto;
   }
   .rd-preparation header,
@@ -2415,7 +2415,7 @@ html[data-style='verre'] .vb-fiche-objectif {
 
 html[data-style='verre'] {
   .ris-registre {
-    width: min(100%, 108rem);
+    width: min(100%, 116.76rem);
     margin-inline: auto;
   }
   .ris-registre .ris-tuile[aria-pressed='true'] {
@@ -2500,7 +2500,7 @@ html[data-style='verre'][data-mantine-color-scheme] {
     }
   }
   .em {
-    width: min(100%, 96rem);
+    width: min(100%, 103.78rem);
     margin-inline: auto;
     font-size: 0.925rem;
     overflow-wrap: anywhere;
@@ -2915,7 +2915,7 @@ html[data-style='verre'][data-mantine-color-scheme] .em .co {
   }
   b[data-ton] {
     color: color-mix(in srgb, var(--route) 80%, currentColor);
-    font-size: 0.8rem;
+    font-size: var(--verre-texte-min);
   }
   &:fullscreen {
     background: var(--mantine-color-body, #091e38);
@@ -2980,7 +2980,7 @@ html[data-style='verre'][data-mantine-color-scheme] .em .co {
     white-space: nowrap;
   }
   .co-choix small {
-    font-size: 0.76rem;
+    font-size: var(--verre-texte-min);
     margin-top: 0.18rem;
   }
   .co-choix button > small {
@@ -3043,7 +3043,7 @@ html[data-style='verre'][data-mantine-color-scheme] .em .co {
     font-size: 0.85rem;
     text-transform: uppercase;
     span {
-      font-size: 0.8rem;
+      font-size: var(--verre-texte-min);
       color: var(--verre-focus);
       font-weight: 550;
     }
@@ -3120,7 +3120,7 @@ html[data-style='verre'][data-mantine-color-scheme] .em .co {
     }
     .co-outils button {
       padding: 0.4rem;
-      font-size: 0.8rem;
+      font-size: var(--verre-texte-min);
     }
     .co-graphe[data-isole='true'] .co-colonne + .co-colonne:before {
       inset: auto auto 100% 50%;
@@ -3247,7 +3247,7 @@ html[data-style='verre'][data-mantine-color-scheme] {
       align-content: center;
       gap: 0.35rem;
       font: inherit;
-      font-size: 0.8rem;
+      font-size: var(--verre-texte-min);
       color: inherit;
       background: var(--vb-fond);
       border: 1px solid var(--vb-bord);
