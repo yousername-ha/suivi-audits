@@ -19,6 +19,27 @@ const axe = async (page: Page) => {
     apps/api/src/vulnerabilites/suivi.ts). */
 const jourDeParis = (horodatage: string) =>
   new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date(horodatage));
+/** Affichage attendu pour les instantanés réellement lus : un seul état vide sous deux points, les courbes à partir de deux
+    (pile créée avant minuit, heure de Paris, lue après). Un test qui n'attendait que l'état vide échouait chaque nuit. */
+const verifierAffichage = async (page: Page, periode: 30 | 91) => {
+  type Point = { mesures: unknown; niveau?: number | null; niveauMax?: number | null };
+  const r = await page.request.get(`/api/vulnerabilites/tendances?periode=${periode}`);
+  expect(r.status()).toBe(200);
+  const v = (await r.json()) as { granularite: string; jours: Point[]; semaines: Point[] };
+  const points = v.granularite === 'jour' ? v.jours : v.semaines;
+  const lus = points.filter((p) => p.mesures !== null || (p.niveau ?? p.niveauMax ?? null) !== null).length;
+  const vide = page.getByRole('heading', { name: 'Pas encore de tendance à tracer', level: 2 });
+  const courbes = page.getByRole('heading', { name: 'Failles présentes par priorité', level: 2 });
+  if (lus < 2) {
+    await expect(vide).toBeVisible();
+    await expect(page.getByText(/dès que deux (jours|semaines) en ont un/)).toBeVisible();
+    await expect(courbes).toHaveCount(0);
+    await expect(page.locator('th', { hasText: /^Jour$/ })).toHaveCount(0);
+  } else {
+    await expect(courbes).toBeVisible();
+    await expect(vide).toHaveCount(0);
+  }
+};
 const sansDebordement = async (page: Page) =>
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(
     true,
@@ -88,15 +109,12 @@ for (const [mode, scheme] of [
       // Critique Verre, constat F32 (11/12/2026) : une pile neuve n'a pas deux jours d'instantanés ; un seul état vide
       // remplace les quatre graphiques et leurs tableaux de tirets (courbes et tableaux : test unitaire
       // vulnerabilites-tendances, vue complète).
-      await expect(page.getByRole('heading', { name: 'Pas encore de tendance à tracer', level: 2 })).toBeVisible();
-      await expect(page.getByText(/dès que deux jours en ont un/)).toBeVisible();
-      await expect(page.getByRole('heading', { name: 'Failles présentes par priorité', level: 2 })).toHaveCount(0);
-      await expect(page.locator('th', { hasText: /^Jour$/ })).toHaveCount(0);
+      await verifierAffichage(page, 30);
       await axe(page);
       await ouvrirFiltres(page, 'Période');
       await page.getByRole('combobox', { name: 'Période', exact: true }).click();
       await page.getByRole('option', { name: '13 semaines', exact: true }).click();
-      await expect(page.getByText(/dès que deux semaines en ont un|dès que deux jours en ont un/)).toBeVisible();
+      await verifierAffichage(page, 91);
       await axe(page);
       await page.setViewportSize({ width: 390, height: 844 });
       await sansDebordement(page);
