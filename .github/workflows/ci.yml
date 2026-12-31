@@ -219,6 +219,10 @@ jobs:
             trivy image --input "$RUNNER_TEMP/images/$img.tar" --scanners vuln --severity HIGH,CRITICAL --exit-code 1 --no-progress --ignorefile .trivyignore.yaml
           done
 
+      # PostgreSQL et ClamAV ne sont pas construites ici : relevé seulement, sans échec sur une faille (ADR 0063, 31/12/2026).
+      - name: Trivy — images tierces du compose (relevé non bloquant)
+        run: scripts/ci/analyser-images-tierces.sh
+
       - name: Trivy — dépendances du dépôt (échec sur HIGH et CRITICAL)
         run: trivy fs --scanners vuln --severity HIGH,CRITICAL --exit-code 1 --no-progress .
 

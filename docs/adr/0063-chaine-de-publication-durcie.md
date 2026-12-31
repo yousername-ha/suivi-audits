@@ -147,3 +147,14 @@ GHSA-m6qr-m48x-3xhh ni GHSA-w3gc-668g-rf8f ; la liste `ignoreGhsas` est vide.
 L'exception go-jose v3 (CVE-2026-116587) a expiré le 27/12/2026. Réexamen du 30/12/2026 : Caddy 2.11.9 reste la dernière
 version publiée et embarque toujours go-jose v3.0.5 ; l'exposition est inchangée. Décision du RSSI : exception prolongée
 jusqu'au 27/01/2027, ou jusqu'à la sortie d'un Caddy sans go-jose v3 si elle est plus proche.
+
+## Addendum du 31/12/2026 — images tierces dans l'analyse Trivy
+
+Le contrôle des versions du 31/12/2026 a montré que l'analyse des images ne portait que sur les trois images du projet. Les
+images PostgreSQL et ClamAV du compose de production sont désormais analysées par `scripts/ci/analyser-images-tierces.sh`,
+qui lit leurs empreintes dans `docker-compose.yml`. Le relevé n'est pas bloquant : même à jour, ces images portent des
+failles HIGH et CRITICAL que seul leur éditeur peut corriger (busybox, et `gosu` compilé avec un ancien Go). Les rendre
+bloquantes demanderait des exceptions, donc une décision du RSSI. Le scan des images du projet reste bloquant.
+
+Limite : Trivy lit les paquets, pas la version de PostgreSQL, de ClamAV ni de Node, que leur éditeur compile. Un correctif de
+ces logiciels reste à suivre par leurs annonces de sécurité et par les propositions Dependabot.

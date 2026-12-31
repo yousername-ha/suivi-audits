@@ -300,8 +300,8 @@ fiches pour tous).
 | React / Mantine               | 19.3.1 / 9.7.3                                                              |
 | TanStack Query / React Router | 5.104.4 / 8.5.0                                                             |
 | Vite / Vitest / Playwright    | 8.3.4 / 5.0.5 / 1.56.1                                                      |
-| PostgreSQL                    | 18, image 18-alpine                                                         |
-| Caddy                         | 2.11.7, recompilé avec Go 1.26.12 |
+| PostgreSQL                    | 18, image 18-alpine (18.7 au 31/12/2026)                                    |
+| Caddy                         | 2.11.9, recompilé avec Go 1.26.12 |
 | Trivy                         | 0.75.0, binaire officiel à empreinte vérifiée (ADR 0063)                    |
 
 Versions déclarées/épinglées dans package.json/lockfiles/Dockerfiles ; elles ne
