@@ -4,6 +4,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+- Tâches récurrentes : changer le responsable d'une tâche (« Attribuer à ») vaut aussi pour ses occurrences déjà créées et pas encore validées ; l'ancien responsable n'y accède plus, les occurrences validées ne changent pas. Un rôle attribué sur une tâche vaut de même pour ses occurrences. Auparavant, un contributeur ajouté sur une tâche ne pouvait pas valider l'échéance en cours (demande du RSSI, [ADR 0123](docs/adr/0123-metriques-des-taches-recurrentes.md)). (session « Associer des métriques aux tâches récurrentes »)
+
 - Fiche d'une tâche récurrente refaite (demande du RSSI, constat RSSI-15) : quatre onglets, « Tâche », « Planification », « Jours exclus » et « Liens ». Les réglages aux noms techniques (« start », « time », « count »…) deviennent « Première échéance », « Heure », « Fin de la série » (sans fin, à une date, après un nombre d'échéances), « Rappel » et « Série active ». (session « Associer des métriques aux tâches récurrentes »)
 
 - Tâches récurrentes : une ou plusieurs métriques (indicateurs du périmètre) s'associent à une tâche (demande du RSSI, [ADR 0123](docs/adr/0123-metriques-des-taches-recurrentes.md)). Déclarer une occurrence « Réalisée » demande la valeur de chacune, avec sa cible et sa dernière mesure ; la validation et les mesures s'enregistrent ensemble. Les valeurs alimentent les objectifs, la synthèse et les tableaux de bord, et restent au journal de validation. Rouvrir puis revalider corrige la mesure au lieu d'en ajouter une. Un nombre écrit « 1 250 » est lu 1250. Migration additive `112`. (session « Associer des métriques aux tâches récurrentes »)

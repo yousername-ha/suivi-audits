@@ -1299,6 +1299,7 @@ export class Grc {
         throw new HttpError(422, 'Le registre d’un élément ne se change pas par une modification.');
       const data = await this.normalize(smsi, body.kind, body.data, user, c, current);
       const o = await this.write(c, current, body.name, data, user, ip, 'Modification');
+      if (o.kind === 'task_series') await this.tasks.suivreResponsable(c, current, o, user, ip);
       await this.recordStudyUsage(c, o, user);
       return o;
     }, user.username);

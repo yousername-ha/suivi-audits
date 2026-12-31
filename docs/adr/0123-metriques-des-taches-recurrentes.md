@@ -26,7 +26,13 @@ de valider la tâche et qu'ils alimentent les KPI, les tableaux de bord et les o
    dans le périmètre). Le contributeur, personne ou groupe ajouté sur la tâche récurrente ou sur son registre (ADR 0092), les
    remplit en validant : il n'écrit que dans les indicateurs associés à la tâche et ne change pas leur liste, même sur une
    tâche qu'il a créée. Preuves : `apps/api/test/metriques-roles.test.ts`.
-5. **Suppression.** Supprimer un indicateur (ou son objectif) le retire des séries, car son identifiant peut resservir.
+5. **L'attribution se fait sur la tâche.** Demande du RSSI (31/12/2026) : s'aligner sur Tenacy, où le responsable (personne
+   ou groupe) est porté par la tâche récurrente et non par chaque période. Changer « Attribuer à » sur la tâche change donc le
+   responsable de toutes ses occurrences pas encore validées, y compris celles réattribuées une par une ; l'ancien
+   responsable n'y accède plus. Une occurrence validée garde le sien. Un rôle attribué sur la tâche (« Droits sur cet
+   élément ») vaut aussi pour ses occurrences, tant qu'il est en place. L'aide de Tenacy ne décrit pas l'effet d'un
+   changement de responsable : cette règle est déduite de son modèle.
+6. **Suppression.** Supprimer un indicateur (ou son objectif) le retire des séries, car son identifiant peut resservir.
    Module Pilotage désactivé : aucune métrique n'est demandée.
 
 ## Limites
@@ -36,5 +42,3 @@ de valider la tâche et qu'ils alimentent les KPI, les tableaux de bord et les o
 - Changer l'état d'une occurrence dans sa fiche d'action, sans passer par la validation, ne demande pas les métriques.
 - Une occurrence rouverte puis déclarée « Non réalisée » garde sa mesure précédente dans l'indicateur ; elle se supprime dans
   la fiche de l'indicateur.
-- Antérieur à cette décision : un contributeur ajouté sur une seule tâche récurrente n'accède qu'aux occurrences créées
-  ensuite. Celles déjà créées gardent leur attribution d'origine et lui restent fermées.

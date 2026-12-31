@@ -2,7 +2,7 @@
    choisit les métriques ; le contributeur, ajouté (en personne ou par un groupe) sur une seule tâche récurrente ou sur son
    registre, les remplit en validant, sans pouvoir en changer la liste. Données fictives. */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { type Agent, createTestApp, login, makeUser, type TestApp, type TestUser } from './helpers.js';
+import { type Agent, createTestApp, login, makeUser, sessionUser, type TestApp, type TestUser } from './helpers.js';
 
 let t: TestApp, admin: Agent, pilote: Agent, piloteAilleurs: Agent;
 let seul: TestUser, membre: TestUser, duRegistre: TestUser, tiers: TestUser;
@@ -132,5 +132,98 @@ describe('métriques : le pilote choisit, le contributeur remplit', () => {
     const { serie } = await serieEtOccurrence('Defender D', {});
     expect((await changerMetriques(piloteAilleurs, serie, [metrique, autre])).statusCode).toBeGreaterThanOrEqual(403);
     expect((await changerMetriques(pilote, serie, [metrique, autre])).statusCode).toBe(200);
+  });
+
+  /** Modifie la tâche récurrente en tant que pilote. */
+  const attribuer = async (serie: string, extra: Record<string, unknown>) => {
+    const lu = (await pilote.get(`/api/grc/${P}/objects/${serie}`)).json();
+    const r = await pilote.put(
+      `/api/grc/${P}/objects/${serie}`,
+      { kind: 'task_series', name: lu.name, data: { ...lu.data, ownerId: null, responsable: null, ...extra } },
+      { 'if-match': `"${lu.version}"` },
+    );
+    expect(r.statusCode, r.body).toBe(200);
+  };
+
+  it('changer le responsable de la tâche ouvre ses échéances déjà créées au nouveau et les ferme à l’ancien', async () => {
+    const { serie, occ } = await serieEtOccurrence('Defender E', {});
+    const a = await login(t, seul);
+    const b = await login(t, membre);
+    expect((await a.get(url(occ))).statusCode).toBe(404);
+    await attribuer(serie, { ownerId: seul.id });
+    expect((await a.get(url(occ))).json().metriques).toHaveLength(1);
+    await attribuer(serie, { responsable: { type: 'groupe', id: groupe } });
+    expect((await a.get(url(occ))).statusCode).toBe(404);
+    expect((await valider(b, occ, '4')).statusCode).toBe(201);
+    // Le reste de l'échéance n'a pas bougé.
+    const o = (await admin.get(`/api/grc/${P}/objects/${occ}`)).json();
+    expect(o.data).toMatchObject({ seriesId: serie, responsable: { type: 'groupe', id: groupe }, category: 'action' });
+  });
+
+  it('une échéance validée garde son responsable ; rouverte, elle suit le changement suivant', async () => {
+    const { serie, occ } = await serieEtOccurrence('Defender F', { ownerId: seul.id });
+    const a = await login(t, seul);
+    expect((await valider(a, occ, '5')).statusCode).toBe(201);
+    await attribuer(serie, { responsable: { type: 'groupe', id: groupe } });
+    const lire = async () => (await admin.get(`/api/grc/${P}/objects/${occ}`)).json();
+    const garde = await lire();
+    expect(garde.data.ownerId).toBe(seul.id);
+    const r = await pilote.post(`${url(occ)}/reouverture`, {
+      requestId: crypto.randomUUID(),
+      reason: 'Valeur à revoir',
+    });
+    expect(r.statusCode, r.body).toBeLessThan(300);
+    await attribuer(serie, { ownerId: membre.id });
+    expect((await lire()).data.ownerId).toBe(membre.id);
+  });
+
+  it('modifier la tâche sans changer le responsable ne touche pas ses échéances', async () => {
+    const { serie, occ } = await serieEtOccurrence('Defender G', { ownerId: seul.id });
+    const version = async () => (await admin.get(`/api/grc/${P}/objects/${occ}`)).json().version as number;
+    const avant = await version();
+    await attribuer(serie, { ownerId: seul.id, priority: 'high' });
+    expect(await version()).toBe(avant);
+  });
+
+  it('un rôle ajouté sur une seule tâche vaut pour ses échéances déjà créées, et cesse quand on le retire', async () => {
+    const { serie, occ } = await serieEtOccurrence('Defender H', {});
+    const voisine = await serieEtOccurrence('Defender I', {});
+    for (const [type, id, qui] of [
+      ['utilisateur', seul.id, seul],
+      ['groupe', groupe, membre],
+    ] as const) {
+      const a = await login(t, qui);
+      const donner = (role: string) =>
+        admin.put(`/api/droits/objet/${serie}`, { subjectType: type, subjectId: id, role });
+      expect((await donner('lecteur')).statusCode).toBe(200);
+      expect((await valider(a, occ, '6')).statusCode).toBe(403);
+      expect((await donner('contributeur')).statusCode).toBe(200);
+      expect((await a.get(url(occ))).json().metriques).toHaveLength(1);
+      expect((await a.get(url(voisine.occ))).statusCode).toBe(404);
+      const { items } = (await admin.get(`/api/droits/objet/${serie}`)).json() as {
+        items: { id: string; subjectId: string }[];
+      };
+      const droit = items.find((d) => d.subjectId === id)!;
+      expect((await admin.del(`/api/droits/objet/${serie}/${droit.id}`)).statusCode).toBeLessThan(300);
+      expect((await a.get(url(occ))).statusCode).toBe(404);
+    }
+  });
+
+  it('le calcul groupé des droits rend le même rôle que le calcul élément par élément', async () => {
+    const { serie, occ } = await serieEtOccurrence('Defender J', {});
+    await admin.put(`/api/droits/objet/${serie}`, {
+      subjectType: 'utilisateur',
+      subjectId: tiers.id,
+      role: 'contributeur',
+    });
+    const r = t.svc.grc.registres;
+    const o = (await t.svc.grc.raw(occ))!;
+    const reg = (await r.brut(o.registreId!))!;
+    const user = await sessionUser(t, tiers);
+    const groupes = await r.droitsGroupes(user, [reg], [occ, serie]);
+    for (const id of [occ, serie]) {
+      expect(groupes.roleEffectif(reg, id)).toBe('contributeur');
+      expect(await r.roleEffectif(user, reg, id)).toBe('contributeur');
+    }
   });
 });
