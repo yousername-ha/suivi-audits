@@ -143,15 +143,16 @@ describe('pastille rouge des alertes critiques (décision du RSSI du 10/12/2026,
     for (const f of ['styles.css', 'verre-typo.css', 'verre.css', 'neon-menu.css', 'verre-sobre.css']) {
       for (const r of regles(lire(f)).filter((x) => x.prelude.includes('nav-pastille'))) {
         const rougeDeclare = /#c92a2a|#ef4444|--mantine-color-red|rgba\(239, 68, 68/i.test(r.corps);
-        // Tout rouge déclaré pour une pastille (ou le point du rail) l'est sous [data-alerte='rouge'].
+        // Tout rouge déclaré pour une pastille l'est sous [data-alerte='rouge'].
         if (rougeDeclare) {
           rouges++;
           expect(r.prelude, `${f} : ${r.prelude}`).toContain("[data-alerte='rouge']");
         }
       }
     }
-    // Pastille rouge du style par défaut et du style « Verre », point rouge du rail (verre.css et verre-typo.css).
-    expect(rouges).toBeGreaterThanOrEqual(4);
+    // Pastille rouge du style par défaut (styles.css) et du style « Verre » (verre-typo.css) ; les deux points rouges du
+    // rail sont partis avec l'essai du menu épuré (décision du RSSI du 31/12/2026).
+    expect(rouges).toBe(2);
     const styles = lire('styles.css');
     expect(styles).toMatch(
       /\.nav-pastille\[data-alerte='neutre'\][^{]*\{[^}]*background: var\(--nav-pastille-neutre-fond\);/,

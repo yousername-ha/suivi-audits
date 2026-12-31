@@ -10,7 +10,6 @@ const lire = (nom: string) => readFileSync(new URL(`../src/${nom}`, import.meta.
 const feuilles = readdirSync(new URL('../src/', import.meta.url)).filter((f) => f.endsWith('.css'));
 const sansCommentaires = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, '');
 const styles = sansCommentaires(lire('styles.css'));
-const essai = sansCommentaires(lire('polices-essai.css'));
 const fenetres = sansCommentaires(lire('neon-fenetres.css'));
 const faces = (css: string) => [...css.matchAll(/@font-face\s*\{([^}]*)\}/g)].map((m) => m[1]!);
 const famille = (face: string) => /font-family:\s*'([^']+)'/.exec(face)?.[1];
@@ -86,13 +85,13 @@ describe('charte CSS : coupure des lignes', () => {
 });
 
 describe('charte CSS : polices de repli stables', () => {
-  const toutes = [...faces(styles), ...faces(essai)];
+  const toutes = faces(styles);
   const replis = toutes.filter((f) => famille(f)?.endsWith(' repli'));
   const webfonts = toutes.filter((f) => !famille(f)?.endsWith(' repli'));
 
   it('chaque police hébergée garde font-display: swap et a sa police de repli réglée', () => {
     const noms = [...new Set(webfonts.map(famille))];
-    expect(noms).toEqual(['Lexend', 'Plex Sans', 'Figtree', 'Public Sans']);
+    expect(noms).toEqual(['Lexend']);
     for (const f of webfonts) expect(f).toMatch(/font-display:\s*swap;/);
     expect(replis.map(famille)).toEqual(noms.map((n) => `${n} repli`));
   });
@@ -107,9 +106,7 @@ describe('charte CSS : polices de repli stables', () => {
     }
   });
 
-  it('la police de repli suit immédiatement sa police dans chaque pile', () => {
+  it('la police de repli suit immédiatement sa police dans la pile', () => {
     expect(POLICE.startsWith('"Lexend", "Lexend repli", ')).toBe(true);
-    for (const n of ['Plex Sans', 'Figtree', 'Public Sans'])
-      expect(essai.match(new RegExp(`'${n}', '${n} repli', -apple-system`, 'g'))).toHaveLength(2);
   });
 });

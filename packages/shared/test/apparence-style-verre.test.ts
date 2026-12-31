@@ -17,7 +17,7 @@ describe('apparence : style « Verre », style unique', () => {
     expect(ApparenceSettings.parse({ ...apparence, style: 'verre' }).style).toBe('verre');
     expect(SETTINGS_SCHEMAS.apparence.parse({ ...apparence, style: 'verre' }).style).toBe('verre');
     const me = MeOut.shape.appearance;
-    expect(me.parse({ ...apparence, style: 'verre', fenetres: 'barre' }).style).toBe('verre');
+    expect(me.parse({ ...apparence, style: 'verre' }).style).toBe('verre');
   });
   it('les anciens styles (« sage », « clair ») et l’absence de style sont relus comme « verre », sans erreur', () => {
     for (const style of ['sage', 'clair', undefined]) {
@@ -25,17 +25,14 @@ describe('apparence : style « Verre », style unique', () => {
       expect(SETTINGS_SCHEMAS.apparence.parse({ ...apparence, style }), String(style)).toEqual({
         ...apparence,
         style: 'verre',
-        fenetres: 'barre',
       });
-      expect(MeOut.shape.appearance.parse({ ...apparence, style, fenetres: 'barre' }).style, String(style)).toBe(
-        'verre',
-      );
+      expect(MeOut.shape.appearance.parse({ ...apparence, style }).style, String(style)).toBe('verre');
     }
   });
   it('une valeur inconnue reste refusée', () => {
     for (const style of ['Verre', 'VERRE', 'glass', 'verre ', 'Sage', '', 1, null])
       expect(ApparenceSettings.safeParse({ ...apparence, style }).success, String(style)).toBe(false);
-    expect(MeOut.shape.appearance.safeParse({ ...apparence, style: 'glass', fenetres: 'barre' }).success).toBe(false);
+    expect(MeOut.shape.appearance.safeParse({ ...apparence, style: 'glass' }).success).toBe(false);
   });
   it('réglé avec le droit qui règle déjà l’apparence (aucun droit élargi)', () => {
     expect(SETTINGS_WRITE.apparence).toBe('parametres:modifier');

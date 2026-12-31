@@ -20,7 +20,3 @@ export function optionsTypesProcessus(types: TypeProcessusDto[] | undefined, cou
     .filter((t) => !t.archived || t.code === courant)
     .map((t) => ({ value: t.code, label: t.archived ? `${t.label} (archivé)` : t.label }));
 }
-
-/** Libellé d'un type d'après le code porté par le processus (le code brut si le type est inconnu). */
-export const libelleType = (types: TypeProcessusDto[] | undefined, code: string | undefined) =>
-  (code && types?.find((t) => t.code === code)?.label) || code || '';

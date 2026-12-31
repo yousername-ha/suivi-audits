@@ -18,29 +18,11 @@ function Icone({ children }: { children: ReactNode }) {
   );
 }
 
-export const IconeAccueil = () => (
-  <Icone>
-    <path d="M3 11l9-7 9 7" />
-    <path d="M5 10v10h5v-6h4v6h5V10" />
-  </Icone>
-);
 export const IconeDocuments = () => (
   <Icone>
     <path d="M7 3h7l5 5v13H7z" />
     <path d="M14 3v5h5" />
     <path d="M10 13h6M10 17h6" />
-  </Icone>
-);
-export const IconeAssistant = () => (
-  <Icone>
-    <path d="M4 5h16v11H9l-5 4z" />
-    <path d="M8 9h8M8 12h5" />
-  </Icone>
-);
-export const IconeCompte = () => (
-  <Icone>
-    <circle cx="12" cy="8" r="4" />
-    <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
   </Icone>
 );
 export const IconeParametres = () => (
@@ -110,19 +92,6 @@ export const IconeRisques = () => (
   <Icone>
     <path d="M12 3l10 18H2z" />
     <path d="M12 10v5M12 18h0" />
-  </Icone>
-);
-export const IconeConformite = () => (
-  <Icone>
-    <rect x="5" y="4" width="14" height="17" rx="1.5" />
-    <path d="M9 3h6v3H9z" />
-    <path d="M9 13l2 2 4-4" />
-  </Icone>
-);
-export const IconeActions = () => (
-  <Icone>
-    <path d="M5 21V4" />
-    <path d="M5 5h12l-2.5 4L17 13H5" />
   </Icone>
 );
 export const IconeResilience = () => (

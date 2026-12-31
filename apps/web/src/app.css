@@ -59,8 +59,7 @@
   height: var(--suivi-qr);
   image-rendering: pixelated;
 }
-.grid-2,
-.grid-3 {
+.grid-2 {
   display: grid;
   gap: var(--mantine-spacing-md);
   grid-template-columns: 1fr;
@@ -68,9 +67,6 @@
 @media (min-width: 48em) {
   .grid-2 {
     grid-template-columns: 1fr 1fr;
-  }
-  .grid-3 {
-    grid-template-columns: repeat(3, 1fr);
   }
 }
 
@@ -811,29 +807,7 @@
 .grc-calendar .mantine-Card-root {
   min-height: var(--grc-jour-hauteur);
 }
-/* Timeline des actions : la région défile dans les deux sens ; présentation dans packages/ui (neon-taches.css). */
-.grc-timeline {
-  display: flex;
-  align-items: stretch;
-  overflow: auto;
-  max-block-size: var(--grc-zone-hauteur);
-}
-.grc-timeline svg {
-  display: block;
-  flex: none;
-  font-size: var(--mantine-font-size-xs);
-  fill: var(--mantine-color-text);
-}
-/* Intitulés fixes : la colonne reste visible pendant le défilement horizontal de la période. */
-.grc-timeline__etiquettes {
-  position: sticky;
-  inset-inline-start: 0;
-  z-index: 2;
-  background: var(--mantine-color-body);
-}
-.grc-timeline__ligne {
-  cursor: pointer;
-}
+/* Jours de fond de la frise (fériés, fermetures) : repères derrière les barres, sans interaction. */
 .grc-timeline__fond {
   opacity: 0.35;
   pointer-events: none;
@@ -886,64 +860,6 @@
   gap: var(--mantine-spacing-md);
 }
 
-/* Boîtes de pilotage par processus (Objectifs et indicateurs) : colonnes assez larges pour lire le nom complet d'un
-   indicateur, sa valeur et sa cible sur une ligne ; chiffres du registre en grille de deux colonnes. Toutes les boîtes
-   ont la même taille (largeur de colonne commune, hauteur de la plus haute) et leurs chiffres alignés en bas. */
-.boites-pilotage {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--grc-boite-min)), 1fr));
-  grid-auto-rows: 1fr;
-  align-items: stretch;
-}
-.boite-pilotage > .mantine-Stack-root {
-  flex: 1;
-}
-.boite-pilotage .boite-chiffres {
-  margin-top: auto;
-}
-.boite-pilotage .mantine-Anchor-root {
-  text-align: start;
-  overflow-wrap: anywhere;
-}
-.boite-indicateurs {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.boite-indicateurs > li {
-  display: flex;
-  flex-direction: column;
-  gap: var(--mantine-spacing-2xs);
-  padding-block: var(--mantine-spacing-xs);
-  border-top: var(--suivi-trait-l) solid var(--suivi-trait);
-}
-.boite-indicateurs > li > .mantine-Group-root > .mantine-Text-root {
-  flex: 1;
-  min-width: 0;
-}
-.boite-chiffres {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--mantine-spacing-xs) var(--mantine-spacing-md);
-  margin: 0;
-  padding: var(--mantine-spacing-sm);
-  border-radius: var(--mantine-radius-sm);
-  background: var(--suivi-surface-douce);
-}
-.boite-chiffres dt {
-  font-size: var(--mantine-font-size-xs);
-  color: var(--mantine-color-dimmed);
-}
-.boite-chiffres dd {
-  margin: 0;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-.boite-chiffres-detail {
-  font-size: var(--mantine-font-size-xs);
-  font-weight: 400;
-  color: var(--mantine-color-red-light-color);
-}
-
 .grc-fieldset {
   border: 0;
   margin: 0;
@@ -957,7 +873,6 @@
 .pilotage-progress {
   width: 100%;
   height: var(--mantine-spacing-xs);
-  accent-color: var(--mantine-color-sauge-6);
 }
 @media (min-width: 36em) and (max-width: 63.99em) {
   .shell-nav .nav-destination {
@@ -1016,7 +931,7 @@
   color: var(--mantine-color-text);
 }
 .onglets-rubriques a[aria-current='page'] {
-  border-bottom-color: var(--mantine-color-sauge-6);
+  border-bottom-color: currentcolor;
   color: var(--mantine-color-text);
   font-weight: 600;
 }
@@ -1178,19 +1093,6 @@
   fill-opacity: 0.45;
   stroke-width: 1.6;
   stroke-dasharray: 10 6;
-}
-
-/* Listes : liste déroulante en ligne d'un tableau (SSO, MFA, criticité…), assez large pour « En cours ». */
-.select-compact {
-  min-width: 7.5em;
-}
-
-/* Tableau large à défilement horizontal : la colonne des actions reste visible à droite. */
-.col-actions {
-  position: sticky;
-  right: 0;
-  background: var(--mantine-color-body);
-  box-shadow: -1px 0 0 var(--mantine-color-default-border);
 }
 /* Configuration GRC : sélecteur d'élément épinglé. */
 .selecteur-element {
@@ -1650,82 +1552,6 @@ rect.audit-niv-faible {
 
 /* ---------------------------------------------------------------- Graphiques des pages reprises (barres, anneau)
    Six teintes de la palette des cartes ; positions en attributs SVG, aucune dimension en pixels dans la feuille. */
-.gr-svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-.gr-anneau {
-  width: 10em;
-  height: 10em;
-  flex: none;
-}
-.gr-grille {
-  stroke: var(--carte-gris-trait);
-  stroke-width: 1;
-}
-.gr-axe,
-.gr-etiquette,
-.gr-sous {
-  fill: var(--carte-secondaire);
-  font-size: var(--mantine-font-size-xs);
-}
-.gr-total,
-.gr-centre {
-  fill: var(--carte-texte);
-  font-weight: 700;
-  font-size: var(--mantine-font-size-sm);
-}
-.gr-vide {
-  fill: none;
-  stroke: var(--carte-gris-doux);
-  stroke-width: 28;
-}
-.gr-t0 {
-  fill: var(--carte-marine-accent);
-  background: var(--carte-marine-accent);
-}
-.gr-t1 {
-  fill: var(--carte-bleu-accent);
-  background: var(--carte-bleu-accent);
-}
-.gr-t2 {
-  fill: var(--carte-violet-accent);
-  background: var(--carte-violet-accent);
-}
-.gr-t3 {
-  fill: var(--carte-orange-accent);
-  background: var(--carte-orange-accent);
-}
-.gr-t4 {
-  fill: var(--carte-vert-accent);
-  background: var(--carte-vert-accent);
-}
-.gr-t5 {
-  fill: var(--carte-gris-accent);
-  background: var(--carte-gris-accent);
-}
-.gr-legende {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.gr-legende li {
-  display: flex;
-  align-items: center;
-  gap: var(--mantine-spacing-xs);
-}
-.gr-legende-ligne {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--mantine-spacing-md);
-}
-.gr-pastille {
-  display: inline-block;
-  width: var(--mantine-spacing-xs);
-  height: var(--mantine-spacing-xs);
-  border-radius: var(--mantine-radius-xs);
-}
 
 /* Cellule de crise : main courante. */
 .crise-log {
@@ -1739,15 +1565,6 @@ rect.audit-niv-faible {
 /* Évaluations par le clausier : texte intégral d'une exigence. */
 .evaluation-texte {
   white-space: pre-line;
-}
-
-/* Barre de répartition (déclaration d'applicabilité). */
-.gr-barre {
-  display: block;
-  width: 100%;
-  height: var(--mantine-spacing-md);
-  border-radius: var(--mantine-radius-xs);
-  overflow: hidden;
 }
 
 /* Hiérarchie des périmètres : retrait de la première colonne selon la profondeur (aucun style en ligne, CSP stricte). */
@@ -2556,17 +2373,6 @@ rect.audit-niv-faible {
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
-}
-.parcours-liste__branche {
-  display: flex;
-  flex-direction: column;
-  gap: var(--mantine-spacing-sm);
-}
-.parcours-liste__branche > h2 {
-  color: var(--teinte-texte);
-}
-.parcours-liste__etape {
-  border-inline-start: var(--suivi-trait-focus) solid var(--teinte-texte);
 }
 
 /* Couche visuelle EBIOS RM (décision 5, 003-07 à 003-10) : aucune couleur ni position ne porte un score ; les valeurs sont
@@ -4151,36 +3957,6 @@ tr[data-importe='oui'] {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.retex-lien-ligne {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.1em;
-  padding: 0;
-  border: none;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.retex-lien-ligne__id {
-  font-size: var(--mantine-font-size-xs);
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  color: var(--retex-neon);
-}
-.retex-lien-ligne__titre {
-  font-weight: 600;
-}
-.retex-lien-ligne:hover .retex-lien-ligne__titre {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-.retex-lien-ligne:focus-visible {
-  outline: var(--suivi-trait-focus) solid var(--retex-neon);
-  outline-offset: var(--suivi-trait-focus);
-}
 
 /* Fenêtres rendues dans l'espace. */
 .retex-modal {
@@ -4284,359 +4060,7 @@ tr[data-importe='oui'] {
    retex-c-*) et capsules de verre : fond flouté, liseré clair, reflet haut et lueur blanche intérieure ; la capsule
    principale prend la teinte néon du RETEX. Les boutons Mantine de la page (registre, exports) reçoivent la même capsule.
    Couleurs issues des jetons, longueurs en em ou jetons, aucun style en ligne (CSP). */
-/* Variables portées par la zone principale : les boutons du registre, hors de l'encart, les lisent aussi. */
-.app-main:has(.revue-ecran) {
-  --retex-neon: var(--carte-bleu-accent);
-  --retex-texte: var(--mantine-color-text);
-  --retex-secondaire: var(--mantine-color-dimmed);
-  --retex-filet: color-mix(in srgb, var(--retex-neon) 18%, transparent);
-  --retex-trait: 0.125em;
-  /* Capsules de verre (clair) : voile, liseré, lueur laiteuse des bords, contour et ombre neutres. */
-  --verre-voile: color-mix(in srgb, var(--mantine-color-white) 45%, transparent);
-  --verre-lisere: color-mix(in srgb, var(--mantine-color-white) 95%, transparent);
-  --verre-laiteux: color-mix(in srgb, var(--mantine-color-white) 95%, transparent);
-  --verre-contour: color-mix(in srgb, var(--carte-marine-fond) 14%, transparent);
-  --verre-ombre: color-mix(in srgb, var(--carte-marine-fond) 22%, transparent);
-  /* Bleu de la charte approfondi par la marine : texte blanc lisible (contraste d'environ 4,8:1) malgré la transparence. */
-  --verre-principal: color-mix(in srgb, var(--carte-bleu-accent) 70%, var(--carte-marine-fond));
-  --verre-principal-dose: 80%;
-  --verre-principal-laiteux: color-mix(in srgb, var(--mantine-color-white) 62%, transparent);
-}
-[data-mantine-color-scheme='dark'] .app-main:has(.revue-ecran) {
-  --retex-neon: color-mix(in srgb, var(--carte-bleu-accent) 55%, var(--mantine-color-white));
-  --verre-voile: color-mix(in srgb, var(--mantine-color-white) 8%, transparent);
-  --verre-lisere: color-mix(in srgb, var(--mantine-color-white) 70%, transparent);
-  --verre-laiteux: color-mix(in srgb, var(--mantine-color-white) 32%, transparent);
-  --verre-contour: color-mix(in srgb, var(--mantine-color-black) 30%, transparent);
-  --verre-ombre: color-mix(in srgb, var(--mantine-color-black) 45%, transparent);
-  --verre-principal: color-mix(in srgb, var(--carte-bleu-accent) 85%, var(--carte-violet-accent));
-  --verre-principal-dose: 42%;
-  --verre-principal-laiteux: color-mix(in srgb, var(--mantine-color-white) 45%, transparent);
-  /* Sombre allégé sur cette page : voile ardoise sur le fond vert, halos bleu et violet discrets. */
-  background-image:
-    radial-gradient(
-      56em 40em at 4% -6%,
-      color-mix(in srgb, var(--carte-bleu-accent) 18%, transparent),
-      transparent 62%
-    ),
-    radial-gradient(
-      48em 38em at 104% 2%,
-      color-mix(in srgb, var(--carte-violet-accent) 16%, transparent),
-      transparent 58%
-    ),
-    radial-gradient(
-      56em 50em at 58% 108%,
-      color-mix(in srgb, var(--carte-bleu-accent) 12%, transparent),
-      transparent 62%
-    ),
-    linear-gradient(
-      color-mix(in srgb, var(--carte-canevas) 60%, transparent),
-      color-mix(in srgb, var(--carte-canevas) 60%, transparent)
-    );
-}
-/* Verre des dalles en sombre : fumé neutre plutôt que vert. */
-[data-mantine-color-scheme='dark'] .revue-ecran.tdb {
-  --tdb-verre-haut: color-mix(in srgb, var(--mantine-color-white) 11%, transparent);
-  --tdb-verre-milieu: color-mix(in srgb, var(--mantine-color-white) 5%, transparent);
-  --tdb-verre-bas: color-mix(in srgb, var(--mantine-color-white) 8%, transparent);
-  --tdb-verre-bord: color-mix(in srgb, var(--mantine-color-white) 18%, transparent);
-}
-.revue-ecran {
-  display: flex;
-  flex-direction: column;
-  gap: var(--mantine-spacing-xl);
-  color: var(--retex-texte);
-}
-/* Teintes : franches et assombries en clair (lisibles sur le verre blanc), éclaircies en sombre. */
-.revue-ecran [class*='retex-c-'] {
-  --c: color-mix(in srgb, var(--a) 82%, var(--mantine-color-black));
-}
-[data-mantine-color-scheme='dark'] .revue-ecran [class*='retex-c-'] {
-  --c: color-mix(in srgb, var(--a) 62%, var(--mantine-color-white));
-}
 
-/* Capsule de verre (d'après les maquettes) : verre presque transparent et flouté, liseré blanc net doublé d'un filet
-   intérieur, lueur laiteuse le long des bords intérieurs, ombre neutre courte. Ni dégradé brillant ni halo coloré. */
-.verre-pilule,
-.verre-bouton,
-.app-main:has(.revue-ecran) .mantine-Button-root {
-  --t: var(--c, var(--retex-neon));
-  position: relative;
-  border: var(--suivi-trait-l) solid var(--verre-lisere);
-  border-radius: 999em;
-  background: color-mix(in srgb, var(--t) 7%, var(--verre-voile));
-  -webkit-backdrop-filter: blur(1em) saturate(160%);
-  backdrop-filter: blur(1em) saturate(160%);
-  box-shadow:
-    inset 0 0 0 var(--suivi-trait-l) color-mix(in srgb, var(--mantine-color-white) 30%, transparent),
-    inset 0 0 0.7em 0.05em var(--verre-laiteux),
-    0 0 0 var(--suivi-trait-l) var(--verre-contour),
-    0 0.3em 0.8em -0.45em var(--verre-ombre);
-  color: var(--retex-texte);
-}
-.verre-pilule {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5em;
-  padding: 0.3em 0.9em;
-  font-size: var(--mantine-font-size-xs);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.verre-bouton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5em;
-  height: 3em;
-  padding: 0 1.75em;
-  font: inherit;
-  font-size: var(--mantine-font-size-md);
-  font-weight: 500;
-  letter-spacing: 0.01em;
-  cursor: pointer;
-  transition:
-    transform 0.12s ease,
-    box-shadow 0.2s ease,
-    background 0.2s ease;
-}
-/* Capsule principale : verre teinté (bleu de la charte), translucide, bords laiteux, texte blanc. Variante pleine de
-   Mantine : attribut data-variant absent (variante par défaut) ou « filled ». */
-.verre-bouton[data-principal='oui'],
-.app-main:has(.revue-ecran) .mantine-Button-root:not([data-variant]),
-.app-main:has(.revue-ecran) .mantine-Button-root[data-variant='filled'] {
-  --t: var(--verre-principal);
-  border-color: color-mix(in srgb, var(--mantine-color-white) 85%, transparent);
-  background: color-mix(in srgb, var(--t) var(--verre-principal-dose), transparent);
-  color: var(--mantine-color-white);
-  text-shadow: 0 0 0.5em color-mix(in srgb, var(--t) 60%, var(--mantine-color-black));
-  box-shadow:
-    inset 0 0 0 var(--suivi-trait-l) color-mix(in srgb, var(--mantine-color-white) 40%, transparent),
-    inset 0 0 0.9em 0.12em var(--verre-principal-laiteux),
-    0 0 0 var(--suivi-trait-l) var(--verre-contour),
-    0 0.35em 0.9em -0.45em var(--verre-ombre);
-}
-.verre-bouton:hover,
-.app-main:has(.revue-ecran) .mantine-Button-root:hover {
-  box-shadow:
-    inset 0 0 0 var(--suivi-trait-l) color-mix(in srgb, var(--mantine-color-white) 45%, transparent),
-    inset 0 0 1em 0.15em var(--verre-laiteux),
-    0 0 0 var(--suivi-trait-l) var(--verre-contour),
-    0 0.45em 1em -0.45em var(--verre-ombre);
-}
-.verre-bouton[data-principal='oui']:hover,
-.app-main:has(.revue-ecran) .mantine-Button-root:not([data-variant]):hover,
-.app-main:has(.revue-ecran) .mantine-Button-root[data-variant='filled']:hover {
-  background: color-mix(in srgb, var(--t) calc(var(--verre-principal-dose) - 8%), transparent);
-  box-shadow:
-    inset 0 0 0 var(--suivi-trait-l) color-mix(in srgb, var(--mantine-color-white) 50%, transparent),
-    inset 0 0 1em 0.2em color-mix(in srgb, var(--mantine-color-white) 60%, transparent),
-    0 0 0 var(--suivi-trait-l) var(--verre-contour),
-    0 0.45em 1em -0.45em var(--verre-ombre);
-}
-.verre-bouton:active,
-.app-main:has(.revue-ecran) .mantine-Button-root:active {
-  transform: scale(0.97);
-}
-.verre-bouton:focus-visible {
-  outline: var(--suivi-trait-focus) solid var(--retex-neon);
-  outline-offset: var(--suivi-trait-focus);
-}
-/* Boutons Mantine de la page : capsule claire (default, light), discrète jusqu'au survol (subtle). */
-.app-main:has(.revue-ecran) .mantine-Button-root[data-variant='light'] {
-  --t: var(--mantine-color-suivi-filled);
-}
-.app-main:has(.revue-ecran) .mantine-Button-root[data-variant='subtle']:not(:hover) {
-  border-color: transparent;
-  background: transparent;
-  box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-
-/* Bandeau : grande dalle de verre, surtitre en capsule, chiffres façon téléscripteur, bouton principal. */
-.revue-bandeau.tdb-dalle {
-  flex-direction: row;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--mantine-spacing-lg);
-  padding: var(--mantine-spacing-lg) var(--mantine-spacing-xl);
-  border-bottom: var(--suivi-trait-l) solid var(--tdb-verre-bord);
-}
-.revue-bandeau.tdb-dalle:hover {
-  transform: none;
-}
-.revue-bandeau > * {
-  position: relative;
-  z-index: 3;
-}
-.revue-bandeau .retex-bandeau__titre {
-  flex: 1 1 28em;
-  align-items: flex-start;
-  gap: var(--mantine-spacing-xs);
-}
-.revue-bandeau__sur {
-  --t: var(--carte-vert-accent);
-  --retex-neon: var(--carte-vert-accent);
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-}
-.revue-ecran .retex-bandeau__nom {
-  margin: 0;
-  text-shadow: none;
-}
-[data-mantine-color-scheme='dark'] .revue-ecran .retex-bandeau__nom {
-  text-shadow: 0 0 1.2em color-mix(in srgb, var(--retex-neon) 45%, transparent);
-}
-.revue-bandeau__texte {
-  margin: 0;
-  max-width: var(--suivi-largeur-lecture);
-  font-size: var(--mantine-font-size-sm);
-  line-height: 1.5;
-  color: var(--retex-secondaire);
-}
-.revue-bandeau__droite {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: var(--mantine-spacing-md);
-}
-.revue-ecran .retex-bandeau__chiffres > div:first-child {
-  border-left: none;
-}
-.revue-ecran .retex-bandeau__chiffres dd {
-  text-shadow: none;
-}
-[data-mantine-color-scheme='dark'] .revue-ecran .retex-bandeau__chiffres dd {
-  text-shadow: 0 0 0.8em color-mix(in srgb, var(--c) 60%, transparent);
-}
-
-/* Temps de lecture : anneau numéroté en capsule de verre teintée, surtitre, titre affirmé. */
-.revue-temps {
-  display: flex;
-  flex-direction: column;
-  gap: var(--mantine-spacing-md);
-  animation: retex-monte 0.45s ease both;
-}
-.revue-temps:nth-of-type(2) {
-  animation-delay: 0.1s;
-}
-.revue-temps:nth-of-type(3) {
-  animation-delay: 0.2s;
-}
-.revue-temps__tete {
-  display: flex;
-  align-items: center;
-  gap: var(--mantine-spacing-md);
-}
-.revue-temps__anneau.verre-pilule {
-  flex: none;
-  justify-content: center;
-  width: 2.6em;
-  height: 2.6em;
-  padding: 0;
-  font-size: var(--mantine-font-size-md);
-  color: var(--c);
-}
-.revue-temps__sur {
-  font-size: var(--mantine-font-size-xs);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.16em;
-  color: var(--c);
-}
-.revue-temps__titre {
-  margin: 0;
-  font-size: var(--mantine-h4-font-size);
-  font-weight: 700;
-  line-height: 1.25;
-}
-.revue-temps__resume {
-  margin: 0;
-  font-size: var(--mantine-font-size-sm);
-  color: var(--retex-secondaire);
-}
-
-/* 7.6.1 (retour du RSSI du 23/11/2026) : les trois temps côte à côte, chacun en colonne ; ils passent l'un sous l'autre
-   quand la place manque (menu latéral compris). Les dalles d'un temps s'empilent dans sa colonne. */
-.revue-temps-grille {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19em), 1fr));
-  align-items: start;
-  gap: var(--mantine-spacing-lg);
-}
-.revue-temps-grille .revue-temps {
-  padding-block-start: var(--mantine-spacing-sm);
-  border-block-start: calc(var(--retex-trait) * 1.5) solid var(--c);
-}
-.revue-dalles {
-  display: flex;
-  flex-direction: column;
-  gap: var(--mantine-spacing-sm);
-}
-.revue-dalle {
-  gap: var(--mantine-spacing-xs);
-}
-.revue-dalle[data-etat='a-saisir'] {
-  --tdb-verre-haut: color-mix(in srgb, var(--a) 22%, transparent);
-  --tdb-verre-milieu: color-mix(in srgb, var(--a) 8%, transparent);
-  --tdb-verre-bas: color-mix(in srgb, var(--a) 14%, transparent);
-  border-color: color-mix(in srgb, var(--a) 45%, transparent);
-}
-.revue-dalle__tete,
-.revue-dalle__titre,
-.revue-dalle__souligne,
-.revue-faits {
-  position: relative;
-  z-index: 3;
-}
-.revue-dalle__tete {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--mantine-spacing-xs);
-}
-.revue-dalle__article {
-  color: var(--c);
-}
-.revue-pastille {
-  --retex-neon: var(--c);
-  text-transform: uppercase;
-}
-.revue-dalle__titre {
-  margin: 0;
-  font-size: var(--mantine-font-size-md);
-  font-weight: 700;
-  line-height: 1.3;
-}
-.revue-dalle__souligne {
-  display: block;
-  width: 3em;
-  height: var(--retex-trait);
-  border-radius: 999em;
-  background: linear-gradient(90deg, var(--c), transparent);
-  transform-origin: left;
-  animation: retex-etire 0.6s ease 0.3s both;
-}
-[data-mantine-color-scheme='dark'] .revue-dalle__souligne {
-  box-shadow: 0 0 0.8em color-mix(in srgb, var(--c) 70%, transparent);
-}
-.revue-faits {
-  margin: 0;
-  padding-left: 1.1em;
-  display: flex;
-  flex-direction: column;
-  gap: var(--mantine-spacing-2xs);
-  font-size: var(--mantine-font-size-sm);
-  line-height: 1.55;
-}
-.revue-faits li::marker {
-  color: var(--c);
-}
 .revue-chiffre {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -4644,59 +4068,6 @@ tr[data-importe='oui'] {
 }
 [data-mantine-color-scheme='dark'] .revue-chiffre {
   text-shadow: 0 0 0.8em color-mix(in srgb, var(--c) 60%, transparent);
-}
-@media (max-width: 48em) {
-  .revue-bandeau.tdb-dalle {
-    padding: var(--mantine-spacing-md);
-  }
-  .revue-bandeau__droite {
-    align-items: stretch;
-    width: 100%;
-  }
-  .revue-bandeau__droite .verre-bouton {
-    white-space: normal;
-  }
-  .revue-ecran .retex-bandeau__chiffres {
-    gap: var(--mantine-spacing-sm) 0;
-  }
-  .revue-ecran .retex-bandeau__chiffres > div {
-    padding-left: 0;
-    border-left: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .revue-ecran,
-  .revue-ecran *,
-  .app-main:has(.revue-ecran) .mantine-Button-root {
-    animation: none !important;
-    transition: none !important;
-  }
-}
-
-/* Filtre par étiquettes de la liste des documents : masqué sur petit écran pour ne pas allonger l'en-tête de la liste
-   (la recherche trouve aussi les étiquettes) ; affiché à partir de la largeur tablette. */
-.filtre-etiquettes {
-  display: none;
-}
-@media (min-width: 48rem) {
-  .filtre-etiquettes {
-    display: block;
-  }
-}
-
-/* Bouton de tri dans un en-tête de colonne : reprend exactement la typographie de l'en-tête (taille, graisse, couleur,
-   casse), pour que l'en-tête ne change ni d'aspect ni de hauteur lorsqu'il devient cliquable. */
-.data-table thead th .entete-tri {
-  display: inline;
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  color: inherit;
-  letter-spacing: inherit;
-  text-transform: inherit;
-  text-align: inherit;
-  cursor: pointer;
 }
 
 /* Assistant RSSI (ADR 0086) : fil de conversation. Le texte garde ses retours à la ligne ; un message en erreur se
@@ -4710,33 +4081,6 @@ tr[data-importe='oui'] {
 }
 .assistant-message[data-erreur] {
   border-color: var(--mantine-color-red-outline);
-}
-
-/* Barre des états des exigences d'un référentiel (page Bibliothèque, ADR 0089) : SVG, aucune valeur de style en ligne. */
-.couv-barre {
-  display: block;
-  width: 100%;
-  height: var(--mantine-spacing-xs);
-  border-radius: var(--mantine-radius-xs);
-  overflow: hidden;
-}
-.couv-barre-rouge {
-  fill: var(--carte-rouge-accent);
-}
-.couv-barre-orange {
-  fill: var(--carte-orange-accent);
-}
-.couv-barre-bleu {
-  fill: var(--carte-bleu-accent);
-}
-.couv-barre-teal {
-  fill: var(--carte-vert-trait);
-}
-.couv-barre-vert {
-  fill: var(--carte-vert-accent);
-}
-.couv-barre-gris {
-  fill: var(--carte-gris-accent);
 }
 
 /* Liste de choix d'un tableau (DdA, registres) : au téléphone, la colonne ne la réduit pas à sa croix d'effacement (BUG-074). */
@@ -4792,7 +4136,7 @@ tr[data-importe='oui'] {
 /* « Qui décide quoi » des rôles et responsabilités (ADR 0115, décision du RSSI du 27/11/2026) : textes lisibles, de la
    taille « sm » du thème au moins (14 px), en graisse 500 à 700, dans tous les styles d'instance (jetons seulement). Les
    sélecteurs commencent par .app-main pour l'emporter sur la densité des tableaux (neon-densite.css, chargée après). */
-.app-main .qui-decide-quoi :is(.qui-decide-quoi__legende, .mantine-Alert-message) {
+.app-main .qui-decide-quoi :is(.mantine-Alert-message) {
   font-size: var(--mantine-font-size-sm);
   font-weight: 500;
 }

@@ -59,11 +59,6 @@ import { useOngletVisible } from '../parcours-iso/mouvement';
 import { FenetreAlerteCritique } from '../vulnerabilites/FenetreAlerteCritique';
 import { RappelAlertesCritiques } from '../vulnerabilites/Alertes';
 import { RechercheVulnerabilites } from '../vulnerabilites/RechercheVulnerabilites';
-import { appliquerStyleFenetres } from '../fenetres';
-import { appliquerPolice } from '../police';
-import { useFenetresVerre } from '../fenetres-verre';
-import { adresseDeFamille, useDernieresDestinations, useMenuEpure } from '../menu-epure';
-import { SousPages } from './SousPages';
 
 /** Identité d'une famille pour sa teinte et son pictogramme : la même quel que soit son rang dans le menu. */
 const IDENTITE_FAMILLE: Record<FamilleId, IdentiteMenu> = {
@@ -86,9 +81,6 @@ const THEMES = [
 /** Pages hors menu rattachées à une entrée du menu pour sa surbrillance (critique Verre, constat F95, 11/12/2026) : le
     suivi de l'assistant RSSI, rangé dans « Espace de travail » (surtitre), allume le tableau de bord. */
 const RATTACHEMENT_MENU: Record<string, RegExp> = { '/': /^\/assistant(?:\/|$)/ };
-/* Écart (en pixels, mesuré depuis l'entrée) entre une entrée du rail du menu épuré et son info-bulle : la bulle se pose
-   au-delà du bord du rail au lieu de le chevaucher (lot typographie et menus du style « Verre », 06/12/2026). */
-const BULLE_RAIL_ECART = 26;
 
 /** Applique taille d'affichage, densité et thème : préférences de la personne, sinon valeurs de l'organisation. */
 function useAffichage() {
@@ -102,26 +94,11 @@ function useAffichage() {
     const html = document.documentElement;
     html.dataset.taille = prefs.taille;
     html.dataset.densite = densite;
-    // Style « Verre » unique (ADR 0121), déjà posé par index.html : réaffirmé ici, la valeur du serveur est toujours « verre ».
-    html.dataset.style = me.appearance.style;
-    // Fenêtres : style à l'essai pour toute l'instance (Plateforme > Apparence, barre d'accent par défaut).
-    appliquerStyleFenetres(html, me.appearance.fenetres);
-    // Police : à l'essai pour toute l'instance (Plateforme > Apparence, Lexend par défaut).
-    appliquerPolice(html, me.appearance.police);
     // Onglets de page : une seule forme, la barre. Le réglage est retiré de Mon compte (critique Verre, constat F89,
     // 11/12/2026) ; une préférence « pastilles » déjà enregistrée n'est plus appliquée, faute de moyen d'en revenir.
     html.dataset.onglets = 'barre';
     if (colorScheme !== SCHEME[theme]) setColorScheme(SCHEME[theme]);
-  }, [
-    prefs.taille,
-    densite,
-    me.appearance.style,
-    me.appearance.fenetres,
-    me.appearance.police,
-    theme,
-    colorScheme,
-    setColorScheme,
-  ]);
+  }, [prefs.taille, densite, theme, colorScheme, setColorScheme]);
   return theme;
 }
 
@@ -157,12 +134,6 @@ export function Layout({ children }: { children: ReactNode }) {
   const { save } = usePreferences();
   const theme = useAffichage();
   const schema = useComputedColorScheme('light');
-  // Essai des fenêtres et icônes en verre (29/11/2026) : en mode sombre seulement.
-  const [fenetres, basculerFenetres] = useFenetresVerre();
-  // Essai du menu épuré (« Rail fixe + sous-pages en onglets », 02/12/2026) : même bascule, en mode sombre comme en mode
-  // clair ; effet sur ordinateur seulement.
-  const [menu, basculerMenu] = useMenuEpure();
-  const essaiFenetres = schema === 'dark';
   const tablette = useMediaQuery('(min-width: 36em) and (max-width: 63.99em)');
   // Sur ordinateur : « Compte et administration » devient une rangée de boutons ronds à icône seule
   // (verre.css) ; le libellé reste lu par les lecteurs d'écran et s'affiche en info-bulle au survol ou au focus.
@@ -270,21 +241,16 @@ export function Layout({ children }: { children: ReactNode }) {
       setLoggingOut(false);
     }
   };
-  // Menu épuré (rail fixe) : sur ordinateur, avec le style « Verre » et l'essai activé. Le nom de chaque entrée du rail
-  // s'affiche en info-bulle, à droite, au survol ou au focus clavier ; rien d'autre ne s'ouvre.
-  const menuEpureActif = menu === 'epure' && !!ordinateur;
-  const rail = menuEpureActif;
-  const horizontal = essaiFenetres && ordinateur && !rail;
+  const horizontal = schema === 'dark' && ordinateur;
   const withTip = (label: string, node: ReactNode, rangee = false) => (
     <Tooltip
       key={label}
       label={label}
-      position={rangee && !rail ? 'top' : 'right'}
-      offset={rail ? BULLE_RAIL_ECART : undefined}
-      disabled={!tablette && !rangee && !rail}
-      events={rangee || rail ? { hover: true, focus: true, touch: false } : undefined}
+      position={rangee ? 'top' : 'right'}
+      disabled={!tablette && !rangee}
+      events={rangee ? { hover: true, focus: true, touch: false } : undefined}
     >
-      <div className={rangee && !rail ? 'nav-rangee__entree' : undefined}>{node}</div>
+      <div className={rangee ? 'nav-rangee__entree' : undefined}>{node}</div>
     </Tooltip>
   );
 
@@ -304,10 +270,10 @@ export function Layout({ children }: { children: ReactNode }) {
             onClick={close}
             data-identite={identite}
           />
-          {/* Rangée du style « Verre » (hors rail) : libellé court visible sous le bouton rond (critique Verre, constat
+          {/* Rangée du style « Verre » : libellé court visible sous le bouton rond (critique Verre, constat
               F23). Le nom complet reste celui du lien ; ce double du lien est masqué aux lecteurs d'écran et hors de
               l'ordre du clavier. */}
-          {rangee && !rail && (
+          {rangee && (
             <Link to={to} className="nav-rangee__libelle" aria-hidden="true" tabIndex={-1} onClick={close}>
               {court}
             </Link>
@@ -316,11 +282,6 @@ export function Layout({ children }: { children: ReactNode }) {
         rangee,
       ),
     );
-  // Menu épuré : la destination de la page est retenue pour sa famille ; un clic sur l'icône de la famille y ramène.
-  const lieu = localiser(loc.pathname);
-  const dernieres = useDernieresDestinations(
-    rail && lieu ? { famille: lieu.famille.id, destination: lieu.destination.id } : undefined,
-  );
   const navigation = (
     <nav
       aria-label="Navigation principale"
@@ -345,9 +306,6 @@ export function Layout({ children }: { children: ReactNode }) {
         {familles.map(({ famille, destinations }) => {
           const identite = IDENTITE_FAMILLE[famille.id];
           const dansLaFamille = familleDeLaPage === famille.id;
-          // Menu épuré : un lien simple vers la dernière destination visitée (ou la première), sans destinations
-          // dépliables ; ses destinations sont les onglets de la barre de sous-pages.
-          const depliable = !tablette && !rail;
           const commun = {
             className: 'nav-famille',
             'data-famille': famille.id,
@@ -365,17 +323,17 @@ export function Layout({ children }: { children: ReactNode }) {
             active: dansLaFamille,
             ...tri.deplacable({ id: famille.id }, idsFamilles, famille.label),
           };
-          // Rail et tablette : un lien vers une destination de la famille. Menu complet : la famille ne mène nulle part,
+          // Tablette : un lien vers la première destination de la famille. Menu complet : la famille ne mène nulle part,
           // elle déplie ses destinations ; c'est un bouton qui annonce son état (aria-expanded), pas un lien (critique
           // Verre, constat F81, 11/12/2026).
-          const lien = !depliable ? (
+          return tablette ? (
             <NavLink
               key={famille.id}
               component={Link}
-              to={rail ? adresseDeFamille(destinations, dernieres[famille.id])! : destinations[0]!.to}
+              to={destinations[0]!.to}
               {...commun}
               // Tablette : le menu est replié en icônes, un clic mène à la première destination de la famille.
-              onClick={tablette ? () => close() : undefined}
+              onClick={() => close()}
             />
           ) : (
             <NavLink
@@ -406,19 +364,6 @@ export function Layout({ children }: { children: ReactNode }) {
                 />
               ))}
             </NavLink>
-          );
-          if (!rail) return lien;
-          const alerte = alerteDeFamille(alertes, destinations);
-          return (
-            <Tooltip
-              key={famille.id}
-              label={alerte ? `${famille.label} · ${alerte.detail}` : famille.label}
-              position="right"
-              events={{ hover: true, focus: true, touch: false }}
-              offset={BULLE_RAIL_ECART}
-            >
-              {lien}
-            </Tooltip>
           );
         })}
       </Stack>
@@ -583,49 +528,6 @@ export function Layout({ children }: { children: ReactNode }) {
                   ))}
                 </Menu.Dropdown>
               </Menu>
-              {essaiFenetres && (
-                <Tooltip
-                  label={
-                    fenetres === 'verre2'
-                      ? 'Fenêtres et icônes en verre (essai) · revenir au rendu actuel'
-                      : 'Essayer les fenêtres et icônes en verre'
-                  }
-                  events={{ hover: true, focus: true, touch: false }}
-                >
-                  <ActionIcon
-                    variant="default"
-                    className="theme-bascule fenetres-bascule"
-                    aria-label="Fenêtres et icônes en verre (essai)"
-                    aria-pressed={fenetres === 'verre2'}
-                    onClick={basculerFenetres}
-                  >
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                      <rect x="4" y="4" width="16" height="16" rx="5" />
-                      <path d="M7.5 9.5c.4-1.3 1.4-2.1 2.8-2.3" />
-                      <path d="M4 12.5h16" />
-                    </svg>
-                  </ActionIcon>
-                </Tooltip>
-              )}
-              <Tooltip
-                label={menu === 'epure' ? 'Menu épuré (essai) · revenir au menu complet' : 'Essayer le menu épuré'}
-                events={{ hover: true, focus: true, touch: false }}
-              >
-                <ActionIcon
-                  variant="default"
-                  className="theme-bascule menu-bascule"
-                  aria-label="Menu épuré (essai)"
-                  aria-pressed={menu === 'epure'}
-                  onClick={basculerMenu}
-                >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                    <circle cx="6" cy="6" r="1.8" />
-                    <circle cx="6" cy="12" r="1.8" />
-                    <circle cx="6" cy="18" r="1.8" />
-                    <path d="M11 6h9" />
-                  </svg>
-                </ActionIcon>
-              </Tooltip>
               {can('pilotage', 'lire') && <ClocheRappels />}
               {horizontal ? (
                 <>
@@ -707,8 +609,6 @@ export function Layout({ children }: { children: ReactNode }) {
           data-famille={surtitre?.id}
           data-famille-libelle={surtitre?.label}
         >
-          {/* Menu épuré (rail fixe) : destinations de la famille de la page en onglets, sous l'en-tête. */}
-          {rail && <SousPages familles={familles} alertes={alertes} />}
           <ErrorAlert error={logoutError} />
           <BandeauCrise />
           {/* Lot R1 : barre de recherche globale du module, en tête de toutes ses pages (droit de lire le module).

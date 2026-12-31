@@ -123,7 +123,7 @@ function client(style: 'verre') {
     stage: 'ok',
     permissions: ['pilotage:lire', 'pilotage:modifier'],
     preferences: null,
-    appearance: { theme: 'sombre', densite: 'normale', style, fenetres: 'sobres' },
+    appearance: { theme: 'sombre', densite: 'normale', style },
   } as unknown as MeOut);
   qc.setQueryData(CARTES_PROCESSUS_KEY(P), CARTES);
   qc.setQueryData(['grc', P, 'swot-processus-natifs'], []);

@@ -33,7 +33,6 @@ html[data-style='verre'][data-mantine-color-scheme] :is(strong, b) {
    complète par le test verre-sobre-css.test.ts ; les règles qui suivent, plus précises, l'emportent à spécificité égale. */
 /* app.css */
 html[data-style='verre'][data-mantine-color-scheme] .maj-version strong,
-html[data-style='verre'][data-mantine-color-scheme] .boite-chiffres-detail,
 html[data-style='verre'][data-mantine-color-scheme] .audit-creneau-heure span,
 html[data-style='verre'][data-mantine-color-scheme] .audit-creneau-genre,
 html[data-style='verre'][data-mantine-color-scheme] .audit-creneau-ecarts,
@@ -45,14 +44,12 @@ html[data-style='verre'][data-mantine-color-scheme] .maj-recu__versions,
 html[data-style='verre'][data-mantine-color-scheme] .retex-demande__id,
 html[data-style='verre'][data-mantine-color-scheme] .retex-entete__titre,
 html[data-style='verre'][data-mantine-color-scheme] .retex-section__numero,
-html[data-style='verre'][data-mantine-color-scheme] .retex-lien-ligne__id,
 html[data-style='verre'][data-mantine-color-scheme] .retex-modal .mantine-Modal-title,
 html[data-style='verre'][data-mantine-color-scheme] .retex-proposition__date {
   font-weight: 600;
 }
 /* neon-analytics.css */
 html[data-style='verre'][data-mantine-color-scheme] .na-stats dd,
-html[data-style='verre'][data-mantine-color-scheme] .na-compteur strong,
 html[data-style='verre'][data-mantine-color-scheme] .neon-ring-centre,
 html[data-style='verre'][data-mantine-color-scheme] .tdb .tdb-phare-valeur,
 html[data-style='verre'][data-mantine-color-scheme] .tdb .tdb-chiffre-valeur,
@@ -129,7 +126,6 @@ html[data-style='verre'][data-mantine-color-scheme] .mantine-Input-input {
   font-weight: 500;
 }
 /* neon-ergonomie.css */
-html[data-style='verre'][data-mantine-color-scheme] .app-main .processus-studio .pr-resume b,
 html[data-style='verre'][data-mantine-color-scheme][data-onglets='barre']
   :is(
     .app-main .onglets-rubriques a[aria-current='page'],
@@ -162,8 +158,7 @@ html[data-style='verre'][data-mantine-color-scheme]
   font-weight: 500;
 }
 /* neon-fournisseurs.css */
-html[data-style='verre'][data-mantine-color-scheme] .fs-chip,
-html[data-style='verre'][data-mantine-color-scheme] .fs-select .mantine-Input-input {
+html[data-style='verre'][data-mantine-color-scheme] .fs-chip {
   font-weight: 500;
 }
 /* neon-fournisseurs.css : indicateurs en tuiles chiffrées communes (titre 600 comme toute tuile, chiffre de l'échelle F3
@@ -181,27 +176,13 @@ html[data-style='verre'][data-mantine-color-scheme] .pc-tuile > .pc-tuile__detai
 }
 /* neon-objectifs.css */
 html[data-style='verre'][data-mantine-color-scheme] .objectifs-module .objectifs-filtres-rapides .mantine-Button-root,
-html[data-style='verre'][data-mantine-color-scheme] .objectifs-filtre-nombre,
-html[data-style='verre'][data-mantine-color-scheme] .objectifs-module .mantine-Badge-root.objectifs-puce,
-html[data-style='verre'][data-mantine-color-scheme] .objectifs-code,
-html[data-style='verre'][data-mantine-color-scheme] .objectifs-enjeux summary,
-html[data-style='verre'][data-mantine-color-scheme]
-  .objectifs-module
-  .objectifs-table-compacte
-  .objectifs-compact-groupe
-  th,
-html[data-style='verre'][data-mantine-color-scheme] .objectifs-donnee-label,
-html[data-style='verre'][data-mantine-color-scheme] .objectifs-donnee > .objectifs-etat-libelle {
+html[data-style='verre'][data-mantine-color-scheme] .objectifs-filtre-nombre {
   font-weight: 500;
 }
 /* neon-objectifs.css */
 html[data-style='verre'][data-mantine-color-scheme] .objectifs-kpi-nombre strong,
 html[data-style='verre'][data-mantine-color-scheme] .objectifs-kpi .neon-ring-centre,
-html[data-style='verre'][data-mantine-color-scheme] .objectifs-registre-entete h2,
-html[data-style='verre'][data-mantine-color-scheme] .objectifs-titre,
-html[data-style='verre'][data-mantine-color-scheme] .objectifs-module .objectifs-compact-entete .mantine-Button-root,
-html[data-style='verre'][data-mantine-color-scheme] .objectifs-donnee > strong,
-html[data-style='verre'][data-mantine-color-scheme] .objectifs-donnee .objectifs-valeur {
+html[data-style='verre'][data-mantine-color-scheme] .objectifs-registre-entete h2 {
   font-weight: 600;
 }
 /* neon-parc.css */
@@ -245,20 +226,16 @@ html[data-style='verre'][data-mantine-color-scheme] .pestel-studio .pestel-assig
 }
 /* neon-pestel.css */
 html[data-style='verre'][data-mantine-color-scheme] .pestel-eyebrow,
-html[data-style='verre'][data-mantine-color-scheme] .pestel-overview b,
-html[data-style='verre'][data-mantine-color-scheme] .pestel-stage-heading h2,
 html[data-style='verre'][data-mantine-color-scheme] .pestel-context-hub strong,
 html[data-style='verre'][data-mantine-color-scheme] .pestel-node-top b,
 html[data-style='verre'][data-mantine-color-scheme] .pestel-focus-count b,
 html[data-style='verre'][data-mantine-color-scheme]
   .pestel-studio
-  :is(.pestel-issue-title, .pestel-unknown-row, .pestel-registry-row, .pestel-internal-shelf)
+  :is(.pestel-registry-row, .pestel-internal-shelf)
   h3 {
   font-weight: 600;
 }
 /* neon-processus.css */
-html[data-style='verre'][data-mantine-color-scheme] .processus-studio .pr-overview strong,
-html[data-style='verre'][data-mantine-color-scheme] .processus-studio .pr-summary b,
 html[data-style='verre'][data-mantine-color-scheme] .processus-studio .pr-lane h2,
 html[data-style='verre'][data-mantine-color-scheme] .processus-studio .pr-card-open > strong,
 html[data-style='verre'][data-mantine-color-scheme] .processus-studio .pr-counts b {
@@ -283,15 +260,9 @@ html[data-style='verre'][data-mantine-color-scheme] .swot-process-details dd {
   font-weight: 500;
 }
 /* neon-swot.css */
-html[data-style='verre'][data-mantine-color-scheme] .swot-hero-symbol small,
-html[data-style='verre'][data-mantine-color-scheme] .swot-hero-eyebrow,
-html[data-style='verre'][data-mantine-color-scheme] .swot-hero-identity h2,
-html[data-style='verre'][data-mantine-color-scheme] .swot-matrix-heading h2,
 html[data-style='verre'][data-mantine-color-scheme] .swot-studio .swot-sector h3,
 html[data-style='verre'][data-mantine-color-scheme] .swot-sector-count b,
-html[data-style='verre'][data-mantine-color-scheme] .swot-hub-core strong,
-html[data-style='verre'][data-mantine-color-scheme] .swot-strip-title h2,
-html[data-style='verre'][data-mantine-color-scheme] .swot-registry-title {
+html[data-style='verre'][data-mantine-color-scheme] .swot-hub-core strong {
   font-weight: 600;
 }
 /* neon-swot.css */
@@ -299,12 +270,10 @@ html[data-style='verre'][data-mantine-color-scheme] .swot-sector-letter {
   font-weight: 700;
 }
 /* neon-taches.css */
-html[data-style='verre'][data-mantine-color-scheme] .taches-metrique__libelle,
 html[data-style='verre'][data-mantine-color-scheme] .tache-etat,
 html[data-style='verre'][data-mantine-color-scheme] .tache-resultat,
 html[data-style='verre'][data-mantine-color-scheme] .frise-barre__titre,
 html[data-style='verre'][data-mantine-color-scheme] .frise-date--retard,
-html[data-style='verre'][data-mantine-color-scheme] .frise-groupe__nom,
 html[data-style='verre'][data-mantine-color-scheme] .frise-infobulle__titre,
 html[data-style='verre'][data-mantine-color-scheme] .taches-action__titre {
   font-weight: 600;
@@ -429,7 +398,6 @@ html[data-style='verre'][data-mantine-color-scheme]
     .contexte-bref .contexte-bref__titre,
     .contexte-bref__rappel-titre,
     .contexte-dossier .contexte-dossier__nom,
-    .contexte-rubrique .contexte-rubrique__titre,
     .fsv-fiche-titre,
     :is(.fsv-raci, .qui-decide-quoi) .mantine-Alert-root .mantine-Alert-title,
     .vr-verre__liste-tete h2,
@@ -467,11 +435,6 @@ html[data-style='verre'][data-mantine-color-scheme]
 html[data-style='verre'][data-mantine-color-scheme] .ris-tuile__valeur .ris-tuile__nombre {
   font-weight: 500;
 }
-/* Nombres du bandeau des processus (300 dans verre.css, 650 dans neon-ergonomie.css) : 500 comme les autres grands chiffres
-   fins. */
-html[data-style='verre'][data-mantine-color-scheme] .app-main .processus-studio .pr-resume b {
-  font-weight: 500;
-}
 /* Jauge du niveau d'alerte : crans en 500, cran courant en 600. */
 html[data-style='verre'][data-mantine-color-scheme] :is(.pc-jauge__cran, .pc-jauge__cran > span) {
   font-weight: 500;
@@ -501,7 +464,6 @@ html[data-style='verre'][data-mantine-color-scheme] :is(.ff-tete__cible, .ff-tet
 /* ---------------------------------------------------------------- Nom de chaque ligne : 600, le reste en 500 */
 html[data-style='verre'][data-mantine-color-scheme]
   :is(
-    .fsv-nom,
     .pa-nom,
     .ris-risque__nom,
     .docv-ligne__titre,
@@ -594,7 +556,7 @@ html[data-style='verre'][data-mantine-color-scheme]
   font-weight: 500;
 }
 html[data-style='verre'][data-mantine-color-scheme]
-  :is(.tdb .na-ligne b, .tdb .na-legende b, .tdb .na-barres b, .ris-compteurs > li b, .fsv-groupe__nom > strong) {
+  :is(.tdb .na-barres b, .ris-compteurs > li b, .fsv-groupe__nom > strong) {
   font-weight: 600;
 }
 /* Cellules des tableaux et codes du vecteur d'attaque : 500 (aucune cellule en 400 ou 450). */
@@ -622,15 +584,10 @@ html[data-style='verre'][data-mantine-color-scheme]
   :is(
     .nav-caption,
     .page-eyebrow,
-    .tdb .na-surtitre,
-    .tdb .na-hero-titre > span,
-    .contexte-bref__libelle,
     .indv-bloc__titre,
-    .vr-verre__surtitre,
     .vr-verre__bloc h3,
     .pa-coin,
     .timeline-occurrences__coin,
-    .taches-studio .grc-timeline__entete,
     .timeline-studio:is([data-mode='occurrences'], [data-mode='plan']) .frise-regle__libelle,
     .docv-detail__bloc h3,
     .impv-cle,
@@ -647,7 +604,6 @@ html[data-style='verre'][data-mantine-color-scheme]
     .pc-mesures dt,
     .pc-journal__etiquette,
     .pc-r-secteur,
-    .vu-surtitre,
     .vr-source,
     .vr-champs dt,
     .va-etiquette,
@@ -660,11 +616,9 @@ html[data-style='verre'][data-mantine-color-scheme]
     .rv__etiquette,
     .pc-ecran__tete,
     .retex-bandeau__chiffres dt,
-    .verre-pilule,
     .dda-eyebrow,
     .dda-section-title,
     .parc-mur__nom,
-    .revue-temps__sur,
     .objectifs-repere
   ) {
   font-weight: 600;
@@ -673,8 +627,6 @@ html[data-style='verre'][data-mantine-color-scheme]
 html[data-style='verre'][data-mantine-color-scheme]
   :is(
     .nav-neon .nav-caption,
-    .tdb .na-hero-titre > span,
-    .contexte-bref__libelle,
     .indv-bloc__titre,
     .vr-verre__bloc h3,
     .pa-coin,
@@ -693,7 +645,6 @@ html[data-style='verre'][data-mantine-color-scheme]
 /* En-têtes de colonnes : 600, sans capitales espacées (teinte secondaire en clair : verre-clair.css). */
 html[data-style='verre'][data-mantine-color-scheme]
   :is(
-    .objectifs-entete-colonne > span,
     .mantine-Table-th,
     .data-table :is(thead th, thead th:first-child, .mantine-Table-th),
     .app-main:is([data-module='vulnerabilites'], [data-module='veille-reglementaire']) .data-table .mantine-Table-th
@@ -735,8 +686,7 @@ html[data-style='verre'][data-mantine-color-scheme]
     .pa-total__nb,
     .swotc-nombre,
     .pestelc-alerte,
-    .parc-mention,
-    .verre-pilule
+    .parc-mention
   ) {
   font-weight: 500;
 }
@@ -749,8 +699,7 @@ html[data-style='verre'][data-mantine-color-scheme]
     .qui-decide-quoi .qui-decide-quoi__grille td[data-lettre] select,
     .impv-etape__pastille,
     .tdb .tdbv-case,
-    .parties-studio .pi-hub-circle > span,
-    .revue-temps__anneau.verre-pilule
+    .parties-studio .pi-hub-circle > span
   ) {
   font-weight: 600;
 }
@@ -776,7 +725,6 @@ html[data-style='verre'][data-mantine-color-scheme]
     .liste-plus,
     .liste-puces__effacer.liste-puces__effacer,
     .timeline-studio:is([data-mode='occurrences'], [data-mode='plan']) .frise-segment,
-    .timeline-studio:is([data-mode='occurrences'], [data-mode='plan']) :is(.frise-plus__bouton, .frise-plus__norme),
     .pa-plus__bouton,
     .tdb .tdbv-rail-bouton,
     .vr-verre__rail > button,
@@ -853,10 +801,6 @@ html[data-style='verre'][data-mantine-color-scheme] .cloche-rappels__nombre {
   font-weight: 600;
   line-height: 1.2;
 }
-/* Titre de la dalle phare du tableau de bord : 600. */
-html[data-style='verre'][data-mantine-color-scheme] .tdb .tdb-dalle.tdb-bandeau .na-hero-titre strong {
-  font-weight: 600;
-}
 
 /* ---------------------------------------------------------------- Tailles : 13 px au moins
    Petits textes hérités des feuilles communes (9 à 12 px : indicateurs, parties intéressées, compteurs des fournisseurs,
@@ -870,16 +814,8 @@ html[data-style='verre'][data-mantine-color-scheme]
     .objectifs-kpi-texte > small,
     .objectifs-kpi-nombre > span,
     .objectifs-source > span,
-    .objectifs-code,
     .objectifs-filtre-nombre,
-    .objectifs-compact-meta > span,
-    .objectifs-compact-avancement > span,
-    .objectifs-etat-libelle > span,
-    .objectifs-donnee > strong,
-    .objectifs-valeur,
     .ff-vecteur__brut > small,
-    .fs-workspace > .fs-caption,
-    .fs-workspace > .titre-explique > .fs-caption,
     .parties-studio :is(.pi-card-category, .pi-card-code, .pi-card-type, .pi-review, .pi-treatment, .pi-hub-label),
     .parties-studio :is(.pi-hub-caption > small, .pi-footer > span, .pi-cluster header > span),
     .swot-axis,
@@ -937,29 +873,10 @@ html[data-style='verre'][data-mantine-color-scheme] .objectifs-kpi-texte > small
 html[data-style='verre'][data-mantine-color-scheme] .objectifs-kpi-nombre,
 html[data-style='verre'][data-mantine-color-scheme] .objectifs-module .objectifs-filtres-rapides .mantine-Button-root,
 html[data-style='verre'][data-mantine-color-scheme] .objectifs-filtre-nombre,
-html[data-style='verre'][data-mantine-color-scheme] .objectifs-meta :is(dt, dd),
-html[data-style='verre'][data-mantine-color-scheme] .objectifs-code,
-html[data-style='verre'][data-mantine-color-scheme] .objectifs-enjeux summary,
-html[data-style='verre'][data-mantine-color-scheme] .objectifs-boite-cible,
-html[data-style='verre'][data-mantine-color-scheme]
-  .objectifs-module
-  :is(.objectifs-table-indicateurs, .objectifs-table-compacte)
-  thead
-  th,
-html[data-style='verre'][data-mantine-color-scheme] .objectifs-compact-meta,
-html[data-style='verre'][data-mantine-color-scheme] .objectifs-compact-avancement,
-html[data-style='verre'][data-mantine-color-scheme] .objectifs-donnee-label,
-html[data-style='verre'][data-mantine-color-scheme] .objectifs-donnee > .objectifs-etat-libelle,
-html[data-style='verre'][data-mantine-color-scheme] .objectifs-source,
-html[data-style='verre'][data-mantine-color-scheme] .objectifs-donnee .objectifs-source,
-html[data-style='verre'][data-mantine-color-scheme] .objectifs-donnee[data-compacte] > strong,
-html[data-style='verre'][data-mantine-color-scheme] .objectifs-donnee[data-compacte] .objectifs-valeur,
-html[data-style='verre'][data-mantine-color-scheme] .objectifs-donnee[data-compacte] > .objectifs-etat-libelle,
-html[data-style='verre'][data-mantine-color-scheme] .objectifs-legende {
+html[data-style='verre'][data-mantine-color-scheme] .objectifs-source {
   font-size: var(--verre-texte-min);
 }
 /* neon-parties.css */
-html[data-style='verre'][data-mantine-color-scheme] .parties-studio .pi-filter-count,
 html[data-style='verre'][data-mantine-color-scheme] .parties-studio .pi-cluster > header > span,
 html[data-style='verre'][data-mantine-color-scheme] .parties-studio .pi-card-code,
 html[data-style='verre'][data-mantine-color-scheme] .parties-studio .pi-card-type,
@@ -969,14 +886,10 @@ html[data-style='verre'][data-mantine-color-scheme] .partie-presentation .pi-tre
 html[data-style='verre'][data-mantine-color-scheme] .parties-studio .pi-review,
 html[data-style='verre'][data-mantine-color-scheme] .parties-studio .pi-hub-label,
 html[data-style='verre'][data-mantine-color-scheme] .parties-studio .pi-hub small,
-html[data-style='verre'][data-mantine-color-scheme] .parties-studio .pi-footer,
-html[data-style='verre'][data-mantine-color-scheme] .parties-studio .pi-list-header,
-html[data-style='verre'][data-mantine-color-scheme] .parties-studio .pi-row-title small {
+html[data-style='verre'][data-mantine-color-scheme] .parties-studio .pi-footer {
   font-size: var(--verre-texte-min);
 }
 /* neon-processus.css */
-html[data-style='verre'][data-mantine-color-scheme] .processus-studio .pr-kicker,
-html[data-style='verre'][data-mantine-color-scheme] .processus-studio .pr-tool > b,
 html[data-style='verre'][data-mantine-color-scheme] .processus-studio .pr-lane-header > span,
 html[data-style='verre'][data-mantine-color-scheme] .processus-studio .pr-lane-description,
 html[data-style='verre'][data-mantine-color-scheme] .processus-studio .pr-card-header,
@@ -987,12 +900,7 @@ html[data-style='verre'][data-mantine-color-scheme] .processus-studio .pr-inline
 html[data-style='verre'][data-mantine-color-scheme] .processus-studio .pr-child span,
 html[data-style='verre'][data-mantine-color-scheme] .processus-studio .pr-list-head,
 html[data-style='verre'][data-mantine-color-scheme] .processus-studio .pr-row small,
-html[data-style='verre'][data-mantine-color-scheme] .processus-studio .pr-footer,
-html[data-style='verre'][data-mantine-color-scheme] .processus-studio .pr-chips button,
-html[data-style='verre'][data-mantine-color-scheme] .processus-studio .pr-detail-identity dt,
-html[data-style='verre'][data-mantine-color-scheme] .processus-studio .pr-relation-tabs button,
-html[data-style='verre'][data-mantine-color-scheme] .processus-studio .pr-related small,
-html[data-style='verre'][data-mantine-color-scheme] .processus-studio .pr-detail-footer {
+html[data-style='verre'][data-mantine-color-scheme] .processus-studio .pr-footer {
   font-size: var(--verre-texte-min);
 }
 
@@ -1013,8 +921,7 @@ html[data-style='verre'][data-mantine-color-scheme] .auth-connexion :is(.auth-ve
   font-weight: 600;
 }
 /* SWOT : petites capitales moins espacées (0,13 à 0,15 em). */
-html[data-style='verre'][data-mantine-color-scheme]
-  :is(.swot-sector-title small, .swot-axis, .swot-hub-core small, .swot-hero-eyebrow, .swot-hero-symbol small) {
+html[data-style='verre'][data-mantine-color-scheme] :is(.swot-sector-title small, .swot-axis, .swot-hub-core small) {
   letter-spacing: 0.06em;
 }
 

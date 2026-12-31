@@ -218,11 +218,11 @@ describe('F22 : un seul contrôle du thème, Clair, Sombre ou Système', () => {
 
 /* ------------------------------------------------------------------ F23 : rangée Compte et administration */
 describe('F23 : libellés courts sous les boutons ronds de la rangée', () => {
-  it('chaque entrée a un libellé court, rendu sous le bouton hors du rail, invisible aux lecteurs d’écran', () => {
+  it('chaque entrée a un libellé court, rendu sous le bouton, invisible aux lecteurs d’écran', () => {
     for (const court of ["'Plateforme', 'plateforme', 'Plateforme'", "'parametres', 'Système'", "'compte', 'Compte'"])
       expect(layout).toContain(court);
     expect(layout).toMatch(
-      /\{rangee && !rail && \(\s*<Link to=\{to\} className="nav-rangee__libelle" aria-hidden="true" tabIndex=\{-1\} onClick=\{close\}>/,
+      /\{rangee && \(\s*<Link to=\{to\} className="nav-rangee__libelle" aria-hidden="true" tabIndex=\{-1\} onClick=\{close\}>/,
     );
   });
   it('verre.css : grille de trois entrées, libellé lisible (13 px au moins, graisse 600)', () => {

@@ -422,17 +422,13 @@ describe('finition du 06/12/2026 : casse de phrase sur toute la plateforme', () 
     '.tdb-phare-titre',
     '.tdb-catalogue-groupe h3',
     '.audit-carte > h2',
-    '.contexte-bref__libelle',
     '.contexte-repere',
     '.perimetres-graphe-compact .perimetre-sur-titre',
     '.perimetres-graphe-compact .graphe-fournisseur-type',
-    '.processus-studio .pr-kicker',
-    '.processus-studio .pr-detail-identity dt',
     '.rolev-bloc__titre',
     '.swotc-titre',
     '.swotc-titre > span',
     '.swotc-surtitre',
-    '.swot-hero-eyebrow',
     '.swot-axis',
     '.swot-sector-title small',
     '.swot-hub-core small',
@@ -440,26 +436,19 @@ describe('finition du 06/12/2026 : casse de phrase sur toute la plateforme', () 
     '.pestel-context-hub small',
     '.objectifs-repere',
     '.indv-bloc__titre',
-    '.revue-bandeau__sur',
-    '.revue-pastille',
-    '.revue-temps__sur',
     '.retex-bandeau__chiffres dt',
     '.ebios-colonne',
     '.ris-carte .matrice-risques th',
-    '.bb-crumb',
     '.bb-coverage-heading strong',
     '.dda-eyebrow',
     '.dda-section-title',
     '.dda-table th',
     '.dda-modal-libelle > small',
-    '.vu-surtitre',
     '.vr-source',
     '.vr-statut',
     '.vr-champs dt',
-    '.vr-verre__surtitre',
     '.vr-verre__bloc h3',
     '.timeline-occurrences__coin',
-    '.taches-studio .grc-timeline__entete',
     '.retex-bandeau__sur',
     '.retex-bulle__sur',
     '.retex-surtitre',
@@ -636,14 +625,13 @@ describe('lot 1 du 06/12/2026 : accessibilité', () => {
     );
   });
 
-  it('puces « À faire » et « En cours » et cinq libellés encore sous 13 px : au plancher', () => {
+  it('puces « À faire » et « En cours » et quatre libellés encore sous 13 px : au plancher', () => {
     expect(valeur(corps(`${PORTEE} :is(.tache-etat, .tache-resultat)`), 'font-size')).toBe('var(--verre-texte-min)');
     const r = liste.find((x) => x.prelude.includes('.parc-mur__nom') && valeur(x.corps, 'font-size'));
     expect(r && valeur(r.corps, 'font-size')).toBe('var(--verre-texte-min)');
     for (const libelle of [
       '.perimetres-graphe-compact .perimetre-sur-titre',
       '.perimetres-graphe-compact .graphe-fournisseur-type',
-      '.bb-crumb',
       '.bb-coverage-heading strong',
       '.parc-mur__nom',
     ])

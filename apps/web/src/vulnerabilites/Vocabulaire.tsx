@@ -12,7 +12,6 @@ import type { ReactNode } from 'react';
 /** Teintes du vocabulaire : rose = critique ou dépassement, jaune = élevé ou attention, cyan = en règle, bleu = neutre,
     gris = faible. */
 export type TeinteVx = 'rose' | 'jaune' | 'cyan' | 'bleu' | 'gris';
-export const TEINTES_VX: readonly TeinteVx[] = ['rose', 'jaune', 'cyan', 'bleu', 'gris'];
 
 /** Teinte d'une priorité (le libellé P1 à P4 reste écrit à côté). */
 export const TEINTE_VX_PRIORITE: Record<NiveauPriorite, TeinteVx> = { P1: 'rose', P2: 'jaune', P3: 'bleu', P4: 'gris' };

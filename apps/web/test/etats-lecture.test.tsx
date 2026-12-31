@@ -46,7 +46,7 @@ function client(permissions: string[], cache: Cache) {
     stage: 'ok',
     permissions,
     preferences: null,
-    appearance: { theme: 'sombre', densite: 'normale', style: 'verre', fenetres: 'sobres' },
+    appearance: { theme: 'sombre', densite: 'normale', style: 'verre' },
   } as unknown as MeOut);
   for (const { cle, etat } of cache) {
     if (etat === 'erreur')

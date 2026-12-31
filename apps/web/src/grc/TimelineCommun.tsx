@@ -279,18 +279,6 @@ export function usePolicesChargees() {
     };
   }, []);
 }
-/** Texte raccourci (points de suspension) pour tenir dans `largeur` pixels ; chaîne vide si rien ne tient. */
-export function tronquer(texte: string, largeur: number, taille: number, graisse = 400): string {
-  if (largeurTexte(texte, taille, graisse) <= largeur) return texte;
-  let bas = 0,
-    haut = texte.length - 1;
-  while (bas < haut) {
-    const m = Math.ceil((bas + haut) / 2);
-    if (largeurTexte(texte.slice(0, m).trimEnd() + '…', taille, graisse) <= largeur) bas = m;
-    else haut = m - 1;
-  }
-  return bas > 0 ? texte.slice(0, bas).trimEnd() + '…' : '';
-}
 
 /* ---------- Règle et pied des colonnes de temps ---------- */
 

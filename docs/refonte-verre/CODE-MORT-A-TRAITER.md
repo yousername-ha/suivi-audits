@@ -1,5 +1,10 @@
 # Code mort à traiter pendant la refonte Verre
 
+- **État au 31/12/2026** (demande du RSSI, session « Épurer et relire la refonte Verre ») : sections 1 à 8 et 11 **traitées** sur `refonte-verre`. Restent
+  les listes blanches Silène et Nessus de la section 4 (décision du RSSI), la section 9 (serveur, décisions du RSSI), la
+  section 10 et les déclarations « utilisées seulement par des tests » de la section 11 (gardées). Quelques classes sans usage
+  restent dans un sélecteur partagé avec une classe vivante, pour ne pas changer sa spécificité. Les tableaux ci-dessous
+  gardent le recensement d’origine.
 - **Décision du RSSI du 01/12/2026** : préparer le retrait du code mort sans rien retirer pour l'instant. La refonte
   graphique va toucher directement ces fichiers : chaque lot de la refonte traite les éléments de son écran au moment où il
   le reprend.

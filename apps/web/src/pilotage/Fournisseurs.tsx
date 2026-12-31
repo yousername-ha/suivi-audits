@@ -50,7 +50,7 @@ import {
   type Fournisseur,
 } from './fournisseurs-types';
 
-export type { CritereRattache, EvaluationCourante, Fournisseur } from './fournisseurs-types';
+export type { Fournisseur } from './fournisseurs-types';
 
 export interface Critere {
   id: string;

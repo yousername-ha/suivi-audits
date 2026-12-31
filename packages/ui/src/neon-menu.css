@@ -354,15 +354,6 @@
 .nav-neon .nav-signature .mantine-Text-root:last-child {
   display: none;
 }
-.nav-commandes {
-  display: flex;
-  gap: 0.375rem;
-  align-items: stretch;
-}
-.nav-commandes > :first-child {
-  flex: 1;
-  min-width: 0;
-}
 .nav-neon .nav-footer .mantine-Button-root {
   color: var(--menu-commande);
   border: 1px solid var(--menu-commande-trait);
@@ -395,9 +386,6 @@
   }
   .nav-neon .nav-administration .mantine-NavLink-section[data-position='left'] {
     margin: 0;
-  }
-  .nav-commandes {
-    flex-direction: column;
   }
 }
 
@@ -569,8 +557,7 @@
   }
 }
 @media print {
-  .nav-marque,
-  .nav-commandes {
+  .nav-marque {
     display: none;
   }
 }

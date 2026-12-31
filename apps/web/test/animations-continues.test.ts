@@ -81,10 +81,9 @@ describe('animations en continu : le mouvement réduit les arrête toujours', ()
     );
     expect(blocsMedia(css, 'prefers-reduced-motion: reduce')).toContain('animation: none !important');
   });
-  it('processus, PESTEL, SWOT, objectifs, assistant, flux des périmètres et carte de la surface externe : règle de mouvement réduit présente', () => {
+  it('PESTEL, SWOT, objectifs, assistant, flux des périmètres et carte de la surface externe : règle de mouvement réduit présente', () => {
     for (const f of [
       path.join(UI, 'neon-surface.css'),
-      path.join(UI, 'neon-processus.css'),
       path.join(UI, 'neon-pestel.css'),
       path.join(UI, 'neon-swot.css'),
       path.join(UI, 'neon-objectifs.css'),
@@ -157,14 +156,14 @@ describe('carte de la surface externe (ADR 0100, lot ALH4) : animations seulemen
 });
 
 describe('vue d’ensemble du module Vulnérabilités (ADR 0100, lot PC1) : animations seulement sans mouvement réduit', () => {
-  it('balayage du radar, halo des failles exploitées et cran du niveau : coupés par le mouvement réduit et à l’impression', () => {
+  it('halo des failles exploitées et cran du niveau : coupés par le mouvement réduit et à l’impression', () => {
     const css = lire(path.join(UI, 'neon-commandement.css'));
     const libre = blocsMedia(css, 'prefers-reduced-motion: no-preference');
     const total = occurrences(css, /animation: pc-/g);
-    expect(total).toBe(3);
+    expect(total).toBe(2);
     expect(occurrences(libre, /animation: pc-/g)).toBe(total);
     expect(blocsMedia(css, 'prefers-reduced-motion: reduce')).toContain('animation: none !important');
-    expect(blocsMedia(css, 'prefers-reduced-motion: reduce')).toContain('.poste .pc-balayage');
-    expect(css).toMatch(/@media print \{[^}]*\.poste \.pc-balayage/);
+    expect(blocsMedia(css, 'prefers-reduced-motion: reduce')).toContain('.poste .pc-halo');
+    expect(css).toMatch(/@media print \{[^}]*\.poste \.pc-halo/);
   });
 });

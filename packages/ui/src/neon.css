@@ -6,7 +6,6 @@
   --suivi-ombre: 0 4px 18px color-mix(in srgb, var(--suivi-encre) 7%, transparent);
   --suivi-ombre-haute: 0 18px 48px color-mix(in srgb, var(--suivi-encre) 16%, transparent);
   --suivi-turquoise: var(--neon-accent);
-  --suivi-marine: var(--neon-titre);
 }
 .shell-header {
   background: var(--suivi-surface);
@@ -56,8 +55,7 @@ h4,
 }
 /* Les graphes conservent leurs valeurs, légendes et alternatives tabulaires. */
 .app-main:has(.tdb),
-[data-mantine-color-scheme='dark'] .app-main:has(.tdb),
-[data-mantine-color-scheme='dark'] .app-main:has(.revue-ecran) {
+[data-mantine-color-scheme='dark'] .app-main:has(.tdb) {
   background-color: var(--suivi-fond-page);
   background-image: radial-gradient(
     ellipse at 95% 0%,
@@ -66,8 +64,7 @@ h4,
   );
 }
 .tdb,
-[data-mantine-color-scheme='dark'] .tdb,
-[data-mantine-color-scheme='dark'] .revue-ecran.tdb {
+[data-mantine-color-scheme='dark'] .tdb {
   --tdb-verre-haut: var(--suivi-surface);
   --tdb-verre-milieu: var(--suivi-surface);
   --tdb-verre-bas: var(--suivi-surface);

@@ -5,18 +5,17 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { styleInstance } from '../src/style-instance';
 
 const ICI = path.dirname(fileURLToPath(import.meta.url));
 const lire = (...p: string[]) => readFileSync(path.resolve(ICI, ...p), 'utf8');
 
 describe('style « Verre »', () => {
-  it('toujours « verre » : ancienne valeur (« sage », « clair »), absente ou inconnue comprise', () => {
-    for (const v of ['verre', 'sage', 'clair', undefined, null, '', 'Verre', 'glass', 3])
-      expect(styleInstance(v), String(v)).toBe('verre');
+  it('posé par index.html seulement : aucun écran ne le relit ni ne le remplace', () => {
+    for (const f of ['components/Layout.tsx', 'pages/Login.tsx', 'pages/Mur.tsx'])
+      expect(lire('../src', f), f).not.toMatch(/dataset\.style|appearance\??\.style/);
   });
 
-  it('plus de sélecteur de style dans Paramètres > Apparence ; thème, densité, fenêtres et police restent réglables', () => {
+  it('plus de sélecteur de style dans Paramètres > Apparence ; thème et densité restent réglables ; police fixée (Open Sans)', () => {
     const settings = lire('../src/pages/Settings.tsx');
     expect(settings).not.toMatch(/<Radio\s+value="(?:verre|sage|clair)"/);
     expect(settings).not.toContain('StyleGlobal');
@@ -24,8 +23,8 @@ describe('style « Verre »', () => {
     expect(settings).not.toMatch(/Clair bleuté|Référence 08|Sauge/);
     expect(settings).toContain('aria-label="Thème par défaut"');
     expect(settings).toContain('aria-label="Densité par défaut"');
-    expect(settings).toContain('<FenetresEssai p={p} />');
-    expect(settings).toContain('<PoliceEssaiChoix p={p} />');
+    expect(settings).not.toMatch(/FenetresEssai|Fenêtres \(essai\)/);
+    expect(settings).not.toMatch(/PoliceEssai|Police \(essai\)/);
     expect(lire('../src/help.ts')).not.toMatch(/Clair bleuté|Référence 08/);
   });
 
@@ -84,8 +83,6 @@ describe('style « Verre »', () => {
 
   it('connexion : maquette 1 du canevas avec la touche acrylique, en-tête masqué par la règle de base et affiché par verre.css', () => {
     const login = lire('../src/pages/Login.tsx');
-    expect(login).toContain('const style = styleInstance(me.appearance?.style);');
-    expect(login).toContain('document.documentElement.dataset.style = style;');
     expect(login).toMatch(/<div className="auth-verre-tete" aria-hidden="true">/);
     // critique Verre, constat F34 (11/12/2026) : « Bon retour » (calque de l'anglais) devient « Bienvenue ».
     expect(login).toContain('Bienvenue');
@@ -113,6 +110,5 @@ describe('style « Verre »', () => {
     );
     expect(verre).toContain('content: attr(data-famille-libelle);');
     expect(verre).toContain("html[data-style='verre'] .app-main[data-famille='organisation'] .pr-lane {");
-    expect(verre).toContain("html[data-style='verre'] .app-main[data-famille='pilotage'] .revue-temps {");
   });
 });

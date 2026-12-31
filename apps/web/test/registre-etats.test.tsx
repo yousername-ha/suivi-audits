@@ -28,7 +28,7 @@ function rendu(etat: 'chargement' | 'erreur' | 'vide') {
     stage: 'ok',
     permissions: ['pilotage:lire', 'pilotage:modifier'],
     preferences: null,
-    appearance: { theme: 'sombre', densite: 'normale', style: 'verre', fenetres: 'sobres' },
+    appearance: { theme: 'sombre', densite: 'normale', style: 'verre' },
   } as unknown as MeOut);
   if (etat === 'vide') qc.setQueryData(CLE, { pages: [{ items: [], total: 0, nextOffset: null }], pageParams: [0] });
   if (etat === 'erreur')

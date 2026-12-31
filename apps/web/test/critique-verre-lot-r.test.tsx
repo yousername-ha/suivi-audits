@@ -182,12 +182,6 @@ describe('F57 et F58 : lignes de registre', () => {
     expect(registre).toMatch(/<Menu\.Item onClick=\{\(\) => onDecision\(o, primary\)\}>/);
     expect(registre).toMatch(/Autres actions\s*<\/Button>,\s*usuelles,/);
   });
-  it('séries récurrentes en lignes de tableau, commandes dans un menu', () => {
-    const grc = lire('../src/pages/Grc.tsx');
-    expect(grc).toContain('<DataTable label="Fiches du registre">');
-    expect(grc).toContain('<Menu.Item onClick={() => onOpen(o)}>Ouvrir la fiche</Menu.Item>');
-    expect(grc).not.toContain('<Card');
-  });
 });
 
 describe('F59 : rampe des niveaux de risque, légende identique aux pastilles', () => {

@@ -461,7 +461,7 @@ export type EtatCouleur = keyof typeof ETATS;
 /** Style « Verre », cohérence du système visuel (critique Verre du 11/12/2026, lot S, verre-systeme.css) : couleurs posées
     par la feuille et fonds contre lesquels COUPLES_CONTRASTE les vérifie.
     surface : surface opaque du verre (--verre-surface-opaque de verre.css), mêlée à la teinte des pastilles légères ;
-    surfaceFenetre : celle des fenêtres teintées de bleu (essai « verre 2 », sombre) ; texteIndicatif : textes indicatifs des
+    surfaceFenetre : celle des fiches de saisie compactes (.fiche-saisie, sombre) ; texteIndicatif : textes indicatifs des
     champs en clair (--verre-discret) ; rouge et orange : accents de la carte d'un cran plus foncés en clair (ETATS) ou plus
     clair en sombre ; pastillesSombre : nuance 2 pour indigo et encre sur le bleu, sinon 3 de chaque teinte, texte des variantes légères en sombre (Mantine pour les
     teintes par défaut, la charte pour violet, suivi et encre). */
@@ -472,7 +472,7 @@ export const VERRE_SYSTEME = {
     rouge: ETATS.red.texte,
     orange: ETATS.orange.texte,
   },
-  sombre: { surface: '#102966', surfaceFenetre: '#0E1631', rouge: '#FFB3AD' },
+  sombre: { surface: '#102966', surfaceFenetre: '#0E3056', rouge: '#FFB3AD' },
   pastillesSombre: {
     red: '#FFA8A8',
     pink: '#FAA2C1',
@@ -490,9 +490,6 @@ export const VERRE_SYSTEME = {
     encre: ENCRE[2],
   },
 } as const;
-
-/** Sceau décoratif de l'écran de connexion : écu tricolore assombri, posé sur le fond de la navigation vert profond. */
-export const SCEAU = { bleu: '#00005E', blanc: '#B9C4BD', rouge: '#9C0A14' } as const;
 
 /** Menu latéral bleu nuit opaque (refonte Neon, retenu le 13/11/2026) : identique dans les deux thèmes, le contenu
     garde son propre thème. Une teinte par identité d'entrée (famille ou page), jamais par position : réordonner le menu
@@ -588,16 +585,6 @@ export function variablesMenu(): Record<string, string> {
   };
   for (const [id, c] of Object.entries(MENU.teintes)) v[`--menu-teinte-${id}`] = c;
   return v;
-}
-
-/** Couleur `#rgb` ou `#rrggbb` à l'opacité `alpha` (bornée entre 0 et 1), pour un dessin sur canevas dont la teinte
-    vient d'une variable de la charte. Une valeur non hexadécimale est rendue telle quelle. */
-export function transparence(couleur: string, alpha: number): string {
-  const h = couleur.trim().replace('#', '');
-  if (!/^([0-9a-f]{3}|[0-9a-f]{6})$/i.test(h)) return couleur;
-  const n = parseInt(h.length === 3 ? [...h].map((c) => c + c).join('') : h, 16);
-  const a = Math.round(Math.max(0, Math.min(1, alpha)) * 1000) / 1000;
-  return `rgb(${(n >> 16) & 255} ${(n >> 8) & 255} ${n & 255} / ${a})`;
 }
 
 /** Couleur obtenue en posant `couleur` à l'opacité `alpha` sur `fond` (variantes légères de Mantine). */

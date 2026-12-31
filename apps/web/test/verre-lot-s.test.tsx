@@ -106,10 +106,6 @@ describe('F39 : compteurs en pastille numérique', () => {
     expect(cfg).toContain('rightSection={<Compteur n={item.usages} />}');
     expect(cfg).not.toMatch(/Versions \(\{|Dépendances \(\{/);
   });
-
-  it('bouton « Filtres » : sa pastille rejoint la forme commune en style « Verre »', () => {
-    expect(source('components/Filtres.tsx')).toContain('<Badge size="sm" circle className="filtres-compteur">');
-  });
 });
 
 describe('F43 : un bouton plein pour l’action principale', () => {

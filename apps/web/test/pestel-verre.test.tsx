@@ -64,7 +64,7 @@ function rendu(style: 'verre', modifiable = true, adresse = '/pilotage/pestel?fa
     stage: 'ok',
     permissions: ['pilotage:lire', 'pilotage:modifier'],
     preferences: null,
-    appearance: { theme: 'sombre', densite: 'normale', style, fenetres: 'sobres' },
+    appearance: { theme: 'sombre', densite: 'normale', style },
   } as unknown as MeOut);
   return renderToStaticMarkup(
     createElement(

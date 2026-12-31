@@ -12,7 +12,6 @@ import {
   type MotCleEurLex,
   type PublicationReglementaireDto,
   type SourceFiltreeMotsCles,
-  sourceReglementaire,
   type SourceReglementaire,
   type StatutPublication,
 } from '@suivi/shared';
@@ -43,12 +42,6 @@ export function urlPublications(f: FiltresPublications, page = 1): string {
 export const lienPublication = (p: Pick<PublicationReglementaireDto, 'source' | 'lien'>): string | null =>
   lienPublicationValide(p.source, p.lien) ? p.lien : null;
 
-export const ETAT_STATUT: Record<StatutPublication, Etat> = {
-  'a-qualifier': 'info',
-  'sans-objet': 'neutre',
-  'a-suivre': 'attention',
-  impactant: 'erreur',
-};
 export const libelleStatut = (s: StatutPublication) => LIBELLES_STATUTS[s];
 
 /** La personne peut-elle qualifier cette publication (rôle du domaine) ? Affichage seulement. */
@@ -117,9 +110,6 @@ export function messageCollectes(n: number): string {
   const s = n > 1 ? 's' : '';
   return `${n} collecte${s} demandée${s} : l’exécutant les traite à son prochain passage.`;
 }
-
-/** Nom de la source. */
-export const libelleSource = (s: SourceReglementaire) => sourceReglementaire(s).libelle;
 
 /** Carte d'une publication (choix du RSSI du 22/11/2026, « actes ») : nom court de la source et nature de l'autorité,
     affichés en tête de la carte. Libellés descriptifs, sans valeur juridique. */

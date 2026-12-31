@@ -168,16 +168,7 @@ describe('portée de la refonte : la page seule', () => {
     expect(pilotage).not.toContain('<RegistreDesSeries');
   });
 
-  it('registre commun inchangé : « Autres actions » écrit ; le registre en fenêtre a son propre tableau', () => {
-    // Le registre en fenêtre (16/12/2026) ne passe plus par le registre commun : celui-ci perd les options ajoutées pour
-    // la page (colonnes, bouton « ⋯ ») et garde son rendu ailleurs.
-    const grc = lire('../src/pages/Grc.tsx');
-    expect(grc).not.toContain('colonnes');
-    expect(grc).not.toContain('actionsCompactes');
-    expect(grc).toContain("aria-label={'Autres actions pour ' + o.name}");
-    expect(grc).toMatch(
-      /<Button variant="subtle" size="xs" aria-label=\{'Autres actions pour ' \+ o\.name\}>\s*Autres actions/,
-    );
+  it('le registre en fenêtre a son propre tableau, sans dépendre de la page', () => {
     const fenetre = lire('../src/grc/RegistreFenetre.tsx');
     expect(fenetre).not.toContain('page-recurrences');
     expect(fenetre).not.toContain('<Registry');

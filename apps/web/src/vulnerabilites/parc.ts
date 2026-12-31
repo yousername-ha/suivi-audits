@@ -6,16 +6,12 @@ import {
   LIBELLE_ZERO_DAY,
   type MachineMarqueeDto,
   type NiveauPriorite,
-  type ParcMachinesDto,
   ROLES_MACHINE,
   ZONE_PARC_LIBELLES,
-  type ZoneParc,
   zoneParc,
   pluriel,
 } from '@suivi/shared';
 import { type FiltresMachines, libelleMachine, parametresMachines } from './failles';
-
-export const CLE_PARC = ['vulnerabilites', 'machines', 'parc'] as const;
 
 /** Adresse du parc (mêmes filtres que la liste, ACR et AES compris, sans page). */
 export function urlParc(f: FiltresMachines): string {
@@ -82,6 +78,3 @@ export function poidsZones(montrees: Record<(typeof ROLES_MACHINE)[number], numb
     ROLES_MACHINE.map((r) => [r, Math.min(4, Math.max(1, Math.ceil((4 * montrees[r]) / max)))]),
   ) as Record<string, number>;
 }
-
-/** Zone d'un parc reçu. */
-export const zoneDe = (p: ParcMachinesDto, z: ZoneParc) => p.zones.find((x) => x.zone === z);

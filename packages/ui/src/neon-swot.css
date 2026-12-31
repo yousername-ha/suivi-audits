@@ -26,7 +26,6 @@
   --swot-red: var(--carte-rouge-accent);
   --swot-red-bg: var(--carte-rouge-doux);
   --swot-teal-bg: color-mix(in srgb, var(--swot-teal) 11%, var(--swot-panel));
-  --swot-shadow: var(--suivi-ombre);
   --swot-radius: var(--mantine-radius-lg);
   color: var(--swot-ink);
   line-height: 1.5;
@@ -91,12 +90,9 @@
   border-color: var(--swot-accent);
   background: var(--swot-soft);
 }
-:is(.swot-button, .swot-sector-read, .swot-process-hub, .swot-registry):focus-visible {
+:is(.swot-button, .swot-sector-read, .swot-process-hub):focus-visible {
   outline: var(--suivi-trait-focus) solid var(--swot-accent);
   outline-offset: 3px;
-}
-.swot-commandes {
-  margin-bottom: var(--mantine-spacing-sm);
 }
 .swot-tile-icon {
   display: grid;
@@ -112,130 +108,6 @@
 .swot-tile-icon .swot-icon {
   width: 1rem;
   height: 1rem;
-}
-.swot-tile-icon.swot-blue {
-  background: var(--swot-blue-bg);
-  color: var(--swot-blue);
-}
-
-/* ---------------------------------------------------------------- Processus affiché */
-.swot-process-hero {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(15rem, 19rem);
-  gap: 1.5rem;
-  align-items: center;
-  margin-bottom: 1.25rem;
-  padding: 1.375rem 1.5rem;
-  border: 1px solid color-mix(in srgb, var(--swot-teal) 36%, var(--swot-edge));
-  border-radius: var(--swot-radius);
-  background: linear-gradient(110deg, var(--swot-teal-bg), var(--swot-panel) 78%);
-  box-shadow: var(--swot-shadow);
-}
-.swot-process-hero::before {
-  content: '';
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 0.25rem;
-  border-radius: var(--swot-radius) 0 0 var(--swot-radius);
-  background: linear-gradient(var(--swot-teal), var(--swot-blue));
-}
-.swot-hero-identity {
-  display: flex;
-  align-items: center;
-  gap: 1.0625rem;
-  min-width: 0;
-}
-.swot-hero-identity > div {
-  min-width: 0;
-}
-.swot-hero-symbol {
-  --swot-coupe-symbole: 0.8125rem;
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 4.0625rem;
-  height: 4.5rem;
-  color: var(--swot-teal);
-  background: linear-gradient(140deg, var(--swot-teal-bg), var(--swot-blue-bg));
-  clip-path: polygon(
-    0 var(--swot-coupe-symbole),
-    var(--swot-coupe-symbole) 0,
-    100% 0,
-    100% calc(100% - var(--swot-coupe-symbole)),
-    calc(100% - var(--swot-coupe-symbole)) 100%,
-    0 100%
-  );
-}
-.swot-hero-symbol::before {
-  content: '';
-  position: absolute;
-  inset: 1px;
-  z-index: -1;
-  background: linear-gradient(135deg, var(--swot-panel), var(--swot-teal-bg));
-  clip-path: inherit;
-}
-.swot-hero-symbol .swot-icon {
-  width: 1.625rem;
-  height: 1.625rem;
-  margin-bottom: 0.75rem;
-  stroke-width: 1.4;
-}
-.swot-hero-symbol small {
-  position: absolute;
-  bottom: 0.375rem;
-  max-width: 100%;
-  overflow: hidden;
-  font-size: 0.6875rem;
-  font-weight: 650;
-  letter-spacing: 0.04em;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.swot-hero-eyebrow {
-  margin-bottom: 0.375rem;
-  color: var(--swot-teal);
-  font-size: 0.6875rem;
-  font-weight: 650;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-.swot-hero-identity h2 {
-  max-width: 40rem;
-  font-size: 1.3125rem;
-  font-weight: 650;
-  line-height: 1.35;
-}
-.swot-hero-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5625rem 0.9375rem;
-  margin-top: 0.625rem;
-  color: var(--swot-muted);
-  font-size: 0.8125rem;
-}
-.swot-hero-meta > span {
-  display: flex;
-  align-items: center;
-  gap: 0.3125rem;
-}
-.swot-hero-meta .swot-icon {
-  width: 0.875rem;
-  height: 0.875rem;
-}
-.swot-hero-picker {
-  min-width: 0;
-}
-.swot-hero-picker .mantine-Select-input {
-  border-color: color-mix(in srgb, var(--swot-teal) 30%, var(--swot-edge));
-  background: var(--swot-panel);
-}
-.swot-analysis-picker {
-  max-width: 35rem;
-  margin-bottom: 1.125rem;
 }
 
 /* ---------------------------------------------------------------- Cadre biseauté de la matrice */
@@ -270,39 +142,6 @@
     radial-gradient(ellipse at 50% 51%, color-mix(in srgb, var(--swot-teal-bg) 45%, transparent), transparent 50%),
     var(--swot-panel);
   clip-path: inherit;
-}
-.swot-matrix-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.9375rem;
-  margin-bottom: 1.3125rem;
-}
-.swot-matrix-heading {
-  display: flex;
-  align-items: center;
-  gap: 0.6875rem;
-  min-width: 0;
-}
-.swot-matrix-heading .swot-tile-icon {
-  width: 2.3125rem;
-  height: 2.4375rem;
-}
-.swot-matrix-heading h2 {
-  font-size: 1.125rem;
-  font-weight: 650;
-}
-.swot-matrix-heading p {
-  margin-top: 0.1875rem;
-  color: var(--swot-muted);
-  font-size: 0.75rem;
-}
-.swot-matrix-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0.5rem;
 }
 
 /* ---------------------------------------------------------------- Plan : axes, quadrants, liaisons et cercle
@@ -854,31 +693,6 @@ button.swot-process-hub:hover {
 }
 
 /* ---------------------------------------------------------------- Bandeau des analyses et état vide */
-.swot-analysis-strip {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem 1.125rem;
-  padding: 1.0625rem 1.3125rem;
-  border: 1px solid var(--swot-edge);
-  border-radius: var(--swot-radius);
-  background: var(--swot-panel);
-  box-shadow: var(--swot-shadow);
-}
-.swot-strip-title {
-  flex: 1 1 14rem;
-  min-width: 0;
-}
-.swot-strip-title h2 {
-  margin-bottom: 0.1875rem;
-  font-size: 0.9375rem;
-  font-weight: 620;
-}
-.swot-strip-title p {
-  color: var(--swot-muted);
-  font-size: 0.8125rem;
-  overflow-wrap: anywhere;
-}
 .swot-empty-analysis {
   display: flex;
   flex-direction: column;
@@ -1049,20 +863,6 @@ button.swot-process-hub:hover {
   white-space: pre-wrap;
 }
 
-/* ---------------------------------------------------------------- Registre complet, conservé sous la matrice */
-.swot-registry {
-  padding: 1.25rem;
-  border: 1px solid var(--mantine-color-default-border);
-  border-radius: var(--mantine-radius-lg);
-  background: var(--mantine-color-body);
-  scroll-margin-top: calc(var(--suivi-entete-h) + var(--mantine-spacing-md));
-}
-.swot-registry-title {
-  margin: 0 0 var(--mantine-spacing-md);
-  font-size: 1.125rem;
-  font-weight: 650;
-}
-
 /* ---------------------------------------------------------------- Mouvements (transform et opacity seulement) */
 @keyframes swot-flux-gauche {
   0% {
@@ -1161,9 +961,6 @@ button.swot-process-hub:hover {
   .swot-sector li {
     font-size: 0.9375rem;
   }
-  .swot-hero-identity h2 {
-    font-size: 1.5rem;
-  }
 }
 @container swot (max-width: 58rem) {
   .swot-matrix-wrap {
@@ -1172,14 +969,6 @@ button.swot-process-hub:hover {
   }
   .swot-matrix-surface {
     padding: 1.125rem;
-  }
-  .swot-process-hero {
-    grid-template-columns: minmax(0, 1fr) minmax(13rem, 16rem);
-    gap: 1.125rem;
-    padding: 1.25rem;
-  }
-  .swot-hero-identity h2 {
-    font-size: 1.125rem;
   }
   .swot-sector > header {
     gap: 0.5625rem;
@@ -1207,19 +996,6 @@ button.swot-process-hub:hover {
     --swot-ecart: 2.875rem;
     --swot-pad-x: 0.8125rem;
     --swot-pad-y: 1rem;
-  }
-  .swot-process-hero {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .swot-hero-picker {
-    padding-top: 0.875rem;
-    border-top: 1px solid var(--swot-edge);
-  }
-  .swot-matrix-toolbar {
-    align-items: flex-start;
-  }
-  .swot-matrix-heading h2 {
-    font-size: 1rem;
   }
   .swot-sector {
     min-height: 13.4375rem;
@@ -1254,14 +1030,6 @@ button.swot-process-hub:hover {
   }
   .swot-matrix-surface {
     padding: 1.125rem 0.8125rem;
-  }
-  .swot-matrix-toolbar {
-    flex-direction: column;
-    gap: 0.8125rem;
-  }
-  .swot-matrix-actions {
-    justify-content: flex-start;
-    width: 100%;
   }
   .swot-plan {
     grid-template-columns: minmax(0, 1fr);
@@ -1321,11 +1089,7 @@ button.swot-process-hub:hover {
   .swot-studio :is(.swot-wire > i, .swot-hub-orbit, .swot-sector-mark .swot-icon, .swot-hub-core > .swot-icon) {
     animation: none;
   }
-  .swot-commandes,
-  .swot-hero-picker,
-  .swot-matrix-actions,
-  .swot-sector-read,
-  .swot-analysis-strip > .swot-button {
+  .swot-sector-read {
     display: none;
   }
   .swot-matrix-wrap,
@@ -1338,8 +1102,7 @@ button.swot-process-hub:hover {
 }
 @media (forced-colors: active) {
   .swot-matrix-wrap,
-  .swot-matrix-surface,
-  .swot-hero-symbol {
+  .swot-matrix-surface {
     clip-path: none;
   }
   .swot-matrix-wrap {
@@ -1368,10 +1131,6 @@ button.swot-process-hub:hover {
 
 /* 7.6.1 (retour du RSSI du 23/11/2026 : SWOT trop grand) : matrice resserrée, mêmes formes. Bandeau du processus, quadrants,
    lettre de fond et cercle central réduits ; le dégagement autour du cercle suit sa taille. */
-.swot-studio .swot-process-hero {
-  margin-bottom: 0.75rem;
-  padding: 0.875rem 1.125rem;
-}
 .swot-studio .swot-matrix-wrap {
   --swot-centre: max(8.5rem, 136px);
   --swot-ecart: 2.5rem;

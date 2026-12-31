@@ -10,9 +10,7 @@ import {
   Group,
   Image,
   PasswordInput,
-  NavLink,
   NumberInput,
-  Radio,
   SegmentedControl,
   Select,
   Stack,
@@ -30,26 +28,22 @@ import {
   JOURS_SEMAINE,
   libelleFenetre,
   SETTINGS_LABELS,
-  SETTINGS_SECTIONS,
   type ApercuConservation,
   type TestCourrielDto,
   type SettingsSection,
   type SettingsSectionOut,
   pluriel,
 } from '@suivi/shared';
-import { ConfirmDialog, FormSection, Page, PageHeader, StatusChip } from '@suivi/ui';
+import { FormSection, StatusChip } from '@suivi/ui';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link } from 'react-router';
 import { api, ApiError, download, errorMessage, get } from '../api';
 import { CopyCommand, ErrorAlert } from '../components/common';
-import { appliquerStyleFenetres, styleFenetres } from '../fenetres';
-import { appliquerPolice, policeEssai } from '../police';
 import { CLE_FLUX_EXTERNES, FluxFermeAlerte } from '../components/FluxExternes';
 import { useValidationFlux } from '../components/ValidationFlux';
 import { CLE_LOGO_ORGANISATION } from '../components/MarqueOrganisation';
-import { usePresence } from '../realtime';
-import { ME_KEY, useCan, useMe } from '../session';
+import { ME_KEY, useCan } from '../session';
 
 const DESCRIPTIONS: Record<SettingsSection, string> = {
   general: 'Identité de l’organisation : nom, logo et coordonnées affichés dans l’application.',
@@ -69,80 +63,6 @@ const DESCRIPTIONS: Record<SettingsSection, string> = {
   etablissement:
     'Identité reprise dans les déclarations réglementaires des incidents (santé, NIS 2). Vide au départ : à remplir par l’établissement. La catégorie d’entité NIS 2 se règle dans « Référentiels ».',
 };
-
-/** Ancien écran Paramètres en sections : plus servi par aucune route depuis la critique Verre (constat F86, 12/12/2026),
-    /parametres/<section> ouvre la carte correspondante (anciennes-adresses.tsx). Ses sections restent affichées par les
-    cartes (SectionLoader). */
-export function SettingsPage() {
-  const can = useCan();
-  const visible = SETTINGS_SECTIONS.filter((s) => s !== 'cycle' || can('audit', 'lire'))
-    .filter((s) => (s !== 'referentiels' && s !== 'etablissement') || can('conformite', 'lire'))
-    .filter((s) => s !== 'import_export' || can('import_export', 'lire'));
-  const params = useParams();
-  const nav = useNavigate();
-  const current = (visible as readonly string[]).includes(params.section ?? '')
-    ? (params.section as SettingsSection)
-    : 'general';
-  usePresence(`parametres/${current}`);
-  const [dirty, setDirty] = useState(false);
-  const [pending, setPending] = useState<SettingsSection | null>(null);
-  const go = (s: SettingsSection) => {
-    if (s === current) return;
-    if (dirty) setPending(s);
-    else nav(`/parametres/${s}`);
-  };
-  const options = [
-    ...visible.map((s) => ({ value: s as string, label: SETTINGS_LABELS[s] })),
-    { value: 'configuration-grc', label: 'Configuration GRC' },
-  ];
-
-  return (
-    <Page>
-      <PageHeader title="Paramètres" description="Chaque section s’enregistre séparément." />
-      <div className="settings">
-        <nav className="settings-nav" aria-label="Sections des paramètres">
-          {visible.map((s) => (
-            <NavLink
-              key={s}
-              label={SETTINGS_LABELS[s]}
-              active={s === current}
-              onClick={() => go(s)}
-              component="button"
-            />
-          ))}
-          <NavLink component={Link} to="/parametres/configuration-grc" label="Configuration GRC" />
-        </nav>
-        <Select
-          className="settings-select"
-          label="Section"
-          data={options}
-          value={current}
-          onChange={(v) =>
-            v && (v === 'configuration-grc' ? nav('/parametres/configuration-grc') : go(v as SettingsSection))
-          }
-          allowDeselect={false}
-        />
-        <div className="settings-content grille-formulaire">
-          <SectionLoader key={current} section={current} onDirty={setDirty} />
-        </div>
-      </div>
-      <ConfirmDialog
-        opened={!!pending}
-        title="Modifications non enregistrées"
-        message="Quitter cette section sans enregistrer ? Vos modifications seront perdues."
-        confirmLabel="Quitter sans enregistrer"
-        color="orange"
-        onClose={() => setPending(null)}
-        onConfirm={() => {
-          if (pending) {
-            setDirty(false);
-            nav(`/parametres/${pending}`);
-          }
-        }}
-      />
-    </Page>
-  );
-}
 
 /* ---------------------------------------------------------------- Chargement et enregistrement d'une section */
 /** `titreVisible` faux : le titre de la section n'est pas répété dans une fenêtre qui porte déjà le même titre (cartes de
@@ -591,81 +511,6 @@ function ApercuConservationPanel() {
   );
 }
 
-/** Style des fenêtres à l'essai (addendum du 19/11/2026 à l'ADR 0093), pour toute l'instance : aperçu immédiat (la fenêtre
-    de réglage elle-même change de cadre) tant que la section n'est pas enregistrée ; abandonné en quittant le panneau. */
-function FenetresEssai({ p }: { p: P }) {
-  const enregistre = useMe().appearance.fenetres;
-  const choisi = styleFenetres(p.values.fenetres);
-  useEffect(() => {
-    appliquerStyleFenetres(document.documentElement, choisi);
-    return () => appliquerStyleFenetres(document.documentElement, enregistre);
-  }, [choisi, enregistre]);
-  return (
-    <Radio.Group
-      label="Fenêtres (essai)"
-      description="Cadre des fenêtres et des panneaux, pour tous les comptes de l’instance. Essai : un seul style sera gardé."
-      value={choisi}
-      onChange={(v) => p.set('fenetres', v)}
-    >
-      <Stack gap="xs" mt="xs">
-        <Radio
-          value="barre"
-          label="Barre d’accent"
-          description="Trait gris discret et fine barre dégradée en haut (par défaut)."
-          disabled={p.ro}
-        />
-        <Radio
-          value="lisere"
-          label="Liseré dégradé"
-          description="Liseré dégradé sur tout le contour."
-          disabled={p.ro}
-        />
-      </Stack>
-    </Radio.Group>
-  );
-}
-
-/** Police à l'essai (demande du RSSI du 23/11/2026), pour toute l'instance : aperçu immédiat sur toute la page tant que la
-    section n'est pas enregistrée ; abandonné en quittant le panneau. */
-function PoliceEssaiChoix({ p }: { p: P }) {
-  const enregistree = useMe().appearance.police;
-  const choisie = policeEssai(p.values.police);
-  useEffect(() => {
-    appliquerPolice(document.documentElement, choisie);
-    return () => appliquerPolice(document.documentElement, enregistree);
-  }, [choisie, enregistree]);
-  return (
-    <Radio.Group
-      label="Police (essai)"
-      description="Pour tous les comptes de l’instance. Essai : une seule police sera gardée."
-      value={choisie}
-      onChange={(v) => p.set('police', v)}
-    >
-      <Stack gap="xs" mt="xs">
-        <Radio value="lexend" label="Lexend" description="Large et arrondie (par défaut)." disabled={p.ro} />
-        <Radio
-          value="plex"
-          label="Plex Sans"
-          description="Sobre, chiffres nets dans les tableaux, plus étroite."
-          disabled={p.ro}
-        />
-        <Radio
-          value="figtree"
-          label="Figtree"
-          description="Ronde et moderne, plus compacte que Lexend."
-          disabled={p.ro}
-        />
-        <Radio
-          value="public-sans"
-          label="Public Sans"
-          description="Ton institutionnel, chiffres affirmés."
-          disabled={p.ro}
-        />
-      </Stack>
-    </Radio.Group>
-  );
-}
-
 /* ---------------------------------------------------------------- Sections */
 const SECTIONS: Record<SettingsSection, (p: P) => ReactNode> = {
   general: (p) => <General p={p} />,
@@ -706,11 +551,8 @@ const SECTIONS: Record<SettingsSection, (p: P) => ReactNode> = {
           disabled={p.ro}
         />
       </Stack>
-      <FenetresEssai p={p} />
-      <PoliceEssaiChoix p={p} />
       <Text size="sm" c="dimmed">
-        Thème et densité s’appliquent à toute personne qui n’a pas choisi ses propres préférences d’affichage. Les
-        fenêtres et la police sont les mêmes pour tous les comptes.
+        Thème et densité s’appliquent à toute personne qui n’a pas choisi ses propres préférences d’affichage.
       </Text>
     </Stack>
   ),

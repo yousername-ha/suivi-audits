@@ -200,7 +200,7 @@ describe('Audits et exercices : deux blocs, deux libellés distincts', () => {
       stage: 'ok',
       permissions: ['pilotage:lire', 'pilotage:modifier'],
       preferences: null,
-      appearance: { theme: 'sombre', densite: 'normale', style: 'verre', fenetres: 'sobres' },
+      appearance: { theme: 'sombre', densite: 'normale', style: 'verre' },
     } as unknown as MeOut);
     qc.setQueryData(['plans', P], {
       version: 1,
@@ -287,7 +287,6 @@ describe('ajouts déplacés au bout d’une barre', () => {
     ['../src/pages/AdminAccess.tsx', 'Créer un compte'],
     ['../src/pages/AdminAccess.tsx', 'Créer un groupe'],
     ['../src/vulnerabilites/GroupesMachines.tsx', 'Créer un groupe de machines'],
-    ['../src/pages/Grc.tsx', '{GRC_LIBELLES_AJOUT[k]}'],
   ])('%s : « %s »', dansAjout);
 
   it('l’organisation d’audit n’imite plus la case d’ajout hors d’une barre', () => {

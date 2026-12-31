@@ -39,10 +39,9 @@ describe('onglets du module Vulnérabilités', () => {
     expect(source).toContain("'vulnerabilites-produits': { icone: IconeProduit, libelleCourt: 'Produits'");
   });
 
-  it('au téléphone, le titre du groupe prend sa ligne ; ailleurs, un onglet replié s’aligne sous le premier', () => {
+  it('un onglet replié s’aligne sous le premier, sauf au téléphone', () => {
     const css = lire('packages', 'ui', 'src', 'neon-recherche.css');
     expect(css).toContain('padding-inline-start: calc(9.5 * var(--mantine-font-size-sm));');
-    expect(css).toContain('margin-inline-start: calc(-9.5 * var(--mantine-font-size-sm));');
     expect(css).toMatch(/@media \(max-width: 48em\) \{\s*\.onglets-groupe \{\s*padding-inline-start: 0;/);
   });
 });
