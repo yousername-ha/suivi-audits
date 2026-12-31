@@ -23,14 +23,17 @@ test('Conservation : durée enregistrée, aperçu sans suppression, retour à la
     const apercu = fenetre.getByRole('region', { name: 'Aperçu de conservation' });
     await expect(apercu.getByRole('row', { name: /Documents dans la corbeille/ })).toContainText('Sans limite');
 
-    await fenetre.getByLabel('Documents dans la corbeille : limiter la durée').check({ force: true });
+    // Au clavier : un clic forcé tombe à côté tant que la fenêtre finit de s'ouvrir.
+    await fenetre.getByLabel('Documents dans la corbeille : limiter la durée').press('Space');
+    await expect(fenetre.getByLabel('Documents dans la corbeille : limiter la durée')).toBeChecked();
     await fenetre.getByLabel('Documents dans la corbeille : durée en jours').fill('30');
     expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()).violations).toEqual([]);
     await fenetre.getByRole('button', { name: 'Enregistrer' }).click();
     await expect(apercu.getByRole('row', { name: /Documents dans la corbeille/ })).toContainText('30 jours');
 
     // Retour à la conservation sans limite.
-    await fenetre.getByLabel('Documents dans la corbeille : limiter la durée').uncheck({ force: true });
+    await fenetre.getByLabel('Documents dans la corbeille : limiter la durée').press('Space');
+    await expect(fenetre.getByLabel('Documents dans la corbeille : limiter la durée')).not.toBeChecked();
     await fenetre.getByRole('button', { name: 'Enregistrer' }).click();
     await expect(apercu.getByRole('row', { name: /Documents dans la corbeille/ })).toContainText('Sans limite');
     expect(problems).toEqual([]);
