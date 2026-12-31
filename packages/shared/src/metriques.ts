@@ -214,7 +214,7 @@ export const formuleLisible = (formule: string, metriques: readonly Metrique[]):
 export function coderFormule(texte: string, metriques: readonly Metrique[]): { formule: string } | { erreur: string } {
   let inconnu = '';
   const cle = (s: string) => s.trim().toLocaleLowerCase('fr');
-  const formule = texte.trim().replace(/\[([^\]]*)\]/g, (z, nom: string) => {
+  const formule = texte.trim().replace(/\[([^[\]]*)\]/g, (z, nom: string) => {
     const m = metriques.find((x) => cle(x.nom) === cle(nom));
     if (!m) inconnu ||= nom.trim();
     return m ? `{${m.id}}` : z;

@@ -74,6 +74,11 @@ describe('formule', () => {
     expect(formuleLisible('{c}', m)).toBe('[métrique supprimée]');
     expect(coderFormule(' [exploitables] / [Total] * 100', m)).toEqual({ formule: '{a} / {b} * 100' });
     expect(coderFormule('[Autre] + 1', m)).toHaveProperty('erreur');
+    // Un crochet jamais fermé reste tel quel, et une longue suite de crochets ne ralentit pas la lecture.
+    expect(coderFormule('[Total', m)).toEqual({ formule: '[Total' });
+    const debut = performance.now();
+    coderFormule('['.repeat(200_000), m);
+    expect(performance.now() - debut).toBeLessThan(1000);
   });
 });
 
