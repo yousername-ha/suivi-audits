@@ -98,7 +98,7 @@ describe('fenêtres de création et d’édition (F47 à F51)', () => {
     expect(objet).toMatch(/\{voirJustificationAcceptation && \(\s*<Textarea\s+label="Justification d’acceptation"/);
   });
   it('création d’action : grille régulière, justification de clôture seulement pour un état terminal (F50)', () => {
-    expect(objet).toContain("className={risqueCompact ? 'fiche-saisie' : 'fenetre-formulaire grille-reguliere'}");
+    expect(objet).toContain("className={compacte ? 'fiche-saisie' : 'fenetre-formulaire grille-reguliere'}");
     expect(record).toContain('className="fenetre-formulaire grille-reguliere"');
     expect(objet).toContain('?.terminal === true');
     expect(objet).toMatch(/\{voirJustificationCloture && \(\s*<Textarea\s+label="Justification de clôture"/);

@@ -123,6 +123,7 @@ test('Récurrences : fenêtre de réalisation, enchaînement et calendrier iCale
     await expect(registres.getByRole('heading', { level: 3 })).toContainText(perimetre);
     await registres.getByRole('row').filter({ hasText: titreCalendrier }).getByRole('cell').first().click();
     fiche = page.getByRole('dialog');
+    await fiche.getByRole('tab', { name: 'Jours exclus' }).click();
     const planning = fiche.getByRole('group', { name: 'Planning de la série' });
     const zone = planning.getByRole('textbox', { name: 'Ou collez le contenu du calendrier' });
     await zone.fill('BEGIN:VCALENDAR\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20300231\nEND:VEVENT\nEND:VCALENDAR');

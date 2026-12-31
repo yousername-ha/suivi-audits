@@ -11,10 +11,11 @@ import {
   recurrenceSlot,
   SeriesData,
   type ApercuCalendrier,
+  type GrcObject,
 } from '@suivi/shared';
 import { sql } from 'kysely';
 import type { SessionUser } from '../auth.js';
-import type { Kdb } from '../db/db.js';
+import { surConnexion, type Client, type Kdb } from '../db/db.js';
 import { HttpError } from '../http/errors.js';
 import type { NotificationEmise } from '../notifications-metier.js';
 import { COLONNES_OBJET, objets, versObjet, type Grc } from './core.js';
@@ -300,6 +301,43 @@ export class GrcTasks {
       ip,
     );
     return { ...apercu, applique: true };
+  }
+  /** « Attribuer à » changé sur une tâche récurrente : ses occurrences pas encore validées changent de responsable avec elle.
+      La nouvelle personne (ou le groupe) peut donc les valider, l'ancienne n'y accède plus. Une occurrence validée garde le
+      responsable qu'elle avait. Le statut, le compte rendu et les autres champs ne changent pas. */
+  async suivreResponsable(
+    c: Client,
+    avant: GrcObject,
+    apres: GrcObject,
+    user: { id?: string; username: string },
+    ip: string,
+  ) {
+    const cle = (o: GrcObject) => {
+      const r = o.data.responsable as { type: string; id: string } | null | undefined;
+      return JSON.stringify([o.data.ownerId ?? null, r?.type ?? null, r?.id ?? null]);
+    };
+    if (cle(avant) === cle(apres)) return;
+    const ouvertes = await objets(surConnexion(c))
+      .where('kind', '=', 'action')
+      .where('archived', '=', false)
+      .where(sql<string | null>`data->>'seriesId'`, '=', apres.id)
+      .where(
+        sql<boolean>`COALESCE((SELECT v.kind FROM occurrence_validations v WHERE v.objet_id = grc_objects.id ORDER BY v.seq DESC LIMIT 1), '') <> 'validation'`,
+      )
+      .orderBy('id')
+      .forUpdate()
+      .execute();
+    for (const ligne of ouvertes) {
+      const o = versObjet(ligne);
+      if (cle(o) === cle(apres)) continue;
+      const { responsable: _ancien, ...reste } = o.data;
+      const data = {
+        ...reste,
+        ownerId: apres.data.ownerId ?? null,
+        ...(apres.data.responsable ? { responsable: apres.data.responsable } : {}),
+      };
+      await this.g.write(c, o, o.name, data, user, ip, 'Responsable de la tâche récurrente modifié');
+    }
   }
   async tick(now = new Date()) {
     // Verrou par série + clé d’occurrence unique : plusieurs instances peuvent travailler sans doublons.

@@ -1,4 +1,4 @@
-/* Planning d'une série de tâches récurrentes : fenêtre de réalisation, jours exclus (dates et jours de la semaine) et
+/* Planning d'une série de tâches récurrentes : fenêtre de réalisation, puis (onglet « Jours exclus ») jours exclus (dates et jours de la semaine) et
    import d'un calendrier iCalendar (aperçu, puis import tout ou rien). Les règles vivent dans `@suivi/shared` : l'écran
    n'en décide aucune, le serveur les applique et les refuse. */
 import {
@@ -36,6 +36,54 @@ const JOURS_SEMAINE = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendr
 }));
 const dateFr = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('fr-FR', { timeZone: 'UTC' });
 
+/** Fenêtre de réalisation d'une occurrence autour de son échéance (onglet « Planification » de la fiche). */
+export function FenetreRealisation({
+  recurrence,
+  onChange,
+  readonly,
+}: {
+  recurrence: Recurrence;
+  onChange: (r: Recurrence) => void;
+  readonly?: boolean;
+}) {
+  const fenetre = recurrence.window ?? null;
+  return (
+    <Stack gap="xs" role="group" aria-label="Fenêtre de réalisation">
+      <Text className="texte-titre">Fenêtre de réalisation</Text>
+      <Checkbox
+        label="Limiter la période pendant laquelle une occurrence peut être réalisée"
+        checked={!!fenetre}
+        disabled={readonly}
+        onChange={(e) =>
+          onChange({ ...recurrence, window: e.currentTarget.checked ? { openDays: 0, closeDays: 0 } : null })
+        }
+      />
+      {fenetre && (
+        <Group grow align="flex-start">
+          <NumberInput
+            label="Ouverture (jours avant l’échéance)"
+            min={0}
+            max={365}
+            allowDecimal={false}
+            value={fenetre.openDays}
+            disabled={readonly}
+            onChange={(v) => onChange({ ...recurrence, window: { ...fenetre, openDays: Number(v) || 0 } })}
+          />
+          <NumberInput
+            label="Clôture (jours après l’échéance)"
+            min={0}
+            max={365}
+            allowDecimal={false}
+            value={fenetre.closeDays}
+            disabled={readonly}
+            onChange={(v) => onChange({ ...recurrence, window: { ...fenetre, closeDays: Number(v) || 0 } })}
+          />
+        </Group>
+      )}
+    </Stack>
+  );
+}
+
 export function PlanningSerie({
   smsi,
   serieId,
@@ -59,7 +107,6 @@ export function PlanningSerie({
   const [apercu, setApercu] = useState<ApercuCalendrier | null>(null);
   const [erreur, setErreur] = useState<unknown>(null);
   const [envoi, setEnvoi] = useState(false);
-  const fenetre = recurrence.window ?? null;
   const jours = recurrence.excludedDays ?? [];
   const enregistree = !!serieId && version !== null;
   const lireFichier = async (f: File | null) => {
@@ -111,37 +158,6 @@ export function PlanningSerie({
   };
   return (
     <Stack gap="sm" role="group" aria-label="Planning de la série">
-      <Text className="texte-titre">Fenêtre de réalisation</Text>
-      <Checkbox
-        label="Limiter la période pendant laquelle une occurrence peut être réalisée"
-        checked={!!fenetre}
-        disabled={readonly}
-        onChange={(e) =>
-          onChange({ ...recurrence, window: e.currentTarget.checked ? { openDays: 0, closeDays: 0 } : null })
-        }
-      />
-      {fenetre && (
-        <Group grow align="flex-start">
-          <NumberInput
-            label="Ouverture (jours avant l’échéance)"
-            min={0}
-            max={365}
-            allowDecimal={false}
-            value={fenetre.openDays}
-            disabled={readonly}
-            onChange={(v) => onChange({ ...recurrence, window: { ...fenetre, openDays: Number(v) || 0 } })}
-          />
-          <NumberInput
-            label="Clôture (jours après l’échéance)"
-            min={0}
-            max={365}
-            allowDecimal={false}
-            value={fenetre.closeDays}
-            disabled={readonly}
-            onChange={(v) => onChange({ ...recurrence, window: { ...fenetre, closeDays: Number(v) || 0 } })}
-          />
-        </Group>
-      )}
       <Text className="texte-titre">Jours exclus</Text>
       <Text size="sm" c="dimmed">
         Une échéance qui tombe un jour exclu est reportée au prochain jour disponible ; deux échéances reportées sur le
@@ -236,7 +252,7 @@ export function PlanningSerie({
           )}
         </Stack>
       )}
-      <Text className="texte-titre">Importer un calendrier iCalendar</Text>
+      <Text className="texte-titre">Importer un calendrier (fichier .ics)</Text>
       {!enregistree ? (
         <Alert>Enregistrez d’abord la série : l’import ajoute ses jours à la série enregistrée.</Alert>
       ) : (

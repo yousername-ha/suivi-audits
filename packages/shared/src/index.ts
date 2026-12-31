@@ -39,6 +39,7 @@ export * from './ical.js';
 export * from './ical-repetition.js';
 export * from './cartes-perimetres.js';
 export * from './pilotage.js';
+export * from './metriques.js';
 export * from './objectifs.js';
 export * from './pestel.js';
 export * from './revue-direction.js';

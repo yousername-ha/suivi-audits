@@ -3,7 +3,8 @@
    plusieurs périmètres que ses éléments héritent sans les copier. Les droits fins s'attribuent à un utilisateur ou à un
    groupe sur un registre entier ou sur un élément ; ils s'ajoutent aux droits de module et à l'appartenance aux périmètres. */
 import { z } from 'zod';
-import type { GrcKind, GrcObject } from './grc.js';
+import { METRIQUES_SERIE_MAX, type GrcKind, type GrcObject } from './grc.js';
+import type { CibleSuivie } from './metriques.js';
 import { ResponsableRef } from './responsables.js';
 
 /** Familles de registre : le plan d'actions (actions autonomes), le registre d'écarts, le registre de tâches récurrentes. */
@@ -206,9 +207,21 @@ export const ValidationOccurrenceBody = z
     comment: z.string().trim().max(5000).default(''),
     /** Référence d'une preuve versionnée (par exemple `document:<id>`) ; facultative. */
     proofRef: z.string().trim().max(500).default(''),
+    /** Valeurs des métriques associées à la tâche récurrente (ADR 0123), demandées pour un résultat « Réalisée ». */
+    mesures: z
+      .array(z.object({ id: z.uuid(), value: z.string().trim().min(1).max(120) }).strict())
+      .max(METRIQUES_SERIE_MAX)
+      .refine((v) => new Set(v.map((m) => m.id)).size === v.length, 'Métrique renseignée deux fois.')
+      .default([]),
   })
   .strict()
   .superRefine((v, c) => {
+    if (v.result !== 'ok' && v.mesures.length)
+      c.addIssue({
+        code: 'custom',
+        path: ['mesures'],
+        message: 'Les métriques se renseignent seulement quand la tâche est réalisée.',
+      });
     if (v.result !== 'ok' && v.comment.length < 10)
       c.addIssue({
         code: 'custom',
@@ -221,6 +234,22 @@ export const ReouvertureOccurrenceBody = z
   .object({ requestId: z.uuid(), reason: z.string().trim().min(10).max(5000) })
   .strict();
 export type ReouvertureOccurrenceBody = z.infer<typeof ReouvertureOccurrenceBody>;
+/** Métrique à renseigner pour déclarer une occurrence réalisée (ADR 0123). */
+export interface MetriqueAttendue {
+  id: string;
+  nom: string;
+  unite: string;
+  /** Relevés des échéances précédentes, du plus ancien au plus récent (6 au plus). */
+  precedents: { valeur: number; date: string }[];
+  /** Cible de l'indicateur qui suit cette seule métrique. */
+  cible: CibleSuivie | null;
+}
+/** Métrique enregistrée avec une validation : nom et valeur mis en forme au moment de la saisie. */
+export interface MesureValidation {
+  id: string;
+  nom: string;
+  valeur: string;
+}
 export interface ValidationDto {
   id: string;
   seq: number;
@@ -231,6 +260,8 @@ export interface ValidationDto {
   /** Intitulé de la preuve (titre du document et version, ou nom de la fiche), résolu avec les droits de la personne ;
       null : la preuve n'est pas lisible par elle (la référence reste affichée). */
   proofName?: string | null;
+  /** Métriques saisies avec cette validation ; absentes pour une personne qui n'a pas le droit de les lire. */
+  mesures?: MesureValidation[];
   createdBy: string;
   createdAt: string;
 }

@@ -858,6 +858,24 @@ export interface Maps {
   extra: ColumnType<JsonValue, string | undefined, string>;
 }
 
+export interface Metriques {
+  id: Generated<string>;
+  smsi_id: string;
+  nom: string;
+  unite: Generated<string>;
+  created_at: ColumnType<Date, Date | string | undefined, Date | string>;
+  created_by: string;
+}
+
+export interface MetriquesReleves {
+  metrique_id: string;
+  occurrence_id: string;
+  date: ColumnType<Date, Date | string, Date | string>;
+  valeur: number;
+  created_at: ColumnType<Date, Date | string | undefined, Date | string>;
+  created_by: string;
+}
+
 export interface ModuleActivation {
   id: number;
   version: Generated<number>;
@@ -895,6 +913,7 @@ export interface OccurrenceValidations {
   proof_ref: Generated<string>;
   created_by: string;
   created_at: ColumnType<Date, Date | string | undefined, Date | string>;
+  mesures: ColumnType<JsonValue, string | undefined, string>;
 }
 
 export interface OperationJobs {
@@ -2771,6 +2790,8 @@ export interface DB {
   links: Links;
   map_versions: MapVersions;
   maps: Maps;
+  metriques: Metriques;
+  metriques_releves: MetriquesReleves;
   module_activation: ModuleActivation;
   notification_portees: NotificationPortees;
   notification_reglages: NotificationReglages;

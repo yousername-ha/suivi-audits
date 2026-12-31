@@ -109,14 +109,23 @@ export function OngletsRubriques() {
   const rubriques = rubriquesVisibles(lieu.destination, can);
   if (rubriques.length < 2) return null;
   if (lieu.destination.id === 'objectifs') {
-    const processus = ['processus', 'boites'].includes(lieu.rubrique.id);
+    const onglet = ['processus', 'boites'].includes(lieu.rubrique.id)
+      ? 'processus'
+      : lieu.rubrique.id === 'metriques'
+        ? 'metriques'
+        : 'indicateurs';
+    const libelles: Record<string, string> = {
+      indicateurs: 'Par objectif',
+      processus: 'Par processus',
+      metriques: 'Métriques',
+    };
     return (
       <nav className="onglets-rubriques" aria-label="Objectifs et indicateurs">
         {rubriques
-          .filter((r) => ['indicateurs', 'processus'].includes(r.id))
+          .filter((r) => libelles[r.id])
           .map((r) => (
-            <Link key={r.id} to={r.to} aria-current={(r.id === 'processus') === processus ? 'page' : undefined}>
-              {r.id === 'processus' ? 'Par processus' : 'Par objectif'}
+            <Link key={r.id} to={r.to} aria-current={r.id === onglet ? 'page' : undefined}>
+              {libelles[r.id]}
             </Link>
           ))}
       </nav>

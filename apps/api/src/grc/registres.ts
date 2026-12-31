@@ -102,6 +102,8 @@ const designe = (ref: Expression<unknown>, userId: string) => sql<boolean>`COALE
 /** Élément attribué au compte : responsable typé, ou personne de l'ancien champ `ownerId`. `data` : colonne des données. */
 const elementAttribue = (data: Expression<unknown>, userId: string) =>
   sql<boolean>`(COALESCE(${data}->>'ownerId' = ${userId}, false) OR ${designe(sql`${data}->'responsable'`, userId)})`;
+/** Tâche récurrente dont l'élément est une occurrence (NULL sinon) ; ce lien n'est écrit que par le serveur. */
+const SERIE_DE = sql<string | null>`CASE WHEN o.kind = 'action' THEN NULLIF(o.data->>'seriesId', '') END`;
 const unique = <T>(l: readonly T[]) => [...new Set(l)];
 const meilleurRole = (a: RoleRessource | null, b: RoleRessource | null): RoleRessource | null =>
   !a ? b : b && RANG_ROLE[b] > RANG_ROLE[a] ? b : a;
@@ -211,7 +213,8 @@ export class GrcRegistres {
   }
 
   /* -------------------------------------------------------------------------------------------- droits effectifs */
-  /** Rôle le plus élevé attribué à l'utilisateur, directement ou par un groupe, sur le registre ou sur l'élément. */
+  /** Rôle le plus élevé attribué à l'utilisateur, directement ou par un groupe, sur le registre ou sur l'élément. Un rôle
+      attribué sur une tâche récurrente vaut pour ses occurrences, déjà créées ou à venir (ADR 0123). */
   async roleDe(
     user: SessionUser,
     registreId: string,
@@ -224,7 +227,17 @@ export class GrcRegistres {
       .where((eb) =>
         eb.or([
           eb.and([eb('d.resource_type', '=', 'registre'), eb('d.resource_id', '=', registreId)]),
-          ...(objetId ? [eb.and([eb('d.resource_type', '=', 'objet'), eb('d.resource_id', '=', objetId)])] : []),
+          ...(objetId
+            ? [
+                eb.and([
+                  eb('d.resource_type', '=', 'objet'),
+                  eb.or([
+                    eb('d.resource_id', '=', objetId),
+                    sql<boolean>`d.resource_id::text = (SELECT ${SERIE_DE} FROM grc_objects o WHERE o.id = ${objetId})`,
+                  ]),
+                ]),
+              ]
+            : []),
         ]),
       )
       .where((eb) =>
@@ -503,6 +516,16 @@ export class GrcRegistres {
       objets: new Map(),
     };
     if (!regIds.length) return new DroitsGroupes(user, x);
+    // Occurrences demandées, par tâche récurrente : le rôle attribué sur la tâche vaut pour elles, comme dans roleDe.
+    const occurrences = new Map<string, string[]>();
+    if (objIds.length)
+      for (const o of await k
+        .selectFrom('grc_objects as o')
+        .select(['o.id', SERIE_DE.as('serie')])
+        .where('o.id', 'in', objIds)
+        .execute())
+        if (o.serie) occurrences.set(o.serie, [...(occurrences.get(o.serie) ?? []), o.id]);
+    const ressources = unique([...objIds, ...occurrences.keys()]);
     // Rôles attribués, même filtre que roleDe (en personne ou par un groupe), sur les registres et les éléments demandés.
     const droits = await k
       .selectFrom('droits_ressources as d')
@@ -510,7 +533,9 @@ export class GrcRegistres {
       .where((eb) =>
         eb.or([
           eb.and([eb('d.resource_type', '=', 'registre'), eb('d.resource_id', 'in', regIds)]),
-          ...(objIds.length ? [eb.and([eb('d.resource_type', '=', 'objet'), eb('d.resource_id', 'in', objIds)])] : []),
+          ...(ressources.length
+            ? [eb.and([eb('d.resource_type', '=', 'objet'), eb('d.resource_id', 'in', ressources)])]
+            : []),
         ]),
       )
       .where((eb) =>
@@ -523,10 +548,11 @@ export class GrcRegistres {
         ]),
       )
       .execute();
-    for (const d of droits) {
-      const cle = d.type + ':' + d.id;
-      x.roles.set(cle, meilleurRole(x.roles.get(cle) ?? null, d.role)!);
-    }
+    for (const d of droits)
+      for (const id of d.type === 'objet' ? [d.id, ...(occurrences.get(d.id) ?? [])] : [d.id]) {
+        const cle = d.type + ':' + id;
+        x.roles.set(cle, meilleurRole(x.roles.get(cle) ?? null, d.role)!);
+      }
     // « Attribuer à » des registres qui ont un responsable (designeSurRegistre).
     const avecResponsable = regs.filter((r) => r.responsable).map((r) => r.id);
     if (avecResponsable.length)

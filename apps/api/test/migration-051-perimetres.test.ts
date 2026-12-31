@@ -95,6 +95,7 @@ describe('migration 051 : périmètres organisation ou fournisseur', () => {
         '109_fournisseurs_logos.sql',
         '110_fournisseurs_contacts.sql',
         '111_reperes_scenarios_ebios.sql',
+        '112_validations_metriques.sql',
       ]);
       const { rows: lignes } = await t.svc.db.q<{
         id: string;

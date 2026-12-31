@@ -11,11 +11,14 @@ import {
   ValidationOccurrenceBody,
   type EtatValidation,
   type GrcObject,
+  type MesureValidation,
+  type MetriqueAttendue,
   type ValidationDto,
 } from '@suivi/shared';
 import type { SessionUser } from '../auth.js';
 import { surConnexion, type Client, type Kdb } from '../db/db.js';
 import { HttpError } from '../http/errors.js';
+import { metriquesSerie } from '../pilotage/metriques-taches.js';
 import type { Grc } from './core.js';
 
 interface Ligne {
@@ -28,6 +31,7 @@ interface Ligne {
   createdBy: string;
   createdAt: Date;
   requestId: string;
+  mesures: MesureValidation[];
 }
 const colonnes = [
   'id',
@@ -39,8 +43,14 @@ const colonnes = [
   'created_by as createdBy',
   'created_at as createdAt',
   'request_id as requestId',
+  'mesures',
 ] as const;
 const journal = (k: Kdb) => k.selectFrom('occurrence_validations').select(colonnes);
+/** La colonne `mesures` (jsonb) n'est écrite que par `ajouter`, à la forme de `MesureValidation`. */
+const versLigne = (l: Omit<Ligne, 'mesures'> & { mesures: unknown }): Ligne => ({
+  ...l,
+  mesures: l.mesures as MesureValidation[],
+});
 const dto = (l: Ligne): ValidationDto => ({
   id: l.id,
   seq: l.seq,
@@ -48,6 +58,7 @@ const dto = (l: Ligne): ValidationDto => ({
   result: l.result,
   comment: l.comment,
   proofRef: l.proofRef,
+  mesures: l.mesures,
   createdBy: l.createdBy,
   createdAt: l.createdAt.toISOString(),
 });
@@ -71,7 +82,7 @@ export class GrcValidations {
     return c ? surConnexion(c) : this.g.db.k;
   }
   private async lignes(id: string, c?: Client): Promise<Ligne[]> {
-    return journal(this.k(c)).where('objet_id', '=', id).orderBy('seq').execute();
+    return (await journal(this.k(c)).where('objet_id', '=', id).orderBy('seq').execute()).map(versLigne);
   }
   /** L'objet doit être une occurrence (action issue d'une série) d'un registre accessible pour ce besoin. */
   private async occurrence(
@@ -106,8 +117,18 @@ export class GrcValidations {
       );
   }
   async historique(smsi: string, id: string, user: SessionUser) {
-    await this.occurrence(smsi, id, user, 'lire');
+    const o = await this.occurrence(smsi, id, user, 'lire');
     const lignes = await this.lignes(id);
+    // Métriques (ADR 0123) : à qui peut valider l'occurrence, ou lire les indicateurs du périmètre.
+    const contribue = await this.g.registres.exigerElement(user, o, 'contribuer').then(
+      () => true,
+      () => false,
+    );
+    const voitMetriques = contribue || (await this.g.visible(user, smsi, 'pilotage'));
+    const metriques: MetriqueAttendue[] =
+      contribue && etatDe(lignes) !== 'validee'
+        ? await this.g.metriques.aRenseigner(smsi, metriquesSerie(await this.g.raw(String(o.data.seriesId))), o)
+        : [];
     // Intitulé des preuves, résolu avec les droits de la personne : une preuve qu'elle ne peut pas lire reste une référence.
     const noms = new Map<string, string | null>();
     for (const ref of new Set(lignes.map((l) => l.proofRef).filter(Boolean)))
@@ -118,7 +139,14 @@ export class GrcValidations {
           () => null,
         ),
       );
-    return { etat: etatDe(lignes), items: lignes.map((l) => ({ ...dto(l), proofName: noms.get(l.proofRef) ?? null })) };
+    return {
+      etat: etatDe(lignes),
+      metriques,
+      items: lignes.map((l) => {
+        const { mesures, ...ligne } = dto(l);
+        return { ...ligne, ...(voitMetriques ? { mesures } : {}), proofName: noms.get(l.proofRef) ?? null };
+      }),
+    };
   }
   private async ajouter(
     c: Client,
@@ -129,12 +157,13 @@ export class GrcValidations {
       result: string | null;
       comment: string;
       proofRef: string;
+      mesures?: MesureValidation[];
     },
     user: SessionUser,
     ip: string,
   ) {
     const dernier = (await this.lignes(o.id, c)).length;
-    const l: Ligne = await this.k(c)
+    const brute = await this.k(c)
       .insertInto('occurrence_validations')
       .values({
         objet_id: o.id,
@@ -144,10 +173,12 @@ export class GrcValidations {
         result: ligne.result as Ligne['result'],
         comment: ligne.comment,
         proof_ref: ligne.proofRef,
+        mesures: JSON.stringify(ligne.mesures ?? []),
         created_by: user.username,
       })
       .returning(colonnes)
       .executeTakeFirstOrThrow();
+    const l = versLigne(brute);
     await this.g.db.audit(
       user,
       ip,
@@ -166,7 +197,7 @@ export class GrcValidations {
       .executeTakeFirst();
     if (!l) return null;
     if (l.kind !== kind) throw new HttpError(409, 'Cet identifiant de requête a déjà servi à une autre commande.');
-    return l;
+    return versLigne(l);
   }
   async valider(smsi: string, id: string, input: ValidationOccurrenceBody, user: SessionUser, ip: string) {
     const b = ValidationOccurrenceBody.parse(input);
@@ -179,10 +210,27 @@ export class GrcValidations {
       if (etatDe(lignes) === 'validee')
         throw new HttpError(409, 'Cette occurrence est déjà validée : seule une réouverture motivée la reprend.');
       await this.exigerFenetreOuverte(o, c);
+      // Les relevés des métriques et la validation s'enregistrent ensemble, ou pas du tout (ADR 0123).
+      const mesures = await this.g.metriques.enregistrer(
+        c,
+        smsi,
+        o,
+        metriquesSerie(await this.g.raw(String(o.data.seriesId), c)),
+        b,
+        user,
+        ip,
+      );
       const l = await this.ajouter(
         c,
         o,
-        { requestId: b.requestId, kind: 'validation', result: b.result, comment: b.comment, proofRef: b.proofRef },
+        {
+          requestId: b.requestId,
+          kind: 'validation',
+          result: b.result,
+          comment: b.comment,
+          proofRef: b.proofRef,
+          mesures,
+        },
         user,
         ip,
       );

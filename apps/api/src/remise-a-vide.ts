@@ -139,6 +139,9 @@ export const TABLES_TRAVAIL = [
   'links',
   'map_versions',
   'maps',
+  // Métriques des tâches récurrentes et leurs relevés (ADR 0123) : saisis par les utilisateurs, rattachés à leurs périmètres.
+  'metriques',
+  'metriques_releves',
   'occurrence_validations',
   'parcours_associations',
   'pilotage_decisions',
