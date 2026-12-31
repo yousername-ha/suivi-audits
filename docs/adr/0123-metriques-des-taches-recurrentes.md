@@ -52,7 +52,7 @@ de valider la tâche et qu'ils alimentent les KPI, les tableaux de bord et les o
    resserrés ; le rouge commence exactement au seuil. Un pic isolé (plus de 4 fois le niveau habituel et la cible) sort de
    l'échelle et porte sa valeur. La cible montrée pour une métrique est celle de l'indicateur dont la formule est cette
    seule métrique ; sans lui, aucun seuil. Elle est lue par la personne qui valide, avec les relevés précédents.
-9. **Cible modifiée (choix provisoire, à confirmer par le RSSI).** Les mesures passées restent jugées avec la cible en
+9. **Cible modifiée (décision du RSSI, 31/12/2026).** Les mesures passées restent jugées avec la cible en
    vigueur à leur date ; la dernière mesure et l'état de l'indicateur suivent la nouvelle. L'indicateur garde les cibles
    remplacées (`ciblesPassees`), sauf si sa formule ou son unité change. Cela ne sert qu'aux courbes. Pour juger tout le
    passé avec la cible actuelle, une seule fonction est à changer : `cibleALaDate` (`packages/shared/src/metriques.ts`).
