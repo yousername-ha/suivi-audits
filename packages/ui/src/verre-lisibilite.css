@@ -95,7 +95,7 @@ html[data-style='verre'][data-mantine-color-scheme]
   text-transform: none;
 }
 
-/* ---------------------------------------------------------------- F20 : 13 px au moins */
+/* ---------------------------------------------------------------- F20 : 12 px au moins */
 html[data-style='verre'][data-mantine-color-scheme]
   .app-main[data-module='vulnerabilites']
   :is(
@@ -471,7 +471,7 @@ html[data-style='verre'][data-mantine-color-scheme]
     var(--verre-creux-ombre),
     0 0 0 3px color-mix(in srgb, var(--verre-focus) 45%, transparent);
 }
-/* Puces d'état et de résultat des listes (« À faire », « En cours », 11 px) : 13 px au moins. */
+/* Puces d'état et de résultat des listes (« À faire », « En cours », 11 px) : 12 px au moins. */
 html[data-style='verre'][data-mantine-color-scheme] :is(.tache-etat, .tache-resultat) {
   font-size: var(--verre-texte-min);
 }
@@ -553,7 +553,7 @@ html[data-style='verre'][data-mantine-color-scheme]
   min-height: var(--verre-cible-min);
 }
 /* Bibliothèque : la phrase de passage vers la DdA, la note de couverture voisine (11 px) et leur titre « Couverture dans
-   le périmètre affiché » (12 px), à 13 px au moins. */
+   le périmètre affiché » (12 px), à 12 px au moins. */
 html[data-style='verre'][data-mantine-color-scheme] .bb-page .bb-scope > p,
 html[data-style='verre'][data-mantine-color-scheme] .bb-page .bb-scope .bb-scope-title strong {
   font-size: var(--verre-texte-min);

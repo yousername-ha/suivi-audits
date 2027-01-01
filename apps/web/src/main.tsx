@@ -47,7 +47,7 @@ import '@suivi/ui/verre-pestel.css';
 // Complément « Verre » de la vue « Scénarios » EBIOS RM de la carte des risques (ADR 0118, lot 3), 05/12/2026.
 import '@suivi/ui/verre-scenarios.css';
 // Typographie sobre du style « Verre », modes clair et sombre (demandes du RSSI du 02/12/2026) : chaque règle est limitée
-// à html[data-style='verre'][data-mantine-color-scheme] ; graisses de 500 à 700, 13 px au moins, capitales peu espacées.
+// à html[data-style='verre'][data-mantine-color-scheme] ; graisses de 500 à 700, 12 px au moins, capitales peu espacées.
 import '@suivi/ui/verre-sobre.css';
 // Module Vulnérabilités, refonte visuelle du 15/12/2026 (demande du RSSI) : feuille propre au module (zone principale du
 // module et fenêtres ouvertes depuis elle), chaque règle limitée à html[data-style='verre'][data-mantine-color-scheme]
@@ -74,12 +74,12 @@ import '@suivi/ui/verre-systeme.css';
 // périmètres, parcours ISO, plateforme, exports, bibliothèque ; règles limitées à
 // html[data-style='verre'][data-mantine-color-scheme], chargées avant la lisibilité et la typographie (qui restent en dernier).
 import '@suivi/ui/verre-gouvernance.css';
-// Lisibilité et sobriété du style « Verre » (critique du 05/12/2026) : rampe graduée des niveaux, 13 px au moins, casse de
+// Lisibilité et sobriété du style « Verre » (critique du 05/12/2026) : rampe graduée des niveaux, 12 px au moins, casse de
 // phrase des Vulnérabilités, dalles « À traiter » et « Vulnérabilités » ; chaque règle est limitée à
 // html[data-style='verre'][data-mantine-color-scheme]. Chargé en dernier.
 import '@suivi/ui/verre-lisibilite.css';
-// Typographie et menus du style « Verre » (lot du 06/12/2026) : une seule échelle en jetons (titres de page 24 px, sections
-// 20 px, cartes 16 px, corps 14 px, 13 px au moins), Open Sans partout, chasse fixe réservée au code, menu à 13 px ;
+// Typographie et menus du style « Verre » (lot du 06/12/2026, échelle compacte ADR 0124) : une seule échelle en jetons (titres
+// de page 20 px, sections 17 px, cartes 14 px, corps 13 px, 12 px au moins), Open Sans partout, chasse fixe réservée au code, menu à 12 px ;
 // chaque règle est limitée à html[data-style='verre'][data-mantine-color-scheme]. Chargé après toutes les autres feuilles.
 import '@suivi/ui/verre-bureau.css';
 import '@suivi/ui/verre-typo.css';

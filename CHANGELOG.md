@@ -8,6 +8,10 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 - Aucune action.
 
+### Modifié
+
+- Texte plus compact dans toute l'application (demande du RSSI, [ADR 0124](docs/adr/0124-echelle-de-texte-compacte.md)) : texte courant 13 px (14 auparavant), libellés 12 px (13), titres de page 20 px (24). Les champs et les boutons gardent leur hauteur, les pages leur largeur, les écrans muraux leur taille. Mon compte > « Taille d'affichage » à 115 % redonne à peu près l'ancien texte (session « Imaginer des écrans inspirés de Tenacy »).
+
 ## [7.9.0] — 2027-01-01
 
 Refonte de l'interface : « Verre » devient le seul affichage de l'application. Cette section est une synthèse ; le

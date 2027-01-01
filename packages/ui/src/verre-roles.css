@@ -3,7 +3,7 @@
    Complément de verre.css, chargé après elle et après verre-documents.css (apps/web/src/main.tsx). Mêmes règles : chaque
    sélecteur commence par html[data-style='verre'] (test packages/ui/test/verre-roles-css.test.ts), flou uniquement par
    les variables du verre, teintes tirées des jetons --verre-* (redéfinis par le mode clair).
-   Lisibilité : 13 px au moins (--verre-texte-min), graisse 500 à 700, texte secondaire --verre-secondaire(-2).
+   Lisibilité : 12 px au moins (--verre-texte-min), graisse 500 à 700, texte secondaire --verre-secondaire(-2).
    - Fenêtre d'un rôle (dessin FicheRole, FicheRoleVerre.tsx) : pastille violette, puces vertes de désignation, onglets à
      droite ; bloc « Le rôle » en champs creux sur deux colonnes, bloc « Matrice RACI » (lettres du rôle en puces) ; pied
      sur un verre presque opaque, comme les autres fenêtres à onglets.
@@ -163,7 +163,7 @@ html[data-style='verre'] .rolev-champs .mantine-InputWrapper-label {
   font-weight: 600;
 }
 
-/* Textes repris des onglets (liens, historique) : 13 px au moins, graisse 500 au moins ; une graisse posée par le
+/* Textes repris des onglets (liens, historique) : 12 px au moins, graisse 500 au moins ; une graisse posée par le
    composant (fw) reste la sienne. */
 html[data-style='verre'] .mantine-Modal-content.rolev-fenetre .mantine-InputWrapper-description {
   color: var(--verre-secondaire-2);
@@ -492,7 +492,7 @@ html[data-style='verre'] .rolev-page {
   grid-template-columns: minmax(0, 1fr) clamp(20rem, 24vw, 26rem);
   gap: clamp(1.25rem, 2vw, 2.25rem);
   align-items: start;
-  width: min(94%, 106rem);
+  width: min(94%, 114.59rem);
   margin-inline: auto;
 }
 html[data-style='verre'] .rolev-page > * {

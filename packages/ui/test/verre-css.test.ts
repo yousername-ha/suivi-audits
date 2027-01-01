@@ -118,8 +118,8 @@ describe('verre.css : repli opaque et accessibilité', () => {
     expect(repli).toContain('--verre-surface-flottante: var(--verre-surface-opaque);');
   });
 
-  it('texte : 13 px au moins pour les petits textes, focus visible', () => {
-    expect(css).toMatch(/--verre-texte-min:\s*max\(13px, 0\.8125rem\);/);
+  it('texte : 12 px au moins pour les petits textes, focus visible', () => {
+    expect(css).toMatch(/--verre-texte-min:\s*max\(12px, 0\.8125rem\);/);
     expect(css).toMatch(/--mantine-font-size-xs:\s*var\(--verre-texte-min\);/);
     expect(css).toMatch(/:focus-visible\s*\{\s*outline:\s*2px solid var\(--verre-focus\);/);
   });
