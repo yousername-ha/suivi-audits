@@ -299,8 +299,7 @@ jobs:
         timeout-minutes: 60
         env:
           E2E_BACKUP_AUTO: '1'
-        # TEMPORAIRE (PR 426) : produit les nouvelles captures ; le commit suivant rétablit la comparaison.
-        run: ./tests/e2e/run-in-container.sh --update-snapshots=all
+        run: ./tests/e2e/run-in-container.sh
       - name: Connexions de la recette par tranche de 5 minutes (diagnostic BUG-015, sans effet sur le résultat)
         if: always() && steps.e2e.outcome != 'skipped'
         # Les limites de connexion (20 par adresse et 10 par compte, par quart d'heure) se comptent en tentatives, refus
@@ -321,12 +320,6 @@ jobs:
           path: |
             tests/e2e/playwright-report/
             tests/e2e/test-results/
-
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
-        with:
-          name: captures-de-reference
-          path: tests/e2e/specs/__captures__/
 
       - name: Recette automatisée du serveur (scripts/recette-serveur.sh, avec sauvegarde chiffrée et vérification de l'archive)
         timeout-minutes: 10
