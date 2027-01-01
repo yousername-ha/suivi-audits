@@ -25,7 +25,8 @@ html[data-style='verre'][data-mantine-color-scheme] {
     .shell .bandeau-nav > button:last-of-type {
       margin-right: auto;
     }
-    .shell-header .entete-commandes {
+    /* Menu horizontal seulement : avec le menu latéral (thème clair), cette largeur coupait « Déconnexion ». */
+    .shell[data-bandeau] .shell-header .entete-commandes {
       flex: 0 0 var(--vb-cote);
       justify-content: flex-end;
       min-width: 0;
