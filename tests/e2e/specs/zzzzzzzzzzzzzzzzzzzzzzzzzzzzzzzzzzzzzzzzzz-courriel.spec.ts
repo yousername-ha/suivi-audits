@@ -52,7 +52,8 @@ test('Courriel : configuration, mot de passe scellé, test réel dont l’échec
     await expect(validation.getByText('Ce qui sort du serveur')).toBeVisible();
     const confirmer = validation.getByRole('button', { name: 'Confirmer' });
     await expect(confirmer).toBeDisabled();
-    await validation.getByRole('checkbox').check({ force: true });
+    await validation.getByRole('checkbox').press('Space');
+    await expect(validation.getByRole('checkbox')).toBeChecked();
     await confirmer.click();
     await expect(page.getByText('Courriel : enregistré.')).toBeVisible();
     expect(await fluxOuvert()).toBe(true);
@@ -73,7 +74,8 @@ test('Courriel : configuration, mot de passe scellé, test réel dont l’échec
     // Retour à l'état initial : envoi désactivé, mot de passe supprimé.
     await fenetre.getByRole('button', { name: 'Supprimer' }).click();
     await expect(fenetre.getByText('Aucun mot de passe enregistré.')).toBeVisible();
-    await fenetre.getByLabel('Activer l’envoi de courriels').uncheck({ force: true });
+    await fenetre.getByLabel('Activer l’envoi de courriels').press('Space');
+    await expect(fenetre.getByLabel('Activer l’envoi de courriels')).not.toBeChecked();
     await fenetre.getByRole('button', { name: 'Enregistrer', exact: true }).click();
     await expect(page.getByText('Courriel : enregistré.').first()).toBeVisible();
     // Désactiver l'envoi a refermé le flux.

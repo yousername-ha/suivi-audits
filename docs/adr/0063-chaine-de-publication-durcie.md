@@ -153,7 +153,8 @@ jusqu'au 27/01/2027, ou jusqu'à la sortie d'un Caddy sans go-jose v3 si elle es
 `minimatch` 11.0.22, tiré par ESLint seulement (outil de développement absent des images publiées), fait échouer `pnpm audit`.
 Le correctif 11.0.25 et sa dépendance `@isaacs/nonrecursive-glob-match` 1.1.13 (GHSA-69rp-mmxg-f33g) datent du 25/12/2026 :
 le délai de 7 jours ne les admettait que le 01/01/2027 au soir. Décision du RSSI du 31/12/2026 : exception accordée pour
-cette fois. `minimumReleaseAgeExclude` ne nomme que ces deux versions exactes ; à retirer dès que le délai est écoulé.
+cette fois. `minimumReleaseAgeExclude` ne nommait que ces deux versions exactes ; délai écoulé,
+exception retirée le 01/01/2027.
 
 ## Addendum du 31/12/2026 — images tierces dans l'analyse Trivy
 
