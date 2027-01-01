@@ -58,6 +58,7 @@ Refonte de l'interface : « Verre » devient le seul affichage de l'application.
 - Cartographie : les filtres de référentiels ne reviennent plus seuls à leur ancien état.
 - Envoi de fichiers : choisir de nouveau le même fichier après un refus ou un échec relance l'envoi.
 - Listes de choix du panneau des filtres : elles ne sont plus rognées en bas de l'écran.
+- Installateur : un port occupé sur une autre adresse que `BIND_ADDR` ne bloque plus l'installation.
 
 ### Sécurité
 

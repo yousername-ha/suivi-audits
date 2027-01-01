@@ -974,6 +974,7 @@ le CHANGELOG en garde la synthèse. Certaines entrées décrivent des essais ret
 
 ### Corrigé
 
+- Installateur : un port occupé sur une autre adresse que `BIND_ADDR` ne bloque plus l'installation.
 - **Finitions de la critique Verre relevées par les tests de bout en bout** (12/12/2026, tous les styles sauf mention) :
   - Menu sur ordinateur : tant qu'aucune famille n'est dépliée, toutes les familles restent visibles et c'est le menu
     entier qui défile. À 1440 × 900, Documents et Résilience passaient sous le pli.
