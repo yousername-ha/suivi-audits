@@ -13,7 +13,7 @@
 | [modele.ts](../../../apps/web/src/grc/ebios-visuel/modele.ts) | Projection des liens enregistrés, calculs de présentation et tris. |
 | [CarteOperations.tsx](../../../apps/web/src/grc/ebios-visuel/CarteOperations.tsx) | Construction du graphe, sélection, partage des nœuds, isolement et plein écran. |
 | [Contours.tsx](../../../apps/web/src/grc/ebios-visuel/Contours.tsx) | Lecture des évaluations et représentation des niveaux de risque. |
-| [Jeu fictif](../../../apps/api/src/demo-scenarios-ebios.ts) et [porte locale](../../../scripts/evaluation-verre/porte.ts) | Étude de démonstration et ouverture de la session de recette. |
+| [Jeu fictif](../../../apps/api/src/demo-scenarios-ebios.ts) et [porte locale](https://github.com/yousername-ha/suivi-audits/blob/v7.9.0/scripts/evaluation-verre/porte.ts) | Étude de démonstration et ouverture de la session de recette. |
 | [UI](../../../packages/ui/) et [shared](../../../packages/shared/) | Présentation commune, types et logique partagés. |
 
 ## Règles à préserver

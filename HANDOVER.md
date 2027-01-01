@@ -6,7 +6,7 @@
 
 > **31/12/2026, Paris — Métriques des tâches récurrentes, session « Associer des métriques aux tâches récurrentes »**. Depuis `refonte-verre` (`f0156cce`), [ADR 0123](docs/adr/0123-metriques-des-taches-recurrentes.md), migration additive `112` : métrique (nom, unité), tâche récurrente (métriques à relever, exigées à la validation « Réalisée ») et indicateur (formule, cible) sont trois notions séparées, décision du RSSI du 31/12/2026. Affichage repris du prototype qu'il a validé le même jour : tuiles de saisie, page « Métriques », étiquettes, courbes (`apps/web/src/components/Courbe.tsx`, `packages/ui/src/verre-metriques.css`). Confirmé par le RSSI le même jour : quand la cible d'un indicateur change, les mesures passées gardent la leur (`cibleALaDate`, ADR 0123 point 9). Fiche de la série refaite en onglets (BUG-029). Le pilote choisit les métriques, le contributeur les remplit (rôles rappelés par le RSSI le 31/12/2026). Changer le responsable d'une tâche, ou y attribuer un rôle, vaut aussi pour ses occurrences pas encore validées (alignement sur Tenacy). Tests partagés, UI, web et API joués sous Linux avec PostgreSQL 16, parcours vérifié dans Chromium sur données fictives. E2E Playwright adaptés, non exécutés (CI).
 
-> **26/12/2026, Paris — Codex Verre bleu**. Le [générateur Windows](scripts/evaluation-verre/README.md) assemble le ZIP de recette depuis HEAD avec des lanceurs et un diagnostic local. Les volumes restent liés à la révision applicative. Exécution native Windows à vérifier.
+> **26/12/2026, Paris — Codex Verre bleu**. Le [générateur Windows](https://github.com/yousername-ha/suivi-audits/blob/v7.9.0/scripts/evaluation-verre/README.md) assemble le ZIP de recette depuis HEAD avec des lanceurs et un diagnostic local. Les volumes restent liés à la révision applicative. Exécution native Windows à vérifier.
 
 > **26/12/2026, Paris — Codex Verre bleu**. Sur `refonte-verre`, application `93c091b1`, repère S3 et teinte conservés après renommage et réouverture sous Chromium Linux. 27 tests web et 9 API ciblés réussis. [Recette](docs/refonte-verre/implementation-interface-2026-12-23/INTEGRATION-ET-RECETTE.md). Windows natif reste à tester.
 
@@ -146,9 +146,9 @@
 >
 > **22/11/2026 — fiches sobres et harmonisation de l'interface Neon (session Coeur)** : branche `claude/fiches-sobres`
 > (elle contient `claude/refonte-neon-compacte`), **validée par le RSSI et fusionnée le 22/11/2026 (PR 363), livrée en
-> 7.6.0**. [Résumé technique](docs/refonte-neon/integration-fiches-sobres-2026-11-22/README.md),
-> [recette](docs/refonte-neon/integration-fiches-sobres-2026-11-22/RECETTE.md) et
-> [captures](docs/refonte-neon/integration-fiches-sobres-2026-11-22/captures/README.md). Habillage sobre validé par le
+> 7.6.0**. [Résumé technique](https://github.com/yousername-ha/suivi-audits/blob/v7.9.0/docs/refonte-neon/integration-fiches-sobres-2026-11-22/README.md),
+> [recette](https://github.com/yousername-ha/suivi-audits/blob/v7.9.0/docs/refonte-neon/integration-fiches-sobres-2026-11-22/RECETTE.md) et
+> [captures](https://github.com/yousername-ha/suivi-audits/blob/v7.9.0/docs/refonte-neon/integration-fiches-sobres-2026-11-22/captures/README.md). Habillage sobre validé par le
 > RSSI et aides contextuelles repris de la livraison Codex `0ac9992d` ; moteur des fiches terminé (élargissement sur
 > écran de bureau, parties nommées par leur premier champ, « Sécurité » découpée, journaux et longs tableaux en
 > défilement). Validation du RSSI donnée le 22/11/2026.
@@ -156,7 +156,7 @@
 >
 > **22/11/2026 — refonte Neon compacte intégrée et recettée sur pile réelle (session Coeur)** : branche
 > `claude/refonte-neon-compacte`, PR de travail vers `claude-suivi-smsi`, **sans fusion ni déploiement**.
-> [Résumé technique](docs/refonte-neon/integration-2026-11-22/README.md) et [recette](docs/refonte-neon/integration-2026-11-22/RECETTE.md).
+> [Résumé technique](https://github.com/yousername-ha/suivi-audits/blob/v7.9.0/docs/refonte-neon/integration-2026-11-22/README.md) et [recette](https://github.com/yousername-ha/suivi-audits/blob/v7.9.0/docs/refonte-neon/integration-2026-11-22/RECETTE.md).
 > Le dossier Codex est repris ; le moteur des fiches en parties est réécrit (hauteur au contenu, parties nommées, pied
 > réservé, accrochage natif, repli sur le défilement habituel quand le découpage n'est pas sûr) et trois défauts de la
 > barre d'outils sont corrigés. **Attendu du RSSI** : valider les 68 captures de référence régénérées et les tests de
@@ -164,21 +164,21 @@
 > toute reprise de ce lot.
 >
 
-> **22/11/2026 — dossier d’implémentation pour l’IA** : [point d’entrée](docs/refonte-neon/implementation-interface-2026-11-21/README.md),
-> [prompt complet](docs/refonte-neon/implementation-interface-2026-11-21/PROMPT-IA.md) et résumé technique avec neuf captures natives.
+> **22/11/2026 — dossier d’implémentation pour l’IA** : [point d’entrée](https://github.com/yousername-ha/suivi-audits/blob/v7.9.0/docs/refonte-neon/implementation-interface-2026-11-21/README.md),
+> [prompt complet](https://github.com/yousername-ha/suivi-audits/blob/v7.9.0/docs/refonte-neon/implementation-interface-2026-11-21/PROMPT-IA.md) et résumé technique avec neuf captures natives.
 > Sources, règles et limites regroupées pour comparer l’existant avant report. Proportions `2742e16`, commandes bleu/cyan
 > en contour et prototype de mini-menu sans défilement vertical. Ce prototype reste à finaliser : limites de partie,
 > sections trop vides, titres et pieds atypiques. 1 221 tests web/UI réussis, contrôles du code et 11 cas client / 27 ouvertures
 > de 7 variantes ; API simulée. Validation humaine et recette Docker/API réelle non exécutées. Aucune fusion ou publication.
 >
 
-> **21/11/2026 — proportions et alignements des fenêtres** : [complément documenté](docs/refonte-neon/proportions-fenetres-2026-11-21/README.md).
+> **21/11/2026 — proportions et alignements des fenêtres** : [complément documenté](https://github.com/yousername-ha/suivi-audits/blob/v7.9.0/docs/refonte-neon/proportions-fenetres-2026-11-21/README.md).
 > Largeurs différenciées pour codes, dates, états et responsables ; aides sous les saisies et alignement à gauche.
 > Fiches lg/xl ramenées à 736/864 px à 100 %, grandes présentations graphiques conservées. Inventaire de 302 sélecteurs,
 > sans prétendre les avoir tous ouverts individuellement. Validation des images et recette Docker réelle à effectuer.
 >
 
-> **21/11/2026 — harmonisation transversale de l’interface** : le [dossier et les images](docs/refonte-neon/harmonisation-plateforme-2026-11-21/README.md)
+> **21/11/2026 — harmonisation transversale de l’interface** : le [dossier et les images](https://github.com/yousername-ha/suivi-audits/blob/v7.9.0/docs/refonte-neon/harmonisation-plateforme-2026-11-21/README.md)
 > décrivent le complément au lot de densité : 58 points d’intégration dans 50 fichiers consommateurs pour les vues,
 > recherches et filtres ; cadre commun des fenêtres, formulaires courts en colonnes, aides repliées et icônes centrées.
 > **1 214 tests web/UI réussis**, TypeScript web/UI/E2E, lint, format et build verts ; 72 cas de pages et 56 ouvertures de
@@ -188,7 +188,7 @@
 > Code du complément : `e29d6f6` ; raccordement de la 7.5.1 (`01130ce`), métadonnées seulement. Les changements UI restent non publiés.
 >
 
-> **21/11/2026 — refonte de densité contrôlée localement** : le [dossier de reprise et de recette](docs/refonte-neon/densite-2026-11-21/README.md)
+> **21/11/2026 — refonte de densité contrôlée localement** : le [dossier de reprise et de recette](https://github.com/yousername-ha/suivi-audits/blob/v7.9.0/docs/refonte-neon/densite-2026-11-21/README.md)
 > décrit le lot parti de `15dc5a6748f6105b6a1367fa7e3a3c944521efd5` (7.5.0), après analyse d’une vidéo privée non publiée.
 > Le nouveau normal est resserré au-delà de l’ancien compact ; le nouveau compact resserre encore le cadre et les commandes.
 > Sont inclus : planning SVG à l’échelle 1:1, aides Vulnérabilités repliées, correction de collision du cache des périmètres,
