@@ -49,7 +49,7 @@ fi
 pile_active() { [ -n "$(dc ps -q gateway 2> /dev/null)" ]; }
 if ! pile_active && command -v ss > /dev/null; then
   for port in "$(valeur_env HTTPS_PORT 443)" "$(valeur_env HTTP_PORT 80)"; do
-    [ -z "$(ss -ltnH "sport = :$port" 2> /dev/null)" ] || arret "le port $port est déjà utilisé par un autre service : le libérer, puis relancer."
+    ! port_occupe "$port" "$(adresse_ecoute)" || arret "le port $port est déjà utilisé par un autre service : le libérer, puis relancer."
   done
 fi
 

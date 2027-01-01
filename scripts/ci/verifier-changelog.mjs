@@ -21,8 +21,14 @@ const erreurs = sections
   .map((s) => `section « ${s.nom} » sans paragraphe « ### Notes de mise à jour »`);
 if (section) {
   const s = sections.find((x) => x.nom === section);
+  const texte = s ? s.lignes.join('\n').trim() + '\n' : '';
   if (!s) erreurs.unshift(`version ${section} absente de ${file}`);
-  else if (!erreurs.length) process.stdout.write(s.lignes.join('\n').trim() + '\n');
+  // Limite de GitHub pour le texte d'une version : au-delà, la publication échouerait à sa dernière étape.
+  else if (texte.length > 125_000)
+    erreurs.push(
+      `section « ${section} » trop longue pour la page de la version (${texte.length} caractères, 125000 au plus)`,
+    );
+  else if (!erreurs.length) process.stdout.write(texte);
 }
 if (erreurs.length) {
   for (const e of erreurs) console.error(`::error file=${file}::${e}`);

@@ -67,6 +67,8 @@ sudo git tag -f "v$DEPART_VERSION" "$DEPART_REF" > /dev/null
 sudo git tag -f "v$CIBLE_VERSION" "$CIBLE_REF" > /dev/null
 sudo cp .env.example .env
 sudo sed -i "s/^SITE_ADDRESS=.*/SITE_ADDRESS=localhost/; s/^APP_VERSION=.*/APP_VERSION=$DEPART_VERSION/" .env
+# 127.0.0.1 seulement : certaines machines GitHub occupent 127.0.0.2:443 (même réglage que ci.yml).
+sudo sed -i 's/^BIND_ADDR=.*/BIND_ADDR=127.0.0.1/' .env
 sudo chmod 600 .env
 [ -x scripts/preparer-donnees.sh ] && sudo ./scripts/preparer-donnees.sh
 sudo docker compose up -d
