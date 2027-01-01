@@ -103,10 +103,11 @@
    L'agrandissement automatique à distance est réservé au mode mural : un écran de travail 4K n'est pas un écran mural.
    Les tailles choisies explicitement (90 à 150 %) restent proportionnelles à cette base.
    Échelle compacte (décision du RSSI du 01/01/2027, ADR 0124) : base réduite à 92,5 %, soit 14,8 px sur un écran de
-   travail ; texte courant 13 px, libellés 12 px. Les écrans muraux, lus de loin, gardent la base entière. */
+   travail ; texte courant 13 px, libellés 12 px. La base ne descend jamais sous 14 px (téléphone
+   et tablette), sinon des textes passeraient sous 12 px. Les écrans muraux, lus de loin, gardent la base entière. */
 html {
   --suivi-compact: 0.925;
-  font-size: calc(clamp(87.5%, 82.5% + 0.2vw, 100%) * var(--suivi-compact) * var(--suivi-echelle));
+  font-size: calc(max(87.5%, min(82.5% + 0.2vw, 100%) * var(--suivi-compact)) * var(--suivi-echelle));
 }
 /* Écran mural : texte agrandi d'un quart en plus de la taille d'affichage. */
 html[data-mur] {

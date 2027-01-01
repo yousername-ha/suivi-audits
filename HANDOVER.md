@@ -1,6 +1,6 @@
 # Reprendre Suivi des audits
 
-> **01/01/2027, Paris — Texte compact, session « Imaginer des écrans inspirés de Tenacy »**. Depuis `claude-suivi-smsi` (`40efdf1b`), échelle réduite dans toute l'application ([ADR 0124](docs/adr/0124-echelle-de-texte-compacte.md)), sans migration, hors de la 7.9.0. Rendu comparé avant et après sur données fictives (Chromium Linux, 1920 × 940 et 1536 × 730). Reste : accord du RSSI sur le rendu, puis captures de référence à régénérer en CI.
+> **01/01/2027, Paris — Texte compact, session « Imaginer des écrans inspirés de Tenacy »**. Depuis `claude-suivi-smsi` (`40efdf1b`), échelle réduite dans toute l'application ([ADR 0124](docs/adr/0124-echelle-de-texte-compacte.md)), sans migration, hors de la 7.9.0. Rendu comparé avant et après sur données fictives (Chromium Linux, 1920 × 940 et 1536 × 730). Rendu accepté par le RSSI. Reste : captures de référence à reprendre de la CI, puis fusion.
 
 > **31/12/2026, Paris — Épuration et relecture de Verre, session « Épurer et relire la refonte Verre »**. Code et styles des anciens affichages retirés, sans changement visible ([ADR 0121](docs/adr/0121-verre-style-unique.md), suite du lot B ; [recensement](docs/refonte-verre/CODE-MORT-A-TRAITER.md) à jour). Essais de fenêtres et de menu retirés, rendu par défaut gardé (décision du RSSI du 31/12/2026).
 

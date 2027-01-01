@@ -181,7 +181,7 @@ describe('verre-typo.css : échelle en jetons', () => {
   it('échelle compacte : base à 92,5 %, dessins compensés, écran mural inchangé (ADR 0124)', () => {
     const base = lire('styles.css');
     expect(base).toMatch(/html \{\s*--suivi-compact: 0\.925;/);
-    expect(base).toContain('100%) * var(--suivi-compact) * var(--suivi-echelle));');
+    expect(base).toContain('calc(max(87.5%, min(82.5% + 0.2vw, 100%) * var(--suivi-compact)) * var(--suivi-echelle));');
     expect(base).toMatch(
       /html\[data-mur\] \{\s*font-size: calc\(clamp\(87\.5%, 82\.5% \+ 0\.2vw, 100%\) \* var\(--suivi-echelle\)/,
     );

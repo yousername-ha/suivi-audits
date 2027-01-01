@@ -1,7 +1,6 @@
 # ADR 0124 — Échelle de texte compacte
 
-- Statut : proposée. Le RSSI a comparé les deux tailles sur un prototype le 01/01/2027 (« oui c'est mieux »). Il relit cette
-  décision, appliquée à toute l'application, avant la fusion.
+- Statut : acceptée (décision du RSSI du 01/01/2027, après comparaison avant et après sur l'application).
 - Date : 2027-01-01
 - Numéro : 0124 ; aucune migration.
 - **Remplace** les tailles de l'échelle du 06/12/2026 et son plancher de 13 px. Le reste de cette échelle (Open Sans,
@@ -26,6 +25,7 @@ les libellés étaient déjà à leur plancher de 14 et 13 px.
 
 1. **La base du texte passe à 92,5 %** (`--suivi-compact`, `styles.css`), soit 14,8 px. Tout ce qui est en `rem` suit, y
    compris les espacements : les proportions sont conservées. Les titres et les chiffres baissent un peu plus, par leurs jetons.
+   Sur téléphone et tablette, la base reste à 14 px, comme avant : plus bas, des textes passeraient sous 12 px.
 2. **Les champs et les boutons gardent leurs 36 px**, les petits boutons 30 px (densités normale et confortable) : le RSSI veut
    des zones de saisie bien visibles. La densité « Compacte », au choix de chacun, suit la base.
 3. **Les pages gardent leur largeur** sur un écran de 1920 px. Seul le texte rétrécit.
@@ -39,4 +39,4 @@ les libellés étaient déjà à leur plancher de 14 et 13 px.
 - Le 23/11/2026, le RSSI avait jugé la 7.6.0 « trop compacte et trop petite ». Cette fois les commandes gardent leur hauteur.
 - Les noms de la cartographie gardent leur seuil de 13 px, et les dessins aux dimensions fixes (schéma d'une faille, radar)
   leur taille.
-- Les captures de référence des parcours changent. Elles se régénèrent en CI, après accord du RSSI sur le rendu.
+- Les captures de référence des parcours changent. Elles sont reprises du rendu de la CI.
