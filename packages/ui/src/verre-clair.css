@@ -201,3 +201,18 @@ html[data-style='verre'][data-mantine-color-scheme='light'] .fsv-initiales {
 html[data-style='verre'][data-mantine-color-scheme='light'] .perimetre-attention:not(#_):not(#_) {
   color: var(--verre-ambre);
 }
+/* Interrupteur allumé, loupe des recherches et icônes d'accent : l'accent commun, au lieu du violet de la charte. */
+html[data-style='verre'][data-mantine-color-scheme='light'] {
+  .mantine-Switch-input:checked:not(:disabled, #_) + .mantine-Switch-track {
+    border-color: var(--verre-focus);
+    background: var(--verre-focus);
+    --switch-color: var(--verre-focus);
+  }
+  :is(.barre-loupe, .carte-admin__icone svg):not(#_) {
+    color: var(--verre-focus);
+    stroke: var(--verre-focus);
+  }
+  .a-propos summary:not(#_) {
+    color: var(--verre-focus);
+  }
+}

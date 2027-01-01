@@ -1,5 +1,16 @@
 import { expect, test, type Page } from '@playwright/test';
-import { csrfOf, sessionAdmin, watchPage, ecrireEtat } from '../helpers';
+import { csrfOf, ouvrirFamille, sessionAdmin, watchPage, ecrireEtat } from '../helpers';
+
+/** Destination du menu : liste du bandeau sur ordinateur (ADR 0126), famille dépliée du tiroir au téléphone. */
+async function aller(page: Page, width: number, famille: RegExp, destination: RegExp) {
+  if (width >= 1024) {
+    await (await ouvrirFamille(page, famille)).getByRole('menuitem', { name: destination }).click();
+    return;
+  }
+  const bouton = page.getByRole('button', { name: famille }).filter({ visible: true });
+  if ((await bouton.getAttribute('aria-expanded')) !== 'true') await bouton.click();
+  await page.getByRole('link', { name: destination }).filter({ visible: true }).click();
+}
 
 for (const width of [1440, 390]) {
   test(`Pilotage : accès par le clic du menu à ${width} px`, async ({ browser }) => {
@@ -15,14 +26,7 @@ for (const width of [1440, 390]) {
       if (width < 576) await page.getByRole('button', { name: 'Ouvrir le menu' }).click();
       // Sept familles : la famille se déplie, la destination mène à sa première rubrique.
       // Critique Verre, constat F81 (11/12/2026) : une famille du menu complet est un bouton qui déplie, plus un lien.
-      await page
-        .getByRole('button', { name: /^Pilotage(\s|$)/ })
-        .filter({ visible: true })
-        .click();
-      await page
-        .getByRole('link', { name: /^Synthèse(\s|$)/ })
-        .filter({ visible: true })
-        .click();
+      await aller(page, width, /^Pilotage(\s|$)/, /^Synthèse(\s|$)/);
       await expect(page).toHaveURL(/\/pilotage\/synthese$/);
       await expect(page.getByRole('heading', { name: 'Synthèse', exact: true })).toBeVisible();
       if (width < 576) {
@@ -30,10 +34,7 @@ for (const width of [1440, 390]) {
         await page.getByRole('button', { name: 'Ouvrir le menu' }).click();
       }
       // « Parcours guidé » regroupe les parcours : il s'ouvre sur le parcours ISO 27001 / HDS, l'autre est un onglet.
-      await page
-        .getByRole('link', { name: /^Parcours guidé(\s|$)/ })
-        .filter({ visible: true })
-        .click();
+      await aller(page, width, /^Pilotage(\s|$)/, /^Parcours guidé(\s|$)/);
       await expect(page).toHaveURL(/\/pilotage\/parcours-iso$/);
       await expect(page.getByRole('heading', { name: 'Parcours ISO 27001 / HDS', level: 1 })).toBeVisible();
       await expect(
@@ -45,9 +46,8 @@ for (const width of [1440, 390]) {
         await expect(page.getByRole('dialog')).toHaveCount(0);
         await page.getByRole('button', { name: 'Ouvrir le menu' }).click();
       }
-      await page.getByRole('button', { name: 'Organisation', exact: true }).filter({ visible: true }).click();
       // La destination s'appelle « Contexte » dans le menu (navigation.ts) ; le test attendait un ancien libellé.
-      await page.getByRole('link', { name: 'Contexte', exact: true }).filter({ visible: true }).click();
+      await aller(page, width, /^Organisation(\s|$)/, /^Contexte$/);
       await expect(page).toHaveURL(/\/pilotage\/contexte$/);
       await expect(page.getByRole('heading', { name: 'Périmètre et contexte', exact: true })).toBeVisible();
       await page

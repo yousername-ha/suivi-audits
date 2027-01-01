@@ -1109,8 +1109,9 @@ test('31. trois objets sélectionnés : aligner à gauche, répartir ; Ctrl+Z an
   const p = bat.page;
   await p.goto('/cartographie/contexte');
   await editer(p);
-  // De droite à gauche : la fiche flottante (en haut à droite) ne recouvre jamais l'objet suivant à cliquer.
-  const refs = [...(await refsDe(p, 'sup:')), 'isms', ...(await refsDe(p, 'pi:'))];
+  // Le centre de la carte d'abord : la fiche flottante (en haut à droite) ne recouvre ni le fournisseur, plus bas, ni la
+  // partie intéressée, à gauche.
+  const refs = ['isms', ...(await refsDe(p, 'sup:')), ...(await refsDe(p, 'pi:'))];
   const avant = (await carte(admin, 'context')).layout.nodes;
   await noeud(p, refs[0]!)
     .locator('rect')

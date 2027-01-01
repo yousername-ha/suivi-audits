@@ -60,7 +60,7 @@ test('A5 : le guide est consultable et sa recherche filtre les articles', async 
   const page = await ctx.newPage();
   const problems = watchPage(page);
   await page.goto('/');
-  await page.getByRole('link', { name: 'Guide d’utilisation' }).click();
+  await (await entreeCompte(page, 'Guide d’utilisation')).click();
   await expect(page.getByRole('heading', { name: 'Guide d’utilisation', exact: true })).toBeVisible();
   await expect(
     page.getByRole('heading', { name: 'Pilotage : qualité, sécurité et référentiels', exact: true }),
@@ -105,7 +105,8 @@ test('A6 : le panneau droit se rétracte puis se rouvre avec Infos', async ({ br
   await expect(page.locator('.carte-inspecteur-fixe')).toHaveCount(0);
   expect((await page.locator('.carte-canevas').boundingBox())!.width).toBeGreaterThan(before - 1);
   const node = page.locator('g.noeud[data-n]').first();
-  await node.click();
+  // Près du coin : au centre du périmètre passe le lien entre un processus et le SMSI.
+  await node.click({ position: { x: 40, y: 60 } });
   await expect(page.locator('.carte-inspecteur-fixe')).toBeVisible();
   expect(problems).toEqual([]);
   await ctx.close();

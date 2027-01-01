@@ -18,6 +18,7 @@ import {
   markTotpUsed,
   PASSWORD,
   loadAdmin,
+  ouvrirFamille,
   preparerCompte,
   saveAdmin,
   sessionAdmin,
@@ -276,9 +277,9 @@ test('connexion avec double authentification ; code erroné refusé', async ({ b
 
 test('documents : dépôt, fiche, modification, version', async ({ browser }) => {
   const { page, problems } = await ouvrirAdmin(browser);
-  // Critique Verre, constat F81 (11/12/2026) : une famille du menu complet est un bouton qui déplie, plus un lien.
-  await page.getByRole('button', { name: 'Documents', exact: true }).filter({ visible: true }).click();
-  await page.getByRole('link', { name: 'Documents et liens', exact: true }).filter({ visible: true }).click();
+  // Critique Verre, constat F81 (11/12/2026) : une famille du menu est un bouton qui ouvre sa liste, plus un lien.
+  const menu = await ouvrirFamille(page, /^Documents/);
+  await menu.getByRole('menuitem', { name: 'Documents et liens', exact: true }).click();
   const chooser = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: 'Déposer des documents' }).click();
   await (
