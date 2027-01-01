@@ -522,6 +522,18 @@ export const HELP_ARTICLES: HelpArticle[] = [
     ],
   },
   {
+    id: 'mon-travail',
+    title: 'Répondre à ce qui vous attend',
+    link: '/mon-travail',
+    steps: [
+      'Actions → Mon travail réunit les tâches récurrentes et les actions qui vous sont confiées, à vous ou à votre groupe, dans tous vos périmètres. Les retards viennent en premier.',
+      'Choisissez un élément à gauche et répondez à droite. « Valider et ouvrir le suivant » enregistre et passe à la suite ; « Passer pour l’instant » n’enregistre rien et garde votre saisie tant que la page reste ouverte.',
+      'Une action « En cours » ou « Bloquée » reste dans la liste. Elle en sort quand elle est terminée.',
+      'Un élément confié à un groupe peut être pris par l’un de ses membres avec « Je m’en charge » : les autres voient son nom. Cela ne change ni les droits ni les rappels.',
+      '« Voir les éléments traités » montre vos réponses des 7 derniers jours. Seul un pilote peut rouvrir un élément.',
+    ],
+  },
+  {
     id: 'recherche-listes',
     title: 'Rechercher et filtrer une liste',
     link: '/',

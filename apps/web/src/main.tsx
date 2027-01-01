@@ -63,6 +63,8 @@ import '@suivi/ui/verre-recurrences.css';
 import '@suivi/ui/verre-registre.css';
 // Métriques (ADR 0123) : courbes, tuiles de saisie, étiquettes et page « Métriques » ; classes propres à ces composants.
 import '@suivi/ui/verre-metriques.css';
+// Page « Mon travail » (ADR 0125) ; classes propres à la page.
+import '@suivi/ui/verre-travail.css';
 // Mode clair sobre du style « Verre » (02/12/2026) : couleurs et surfaces propres au mode clair, chaque règle limitée à
 // html[data-style='verre'][data-mantine-color-scheme='light']. Chargé en dernier.
 import '@suivi/ui/verre-clair.css';
@@ -108,6 +110,7 @@ const PilotagePage = lazy(() => import('./pages/Pilotage').then((m) => ({ defaul
 import { HomePage } from './pages/Home';
 import { ExportsPage } from './pages/Exports';
 import { RegistresPage } from './registres/Registres';
+import { MonTravailPage } from './travail/MonTravail';
 import { ProduitsSurveillesPage } from './vulnerabilites/ProduitsSurveilles';
 import { VeillePage } from './vulnerabilites/Veille';
 import { VeilleReglementairePage } from './veille-reglementaire/VeilleReglementaire';
@@ -205,6 +208,7 @@ const router = createBrowserRouter([
       },
       { path: '/grc', element: <Navigate to="/pilotage" replace /> },
       { path: '/exports', element: <ExportsPage /> },
+      { path: '/mon-travail', element: <MonTravailPage /> },
       { path: '/registres/:id?', element: <RegistresPage /> },
       { path: '/vulnerabilites', element: <Navigate to="/vulnerabilites/vue" replace /> },
       { path: '/vulnerabilites/vue', element: <VueEnsemblePage /> },

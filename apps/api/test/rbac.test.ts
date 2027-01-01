@@ -124,6 +124,10 @@ describe('matrice automatique : chaque route refuse sans la permission requise',
     'GET /api/registres/elements',
     // Éléments attribués à l'utilisateur (ADR 0092, lot 2) : testé dans contributeur-attribue.test.ts.
     'GET /api/registres/mes-elements',
+    // « Mon travail » (ADR 0125) : éléments de la personne seulement, refus testés dans mon-travail.test.ts.
+    'GET /api/mon-travail',
+    'GET /api/mon-travail/:smsi/:id',
+    'PUT /api/mon-travail/:smsi/:id/prise-en-charge',
     // Annuaire des responsables : désigner exige modifier sur un module métier ou un rôle de registre du périmètre (403
     // sinon), testé dans responsables-droits.test.ts.
     'GET /api/grc/:smsi/responsables',

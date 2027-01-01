@@ -91,7 +91,7 @@ export interface RegistreRow {
 type TypeRessource = 'registre' | 'objet';
 /** Vrai si la référence de responsable `ref` (expression jsonb { type, id }) désigne le compte : en personne, par l'un de
     ses groupes ou par l'une de ses fonctions non archivées. */
-const designe = (ref: Expression<unknown>, userId: string) => sql<boolean>`COALESCE((
+export const designe = (ref: Expression<unknown>, userId: string) => sql<boolean>`COALESCE((
     (${ref}->>'type' = 'utilisateur' AND ${ref}->>'id' = ${userId})
     OR (${ref}->>'type' = 'groupe' AND EXISTS (
       SELECT 1 FROM user_groups ug WHERE ug.user_id = ${userId}::uuid AND ug.group_id::text = ${ref}->>'id'))
@@ -100,7 +100,7 @@ const designe = (ref: Expression<unknown>, userId: string) => sql<boolean>`COALE
        WHERE NOT f.archived AND fm.user_id = ${userId}::uuid AND fm.fonction_id::text = ${ref}->>'id'))
   ), false)`;
 /** Élément attribué au compte : responsable typé, ou personne de l'ancien champ `ownerId`. `data` : colonne des données. */
-const elementAttribue = (data: Expression<unknown>, userId: string) =>
+export const elementAttribue = (data: Expression<unknown>, userId: string) =>
   sql<boolean>`(COALESCE(${data}->>'ownerId' = ${userId}, false) OR ${designe(sql`${data}->'responsable'`, userId)})`;
 /** Tâche récurrente dont l'élément est une occurrence (NULL sinon) ; ce lien n'est écrit que par le serveur. */
 const SERIE_DE = sql<string | null>`CASE WHEN o.kind = 'action' THEN NULLIF(o.data->>'seriesId', '') END`;
@@ -200,6 +200,12 @@ export class GrcRegistres {
       .$if(lock, (q) => q.forUpdate())
       .executeTakeFirst();
     return r ? versRegistre(r) : null;
+  }
+  /** Registres par identifiant, en une requête (sans contrôle d'accès). */
+  async parIds(ids: readonly string[], c?: Client): Promise<Map<string, RegistreRow>> {
+    if (!ids.length) return new Map();
+    const lignes = await this.registres(c).where('r.id', 'in', unique(ids)).execute();
+    return new Map(lignes.map((r) => [r.id, versRegistre(r)]));
   }
   async perimetresIds(id: string, c?: Client): Promise<string[]> {
     return (
@@ -756,15 +762,7 @@ export class GrcRegistres {
           .execute()
       ).map((l) => [l.id, l]),
     );
-    const regs = new Map(
-      (
-        await this.registres()
-          .where('r.id', 'in', unique(page.map((r) => r.rId)))
-          .execute()
-      )
-        .map(versRegistre)
-        .map((r) => [r.id, r]),
-    );
+    const regs = await this.parIds(page.map((r) => r.rId));
     const droits = await this.droitsGroupes(
       user,
       [...regs.values()],

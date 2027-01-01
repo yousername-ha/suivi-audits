@@ -201,6 +201,10 @@ export const FAMILLES: Famille[] = [
     id: 'actions',
     label: 'Actions',
     destinations: [
+      // ADR 0125 : ouvert à toute personne connectée, comme les registres ; l'API ne rend que ce qui attend cette personne.
+      dest('mon-travail', 'Mon travail', [
+        { id: 'mon-travail', label: 'Mon travail', to: '/mon-travail', action: 'lire' },
+      ]),
       dest('amelioration', 'Amélioration continue', [p('amelioration')]),
       dest('plan-actions', 'Plan d’actions', [p('actions')]),
       dest('recurrences', 'Tâches récurrentes', [p('recurrences')]),

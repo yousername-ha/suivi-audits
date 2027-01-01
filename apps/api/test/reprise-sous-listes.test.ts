@@ -184,6 +184,7 @@ describe('sous-listes en tables liées (migration 028)', () => {
         '110_fournisseurs_contacts.sql',
         '111_reperes_scenarios_ebios.sql',
         '112_validations_metriques.sql',
+        '113_prises_en_charge.sql',
       ]);
       for (const table of ['suivi_ecarts', 'suivi_ecarts_taches'])
         expect((await t.svc.db.one(`SELECT to_regclass('${table}') AS r`))!.r).toBeNull();

@@ -972,6 +972,13 @@ export interface PilotageDecisions {
   terms: ColumnType<JsonValue, string | undefined, string>;
 }
 
+export interface PrisesEnCharge {
+  objet_id: string;
+  user_id: string;
+  sujet: string;
+  created_at: ColumnType<Date, Date | string | undefined, Date | string>;
+}
+
 export interface RecoveryCodes {
   user_id: string;
   code_hash: Buffer;
@@ -2800,6 +2807,7 @@ export interface DB {
   operation_receipts: OperationReceipts;
   parcours_associations: ParcoursAssociations;
   pilotage_decisions: PilotageDecisions;
+  prises_en_charge: PrisesEnCharge;
   recovery_codes: RecoveryCodes;
   registre_perimetres: RegistrePerimetres;
   registres: Registres;
