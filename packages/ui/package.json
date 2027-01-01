@@ -63,7 +63,8 @@
     "./verre-vulnerabilites.css": "./src/verre-vulnerabilites.css",
     "./verre-recurrences.css": "./src/verre-recurrences.css",
     "./verre-registre.css": "./src/verre-registre.css",
-    "./verre-metriques.css": "./src/verre-metriques.css"
+    "./verre-metriques.css": "./src/verre-metriques.css",
+    "./verre-travail.css": "./src/verre-travail.css"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json --noEmit",

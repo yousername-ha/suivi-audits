@@ -1,5 +1,7 @@
 # Reprendre Suivi des audits
 
+> **01/01/2027, Paris — « Mon travail », session « Imaginer des écrans inspirés de Tenacy »**. Page `/mon-travail` ([ADR 0125](docs/adr/0125-mon-travail.md)), migration additive `113`, d'après le prototype validé par le RSSI. À relire par lui avant fusion : ce qui attend une personne (point 2), « traités » sur 7 jours. Parcours joué sous Chromium Linux sur API réelle et données fictives, à 1920 × 940, 1366 × 650, 1000 et 390 px, en sombre et en clair. Windows non testé.
+
 > **01/01/2027, Paris — Texte compact, session « Imaginer des écrans inspirés de Tenacy »**. Depuis `claude-suivi-smsi` (`40efdf1b`), échelle réduite dans toute l'application ([ADR 0124](docs/adr/0124-echelle-de-texte-compacte.md)), sans migration, hors de la 7.9.0. Rendu comparé avant et après sur données fictives (Chromium Linux, 1920 × 940 et 1536 × 730). Rendu accepté par le RSSI. 68 captures de référence reprises de la CI et relues. Reste : fusion.
 
 > **31/12/2026, Paris — Version 7.9.0 préparée, session « Passer la refonte Verre sur main »**, à la demande du RSSI (« oui pour tout »). Refonte Verre, métriques (PR 418), épuration (PR 419) et images à jour (PR 420), déjà sur `main` depuis la PR 422. Le CHANGELOG garde une synthèse et le [journal détaillé](docs/07_HISTORIQUE/CHANGELOG-7.9.0-DETAIL.md) le texte intégral, trop long pour la page d'une version GitHub ; `verifier-changelog.mjs --section` refuse désormais une section de plus de 125 000 caractères. **Non publiée** : l'étiquette `v7.9.0` attend l'accord du RSSI.

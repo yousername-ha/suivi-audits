@@ -60,6 +60,7 @@ describe('style « Verre »', () => {
       // Registre en fenêtre des pages Plan d'actions et Tâches récurrentes (16/12/2026) : feuille propre à la fenêtre.
       '@suivi/ui/verre-registre.css',
       '@suivi/ui/verre-metriques.css',
+      '@suivi/ui/verre-travail.css',
       '@suivi/ui/verre-clair.css',
       // Critique Verre, lot S (11/12/2026) : cohérence du système visuel, avant la gouvernance.
       '@suivi/ui/verre-systeme.css',

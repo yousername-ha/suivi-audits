@@ -474,6 +474,7 @@ describe('migration 005 : reprise des cartes de la bêta déjà dessinées (CART
         '110_fournisseurs_contacts.sql',
         '111_reperes_scenarios_ebios.sql',
         '112_validations_metriques.sql',
+        '113_prises_en_charge.sql',
       ]);
       const st = await t2.svc.legacy.recompose();
       expect(deepEqual(st!.data.maps as Json, fixture.maps as Json)).toBe(true);

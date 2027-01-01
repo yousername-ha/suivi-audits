@@ -63,6 +63,7 @@ import { GrcRisks } from './risks.js';
 import { GrcStudyConfig } from './study-config.js';
 import { LegacyTasks } from './legacy-tasks.js';
 import { GrcRegistres } from './registres.js';
+import { GrcMonTravail } from './mon-travail.js';
 import { GrcContributions } from './contributions.js';
 import { GrcParcours } from './parcours.js';
 import { GrcValidations } from './validations.js';
@@ -258,6 +259,8 @@ export class Grc {
   readonly validations: GrcValidations;
   readonly metriques: MetriquesTaches;
   readonly contributions: GrcContributions;
+  /** « Mon travail » (ADR 0125). */
+  readonly monTravail: GrcMonTravail;
   readonly parcours: GrcParcours;
   readonly annuaires: GrcAnnuaires;
   constructor(
@@ -286,6 +289,7 @@ export class Grc {
     this.validations = new GrcValidations(this);
     this.metriques = new MetriquesTaches(this);
     this.contributions = new GrcContributions(this);
+    this.monTravail = new GrcMonTravail(this);
     this.parcours = new GrcParcours(this);
     this.annuaires = new GrcAnnuaires(this);
   }

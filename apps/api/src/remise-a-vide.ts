@@ -145,6 +145,8 @@ export const TABLES_TRAVAIL = [
   'occurrence_validations',
   'parcours_associations',
   'pilotage_decisions',
+  // « Je m'en charge » (ADR 0125) : rattaché aux éléments.
+  'prises_en_charge',
   'registre_perimetres',
   'registres',
   'suivi_clausier_evals',
