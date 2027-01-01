@@ -75,7 +75,7 @@ export function cibleSuivie(ind: AvecCible): CibleSuivie | null {
   const c = chiffree(ind);
   return c && { ...c, ciblesPassees: ciblesPassees(ind) };
 }
-/** Cible qui juge une mesure à sa date. Choix provisoire (ADR 0123, 31/12/2026) : les mois passés gardent la cible en
+/** Cible qui juge une mesure à sa date. Décision du RSSI (ADR 0123, 31/12/2026) : les mois passés gardent la cible en
     vigueur à leur date. Pour juger tout le passé avec la cible actuelle, rendre `chiffree(ind)` : c'est le seul endroit. */
 export function cibleALaDate(ind: AvecCible, date: string): CibleChiffree | null {
   const passee = ciblesPassees(ind).find((p) => date < p.avant);

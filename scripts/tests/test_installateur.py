@@ -70,5 +70,50 @@ class VersionDuEnv(unittest.TestCase):
         self.assertIn('[ "$CONSTRUIRE" = 1 ] || [ "$LOCALES" = 1 ] || verifier_version_env', suite)
 
 
+class PortOccupe(unittest.TestCase):
+    """Le contrôle des ports tient compte de l'adresse d'écoute (BIND_ADDR)."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.repo = Path(self.tmp.name)
+        self.addCleanup(self.tmp.cleanup)
+
+    def lancer(self, commande, locales=()):
+        faux = self.repo / 'bin'
+        faux.mkdir(exist_ok=True)
+        lignes = '\n'.join(f'LISTEN 0 511 {a} 0.0.0.0:*' for a in locales)
+        (self.repo / 'ss.txt').write_text(lignes + '\n' if lignes else '')
+        (faux / 'ss').write_text(f'#!/bin/sh\ncat "{self.repo}/ss.txt"\n')
+        (faux / 'ss').chmod(0o755)
+        return subprocess.run(['bash', '-c', 'set -euo pipefail; source "$LIB"; ' + commande], capture_output=True, text=True,
+                              env={**os.environ, 'LIB': str(LIB), 'REPO': str(self.repo),
+                                   'PATH': f"{faux}:{os.environ['PATH']}"}, timeout=20)
+
+    def occupe(self, ecoute, *locales):
+        r = self.lancer(f'if port_occupe 443 "{ecoute}"; then echo oui; else echo non; fi', locales)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return r.stdout.strip() == 'oui'
+
+    def test_toutes_les_adresses_tout_service_bloque(self):
+        self.assertFalse(self.occupe('0.0.0.0'))
+        for locale in ('127.0.0.2:443', '0.0.0.0:443', '*:443', '[::]:443'):
+            with self.subTest(locale=locale):
+                self.assertTrue(self.occupe('0.0.0.0', locale))
+
+    def test_une_adresse_seul_un_service_en_conflit_bloque(self):
+        self.assertFalse(self.occupe('127.0.0.1'))
+        self.assertFalse(self.occupe('127.0.0.1', '127.0.0.2:443'))
+        for locale in ('127.0.0.1:443', '0.0.0.0:443', '*:443', '[::]:443'):
+            with self.subTest(locale=locale):
+                self.assertTrue(self.occupe('127.0.0.1', '127.0.0.2:443', locale))
+
+    def test_adresse_lue_dans_env_puis_dans_le_modele(self):
+        self.assertEqual(self.lancer('adresse_ecoute').stdout, '0.0.0.0')
+        (self.repo / '.env.example').write_text('BIND_ADDR=192.0.2.10\n')
+        self.assertEqual(self.lancer('adresse_ecoute').stdout, '192.0.2.10')
+        (self.repo / '.env').write_text('BIND_ADDR=192.0.2.20\n')
+        self.assertEqual(self.lancer('adresse_ecoute').stdout, '192.0.2.20')
+
+
 if __name__ == '__main__':
     unittest.main()
