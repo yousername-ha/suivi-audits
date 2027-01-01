@@ -14,6 +14,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ### Modifié
 
+- Thème clair aligné sur le thème sombre (demande du RSSI, [ADR 0126](docs/adr/0126-theme-clair-meme-structure.md)) : même menu en haut, mêmes fenêtres, mêmes boutons ; seules les couleurs changent. Fond bleuté, panneaux blancs, encre marine, un seul accent bleu canard à la place du violet, contrastes renforcés. En clair aussi, « Compte et administration » et « Déconnexion » sont désormais dans le menu en haut à droite. Le thème sombre ne change pas (session « Harmoniser le thème clair »).
 - Texte plus compact dans toute l'application (demande du RSSI, [ADR 0124](docs/adr/0124-echelle-de-texte-compacte.md)) : texte courant 13 px (14 auparavant), libellés 12 px (13), titres de page 20 px (24). Les champs et les boutons gardent leur hauteur, les pages leur largeur, les écrans muraux leur taille. Mon compte > « Taille d'affichage » à 115 % redonne à peu près l'ancien texte (session « Imaginer des écrans inspirés de Tenacy »).
 
 ### Corrigé

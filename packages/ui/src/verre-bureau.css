@@ -225,6 +225,9 @@ html[data-style='verre'][data-mantine-color-scheme] {
     color: var(--verre-secondaire);
   }
   &[data-mantine-color-scheme='light'] {
+    /* Panneaux blancs sur le fond bleuté ; en sombre, voile bleu. */
+    --vb-fond: rgba(255, 255, 255, 0.84);
+    --vb-bord: rgba(18, 60, 110, 0.24);
     --vb-formation: #115692;
     --vb-sensi: #554290;
     --vb-exo: #845200;
@@ -1312,7 +1315,16 @@ html[data-style='verre'][data-mantine-color-scheme] .tdb {
   --tdbv-alerte-douce: #f09aa5;
 }
 html[data-style='verre'][data-mantine-color-scheme='light'] .tdb {
-  --tdbv-alerte-douce: #b4475b;
+  --tdbv-alerte-douce: #a63c51;
+  /* Mêmes teintes que le thème sombre, assombries pour un panneau blanc (3:1 au moins pour un trait). */
+  --tdbv-f-violet: #2f7bd0;
+  --tdbv-f-sarcelle: #0b938c;
+  --tdbv-f-jaune: #c98500;
+  --tdbv-f-vert: #0b9078;
+  --tdbv-f-ambre: #c98500;
+  --tdbv-f-rouge: #d63a55;
+  --tdbv-piste: rgba(18, 60, 110, 0.13);
+  --tdbv-courbe: #0b7f92;
 }
 html[data-style='verre'][data-mantine-color-scheme] .tdb .tdbv-grille .tdbv-case {
   border-radius: 0.4375rem;
@@ -1829,7 +1841,7 @@ html[data-style='verre'][data-mantine-color-scheme] {
 }
 
 /* Actions des formulaires simples. Le pied masque les champs qui défilent dessous. */
-html[data-style='verre'][data-mantine-color-scheme='dark']
+html[data-style='verre'][data-mantine-color-scheme]
   :is(.mantine-Modal-content:not(.retex-modal), .mantine-Drawer-content:not(.nav-tiroir))
   > :is(.mantine-Modal-body, .mantine-Drawer-body)
   > .mantine-Stack-root
@@ -1838,7 +1850,7 @@ html[data-style='verre'][data-mantine-color-scheme='dark']
   border: 0;
   border-top: 1px solid var(--vb-bord);
   border-radius: 0;
-  background: #0e3155;
+  background: var(--verre-fond-pied);
   box-shadow: none;
 }
 
@@ -1852,7 +1864,7 @@ html[data-style='verre'][data-mantine-color-scheme] {
     gap: 10px;
   }
   --vb-cible: var(--verre-focus);
-  --vb-incomplet: #956000;
+  --vb-incomplet: #7f5000;
   &[data-mantine-color-scheme='dark'] {
     --vb-cible: #92d6ff;
     --vb-incomplet: #ffce75;
@@ -2002,12 +2014,12 @@ html[data-style='verre'][data-mantine-color-scheme] {
     height: auto;
   }
 }
-html[data-style='verre'][data-mantine-color-scheme='dark'] {
+html[data-style='verre'][data-mantine-color-scheme] {
   .mantine-Modal-content:is(.vb-fiche-objectif, .indv-fenetre)
     .mantine-Modal-body
     .fenetre-actions.objectifs-fiche-actions:not(#_) {
     padding-inline: 0;
-    background: #0e3155;
+    background: var(--verre-fond-pied);
     border: 0;
     border-top: 1px solid var(--vb-bord);
     border-radius: 0;
@@ -2322,11 +2334,11 @@ html[data-style='verre'][data-mantine-color-scheme] {
     }
   }
 }
-html[data-style='verre'][data-mantine-color-scheme='dark']
+html[data-style='verre'][data-mantine-color-scheme]
   .rd-fenetre
   .mantine-Modal-body
   .fenetre-actions.pied-fenetre:not(#_) {
-  background: #0e3155;
+  background: var(--verre-fond-pied);
   border: 0;
   border-top: 1px solid var(--vb-bord);
   box-shadow: none;

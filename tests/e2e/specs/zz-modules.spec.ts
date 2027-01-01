@@ -1,6 +1,6 @@
 /* B1 : confirmation dans le navigateur, API réelle et conservation de l'état historique. */
 import { expect, test, type Browser, type Page } from '@playwright/test';
-import { sessionAdmin, watchPage } from '../helpers';
+import { ouvrirFamille, sessionAdmin, watchPage } from '../helpers';
 
 async function open(browser: Browser, width = 1366) {
   const ctx = await browser.newContext({
@@ -14,15 +14,8 @@ async function open(browser: Browser, width = 1366) {
 
 /** Destination « Documents et liens » du menu : elle se trouve dans la famille « Documents », qu'il faut déplier. */
 async function destinationDocuments(page: Page) {
-  const nav = page.getByRole('navigation', { name: 'Navigation principale' });
-  const lien = nav.getByRole('link', { name: 'Documents et liens', exact: true });
-  // Critique Verre, constat F81 (11/12/2026) : une famille du menu complet est un bouton qui déplie, plus un lien. L'état
-  // de la famille est lu sur le bouton : après une réactivation, la famille est déjà dépliée alors que le lien n'est pas
-  // encore revenu, et un clic la replierait.
-  const famille = nav.getByRole('button', { name: 'Documents', exact: true });
-  if ((await famille.getAttribute('aria-expanded')) !== 'true') await famille.click();
-  await expect(famille).toHaveAttribute('aria-expanded', 'true');
-  return lien;
+  const nav = await ouvrirFamille(page, /^Documents$/);
+  return nav.getByRole('menuitem', { name: 'Documents et liens', exact: true });
 }
 
 test('B1 : conserve la présence reçue au premier hello quand les droits sont inchangés', async ({ browser }) => {

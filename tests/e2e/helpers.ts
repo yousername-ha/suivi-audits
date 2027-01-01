@@ -56,6 +56,22 @@ export async function attendreFenetresStables(page: Page) {
     });
 }
 
+/** Ordinateur (1 024 px et plus), dans les deux thèmes : menu horizontal (ADR 0126). Ouvre la liste d'une famille, si elle ne
+ * l'est pas déjà, et rend le menu. */
+export async function ouvrirFamille(page: Page, nom: string | RegExp) {
+  const nav = page.getByRole('navigation', { name: 'Navigation principale' });
+  const famille = nav.getByRole('button', { name: nom });
+  if ((await famille.getAttribute('aria-expanded')) !== 'true') await famille.click();
+  await expect(famille).toHaveAttribute('aria-expanded', 'true');
+  return nav;
+}
+/** Menu « Compte et administration » de l'en-tête, sur ordinateur : rend l'entrée demandée. */
+export async function entreeCompte(page: Page, nom: string) {
+  const bouton = page.getByRole('button', { name: 'Compte et administration', exact: true });
+  if ((await bouton.getAttribute('aria-expanded')) !== 'true') await bouton.click();
+  return page.getByRole('menuitem', { name: nom, exact: true });
+}
+
 export const PASSWORD = 'E2e-Mot-de-passe-2026!';
 
 /** Commande qui affiche un nouveau jeton (par défaut sur la pile locale). */

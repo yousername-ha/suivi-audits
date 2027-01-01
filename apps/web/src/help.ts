@@ -603,7 +603,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
     permission: 'parametres:lire',
     link: '/plateforme',
     steps: [
-      'Style : l’application a un seul style, « Verre » (surfaces translucides, menu en gélules), en thème sombre par défaut ou en thème clair. Le bouton du thème, dans l’en-tête, et Mon compte permettent à chacun de choisir clair, sombre ou automatique.',
+      'Style : l’application a un seul style, « Verre » (surfaces translucides, menu en haut de l’écran), en thème sombre par défaut ou en thème clair : mêmes écrans, seules les couleurs changent. Le bouton du thème, dans l’en-tête, et Mon compte permettent à chacun de choisir clair, sombre ou automatique.',
       'Thème et densité par défaut s’appliquent à toute personne qui n’a pas choisi ses propres préférences (Mon compte). Seule la permission d’écriture sur les paramètres permet de les modifier.',
     ],
   },

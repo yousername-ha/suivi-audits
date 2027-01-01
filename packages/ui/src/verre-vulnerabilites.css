@@ -48,19 +48,19 @@ html[data-style='verre'][data-mantine-color-scheme='light']
     .app-main[data-module='vulnerabilites']:not(#_),
     body:has(.app-main[data-module='vulnerabilites']:not(#_)) .mantine-Modal-root
   ) {
-  --vx-fond: #eef1f9;
+  --vx-fond: #e6eef7;
   --vx-panneau: #ffffff;
   --vx-rangee: #ffffff;
-  --vx-rangee-2: #f3f5fb;
-  --vx-survol: #e8edf9;
-  --vx-filet: #d3d9ec;
-  --vx-texte: #161b45;
-  --vx-gris: #4b5378;
-  --vx-cyan: #007280;
-  --vx-rose: #c5214b;
-  --vx-jaune: #8f5b00;
-  --vx-bleu: #2a55c2;
-  --vx-gris-trait: #6b7396;
+  --vx-rangee-2: #f0f5fb;
+  --vx-survol: #e2f0f8;
+  --vx-filet: #c5d3e3;
+  --vx-texte: #13263f;
+  --vx-gris: #40536d;
+  --vx-cyan: #006580;
+  --vx-rose: #b81f3f;
+  --vx-jaune: #875200;
+  --vx-bleu: #1a4fa3;
+  --vx-gris-trait: #64789a;
   --vx-rose-pale: #fbe7ec;
 }
 

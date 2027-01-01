@@ -2,7 +2,7 @@
    pile dédiée où le jeu a été chargé (E2E_JEU_DE_TEST=1) : la suite complète, elle, part de données vides. Il parcourt les
    écrans repris ou ajoutés par le lot « finalisation » et enregistre une capture de chacun (E2E_CAPTURES_DIR). */
 import { expect, test, type Page } from '@playwright/test';
-import { sessionAdmin, watchPage } from '../helpers';
+import { ouvrirFamille, sessionAdmin, watchPage } from '../helpers';
 
 test.skip(!process.env.E2E_JEU_DE_TEST, 'Pile avec jeu de données de test requise (E2E_JEU_DE_TEST=1).');
 const DIR = process.env.E2E_CAPTURES_DIR || '/tmp/captures';
@@ -33,16 +33,15 @@ test('jeu de test : menu, objectifs, fournisseurs, PESTEL, boîtes, carte des ri
     for (const rouge of await nav.locator('.nav-pastille[data-alerte="rouge"]').all())
       await expect(rouge).toHaveAccessibleName(/\d+ alertes? critiques?/);
     await capture(page, '01-menu-pastilles');
-    // Sept familles ; celle de la page affichée est dépliée, ouvrir « Organisation » referme « Pilotage ».
-    await expect(nav.locator('.nav-famille')).toHaveCount(7);
-    await expect(nav.getByRole('link', { name: 'Objectifs et indicateurs' })).toBeVisible();
-    // Critique Verre, constat F81 (11/12/2026) : une famille du menu complet est un bouton qui déplie, plus un lien.
-    await nav.getByRole('button', { name: 'Organisation', exact: true }).click();
-    await expect(nav.locator('.mantine-NavLink-children').filter({ visible: true })).toHaveCount(1);
-    await expect(nav.getByRole('link', { name: 'Fournisseurs', exact: true })).toBeVisible();
-    await expect(nav.getByRole('link', { name: 'Objectifs et indicateurs' })).toBeHidden();
+    // Sept familles en bandeau (ADR 0126) ; ouvrir « Organisation » referme « Pilotage ».
+    await expect(nav.locator('.bandeau-famille')).toHaveCount(7);
+    await ouvrirFamille(page, /^Pilotage/);
+    await expect(nav.getByRole('menuitem', { name: 'Objectifs et indicateurs' })).toBeVisible();
+    await ouvrirFamille(page, /^Organisation/);
+    await expect(nav.getByRole('menuitem', { name: 'Fournisseurs', exact: true })).toBeVisible();
+    await expect(nav.getByRole('menuitem', { name: 'Objectifs et indicateurs' })).toBeHidden();
     // Une destination de plusieurs rubriques affiche ses rubriques voisines au-dessus de la page.
-    await nav.getByRole('link', { name: 'Fournisseurs', exact: true }).click();
+    await nav.getByRole('menuitem', { name: 'Fournisseurs', exact: true }).click();
     await expect(page).toHaveURL(/\/pilotage\/fournisseurs$/);
     await expect(page.getByRole('navigation', { name: 'Rubriques : Fournisseurs' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Fournisseurs de l’organisation' })).toBeVisible();

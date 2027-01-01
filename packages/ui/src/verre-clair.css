@@ -47,17 +47,6 @@ html[data-style='verre'][data-mantine-color-scheme='light'] .cloche-rappels__nom
   background: #c92a2a;
 }
 
-/* ---------------------------------------------------------------- Tableau de bord : dalle phare sobre en clair
-   L'acrylique vert lumineux (halo, prisme, pastille sombre) reste au mode sombre ; en clair, verre blanc à peine teinté
-   de vert, bord fin, encre vert foncé, ombre douce. */
-html[data-style='verre'][data-mantine-color-scheme='light'] .tdb .tdb-dalle.tdb-bandeau {
-  --acr-encre: #1f3311;
-  --acr-encre-2: #3d5a1e;
-  border-color: rgba(77, 124, 15, 0.22);
-  background: linear-gradient(155deg, rgba(132, 204, 22, 0.14), rgba(132, 204, 22, 0.03) 60%), var(--verre-surface);
-  box-shadow: var(--verre-ombre-douce);
-}
-
 /* ---------------------------------------------------------------- Recherche du module Vulnérabilités : champ creux clair */
 html[data-style='verre'][data-mantine-color-scheme='light'] .rv .rv__champ {
   border-color: var(--verre-creux-bord);
@@ -65,7 +54,7 @@ html[data-style='verre'][data-mantine-color-scheme='light'] .rv .rv__champ {
   color: var(--verre-texte);
 }
 html[data-style='verre'][data-mantine-color-scheme='light'] .rv .rv__champ svg {
-  color: var(--verre-violet);
+  color: var(--verre-focus);
 }
 html[data-style='verre'][data-mantine-color-scheme='light'] .rv .rv__champ input {
   color: var(--verre-texte);
@@ -76,7 +65,7 @@ html[data-style='verre'][data-mantine-color-scheme='light'] .rv .rv__champ input
 
 /* ---------------------------------------------------------------- Contrastes en clair : sélection pâle, marque lisible */
 html[data-style='verre'][data-mantine-color-scheme='light'] .swotc-processus[aria-current='true'] {
-  background: color-mix(in srgb, var(--verre-violet) 8%, transparent);
+  background: color-mix(in srgb, var(--verre-focus) 10%, transparent);
 }
 
 /* ---------------------------------------------------------------- Fenêtres : pied sans second cadre */
@@ -109,7 +98,7 @@ html[data-style='verre'][data-mantine-color-scheme='light'] .auth-connexion > .a
   --mantine-color-dimmed: var(--verre-secondaire);
   --mantine-color-body: var(--verre-creux-fond);
   --mantine-color-default: var(--verre-gelule-fond);
-  --mantine-color-default-hover: #ffffff;
+  --mantine-color-default-hover: #e2f0f8;
   --mantine-color-default-border: var(--verre-gelule-bord);
   --mantine-color-default-color: var(--verre-texte);
   --suivi-nav-texte: var(--verre-texte);
@@ -177,5 +166,38 @@ html[data-style='verre'][data-mantine-color-scheme='light'] .auth-connexion .aut
   color: var(--verre-texte-fort);
 }
 html[data-style='verre'][data-mantine-color-scheme='light'] .auth-connexion .auth-panneau a {
-  color: var(--verre-violet);
+  color: var(--verre-focus);
+}
+
+/* ---------------------------------------------------------------- Sélection : un seul accent, le bleu canard
+   Les listes à sélection tirent leur teinte du violet du verre ; en clair, la ligne choisie prend l'accent commun. */
+html[data-style='verre'][data-mantine-color-scheme='light']
+  :is(
+    .docv-ligne[aria-pressed='true'],
+    .swotc-processus[aria-current='true'],
+    .swotc-analyse[aria-current='true'],
+    .contexte-dossier__fiche[aria-pressed='true'],
+    .expv-mode[aria-pressed='true'],
+    .vr-verre__texte[aria-pressed='true']
+  ) {
+  --verre-violet: var(--verre-focus);
+}
+/* « Mon travail » : la zone de réponse se pose sur un voile bleuté, les champs blancs s'en détachent. */
+html[data-style='verre'][data-mantine-color-scheme='light'] .travail-reponse {
+  background: #f0f5fb;
+}
+/* Voile derrière une fenêtre : bleu marine, sans le gris terne de l'encre de la charte. */
+html[data-style='verre'][data-mantine-color-scheme='light'] :is(.mantine-Modal-overlay, .mantine-Drawer-overlay) {
+  background-color: rgba(18, 52, 92, 0.34);
+}
+/* Cartes dessinées d'un voile bleu translucide : en clair, le voile se pose sur du blanc pour se détacher du fond. */
+html[data-style='verre'][data-mantine-color-scheme='light'] :is(.vb-dalle, .flux-pilotage, .swot-sector):not(#_) {
+  background-color: rgba(255, 255, 255, 0.84);
+}
+/* Pastilles aux initiales : fond moins teinté sous l'encre de la teinte, comme en sombre. */
+html[data-style='verre'][data-mantine-color-scheme='light'] .fsv-initiales {
+  background: color-mix(in srgb, var(--fsv-teinte) 14%, transparent);
+}
+html[data-style='verre'][data-mantine-color-scheme='light'] .perimetre-attention:not(#_):not(#_) {
+  color: var(--verre-ambre);
 }

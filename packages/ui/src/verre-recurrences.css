@@ -49,19 +49,19 @@ html[data-style='verre'][data-mantine-color-scheme='light']
     .app-main:has(.page-recurrences:not(#_)),
     body:has(.page-recurrences:not(#_)) :is(.mantine-Modal-root, .mantine-Drawer-root)
   ) {
-  --rec-fond: #eef1f9;
+  --rec-fond: #e6eef7;
   --rec-panneau: #ffffff;
   --rec-rangee: #ffffff;
-  --rec-rangee-2: #f3f5fb;
-  --rec-survol: #e8edf9;
-  --rec-filet: #d3d9ec;
-  --rec-texte: #161b45;
-  --rec-gris: #4b5378;
-  --rec-cyan: #007280;
-  --rec-rose: #c5214b;
-  --rec-jaune: #8f5b00;
-  --rec-bleu: #2a55c2;
-  --rec-gris-trait: #6b7396;
+  --rec-rangee-2: #f0f5fb;
+  --rec-survol: #e2f0f8;
+  --rec-filet: #c5d3e3;
+  --rec-texte: #13263f;
+  --rec-gris: #40536d;
+  --rec-cyan: #006580;
+  --rec-rose: #b81f3f;
+  --rec-jaune: #875200;
+  --rec-bleu: #1a4fa3;
+  --rec-gris-trait: #64789a;
   --rec-rose-pale: #fbe7ec;
 }
 

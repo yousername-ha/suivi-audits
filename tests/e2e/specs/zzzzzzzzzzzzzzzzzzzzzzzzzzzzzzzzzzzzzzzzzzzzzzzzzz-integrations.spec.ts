@@ -9,7 +9,7 @@
    en inscrit chaque jour). */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Browser, type Page } from '@playwright/test';
-import { preparerCompte, sessionAdmin, sessionCompte, watchPage } from '../helpers';
+import { entreeCompte, preparerCompte, sessionAdmin, sessionCompte, watchPage } from '../helpers';
 
 /** Écrans du module Vulnérabilités qui exploitent une intégration. */
 const OUTILS = [
@@ -65,7 +65,6 @@ test('Intégrations : connecteur Tenable créé, clés enregistrées sans être 
     await expect(carte.getByRole('heading', { name: 'Intégrations', exact: true })).toHaveCount(1);
     const nav = page.getByRole('navigation', { name: 'Navigation principale' });
     await expect(nav.getByRole('link', { name: 'Intégrations', exact: true })).toHaveCount(0);
-    await expect(nav.getByRole('link', { name: 'Plateforme', exact: true })).toBeVisible();
 
     await page
       .getByRole('region', { name: 'Tenable Security Center' })
@@ -240,9 +239,9 @@ test('Intégrations, lot I1 : sans le droit de lire les intégrations, ni carte 
       await sansReglage(page);
     }
     // Ni carte ni entrée « Plateforme » : l'ancienne adresse et la nouvelle ne montrent rien des intégrations.
-    await expect(
-      page.getByRole('navigation', { name: 'Navigation principale' }).getByRole('link', { name: 'Plateforme' }),
-    ).toHaveCount(0);
+    await expect(await entreeCompte(page, 'Mon compte')).toBeVisible();
+    await expect(page.getByRole('menuitem', { name: 'Plateforme' })).toHaveCount(0);
+    await page.keyboard.press('Escape');
     for (const url of ['/integrations', '/plateforme/integrations']) {
       await page.goto(url);
       await expect(page).not.toHaveURL(/\/plateforme/);

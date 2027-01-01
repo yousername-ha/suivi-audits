@@ -1,7 +1,7 @@
 /* Registres (ADR 0043) : création, périmètres hérités avec aperçu de l'impact et motif, droit attribué à une personne.
    Données fictives. */
 import { expect, test } from '@playwright/test';
-import { csrfOf, sessionAdmin, watchPage } from '../helpers';
+import { csrfOf, ouvrirFamille, sessionAdmin, watchPage } from '../helpers';
 
 test('Registres : registre créé, périmètre ajouté après aperçu de l’impact, droit de contributeur attribué', async ({
   browser,
@@ -77,10 +77,8 @@ test('Registres : registre créé, périmètre ajouté après aperçu de l’imp
     await expect(tableau.getByText('Contributeur', { exact: true })).toHaveCount(0);
 
     // Menu : la destination est dans la famille « Actions ».
-    await page
-      .getByRole('navigation', { name: 'Navigation principale' })
-      .getByRole('link', { name: 'Registres et droits' })
-      .waitFor({ state: 'visible' });
+    const nav = await ouvrirFamille(page, /^Actions/);
+    await expect(nav.getByRole('menuitem', { name: 'Registres et droits' })).toBeVisible();
     expect(problems).toEqual([]);
   } finally {
     await ctx.close();

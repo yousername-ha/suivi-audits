@@ -120,11 +120,8 @@ describe('verre-clair.css : couleurs et aplats seulement, la typographie est com
     expect(contrast('#ffffff', fond)).toBeGreaterThanOrEqual(4.5);
   });
 
-  it('dalle phare du tableau de bord : ni halo, ni prisme, ombre douce du verre', () => {
-    const phare = toutes(css).find((r) => r.prelude === `${PORTEE} .tdb .tdb-dalle.tdb-bandeau`)?.corps ?? '';
-    expect(phare).toMatch(/border-color:/);
-    expect(phare).toMatch(/box-shadow:\s*var\(--verre-ombre-douce\);/);
-    expect(phare).not.toMatch(/acr-prisme|acr-halo/);
+  it('dalle phare du tableau de bord : la même dalle dans les deux thèmes, aucune règle propre au clair (ADR 0126)', () => {
+    expect(css).not.toContain('tdb-bandeau');
   });
 
   it('aucune lueur ni ombre de texte ajoutée (box-shadow : jetons du verre ou none)', () => {

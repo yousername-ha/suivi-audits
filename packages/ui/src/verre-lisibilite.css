@@ -434,7 +434,7 @@ html[data-style='verre'][data-mantine-color-scheme] {
   --verre-champ-bord: rgba(255, 255, 255, 0.5);
 }
 html[data-style='verre'][data-mantine-color-scheme='light'] {
-  --verre-champ-bord: rgba(30, 34, 70, 0.6);
+  --verre-champ-bord: rgba(18, 52, 92, 0.66);
 }
 /* Les règles des champs (verre.css, fenêtres comprises) tracent leur bord avec --verre-creux-bord : le jeton est redéfini
    sur le champ seul, si bien que les bords de focus et d'erreur, posés par ailleurs, gardent la main. */
@@ -656,8 +656,8 @@ html[data-style='verre'][data-mantine-color-scheme] .data-table {
   --verre-ligne-survol: color-mix(in srgb, var(--verre-violet) 12%, var(--verre-surface-opaque));
 }
 html[data-style='verre'][data-mantine-color-scheme='light'] .data-table {
-  --verre-ligne-fond: color-mix(in srgb, var(--verre-relief-fond) 85%, var(--verre-surface-opaque));
-  --verre-ligne-survol: color-mix(in srgb, var(--verre-violet) 6%, var(--verre-relief-fond));
+  --verre-ligne-fond: color-mix(in srgb, var(--verre-creux-fond) 85%, var(--verre-surface-opaque));
+  --verre-ligne-survol: color-mix(in srgb, var(--verre-focus) 10%, var(--verre-creux-fond));
 }
 html[data-style='verre'][data-mantine-color-scheme] .data-table tbody td:first-child:not(#_) {
   -webkit-backdrop-filter: none;

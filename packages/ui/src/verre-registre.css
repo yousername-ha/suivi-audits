@@ -36,19 +36,19 @@ html[data-style='verre'][data-mantine-color-scheme] .registre-verre:not(#_):not(
 }
 /* ---------------------------------------------------------------- Jetons, mode clair (mêmes structures) */
 html[data-style='verre'][data-mantine-color-scheme='light'] .registre-verre:not(#_):not(#_) {
-  --reg-fond: #eef1f9;
+  --reg-fond: #e6eef7;
   --reg-panneau: #ffffff;
   --reg-rangee: #ffffff;
-  --reg-rangee-2: #f3f5fb;
-  --reg-survol: #e8edf9;
-  --reg-filet: #d3d9ec;
-  --reg-texte: #161b45;
-  --reg-gris: #4b5378;
-  --reg-cyan: #007280;
-  --reg-rose: #c5214b;
-  --reg-jaune: #8f5b00;
-  --reg-bleu: #2a55c2;
-  --reg-gris-trait: #6b7396;
+  --reg-rangee-2: #f0f5fb;
+  --reg-survol: #e2f0f8;
+  --reg-filet: #c5d3e3;
+  --reg-texte: #13263f;
+  --reg-gris: #40536d;
+  --reg-cyan: #006580;
+  --reg-rose: #b81f3f;
+  --reg-jaune: #875200;
+  --reg-bleu: #1a4fa3;
+  --reg-gris-trait: #64789a;
   --reg-sur-cyan: #ffffff;
 }
 

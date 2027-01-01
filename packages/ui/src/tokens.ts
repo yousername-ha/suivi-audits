@@ -469,8 +469,8 @@ export type EtatCouleur = keyof typeof ETATS;
     teintes par défaut, la charte pour violet, suivi et encre). */
 export const VERRE_SYSTEME = {
   clair: {
-    surface: '#F8F9FC',
-    texteIndicatif: '#5D6380',
+    surface: '#F8FBFE',
+    texteIndicatif: '#4A5D75',
     rouge: ETATS.red.texte,
     orange: ETATS.orange.texte,
   },

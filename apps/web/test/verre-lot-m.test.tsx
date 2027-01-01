@@ -216,21 +216,16 @@ describe('F22 : un seul contrôle du thème, Clair, Sombre ou Système', () => {
   });
 });
 
-/* ------------------------------------------------------------------ F23 : rangée Compte et administration */
-describe('F23 : libellés courts sous les boutons ronds de la rangée', () => {
-  it('chaque entrée a un libellé court, rendu sous le bouton, invisible aux lecteurs d’écran', () => {
-    for (const court of ["'Plateforme', 'plateforme', 'Plateforme'", "'parametres', 'Système'", "'compte', 'Compte'"])
-      expect(layout).toContain(court);
-    expect(layout).toMatch(
-      /\{rangee && \(\s*<Link to=\{to\} className="nav-rangee__libelle" aria-hidden="true" tabIndex=\{-1\} onClick=\{close\}>/,
-    );
+/* ------------------------------------------------------------------ F23 : Compte et administration */
+describe('F23 : Compte et administration dans un menu aux libellés complets (ADR 0126)', () => {
+  it('sur ordinateur, menu horizontal dans les deux thèmes : la largeur seule décide, jamais le thème', () => {
+    expect(layout).toContain("const horizontal = useMediaQuery('(min-width: 64em)');");
+    expect(layout).not.toContain('useComputedColorScheme');
   });
-  it('verre.css : grille de trois entrées, libellé lisible (13 px au moins, graisse 600)', () => {
-    const verre = feuille('verre.css');
-    expect(verre).toMatch(
-      /\.nav-administration:has\(\.nav-rangee__entree\) \{\s*display: grid;\s*(?:\/\*[^*]*\*\/\s*)?grid-template-columns: repeat\(3, minmax\(min-content, 1fr\)\);/,
-    );
-    expect(verre).toMatch(/\.nav-rangee__libelle \{[^}]*font-size: var\(--verre-texte-min\);\s*font-weight: 600;/);
+  it('la rangée de boutons ronds et ses libellés courts sont retirés', () => {
+    expect(layout).not.toContain('nav-rangee');
+    expect(feuille('verre.css')).not.toContain('nav-rangee');
+    expect(layout).toContain('{[...administration, ...outils].map(([to, label, identite]) => (');
   });
 });
 

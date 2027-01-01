@@ -1,7 +1,7 @@
 /* A3/A4/A5/A6 : après le parcours d'installation, données fictives et sessions isolées.
    Aucun renouvellement de capture de référence pour masquer un écart. */
 import { expect, test } from '@playwright/test';
-import { sessionAdmin, watchPage } from '../helpers';
+import { entreeCompte, sessionAdmin, watchPage } from '../helpers';
 
 test('A4 : une déconnexion confirmée ferme la session et les deux onglets', async ({ browser }) => {
   const { state } = await sessionAdmin(browser);
@@ -12,8 +12,8 @@ test('A4 : une déconnexion confirmée ferme la session et les deux onglets', as
   const secondProblems = watchPage(second);
   await first.goto('/documents');
   await second.goto('/');
-  await expect(second.getByRole('button', { name: 'Déconnexion' })).toBeVisible();
-  await first.getByRole('button', { name: 'Déconnexion' }).click();
+  await expect(await entreeCompte(second, 'Déconnexion')).toBeVisible();
+  await (await entreeCompte(first, 'Déconnexion')).click();
   await expect(first.getByRole('heading', { name: 'Connexion', exact: true })).toBeVisible();
   await expect(second.getByRole('heading', { name: 'Connexion', exact: true })).toBeVisible();
   expect((await ctx.request.get('/api/documents')).status()).toBe(401);
@@ -30,12 +30,12 @@ test('A4 : un échec réseau affiche une erreur et permet de réessayer', async 
   const page = await ctx.newPage();
   await page.goto('/');
   await page.route('**/api/auth/logout', (route) => route.abort());
-  await page.getByRole('button', { name: 'Déconnexion' }).click();
+  await (await entreeCompte(page, 'Déconnexion')).click();
   await expect(page.getByText('Serveur injoignable. Vérifiez la connexion réseau.')).toBeVisible();
   expect((await (await ctx.request.get('/api/auth/me')).json()).stage).toBe('ok');
   await expect(page.getByRole('heading', { name: /^Bonjour/ })).toBeVisible();
   await page.unroute('**/api/auth/logout');
-  await page.getByRole('button', { name: 'Déconnexion' }).click();
+  await (await entreeCompte(page, 'Déconnexion')).click();
   await expect(page.getByRole('heading', { name: 'Connexion', exact: true })).toBeVisible();
   await ctx.close();
 });

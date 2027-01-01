@@ -3,7 +3,7 @@
    famille, modification, suppression, accessibilité, CSP. Données fictives. */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { attendreFenetresStables, ouvrirFiltres, sessionAdmin, watchPage } from '../helpers';
+import { attendreFenetresStables, ouvrirFamille, ouvrirFiltres, sessionAdmin, watchPage } from '../helpers';
 
 test('Vulnérabilités : produits surveillés ajoutés, filtrés, modifiés puis supprimés', async ({ browser }) => {
   const ctx = await browser.newContext({
@@ -22,10 +22,11 @@ test('Vulnérabilités : produits surveillés ajoutés, filtrés, modifiés puis
   try {
     await page.goto('/vulnerabilites/produits');
     await expect(page.getByRole('heading', { name: 'Produits surveillés', level: 1 })).toBeVisible();
-    // Entrée du menu : Risques > Vulnérabilités, dépliée sur la page affichée ; depuis le lot PC1, elle ouvre la « Vue
+    // Entrée du menu : Risques > Vulnérabilités ; depuis le lot PC1, elle ouvre la « Vue
     // d'ensemble », premier onglet du module, et « Produits surveillés » est l'onglet courant de cette page.
-    const nav = page.getByRole('navigation', { name: 'Navigation principale' });
-    await expect(nav.getByRole('link', { name: 'Vulnérabilités' })).toHaveAttribute('href', '/vulnerabilites/vue');
+    const nav = await ouvrirFamille(page, /^Risques/);
+    await expect(nav.getByRole('menuitem', { name: 'Vulnérabilités' })).toHaveAttribute('href', '/vulnerabilites/vue');
+    await page.keyboard.press('Escape');
     await expect(
       page
         .getByRole('navigation', { name: 'Rubriques : Vulnérabilités' })
