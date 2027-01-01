@@ -57,6 +57,23 @@ ecrire_env() {
   fi
 }
 
+# Adresse d'écoute de l'hôte (BIND_ADDR) : celle de .env, sinon celle du modèle, que la première installation recopie.
+adresse_ecoute() {
+  local modele
+  modele=$(sed -n 's/^BIND_ADDR=//p' "$REPO/.env.example" 2> /dev/null | tail -n 1 || true)
+  valeur_env BIND_ADDR "${modele:-0.0.0.0}"
+}
+# Vrai si un service déjà lancé empêche d'écouter sur ce port : n'importe lequel si l'on écoute sur toutes les adresses ;
+# sinon, un service sur la même adresse ou sur toutes.
+port_occupe() {
+  local port="$1" ecoute="$2" locales
+  locales=$(ss -ltnH "sport = :$port" 2> /dev/null | awk '{ print $4 }' || true)
+  case "$ecoute" in
+    '' | 0.0.0.0) [ -n "$locales" ] ;;
+    *) printf '%s\n' "$locales" | grep -qxF -e "$ecoute:$port" -e "0.0.0.0:$port" -e "*:$port" -e "[::]:$port" ;;
+  esac
+}
+
 dossier_donnees() { valeur_env DATA_DIR "$DATA_DIR_DEFAUT"; }
 # Clés age des sauvegardes (ADR 0077) : dans le dossier des données, créées et tenues à jour par l'exécutant des sauvegardes
 # (clé du serveur générée, clé publique de secours recopiée de l'application), sauf chemins explicites dans l'environnement.
