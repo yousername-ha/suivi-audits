@@ -1,5 +1,6 @@
 /* Incidents, RETEX et cellules de crise rattachés à un périmètre (BUG-044) : un compte non rattaché au périmètre d'un
    incident ne le lit pas et ne le modifie pas ; un compte rattaché au parent le voit. Données fictives. */
+import { jourParis } from '@suivi/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createTestApp, login, makeUser, seedState, type Agent, type TestApp } from './helpers.js';
 
@@ -169,7 +170,8 @@ describe('exercices de continuité et cellule de crise (BUG-066)', () => {
     const ex = await admin.post(`/api/grc/${COMMUN}/objects`, {
       kind: 'continuity_exercise',
       name: 'Exercice fictif de bascule',
-      data: { plannedAt: '2026-12-01' },
+      // La synthèse compte les exercices de l'année en cours : date relative, pour passer aussi après le 31 décembre.
+      data: { plannedAt: `${jourParis().slice(0, 4)}-12-01` },
     });
     expect(ex.statusCode, ex.body).toBe(200);
     const ref = `object:${ex.json().id}`;

@@ -123,7 +123,10 @@ test('Pilotage : action réelle, cinq vues synchronisées, historique et clôtur
     const dialog = page.getByRole('dialog');
     await dialog.getByLabel('Nom de la fiche', { exact: true }).fill('Action synchronisée de recette');
     await dialog.getByLabel('Description', { exact: true }).fill('Vérification de non-régression et preuve');
-    await dialog.getByLabel('Échéance', { exact: true }).fill(new Date().toISOString().slice(0, 10) + 'T09:00');
+    // Jour de Paris, comme le mois ouvert par le calendrier : en UTC, l'action tombait dans le mois précédent entre minuit
+    // et 1 h (2 h en été) le premier du mois.
+    const jourDeParis = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date());
+    await dialog.getByLabel('Échéance', { exact: true }).fill(jourDeParis + 'T09:00');
     await dialog.getByRole('button', { name: 'Enregistrer', exact: true }).click();
     await expect(dialog).toHaveCount(0);
     for (const name of ['Kanban', 'Calendrier', 'Planning / Gantt', 'Tableau de bord', 'Liste']) {
