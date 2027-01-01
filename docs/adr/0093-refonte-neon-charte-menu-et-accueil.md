@@ -23,7 +23,7 @@ Le RSSI a validé une refonte graphique « Neon », préparée sur une branche d
 de dossier (décisions, maquettes, captures approuvées, sources de référence). La version actuelle a évolué depuis : plusieurs
 modules ont été retirés (ADR 0084, 0087, 0088, 0089, 0090, 0091) et d'autres sont plus récents que la référence. Le portage
 se fait donc par lots sur la version actuelle, après un audit de compatibilité
-([docs/refonte-neon/AUDIT-CIBLE.md](../refonte-neon/AUDIT-CIBLE.md)), sans réintroduire de module retiré ni changer les
+([docs/refonte-neon/AUDIT-CIBLE.md](https://github.com/yousername-ha/suivi-audits/blob/v7.9.0/docs/refonte-neon/AUDIT-CIBLE.md)), sans réintroduire de module retiré ni changer les
 droits, les calculs ou les contrats existants.
 
 ## Décision (lot 1)

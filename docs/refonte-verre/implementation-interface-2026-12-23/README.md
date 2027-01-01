@@ -30,4 +30,4 @@ La migration `111` attribue des repères durables. Un renommage peut déplacer l
 
 Les essais Windows natifs restent ouverts. Voir la [recette](INTEGRATION-ET-RECETTE.md#vérifications-consignées).
 
-Pour l’historique complet, consulter [HANDOVER](../../../HANDOVER.md), le [journal](../../../CHANGELOG.md) et les [repères visuels](../REPERES-VISUELS.md). L’ancienne [remise Neon](../../refonte-neon/implementation-interface-2026-11-21/README.md) reste une référence historique.
+Pour l’historique complet, consulter [HANDOVER](../../../HANDOVER.md), le [journal](../../../CHANGELOG.md) et les [repères visuels](../REPERES-VISUELS.md). L’ancienne [remise Neon](https://github.com/yousername-ha/suivi-audits/blob/v7.9.0/docs/refonte-neon/implementation-interface-2026-11-21/README.md) reste une référence historique.

@@ -20,6 +20,13 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 - En thème clair, sur un écran large, le nom de la personne et le bouton « Déconnexion » s'affichent de nouveau en entier en haut à droite (session « Imaginer des écrans inspirés de Tenacy »).
 
+### Retiré
+
+- **Ancienne documentation graphique et pile d'essai** (décision du RSSI du 01/01/2027) : `docs/refonte-neon`, `docs/refonte-ui`,
+  `captures-archive`, `captures-jdt` (copies de `docs/archive/ancienne-interface`), `docker-compose.verre.yml` et
+  `scripts/evaluation-verre`. Ils restent lisibles à l'étiquette `v7.9.0`, vers laquelle pointent désormais les liens. Aucun
+  effet sur l'application (session « Nettoyer le dépôt GitHub »).
+
 ## [7.9.0] — 2027-01-01
 
 Refonte de l'interface : « Verre » devient le seul affichage de l'application. Cette section est une synthèse ; le
@@ -427,9 +434,9 @@ démonstration qui remplit ce module ; des pages plus rapides pour qui n'est pas
 nouvelle, aucun changement du contrat de l'API. À la mise à jour, l'interface est reconstruite avec l'image. À la mise à jour, l'interface est reconstruite avec l'image.
 Les préférences explicites de taille et le mode mural sont conservés. L'essai « boîte d'outils claire ou bleu nuit » de
 « Mon compte » disparaît : la boîte est bleu nuit dans les deux thèmes.
-Dossiers : [fiches sobres et harmonisation du 22/11/2026](docs/refonte-neon/integration-fiches-sobres-2026-11-22/README.md),
-[intégration et recette sur pile réelle du 22/11/2026](docs/refonte-neon/integration-2026-11-22/README.md),
-[dossier préparé par la session « Codex »](docs/refonte-neon/implementation-interface-2026-11-21/README.md).
+Dossiers : [fiches sobres et harmonisation du 22/11/2026](https://github.com/yousername-ha/suivi-audits/blob/v7.9.0/docs/refonte-neon/integration-fiches-sobres-2026-11-22/README.md),
+[intégration et recette sur pile réelle du 22/11/2026](https://github.com/yousername-ha/suivi-audits/blob/v7.9.0/docs/refonte-neon/integration-2026-11-22/README.md),
+[dossier préparé par la session « Codex »](https://github.com/yousername-ha/suivi-audits/blob/v7.9.0/docs/refonte-neon/implementation-interface-2026-11-21/README.md).
 
 Autres changements de cette version :
 
@@ -547,7 +554,7 @@ Autres changements de cette version :
   source. Libellés et noms accessibles inchangés.
 
 - **Fiches sobres** (direction validée par le RSSI le 22/11/2026, habillage de la session « Codex », intégration et
-  recette sur pile réelle par la session Coeur — [détails](docs/refonte-neon/integration-fiches-sobres-2026-11-22/README.md)) :
+  recette sur pile réelle par la session Coeur — [détails](https://github.com/yousername-ha/suivi-audits/blob/v7.9.0/docs/refonte-neon/integration-fiches-sobres-2026-11-22/README.md)) :
   fenêtres à fond blanc opaque, champs rectangulaires compacts, séparateurs discrets, validation en contour bleu pétrole,
   « Annuler » et « Fermer » neutres dans toutes les fenêtres, suppressions en rouge ; même composition en sombre.
   L'explication d'un champ se replie derrière un bouton « Aide sur ce champ » (Échap la referme, le lecteur d'écran la
@@ -565,20 +572,20 @@ Autres changements de cette version :
   pour un risque), jamais « Suite 2 ». Un champ d'une autre partie atteint au clavier ou par son libellé affiche sa
   partie. Une fenêtre dont le contenu ne peut pas être découpé sans risque (document intégré, bloc plus haut qu'une
   partie) garde son défilement habituel. Prototype de la session « Codex », moteur repris et recetté sur pile réelle
-  par la session Coeur ([détails](docs/refonte-neon/integration-2026-11-22/README.md)).
+  par la session Coeur ([détails](https://github.com/yousername-ha/suivi-audits/blob/v7.9.0/docs/refonte-neon/integration-2026-11-22/README.md)).
 - **Commandes en contour** : boutons transparents à contour bleu/cyan, « Annuler » discret, couleurs métier (rouge de
   suppression, états) conservées. _(session « Codex » (`01a193c1-316c-7677-831f-2f31592aa052`))_
 - **Proportions des formulaires** : codes, dates, états et responsables reçoivent des largeurs adaptées. Les aides passent
   sous les saisies pour aligner les champs voisins ; les listes longues se replient dans un menu borné. Les fiches lg/xl
   deviennent moins larges, avec des colonnes adaptées à leur espace réel. Les grands graphiques et tableaux gardent leur
-  place utile. [Détails et recette](docs/refonte-neon/proportions-fenetres-2026-11-21/README.md) ; aucune migration,
+  place utile. [Détails et recette](https://github.com/yousername-ha/suivi-audits/blob/v7.9.0/docs/refonte-neon/proportions-fenetres-2026-11-21/README.md) ; aucune migration,
   dépendance ou modification du contrat API.
   _(session « Codex » (`01a193c1-316c-7677-831f-2f31592aa052`))_
 - **Harmonisation des outils et fenêtres** : vues en icônes, recherche et filtres réunis dans la même boîte de verre
   bleu nuit sur les deux thèmes. Les écrans existants conservent leurs champs, callbacks et soumissions ; les filtres
   fermés restent dans leur formulaire. Fenêtres centrées et moins volumineuses, champs courts en colonnes, aides et
   historique repliés, actions maintenues en bas et pictogrammes centrés. Détails, captures fictives et contrôles dans le
-  [dossier de reprise](docs/refonte-neon/harmonisation-plateforme-2026-11-21/README.md). Aucune migration ou dépendance ;
+  [dossier de reprise](https://github.com/yousername-ha/suivi-audits/blob/v7.9.0/docs/refonte-neon/harmonisation-plateforme-2026-11-21/README.md). Aucune migration ou dépendance ;
   recette Docker/API réelle et validation des images à effectuer.
   _(session « Codex » (`01a193c1-316c-7677-831f-2f31592aa052`))_
 - **Densité de travail** : le normal devient plus resserré que l’ancien compact, et le compact resserre encore le cadre,
@@ -1036,7 +1043,7 @@ rôle personnalisé qui portait déjà l'action « Administrer » du module « T
   dans une heure. ») dans une alerte « Import refusé » de la fenêtre d'import, qui reste ouverte. (session « Module
   surveillance vulnérabilités SMSI »)
 - **Onglets aux couleurs du menu, une seule forme sur toute la plateforme, à l'essai** (décisions du RSSI du 19/11/2026,
-  sur maquettes ; [docs/refonte-neon/ONGLETS-BLEU-MENU.md](docs/refonte-neon/ONGLETS-BLEU-MENU.md)). Deux formes sont à
+  sur maquettes ; [docs/refonte-neon/ONGLETS-BLEU-MENU.md](https://github.com/yousername-ha/suivi-audits/blob/v7.9.0/docs/refonte-neon/ONGLETS-BLEU-MENU.md)). Deux formes sont à
   l'essai : une barre bleu nuit avec l'onglet actif en bleu du menu (par défaut), ou des pastilles avec l'onglet actif en bleu
   nuit. Chaque personne choisit dans Mon compte > Affichage, « Onglets de page (essai) » (préférence d'affichage
   `onglets`, facultative, enregistrée sur le serveur). La forme s'applique à tous les onglets horizontaux : rubriques sous le
@@ -1045,7 +1052,7 @@ rôle personnalisé qui portait déjà l'action « Administrer » du module « T
   fois le choix fait. Aucune migration. _(Session « Refonte Neon suivi-audits » (`session_01EnWdzg9gxV5Kzkp9Y5WBcd`).)_
 
 - **Police Lexend, liens et sélecteurs redessinés sur toute la plateforme** (décisions du RSSI du 19/11/2026, sur maquettes ;
-  [docs/refonte-neon/TYPOGRAPHIE-LEXEND.md](docs/refonte-neon/TYPOGRAPHIE-LEXEND.md)). Lexend remplace Inter, hébergée par
+  [docs/refonte-neon/TYPOGRAPHIE-LEXEND.md](https://github.com/yousername-ha/suivi-audits/blob/v7.9.0/docs/refonte-neon/TYPOGRAPHIE-LEXEND.md)). Lexend remplace Inter, hébergée par
   la plateforme (SIL OFL), y compris dans l'Assistant RSSI et la page de maintenance des mises à jour. Texte courant sans
   resserrement, titres moins gras (600) et graisse intermédiaire à 500. Les liens prennent le bleu du menu, avec un
   soulignement fin et pâle qui fonce au survol ou au focus, au lieu du bleu souligné du navigateur ou des pastilles des
@@ -1054,7 +1061,7 @@ rôle personnalisé qui portait déjà l'action « Administrer » du module « T
   Aucune migration, aucune API. _(Session « Refonte Neon suivi-audits » (`session_01EnWdzg9gxV5Kzkp9Y5WBcd`).)_
 
 - **Tableau de bord unique de l'accueil, au style de la vue analytique** (décisions du RSSI du 19/11/2026, sur maquettes ;
-  [ADR 0108](docs/adr/0108-tableau-de-bord-unique.md), [docs/refonte-neon/TABLEAU-DE-BORD-UNIQUE.md](docs/refonte-neon/TABLEAU-DE-BORD-UNIQUE.md)).
+  [ADR 0108](docs/adr/0108-tableau-de-bord-unique.md), [docs/refonte-neon/TABLEAU-DE-BORD-UNIQUE.md](https://github.com/yousername-ha/suivi-audits/blob/v7.9.0/docs/refonte-neon/TABLEAU-DE-BORD-UNIQUE.md)).
   La vue analytique et le tableau personnalisable ne font plus qu'un : par défaut la disposition de la vue analytique,
   modifiable par « Modifier la disposition ». Toutes les dalles prennent le cadre et les chiffres des cartes Neon, avec la
   flèche de détail. En modification : « + Ajouter une dalle » ouvre le catalogue de toutes les dalles par famille (Pilotage,
@@ -1321,7 +1328,7 @@ annoncée sur la page de maintenance, même certificat). Aucune action. (session
 ### Modifié
 
 - **Ergonomie, lot 2 : suite du relevé sur grand écran** (décisions du RSSI du 18/11/2026, sur maquettes ;
-  [docs/refonte-neon/ERGONOMIE-LOT2.md](docs/refonte-neon/ERGONOMIE-LOT2.md)). Processus : le bandeau « Périmètre affiché »,
+  [docs/refonte-neon/ERGONOMIE-LOT2.md](https://github.com/yousername-ha/suivi-audits/blob/v7.9.0/docs/refonte-neon/ERGONOMIE-LOT2.md)). Processus : le bandeau « Périmètre affiché »,
   qui répétait la liste de l'en-tête, est retiré, les chiffres du périmètre tiennent sur une ligne et les cartes se
   resserrent pour montrer davantage de processus. Éléments par périmètre : la liste « Périmètre » est visible à côté de la
   boîte d'outils. Documents : les étiquettes se filtrent sur le titre de leur colonne, avec des cases à cocher, et la
@@ -1333,7 +1340,7 @@ annoncée sur la page de maintenance, même certificat). Aucune action. (session
   API. _(Session « Refonte Neon suivi-audits » (`session_01EnWdzg9gxV5Kzkp9Y5WBcd`).)_
 
 - **Écran de connexion aux couleurs du menu** (décisions du RSSI du 19/11/2026, sur maquettes ;
-  [docs/refonte-neon/CONNEXION-BLEU-MENU.md](docs/refonte-neon/CONNEXION-BLEU-MENU.md)). Le violet laisse la place au bleu
+  [docs/refonte-neon/CONNEXION-BLEU-MENU.md](https://github.com/yousername-ha/suivi-audits/blob/v7.9.0/docs/refonte-neon/CONNEXION-BLEU-MENU.md)). Le violet laisse la place au bleu
   du menu. Le panneau reste blanc. Les cartes Identifiant et Mot de passe prennent le bleu nuit du menu, comme le bouton
   « Se connecter », qui reçoit l'effet verre de la recherche du menu avec sa lueur bleue qui fait le tour (arrêtée par le
   mouvement réduit). La ligne du fond et ses ronds passent en bleu, et les ronds portent des référentiels de cybersécurité
@@ -2055,7 +2062,7 @@ barre animée sans chiffre. Un registre privé (`UPDATER_DOCKER_CONFIG` dans `.e
   _(Session « Assistant RSSI intégré plateforme » (`session_01EnWdzfTjPHLznQbaTS7Ugc`).)_
 
 - **Ergonomie sur grand écran : en-tête compact et boîte d'outils commune** (demande du RSSI pour la 7.3.0, modèle validé le
-  16/11/2026 ; relevé : [docs/refonte-neon/RELEVE-ECRAN-1920.md](docs/refonte-neon/RELEVE-ECRAN-1920.md)). Les données
+  16/11/2026 ; relevé : [docs/refonte-neon/RELEVE-ECRAN-1920.md](https://github.com/yousername-ha/suivi-audits/blob/v7.9.0/docs/refonte-neon/RELEVE-ECRAN-1920.md)). Les données
   arrivent plus haut à l'écran : titre de page compact, d'une seule taille partout, avec la petite liste « Périmètre affiché »
   sur la même ligne ; la phrase générique de description est retirée et les explications longues sont repliées sous « À
   propos de cette page » ; marge haute réduite sous la barre du haut. Toutes les listes partagent une même boîte d'outils bleu
@@ -2589,7 +2596,7 @@ personnes, groupes et fonctions déjà désignés comme responsables d'une actio
 ### Modifié
 
 - **Refonte Neon, lot 2 : fenêtres « Biseau » et lignes ouvrables** ([ADR 0093](docs/adr/0093-refonte-neon-charte-menu-et-accueil.md),
-  [rapport du lot](docs/refonte-neon/LOT-2-FENETRES-LIGNES.md)) : habillage commun des fenêtres et panneaux (cadre à angles coupés,
+  [rapport du lot](https://github.com/yousername-ha/suivi-audits/blob/v7.9.0/docs/refonte-neon/LOT-2-FENETRES-LIGNES.md)) : habillage commun des fenêtres et panneaux (cadre à angles coupés,
   formulaires harmonisés) à **hauteur naturelle** : une fiche longue fait défiler le voile extérieur, sans ascenseur dans la fiche ; les
   fenêtres RETEX, plein écran et le menu mobile gardent leur présentation. La **ligne entière d'une fiche** s'ouvre au clic, à Entrée ou à
   Espace, avec la même ouverture et les mêmes droits que la commande existante (boutons « Ouvrir » conservés) ; les commandes de la ligne
@@ -2598,7 +2605,7 @@ personnes, groupes et fonctions déjà désignés comme responsables d'une actio
   changement de droits, de données ni d'API. _(Session « Refonte Neon suivi-audits ».)_
 
 - **Refonte Neon, lot 1 : menu bleu nuit et vue analytique de l'accueil** ([ADR 0093](docs/adr/0093-refonte-neon-charte-menu-et-accueil.md),
-  [audit](docs/refonte-neon/AUDIT-CIBLE.md), [rapport du lot](docs/refonte-neon/LOT-1-MENU-DASHBOARD.md)) : palette Neon de la charte (jetons
+  [audit](https://github.com/yousername-ha/suivi-audits/blob/v7.9.0/docs/refonte-neon/AUDIT-CIBLE.md), [rapport du lot](https://github.com/yousername-ha/suivi-audits/blob/v7.9.0/docs/refonte-neon/LOT-1-MENU-DASHBOARD.md)) : palette Neon de la charte (jetons
   `tokens.ts`, rayons inchangés) ; menu latéral **bleu nuit opaque, identique dans les deux thèmes**, une teinte par identité d'entrée,
   pictogrammes animés (transform et opacity seulement) avec bouton de pause et respect du mouvement réduit, nombre réel de destinations
   lisibles ; **logo de l'organisation** (Plateforme > Général) en tête du menu et dans l'en-tête, pastille de l'application à défaut. L'accueil
