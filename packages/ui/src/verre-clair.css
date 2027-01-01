@@ -215,4 +215,7 @@ html[data-style='verre'][data-mantine-color-scheme='light'] {
   .a-propos summary:not(#_) {
     color: var(--verre-focus);
   }
+  .mantine-Button-root.commande-neon[data-variant='default']:not(:disabled, [data-disabled], #_):hover {
+    border-color: var(--verre-focus);
+  }
 }
