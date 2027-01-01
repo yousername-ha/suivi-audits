@@ -3,7 +3,7 @@
    critique Verre, constat F86). */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { sessionAdmin, watchPage } from '../helpers';
+import { entreeCompte, sessionAdmin, watchPage } from '../helpers';
 
 test('Administration : deux pages à cartes, détail en fenêtre centrée, anciennes adresses valables', async ({
   browser,
@@ -20,12 +20,11 @@ test('Administration : deux pages à cartes, détail en fenêtre centrée, ancie
     problems = watchPage(page);
   try {
     await page.goto('/');
-    const menu = page.getByRole('navigation');
-    await expect(menu.getByRole('link', { name: 'Plateforme', exact: true })).toBeVisible();
-    await expect(menu.getByRole('link', { name: 'Configuration système', exact: true })).toBeVisible();
+    await expect(await entreeCompte(page, 'Plateforme')).toBeVisible();
+    await expect(await entreeCompte(page, 'Configuration système')).toBeVisible();
 
     // Page « Plateforme » : une carte par domaine, avec son résumé.
-    await menu.getByRole('link', { name: 'Plateforme', exact: true }).click();
+    await (await entreeCompte(page, 'Plateforme')).click();
     await expect(page).toHaveURL(/\/plateforme$/);
     await expect(page.getByRole('heading', { name: 'Plateforme', level: 1 })).toBeVisible();
     // Cartes rangées sous quatre sections (critique Verre, constat F73, 11/12/2026) : section en niveau 2, carte en niveau 3.
@@ -83,12 +82,13 @@ test('Administration : deux pages à cartes, détail en fenêtre centrée, ancie
     await page.getByRole('link', { name: /^Configuration du pilotage/ }).click();
     await expect(page).toHaveURL(/\/pilotage\/configuration$/);
     await expect(page.getByRole('heading', { name: 'Configuration du pilotage', level: 1 })).toBeVisible();
-    await expect(menu.getByRole('link', { name: 'Plateforme', exact: true })).toHaveAttribute('data-active', 'true');
+    await expect(await entreeCompte(page, 'Plateforme')).toHaveAttribute('aria-current', 'page');
+    await page.keyboard.press('Escape');
     await page.getByRole('link', { name: '← Plateforme' }).click();
     await expect(page).toHaveURL(/\/plateforme$/);
 
     // Page « Configuration système ».
-    await menu.getByRole('link', { name: 'Configuration système', exact: true }).click();
+    await (await entreeCompte(page, 'Configuration système')).click();
     await expect(page).toHaveURL(/\/systeme$/);
     for (const titre of [
       'Sauvegardes et restauration',

@@ -126,10 +126,10 @@ describe('verre.css : repli opaque et accessibilité', () => {
 
   it('variante claire : texte foncé sur verre blanc', () => {
     const clair = regles(css).find((r) => r.prelude === `${PORTEE}[data-mantine-color-scheme='light']`);
-    // Mode clair sobre (demande du RSSI du 02/12/2026) : texte foncé non noir, verre blanc presque opaque, bord fin foncé.
-    expect(clair?.corps).toMatch(/--verre-texte:\s*#1f2639;/);
-    expect(clair?.corps).toMatch(/--verre-surface:\s*linear-gradient\(150deg, rgba\(255, 255, 255, 0\.9\)/);
-    expect(clair?.corps).toMatch(/--verre-bord:\s*rgba\(30, 34, 70, 0\.1\);/);
+    // Mode clair accordé au bleu sombre (ADR 0126) : texte foncé non noir, verre blanc presque opaque, bord fin foncé.
+    expect(clair?.corps).toMatch(/--verre-texte:\s*#13263f;/);
+    expect(clair?.corps).toMatch(/--verre-surface:\s*linear-gradient\(120deg, rgba\(255, 255, 255, 0\.94\)/);
+    expect(clair?.corps).toMatch(/--verre-bord:\s*rgba\(18, 60, 110, 0\.2\);/);
   });
 
   it('verre bleu sombre sans reflet, avec une ombre légère', () => {

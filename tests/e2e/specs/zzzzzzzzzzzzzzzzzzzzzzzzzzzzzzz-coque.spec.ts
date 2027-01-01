@@ -44,16 +44,18 @@ for (const [nom, largeur, hauteur] of AFFICHAGES) {
     try {
       await page.goto('/pilotage/synthese');
       await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
-      const selecteurs = largeur >= 576 ? ['.shell-top', '.shell-nav-inner'] : ['.shell-top'];
+      // Ordinateur : menu horizontal, dans l'en-tête (ADR 0126) ; tablette : menu replié, à gauche.
+      const menuLateral = largeur >= 576 && largeur < 1024;
+      const selecteurs = menuLateral ? ['.shell-top', '.shell-nav-inner'] : ['.shell-top'];
       const { avant, apres } = await positionsApresDefilement(page, selecteurs);
       expect(avant.every((v) => Number.isFinite(v))).toBe(true);
       // L'en-tête ne bouge pas ; le menu (collant) reste visible, sous l'en-tête, sans s'éloigner de sa position de départ.
       expect(apres[0]).toBe(avant[0]);
-      if (largeur >= 576) {
+      if (menuLateral) {
         expect(apres[1]).toBeGreaterThanOrEqual(0);
         expect(apres[1]).toBeLessThanOrEqual(avant[1]!);
       }
-      if (largeur >= 576) {
+      if (menuLateral) {
         // Le menu est borné à la hauteur de la fenêtre et défile seul s'il est plus long, sans barre de défilement visible.
         const borne = await page.evaluate(() => {
           const el = document.querySelector('.shell-nav-inner') as HTMLElement;

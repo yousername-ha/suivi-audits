@@ -2,7 +2,7 @@
    rattachement et détachement d'un objectif, présence du processus dans la cartographie. Données fictives. */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { csrfOf, sessionAdmin, watchPage } from '../helpers';
+import { csrfOf, ouvrirFamille, sessionAdmin, watchPage } from '../helpers';
 
 test('Processus : cartes par type, sous-processus, rattachement d’un objectif, cartographie', async ({ browser }) => {
   const ctx = await browser.newContext({
@@ -27,7 +27,11 @@ test('Processus : cartes par type, sous-processus, rattachement d’un objectif,
     expect(r.ok(), await r.text()).toBe(true);
 
     // Menu : l'onglet « Processus » est dans Organisation.
-    await page.getByRole('link', { name: 'Processus', exact: true }).click();
+    await (
+      await ouvrirFamille(page, /^Organisation/)
+    )
+      .getByRole('menuitem', { name: 'Processus', exact: true })
+      .click();
     await expect(page).toHaveURL(/\/pilotage\/processus-cartes$/);
     await expect(page.getByRole('heading', { name: 'Processus', level: 1 })).toBeVisible();
 

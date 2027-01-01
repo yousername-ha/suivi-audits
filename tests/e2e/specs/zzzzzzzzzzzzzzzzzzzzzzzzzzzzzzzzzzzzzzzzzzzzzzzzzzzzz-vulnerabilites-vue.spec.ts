@@ -6,7 +6,7 @@
    redirection, route de lecture, tuiles, tableau, capteurs, accessibilité en clair et en sombre, CSP. */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { ouvrirFiltres, sessionAdmin, watchPage } from '../helpers';
+import { ouvrirFamille, ouvrirFiltres, sessionAdmin, watchPage } from '../helpers';
 
 for (const [mode, scheme] of [
   ['clair', 'light'],
@@ -41,20 +41,14 @@ for (const [mode, scheme] of [
       const onglets = page.getByRole('navigation', { name: 'Rubriques : Vulnérabilités' });
       await expect(onglets.getByRole('link').first()).toHaveText('Vue d’ensemble');
       await expect(onglets.getByRole('link', { name: 'Vue d’ensemble' })).toHaveAttribute('aria-current', 'page');
-      // Clair : menu latéral, la famille de la page est dépliée. Sombre (Verre) : bandeau horizontal, la famille « Risques »
-      // ouvre la liste de ses destinations.
-      const nav = page.getByRole('navigation', { name: 'Navigation principale' });
-      if (mode === 'sombre') {
-        await nav.getByRole('button', { name: /^Risques/ }).click();
-        const destination = nav.getByRole('menuitem', { name: 'Vulnérabilités' });
-        await expect(destination).toBeVisible();
-        await expect(destination).toHaveAttribute('href', '/vulnerabilites/vue');
-        await expect(destination).toHaveAttribute('aria-current', 'page');
-        await page.keyboard.press('Escape');
-        await expect(destination).toBeHidden();
-      } else {
-        await expect(nav.getByRole('link', { name: 'Vulnérabilités' })).toHaveAttribute('href', '/vulnerabilites/vue');
-      }
+      // Bandeau horizontal dans les deux thèmes (ADR 0126) : la famille « Risques » ouvre la liste de ses destinations.
+      const nav = await ouvrirFamille(page, /^Risques/);
+      const destination = nav.getByRole('menuitem', { name: 'Vulnérabilités' });
+      await expect(destination).toBeVisible();
+      await expect(destination).toHaveAttribute('href', '/vulnerabilites/vue');
+      await expect(destination).toHaveAttribute('aria-current', 'page');
+      await page.keyboard.press('Escape');
+      await expect(destination).toBeHidden();
 
       // Niveau d'alerte, radar vide, aucun bandeau d'alerte critique.
       const niveau = page.getByRole('region', { name: 'Niveau d’alerte' });

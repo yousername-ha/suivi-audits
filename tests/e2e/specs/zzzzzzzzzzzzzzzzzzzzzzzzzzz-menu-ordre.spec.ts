@@ -7,8 +7,8 @@ import { csrfOf, sessionAdmin, watchPage } from '../helpers';
 const familles = (page: Page) =>
   page
     .getByRole('navigation', { name: 'Navigation principale' })
-    .locator('.nav-famille')
-    .evaluateAll((els) => els.map((e) => e.getAttribute('data-famille')));
+    .locator('.bandeau-famille')
+    .evaluateAll((els) => els.map((e) => e.getAttribute('data-tri')?.replace(/^f:/, '')));
 
 async function glisser(page: Page, source: Locator, cible: Locator) {
   const a = (await source.boundingBox())!;

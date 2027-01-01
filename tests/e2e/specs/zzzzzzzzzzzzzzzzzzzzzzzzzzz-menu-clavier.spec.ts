@@ -1,7 +1,7 @@
 /* Menu au clavier (R15) : familles atteignables et activables sans souris, focus visible dans les deux thèmes, menu mobile
    (390 px) ouvert et fermé au clavier avec retour du focus, aucun défilement horizontal de la page. */
 import { expect, test, type Page } from '@playwright/test';
-import { sessionAdmin, watchPage } from '../helpers';
+import { entreeCompte, ouvrirFamille, sessionAdmin, watchPage } from '../helpers';
 
 /** Le focus clavier est visible : un contour (outline) ou une ombre portée est appliqué à l'élément actif. */
 async function focusVisible(page: Page) {
@@ -28,8 +28,7 @@ for (const theme of ['light', 'dark'] as const) {
       await page.goto('/');
       const nav = page.getByRole('navigation', { name: 'Navigation principale' });
       // Critique Verre, constat F81 (11/12/2026) : une famille du menu complet est un bouton qui déplie, plus un lien.
-      // En sombre, le menu est un bandeau horizontal (refonte Verre) : la famille ouvre une liste déroulante.
-      const bandeau = theme === 'dark';
+      // Le menu est un bandeau horizontal dans les deux thèmes (ADR 0126) : la famille ouvre une liste déroulante.
       const famille = nav.getByRole('button', { name: /^Risques/ }).first();
       await expect(famille).toHaveAttribute('aria-expanded', 'false');
       await famille.focus();
@@ -37,12 +36,12 @@ for (const theme of ['light', 'dark'] as const) {
       await page.keyboard.press('Shift+Tab');
       await expect(famille).toBeFocused();
       expect(await focusVisible(page)).toBe(true);
-      // Entrée déplie la famille ; Tab (flèche bas dans la liste du bandeau) mène à sa première destination, que Entrée ouvre.
+      // Entrée ouvre la famille ; flèche bas mène à sa première destination, que Entrée ouvre.
       await page.keyboard.press('Enter');
-      const destination = nav.getByRole(bandeau ? 'menuitem' : 'link', { name: 'Gestion des risques' });
+      const destination = nav.getByRole('menuitem', { name: 'Gestion des risques' });
       await expect(destination).toBeVisible();
       await expect(famille).toHaveAttribute('aria-expanded', 'true');
-      await page.keyboard.press(bandeau ? 'ArrowDown' : 'Tab');
+      await page.keyboard.press('ArrowDown');
       await expect(destination).toBeFocused();
       expect(await focusVisible(page)).toBe(true);
       await page.keyboard.press('Enter');
@@ -71,9 +70,11 @@ test('En-tête : « Mes rappels » au clavier par la cloche ; la configuration d
     await famille.focus();
     await page.keyboard.press('Enter');
     // 7.6.1 : « Mes rappels » quitte le menu du Pilotage pour une cloche dans l'en-tête, à gauche du compte.
-    await expect(nav.getByRole('link', { name: 'Mes rappels' })).toHaveCount(0);
-    await expect(nav.getByRole('link', { name: 'Rappels et configuration' })).toHaveCount(0);
-    await expect(nav.getByRole('link', { name: 'Configuration du pilotage' })).toHaveCount(0);
+    await expect(nav.getByRole('menuitem').first()).toBeVisible();
+    await expect(nav.getByRole('menuitem', { name: 'Mes rappels' })).toHaveCount(0);
+    await expect(nav.getByRole('menuitem', { name: 'Rappels et configuration' })).toHaveCount(0);
+    await expect(nav.getByRole('menuitem', { name: 'Configuration du pilotage' })).toHaveCount(0);
+    await page.keyboard.press('Escape');
     const cloche = page.getByRole('button', { name: /^Mes rappels : / });
     await cloche.focus();
     expect(await focusVisible(page)).toBe(true);
@@ -88,7 +89,7 @@ test('En-tête : « Mes rappels » au clavier par la cloche ; la configuration d
     // Ancien signet : la page est toujours là, rattachée à « Plateforme » (famille Pilotage non surlignée).
     await page.goto('/pilotage/configuration');
     await expect(page.getByRole('heading', { name: 'Configuration du pilotage', level: 1 })).toBeVisible();
-    await expect(nav.getByRole('link', { name: 'Plateforme', exact: true })).toHaveAttribute('data-active', 'true');
+    await expect(await entreeCompte(page, 'Plateforme')).toHaveAttribute('aria-current', 'page');
     expect(problems).toEqual([]);
   } finally {
     await ctx.close();
@@ -141,8 +142,8 @@ test('Recherche du menu : la liste se replie au clic dehors et se vide au change
   try {
     await page.goto('/pilotage/synthese');
     // Navigation dans l'application (destination du menu), pour revenir ensuite par le retour du navigateur.
-    const nav = page.getByRole('navigation', { name: 'Navigation principale' });
-    await nav.getByRole('link', { name: /^Objectifs et indicateurs/ }).click();
+    const nav = await ouvrirFamille(page, /^Pilotage/);
+    await nav.getByRole('menuitem', { name: /^Objectifs et indicateurs/ }).click();
     await expect(page).toHaveURL(/\/pilotage\/indicateurs/);
     // L'adresse change avant l'affichage de la page : la saisie n'est effacée qu'à l'arrivée de celle-ci, on l'attend.
     await expect(page.getByRole('heading', { name: 'Objectifs et indicateurs', level: 1 })).toBeVisible();

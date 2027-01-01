@@ -182,7 +182,7 @@ describe('connexion : le mode clair donne une carte de verre blanc', () => {
     const blocClair = verre.slice(verre.indexOf("html[data-style='verre'][data-mantine-color-scheme='light'] {"));
     const jeton = (nom: string) => new RegExp(`${nom}: (#[0-9a-f]{6});`).exec(blocClair)?.[1] ?? '';
     const fond = jeton('--verre-fond-page');
-    expect(fond).toBe('#eef0f6');
+    expect(fond).toBe('#e6eef7');
     for (const t of ['--verre-texte', '--verre-texte-fort', '--verre-secondaire'])
       expect(contrast(jeton(t), '#ffffff'), t).toBeGreaterThanOrEqual(4.5);
     expect(contrast('#ffffff', jeton('--verre-primaire-bord'))).toBeGreaterThanOrEqual(4.5);

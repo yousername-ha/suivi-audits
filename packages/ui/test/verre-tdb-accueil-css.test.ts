@@ -64,7 +64,7 @@ describe('teinte d’alerte adoucie : lisible en chiffre sur le fond de la page'
     const clair = valeur(bloc(`${CLAIR} .tdb`), '--tdbv-alerte-douce');
     for (const fond of ['#080e49', '#102966', '#153c84'])
       expect(contrast(sombre, fond), fond).toBeGreaterThanOrEqual(4.5);
-    for (const fond of ['#ffffff', '#eef0f6']) expect(contrast(clair, fond), fond).toBeGreaterThanOrEqual(4.5);
+    for (const fond of ['#ffffff', '#e6eef7']) expect(contrast(clair, fond), fond).toBeGreaterThanOrEqual(4.5);
   });
 });
 

@@ -17,7 +17,6 @@ import {
   Stack,
   Text,
   Tooltip,
-  useComputedColorScheme,
   useMantineColorScheme,
   VisuallyHidden,
 } from '@mantine/core';
@@ -133,32 +132,28 @@ export function Layout({ children }: { children: ReactNode }) {
   const can = useCan();
   const { save } = usePreferences();
   const theme = useAffichage();
-  const schema = useComputedColorScheme('light');
   const tablette = useMediaQuery('(min-width: 36em) and (max-width: 63.99em)');
-  // Sur ordinateur : « Compte et administration » devient une rangée de boutons ronds à icône seule
-  // (verre.css) ; le libellé reste lu par les lecteurs d'écran et s'affiche en info-bulle au survol ou au focus.
-  const ordinateur = useMediaQuery('(min-width: 64em)');
-  const rangeeVerre = !!ordinateur;
+  // Sur ordinateur, dans les deux thèmes : menu horizontal (ADR 0126). Plus étroit : menu replié ou tiroir.
+  const horizontal = useMediaQuery('(min-width: 64em)');
   // Pictogrammes animés en continu, sans bouton de pause (ADR 0099) : arrêtés quand l'onglet est masqué ; le mouvement
   // réduit du système et l'impression les arrêtent par neon-menu.css.
   const ongletVisible = useOngletVisible();
 
-  /** Adresse, libellé, pictogramme, libellé court (rangée « Compte et administration », sous le
-      bouton rond : critique Verre, constat F23, 11/12/2026) et mots trouvés aussi par la recherche du menu (F24). */
-  type Item = [string, string, IdentiteMenu | 'retex', string, string?];
-  const accueil: Item[] = [['/', 'Tableau de bord', 'dashboard', 'Accueil']];
+  /** Adresse, libellé, pictogramme et mots trouvés aussi par la recherche du menu (critique Verre, constat F24). */
+  type Item = [string, string, IdentiteMenu | 'retex', string?];
+  const accueil: Item[] = [['/', 'Tableau de bord', 'dashboard']];
   const administration: Item[] = [];
   // « Paramètres » et « Administration » : anciens noms des deux pages de cartes, trouvés par la recherche du menu.
   if (cartesVisibles(can, 'plateforme').length > 0)
-    administration.push(['/plateforme', 'Plateforme', 'plateforme', 'Plateforme', 'Paramètres Administration']);
+    administration.push(['/plateforme', 'Plateforme', 'plateforme', 'Paramètres Administration']);
   if (cartesVisibles(can, 'systeme').length > 0)
-    administration.push(['/systeme', 'Configuration système', 'parametres', 'Système', 'Administration Paramètres']);
+    administration.push(['/systeme', 'Configuration système', 'parametres', 'Administration Paramètres']);
   const invitationsRetex = useInvitationsRetex();
-  const outils: Item[] = [['/account', 'Mon compte', 'compte', 'Compte', 'Préférences Thème Mot de passe']];
-  outils.push(['/aide', 'Guide d’utilisation', 'aide', 'Aide']);
-  if (canReadBusiness(can)) outils.push(['/mur', 'Écran mural', 'mur', 'Mural']);
+  const outils: Item[] = [['/account', 'Mon compte', 'compte', 'Préférences Thème Mot de passe']];
+  outils.push(['/aide', 'Guide d’utilisation', 'aide']);
+  if (canReadBusiness(can)) outils.push(['/mur', 'Écran mural', 'mur']);
   // Demandes de contribution à un RETEX : visibles pour toute personne invitée, même sans droit sur les incidents.
-  if (invitationsRetex.data?.length) outils.push(['/retex', 'Mes contributions RETEX', 'retex', 'RETEX']);
+  if (invitationsRetex.data?.length) outils.push(['/retex', 'Mes contributions RETEX', 'retex']);
   // Assistant RSSI (ADR 0086) : présence flottante (AssistantGlobal), pas une entrée du menu.
   const active = (to: string) =>
     (to === '/'
@@ -177,7 +172,7 @@ export function Layout({ children }: { children: ReactNode }) {
   const pagesMenu = pagesDuMenu({
     accueil: accueil.map(([to, label]) => ({ to, label, groupe: ESPACE_DE_TRAVAIL.label })),
     familles,
-    compte: [...administration, ...outils].map(([to, label, , , motsCles]) => ({
+    compte: [...administration, ...outils].map(([to, label, , motsCles]) => ({
       to,
       label,
       groupe: COMPTE_ET_ADMINISTRATION.label,
@@ -241,45 +236,27 @@ export function Layout({ children }: { children: ReactNode }) {
       setLoggingOut(false);
     }
   };
-  const horizontal = schema === 'dark' && ordinateur;
-  const withTip = (label: string, node: ReactNode, rangee = false) => (
-    <Tooltip
-      key={label}
-      label={label}
-      position={rangee ? 'top' : 'right'}
-      disabled={!tablette && !rangee}
-      events={rangee ? { hover: true, focus: true, touch: false } : undefined}
-    >
-      <div className={rangee ? 'nav-rangee__entree' : undefined}>{node}</div>
+  const withTip = (label: string, node: ReactNode) => (
+    <Tooltip key={label} label={label} position="right" disabled={!tablette}>
+      <div>{node}</div>
     </Tooltip>
   );
 
-  const navigationItems = (entries: Item[], rangee = false) =>
-    entries.map(([to, label, identite, court]) =>
+  const navigationItems = (entries: Item[]) =>
+    entries.map(([to, label, identite]) =>
       withTip(
         label,
-        <>
-          <NavLink
-            component={Link}
-            to={to}
-            label={<span className="nav-libelle">{label}</span>}
-            leftSection={<IconeMenu identite={identite} />}
-            active={active(to)}
-            // Entrée de la page affichée : annoncée aux lecteurs d'écran (sans effet visuel, data-active garde le rendu).
-            aria-current={courante(to) ? 'page' : undefined}
-            onClick={close}
-            data-identite={identite}
-          />
-          {/* Rangée du style « Verre » : libellé court visible sous le bouton rond (critique Verre, constat
-              F23). Le nom complet reste celui du lien ; ce double du lien est masqué aux lecteurs d'écran et hors de
-              l'ordre du clavier. */}
-          {rangee && (
-            <Link to={to} className="nav-rangee__libelle" aria-hidden="true" tabIndex={-1} onClick={close}>
-              {court}
-            </Link>
-          )}
-        </>,
-        rangee,
+        <NavLink
+          component={Link}
+          to={to}
+          label={<span className="nav-libelle">{label}</span>}
+          leftSection={<IconeMenu identite={identite} />}
+          active={active(to)}
+          // Entrée de la page affichée : annoncée aux lecteurs d'écran (sans effet visuel, data-active garde le rendu).
+          aria-current={courante(to) ? 'page' : undefined}
+          onClick={close}
+          data-identite={identite}
+        />,
       ),
     );
   const navigation = (
@@ -370,8 +347,8 @@ export function Layout({ children }: { children: ReactNode }) {
       <VisuallyHidden aria-live="polite">{tri.annonce}</VisuallyHidden>
       <Stack gap="2xs" className="nav-administration">
         <Text className="nav-caption nav-annexe">Compte et administration</Text>
-        {navigationItems(administration, rangeeVerre)}
-        {navigationItems(outils, rangeeVerre)}
+        {navigationItems(administration)}
+        {navigationItems(outils)}
       </Stack>
       <Stack mt="xl" gap="2xs" className="nav-footer">
         <div className="nav-signature nav-annexe">

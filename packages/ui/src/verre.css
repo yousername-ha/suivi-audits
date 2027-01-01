@@ -61,6 +61,13 @@ html[data-style='verre'] {
   --verre-secondaire-2: #cdd0de;
   --verre-discret: #bbceee;
   --verre-focus: #74edee;
+  --verre-ligne-alterne: rgba(3, 18, 68, 0.12);
+  --verre-ombre-fenetre: 0 16px 48px rgba(2, 8, 41, 0.34);
+  --verre-champ-fenetre: rgba(55, 146, 197, 0.14);
+  --verre-champ-fenetre-bord: transparent;
+  --verre-primaire-bord-fiche: #42cbd2;
+  --verre-fond-pied: #0e3155;
+  --verre-fond-pied-fiche: #0c2e55;
   /* Couleurs de sens : grands chiffres et teintes des rubriques du menu (menu officiel). */
   --verre-violet: #c4b5fd;
   --verre-vert: #54efd1;
@@ -128,99 +135,99 @@ html[data-style='verre'][data-mantine-color-scheme='dark'] {
   --fiche-bord: var(--verre-bord);
 }
 
-/* ---------------------------------------------------------------- Jetons : mode clair (verre blanc, texte foncé)
-   Mode clair sobre (demande du RSSI du 02/12/2026 : « la clarté avant tout ») : fond à peine teinté, halos discrets, verre
-   blanc presque opaque à bord fin foncé, ombres douces sans halo, aucun reflet ; texte foncé non noir, texte secondaire
-   gris ardoise (5:1 au moins sur le fond de page), accent violet réservé à l'action principale, à la sélection et au
-   focus. Graisses allégées par verre-clair.css. */
+/* ---------------------------------------------------------------- Jetons : mode clair (bleu clair, panneaux blancs, encre marine)
+   Même interface que le thème sombre (demande du RSSI du 01/01/2027, ADR 0126) : ce bloc ne porte que des couleurs, jamais
+   une dimension ni un arrondi. Trois plans lisibles : fond bleuté, panneau blanc au bord net, champ blanc au bord foncé
+   (3:1 au moins). Un seul accent, le bleu canard du thème sombre, pour l'action principale, la sélection et le focus. */
 html[data-style='verre'][data-mantine-color-scheme='light'] {
-  --verre-rayon: 1.75rem;
-  --verre-rayon-menu: 2.125rem;
-  --verre-rayon-ligne: 1.125rem;
-  --verre-flou: blur(30px) saturate(160%);
-  --verre-flou-leger: blur(18px) saturate(140%);
-  --verre-fond-page: #eef0f6;
+  --verre-fond-page: #e6eef7;
   --verre-halos:
-    radial-gradient(30% 40% at 10% 10%, rgba(124, 58, 237, 0.07), transparent 70%),
-    radial-gradient(30% 40% at 88% 18%, rgba(26, 120, 120, 0.06), transparent 70%),
-    radial-gradient(34% 44% at 55% 105%, rgba(217, 145, 60, 0.06), transparent 70%);
-  --verre-bord: rgba(30, 34, 70, 0.1);
-  --verre-bord-fort: rgba(30, 34, 70, 0.16);
-  --verre-surface: linear-gradient(150deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.8));
-  --verre-surface-flottante:
-    linear-gradient(150deg, rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.92)), rgba(248, 249, 252, 0.96);
-  --verre-surface-opaque: #f8f9fc;
+    radial-gradient(ellipse 62% 65% at 85% 115%, rgba(0, 150, 170, 0.16), transparent 82%),
+    radial-gradient(ellipse 52% 75% at 104% 0%, rgba(103, 65, 171, 0.1), transparent 86%),
+    linear-gradient(115deg, #eef4fa, #e4edf7 55%, #dde8f5);
+  --verre-bord: rgba(18, 60, 110, 0.2);
+  --verre-bord-fort: rgba(18, 60, 110, 0.32);
+  --verre-surface: linear-gradient(120deg, rgba(255, 255, 255, 0.94), rgba(255, 255, 255, 0.86));
+  --verre-surface-flottante: linear-gradient(115deg, rgba(255, 255, 255, 0.99), rgba(249, 252, 255, 0.98));
+  --verre-surface-opaque: #f8fbfe;
   /* Aucun reflet en clair : ombre nulle (la variable reste utilisable dans une liste d'ombres). */
   --verre-reflet: 0 0 transparent;
-  --verre-ombre: 0 1px 2px rgba(30, 34, 70, 0.05), 0 6px 20px rgba(30, 34, 70, 0.06);
-  --verre-ombre-douce: 0 1px 2px rgba(30, 34, 70, 0.05), 0 3px 10px rgba(30, 34, 70, 0.05);
-  --verre-relief-fond: #ffffff;
-  --verre-relief-bord: rgba(109, 40, 217, 0.28);
-  --verre-relief-ombre: 0 1px 3px rgba(30, 34, 70, 0.08);
-  --verre-survol: rgba(30, 34, 70, 0.045);
+  --verre-ombre: 0 6px 18px rgba(16, 42, 80, 0.08);
+  --verre-ombre-douce: 0 2px 6px rgba(16, 42, 80, 0.06);
+  --verre-ombre-fenetre: 0 16px 48px rgba(16, 42, 80, 0.24);
+  --verre-relief-fond: #d5eaf5;
+  --verre-relief-bord: #2b83a3;
+  --verre-relief-ombre: 0 0 transparent;
+  --verre-survol: rgba(10, 88, 140, 0.08);
   --verre-creux-fond: #ffffff;
-  --verre-creux-bord: rgba(30, 34, 70, 0.18);
+  --verre-creux-bord: rgba(18, 52, 92, 0.6);
   --verre-creux-ombre: 0 0 transparent;
-  --verre-rail-fond: rgba(30, 34, 70, 0.05);
+  --verre-rail-fond: rgba(18, 60, 110, 0.07);
   --verre-rail-ombre: 0 0 transparent;
   --verre-gelule-fond: #ffffff;
-  --verre-gelule-bord: rgba(30, 34, 70, 0.16);
-  --verre-gelule-reflet: 0 1px 2px rgba(30, 34, 70, 0.05);
-  /* Bouton principal : violet plein (texte blanc à 7:1), sans dégradé ni lueur. */
-  --verre-primaire: linear-gradient(180deg, #6d28d9, #6425cc);
-  --verre-primaire-bord: #6d28d9;
-  --verre-primaire-ombre: 0 1px 2px rgba(76, 29, 149, 0.2);
-  --verre-bulle-active: linear-gradient(180deg, #6d28d9, #6425cc);
-  --verre-bulle-active-bord: rgba(109, 40, 217, 0.5);
+  --verre-gelule-bord: rgba(18, 52, 92, 0.34);
+  --verre-gelule-reflet: 0 0 transparent;
+  /* Bouton principal : mêmes bleus que le thème sombre (texte blanc à 6:1). */
+  --verre-primaire: linear-gradient(120deg, #086a86, #075e96);
+  --verre-primaire-bord: #06567a;
+  --verre-primaire-bord-fiche: #06567a;
+  --verre-primaire-ombre: 0 0 transparent;
+  --verre-bulle-active: linear-gradient(135deg, #096d88, #1556a6);
+  --verre-bulle-active-bord: #06567a;
   --verre-ligne-fond: rgba(255, 255, 255, 0.85);
-  --verre-ligne-survol: #ffffff;
-  --verre-ligne-trait: rgba(30, 34, 70, 0.08);
-  --verre-entete: rgba(238, 240, 246, 0.7);
-  --verre-texte: #1f2639;
-  --verre-texte-fort: #1c2033;
-  --verre-texte-menu: #262b45;
-  --verre-secondaire: #4b5470;
-  --verre-secondaire-2: #515a75;
-  --verre-discret: #5d6380;
-  --verre-focus: #6d28d9;
-  /* Teintes 800 : 6:1 au moins sur le verre blanc, y compris au-dessus des halos. */
+  --verre-ligne-alterne: #f0f5fb;
+  --verre-ligne-survol: #e2f0f8;
+  --verre-ligne-trait: rgba(18, 60, 110, 0.13);
+  --verre-entete: rgba(255, 255, 255, 0.86);
+  --verre-champ-fenetre: #f1f6fb;
+  --verre-champ-fenetre-bord: rgba(18, 52, 92, 0.3);
+  --verre-fond-pied: #ffffff;
+  --verre-fond-pied-fiche: #ffffff;
+  --verre-texte: #13263f;
+  --verre-texte-fort: #0f2038;
+  --verre-texte-menu: #1b314d;
+  --verre-secondaire: #40536d;
+  --verre-secondaire-2: #445770;
+  --verre-discret: #4a5d75;
+  --verre-focus: #005f79;
+  /* Couleurs de sens : 6:1 au moins sur un panneau blanc. */
   --verre-violet: #5b21b6;
-  --verre-vert: #166534;
-  --verre-bleu: #1e40af;
-  --verre-ambre: #92400e;
-  --verre-sarcelle: #115e59;
+  --verre-vert: #0b6450;
+  --verre-bleu: #1a4fa3;
+  --verre-ambre: #7f3f04;
+  --verre-sarcelle: #0b5f63;
   --verre-orange: #9a3412;
   --verre-rose: #9d174d;
-  --verre-jaune: #854d0e;
-  --verre-rouge: #9f1239;
+  --verre-jaune: #7a4b0a;
+  --verre-rouge: #a5172f;
 
   --mantine-color-body: var(--verre-fond-page);
   --mantine-color-text: var(--verre-texte);
   --mantine-color-dimmed: var(--verre-secondaire-2);
   --mantine-color-default: var(--verre-gelule-fond);
-  --mantine-color-default-hover: #ffffff;
+  --mantine-color-default-hover: #e2f0f8;
   --mantine-color-default-border: var(--verre-gelule-bord);
   --mantine-color-default-color: var(--verre-texte);
   --suivi-fond-page: var(--verre-fond-page);
   --suivi-surface: var(--verre-surface-opaque);
-  --suivi-surface-douce: rgba(30, 34, 70, 0.04);
-  --suivi-trait: rgba(30, 34, 70, 0.12);
+  --suivi-surface-douce: rgba(18, 60, 110, 0.04);
+  --suivi-trait: rgba(18, 60, 110, 0.12);
   --suivi-ombre: var(--verre-ombre-douce);
   --neon-titre: var(--verre-texte);
   --neon-secondaire: var(--verre-secondaire-2);
-  --neon-doux: rgba(124, 58, 237, 0.08);
-  --neon-accent: var(--verre-violet);
-  --menu-trait: rgba(30, 34, 70, 0.14);
-  --menu-survol-trait: rgba(30, 34, 70, 0.12);
+  --neon-doux: rgba(0, 101, 128, 0.08);
+  --neon-accent: var(--verre-focus);
+  --menu-trait: rgba(18, 60, 110, 0.14);
+  --menu-survol-trait: rgba(18, 60, 110, 0.12);
   --fiche-fond: #ffffff;
   --fiche-encre: var(--verre-texte);
   --fiche-secondaire: var(--verre-secondaire-2);
-  --fiche-trait: rgba(30, 34, 70, 0.2);
-  --fiche-separateur: rgba(30, 34, 70, 0.1);
-  --fiche-accent: var(--verre-violet);
+  --fiche-trait: rgba(18, 60, 110, 0.2);
+  --fiche-separateur: rgba(18, 60, 110, 0.1);
+  --fiche-accent: var(--verre-focus);
   --fiche-focus: var(--verre-focus);
-  --fiche-doux: rgba(30, 34, 70, 0.04);
-  --fiche-bord: rgba(30, 34, 70, 0.14);
+  --fiche-doux: rgba(18, 60, 110, 0.04);
+  --fiche-bord: rgba(18, 60, 110, 0.14);
 }
 
 /* ---------------------------------------------------------------- Fond : bleu à halo, conteneurs transparents */
@@ -924,7 +931,7 @@ html[data-style='verre'] .nav-neon .mantine-NavLink-section[data-position='left'
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 html[data-style='verre'][data-mantine-color-scheme='light'] .nav-neon .mantine-NavLink-section[data-position='left'] {
-  border-color: rgba(30, 34, 70, 0.1);
+  border-color: var(--verre-bord);
   background: rgba(255, 255, 255, 0.8);
   box-shadow: none;
 }
@@ -971,7 +978,7 @@ html[data-style='verre'] .nav-neon .nav-famille[data-active]:not([data-expanded]
   color: var(--menu-selection);
 }
 html[data-style='verre'][data-mantine-color-scheme='light'] .nav-neon .nav-famille[data-active]:not([data-expanded]) {
-  border-color: rgba(30, 34, 70, 0.1);
+  border-color: var(--verre-bord);
   background: rgba(255, 255, 255, 0.6);
 }
 html[data-style='verre']
@@ -1045,7 +1052,7 @@ html[data-style='verre'] .nav-neon .nav-destination[data-active]::before {
 
 /* Compte et administration : sur ordinateur, rangée de boutons ronds. Le libellé complet reste dans le lien, masqué
    visuellement (lu par les lecteurs d'écran) ; l'info-bulle le montre au survol et au focus (Layout.tsx). Critique Verre,
-   constat F23 (11/12/2026) : un libellé court s'affiche sous chaque bouton, trois entrées par ligne. */
+   constat F23 (11/12/2026). Depuis l'ADR 0126, l'ordinateur a le menu horizontal ; ce menu reste au tiroir et à la tablette. */
 html[data-style='verre'] .nav-neon .nav-administration {
   margin-top: auto;
   padding-top: 0.75rem;
@@ -1059,38 +1066,10 @@ html[data-style='verre'] .nav-neon .nav-administration {
     row-gap: 0.5rem;
     padding-inline: 0.25rem;
   }
-  html[data-style='verre'] .nav-neon .nav-administration:has(.nav-rangee__entree) {
-    display: grid;
-    /* Une colonne ne descend pas sous la largeur de son mot : « Plateforme » se coupait en « Plateform / e ». */
-    grid-template-columns: repeat(3, minmax(min-content, 1fr));
-    column-gap: var(--mantine-spacing-2xs);
-    row-gap: var(--mantine-spacing-xs);
-  }
   html[data-style='verre'] .nav-neon .nav-administration > .nav-caption {
     flex: 1 0 100%;
     grid-column: 1 / -1;
     margin: 0 0 0.125rem 0.625rem;
-  }
-  html[data-style='verre'] .nav-neon .nav-rangee__entree {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--mantine-spacing-2xs);
-    min-inline-size: 0;
-  }
-  html[data-style='verre'] .nav-neon .nav-rangee__libelle {
-    max-inline-size: 100%;
-    color: var(--verre-secondaire);
-    font-size: var(--verre-texte-min);
-    font-weight: 600;
-    line-height: 1.2;
-    text-align: center;
-    text-decoration: none;
-    overflow-wrap: break-word;
-  }
-  html[data-style='verre'] .nav-neon .nav-rangee__entree:has([data-active]) > .nav-rangee__libelle,
-  html[data-style='verre'] .nav-neon .nav-rangee__libelle:hover {
-    color: var(--menu-selection);
   }
   html[data-style='verre'] .nav-neon .nav-administration .mantine-NavLink-root {
     justify-content: center;
@@ -1110,9 +1089,9 @@ html[data-style='verre'] .nav-neon .nav-administration {
     color: var(--verre-texte);
   }
   html[data-style='verre'][data-mantine-color-scheme='light'] .nav-neon .nav-administration .mantine-NavLink-root {
-    border-color: rgba(30, 34, 70, 0.12);
+    border-color: var(--verre-gelule-bord);
     background: #ffffff;
-    box-shadow: 0 4px 12px rgba(30, 34, 70, 0.1);
+    box-shadow: none;
   }
   html[data-style='verre'] .nav-neon .nav-administration .mantine-NavLink-root[data-active] {
     border-color: var(--verre-bulle-active-bord);
@@ -1319,12 +1298,6 @@ html[data-style='verre'] .tdb .tdb-dalle.tdb-bandeau {
     linear-gradient(155deg, rgba(124, 58, 237, 0.3), rgba(79, 70, 229, 0.08) 55%, rgba(26, 120, 120, 0.14)),
     var(--verre-surface);
 }
-html[data-style='verre'][data-mantine-color-scheme='light'] .tdb .tdb-dalle.tdb-bandeau {
-  border-color: rgba(124, 58, 237, 0.25);
-  background:
-    linear-gradient(155deg, rgba(124, 58, 237, 0.16), rgba(79, 70, 229, 0.05) 55%, rgba(26, 120, 120, 0.08)),
-    var(--verre-surface);
-}
 /* Rail des tableaux favoris et outils ronds. */
 html[data-style='verre'] .tdb .tdb-favoris {
   padding: 0.25rem;
@@ -1440,28 +1413,28 @@ html[data-style='verre'][data-mantine-color-scheme='light'] {
   --tdbv-f-rose: #ec4899;
   --tdbv-f-bleu: #3b82f6;
   --tdbv-f-orange: #f97316;
-  --tdbv-f-gris: rgba(30, 34, 70, 0.18);
-  --tdbv-piste: rgba(30, 34, 70, 0.1);
-  --tdbv-trame: rgba(30, 34, 70, 0.18);
+  --tdbv-f-gris: rgba(18, 60, 110, 0.18);
+  --tdbv-piste: rgba(18, 60, 110, 0.1);
+  --tdbv-trame: rgba(18, 60, 110, 0.18);
   --tdbv-courbe: #db2777;
-  --tdbv-radar-fond: rgba(124, 58, 237, 0.18);
+  --tdbv-radar-fond: rgba(20, 110, 160, 0.18);
   --tdbv-chaleur-0: rgba(16, 185, 129, 0.32);
   --tdbv-chaleur-1: rgba(245, 158, 11, 0.4);
   --tdbv-chaleur-2: rgba(244, 63, 94, 0.34);
   --tdbv-chaleur-3: #be123c;
-  --tdbv-chaleur-neutre: rgba(30, 34, 70, 0.06);
+  --tdbv-chaleur-neutre: rgba(18, 60, 110, 0.06);
   --tdbv-chaleur-texte: #1c2033;
   --tdbv-chaleur-ombre: none;
   --tdbv-case-reflet: inset 0 1px 0 rgba(255, 255, 255, 0.6);
-  --tdbv-halo: 0 0 0 2px #5b21b6, 0 0 12px rgba(91, 33, 182, 0.3);
+  --tdbv-halo: 0 0 0 2px #006580, 0 0 12px rgba(0, 101, 128, 0.3);
   --tdbv-bulle-fond: rgba(255, 255, 255, 0.98);
-  --tdbv-bulle-bord: rgba(30, 34, 70, 0.16);
-  --tdbv-bulle-ombre: 0 12px 30px rgba(30, 34, 70, 0.18);
+  --tdbv-bulle-bord: rgba(18, 60, 110, 0.16);
+  --tdbv-bulle-ombre: 0 12px 30px rgba(18, 60, 110, 0.18);
   --tdbv-bulle-detail: #4a5070;
-  --tdbv-bulle-invite: #5b21b6;
+  --tdbv-bulle-invite: #006580;
   --tdbv-planifiee: rgba(100, 116, 139, 0.18);
   --tdbv-planifiee-bord: rgba(71, 85, 105, 0.55);
-  --tdbv-t-retard: #e11d48;
+  --tdbv-t-retard: #b81f3f;
   --tdbv-t-or: #b45309;
   --tdbv-or-a: #b8860b;
   --tdbv-or-b: #f5c542;
@@ -1469,7 +1442,7 @@ html[data-style='verre'][data-mantine-color-scheme='light'] {
   --tdbv-or-halo-a: rgba(184, 134, 11, 0.25);
   --tdbv-or-halo-b: rgba(245, 197, 66, 0.5);
   --tdbv-rail-actif-fond: rgba(255, 255, 255, 0.9);
-  --tdbv-rail-actif-bord: rgba(30, 34, 70, 0.2);
+  --tdbv-rail-actif-bord: rgba(18, 60, 110, 0.2);
 }
 
 /* Cadre : la bulle déborde de la dalle, qui passe au premier plan quand on la survole. */
@@ -2618,7 +2591,7 @@ html[data-style='verre'] .liste-recherche:is(:focus-within, [data-rempli='true']
 html[data-style='verre'][data-mantine-color-scheme='light'] .liste-recherche:is(:focus-within, [data-rempli='true']) {
   box-shadow:
     var(--verre-creux-ombre),
-    0 0 0 4px rgba(124, 58, 237, 0.14);
+    0 0 0 4px rgba(0, 101, 128, 0.16);
 }
 html[data-style='verre'] .liste-recherche > .barre-loupe {
   color: var(--verre-violet);
@@ -2697,7 +2670,7 @@ html[data-style='verre'] .surligne {
   color: var(--verre-texte-fort);
 }
 html[data-style='verre'][data-mantine-color-scheme='light'] .surligne {
-  background: rgba(124, 58, 237, 0.2);
+  background: #ffe9a8;
 }
 
 /* ========================================================================
@@ -5206,15 +5179,16 @@ html[data-style='verre'] .fs-workspace > .titre-explique {
   margin-block-start: 0.625rem;
 }
 
-/* Verre sombre bleu. Réserver le relief aux fenêtres et la couleur aux états. */
-html[data-style='verre'][data-mantine-color-scheme='dark'] .nav-neon .nav-marque .brand-mark:not(.brand-mark--logo) {
+/* Structure commune aux deux thèmes (ADR 0126) : mêmes formes et même menu en clair et en sombre, seules les couleurs
+   changent, par les jetons. Réserver le relief aux fenêtres et la couleur aux états. */
+html[data-style='verre'][data-mantine-color-scheme] .nav-neon .nav-marque .brand-mark:not(.brand-mark--logo) {
   background: linear-gradient(135deg, #00858e, #1855ab);
   box-shadow: none;
 }
-html[data-style='verre'][data-mantine-color-scheme='dark'] .nav-neon .mantine-NavLink-root .nav-icone.nav-icone--neon {
+html[data-style='verre'][data-mantine-color-scheme] .nav-neon .mantine-NavLink-root .nav-icone.nav-icone--neon {
   color: var(--menu-texte);
 }
-html[data-style='verre'][data-mantine-color-scheme='dark']
+html[data-style='verre'][data-mantine-color-scheme]
   .nav-neon
   .mantine-NavLink-root:is([data-expanded], [data-active], [data-identite])
   > .mantine-NavLink-section[data-position='left'] {
@@ -5222,38 +5196,35 @@ html[data-style='verre'][data-mantine-color-scheme='dark']
   background: transparent;
   box-shadow: none;
 }
-html[data-style='verre'][data-mantine-color-scheme='dark'] .tdb .tdb-dalle.tdb-bandeau {
+html[data-style='verre'][data-mantine-color-scheme] .tdb .tdb-dalle.tdb-bandeau {
   background: var(--verre-surface);
   border-color: var(--verre-bord);
 }
-html[data-style='verre'][data-mantine-color-scheme='dark'] .data-table .mantine-Table-table {
+html[data-style='verre'][data-mantine-color-scheme] .data-table .mantine-Table-table {
   border-spacing: 0;
 }
-html[data-style='verre'][data-mantine-color-scheme='dark']
-  .data-table
-  tbody
-  tr:not([aria-expanded='true'], .fsv-detail) {
+html[data-style='verre'][data-mantine-color-scheme] .data-table tbody tr:not([aria-expanded='true'], .fsv-detail) {
   --verre-ligne-trait: transparent;
 }
-html[data-style='verre'][data-mantine-color-scheme='dark']
+html[data-style='verre'][data-mantine-color-scheme]
   .data-table
   tbody
   tr:nth-child(even):not([aria-expanded='true'], .fsv-detail) {
-  --verre-ligne-fond: rgba(3, 18, 68, 0.12);
+  --verre-ligne-fond: var(--verre-ligne-alterne);
 }
-html[data-style='verre'][data-mantine-color-scheme='dark'] .data-table tbody tr > td.mantine-Table-td {
+html[data-style='verre'][data-mantine-color-scheme] .data-table tbody tr > td.mantine-Table-td {
   border-radius: 0;
 }
-html[data-style='verre'][data-mantine-color-scheme='dark']
+html[data-style='verre'][data-mantine-color-scheme]
   :is(.mantine-Modal-content, .mantine-Drawer-content:not(.nav-tiroir)) {
   background: var(--verre-surface-flottante);
-  box-shadow: 0 16px 48px rgba(2, 8, 41, 0.34);
+  box-shadow: var(--verre-ombre-fenetre);
 }
-html[data-style='verre'][data-mantine-color-scheme='dark']
+html[data-style='verre'][data-mantine-color-scheme]
   :is(.mantine-Modal-content, .mantine-Drawer-content:not(.nav-tiroir))
   :is(.mantine-Modal-body, .mantine-Drawer-body)
   :is(.mantine-Button-root, input.mantine-Input-input, textarea.mantine-Input-input, button.mantine-Input-input),
-html[data-style='verre'][data-mantine-color-scheme='dark']
+html[data-style='verre'][data-mantine-color-scheme]
   :is(
     .mantine-Button-root,
     .mantine-Input-input,
@@ -5264,12 +5235,12 @@ html[data-style='verre'][data-mantine-color-scheme='dark']
   ) {
   border-radius: 0.375rem;
 }
-html[data-style='verre'][data-mantine-color-scheme='dark'] .app-main .onglets-rubriques {
+html[data-style='verre'][data-mantine-color-scheme] .app-main .onglets-rubriques {
   background: transparent;
   border-radius: 0;
   border-bottom: 1px solid var(--verre-bord);
 }
-html[data-style='verre'][data-mantine-color-scheme='dark'] .app-main .onglets-rubriques a[aria-current='page'] {
+html[data-style='verre'][data-mantine-color-scheme] .app-main .onglets-rubriques a[aria-current='page'] {
   border-color: transparent;
   border-bottom: 2px solid var(--verre-focus);
   border-radius: 0;
@@ -5277,23 +5248,23 @@ html[data-style='verre'][data-mantine-color-scheme='dark'] .app-main .onglets-ru
 }
 
 /* Navigation horizontale du bureau et menus flottants. */
-html[data-style='verre'][data-mantine-color-scheme='dark'] .shell[data-bandeau] {
+html[data-style='verre'][data-mantine-color-scheme] .shell[data-bandeau] {
   grid-template-columns: 0 minmax(0, 1fr);
 }
-html[data-style='verre'][data-mantine-color-scheme='dark'] .shell[data-bandeau] .shell-header {
+html[data-style='verre'][data-mantine-color-scheme] .shell[data-bandeau] .shell-header {
   height: auto;
   min-height: var(--suivi-entete-h);
   background: var(--verre-entete);
   border-bottom: 1px solid var(--verre-ligne-trait);
 }
-html[data-style='verre'][data-mantine-color-scheme='dark'] .bandeau-nav {
+html[data-style='verre'][data-mantine-color-scheme] .bandeau-nav {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   column-gap: clamp(0.65rem, 1.3vw, 2rem);
   min-width: 0;
 }
-html[data-style='verre'][data-mantine-color-scheme='dark'] .bandeau-nav > :is(a, button) {
+html[data-style='verre'][data-mantine-color-scheme] .bandeau-nav > :is(a, button) {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
@@ -5308,29 +5279,29 @@ html[data-style='verre'][data-mantine-color-scheme='dark'] .bandeau-nav > :is(a,
   border: 0;
   border-bottom: 3px solid transparent;
 }
-html[data-style='verre'][data-mantine-color-scheme='dark']
+html[data-style='verre'][data-mantine-color-scheme]
   .bandeau-nav
   > :is(a, button):is(:hover, [aria-expanded='true'], [data-actif], [aria-current='page']) {
-  color: white;
+  color: var(--verre-texte-fort);
   border-bottom-color: var(--verre-focus);
 }
-html[data-style='verre'][data-mantine-color-scheme='dark'] .bandeau-nav > .bandeau-marque {
-  color: white;
+html[data-style='verre'][data-mantine-color-scheme] .bandeau-nav > .bandeau-marque {
+  color: var(--verre-texte-fort);
   font-size: 0.95rem;
   font-weight: 600;
   margin-right: 1vw;
 }
-html[data-style='verre'][data-mantine-color-scheme='dark'] .bandeau-marque > span:last-child {
+html[data-style='verre'][data-mantine-color-scheme] .bandeau-marque > span:last-child {
   max-width: 13rem;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-html[data-style='verre'][data-mantine-color-scheme='dark'] .bandeau-marque .brand-mark:not(.brand-mark--logo) {
+html[data-style='verre'][data-mantine-color-scheme] .bandeau-marque .brand-mark:not(.brand-mark--logo) {
   background: linear-gradient(135deg, #068a94, #195aa5);
   box-shadow: none;
 }
-html[data-style='verre'][data-mantine-color-scheme='dark'] .bandeau-famille::after {
+html[data-style='verre'][data-mantine-color-scheme] .bandeau-famille::after {
   content: '';
   width: 0.34rem;
   height: 0.34rem;
@@ -5338,10 +5309,10 @@ html[data-style='verre'][data-mantine-color-scheme='dark'] .bandeau-famille::aft
   border-width: 0 1px 1px 0;
   transform: translateY(-0.1rem) rotate(45deg);
 }
-html[data-style='verre'][data-mantine-color-scheme='dark'] .bandeau-famille[aria-expanded='true']::after {
+html[data-style='verre'][data-mantine-color-scheme] .bandeau-famille[aria-expanded='true']::after {
   transform: translateY(0.1rem) rotate(225deg);
 }
-html[data-style='verre'][data-mantine-color-scheme='dark']
+html[data-style='verre'][data-mantine-color-scheme]
   .shell[data-bandeau]
   .shell-header
   .mantine-ActionIcon-root:not(:hover) {
@@ -5350,7 +5321,7 @@ html[data-style='verre'][data-mantine-color-scheme='dark']
   color: var(--verre-texte);
   box-shadow: none;
 }
-html[data-style='verre'][data-mantine-color-scheme='dark'] .bandeau-liste.mantine-Menu-dropdown {
+html[data-style='verre'][data-mantine-color-scheme] .bandeau-liste.mantine-Menu-dropdown {
   min-width: 15rem;
   max-height: 65dvh;
   overflow: auto;
@@ -5358,26 +5329,26 @@ html[data-style='verre'][data-mantine-color-scheme='dark'] .bandeau-liste.mantin
   border-radius: 0.5rem;
   background: var(--verre-surface-flottante);
 }
-html[data-style='verre'][data-mantine-color-scheme='dark'] .bandeau-liste .mantine-Menu-item {
+html[data-style='verre'][data-mantine-color-scheme] .bandeau-liste .mantine-Menu-item {
   padding: 0.75rem;
   color: var(--verre-texte);
 }
-html[data-style='verre'][data-mantine-color-scheme='dark']
+html[data-style='verre'][data-mantine-color-scheme]
   .bandeau-liste
   .mantine-Menu-item:is([data-hovered], [aria-current='page']) {
   background: var(--verre-relief-fond);
   color: var(--verre-focus);
 }
-html[data-style='verre'][data-mantine-color-scheme='dark'] .bandeau-liste .mantine-Menu-label {
+html[data-style='verre'][data-mantine-color-scheme] .bandeau-liste .mantine-Menu-label {
   color: var(--verre-secondaire);
 }
-html[data-style='verre'][data-mantine-color-scheme='dark'] .bandeau-recherche .nav-recherche {
+html[data-style='verre'][data-mantine-color-scheme] .bandeau-recherche .nav-recherche {
   width: 2.25rem;
   height: 2.25rem;
   margin: 0;
   position: relative;
 }
-html[data-style='verre'][data-mantine-color-scheme='dark'] .bandeau-recherche .nav-recherche__champ {
+html[data-style='verre'][data-mantine-color-scheme] .bandeau-recherche .nav-recherche__champ {
   position: absolute;
   right: 0;
   top: 0;
@@ -5388,27 +5359,24 @@ html[data-style='verre'][data-mantine-color-scheme='dark'] .bandeau-recherche .n
   border-color: transparent;
   background: none;
 }
-html[data-style='verre'][data-mantine-color-scheme='dark']
-  .bandeau-recherche
-  .nav-recherche__champ:not(:focus-within)
-  input {
+html[data-style='verre'][data-mantine-color-scheme] .bandeau-recherche .nav-recherche__champ:not(:focus-within) input {
   position: absolute;
   inset: 0;
   width: 100%;
   opacity: 0;
   cursor: pointer;
 }
-html[data-style='verre'][data-mantine-color-scheme='dark'] .bandeau-recherche .nav-recherche__touche {
+html[data-style='verre'][data-mantine-color-scheme] .bandeau-recherche .nav-recherche__touche {
   display: none;
 }
-html[data-style='verre'][data-mantine-color-scheme='dark'] .bandeau-recherche .nav-recherche__champ:focus-within {
+html[data-style='verre'][data-mantine-color-scheme] .bandeau-recherche .nav-recherche__champ:focus-within {
   width: 21rem;
   z-index: 5;
   padding-inline: 0.75rem;
   background: var(--verre-surface-opaque);
   border-color: var(--verre-focus);
 }
-html[data-style='verre'][data-mantine-color-scheme='dark']
+html[data-style='verre'][data-mantine-color-scheme]
   .bandeau-recherche
   .nav-recherche
   :is(.nav-recherche__resultats, .nav-recherche__vide) {
@@ -5420,7 +5388,7 @@ html[data-style='verre'][data-mantine-color-scheme='dark']
   border-radius: 0.5rem;
 }
 /* Une seule surface pour la fiche. Le trait inférieur identifie le champ, y compris au clavier. */
-html[data-style='verre'][data-mantine-color-scheme='dark']
+html[data-style='verre'][data-mantine-color-scheme]
   :is(.mantine-Modal-content, .mantine-Drawer-content:not(.nav-tiroir))
   :is(.mantine-Modal-body, .mantine-Drawer-body)
   .mantine-Input-input:not([data-tone]):not(:where([data-tone]) .mantine-Input-input):not(
@@ -5428,51 +5396,48 @@ html[data-style='verre'][data-mantine-color-scheme='dark']
     :focus-within,
     :disabled
   ) {
-  background: rgba(55, 146, 197, 0.14);
-  border-color: transparent;
+  background: var(--verre-champ-fenetre);
+  border-color: var(--verre-champ-fenetre-bord);
   border-bottom-color: var(--verre-champ-bord);
   border-radius: 0.2rem;
 }
-html[data-style='verre'][data-mantine-color-scheme='dark']
+html[data-style='verre'][data-mantine-color-scheme]
   :is(.mantine-Modal-content, .mantine-Drawer-content:not(.nav-tiroir)) {
   scrollbar-width: thin;
 }
-html[data-style='verre'][data-mantine-color-scheme='dark']
+html[data-style='verre'][data-mantine-color-scheme]
   :is(.mantine-Modal-content, .mantine-Drawer-content:not(.nav-tiroir))
   :is(.mantine-Modal-close, .mantine-Drawer-close):not(:hover) {
   background: none;
   border-color: transparent;
 }
-html[data-style='verre'][data-mantine-color-scheme='dark']
+html[data-style='verre'][data-mantine-color-scheme]
   :is(.mantine-Modal-content, .mantine-Drawer-content:not(.nav-tiroir))
   :is(.mantine-Modal-body, .mantine-Drawer-body)
   button.mantine-Button-root.fiche-enregistrer:not(:disabled, [data-disabled]) {
   background: #00798b;
   color: white;
-  border-color: #42cbd2;
+  border-color: var(--verre-primaire-bord-fiche);
   box-shadow: none;
 }
 
 @media (max-width: 84em) {
-  html[data-style='verre'][data-mantine-color-scheme='dark'] .bandeau-nav {
+  html[data-style='verre'][data-mantine-color-scheme] .bandeau-nav {
     column-gap: 0.75rem;
   }
-  html[data-style='verre'][data-mantine-color-scheme='dark'] .bandeau-marque > span:last-child {
+  html[data-style='verre'][data-mantine-color-scheme] .bandeau-marque > span:last-child {
     display: none;
   }
 }
-html[data-style='verre'][data-mantine-color-scheme='dark']
-  .shell[data-bandeau]
-  .shell-header
-  .mantine-ActionIcon-root:hover {
+html[data-style='verre'][data-mantine-color-scheme] .shell[data-bandeau] .shell-header .mantine-ActionIcon-root:hover {
   background: var(--verre-survol);
   color: var(--verre-focus);
 }
-html[data-style='verre'][data-mantine-color-scheme='dark']
+html[data-style='verre'][data-mantine-color-scheme]
   :is(.mantine-Modal-content, .mantine-Drawer-content)
   :is(.mantine-Modal-body, .mantine-Drawer-body)
   .fenetre-actions:has(.fiche-enregistrer) {
-  background: #0c2e55;
+  background: var(--verre-fond-pied-fiche);
   border: 0;
   border-top: 1px solid var(--verre-bord);
   border-radius: 0;

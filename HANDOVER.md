@@ -1,5 +1,7 @@
 # Reprendre Suivi des audits
 
+> **01/01/2027, Paris — Thème clair, session « Harmoniser le thème clair »**. Même structure que le sombre, seules les couleurs changent ([ADR 0126](docs/adr/0126-theme-clair-meme-structure.md)), sans migration. Part de la PR 429 (« Mon travail »), à fusionner après elle. 22 pages comparées entre les deux thèmes à 1920 × 940 sous Chromium Linux, données fictives : mêmes dimensions et mêmes arrondis. À relire par le RSSI avant fusion ; captures de référence en clair à refaire. Windows non testé.
+
 > **01/01/2027, Paris — « Mon travail », session « Imaginer des écrans inspirés de Tenacy »**. Page `/mon-travail` ([ADR 0125](docs/adr/0125-mon-travail.md)), migration additive `113`, d'après le prototype validé par le RSSI. À relire par lui avant fusion : ce qui attend une personne (point 2), « traités » sur 7 jours. Parcours joué sous Chromium Linux sur API réelle et données fictives, à 1920 × 940, 1366 × 650, 1000 et 390 px, en sombre et en clair. Windows non testé.
 
 > **01/01/2027, Paris — Texte compact, session « Imaginer des écrans inspirés de Tenacy »**. Depuis `claude-suivi-smsi` (`40efdf1b`), échelle réduite dans toute l'application ([ADR 0124](docs/adr/0124-echelle-de-texte-compacte.md)), sans migration, hors de la 7.9.0. Rendu comparé avant et après sur données fictives (Chromium Linux, 1920 × 940 et 1536 × 730). Rendu accepté par le RSSI. 68 captures de référence reprises de la CI et relues. Reste : fusion.

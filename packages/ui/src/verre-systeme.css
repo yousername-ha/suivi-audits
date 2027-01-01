@@ -180,7 +180,7 @@ html[data-style='verre'][data-mantine-color-scheme]
    avec le constat F5, verre-lisibilite.css). */
 html[data-style='verre'][data-mantine-color-scheme='light'] .mantine-Table-table {
   --table-striped-color: var(--verre-survol);
-  --table-hover-color: color-mix(in srgb, var(--verre-violet) 6%, transparent);
+  --table-hover-color: var(--verre-survol);
   --table-border-color: var(--verre-ligne-trait);
 }
 

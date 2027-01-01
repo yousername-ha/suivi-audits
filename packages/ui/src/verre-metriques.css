@@ -11,12 +11,12 @@ html[data-style='verre'][data-mantine-color-scheme] {
   --met-bulle: rgba(20, 22, 30, 0.97);
 }
 html[data-style='verre'][data-mantine-color-scheme='light'] {
-  --met-bleu: #0e7490;
+  --met-bleu: #006580;
   --met-rouge: #c81e3a;
-  --met-hors: #9f1239;
-  --met-ok: #166534;
+  --met-hors: #8f1230;
+  --met-ok: #0b6450;
   --met-champ: #ffffff;
-  --met-champ-bord: #4b5470;
+  --met-champ-bord: #40536d;
 }
 
 /* ---------------------------------------------------------------- Courbes */

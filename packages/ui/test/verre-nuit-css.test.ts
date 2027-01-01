@@ -95,8 +95,8 @@ describe('Verre violet seul : aucun jeton ni aucune police de la teinte Nuit', (
     expect(sombre).toMatch(/--verre-focus:\s*#74edee;/);
     expect(sombre).toMatch(/--verre-fond-page:\s*#080e49;/);
     expect(clair).toMatch(/--verre-violet:\s*#5b21b6;/);
-    expect(clair).toMatch(/--verre-focus:\s*#6d28d9;/);
-    expect(clair).toMatch(/--verre-fond-page:\s*#eef0f6;/);
+    expect(clair).toMatch(/--verre-focus:\s*#005f79;/);
+    expect(clair).toMatch(/--verre-fond-page:\s*#e6eef7;/);
   });
 
   it('aucune règle ne redéfinit le violet du verre ni la palette selon une teinte (fenêtres comprises)', () => {

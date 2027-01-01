@@ -193,10 +193,10 @@ describe('F3 : module Vulnérabilités aux surfaces du verre', () => {
 });
 
 describe('F4 et F5 : tableaux', () => {
-  it('lignes opaques d’une seule surface en sombre et en clair, survol violet, cellule figée sans flou', () => {
+  it('lignes opaques d’une seule surface en sombre et en clair, survol teinté, cellule figée sans flou', () => {
     const opaques = {
       dark: [PORTEE, ['--verre-texte-fort', '--verre-surface-opaque']],
-      light: [CLAIR, ['--verre-relief-fond', '--verre-surface-opaque']],
+      light: [CLAIR, ['--verre-creux-fond', '--verre-surface-opaque']],
     } as const;
     for (const mode of ['dark', 'light'] as const) {
       const [portee, jetons] = opaques[mode];
@@ -204,7 +204,7 @@ describe('F4 et F5 : tableaux', () => {
       const fond = valeur(r, '--verre-ligne-fond');
       const survol = valeur(r, '--verre-ligne-survol');
       expect(fond).toMatch(/^color-mix\(in srgb, var\(--verre-[\w-]+\) [\d.]+%, var\(--verre-surface-opaque\)\)$/);
-      expect(survol).toMatch(/^color-mix\(in srgb, var\(--verre-violet\) [\d.]+%, var\(--verre-[\w-]+\)\)$/);
+      expect(survol).toMatch(/^color-mix\(in srgb, var\(--verre-(violet|focus)\) [\d.]+%, var\(--verre-[\w-]+\)\)$/);
       expect(`${fond}${survol}`).not.toContain('transparent');
       // Mélange de jetons opaques dans ce mode : la cellule figée masque ce qui défile dessous.
       for (const t of jetons) {
