@@ -1,5 +1,7 @@
 # Reprendre Suivi des audits
 
+> **01/01/2027, Paris — Texte compact, session « Imaginer des écrans inspirés de Tenacy »**. Depuis `claude-suivi-smsi` (`40efdf1b`), échelle réduite dans toute l'application ([ADR 0124](docs/adr/0124-echelle-de-texte-compacte.md)), sans migration, hors de la 7.9.0. Rendu comparé avant et après sur données fictives (Chromium Linux, 1920 × 940 et 1536 × 730). Rendu accepté par le RSSI. 68 captures de référence reprises de la CI et relues. Reste : fusion.
+
 > **31/12/2026, Paris — Version 7.9.0 préparée, session « Passer la refonte Verre sur main »**, à la demande du RSSI (« oui pour tout »). Refonte Verre, métriques (PR 418), épuration (PR 419) et images à jour (PR 420), déjà sur `main` depuis la PR 422. Le CHANGELOG garde une synthèse et le [journal détaillé](docs/07_HISTORIQUE/CHANGELOG-7.9.0-DETAIL.md) le texte intégral, trop long pour la page d'une version GitHub ; `verifier-changelog.mjs --section` refuse désormais une section de plus de 125 000 caractères. **Non publiée** : l'étiquette `v7.9.0` attend l'accord du RSSI.
 
 > **31/12/2026, Paris — Épuration et relecture de Verre, session « Épurer et relire la refonte Verre »**. Code et styles des anciens affichages retirés, sans changement visible ([ADR 0121](docs/adr/0121-verre-style-unique.md), suite du lot B ; [recensement](docs/refonte-verre/CODE-MORT-A-TRAITER.md) à jour). Essais de fenêtres et de menu retirés, rendu par défaut gardé (décision du RSSI du 31/12/2026).

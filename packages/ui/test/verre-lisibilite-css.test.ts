@@ -138,13 +138,13 @@ describe('dalle « Niveau de risque » : rampe graduée (constat F3)', () => {
   });
 });
 
-describe('textes de 13 px au moins (constat F20)', () => {
+describe('textes de 12 px au moins (constat F20, ADR 0124)', () => {
   it('toute taille de texte de la feuille est le plancher du style ou un jeton plus grand', () => {
     const tailles = liste.map((r) => valeur(r.corps, 'font-size')).filter(Boolean);
     expect(tailles.length).toBeGreaterThan(5);
     for (const t of tailles) expect(t, t).toMatch(/^var\(--(verre-texte-min|mantine-font-size-(md|lg|xl))\)$/);
-    // Le plancher vaut 13 px au moins, quelle que soit la taille de base.
-    expect(lire('verre.css')).toMatch(/--verre-texte-min: max\(13px, 0\.8125rem\);/);
+    // Le plancher vaut 12 px au moins (échelle compacte, ADR 0124), quelle que soit la taille de base.
+    expect(lire('verre.css')).toMatch(/--verre-texte-min: max\(12px, 0\.8125rem\);/);
   });
 
   it('étiquettes des tuiles, journal des Vulnérabilités et cartes de l’accueil passent au plancher', () => {

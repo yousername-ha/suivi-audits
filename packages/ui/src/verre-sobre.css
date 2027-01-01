@@ -5,7 +5,7 @@
    couleurs et surfaces propres au mode clair restent dans verre-clair.css. Chaque règle est limitée à
    html[data-style='verre'][data-mantine-color-scheme] (test packages/ui/test/verre-sobre-css.test.ts). Même spécificité que les règles du mode clair qu'elle reprend ; chargée
    après toutes les feuilles du verre (apps/web/src/main.tsx), elle l'emporte à spécificité égale.
-   Échelle des graisses (13 px au moins, graisse de 500 à 700) :
+   Échelle des graisses (12 px au moins, graisse de 500 à 700) :
    - 500 : texte courant, libellés de champs, commandes, onglets, puces, compteurs, lignes secondaires ;
    - 600 : titres de page, de dalle et de section, en-têtes de colonnes, surtitres, nom de chaque ligne, élément actif
      (onglet, segment, entrée du menu), priorité P1, mots mis en relief (strong, b) ;
@@ -801,7 +801,7 @@ html[data-style='verre'][data-mantine-color-scheme] .cloche-rappels__nombre {
   line-height: 1.2;
 }
 
-/* ---------------------------------------------------------------- Tailles : 13 px au moins
+/* ---------------------------------------------------------------- Tailles : 12 px au moins
    Petits textes hérités des feuilles communes (9 à 12 px : indicateurs, parties intéressées, compteurs des fournisseurs,
    en-têtes de colonnes, jauge du niveau d'alerte) : relevés à 13 px. */
 html[data-style='verre'][data-mantine-color-scheme]

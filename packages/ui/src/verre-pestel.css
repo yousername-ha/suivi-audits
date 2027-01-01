@@ -6,7 +6,7 @@
    (neon-pestel.css) en grand et cliquable, avec l'alerte ambre des enjeux à classer ; à droite, les enjeux du facteur
    choisi (liste épurée qui défile dans le panneau) puis les accès. Le registre complet reste dessous.
    Mêmes règles que verre.css : chaque sélecteur commence par html[data-style='verre'], aucune couleur écrite en dur
-   (jetons --verre-*, --pestel-* et --tone), textes de 13 px au moins en graisse 500 à 700.
+   (jetons --verre-*, --pestel-* et --tone), textes de 12 px au moins en graisse 500 à 700.
    ======================================================================== */
 
 /* ---------------------------------------------------------------- Lisibilité (toute la page PESTEL et ses fenêtres) */

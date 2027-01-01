@@ -299,7 +299,9 @@ export const RAYONS = { xs: '6px', sm: '8px', md: '10px', lg: '12px', xl: '12px'
 export const DENSITES = {
   /* 7.6.1 (retour du RSSI du 23/11/2026 : la 7.6.0 « trop compacte et trop petite ») : la densité normale retrouve les
      espacements de la 7.5 et des commandes à la hauteur par défaut de la charte ; l'ancienne densité normale de la 7.6.0
-     devient la densité compacte, au choix de chacun. */
+     devient la densité compacte, au choix de chacun.
+     01/01/2027 (ADR 0124) : la base du texte passe à 14,8 px ; les commandes gardent leurs 36 et 30 px (2,4375 et
+     2,03125 rem), pour que les champs de saisie restent bien visibles. */
   normale: {
     espacements: {
       '2xs': '0.25rem',
@@ -314,8 +316,8 @@ export const DENSITES = {
       '--suivi-entete-h': '3.25rem',
       '--suivi-nav-l': '15rem',
       '--suivi-marge-page': 'clamp(0.75rem, 1vw, 1.5rem)',
-      '--suivi-controle-h': '2.25rem',
-      '--suivi-petit-controle-h': '1.875rem',
+      '--suivi-controle-h': '2.4375rem',
+      '--suivi-petit-controle-h': '2.03125rem',
       '--suivi-controle-px': '0.875rem',
       '--suivi-ligne-h': '2.75rem',
       '--suivi-ligne-riche-h': '5.5rem',
@@ -378,8 +380,8 @@ export const DENSITES = {
       '--suivi-entete-h': '3.75rem',
       '--suivi-nav-l': '15.5rem',
       '--suivi-marge-page': 'clamp(0.75rem, 1vw, 2rem)',
-      '--suivi-controle-h': '2.25rem',
-      '--suivi-petit-controle-h': '1.875rem',
+      '--suivi-controle-h': '2.4375rem',
+      '--suivi-petit-controle-h': '2.03125rem',
       '--suivi-controle-px': '0.875rem',
       '--suivi-ligne-h': '3rem',
       '--suivi-ligne-riche-h': '6.5rem',
