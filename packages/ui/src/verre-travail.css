@@ -1,0 +1,331 @@
+/* Page « Mon travail » (ADR 0125) : la liste à gauche, la réponse à droite. Reprise du prototype validé par le RSSI le
+   01/01/2027. Classes propres à la page ; chaque règle est limitée au style « Verre ». Tailles de texte : jetons de l'échelle
+   (verre-typo.css). */
+html[data-style='verre'][data-mantine-color-scheme] {
+  /* L'en-tête et la page sont posés par la zone principale (verre-typo.css) : c'est elle qui fixe l'écart. */
+  .app-main:has(> .page-travail):not(#_) {
+    gap: 0.75rem;
+  }
+  .page-travail :is(p, ul, ol, dl, dd, h2, h3) {
+    margin: 0;
+  }
+  .page-travail :is(ul, ol) {
+    padding: 0;
+    list-style: none;
+  }
+  .page-travail .mantine-Progress-section {
+    background: var(--verre-vert);
+  }
+  .page-travail small {
+    color: var(--verre-secondaire);
+    font-size: var(--verre-texte-libelle);
+  }
+  .page-travail h3 {
+    font-size: var(--verre-titre-carte);
+    font-weight: 600;
+  }
+
+  /* En-tête : avancement ; filtres */
+  .travail-avance {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.375rem 1rem;
+    width: 20rem;
+    max-width: 100%;
+    font-variant-numeric: tabular-nums;
+  }
+  .travail-avance > :nth-child(2) {
+    color: var(--verre-secondaire);
+  }
+  .travail-avance > :last-child {
+    grid-column: 1 / -1;
+  }
+  .travail-filtres {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  /* Les deux panneaux ont la même hauteur, au moins celle de l'écran. */
+  .travail-page {
+    display: grid;
+    grid-template-columns: minmax(18rem, 27rem) minmax(0, 1fr);
+    gap: 1rem;
+    min-height: max(24rem, calc(100vh - 14.3rem));
+  }
+  .travail-panneau {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    min-width: 0;
+    padding: 1rem;
+    border: 1px solid var(--verre-bord);
+    border-radius: 0.875rem;
+    background: var(--verre-surface);
+  }
+
+  /* Liste */
+  .travail-liste {
+    gap: 0.625rem;
+    padding: 0.75rem;
+  }
+  .page-travail .travail-groupe h2:not(#_):not(#_) {
+    padding: 0.25rem 0.75rem;
+    font-size: var(--verre-titre-carte);
+    color: var(--travail-urgence);
+  }
+  .travail-groupe h2 span {
+    margin-inline-start: 0.25rem;
+    font-weight: 400;
+  }
+  .travail-groupe[data-urgence='retard'] {
+    --travail-urgence: var(--verre-rouge);
+  }
+  .travail-groupe[data-urgence='semaine'] {
+    --travail-urgence: var(--verre-ambre);
+  }
+  .travail-groupe[data-urgence='plus_tard'] {
+    --travail-urgence: var(--verre-bleu);
+  }
+  .travail-ligne {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid transparent;
+    border-radius: 0.5rem;
+  }
+  .travail-ligne:hover {
+    background: var(--verre-survol);
+  }
+  .travail-ligne[aria-current] {
+    border-color: var(--verre-relief-bord);
+    background: var(--verre-relief-fond);
+  }
+  .travail-ligne__texte {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .travail-ligne strong {
+    color: var(--verre-texte-fort);
+    font-size: var(--verre-texte-corps);
+    font-weight: 600;
+  }
+  .travail-ligne__quand {
+    flex: none;
+    max-width: 40%;
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+  .page-travail [data-retard] {
+    color: var(--verre-rouge);
+  }
+  .travail-equipe {
+    color: var(--verre-violet);
+  }
+  .travail-traites {
+    margin-block-start: auto;
+  }
+  .page-travail .travail-traites ul {
+    margin-block-start: 0.5rem;
+  }
+  .page-travail .travail-vide {
+    padding: 1.5rem;
+    color: var(--verre-secondaire);
+    text-align: center;
+  }
+
+  /* Élément ouvert */
+  .travail-tete {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+  }
+  .travail-tete p {
+    color: var(--verre-secondaire);
+  }
+  .travail-tete h2 {
+    overflow-wrap: anywhere;
+  }
+  .travail-lien {
+    margin-inline-start: 0.5rem;
+    color: var(--verre-focus);
+  }
+  .travail-charge {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--verre-secondaire);
+  }
+  .travail-colonnes {
+    display: grid;
+    /* Une longue liste allonge la page : la réponse reste à l'écran, ses boutons compris. */
+    position: sticky;
+    top: 4rem;
+    flex: none;
+    min-height: calc(100vh - 18.5rem);
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 24rem);
+    gap: 1.25rem;
+  }
+  .travail-reponse {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    min-width: 0;
+    padding: 1rem;
+    border: 1px solid var(--verre-bord-fort);
+    border-radius: 0.75rem;
+    background: var(--verre-creux-fond);
+  }
+  .travail-contexte {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    min-width: 0;
+  }
+  .travail-choix {
+    align-self: flex-start;
+    max-width: 100%;
+  }
+  .travail-note {
+    color: var(--verre-secondaire);
+    overflow-wrap: anywhere;
+  }
+  .travail-note strong {
+    color: var(--verre-texte-fort);
+  }
+  .travail-description {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+  .travail-date {
+    width: 14rem;
+    max-width: 100%;
+  }
+  .travail-champs {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    gap: 1rem;
+  }
+  .travail-fins {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-block-start: auto;
+  }
+  .travail-fins > p {
+    flex: 1;
+    color: var(--verre-secondaire);
+  }
+  .travail-fins > p[role='alert'] {
+    color: var(--verre-rouge);
+    text-align: end;
+  }
+  .travail-effet {
+    padding: 0.75rem 1rem;
+    border-inline-start: 3px solid var(--verre-vert);
+    border-radius: 0.5rem;
+    background: var(--verre-survol);
+  }
+
+  /* Origine : une chaîne de points, du plus général à l'élément ouvert */
+  .page-travail .travail-origine {
+    margin-block-start: 0.625rem;
+  }
+  .travail-origine li {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 0 0 0.875rem 1.625rem;
+    overflow-wrap: anywhere;
+  }
+  .travail-origine li::before {
+    position: absolute;
+    inset: 0.375rem auto auto 0.1875rem;
+    width: 0.625rem;
+    height: 0.625rem;
+    border: 2px solid var(--verre-focus);
+    border-radius: 50%;
+    content: '';
+  }
+  .travail-origine li[data-ici]::before {
+    background: var(--verre-focus);
+  }
+  .travail-origine li:not([data-ici])::after {
+    position: absolute;
+    inset: 1.25rem auto -0.25rem 0.5rem;
+    width: 2px;
+    background: var(--verre-bord-fort);
+    content: '';
+  }
+  .travail-releves {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+    gap: 0.75rem;
+  }
+  .travail-releves dt {
+    color: var(--verre-secondaire);
+  }
+  .travail-releves dd {
+    font-size: var(--verre-chiffre-m);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .travail-fini {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  .travail-fini svg {
+    width: 4.5rem;
+    fill: none;
+    stroke: var(--verre-vert);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.4;
+  }
+}
+
+/* Portable : la liste et l'origine se resserrent ; l'origine passe sous la réponse quand la place manque. */
+@media (max-width: 99.99em) {
+  html[data-style='verre'][data-mantine-color-scheme] {
+    .travail-page {
+      grid-template-columns: minmax(15rem, 21rem) minmax(0, 1fr);
+    }
+    .travail-colonnes {
+      grid-template-columns: minmax(0, 1fr) minmax(13rem, 17rem);
+    }
+  }
+}
+@media (max-width: 74.99em) {
+  html[data-style='verre'][data-mantine-color-scheme] .travail-colonnes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 61.99em) {
+  html[data-style='verre'][data-mantine-color-scheme] :is(.travail-page, .travail-champs) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Écran bas (portable) : les boutons restent à portée, en bas de l'écran. */
+@media (max-height: 53.75em) {
+  html[data-style='verre'][data-mantine-color-scheme] .travail-reponse > .travail-fins {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    margin: auto -1rem -1rem;
+    padding: 0.625rem 1rem;
+    border-block-start: 1px solid var(--verre-bord-fort);
+    border-radius: 0 0 0.75rem 0.75rem;
+    background: var(--verre-surface-opaque);
+  }
+}

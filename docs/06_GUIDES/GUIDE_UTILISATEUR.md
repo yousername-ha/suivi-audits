@@ -488,7 +488,7 @@ et le cas TEST-020.
 Objectif : Actions communes, cinq vues synchronisées, séries/occurrences idempotentes, calendrier/fuseau et rappels internes.
 
 État : **VALIDÉ AUTOMATIQUEMENT**, uniquement dans ce périmètre.
-Accès : **/pilotage/actions ; /pilotage/recurrences**.
+Accès : **/mon-travail ; /pilotage/actions ; /pilotage/recurrences**.
 Profils : Session complète, lecture du domaine ecarts ; opérations soumises aux permissions modifier/exporter/administrer et au périmètre. Une validation peut exiger un rôle de validation distinct.
 Prérequis : module activé, accès au périmètre et données nécessaires disponibles ;
 un environnement de recette autorisé pour les opérations sensibles.
@@ -501,7 +501,10 @@ un environnement de recette autorisé pour les opérations sensibles.
    un nom et une unité. Pour la suivre avec une cible, ouvrir un indicateur (Objectifs et indicateurs, onglet Définition) et
    écrire sa formule, par exemple « [Exploitables] / [Total] * 100 ». Créer ou choisir une métrique demande le droit de
    modifier le Pilotage ; la remplir demande seulement de pouvoir valider la tâche.
-5. Terminer selon le workflow avec justification ; clôture d’action et réévaluation du risque sont distinctes.
+5. Ouvrir Actions → Mon travail pour répondre à tout ce qui vous attend, sans passer par les registres. Choisir un élément à
+   gauche, répondre à droite, puis « Valider et ouvrir le suivant ». « Passer pour l’instant » garde la saisie tant que la page
+   reste ouverte. Pour un élément confié à un groupe, « Je m’en charge » prévient les autres membres dans leur liste.
+6. Terminer selon le workflow avec justification ; clôture d’action et réévaluation du risque sont distinctes.
 
 Champs/paramètres : Champs exacts dans le formulaire courant ou le contrat API ; pour une famille historique, inventaire détaillé restant à recetter.
 Résultat attendu : fiche/décision/rapport dans la source décrite, visible selon

@@ -77,6 +77,7 @@ const INVENTAIRE = [
   'conformite|preuves|preuves|/pilotage/preuves|documents|lire',
   'conformite|preuves|controles|/pilotage/controles|pilotage|lire',
   'conformite|veille-reglementaire|veille-reglementaire|/veille-reglementaire|veille_reglementaire|lire',
+  'actions|mon-travail|mon-travail|/mon-travail|-|lire',
   'actions|amelioration|amelioration|/pilotage/amelioration|ecarts|lire',
   'actions|plan-actions|actions|/pilotage/actions|ecarts|lire',
   'actions|recurrences|recurrences|/pilotage/recurrences|ecarts|lire',
@@ -142,8 +143,9 @@ describe('navigation', () => {
     expect(famillesVisibles(() => false).map((f) => f.famille.id)).toEqual(['actions']);
     expect(famillesVisibles(tout)).toHaveLength(7);
   });
-  it('conserve le droit de module de chaque rubrique du menu hors registres', () => {
-    for (const r of rubriques.filter((x) => x.id !== 'registres')) expect(r.module).toBeDefined();
+  it('conserve le droit de module de chaque rubrique du menu hors registres et « Mon travail »', () => {
+    for (const r of rubriques.filter((x) => x.id !== 'registres' && x.id !== 'mon-travail'))
+      expect(r.module).toBeDefined();
   });
   it('la cartographie des risques demande aussi la lecture du Pilotage', () => {
     const sansPilotage = (m: Module) => m === 'cartographie';

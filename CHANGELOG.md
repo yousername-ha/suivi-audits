@@ -8,6 +8,10 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 - Aucune action.
 
+### Ajouté
+
+- Page « Mon travail », première entrée du menu « Actions » (demande du RSSI, [ADR 0125](docs/adr/0125-mon-travail.md)) : les tâches récurrentes, les actions et les acceptations de risque qui attendent une réponse de la personne connectée, tous périmètres confondus, du plus urgent au moins urgent. La réponse se donne sur place et l'élément suivant s'ouvre. « Je m'en charge » indique au groupe qui s'occupe d'un élément, sans changer les droits. Migration additive `113` (session « Imaginer des écrans inspirés de Tenacy »).
+
 ### Modifié
 
 - Texte plus compact dans toute l'application (demande du RSSI, [ADR 0124](docs/adr/0124-echelle-de-texte-compacte.md)) : texte courant 13 px (14 auparavant), libellés 12 px (13), titres de page 20 px (24). Les champs et les boutons gardent leur hauteur, les pages leur largeur, les écrans muraux leur taille. Mon compte > « Taille d'affichage » à 115 % redonne à peu près l'ancien texte (session « Imaginer des écrans inspirés de Tenacy »).

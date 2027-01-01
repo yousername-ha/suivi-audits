@@ -27,6 +27,7 @@ export * from './business-policy.js';
 export * from './grc.js';
 export * from './kit-ia.js';
 export * from './registres.js';
+export * from './mon-travail.js';
 export * from './responsables.js';
 export * from './hierarchie-perimetres.js';
 export * from './couverture.js';

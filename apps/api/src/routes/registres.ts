@@ -343,4 +343,29 @@ export const registresRoutes = [
     params: z.object({ smsi: z.uuid() }),
     handler: async ({ svc, s, params }) => svc.grc.annuaires.proposables(params.smsi, (s as Session).user),
   }),
+  route({
+    ...base,
+    method: 'GET',
+    url: '/api/mon-travail',
+    summary: 'Ce qui attend une réponse de la personne, tous périmètres confondus (ADR 0125)',
+    handler: async ({ svc, s }) => svc.grc.monTravail.lister((s as Session).user),
+  }),
+  route({
+    ...base,
+    method: 'GET',
+    url: '/api/mon-travail/:smsi/:id',
+    summary: 'Origine d’un élément de « Mon travail » et réponses possibles',
+    params: objet,
+    handler: async ({ svc, s, params }) => svc.grc.monTravail.detail(params.smsi, params.id, (s as Session).user),
+  }),
+  route({
+    ...base,
+    method: 'PUT',
+    url: '/api/mon-travail/:smsi/:id/prise-en-charge',
+    summary: '« Je m’en charge » : un membre du groupe prend l’élément, ou le rend au groupe',
+    params: objet,
+    body: z.object({ pris: z.boolean() }).strict(),
+    handler: async ({ svc, s, params, body, ip }) =>
+      svc.grc.monTravail.prendreEnCharge(params.smsi, params.id, body.pris, (s as Session).user, ip),
+  }),
 ];
