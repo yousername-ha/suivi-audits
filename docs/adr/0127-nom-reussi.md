@@ -17,7 +17,9 @@ les vulnérabilités et la cartographie. Le RSSI demande un nom logique, avec un
 3. Les noms techniques ne changent pas : dépôt, images `suivi-audits-*`, dossier `/srv/suivi-audits`, nom de la pile Docker,
    fichiers de sauvegarde et d'export, clés dérivées. Les renommer casserait les installations, les sauvegardes et les mises
    à jour sans rien apporter à l'écran.
-4. L'onglet proposé « Suivi SMSI » du tableau de bord garde son nom : il désigne un contenu, pas l'application.
+4. La pastille « S » (Suivi) de l'en-tête, de l'installation et de l'onglet du navigateur devient « R ». Le logo déposé par
+   l'organisation la remplace toujours.
+5. L'onglet proposé « Suivi SMSI » du tableau de bord garde son nom : il désigne un contenu, pas l'application.
 
 ## Conséquences
 
