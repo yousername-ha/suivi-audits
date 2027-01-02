@@ -534,6 +534,19 @@ export const HELP_ARTICLES: HelpArticle[] = [
     ],
   },
   {
+    id: 'conformite-prouvee',
+    title: 'Voir ce qui est prouvé, et quoi faire ensuite',
+    permission: 'conformite:lire',
+    link: '/conformite-prouvee',
+    steps: [
+      'Conformité et audits → Conformité prouvée compare, pour chaque exigence et chaque périmètre, ce qui est déclaré, ce qu’une mesure en place couvre et ce qu’une preuve encore valable démontre. L’écart en haut de la page est l’endroit où un auditeur ira chercher.',
+      'Dépliez un domaine, puis cliquez sur une pastille : à droite, la page montre la déclaration, les mesures, la dernière preuve et sa date de fin, avec une seule étape conseillée.',
+      'Les états servent aussi de filtre : cliquez sur « Preuve périmée » pour ne garder que les exigences concernées, cliquez encore pour tout revoir.',
+      'Comptent comme preuves : une preuve acceptée, un contrôle réussi, un test d’efficacité conforme, une tâche récurrente réalisée avec une pièce jointe ou des relevés. Sans date de fin, une preuve vaut un an.',
+      'Les pourcentages sont des parts d’exigences applicables. Ce ne sont ni des taux de conformité ni une attestation.',
+    ],
+  },
+  {
     id: 'recherche-listes',
     title: 'Rechercher et filtrer une liste',
     link: '/',

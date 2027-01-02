@@ -1,7 +1,6 @@
 # ADR 0125 — « Mon travail », la liste de ce qui attend une réponse
 
-- Statut : proposée. Le RSSI a validé le prototype le 01/01/2027 et demandé l'écran ; les points marqués « à confirmer »
-  sont des choix faits en le codant.
+- Statut : acceptée par le RSSI le 01/01/2027, avec les choix faits en le codant.
 - Date : 2027-01-01
 - Numéro : 0125 ; migration `113`.
 - **Complète** les ADR 0092 (rôles de pilote et de contributeur) et 0123 (métriques des tâches récurrentes).
@@ -16,7 +15,7 @@ moins urgent, et la réponse à côté, l'élément suivant s'ouvrant après cha
 
 1. **Une page, `/mon-travail`, première entrée de « Actions »**, ouverte à toute personne connectée, tous périmètres
    confondus. Trois natures : occurrence d'une tâche récurrente, action, décision d'acceptation d'un risque.
-2. **Ce qui attend une personne** (à confirmer) : l'élément lui est attribué (en personne, par un groupe ou une fonction) ; ou
+2. **Ce qui attend une personne** : l'élément lui est attribué (en personne, par un groupe ou une fonction) ; ou
    elle est contributrice de l'élément ou de sa tâche récurrente ; ou il n'est attribué à personne dans un registre dont
    elle est contributrice ou responsable. Un administrateur ne voit donc pas le travail des autres.
 3. **Aucune règle nouvelle de saisie.** La page appelle les commandes existantes de validation, de contribution et de

@@ -464,7 +464,7 @@ et le cas TEST-019.
 Objectif : Publications, activation, simulations/imports ; sources normatives sous licence non redistribuées. Les correspondances entre référentiels sont retirées (ADR 0089, lot 3).
 
 État : **VALIDÉ AUTOMATIQUEMENT**, uniquement dans ce périmètre.
-Accès : **/pilotage/bibliotheque** (les pages « Référentiels et exigences » et « Correspondances » sont retirées, ADR 0089).
+Accès : **/conformite-prouvee ; /pilotage/bibliotheque** (les pages « Référentiels et exigences » et « Correspondances » sont retirées, ADR 0089).
 Profils : Session complète, lecture du domaine conformite ; opérations soumises aux permissions modifier/exporter/administrer et au périmètre. Une validation peut exiger un rôle de validation distinct.
 Prérequis : module activé, accès au périmètre et données nécessaires disponibles ;
 un environnement de recette autorisé pour les opérations sensibles.
@@ -473,6 +473,9 @@ un environnement de recette autorisé pour les opérations sensibles.
 2. Préparer les exigences organisationnelles ou l’import autorisé, simuler et vérifier les sources/droits de réutilisation.
 3. Publier avec justification/confirmation ; activer seulement les versions retenues.
 4. Pour le périmètre affiché, « Voir la couverture » ouvre le détail exigence par exigence, avec l’évaluation et son historique.
+5. Ouvrir Conformité et audits → Conformité prouvée pour comparer, dans tous vos périmètres, ce qui est déclaré, couvert par une
+   mesure et démontré par une preuve encore valable. Déplier un domaine, choisir une pastille : la page montre la dernière
+   preuve, sa date de fin et l’étape suivante. Ces états ne sont ni un taux de conformité ni une attestation.
 
 Champs/paramètres : Champs exacts dans le formulaire courant ou le contrat API ; pour une famille historique, inventaire détaillé restant à recetter.
 Résultat attendu : fiche/décision/rapport dans la source décrite, visible selon
