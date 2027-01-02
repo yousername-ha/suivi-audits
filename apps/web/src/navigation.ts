@@ -131,7 +131,7 @@ export const FAMILLES: Famille[] = [
     id: 'risques',
     label: 'Risques',
     destinations: [
-      dest('risques', 'Gestion des risques', [p('risques'), p('etudes'), p('carte')]),
+      dest('risques', 'Gestion des risques', [{ ...p('risques'), prefixe: true }, p('etudes'), p('carte')]),
       // Module Vulnérabilités (ADR 0100) : produits surveillés (lot V1), veille sur les sources publiques (lots V2 et V3),
       // failles détectées par Tenable et machines (lot V5), surface externe lue dans AlgoLightHouse (lot ALH1), seuils de
       // priorité (lot V4a), mots à ne pas masquer par le masque de l'assistant (V31, droit d'administrer le module).

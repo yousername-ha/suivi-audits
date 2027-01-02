@@ -10,6 +10,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ### Ajouté
 
+- Page « Trajectoire d'un risque », ouverte par le bouton « Trajectoire » du registre des risques et depuis la fiche d'une mesure ([ADR 0130](docs/adr/0130-trajectoire-d-un-risque.md)) : le chemin du risque sur sa matrice, d'appréciation en appréciation ; les actions terminées et les mesures mises en place depuis la dernière, qui invitent à réapprécier ; le plan, la décision et une seule étape conseillée. Le niveau ne change que par une appréciation, rien n'est estimé. Aucune migration (session « Imaginer des écrans inspirés de Tenacy »).
 - Page « Fiche d'une mesure », ouverte depuis le registre des mesures et depuis « Conformité prouvée » ([ADR 0129](docs/adr/0129-fiche-d-une-mesure.md)) : la tenue de la mesure, c'est-à-dire la part de ses contrôles réalisés à temps sur douze mois, avec le détail mois par mois ; les tâches, contrôles, indicateurs et actions qui la font vivre ; les exigences, risques et constats qui dépendent d'elle. « Et si cette mesure s'arrêtait ? » montre les exigences qui perdraient leur état, sans rien enregistrer. Aucune migration (session « Imaginer des écrans inspirés de Tenacy »).
 - Page « Conformité prouvée », première entrée du menu « Conformité et audits » ([ADR 0128](docs/adr/0128-conformite-prouvee.md)) : pour chaque exigence et chaque périmètre, ce qui est déclaré, ce qu'une mesure couvre et ce qu'une preuve encore valable démontre. L'écart est chiffré en haut ; à droite, la page propose l'étape suivante pour prouver l'exigence choisie (évaluer, créer l'action, relier une mesure, créer ou réaliser la tâche). Aucune migration (session « Imaginer des écrans inspirés de Tenacy »).
 - Page « Mon travail », première entrée du menu « Actions » (demande du RSSI, [ADR 0125](docs/adr/0125-mon-travail.md)) : les tâches récurrentes, les actions et les acceptations de risque qui attendent une réponse de la personne connectée, tous périmètres confondus, du plus urgent au moins urgent. La réponse se donne sur place et l'élément suivant s'ouvre. « Je m'en charge » indique au groupe qui s'occupe d'un élément, sans changer les droits. Migration additive `113` (session « Imaginer des écrans inspirés de Tenacy »).
@@ -22,6 +23,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ### Corrigé
 
+- Fenêtre d'appréciation d'un risque : les décisions conservées affichent les niveaux brut et résiduel en clair, au lieu de données techniques (session « Imaginer des écrans inspirés de Tenacy »).
 - Clauses 4 à 10 de l'ISO/IEC 27001 : le niveau saisi dans la déclaration d'applicabilité est repris dans la couverture du référentiel, sans demander une applicabilité que ces clauses n'ont pas. Le plan d'action des écarts lit lui aussi la déclaration d'applicabilité quand aucune évaluation n'est enregistrée (session « Imaginer des écrans inspirés de Tenacy »).
 - En thème clair, sur un écran large, le nom de la personne et le bouton « Déconnexion » s'affichent de nouveau en entier en haut à droite (session « Imaginer des écrans inspirés de Tenacy »).
 

@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import {
   libelleAcceptabilite,
+  libelleEtatAppreciation,
   type GrcObject,
   type MethodRating,
   type RiskMethod,
@@ -20,6 +21,10 @@ export interface MethodVersion {
   createdBy: string;
   createdAt: string;
 }
+const niveauxDe = (resultat: unknown) => {
+  const r = (resultat ?? {}) as Partial<Record<'gross' | 'residual', { label?: string }>>;
+  return `Brut : ${r.gross?.label ?? '–'} · Résiduel : ${r.residual?.label ?? '–'}`;
+};
 function Rating({
   method,
   value,
@@ -88,7 +93,20 @@ function Rating({
     </Card>
   );
 }
-export function RiskEvaluation({ smsi, risk, onClose }: { smsi: string; risk: GrcObject | null; onClose: () => void }) {
+export function RiskEvaluation({
+  smsi,
+  risk,
+  onClose,
+  reprendre = false,
+  onEnregistree,
+}: {
+  smsi: string;
+  risk: GrcObject | null;
+  onClose: () => void;
+  /** Part des choix de la dernière appréciation, si la méthode n'a pas changé (ADR 0130). */
+  reprendre?: boolean;
+  onEnregistree?: () => void;
+}) {
   const can = useCan(),
     qc = useQueryClient();
   const methods = useQuery({
@@ -122,8 +140,15 @@ export function RiskEvaluation({ smsi, risk, onClose }: { smsi: string; risk: Gr
     [error, setError] = useState<unknown>(null),
     [confirm, setConfirm] = useState(false),
     [busy, setBusy] = useState(false);
+  const derniere = history.data?.[0];
+  const version = specific.data?.find((m) => m.version === risk?.data.methodVersion);
+  const reprise =
+    reprendre && derniere && version && derniere.method_version_id === version.id
+      ? (derniere.ratings as RiskRatings)
+      : null;
   const current =
     ratings ??
+    reprise ??
     (method
       ? (() => {
           const r: MethodRating = {
@@ -149,6 +174,7 @@ export function RiskEvaluation({ smsi, risk, onClose }: { smsi: string; risk: Gr
         await qc.invalidateQueries({ queryKey: ['grc', smsi] });
         setPreview(null);
         setConfirm(false);
+        onEnregistree?.();
       } else setPreview(await api('POST', `/api/grc/${smsi}/risks/${risk.id}/preview`, { body }));
     } catch (e) {
       setError(e);
@@ -160,7 +186,7 @@ export function RiskEvaluation({ smsi, risk, onClose }: { smsi: string; risk: Gr
     <Modal opened={!!risk} onClose={onClose} title={`Appréciation — ${risk?.name ?? ''}`} size="xl">
       <Stack>
         <ErrorAlert error={error ?? history.error ?? specific.error} />
-        {method && current && (
+        {method && current && !(reprendre && history.isPending) && (
           <>
             <Text>
               {method.name} · version {String(risk?.data.methodVersion)}
@@ -245,9 +271,9 @@ export function RiskEvaluation({ smsi, risk, onClose }: { smsi: string; risk: Gr
               Révision {String(e.revision)} · {String(e.created_by)} · {fmtDate(String(e.created_at))}
             </Text>
             <Text>{String(e.rationale)}</Text>
-            <Text>{JSON.stringify(e.result)}</Text>
+            <Text>{niveauxDe(e.result)}</Text>
             <Text size="sm">
-              Méthode conservée : {String((e.method as RiskMethod).name)} · {String(e.decision)}
+              Méthode conservée : {String((e.method as RiskMethod).name)} · {libelleEtatAppreciation(e.decision)}
             </Text>
           </Card>
         ))}

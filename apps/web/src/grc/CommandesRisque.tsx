@@ -4,9 +4,11 @@
    F58, 11/12/2026). Les noms accessibles restent complets. Aucun droit ni appel serveur ici : le registre conserve ses
    gardes et callbacks. */
 import { Button, Group, Menu, Tooltip } from '@mantine/core';
+import { Link } from 'react-router';
 
 export function CommandesRisque({
   nom,
+  trajectoire,
   onOpen,
   onPlan,
   onRelation,
@@ -14,6 +16,8 @@ export function CommandesRisque({
   onAcceptation,
 }: {
   nom: string;
+  /** Adresse de la page « Trajectoire du risque » (ADR 0130). */
+  trajectoire: string;
   onOpen: () => void;
   onPlan: () => void;
   onRelation: () => void;
@@ -27,6 +31,16 @@ export function CommandesRisque({
   ];
   return (
     <Group gap="2xs" wrap="wrap" className="risques-commandes">
+      <Button
+        component={Link}
+        to={trajectoire}
+        size="xs"
+        variant="light"
+        className="risque-action-explicite"
+        aria-label={`Trajectoire de ${nom}`}
+      >
+        Trajectoire
+      </Button>
       <Tooltip
         label={`Apprécier / réévaluer ${nom}`}
         withArrow

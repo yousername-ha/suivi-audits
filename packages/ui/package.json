@@ -66,7 +66,8 @@
     "./verre-metriques.css": "./src/verre-metriques.css",
     "./verre-travail.css": "./src/verre-travail.css",
     "./verre-conformite.css": "./src/verre-conformite.css",
-    "./verre-mesure.css": "./src/verre-mesure.css"
+    "./verre-mesure.css": "./src/verre-mesure.css",
+    "./verre-trajectoire.css": "./src/verre-trajectoire.css"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json --noEmit",

@@ -123,9 +123,21 @@ export function CreerAction({ smsi, site, frameworkId, d, onClose, onFait }: Pro
   );
 }
 
-export function RelierMesure({ smsi, site, d, onClose, onFait }: Props) {
+type Choix = { value: string; label: string };
+function ChoixMesure({
+  smsi,
+  deja,
+  choix,
+  onChoix,
+  facultatif,
+}: {
+  smsi: string;
+  deja: readonly string[];
+  choix: Choix | null;
+  onChoix: (c: Choix | null) => void;
+  facultatif?: boolean;
+}) {
   const [recherche, setRecherche] = useState('');
-  const [choix, setChoix] = useState<{ value: string; label: string } | null>(null);
   const q = useQuery({
     queryKey: ['grc', smsi, 'sources', 'cibles', 'object:measure', recherche],
     queryFn: () =>
@@ -133,9 +145,35 @@ export function RelierMesure({ smsi, site, d, onClose, onFait }: Props) {
         `/api/grc/${smsi}/sources?search=${encodeURIComponent(recherche)}&cibles=object:measure`,
       ),
   });
-  const deja = new Set(d.mesures.map((m) => 'object:' + m.id));
-  const options = (q.data?.items ?? []).filter((s) => !deja.has(s.ref)).map((s) => ({ value: s.ref, label: s.name }));
+  const options = (q.data?.items ?? [])
+    .filter((s) => !deja.includes(s.ref))
+    .map((s) => ({ value: s.ref, label: s.name }));
   if (choix && !options.some((o) => o.value === choix.value)) options.push(choix);
+  return (
+    <>
+      <Select
+        label="Mesure"
+        description={facultatif ? 'Facultative.' : undefined}
+        placeholder="Chercher une mesure"
+        nothingFoundMessage="Aucune mesure trouvée dans ce périmètre"
+        searchable
+        clearable={facultatif}
+        allowDeselect={false}
+        data={options}
+        value={choix?.value ?? null}
+        onSearchChange={(v) => setRecherche(v === choix?.label ? '' : v.slice(0, 200))}
+        onChange={(_, o) => onChoix(o ?? null)}
+      />
+      <ErrorAlert error={q.error} />
+      {!facultatif && q.data && !recherche && !options.length && (
+        <Alert color="orange">Aucune mesure à relier : créez-la d’abord dans « Applicabilité et mesures ».</Alert>
+      )}
+    </>
+  );
+}
+
+export function RelierMesure({ smsi, site, d, onClose, onFait }: Props) {
+  const [choix, setChoix] = useState<Choix | null>(null);
   return (
     <Fenetre
       titre="Relier une mesure"
@@ -153,21 +191,63 @@ export function RelierMesure({ smsi, site, d, onClose, onFait }: Props) {
       <p>
         Quelle mesure de {site} répond à « {nomDe(d)} » ?
       </p>
-      <Select
-        label="Mesure"
-        placeholder="Chercher une mesure"
-        nothingFoundMessage="Aucune mesure trouvée dans ce périmètre"
-        searchable
-        allowDeselect={false}
-        data={options}
-        value={choix?.value ?? null}
-        onSearchChange={(v) => setRecherche(v === choix?.label ? '' : v.slice(0, 200))}
-        onChange={(_, o) => setChoix(o ?? null)}
+      <ChoixMesure smsi={smsi} deja={d.mesures.map((m) => 'object:' + m.id)} choix={choix} onChoix={setChoix} />
+    </Fenetre>
+  );
+}
+
+/** Traitement d'un risque, avec la mesure qui doit le réduire si elle existe déjà (ADR 0130). */
+export function CreerTraitement({
+  smsi,
+  site,
+  risque,
+  onClose,
+  onFait,
+}: Pick<Props, 'smsi' | 'site' | 'onClose' | 'onFait'> & { risque: { id: string; nom: string } }) {
+  const [nom, setNom] = useState('');
+  const [effet, setEffet] = useState('');
+  const [mesure, setMesure] = useState<Choix | null>(null);
+  return (
+    <Fenetre
+      titre="Ajouter un traitement"
+      bouton="Ajouter le traitement"
+      message="Traitement ajouté au plan du risque."
+      pret={nom.trim().length > 0}
+      onClose={onClose}
+      onFait={onFait}
+      envoyer={() =>
+        api('POST', `/api/grc/${smsi}/objects`, {
+          body: {
+            kind: 'treatment',
+            name: nom.trim(),
+            data: {
+              strategy: 'reduce',
+              expectedEffect: effet.trim(),
+              riskRefs: ['object:' + risque.id],
+              measureRefs: mesure ? [mesure.value] : [],
+            },
+          },
+        })
+      }
+    >
+      <p>
+        Pour réduire « {risque.nom} », dans {site}. Le niveau du risque ne changera qu’à la prochaine appréciation.
+      </p>
+      <TextInput
+        label="Que va-t-on faire ?"
+        maxLength={200}
+        value={nom}
+        onChange={(e) => setNom(e.currentTarget.value)}
+        data-autofocus
       />
-      <ErrorAlert error={q.error} />
-      {q.data && !recherche && !options.length && (
-        <Alert color="orange">Aucune mesure à relier : créez-la d’abord dans « Applicabilité et mesures ».</Alert>
-      )}
+      <TextInput
+        label="Effet attendu"
+        description="Facultatif. Par exemple : une intrusion devient moins probable."
+        maxLength={500}
+        value={effet}
+        onChange={(e) => setEffet(e.currentTarget.value)}
+      />
+      <ChoixMesure smsi={smsi} deja={[]} choix={mesure} onChoix={setMesure} facultatif />
     </Fenetre>
   );
 }

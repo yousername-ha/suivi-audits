@@ -560,6 +560,19 @@ export const HELP_ARTICLES: HelpArticle[] = [
     ],
   },
   {
+    id: 'trajectoire-risque',
+    title: 'Suivre la trajectoire d’un risque',
+    permission: 'pilotage:lire',
+    link: '/pilotage/risques',
+    steps: [
+      'Risques → Registre des risques : cliquez sur « Trajectoire », au bout de la ligne. Le nom d’un risque dans la fiche d’une mesure y mène aussi.',
+      'Le chemin part du niveau brut de la première appréciation et suit les niveaux résiduels validés. Un trait en pointillé montre une appréciation qui attend d’être validée.',
+      '« Changé depuis la dernière appréciation » liste les actions terminées et les mesures mises en place depuis. Le risque ne se déplace pas tout seul : réappréciez-le pour dire si son niveau a changé.',
+      '« Prochaine étape » propose une seule chose à faire : apprécier, valider, décider, ou suivre le plan.',
+      '« Ajouter un traitement » complète le plan du risque, avec la mesure concernée si elle existe déjà.',
+    ],
+  },
+  {
     id: 'recherche-listes',
     title: 'Rechercher et filtrer une liste',
     link: '/',

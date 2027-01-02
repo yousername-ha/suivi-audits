@@ -191,7 +191,7 @@ describe('feuille du module à sa place, sans couleur en dur dans le vocabulaire
     // Page Tâches récurrentes (15/12/2026) : sa feuille, au même vocabulaire, suit celle du module, toujours avant le mode
     // clair.
     // Registre en fenêtre (16/12/2026) : sa feuille suit celle de la page Tâches récurrentes.
-    expect(imports.slice(rang - 1, rang + 8)).toEqual([
+    expect(imports.slice(rang - 1, rang + 9)).toEqual([
       '@suivi/ui/verre-sobre.css',
       '@suivi/ui/verre-vulnerabilites.css',
       '@suivi/ui/verre-recurrences.css',
@@ -200,6 +200,7 @@ describe('feuille du module à sa place, sans couleur en dur dans le vocabulaire
       '@suivi/ui/verre-travail.css',
       '@suivi/ui/verre-conformite.css',
       '@suivi/ui/verre-mesure.css',
+      '@suivi/ui/verre-trajectoire.css',
       '@suivi/ui/verre-clair.css',
     ]);
     expect(imports.at(-1)).toBe('@suivi/ui/verre-typo.css');

@@ -66,6 +66,7 @@ import { GrcRegistres } from './registres.js';
 import { GrcMonTravail } from './mon-travail.js';
 import { GrcConformiteProuvee } from './conformite-prouvee.js';
 import { GrcFicheMesure } from './fiche-mesure.js';
+import { GrcTrajectoireRisque } from './trajectoire-risque.js';
 import { GrcContributions } from './contributions.js';
 import { GrcParcours } from './parcours.js';
 import { GrcValidations } from './validations.js';
@@ -266,6 +267,7 @@ export class Grc {
   /** Déclaré, couvert, prouvé : exigences par périmètre (ADR 0128). */
   readonly conformiteProuvee: GrcConformiteProuvee;
   readonly ficheMesure: GrcFicheMesure;
+  readonly trajectoireRisque: GrcTrajectoireRisque;
   readonly parcours: GrcParcours;
   readonly annuaires: GrcAnnuaires;
   constructor(
@@ -297,6 +299,7 @@ export class Grc {
     this.monTravail = new GrcMonTravail(this);
     this.conformiteProuvee = new GrcConformiteProuvee(this);
     this.ficheMesure = new GrcFicheMesure(this);
+    this.trajectoireRisque = new GrcTrajectoireRisque(this);
     this.parcours = new GrcParcours(this);
     this.annuaires = new GrcAnnuaires(this);
   }

@@ -142,6 +142,14 @@ export const risquesRoutes = [
   }),
   route({
     ...base,
+    method: 'GET',
+    url: '/api/grc/:smsi/risks/:id/trajectoire',
+    summary: 'Chemin d’un risque d’appréciation en appréciation, son plan et ce qui a changé depuis (ADR 0130)',
+    params: object,
+    handler: async ({ svc, s, params }) => svc.grc.trajectoireRisque.lire(params.smsi, params.id, (s as Session).user),
+  }),
+  route({
+    ...base,
     method: 'POST',
     url: '/api/grc/:smsi/treatments/:id/action',
     summary: 'Générer une action sans modifier le résiduel',
