@@ -89,7 +89,7 @@ describe('paramètres', () => {
       'etablissement',
     ]);
     const g = await section(A, 'general');
-    expect(g.values.appName).toBe('Suivi des audits SMSI');
+    expect(g.values.appName).toBe('RéuSSI');
     expect(g.version).toBe(0);
     expect(g.canWrite).toBe(true);
     const ref = await section(A, 'referentiels');

@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# Suivi des audits SMSI — image de l'API (Node 26). Multi-étapes : seule l'étape finale (sans npm ni pnpm) est livrée.
+# RéuSSI — image de l'API (Node 26). Multi-étapes : seule l'étape finale (sans npm ni pnpm) est livrée.
 ARG NODE_IMAGE=node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33
 
 FROM ${NODE_IMAGE} AS build
@@ -24,7 +24,7 @@ RUN rm -rf node_modules packages/shared/node_modules apps/api/node_modules \
 
 FROM ${NODE_IMAGE}
 LABEL org.opencontainers.image.title="suivi-audits-api" \
-      org.opencontainers.image.description="Suivi des audits SMSI ISO 27001 / HDS — API" \
+      org.opencontainers.image.description="RéuSSI, pilotage du SMSI ISO 27001 / HDS — API" \
       org.opencontainers.image.source="https://github.com/yousername-ha/suivi-audits" \
       org.opencontainers.image.licenses="UNLICENSED"
 # Correctifs de l'OS de base ; npm, npx, yarn et corepack retirés de l'image d'exécution (surface d'attaque réduite).

@@ -249,7 +249,7 @@ export function buildOpenApi(defs: RouteDef<any, any, any>[], info: { title: str
     info: {
       ...info,
       description:
-        'API du suivi des audits SMSI ISO 27001 / HDS. Toute requête modifiante exige l’en-tête X-CSRF-Token et une origine identique.',
+        'API de RéuSSI, pilotage du SMSI (ISO 27001, HDS). Toute requête modifiante exige l’en-tête X-CSRF-Token et une origine identique.',
     },
     servers: [{ url: '/' }],
     components: {

@@ -47,7 +47,7 @@ import { vulnerabilitesRoutes } from './routes/vulnerabilites.js';
 import { veilleReglementaireRoutes } from './routes/veille-reglementaire.js';
 import { integrationsRoutes } from './routes/integrations.js';
 import { lastMigration, pendingMigrations } from './systeme.js';
-import { ReadyOut, VersionOut } from '@suivi/shared';
+import { NOM_APPLICATION, ReadyOut, VersionOut } from '@suivi/shared';
 import { MAX_SCHEMA, MIN_SCHEMA } from '@suivi/shared/legacy';
 import type { Services } from './services.js';
 
@@ -112,7 +112,7 @@ const systemRoutes = (all: () => RouteDef[]) => [
     summary: 'Description OpenAPI 3.1 de l’API',
     tags: ['Système'],
     access: 'auth',
-    handler: async ({ svc }) => buildOpenApi(all(), { title: 'Suivi des audits SMSI — API', version: svc.cfg.version }),
+    handler: async ({ svc }) => buildOpenApi(all(), { title: `${NOM_APPLICATION} — API`, version: svc.cfg.version }),
   }),
 ];
 

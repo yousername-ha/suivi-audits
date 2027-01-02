@@ -10,7 +10,7 @@
    du disque des données relevé par l'exécutant d'exploitation passe sous SEUIL_ESPACE_LIBRE_POURCENT ; une seule fois par
    franchissement (réarmée quand l'espace libre remonte à SEUIL_ESPACE_REARMEMENT_POURCENT), sans courriel. */
 import { sql } from 'kysely';
-import { SEUIL_ESPACE_LIBRE_POURCENT, type HostState, type SettingsValues } from '@suivi/shared';
+import { NOM_APPLICATION, SEUIL_ESPACE_LIBRE_POURCENT, type HostState, type SettingsValues } from '@suivi/shared';
 import type { VerrouillageEvt } from './auth.js';
 import type { AlerteCleEvt } from './webauthn.js';
 import type { AlerteSsoEvt } from './connexion-unique/index.js';
@@ -159,7 +159,7 @@ export class AlertesSecurite {
       const dest = await this.destinataires();
       if (dest.length === 0) return;
       const general = (await this.settings.read('general')).values as SettingsValues['general'];
-      const nom = propre(general.appName, 80) || 'Suivi des audits';
+      const nom = propre(general.appName, 80) || NOM_APPLICATION;
       const objet = `[${nom}] ${TITRES_POIVRE[e.type]}`;
       const lignes = [
         'Bonjour,',
@@ -205,7 +205,7 @@ export class AlertesSecurite {
       const c = (await this.settings.read('courriel')).values as SettingsValues['courriel'];
       if (!c.actif || !c.hote || !c.expediteur || !adresseUtilisable(c.contactTechnique)) return;
       const general = (await this.settings.read('general')).values as SettingsValues['general'];
-      const nom = propre(general.appName, 80) || 'Suivi des audits';
+      const nom = propre(general.appName, 80) || NOM_APPLICATION;
       await this.db.tx(async (cl, k) => {
         await cl.query('SELECT pg_advisory_xact_lock(hashtext($1))', ['alerte-antivirus']);
         const recente = await k
@@ -258,7 +258,7 @@ export class AlertesSecurite {
         .executeTakeFirst();
       if (!compte) return;
       const general = (await this.settings.read('general')).values as SettingsValues['general'];
-      const nom = propre(general.appName, 80) || 'Suivi des audits';
+      const nom = propre(general.appName, 80) || NOM_APPLICATION;
       const dest = await this.destinataires();
       const admins = await this.administrateurs();
       const identifiant = propre(compte.username, 64);
@@ -329,7 +329,7 @@ export class AlertesSecurite {
   async sso(e: AlerteSsoEvt): Promise<void> {
     try {
       const general = (await this.settings.read('general')).values as SettingsValues['general'];
-      const nom = propre(general.appName, 80) || 'Suivi des audits';
+      const nom = propre(general.appName, 80) || NOM_APPLICATION;
       const fournisseur = propre(e.fournisseur, 120);
       const qui = e.identifiant ? propre(e.identifiant, 120) : null;
       const quand = paris(new Date());
@@ -519,7 +519,7 @@ export class AlertesSecurite {
       .executeTakeFirst();
     if (!compte) return;
     const general = (await this.settings.read('general')).values as SettingsValues['general'];
-    const nom = propre(general.appName, 80) || 'Suivi des audits';
+    const nom = propre(general.appName, 80) || NOM_APPLICATION;
     const dest = await this.destinataires();
     const admins = await this.administrateurs();
     const identifiant = propre(compte.username, 64);

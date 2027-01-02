@@ -7,6 +7,7 @@
 import {
   NOTIFICATION_CANAUX,
   NOTIFICATION_LIEN,
+  NOM_APPLICATION,
   NOTIFICATION_RUBRIQUES,
   NOTIFICATION_TYPES,
   isNotificationType,
@@ -488,7 +489,7 @@ export class NotificationsMetier {
     const chemin = propre?.lien ?? NOTIFICATION_LIEN;
     const lien = this.publicUrl ? this.publicUrl + chemin : chemin;
     const court = titre.replace(/\s+/g, ' ').trim().slice(0, 80);
-    const nom = appName.replace(/\s+/g, ' ').trim().slice(0, 80) || 'Suivi des audits';
+    const nom = appName.replace(/\s+/g, ' ').trim().slice(0, 80) || NOM_APPLICATION;
     return {
       objet: `${nom} : ${notificationLabel(type)}`.slice(0, 180),
       corps: [

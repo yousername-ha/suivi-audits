@@ -3,7 +3,7 @@
   "version": "7.9.0",
   "private": true,
   "type": "module",
-  "description": "Interface web du suivi des audits SMSI (React, Vite, Mantine)",
+  "description": "Interface web de RéuSSI (React, Vite, Mantine)",
   "scripts": {
     "dev": "node scripts/mantine-css-vars.ts && vite",
     "build": "node scripts/mantine-css-vars.ts && vite build",

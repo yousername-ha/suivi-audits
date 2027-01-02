@@ -1,4 +1,6 @@
-# Reprendre Suivi des audits
+# Reprendre RéuSSI
+
+> **02/01/2027, Paris — Nouveau nom « RéuSSI », session « Renommer l'application en RéuSSI »**. Nom affiché par défaut changé ([ADR 0127](docs/adr/0127-nom-reussi.md)), sans migration ; une seule constante, `NOM_APPLICATION` (`packages/shared`). Noms techniques `suivi-audits` conservés. Disponibilité de la marque à l'INPI non vérifiée. Captures de référence à relire par le RSSI avec la PR.
 
 > **01/01/2027, Paris — Thème clair, session « Harmoniser le thème clair »**. Même structure que le sombre, seules les couleurs changent ([ADR 0126](docs/adr/0126-theme-clair-meme-structure.md)), sans migration. Part de la PR 429 (« Mon travail »), à fusionner après elle. 22 pages comparées entre les deux thèmes à 1920 × 940 sous Chromium Linux, données fictives : mêmes dimensions et mêmes arrondis. À relire par le RSSI avant fusion ; captures de référence en clair à refaire. Windows non testé.
 
