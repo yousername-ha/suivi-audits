@@ -476,6 +476,9 @@ un environnement de recette autorisé pour les opérations sensibles.
 5. Ouvrir Conformité et audits → Conformité prouvée pour comparer, dans tous vos périmètres, ce qui est déclaré, couvert par une
    mesure et démontré par une preuve encore valable. Déplier un domaine, choisir une pastille : la page montre la dernière
    preuve, sa date de fin et l’étape suivante. Ces états ne sont ni un taux de conformité ni une attestation.
+6. Cliquer sur une mesure (ici, ou dans Applicabilité et mesures → Mesures) pour ouvrir sa fiche : part de ses contrôles
+   réalisés à temps sur douze mois, ce qui la fait vivre, ce qu’elle protège. « Et si cette mesure s’arrêtait ? » montre les
+   exigences qui perdraient leur état, sans rien enregistrer. « Modifier la mesure » ouvre la saisie.
 
 Champs/paramètres : Champs exacts dans le formulaire courant ou le contrat API ; pour une famille historique, inventaire détaillé restant à recetter.
 Résultat attendu : fiche/décision/rapport dans la source décrite, visible selon

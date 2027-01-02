@@ -62,6 +62,7 @@ describe('style « Verre »', () => {
       '@suivi/ui/verre-metriques.css',
       '@suivi/ui/verre-travail.css',
       '@suivi/ui/verre-conformite.css',
+      '@suivi/ui/verre-mesure.css',
       '@suivi/ui/verre-clair.css',
       // Critique Verre, lot S (11/12/2026) : cohérence du système visuel, avant la gouvernance.
       '@suivi/ui/verre-systeme.css',

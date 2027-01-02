@@ -1,0 +1,204 @@
+/* Page « Fiche d'une mesure » (ADR 0129) : trois colonnes, de ce qui fait vivre la mesure à ce qu'elle protège. Classes propres
+   à la page ; chaque règle est limitée au style « Verre ». Tailles de texte : jetons de l'échelle (verre-typo.css). */
+html[data-style='verre'][data-mantine-color-scheme] {
+  .app-main:has(> .page-mesure):not(#_) {
+    gap: 0.75rem;
+  }
+  .page-mesure :is(p, dl, dd, h2, h3, ul, ol) {
+    margin: 0;
+    padding: 0;
+  }
+  .page-mesure :is(ul, ol) {
+    list-style: none;
+  }
+  .page-mesure :is(h2, h3) {
+    font-size: var(--verre-titre-carte);
+    font-weight: 600;
+  }
+  .page-mesure [data-ton='bon'] {
+    --mesure-teinte: var(--verre-vert);
+  }
+  .page-mesure [data-ton='suivi'] {
+    --mesure-teinte: var(--verre-bleu);
+  }
+  .page-mesure [data-ton='attention'] {
+    --mesure-teinte: var(--verre-ambre);
+  }
+  .page-mesure [data-ton='retard'] {
+    --mesure-teinte: var(--verre-orange);
+  }
+  .page-mesure [data-ton='alerte'] {
+    --mesure-teinte: var(--verre-rose);
+  }
+  .page-mesure [data-ton='neutre'] {
+    --mesure-teinte: var(--verre-texte-fort);
+  }
+  .page-mesure .mesure-resume {
+    padding: 0.625rem 1rem;
+    border: 1px solid var(--verre-bord);
+    border-radius: 0.5rem;
+    background: var(--verre-surface);
+  }
+  .mesure-resume[data-arret] {
+    border-color: var(--verre-rose);
+  }
+  .mesure-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 1.75rem minmax(0, 0.9fr) 1.75rem minmax(0, 1fr);
+    align-items: start;
+    gap: 1rem 0.75rem;
+  }
+  .mesure-fleche {
+    align-self: center;
+    width: 100%;
+    fill: none;
+    stroke: var(--verre-focus);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2;
+  }
+  .mesure-colonne {
+    display: grid;
+    gap: 1rem;
+    min-width: 0;
+  }
+  .mesure-bloc,
+  .mesure-bloc ul {
+    display: grid;
+    gap: 0.375rem;
+  }
+  .mesure-ligne {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.5rem 0.875rem;
+    border: 1px solid var(--verre-bord);
+    border-radius: 0.625rem;
+    background: var(--verre-surface);
+  }
+  .mesure-ligne > span {
+    display: grid;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .mesure-ligne :is(a, strong) {
+    color: var(--verre-texte-fort);
+    font-weight: 600;
+  }
+  .mesure-ligne a:hover {
+    color: var(--verre-focus);
+    text-decoration: underline;
+  }
+  .mesure-ligne small,
+  .mesure-note,
+  .mesure-vide {
+    color: var(--verre-secondaire);
+    font-size: var(--verre-texte-libelle);
+  }
+  .mesure-ligne > b {
+    max-width: 12rem;
+    color: var(--mesure-teinte);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    text-align: end;
+  }
+  .mesure-plus {
+    justify-self: start;
+    min-height: 1.75rem;
+    padding-inline: 0.875rem;
+    color: var(--verre-focus);
+    font-size: var(--verre-texte-libelle);
+  }
+  .mesure-plus:hover {
+    text-decoration: underline;
+  }
+
+  /* Tenue */
+  .mesure-tenue {
+    display: grid;
+    gap: 1.125rem;
+    min-width: 0;
+    padding: 1.25rem;
+    border: 1px solid var(--verre-bord-fort);
+    border-radius: 0.875rem;
+    background: var(--verre-surface);
+  }
+  .mesure-part {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.75rem;
+    color: var(--mesure-teinte);
+    font-weight: 600;
+  }
+  .mesure-part strong {
+    font-size: var(--verre-chiffre-l);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.3;
+  }
+  .mesure-mois {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 0.25rem;
+  }
+  .mesure-mois li {
+    display: grid;
+    gap: 0.25rem;
+    color: var(--verre-secondaire);
+    font-size: var(--verre-texte-libelle);
+    text-align: center;
+  }
+  .mesure-mois svg {
+    display: block;
+    width: 100%;
+    height: 3.5rem;
+    border-radius: 0.25rem;
+  }
+  .mesure-mois rect {
+    fill: var(--verre-orange);
+    fill-opacity: 0.55;
+  }
+  .mesure-mois rect + rect {
+    fill: var(--verre-vert);
+    fill-opacity: 1;
+  }
+  .mesure-mois svg[data-vide] rect {
+    fill: var(--verre-bord);
+  }
+  .mesure-tenue dl > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.375rem;
+    border-block-start: 1px solid var(--verre-bord);
+  }
+  .mesure-tenue dd {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+  .mesure-conseil {
+    display: grid;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--verre-bord-fort);
+    border-radius: 0.5rem;
+    background: var(--verre-creux-fond);
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Écran étroit : la tenue d'abord, puis ce qui la fait vivre et ce qu'elle protège. */
+@media (max-width: 61.99em) {
+  html[data-style='verre'][data-mantine-color-scheme] {
+    .mesure-page {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .mesure-fleche {
+      display: none;
+    }
+    .mesure-tenue {
+      order: -1;
+    }
+  }
+}

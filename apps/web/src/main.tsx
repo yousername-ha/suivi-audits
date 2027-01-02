@@ -66,6 +66,7 @@ import '@suivi/ui/verre-metriques.css';
 // Page « Mon travail » (ADR 0125) ; classes propres à la page.
 import '@suivi/ui/verre-travail.css';
 import '@suivi/ui/verre-conformite.css';
+import '@suivi/ui/verre-mesure.css';
 // Mode clair sobre du style « Verre » (02/12/2026) : couleurs et surfaces propres au mode clair, chaque règle limitée à
 // html[data-style='verre'][data-mantine-color-scheme='light']. Chargé en dernier.
 import '@suivi/ui/verre-clair.css';
@@ -113,6 +114,7 @@ import { ExportsPage } from './pages/Exports';
 import { RegistresPage } from './registres/Registres';
 import { MonTravailPage } from './travail/MonTravail';
 import { ConformiteProuveePage } from './conformite/ConformiteProuvee';
+import { FicheMesurePage } from './conformite/FicheMesure';
 import { ProduitsSurveillesPage } from './vulnerabilites/ProduitsSurveilles';
 import { VeillePage } from './vulnerabilites/Veille';
 import { VeilleReglementairePage } from './veille-reglementaire/VeilleReglementaire';
@@ -194,6 +196,7 @@ const router = createBrowserRouter([
       // Anciennes rubriques du menu Résilience, devenues des onglets de la fiche de l'incident (ADR 0091).
       { path: '/pilotage/incidents-retex', element: <RedirectionRetex /> },
       { path: '/pilotage/incidents-qualifier', element: <RedirectionQualifier /> },
+      { path: '/pilotage/mesures/:smsi/:id', element: <FicheMesurePage /> },
       {
         path: '/pilotage/:section?',
         element: (

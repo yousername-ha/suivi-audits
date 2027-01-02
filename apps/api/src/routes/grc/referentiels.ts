@@ -209,6 +209,15 @@ export const referentielsRoutes = [
   }),
   route({
     ...base,
+    access: 'audit:lire',
+    method: 'GET',
+    url: '/api/grc/:smsi/mesures/:id/fiche',
+    summary: 'Tenue d’une mesure, ce qui la fait vivre et ce qu’elle protège (ADR 0129)',
+    params: z.object({ smsi: z.uuid(), id: z.uuid() }),
+    handler: async ({ svc, s, params }) => svc.grc.ficheMesure.lire(params.smsi, params.id, (s as Session).user),
+  }),
+  route({
+    ...base,
     method: 'GET',
     url: '/api/grc/:smsi/couverture',
     summary: 'Vue commune : couverture des exigences par référentiel rattaché',

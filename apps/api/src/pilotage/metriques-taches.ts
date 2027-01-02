@@ -7,15 +7,19 @@
 import {
   cibleSuivie,
   dateReleve,
+  etatIndicateur,
   formatNombreUnite,
+  formatValeurIndicateur,
   GRC_MODULES,
   lireFormule,
   lireReleve,
   MetriqueBody,
   metriquesDe,
   serieFormule,
+  valeurIndicateur,
   type CibleSuivie,
   type EvolutionMetrique,
+  type FicheMesure,
   type MesureValidation,
   type Metrique,
   type MetriqueAttendue,
@@ -240,6 +244,26 @@ export class MetriquesTaches {
     if (!ids.length || (await this.g.modules.state()).disabled.includes(GRC_MODULES.indicator)) return [];
     const parId = new Map((await this.duPerimetre(smsi, c)).map((m) => [m.id, m]));
     return ids.map((id) => parId.get(id)).filter((m) => m !== undefined);
+  }
+
+  /** Indicateurs du périmètre calculés à partir de ces métriques, avec leur dernière valeur et leur cible (ADR 0129).
+      L'appelant a vérifié l'accès au périmètre ; sans droit sur les indicateurs, la liste est vide. */
+  async indicateursAlimentes(
+    smsi: string,
+    ids: readonly string[],
+    user: SessionUser,
+  ): Promise<FicheMesure['indicateurs']> {
+    if (!ids.length || !(await this.g.visible(user, smsi, GRC_MODULES.indicator))) return [];
+    const etat = (await this.g.legacy.recompose())?.data ?? {};
+    return lignes(etat, smsi)
+      .filter((i) => utilisees(i).some((m) => ids.includes(m)))
+      .map((i) => ({
+        id: String(i.id),
+        nom: nomDe(i),
+        valeur: formatValeurIndicateur(i, valeurIndicateur(i, etat).v),
+        cible: etatIndicateur(i, etat) === 'undef' ? '' : `${String(i.dir)} ${formatValeurIndicateur(i, i.target)}`,
+        etat: etatIndicateur(i, etat),
+      }));
   }
 
   /** Métriques à présenter dans le formulaire de validation, avec leurs relevés des échéances précédentes. */

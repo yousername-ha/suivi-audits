@@ -172,8 +172,29 @@ export function RelierMesure({ smsi, site, d, onClose, onFait }: Props) {
   );
 }
 
-export function CreerTache({ smsi, site, d, onClose, onFait }: Props) {
-  const [nom, setNom] = useState(`Contrôler : ${nomDe(d)}`.slice(0, 200));
+/** Tâche qui contrôle une exigence : elle cite ses mesures en place, sinon l'exigence elle-même. */
+export function CreerTacheExigence({ d, ...props }: Props) {
+  const mesures = d.mesures.filter((m) => m.enPlace && m.nature === 'mesure').map((m) => 'object:' + m.id);
+  return (
+    <CreerTache
+      {...props}
+      cible={nomDe(d)}
+      refs={mesures.length ? mesures.slice(0, 100) : [d.ref]}
+      message="Tâche récurrente créée. Sa première réalisation avec une pièce jointe prouvera l’exigence."
+    />
+  );
+}
+
+export function CreerTache({
+  smsi,
+  site,
+  cible,
+  refs,
+  message,
+  onClose,
+  onFait,
+}: Pick<Props, 'smsi' | 'site' | 'onClose' | 'onFait'> & { cible: string; refs: string[]; message: string }) {
+  const [nom, setNom] = useState(`Contrôler : ${cible}`.slice(0, 200));
   const [r, setR] = useState<Recurrence>({
     active: true,
     start: jourParis(),
@@ -190,12 +211,11 @@ export function CreerTache({ smsi, site, d, onClose, onFait }: Props) {
     queryFn: () => get<{ definition: BusinessPolicy }>(`/api/grc/${smsi}/policy`),
   });
   const p = politique.data?.definition;
-  const mesures = d.mesures.filter((m) => m.enPlace && m.nature === 'mesure').map((m) => 'object:' + m.id);
   return (
     <Fenetre
       titre="Créer la tâche récurrente"
       bouton="Créer la tâche"
-      message="Tâche récurrente créée. Sa première réalisation avec une pièce jointe prouvera l’exigence."
+      message={message}
       pret={!!p && nom.trim().length > 0 && validDate(r.start)}
       onClose={onClose}
       onFait={onFait}
@@ -209,7 +229,7 @@ export function CreerTache({ smsi, site, d, onClose, onFait }: Props) {
               ownerId: null,
               category: p!.catalogues.actionCategories[0]!.id,
               priority: 'normal',
-              refs: mesures.length ? mesures.slice(0, 100) : [d.ref],
+              refs,
               recurrence: { ...r, reminderDays: p!.notifications.leadDays },
             },
           },

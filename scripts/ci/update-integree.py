@@ -197,10 +197,13 @@ def noms(erreurs): return [type(e).__name__+': '+str(e)[:120] for _,_,e in erreu
 thread=threading.Thread(target=monitor,daemon=True);thread.start()
 releve=threading.Thread(target=relever_coupure,daemon=True);releve.start()
 def attendre_reprise(identifiant):
-    """Le successeur (exécutant de la cible, image updater) termine l'opération après la relève."""
+    """Le successeur (exécutant de la cible, image updater) termine l'opération après la relève.
+
+    L'exécutant publie l'état « success » puis écrit le reçu : les deux sont attendus, sinon la lecture du reçu peut le devancer."""
+    recu=data/'etat/recus-mises-a-jour'/f'{identifiant}.json'
     for _ in range(100):
         state=m.read(data/'etat/updates/status.json',{})
-        if state.get('id')==identifiant and state.get('status')=='success' and state.get('installed')=='99.0.0' and not state.get('maintenance'): return state
+        if state.get('id')==identifiant and state.get('status')=='success' and state.get('installed')=='99.0.0' and not state.get('maintenance') and recu.exists(): return state
         time.sleep(2)
     raise AssertionError('Reprise par le nouvel exécutant non terminée')
 def gateway_version(): return re.search(r'^GATEWAY_VERSION=(.*)$',(repo/'.env').read_text(),re.M).group(1)

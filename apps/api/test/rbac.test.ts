@@ -15,7 +15,8 @@ let admin: TestUser;
 let A: Agent;
 
 beforeAll(async () => {
-  t = await createTestApp();
+  // Le balayage de toutes les routes approche la limite de 1 200 requêtes par minute, testée ailleurs.
+  t = await createTestApp({ RATE_LIMIT_PER_MINUTE: '5000' });
   admin = await makeUser(t, 'admin', 'admin');
   A = await login(t, admin);
 });
