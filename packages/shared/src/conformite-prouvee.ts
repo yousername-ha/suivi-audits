@@ -78,8 +78,11 @@ export function synthesePreuves(etats: readonly (EtatPreuve | null)[]): Synthese
 
 /** Code et intitulé d'une exigence : « 5.18 — Droits d'accès » (A-5.18) devient « A.5.18 » et « Droits d'accès ». */
 export function codeEtNom(id: string, titre: string): { code: string; nom: string } {
-  const m = /^(\d+(?:\.\d+)*)\s+[—–-]\s+(.+)$/s.exec(titre);
-  return m ? { code: (/^A-/.test(id) ? 'A.' : '') + m[1]!, nom: m[2]! } : { code: id, nom: titre };
+  // Découpé aux espaces plutôt que par une seule expression : le temps reste proportionnel à la longueur du titre.
+  const [numero = '', tiret = '', ...reste] = titre.split(/\s/).filter(Boolean);
+  return reste.length && /^\d[\d.]*$/.test(numero) && /^[—–-]$/.test(tiret)
+    ? { code: (id.startsWith('A-') ? 'A.' : '') + numero, nom: reste.join(' ') }
+    : { code: id, nom: titre };
 }
 
 export interface ExigenceProuvee {

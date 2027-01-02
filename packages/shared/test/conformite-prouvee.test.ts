@@ -67,5 +67,7 @@ it('la synthèse ne compte ni les exigences exclues ni les absentes, et chaque n
 it('sépare le code et l’intitulé', () => {
   expect(codeEtNom('A-5.18', '5.18 — Droits d’accès')).toEqual({ code: 'A.5.18', nom: 'Droits d’accès' });
   expect(codeEtNom('ISO-4.1', '4.1 — Contexte')).toEqual({ code: '4.1', nom: 'Contexte' });
+  expect(codeEtNom('R2', '4.1 —')).toEqual({ code: 'R2', nom: '4.1 —' });
+  expect(codeEtNom('R3', '0 - ' + ' '.repeat(200000))).toMatchObject({ code: 'R3' });
   expect(codeEtNom('R1', 'Exigence libre')).toEqual({ code: 'R1', nom: 'Exigence libre' });
 });
