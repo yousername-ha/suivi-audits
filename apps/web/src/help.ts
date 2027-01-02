@@ -547,6 +547,19 @@ export const HELP_ARTICLES: HelpArticle[] = [
     ],
   },
   {
+    id: 'fiche-mesure',
+    title: 'Savoir si une mesure tient, et ce qu’elle protège',
+    permission: 'audit:lire',
+    link: '/pilotage/mesures',
+    steps: [
+      'Conformité et audits → Applicabilité et mesures → Mesures : cliquez sur une mesure pour ouvrir sa fiche. Le nom d’une mesure dans « Conformité prouvée » y mène aussi.',
+      'La tenue est la part des contrôles réalisés à temps depuis 12 mois. Elle suit les réponses données aux tâches récurrentes et les résultats des contrôles reliés à la mesure : personne ne la saisit.',
+      '« Prochaine étape » propose une seule chose à faire : répondre à la tâche la plus en retard, réaliser un contrôle ou en prévoir un.',
+      '« Et si cette mesure s’arrêtait ? » montre les exigences qui perdraient leur état et les risques à réapprécier. Rien n’est enregistré.',
+      '« Modifier la mesure » ouvre la saisie.',
+    ],
+  },
+  {
     id: 'recherche-listes',
     title: 'Rechercher et filtrer une liste',
     link: '/',

@@ -74,14 +74,15 @@ class Dossier {
       if (f.kind !== 'measure') for (const r of refsDe(f.data.refs)) ajouter(r, 'object:' + f.id);
   }
 
-  exigence(ref: string) {
+  /** `sauf` : élément ignoré, avec ce qui ne passe que par lui (« et si cette mesure s'arrêtait ? », ADR 0129). */
+  exigence(ref: string, sauf?: string) {
     const mesures: Fiche[] = [];
     const sources = new Map<string, Fiche>();
     let partiel = false;
     const vus = new Set<string>();
     const suivre = (cible: string, rang: number) => {
       for (const s of this.vers.get(cible) ?? []) {
-        if (vus.has(s)) continue;
+        if (s === sauf || vus.has(s)) continue;
         vus.add(s);
         if (this.masquees.has(s)) {
           partiel = true;
@@ -244,9 +245,49 @@ export class GrcConformiteProuvee {
     };
   }
 
-  private etat(dossier: Dossier, e: Exigences, requirementId: string, evaluation: EvaluationExigence | null) {
+  /** État des exigences `refs` d'un périmètre, avec et sans la mesure (« Fiche d'une mesure », ADR 0129). Une exigence d'une
+      version que le périmètre ne suit plus est absente de la réponse. L'appelant a vérifié l'accès au périmètre. */
+  async avecEtSans(
+    user: SessionUser,
+    smsi: string,
+    mesure: string,
+    refs: readonly string[],
+  ): Promise<Map<string, { etat: EtatPreuve; sansElle: EtatPreuve; partiel: boolean }>> {
+    const out = new Map<string, { etat: EtatPreuve; sansElle: EtatPreuve; partiel: boolean }>();
+    const parReferentiel = new Map<string, { ref: string; version: string; id: string }[]>();
+    for (const ref of refs) {
+      const [type, fw, version, ...id] = ref.split(':');
+      if (type !== 'requirement' || !fw || !version) continue;
+      const l = parReferentiel.get(fw) ?? [];
+      parReferentiel.set(fw, [...l, { ref, version, id: id.join(':') }]);
+    }
+    if (!parReferentiel.size) return out;
+    const dossier = (await this.dossiers(user, [smsi])).get(smsi)!;
+    for (const [fw, demandes] of parReferentiel) {
+      const e = await this.g.copies.effective(smsi, fw);
+      if (!e) continue;
+      const connues = new Set(e.definition.requirements.map((r) => r.id));
+      const evaluer = await this.evaluations(smsi, fw, e);
+      for (const d of demandes) {
+        if (d.version !== String(e.effectif.version) || !connues.has(d.id)) continue;
+        const avec = this.etat(dossier, e, d.id, evaluer(d.id));
+        const sans = this.etat(dossier, e, d.id, evaluer(d.id), 'object:' + mesure);
+        out.set(d.ref, { etat: avec.etat, sansElle: sans.etat, partiel: avec.partiel });
+      }
+    }
+    return out;
+  }
+
+  private etat(
+    dossier: Dossier,
+    e: Exigences,
+    requirementId: string,
+    evaluation: EvaluationExigence | null,
+    sauf?: string,
+  ) {
     const { mesures, sources, partiel } = dossier.exigence(
       requirementRef(e.effectif.frameworkId, e.effectif.version, requirementId),
+      sauf,
     );
     const testNonConforme = evaluation?.testResult === 'non_conforme' ? evaluation.testedAt : null;
     const preuves = sources.flatMap((f) => dossier.preuve(f) ?? []);

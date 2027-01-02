@@ -179,7 +179,8 @@ export const FAMILLES: Famille[] = [
         p('dda-annexe-a'),
         p('dda-hds'),
         p('applicabilite'),
-        p('mesures'),
+        // La fiche d'une mesure (ADR 0129) est une sous-adresse du registre.
+        { ...p('mesures'), prefixe: true },
       ]),
       dest('audits', 'Gestion de l’audit', [
         p('audit-pronostic'),

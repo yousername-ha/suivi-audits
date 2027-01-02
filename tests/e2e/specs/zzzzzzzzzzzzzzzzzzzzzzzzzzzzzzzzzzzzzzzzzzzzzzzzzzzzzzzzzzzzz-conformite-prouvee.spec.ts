@@ -1,4 +1,4 @@
-/* « Conformité prouvée » (ADR 0128) : une exigence passe de « Rien en place » à « Couverte », une étape après l'autre, par les
+/* « Conformité prouvée » (ADR 0128) et fiche d'une mesure (ADR 0129) : une exigence passe de « Rien en place » à « Couverte », une étape après l'autre, par les
    boutons que la page conseille. Données fictives. */
 import { expect, test, type Page } from '@playwright/test';
 import { csrfOf, sessionAdmin, watchPage } from '../helpers';
@@ -122,6 +122,18 @@ test('Conformité prouvée : évaluer, relier une mesure, créer la tâche récu
     const tache = page.getByRole('dialog', { name: 'Créer la tâche récurrente' });
     await tache.getByRole('button', { name: 'Créer la tâche' }).click();
     await expect(tache).toBeHidden();
+
+    // Fiche de la mesure (ADR 0129) : la tâche la fait vivre, l'exigence dépend d'elle.
+    await choisie.getByRole('link', { name: mesure }).click();
+    await expect(page.getByRole('heading', { name: mesure, level: 1 })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Tâches récurrentes' }).getByRole('listitem')).toHaveCount(1);
+    const exigences = page.getByRole('region', { name: 'Exigences couvertes' });
+    await expect(exigences).toContainText('Couverte par une mesure');
+    await page.getByRole('button', { name: 'Et si cette mesure s’arrêtait ?' }).click();
+    await expect(exigences).toContainText('Déclarée seulement');
+    await expect(page.getByText(/^Simulation : sans cette mesure, 1 exigence perdrait son état actuel/)).toBeVisible();
+    await page.getByRole('link', { name: 'Retour', exact: true }).click();
+
     await choisie.getByRole('link', { name: 'Ouvrir la tâche' }).click();
     await expect(page).toHaveURL(/\/pilotage\/recurrences/);
     await expect(page.getByRole('dialog')).toBeVisible();

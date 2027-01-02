@@ -183,7 +183,7 @@ describe('page', () => {
     expect(h).not.toContain('Préparer l’audit');
     permissions.add('audit:lire');
     const avec = page({}, { peut: rien });
-    expect(avec).toContain('/pilotage/mesures?perimetre=s2&amp;ouvrir=m&amp;retour=%2Fconformite-prouvee');
+    expect(avec).toContain('/pilotage/mesures/s2/m?retour=%2Fconformite-prouvee');
     expect(avec).toContain('/pilotage/audit-pronostic');
   });
   it('dit quand des éléments ne sont pas comptés, et quand aucun référentiel n’est appliqué', () => {

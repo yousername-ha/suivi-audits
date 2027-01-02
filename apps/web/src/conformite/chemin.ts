@@ -15,6 +15,8 @@ export const FICHES = {
   tache: { rubrique: 'recurrences', module: 'ecarts' },
   preuve: { rubrique: 'preuves', module: 'documents' },
   action: { rubrique: 'actions', module: 'ecarts' },
+  risque: { rubrique: 'risques', module: 'pilotage' },
+  constat: { rubrique: 'amelioration', module: 'ecarts' },
 } as const;
 export type NatureFiche = keyof typeof FICHES;
 

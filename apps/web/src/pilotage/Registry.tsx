@@ -17,7 +17,7 @@ import {
 } from '@suivi/shared';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useRef, useState, type ReactElement, type ReactNode } from 'react';
-import { Link, useLocation } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { download, get } from '../api';
 import { ErrorAlert } from '../components/common';
 import { AlerteLecture, ChargementLecture, lectureDe, type Lecture } from '../components/lecture';
@@ -325,6 +325,10 @@ export function BusinessRegistry({
     setRegistreParties(ouvert);
     if (ouvert) requestAnimationFrame(() => titreRegistreParties.current?.focus());
   };
+  // Une mesure s'ouvre sur sa fiche de lecture (tenue, ce qu'elle protège) ; la modification est dans son menu (ADR 0129).
+  const naviguer = useNavigate();
+  const afficher = (o: GrcObject) =>
+    o.kind === 'measure' && !o.id.startsWith('legacy:') ? naviguer(`/pilotage/mesures/${o.smsiId}/${o.id}`) : onOpen(o);
   const actions = (o: GrcObject) => {
     const editable = writable && o.data.status !== 'closed';
     const primary =
@@ -380,6 +384,9 @@ export function BusinessRegistry({
           )}
           {editable && kind === 'nonconformity' && (
             <Menu.Item onClick={() => onDecision(o, 'close')}>Clôturer le constat</Menu.Item>
+          )}
+          {kind === 'measure' && !o.id.startsWith('legacy:') && (
+            <Menu.Item onClick={() => onOpen(o)}>{writable ? 'Modifier la mesure' : 'Voir la saisie'}</Menu.Item>
           )}
           {writable && kind === 'nonconformity' && o.data.status === 'closed' && (
             <Menu.Item onClick={() => onDecision(o, 'reopen')}>Rouvrir le constat</Menu.Item>
@@ -658,7 +665,7 @@ export function BusinessRegistry({
                     </Table.Thead>
                     <Table.Tbody>
                       {rows.map((o) => (
-                        <Table.Tr key={o.id} {...ficheCliquable(() => onOpen(o), `Afficher ${o.name}`)}>
+                        <Table.Tr key={o.id} {...ficheCliquable(() => afficher(o), `Afficher ${o.name}`)}>
                           <Table.Td>
                             <Text className="texte-titre">
                               <Surligne texte={o.name} recherche={terme} />
@@ -709,7 +716,7 @@ export function BusinessRegistry({
               <Stack hiddenFrom="sm">
                 <ListeDefilante className="fiches-mobiles" label="Fiches du registre, vue mobile">
                   {rows.map((o) => (
-                    <Card key={o.id} withBorder {...ficheCliquable(() => onOpen(o), `Afficher ${o.name}`)}>
+                    <Card key={o.id} withBorder {...ficheCliquable(() => afficher(o), `Afficher ${o.name}`)}>
                       <Stack gap="xs">
                         <Text className="texte-titre">
                           <Surligne texte={o.name} recherche={terme} />

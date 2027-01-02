@@ -18,23 +18,15 @@ import {
 import { APropos, Compteur, Page, PageHeader } from '@suivi/ui';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Fragment, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Link, useLocation } from 'react-router';
+import { Link } from 'react-router';
 import { get } from '../api';
 import { ErrorAlert } from '../components/common';
 import { useFiltreUrl } from '../components/filtre-url';
 import { Evaluation } from '../pilotage/Couverture';
 import { useCan } from '../session';
-import {
-  chemin,
-  declaration,
-  FICHES,
-  lignesVisibles,
-  parts,
-  premiereCase,
-  type Etape,
-  type NatureFiche,
-} from './chemin';
-import { CreerAction, CreerTache, RelierMesure } from './Fenetres';
+import { chemin, declaration, lignesVisibles, parts, premiereCase, type Etape, type NatureFiche } from './chemin';
+import { CreerAction, CreerTacheExigence, RelierMesure } from './Fenetres';
+import { useLienFiche } from './lien-fiche';
 
 const CLE = ['grc', 'conformite-prouvee'] as const;
 /** Parties pleines de chaque pastille, sur un disque de rayon 10 : la forme dit l'état sans la couleur. */
@@ -51,16 +43,6 @@ export function Pastille({ etat }: { etat: EtatPreuve }) {
       {PLEIN[etat] && <path d={PLEIN[etat]} />}
     </svg>
   );
-}
-
-function useLienFiche() {
-  const can = useCan();
-  const { pathname, search } = useLocation();
-  /** Adresse de la fiche avec le retour vers cette case ; nulle si la personne ne peut pas ouvrir la rubrique. */
-  return (smsi: string, nature: NatureFiche, id: string) =>
-    can(FICHES[nature].module, 'lire')
-      ? `/pilotage/${FICHES[nature].rubrique}?${new URLSearchParams({ perimetre: smsi, ouvrir: id, retour: pathname + search }).toString()}`
-      : null;
 }
 
 function Bandeau({ data }: { data: ConformiteProuvee }) {
@@ -236,7 +218,8 @@ function Detail({ c, site, frameworkId }: { c: Case; site: string; frameworkId: 
   const { code, nom } = codeEtNom(d.id, d.title);
   const suite = chemin(d);
   const nomFiche = (nature: NatureFiche, id: string, texte: string) => {
-    const to = lien(c.site, nature, id);
+    // Le nom d'une mesure ouvre sa fiche : ce qui la fait vivre et ce qu'elle protège (ADR 0129).
+    const to = nature === 'mesure' ? lien.mesure(c.site, id) : lien(c.site, nature, id);
     return to ? <Link to={to}>{texte}</Link> : texte;
   };
   const bouton = (e: Etape) => {
@@ -320,7 +303,7 @@ function Detail({ c, site, frameworkId }: { c: Case; site: string; frameworkId: 
       {d.partiel && <p className="preuve-note">Des éléments que vous ne pouvez pas consulter ne sont pas comptés.</p>}
       {fenetre === 'agir' && <CreerAction {...props} />}
       {fenetre === 'relier' && <RelierMesure {...props} />}
-      {fenetre === 'planifier' && <CreerTache {...props} />}
+      {fenetre === 'planifier' && <CreerTacheExigence {...props} />}
       <Modal
         opened={fenetre === 'evaluer' && can('conformite', 'lire')}
         onClose={fermer}
