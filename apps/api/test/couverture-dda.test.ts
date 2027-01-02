@@ -85,4 +85,47 @@ describe('couverture et déclaration d’applicabilité', () => {
     expect(detail.find((d) => d.id === 'R2')!.etat).toBe('non_applicable');
     expect(r.json().frameworks[0].etats).toMatchObject({ aDeterminer: 0 });
   });
+
+  it('une clause obligatoire de l’ISO 27001 reprend son niveau sans applicabilité à décider', async () => {
+    const iso: FrameworkDefinition = {
+      ...def,
+      identifier: 'iso-27001-fictif',
+      domains: [
+        { id: 'clause_4', label: 'Clause 4' },
+        { id: 'annexe_a_5', label: 'Annexe A.5' },
+      ],
+      requirements: [
+        { ...def.requirements[0]!, id: 'R1', domain: 'annexe_a_5' },
+        { ...def.requirements[0]!, id: 'C4', domain: 'clause_4' },
+        { ...def.requirements[0]!, id: 'R3', domain: 'annexe_a_5' },
+      ],
+    };
+    const p = await admin.post('/api/library/frameworks/preview', { id: null, definition: iso });
+    const pub = await admin.post(
+      '/api/library/frameworks/publish',
+      { id: null, definition: iso, previewId: p.json().previewId, reason: 'Publication fictive', confirm: 'PUBLIER' },
+      { 'if-match': '"0"' },
+    );
+    expect(pub.statusCode, pub.body).toBe(200);
+    const id = pub.json().id as string;
+    const att = await admin.put(`/api/grc/${smsi}/framework-attachments/${id}`, {
+      version: 1,
+      statut: 'applique',
+      confirm: 'RATTACHER',
+    });
+    expect(att.statusCode, att.body).toBe(200);
+    for (const mesure of ['C4', 'R3'])
+      await t.svc.db.q(
+        `INSERT INTO dda_perimetres(smsi_id, mesure_id, data, updated_by) VALUES ($1,$2,'{"app":"","level":"Partiel"}'::jsonb,'recette')`,
+        [smsi, mesure],
+      );
+    const detail = (await admin.get(`/api/grc/${smsi}/couverture?frameworkId=${id}`)).json().detail as {
+      id: string;
+      etat: string;
+      evaluation: unknown;
+    }[];
+    expect(detail.find((d) => d.id === 'C4')!.etat).toBe('partiel');
+    // Une mesure de l'Annexe A sans décision d'applicabilité reste à déterminer.
+    expect(detail.find((d) => d.id === 'R3')!.evaluation).toBeNull();
+  });
 });

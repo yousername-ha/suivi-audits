@@ -190,6 +190,25 @@ export const referentielsRoutes = [
   }),
   route({
     ...base,
+    access: 'conformite:lire',
+    method: 'GET',
+    url: '/api/conformite-prouvee',
+    summary: 'Exigences déclarées, couvertes et prouvées dans les périmètres lisibles (ADR 0128)',
+    query: z.object({ frameworkId: z.uuid().optional() }),
+    handler: async ({ svc, s, query }) => svc.grc.conformiteProuvee.lister((s as Session).user, query.frameworkId),
+  }),
+  route({
+    ...base,
+    access: 'conformite:lire',
+    method: 'GET',
+    url: '/api/conformite-prouvee/:smsi/:fw/:exigence',
+    summary: 'Ce qui établit une exigence dans un périmètre, et ce qui manque pour la prouver',
+    params: z.object({ smsi: z.uuid(), fw: z.uuid(), exigence: z.string().min(1).max(200) }),
+    handler: async ({ svc, s, params }) =>
+      svc.grc.conformiteProuvee.detail(params.smsi, params.fw, params.exigence, (s as Session).user),
+  }),
+  route({
+    ...base,
     method: 'GET',
     url: '/api/grc/:smsi/couverture',
     summary: 'Vue commune : couverture des exigences par référentiel rattaché',
