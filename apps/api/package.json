@@ -3,7 +3,7 @@
   "version": "7.9.0",
   "private": true,
   "type": "module",
-  "description": "API du suivi des audits SMSI (Fastify, PostgreSQL)",
+  "description": "API de RéuSSI (Fastify, PostgreSQL)",
   "scripts": {
     "dev": "tsx watch --conditions=source src/server.ts",
     "build": "tsc -p tsconfig.build.json",

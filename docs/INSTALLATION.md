@@ -1,4 +1,4 @@
-# Installer « Suivi des audits SMSI » — guide pas à pas
+# Installer « RéuSSI » — guide pas à pas
 
 > Ce guide reste la référence des commandes rejouées en CI. Le [dossier de reprise](00_INDEX.md), le [guide administrateur](06_GUIDES/GUIDE_ADMINISTRATEUR.md) et le [dépannage](06_GUIDES/GUIDE_DEPANNAGE.md) décrivent les parcours et réserves actuels.
 
@@ -1047,7 +1047,7 @@ La carte affiche, sous « À déclarer chez le fournisseur », l'**identifiant d
 
 **Microsoft Entra ID**
 
-1. Dans le centre d'administration Microsoft Entra : **Applications d'entreprise, Nouvelle application, Créer votre propre application** (« Intégrer une autre application que vous ne trouvez pas dans la galerie »), nom « Suivi des audits SMSI ».
+1. Dans le centre d'administration Microsoft Entra : **Applications d'entreprise, Nouvelle application, Créer votre propre application** (« Intégrer une autre application que vous ne trouvez pas dans la galerie »), nom « RéuSSI ».
 2. **Authentification unique, SAML**. « Configuration SAML de base » : **Identificateur (ID d'entité)** = l'identifiant du service affiché dans la carte ; **URL de réponse** = l'adresse de retour du fournisseur. Laissez « URL de connexion », « État de relais » et « URL de déconnexion » vides. Une fois le fournisseur créé dans l'application (point 5), recopiez son adresse de retour, qui contient son identifiant.
 3. « Attributs et revendications » : **Identificateur d'utilisateur unique (Name ID)** = `user.userprincipalname` (format adresse e-mail), ou un attribut stable de votre choix ; c'est la valeur à saisir comme identifiant attendu de chaque compte (par exemple `alice@example.org`). Entra ID ajoute de lui-même la revendication `http://schemas.microsoft.com/claims/authnmethodsreferences`, qui porte `http://schemas.microsoft.com/claims/multipleauthn` quand la double authentification a été faite.
 4. Imposez la double authentification à cette application par une **stratégie d'accès conditionnel** (« Exiger l'authentification multifacteur ») ; sans elle, les connexions sont refusées par l'application. Dans « Certificat SAML », gardez la signature de l'**assertion** (ou de la réponse et de l'assertion) et l'algorithme **SHA-256**. Facultatif : « Certificats de vérification », chargez le certificat du service pour qu'Entra ID vérifie les demandes signées. Affectez les utilisateurs ou groupes autorisés (« Utilisateurs et groupes »).

@@ -6,7 +6,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ### Notes de mise à jour
 
-- Aucune action.
+- L'application s'appelle désormais « RéuSSI ». Une installation existante garde le nom écrit dans son fichier `.env` : pour passer au nouveau nom, ouvrir Plateforme > Général et changer « Nom de l’application », ou mettre `APP_NAME="RéuSSI"` dans `.env` puis relancer la pile. Une installation neuve prend le nouveau nom.
 
 ### Ajouté
 
@@ -15,6 +15,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ### Modifié
 
+- Nouveau nom de l'application : « RéuSSI » (« réussi » et SSI) remplace « Suivi des audits SMSI » (demande du RSSI, [ADR 0127](docs/adr/0127-nom-reussi.md)) dans l'en-tête, la page de connexion, l'onglet du navigateur, les courriels, la page de maintenance et la documentation ; la pastille « S » devient « R ». Le dépôt, les images Docker, les dossiers, les sauvegardes et les exports gardent leurs noms techniques (session « Renommer l'application en RéuSSI »).
 - Thème clair aligné sur le thème sombre (demande du RSSI, [ADR 0126](docs/adr/0126-theme-clair-meme-structure.md)) : même menu en haut, mêmes fenêtres, mêmes boutons ; seules les couleurs changent. Fond bleuté, panneaux blancs, encre marine, un seul accent bleu canard à la place du violet, contrastes renforcés. En clair aussi, « Compte et administration » et « Déconnexion » sont désormais dans le menu en haut à droite. Le thème sombre ne change pas (session « Harmoniser le thème clair »).
 - Texte plus compact dans toute l'application (demande du RSSI, [ADR 0124](docs/adr/0124-echelle-de-texte-compacte.md)) : texte courant 13 px (14 auparavant), libellés 12 px (13), titres de page 20 px (24). Les champs et les boutons gardent leur hauteur, les pages leur largeur, les écrans muraux leur taille. Mon compte > « Taille d'affichage » à 115 % redonne à peu près l'ancien texte (session « Imaginer des écrans inspirés de Tenacy »).
 

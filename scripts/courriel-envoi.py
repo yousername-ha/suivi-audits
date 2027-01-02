@@ -114,7 +114,7 @@ def envoyer(p):
             message["Auto-Submitted"] = "auto-generated"
             message.set_content(p["body"])
         else:
-            message["Subject"] = "Suivi des audits : message de test"
+            message["Subject"] = "RéuSSI : message de test"
             message.set_content(
                 "Ce message confirme que le serveur peut envoyer des courriels.\n"
                 "Demandé par %s.\nSi vous le lisez, la configuration SMTP fonctionne.\n" % p.get("requested_by", "un administrateur")

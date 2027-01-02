@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# Suivi des audits SMSI — frontal HTTPS (Caddy 2) avec l'interface web (React) compilée.
+# RéuSSI — frontal HTTPS (Caddy 2) avec l'interface web (React) compilée.
 # Caddy s'exécute sans privilège (utilisateur caddy, ports internes 8080 et 8443).
 ARG NODE_IMAGE=node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33
 ARG CADDY_IMAGE=caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
@@ -43,7 +43,7 @@ FROM ${CADDY_IMAGE}
 ARG CADDY_IMAGE
 COPY --from=caddy-build /go/bin/caddy /usr/local/bin/caddy
 LABEL org.opencontainers.image.title="suivi-audits-web" \
-      org.opencontainers.image.description="Suivi des audits SMSI ISO 27001 / HDS — frontal HTTPS et interface web" \
+      org.opencontainers.image.description="RéuSSI, pilotage du SMSI ISO 27001 / HDS — frontal HTTPS et interface web" \
       org.opencontainers.image.source="https://github.com/yousername-ha/suivi-audits" \
       org.opencontainers.image.licenses="UNLICENSED"
 RUN --mount=type=secret,id=build_ca \

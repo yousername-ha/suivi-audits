@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { isIP } from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { NOM_APPLICATION } from '@suivi/shared';
 
 type Env = Record<string, string | undefined>;
 
@@ -112,7 +113,7 @@ export function loadConfig(env: Env = process.env) {
     }
   };
   const publicUrl = (env.PUBLIC_URL || '').replace(/\/+$/, '');
-  const appName = env.APP_NAME || 'Suivi des audits SMSI';
+  const appName = env.APP_NAME || NOM_APPLICATION;
   return {
     port: int(env.PORT, 8080),
     host: env.HOST || '0.0.0.0',

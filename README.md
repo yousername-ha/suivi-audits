@@ -1,4 +1,4 @@
-# Suivi des audits et pilotage multi-référentiels
+# RéuSSI — pilotage multi-référentiels et suivi des audits
 
 Application web auto-hébergée de pilotage d'un système de management de la sécurité de l'information et de la qualité : qualité, sécurité et référentiels, préparation et suivi des audits, écarts et actions, documents et preuves. Le menu Pilotage accompagne les démarches SMQ (ISO 9001), SMSI (ISO 27001), HDS et intégrées, sans imposer la création d’un SMSI. Elle remplace, module par module, l'outil historique en fichier unique, qui reste disponible sous `/legacy` pendant la transition.
 

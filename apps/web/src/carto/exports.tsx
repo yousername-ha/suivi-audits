@@ -282,7 +282,7 @@ export function pdfA3(jpg: Uint8Array, iw: number, ih: number, title: string): U
   push('\nendstream\nendobj\n');
   const cs = `q ${w.toFixed(2)} 0 0 ${h.toFixed(2)} ${x.toFixed(2)} ${y.toFixed(2)} cm /Im1 Do Q`;
   obj(5, `<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`);
-  obj(6, `<< /Title (${ttl}) /Producer (Suivi SMSI) >>`);
+  obj(6, `<< /Title (${ttl}) /Producer (ReuSSI) >>`);
   const xr = len;
   push(
     `xref\n0 7\n0000000000 65535 f \n${[1, 2, 3, 4, 5, 6].map((n) => String(offs[n]).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<< /Size 7 /Root 1 0 R /Info 6 0 R >>\nstartxref\n${xr}\n%%EOF`,

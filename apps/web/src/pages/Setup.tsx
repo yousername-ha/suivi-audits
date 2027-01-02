@@ -136,7 +136,7 @@ export function SetupPage() {
         <Stack>
           <Group gap="xs">
             <span className="brand-mark" aria-hidden="true">
-              S
+              R
             </span>
             <Text className="texte-appuye">Installation initiale</Text>
           </Group>

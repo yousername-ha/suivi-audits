@@ -3,7 +3,7 @@
   "type": "module",
   "version": "7.9.0",
   "private": true,
-  "description": "Suivi des audits SMSI ISO 27001 / HDS",
+  "description": "RéuSSI — pilotage du SMSI (ISO 27001, HDS) et suivi des audits",
   "license": "UNLICENSED",
   "packageManager": "pnpm@10.34.6",
   "engines": {

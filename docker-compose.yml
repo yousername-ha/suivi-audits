@@ -1,4 +1,4 @@
-# Suivi des audits SMSI ISO 27001 / HDS — déploiement de production.
+# RéuSSI — déploiement de production.
 #   gateway (HTTPS + maintenance) -> web (interface interne) -> app (API Node.js) -> db (PostgreSQL 18)
 # Images versionnées publiées sur GHCR : mise à jour = changer APP_VERSION dans .env, puis
 #   docker compose pull && docker compose up -d

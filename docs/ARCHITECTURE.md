@@ -1,4 +1,4 @@
-# Architecture — Suivi des audits SMSI ISO 27001 / HDS (v3)
+# Architecture — RéuSSI (v3)
 
 > Mise en perspective — 11 octobre 2026 : Ce document conserve le snapshot des fondations de phase 0. La pile actuelle inclut gateway/updater et les migrations jusqu’à 015 : lire le [DAT actuel](03_ARCHITECTURE/DAT.md).
 

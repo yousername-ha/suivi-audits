@@ -1,5 +1,5 @@
 /* Marque de l'en-tête et de la tête du menu (refonte Neon, ADR 0093) : le logo de l'organisation déposé dans Plateforme >
-   Général (route publique GET /api/settings/logo), sinon la pastille « S » de l'application. Sans logo de l'organisation,
+   Général (route publique GET /api/settings/logo), sinon la pastille « R » de l'application. Sans logo de l'organisation,
    la route sert le logo par défaut (en-tête `X-Logo: defaut`, jamais 404) : la pastille, même dessin, est alors gardée.
    Décorative : le lien qui la contient porte le nom de l'application. */
 import { useQuery } from '@tanstack/react-query';
@@ -27,7 +27,7 @@ export function MarqueOrganisation() {
     );
   return (
     <span className="brand-mark" aria-hidden="true">
-      S
+      R
     </span>
   );
 }

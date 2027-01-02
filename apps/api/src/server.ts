@@ -1,4 +1,4 @@
-/* Suivi des audits SMSI ISO 27001 / HDS — serveur d'API. */
+/* RéuSSI — serveur d'API. */
 import { buildApp } from './app.js';
 import { rappelsDeclarationsIncidents } from './automate-declarations.js';
 import { loadConfig } from './config.js';

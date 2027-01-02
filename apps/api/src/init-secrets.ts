@@ -305,7 +305,7 @@ export function genererCleSaml(dir: string): number {
   if (
     creerExclusif(certF, () =>
       certificatAutoSigne(fs.readFileSync(cleF, 'utf8'), {
-        nomCommun: 'Suivi des audits SMSI - connexion unique',
+        nomCommun: 'RéuSSI - connexion unique',
         jours: 3650,
       }),
     )

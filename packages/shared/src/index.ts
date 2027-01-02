@@ -1,5 +1,6 @@
 // En premier : zod sans compilation à la volée dans le navigateur, avant la création des schémas (zod-navigateur.ts).
 import './zod-navigateur.js';
+export * from './nom-application.js';
 export * from './setup-token.js';
 export * from './roles.js';
 export * from './permissions.js';

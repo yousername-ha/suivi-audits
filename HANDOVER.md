@@ -1,4 +1,6 @@
-# Reprendre Suivi des audits
+# Reprendre RéuSSI
+
+> **02/01/2027, Paris — Nouveau nom « RéuSSI », session « Renommer l'application en RéuSSI »**. Nom affiché par défaut changé ([ADR 0127](docs/adr/0127-nom-reussi.md)), sans migration ; une seule constante, `NOM_APPLICATION` (`packages/shared`). Noms techniques `suivi-audits` conservés. Disponibilité de la marque à l'INPI non vérifiée. Captures de référence à relire par le RSSI avec la PR.
 
 > **02/01/2027, Paris — « Conformité prouvée », session « Imaginer des écrans inspirés de Tenacy »**. Page `/conformite-prouvee` ([ADR 0128](docs/adr/0128-conformite-prouvee.md)), sans migration, d'après la maquette du 31/12/2026. À relire par le RSSI : ce qui vaut preuve et pour combien de temps (points 2 et 3). Parcours joué sous Chromium Linux sur API réelle et données fictives, en 1920, 1366, 1000 et 390 pixels, thèmes sombre et clair.
 
