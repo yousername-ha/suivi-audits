@@ -76,6 +76,7 @@ describe('rubriques Risques et Vulnérabilités en pictogrammes', () => {
 describe('commandes compactes d’une ligne de risque', () => {
   const props = () => ({
     nom: 'Risque fictif',
+    trajectoire: '/pilotage/risques/s/r',
     onOpen: vi.fn(),
     onPlan: vi.fn(),
     onRelation: vi.fn(),
@@ -83,15 +84,18 @@ describe('commandes compactes d’une ligne de risque', () => {
   });
 
   it('nomme chaque raccourci et conserve une décision métier visible seulement quand elle est autorisée', () => {
-    const sans = rendu(createElement(CommandesRisque, props()));
+    const ligne = (p: Parameters<typeof CommandesRisque>[0]) =>
+      rendu(createElement(MemoryRouter, null, createElement(CommandesRisque, p)));
+    const sans = ligne(props());
     // Critique Verre, constat F57 (11/12/2026) : ouvrir, plan d'action et liens et preuves passent dans le menu
     // « Autres actions » au libellé visible (avant : trois pictogrammes nommés par aria-label, rendus dans la ligne).
     expect(sans).toContain('aria-label="Apprécier / réévaluer Risque fictif"');
     expect(sans).toContain('aria-label="Autres actions pour Risque fictif"');
     expect(sans).toContain('>Autres actions<');
+    expect(sans).toContain('href="/pilotage/risques/s/r"');
     expect(sans).toContain('Évaluer');
     expect(sans).not.toContain('Décider de l’acceptation');
-    const avec = rendu(createElement(CommandesRisque, { ...props(), onAcceptation: vi.fn() }));
+    const avec = ligne({ ...props(), onAcceptation: vi.fn() });
     expect(avec).toContain('aria-label="Décider de l’acceptation de Risque fictif"');
     expect(avec).toContain('Décider');
   });

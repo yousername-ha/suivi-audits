@@ -536,6 +536,8 @@ un environnement de recette autorisé pour les opérations sensibles.
 3. Apprécier le risque brut et résiduel selon la méthode, justifier et valider selon les droits.
 4. Dans le Registre, « Plan d’action » d’un risque : mesures en place pour l’atténuer et actions rattachées (« Générer une action » depuis un traitement) ; consulter les évaluations antérieures.
 5. Après réalisation d’un traitement, déclencher une réévaluation explicite ; aucun résiduel automatiquement diminué.
+6. « Trajectoire », au bout de la ligne, montre le chemin du risque sur la matrice, les actions terminées et les mesures mises
+   en place depuis la dernière appréciation, et l’étape suivante. Seule une nouvelle appréciation change le niveau.
 
 Scénarios EBIOS RM ([ADR 0118](../adr/0118-scenarios-ebios-dans-la-carte-des-risques.md)) :
 

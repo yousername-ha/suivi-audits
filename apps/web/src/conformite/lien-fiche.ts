@@ -15,5 +15,8 @@ export function useLienFiche() {
   /** Fiche de lecture d'une mesure (ADR 0129). */
   const mesure = (smsi: string, id: string) =>
     can('audit', 'lire') ? `/pilotage/mesures/${smsi}/${id}?${new URLSearchParams({ retour }).toString()}` : null;
-  return Object.assign(lien, { mesure });
+  /** Trajectoire d'un risque (ADR 0130). */
+  const risque = (smsi: string, id: string) =>
+    can('pilotage', 'lire') ? `/pilotage/risques/${smsi}/${id}?${new URLSearchParams({ retour }).toString()}` : null;
+  return Object.assign(lien, { mesure, risque });
 }

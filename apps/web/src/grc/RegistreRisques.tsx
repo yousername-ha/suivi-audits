@@ -335,6 +335,7 @@ export function RegistreRisques({
                       <Table.Td>
                         <CommandesRisque
                           nom={r.name}
+                          trajectoire={`/pilotage/risques/${smsi}/${r.id}`}
                           onOpen={() => void objet(r.id).then(onOpen)}
                           onPlan={() => setPlan({ id: r.id, name: r.name })}
                           onRelation={() => onRelation('object:' + r.id)}

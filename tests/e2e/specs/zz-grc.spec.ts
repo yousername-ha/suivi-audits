@@ -279,6 +279,12 @@ test('Pilotage : EBIOS RM publié, appréciation conservée, cartographie et exp
     await dialog.getByRole('button', { name: 'Confirmer l’enregistrement', exact: true }).click();
     await expect(dialog.getByText(/Révision 1/)).toBeVisible();
     await page.keyboard.press('Escape');
+    // Trajectoire du risque (ADR 0130) : le bouton de la ligne ouvre la page, pas la fiche ; le brouillon attend sa validation.
+    await page.getByRole('link', { name: `Trajectoire de ${risk.name}`, exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(`/pilotage/risques/${smsi.id}/${risk.id}$`));
+    await expect(page.getByRole('region', { name: 'Chemin du risque' })).toContainText('Aujourd’hui');
+    await expect(page.getByRole('region', { name: 'Prochaine étape' })).toContainText('n’est pas validée');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
     await page.goto('/pilotage/carte');
     // Rendu Verre : la page s'ouvre sur les matrices ; la carte des liens est une représentation à choisir.
     await page

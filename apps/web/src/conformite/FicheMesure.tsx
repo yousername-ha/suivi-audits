@@ -28,7 +28,7 @@ import { CreerTache } from './Fenetres';
 import { useLienFiche } from './lien-fiche';
 import { conseil, exigencesPerdues, resume, type Ton } from './tenue';
 
-interface LigneBloc {
+export interface LigneBloc {
   cle: string;
   titre: string;
   sous: string;
@@ -37,7 +37,7 @@ interface LigneBloc {
   to: string | null;
 }
 const VISIBLES = 4;
-function Bloc({ titre, lignes, vide }: { titre: string; lignes: LigneBloc[]; vide?: string }) {
+export function Bloc({ titre, lignes, vide }: { titre: string; lignes: LigneBloc[]; vide?: string }) {
   const [tout, setTout] = useState(false);
   if (!lignes.length && !vide) return null;
   const reste = lignes.length - VISIBLES;
@@ -179,7 +179,7 @@ function Contenu({ f, arret, onPlanifier }: { f: FicheMesure; arret: boolean; on
     sous: 'Niveau résiduel, dernière appréciation',
     valeur: arret ? 'À réapprécier' : (r.niveau ?? 'Pas apprécié'),
     ton: arret ? 'alerte' : 'neutre',
-    to: lien(s, 'risque', r.id),
+    to: lien.risque(s, r.id),
   }));
   const constats = f.constats.map((c): LigneBloc => ({
     cle: c.id,

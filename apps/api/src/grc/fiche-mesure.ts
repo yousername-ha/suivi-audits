@@ -59,6 +59,47 @@ export class GrcFicheMesure {
     const portee = PorteeLecture.pour(this.g, user);
     const aujourdhui = jourParis();
     const perimetre = (await this.g.listSmsis(user)).find((s) => s.id === smsi);
+    const { comptes, taches, controles, series, partiel } = await this.suivi(portee, smsi, ref, aujourdhui);
+    const liens = (await this.g.links(smsi, ref, user)).filter((l) => !l.other.archived);
+    const exigences = await this.exigences(portee, smsi, id, liens, user);
+    const ecriture = (await this.g.accesPerimetres([smsi], user, await this.g.isAdmin(user))).get(smsi)?.ecriture;
+    return {
+      id,
+      nom: mesure.name,
+      description: texte(mesure.data.description),
+      perimetre: { id: smsi, nom: perimetre?.name ?? '' },
+      porteur: await this.porteur(mesure.data),
+      miseEnOeuvre: ETATS_MISE_EN_OEUVRE_MESURE.find((e) => e === mesure.data.implementationState) ?? '',
+      tenue: tenueMesure(comptes, aujourdhui),
+      taches,
+      controles,
+      indicateurs: await this.g.metriques.indicateursAlimentes(
+        smsi,
+        [...new Set(series.flatMap((s) => metriquesSerie(s)))],
+        user,
+      ),
+      actions: await this.actions(portee, smsi, liens, aujourdhui),
+      exigences: exigences.lignes,
+      risques: await this.risques(portee, smsi, liens),
+      constats: await this.constats(portee, smsi, liens),
+      partiel: partiel || exigences.partiel,
+      peut: {
+        modifier: !!ecriture && user.rights.can(GRC_MODULES.measure, 'modifier'),
+        planifier:
+          !!ecriture &&
+          user.rights.can(GRC_MODULES.task_series, 'modifier') &&
+          (await portee.peutLireModule(GRC_MODULES.task_series)),
+      },
+    };
+  }
+
+  /** Tenue d'une mesure que la personne peut lire, sans le reste de sa fiche (« Trajectoire d'un risque », ADR 0130). */
+  async tenue(portee: PorteeLecture, smsi: string, id: string) {
+    const aujourdhui = jourParis();
+    return tenueMesure((await this.suivi(portee, smsi, 'object:' + id, aujourdhui)).comptes, aujourdhui);
+  }
+
+  private async suivi(portee: PorteeLecture, smsi: string, ref: string, aujourdhui: string) {
     const { lus, partiel } = await this.controlesDe(portee, smsi, ref);
     const series = lus.filter((o) => o.kind === 'task_series');
     const fiches = lus.filter((o) => o.kind === 'control');
@@ -96,37 +137,7 @@ export class GrcFicheMesure {
         resultat: texte(f.data.result),
       };
     });
-    const liens = (await this.g.links(smsi, ref, user)).filter((l) => !l.other.archived);
-    const exigences = await this.exigences(portee, smsi, id, liens, user);
-    const ecriture = (await this.g.accesPerimetres([smsi], user, await this.g.isAdmin(user))).get(smsi)?.ecriture;
-    return {
-      id,
-      nom: mesure.name,
-      description: texte(mesure.data.description),
-      perimetre: { id: smsi, nom: perimetre?.name ?? '' },
-      porteur: await this.porteur(mesure.data),
-      miseEnOeuvre: ETATS_MISE_EN_OEUVRE_MESURE.find((e) => e === mesure.data.implementationState) ?? '',
-      tenue: tenueMesure(comptes, aujourdhui),
-      taches,
-      controles,
-      indicateurs: await this.g.metriques.indicateursAlimentes(
-        smsi,
-        [...new Set(series.flatMap((s) => metriquesSerie(s)))],
-        user,
-      ),
-      actions: await this.actions(portee, smsi, liens, aujourdhui),
-      exigences: exigences.lignes,
-      risques: await this.risques(portee, smsi, liens),
-      constats: await this.constats(portee, smsi, liens),
-      partiel: partiel || exigences.partiel,
-      peut: {
-        modifier: !!ecriture && user.rights.can(GRC_MODULES.measure, 'modifier'),
-        planifier:
-          !!ecriture &&
-          user.rights.can(GRC_MODULES.task_series, 'modifier') &&
-          (await portee.peutLireModule(GRC_MODULES.task_series)),
-      },
-    };
+    return { comptes, taches, controles, series, partiel };
   }
 
   /** Tâches récurrentes et contrôles qui citent la mesure, ou que relie un lien « met en œuvre » ou « démontre » : les mêmes que
@@ -214,7 +225,7 @@ export class GrcFicheMesure {
     return { lignes, partiel: [...(etats?.values() ?? [])].some((e) => e.partiel) };
   }
 
-  private async lignes(portee: PorteeLecture, smsi: string, ids: string[]): Promise<Ligne[]> {
+  async lignes(portee: PorteeLecture, smsi: string, ids: string[]): Promise<Ligne[]> {
     if (!ids.length) return [];
     const q = await portee.filtrerObjets(
       this.g.db.k
@@ -228,12 +239,12 @@ export class GrcFicheMesure {
     );
     return (await q.execute()) as unknown as Ligne[];
   }
-  private idsDe = (liens: Lien[], ...types: string[]) =>
+  idsDe = (liens: Lien[], ...types: string[]) =>
     [...new Set(liens.filter((l) => types.includes(l.other.kind) && l.other.ref.startsWith('object:')))].map((l) =>
       l.other.ref.slice(7),
     );
 
-  private async actions(portee: PorteeLecture, smsi: string, liens: Lien[], aujourdhui: string) {
+  async actions(portee: PorteeLecture, smsi: string, liens: Lien[], aujourdhui: string) {
     const lues = (await this.lignes(portee, smsi, this.idsDe(liens, 'action'))).filter((a) => !a.data.seriesId);
     if (!lues.length) return [];
     const statuts = new Map((await this.g.politiqueDe(smsi)).definition.statuses.map((s) => [s.id, s]));
@@ -285,7 +296,7 @@ export class GrcFicheMesure {
     }));
   }
 
-  private async porteur(data: Record<string, unknown>): Promise<string> {
+  async porteur(data: Record<string, unknown>): Promise<string> {
     const r = data.responsable as ResponsableRef | null | undefined;
     const k = this.g.db.k;
     if (r?.type === 'groupe' || r?.type === 'fonction')
