@@ -62,6 +62,7 @@ const INVENTAIRE = [
   'risques|vulnerabilites|vulnerabilites-rapport|/vulnerabilites/rapport|vulnerabilites|lire',
   'risques|vulnerabilites|vulnerabilites-priorite|/vulnerabilites/priorite|vulnerabilites|lire',
   'risques|vulnerabilites|vulnerabilites-masque|/vulnerabilites/masque|vulnerabilites|administrer',
+  'conformite|conformite-prouvee|conformite-prouvee|/conformite-prouvee|conformite|lire',
   'conformite|referentiels|bibliotheque|/pilotage/bibliotheque|conformite|lire',
   'conformite|applicabilite|dda-iso|/pilotage/dda-iso|audit|lire',
   'conformite|applicabilite|dda-annexe-a|/pilotage/dda-annexe-a|audit|lire',

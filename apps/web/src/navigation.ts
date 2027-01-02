@@ -169,6 +169,10 @@ export const FAMILLES: Famille[] = [
     id: 'conformite',
     label: 'Conformité et audits',
     destinations: [
+      // ADR 0128 : vue de tous les périmètres, donc hors du Pilotage (qui n'en montre qu'un).
+      dest('conformite-prouvee', 'Conformité prouvée', [
+        page('conformite-prouvee', 'Conformité prouvée', '/conformite-prouvee', 'conformite'),
+      ]),
       dest('referentiels', 'Bibliothèque de référentiels', [p('bibliotheque')]),
       dest('applicabilite', 'Applicabilité et mesures', [
         p('dda-iso'),

@@ -82,7 +82,7 @@ interface Formulaire {
   validationNote: string;
   reason: string;
 }
-const depuis = (e: Detail['evaluation'], obligatoire: boolean): Formulaire => ({
+const depuis = (e: EvaluationExigence | null, obligatoire: boolean): Formulaire => ({
   applicability: obligatoire && e?.applicability !== 'applicable' ? 'applicable' : (e?.applicability ?? 'a_determiner'),
   justification: e?.justification ?? '',
   implementation: e?.implementation ?? 'aucune',
@@ -96,7 +96,7 @@ const depuis = (e: Detail['evaluation'], obligatoire: boolean): Formulaire => ({
   reason: '',
 });
 
-function Evaluation({
+export function Evaluation({
   smsi,
   frameworkId,
   ligne,
@@ -104,7 +104,7 @@ function Evaluation({
 }: {
   smsi: string;
   frameworkId: string;
-  ligne: Detail;
+  ligne: Pick<Detail, 'id' | 'title' | 'obligatoire'> & { evaluation: EvaluationExigence | null };
   onClose: () => void;
 }) {
   const can = useCan(),

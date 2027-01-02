@@ -38,6 +38,8 @@ export class GrcPlanEcarts {
     const eff = effective.effectif;
     const definition: FrameworkDefinition = effective.definition;
     const evaluations = await this.g.evaluations.courantes(smsi, [frameworkId]);
+    // À défaut d'évaluation enregistrée, la déclaration d'applicabilité fait foi, comme dans la couverture (BUG-063).
+    const declaration = await this.g.couverture.declaration(smsi);
     const liees = await this.g.db.k
       .selectFrom('grc_links as l')
       .innerJoin('grc_objects as o', 'o.id', 'l.source_id')
@@ -55,7 +57,10 @@ export class GrcPlanEcarts {
     let horsEcart = 0;
     for (const r of definition.requirements) {
       const obligatoire = exclusionInterdite(definition, r.domain);
-      const ev = evaluationEffective(evaluations.get(`${frameworkId}:${r.id}`) ?? null, obligatoire);
+      const ev = evaluationEffective(
+        evaluations.get(`${frameworkId}:${r.id}`) ?? declaration(r.id, obligatoire),
+        obligatoire,
+      );
       const etat = etatExigence(ev);
       if (ev?.applicability !== 'applicable' || !ETATS_ECART.has(etat)) {
         horsEcart++;

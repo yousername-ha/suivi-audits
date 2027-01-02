@@ -1,6 +1,6 @@
 # ADR 0126 — Thème clair : mêmes fenêtres que le thème sombre, seules les couleurs changent
 
-- Statut : proposée (demande du RSSI du 01/01/2027, rendu à relire avant fusion).
+- Statut : acceptée par le RSSI le 01/01/2027.
 - Date : 2027-01-01
 - Numéro : 0126 ; aucune migration.
 - **Complète** l'[ADR 0121](0121-verre-style-unique.md) (Verre, style unique).

@@ -65,6 +65,7 @@ import '@suivi/ui/verre-registre.css';
 import '@suivi/ui/verre-metriques.css';
 // Page « Mon travail » (ADR 0125) ; classes propres à la page.
 import '@suivi/ui/verre-travail.css';
+import '@suivi/ui/verre-conformite.css';
 // Mode clair sobre du style « Verre » (02/12/2026) : couleurs et surfaces propres au mode clair, chaque règle limitée à
 // html[data-style='verre'][data-mantine-color-scheme='light']. Chargé en dernier.
 import '@suivi/ui/verre-clair.css';
@@ -111,6 +112,7 @@ import { HomePage } from './pages/Home';
 import { ExportsPage } from './pages/Exports';
 import { RegistresPage } from './registres/Registres';
 import { MonTravailPage } from './travail/MonTravail';
+import { ConformiteProuveePage } from './conformite/ConformiteProuvee';
 import { ProduitsSurveillesPage } from './vulnerabilites/ProduitsSurveilles';
 import { VeillePage } from './vulnerabilites/Veille';
 import { VeilleReglementairePage } from './veille-reglementaire/VeilleReglementaire';
@@ -209,6 +211,7 @@ const router = createBrowserRouter([
       { path: '/grc', element: <Navigate to="/pilotage" replace /> },
       { path: '/exports', element: <ExportsPage /> },
       { path: '/mon-travail', element: <MonTravailPage /> },
+      { path: '/conformite-prouvee', element: <ConformiteProuveePage /> },
       { path: '/registres/:id?', element: <RegistresPage /> },
       { path: '/vulnerabilites', element: <Navigate to="/vulnerabilites/vue" replace /> },
       { path: '/vulnerabilites/vue', element: <VueEnsemblePage /> },
